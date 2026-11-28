@@ -92,16 +92,20 @@ def exam_seed_summary(d, label_a="路线A", label_b="路线B"):
         lost = "、".join(r.get("lost") or []) or "无"
         a_is_exam = "升级" not in str(r["a"])
         if a_is_exam:
-            act_a = "跳过" if r["a"] == "跳过" else f"考{r['a']}"
-            out.append(
-                f"第 {step_no} 个乱数（判定值 {roll}%）：{label_a}在 Lv{r['lvA']} 用来{act_a}；"
-                f"{label_b}在 Lv{r['lvB']} 用来{r['b']}（涨 {lost}，{abs(r['pts'])} 点 / {abs(r['w'])} 加权分）"
-            )
+            if r["a"] is None:
+                part_a = f"{label_a}已停止规划（未用该乱数）"
+            else:
+                act_a = "跳过" if r["a"] == "跳过" else f"考{r['a']}"
+                part_a = f"{label_a}在 Lv{r['lvA']} 用来{act_a}"
+            part_b = f"{label_b}在 Lv{r['lvB']} 用来{r['b']}（涨 {lost}，{abs(r['pts'])} 点 / {abs(r['w'])} 加权分）"
+            out.append(f"第 {step_no} 个乱数（判定值 {roll}%）：{part_a}；{part_b}")
         else:
-            act_b = "跳过" if r["b"] == "跳过" else f"考{r['b']}"
-            out.append(
-                f"第 {step_no} 个乱数（判定值 {roll}%）：{label_a}在 Lv{r['lvA']} 用来{r['a']}（涨 {lost}，{abs(r['pts'])} 点 / {abs(r['w'])} 加权分）；"
-                f"{label_b}在 Lv{r['lvB']} 用来{act_b}"
-            )
+            part_a = f"{label_a}在 Lv{r['lvA']} 用来{r['a']}（涨 {lost}，{abs(r['pts'])} 点 / {abs(r['w'])} 加权分）"
+            if r["b"] is None:
+                part_b = f"{label_b}已停止规划（未用该乱数）"
+            else:
+                act_b = "跳过" if r["b"] == "跳过" else f"考{r['b']}"
+                part_b = f"{label_b}在 Lv{r['lvB']} 用来{act_b}"
+            out.append(f"第 {step_no} 个乱数（判定值 {roll}%）：{part_a}；{part_b}")
     return out
 

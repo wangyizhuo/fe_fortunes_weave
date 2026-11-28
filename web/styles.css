@@ -268,15 +268,46 @@ th.grp { text-align: center; border-bottom: 1px solid var(--line); } td.cur, th.
 .skill-cb.on { border-color: var(--accent-ink); background: var(--tint); color: var(--accent-ink); font-weight: 700; }
 .skill-cb.on small { color: var(--accent-ink); }
 .skill-ctrl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-top: 6px; border-top: 1px dashed var(--line); }
-.cls-tbl th, .cls-tbl td { vertical-align: top; }
+.cls-unified-sec { padding-bottom: 12px; }
+.cls-sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.cls-sec-head h2 { margin: 0; }
+.cls-scroll { max-height: 78vh; overflow: auto; }
+.cls-tbl { border-collapse: separate; border-spacing: 0; }
+.cls-tbl thead th { position: sticky; top: 0; background: var(--bg); z-index: 3; border-bottom: 1px solid var(--line); }
+.cls-tbl thead tr:nth-child(1) th { height: 29px; }
+.cls-tbl thead tr:nth-child(2) th { top: 29px; z-index: 3; }
+.cls-tbl th, .cls-tbl td { vertical-align: top; border-bottom: 1px solid var(--line); }
+.cls-tbl tbody tr:hover td:not(.cls-tier-cell) { background: color-mix(in srgb, var(--tint) 38%, transparent); }
+.cls-tbl tbody tr:hover td.cls-name { background: color-mix(in srgb, var(--tint) 38%, var(--panel)); }
+.cls-tbl tbody:not(:first-of-type) tr.cls-tier-start td { border-top: 2px solid var(--line); }
 .cls-tbl td.n, .cls-tbl th.n { padding: 5px 3px; font-size: 12px; }
-.cls-name { white-space: nowrap; min-width: 6.2em; position: sticky; left: 0; background: var(--panel); z-index: 1; box-shadow: 1px 0 0 var(--line); }
-.cls-sticky-th { position: sticky; left: 0; background: var(--bg); z-index: 2; box-shadow: 1px 0 0 var(--line); }
+.cls-tier-th { width: 58px; min-width: 58px; text-align: center; position: sticky; left: 0; z-index: 5 !important; background: var(--bg); box-shadow: 1px 0 0 var(--line); }
+.cls-tier-cell { width: 58px; min-width: 58px; max-width: 58px; padding: 10px 4px; text-align: center; vertical-align: top !important; position: sticky; left: 0; z-index: 2; box-shadow: 1px 0 0 var(--line); border-left: 4px solid var(--line); background: var(--bg); }
+.cls-tier-box { display: flex; flex-direction: column; align-items: center; gap: 3px; position: sticky; top: 66px; }
+.cls-tier-name { font-weight: 800; font-size: 13px; letter-spacing: .04em; line-height: 1.2; }
+.cls-tier-cnt, .cls-tier-exp { font-family: var(--mono); font-size: 10.5px; color: var(--muted); line-height: 1.2; white-space: nowrap; }
+.cls-tier-basic { border-left-color: #94a3b8; background: color-mix(in srgb, #94a3b8 12%, var(--panel)); }
+.cls-tier-beginner { border-left-color: #3b82f6; background: color-mix(in srgb, #3b82f6 12%, var(--panel)); }
+.cls-tier-mid { border-left-color: #10b981; background: color-mix(in srgb, #10b981 12%, var(--panel)); }
+.cls-tier-adv { border-left-color: #8b5cf6; background: color-mix(in srgb, #8b5cf6 12%, var(--panel)); }
+.cls-tier-master { border-left-color: #f59e0b; background: color-mix(in srgb, #f59e0b 12%, var(--panel)); }
+.cls-tier-god { border-left-color: #ef4444; background: color-mix(in srgb, #ef4444 12%, var(--panel)); }
+.cls-name { white-space: nowrap; min-width: 6.4em; position: sticky; left: 58px; background: var(--panel); z-index: 2; box-shadow: 1px 0 0 var(--line); }
+.cls-sticky-th { position: sticky; left: 58px; background: var(--bg); z-index: 5 !important; box-shadow: 1px 0 0 var(--line); }
 .cls-meta { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
-.cls-skills { min-width: 6.4em; }
-.cls-prof { min-width: 5.6em; }
-.cls-req { min-width: 9em; font-size: 12px; }
+.cls-skills { min-width: 9.2em; }
+.cls-prof { min-width: 5.5em; }
+.cls-req { min-width: 10em; font-size: 12px; }
+.cls-req-main { line-height: 1.4; }
+.cls-exp-row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.cls-exp-tag { display: inline-block; font-family: var(--mono); font-size: 10.5px; padding: 0 5px; border-radius: 4px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+.cls-unlock { margin-top: 3px; font-size: 11px; color: var(--muted); }
 .cls-innate { min-width: 9.5em; font-size: 12px; }
+.cls-sk-chip { display: inline-block; font-size: 11.5px; padding: 1px 6px; border-radius: 5px; background: var(--bg); border: 1px solid var(--line); white-space: nowrap; }
+.cls-lv-note { margin-top: 4px; font-size: 11px; color: var(--muted); line-height: 1.35; }
+.cls-mastery { min-width: 6.8em; font-size: 12px; white-space: nowrap; }
+.cls-mast-name { font-weight: 700; line-height: 1.35; }
+.cls-exp-pill { display: inline-block; margin-top: 3px; font-family: var(--mono); font-size: 10.5px; padding: 0 5px; border-radius: 4px; background: var(--tint); color: var(--accent-ink); font-weight: 600; }
 .sk-list { display: flex; flex-wrap: wrap; gap: 3px; }
 .sk-pill { display: inline-block; font-size: 11px; padding: 1px 5px; border-radius: 4px; background: var(--chip); color: var(--ink); white-space: nowrap; }
 .sk-pill.hit { background: var(--accent-ink); color: var(--panel); font-weight: 700; }
@@ -560,10 +591,19 @@ a.ent-link.sk-mpill:hover, a.ent-link.sk-cls-chip:hover { filter: brightness(0.9
 tr.ent-focused td { background: color-mix(in srgb, var(--tint) 90%, var(--panel)) !important; }
 article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
 
-/* 路线逐级「选择」里的折叠式考试职业选择器 */
+/* 路线逐级「选择」里的折叠式考试职业选择器、已改提示条与两步联动试改确认框 */
 .exam-pick-fold { margin-top: 4px; border: 1px dashed var(--line); border-radius: 6px; padding: 4px 8px; background: color-mix(in srgb, var(--bg) 65%, var(--panel)); }
 .exam-pick-fold > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--accent-ink); padding: 2px 0; }
 .exam-pick-list { display: grid; gap: 2px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.step-mod-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 4px 0 8px; padding: 7px 10px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 10%, var(--panel)); font-size: 12.5px; }
+.step-reset-inline { font-size: 11.5px; padding: 1px 7px; margin-left: 4px; vertical-align: baseline; }
+.early-exam-fold { margin-top: 6px; border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 7px; padding: 5px 9px; background: color-mix(in srgb, var(--tint) 35%, var(--panel)); }
+.early-exam-fold > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--accent-ink); padding: 2px 0; }
+.early-exam-body { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.early-exam-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.early-exam-confirm { margin-top: 8px; padding: 8px 10px; border-radius: 7px; border: 1.5px solid var(--accent); background: var(--tint); font-size: 12.5px; }
+.early-confirm-desc { line-height: 1.55; margin-bottom: 6px; }
+.early-confirm-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
 /* 道具模块：最强武器评级总表 */
 .wt-tbl td { white-space: normal; vertical-align: top; }

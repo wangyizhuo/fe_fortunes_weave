@@ -4,6 +4,15 @@
   const CL = root.FE.classesLogic;
   const LL = root.FE.linksLogic;
 
+  const TIER_SLUG = {
+    "基础": "basic",
+    "初级": "beginner",
+    "中级": "mid",
+    "上级": "adv",
+    "最上级": "master",
+    "神将": "god",
+  };
+
   function fmtGrowthCell(val, isSorted) {
     const cls = isSorted ? " cls-sort-td" : "";
     if (!val) return `<td class="n cls-z${cls}">—</td>`;
@@ -37,6 +46,7 @@
     const skillGroups = D.skillGroups || [];
     const allSkills = skillGroups.flatMap(g => g.skills || []);
     const selectedTier = focusName ? "全部" : (state.classesTier || "全部");
+    const selectedFamily = focusName ? "全部" : (state.classesFamily || "全部");
     const selectedSkills = focusName ? [] : (state.classesSkills || []);
     const selectedStats = focusName ? [] : (state.classesStats || []);
     const matchMode = state.classesMatchMode === "any" ? "any" : "all";
@@ -54,6 +64,7 @@
     } else {
       filtered = CL.filterClasses(allClasses, {
         tier: selectedTier,
+        family: selectedFamily,
         selectedSkills,
         selectedStats,
         matchMode,
@@ -73,14 +84,23 @@
         </div>`
       : "";
 
-    // 1) 阶级快捷筛选按钮
+    // 1) 阶段 & 兵系快捷筛选按钮
     const tierChips = [
-      ["全部", `全部阶级（${sumAll.total}）`],
+      ["全部", `全部阶段（${sumAll.total}）`],
       ...tierOrder
         .filter(t => (sumAll.tierCounts[t] || 0) > 0)
         .map(t => [t, `${t}（${sumAll.tierCounts[t]}）`]),
     ].map(([k, label]) =>
       `<button type="button" class="fchip" data-cls-tier="${U.esc(k)}" aria-pressed="${!focusName && selectedTier === k}">${U.esc(label)}</button>`
+    ).join("");
+
+    const familyChips = [
+      ["全部", "全部兵系"],
+      ...(CL.FAMILY_ORDER || [])
+        .filter(f => (sumAll.familyCounts && sumAll.familyCounts[f]) > 0)
+        .map(f => [f, `${f}（${sumAll.familyCounts[f]}）`]),
+    ].map(([k, label]) =>
+      `<button type="button" class="fchip" data-cls-family="${U.esc(k)}" aria-pressed="${!focusName && selectedFamily === k}">${U.esc(label)}</button>`
     ).join("");
 
     // 2) 可用技能 + 优势属性 Checkbox 筛选面板
@@ -118,14 +138,17 @@
 
     const sortHintHtml = sortLabel
       ? ` · 当前各阶段内排序：<b>${U.esc(sortLabel)} ${sortDir === "desc" ? "↓（从高到低）" : "↑（从低到高）"}</b>`
-      : ` · 提示：点击下方表格的<b>职业保底</b>或<b>成长率</b>任意属性列头即可在各阶段内排序`;
+      : ` · 提示：点击下方表格的<b>成长率</b>或<b>职业保底</b>任意属性列头即可在各阶段内排序`;
 
+    const hasAnyFilter = focusName || selectedSkills.length || selectedStats.length || selectedTier !== "全部" || selectedFamily !== "全部" || query || sortKey;
     const modeHtml = `<div class="skill-ctrl">
       <div class="subtabs">
         <button type="button" class="fchip" data-cls-mode="all" aria-pressed="${matchMode === "all"}">同时满足（AND）</button>
         <button type="button" class="fchip" data-cls-mode="any" aria-pressed="${matchMode === "any"}">任一满足（OR）</button>
       </div>
       <span class="hint">当前匹配 <b>${filtered.length}</b> / ${sumAll.total} 个职业${
+        selectedFamily !== "全部" ? ` · 兵系：<b>${U.esc(selectedFamily)}</b>` : ""
+      }${
         selectedSkills.length
           ? ` · 已选技能：<b>${U.esc(selectedSkills.join(matchMode === "all" ? " + " : " / "))}</b>`
           : ""
@@ -135,9 +158,7 @@
           : ""
       }${sortHintHtml}</span>
       ${sortKey ? `<button type="button" class="btn ghost" data-cls-sort-reset>恢复默认排序</button>` : ""}
-      ${focusName || selectedSkills.length || selectedStats.length || selectedTier !== "全部" || query || sortKey
-        ? `<button type="button" class="btn" data-cls-clear>清空筛选</button>`
-        : ""}
+      ${hasAnyFilter ? `<button type="button" class="btn" data-cls-clear>清空筛选</button>` : ""}
     </div>`;
 
     const renderSortTh = (key, label, extraCls = "") => {
@@ -147,10 +168,15 @@
       return `<th class="n cls-sort-th${active ? " on" : ""}${extraCls ? " " + extraCls : ""}" aria-sort="${ariaSort}"><button type="button" class="cls-sort-btn" data-cls-sort="${U.esc(key)}" title="按${U.esc(CL.sortLabelOf(key))}在各阶段内排序">${U.esc(label)}<span class="cls-sort-ico">${arrow}</span></button></th>`;
     };
 
-    // 3) 按阶级分组表格（排序严格限定在每个阶级分组内部，不跨阶级混排）
-    const groupsHtml = groups.length ? groups.map(grp => {
+    const growthHeaders = CL.STAT_KEYS.map((k, i) => renderSortTh(`growth:${k}`, CL.STAT_LABELS[i])).join("")
+      + renderSortTh("growth:total", "合计");
+    const minHeaders = CL.STAT_KEYS.map((k, i) => renderSortTh(`min:${k}`, CL.STAT_LABELS[i], i === 0 ? "cls-grp-sep" : "")).join("")
+      + renderSortTh("min:total", "合计");
+
+    // 3) 统一单 section + 单张总表：最左侧「阶段」列按阶段 rowspan 合并，排序严格在各阶段内部执行
+    const bodiesHtml = groups.map(grp => {
       const meta = tierMetaMap.get(grp.tier);
-      const expNote = meta && meta.masteryExp ? ` · 精通 EXP ${meta.masteryExp}` : "";
+      const tSlug = TIER_SLUG[grp.tier] || "other";
 
       // 计算本阶段内每项转职保底的最大值（>0 才高亮）
       const tierMinMax = {};
@@ -163,7 +189,7 @@
         tierMinMax[k] = mx;
       }
 
-      const rows = grp.classes.map(c => {
+      const rows = grp.classes.map((c, idx) => {
         const isFocused = focusName && c.name === focusName;
         const badges = [
           c.unitType ? `<span class="cat-pill">${U.esc(c.unitType)}</span>` : "",
@@ -181,9 +207,9 @@
         const baseMap = c.baseStats || {};
         const growthMap = c.growth || {};
         const statTip = lbl => {
-          const idx = CL.STAT_LABELS.indexOf(lbl);
-          if (idx < 0) return "";
-          const k = CL.STAT_KEYS[idx];
+          const si = CL.STAT_LABELS.indexOf(lbl);
+          if (si < 0) return "";
+          const k = CL.STAT_KEYS[si];
           const gv = growthMap[k] || 0;
           const bv = baseMap[k] || 0;
           return `${lbl}：成长 ${gv >= 0 ? "+" : ""}${gv}% · 职业加成 ${bv >= 0 ? "+" : ""}${bv}`;
@@ -210,26 +236,49 @@
 
         const ms = c.minStats || {};
         const minTot = CL.minStatsTotal(ms);
-        const minCells = CL.STAT_KEYS.map((k, idx) => {
+        const minCells = CL.STAT_KEYS.map((k, si) => {
           const v = Number(ms[k] || 0);
-          return fmtMinCell(v, sortKey === `min:${k}`, v > 0 && v === tierMinMax[k] && grp.classes.length > 1, idx === 0);
+          return fmtMinCell(v, sortKey === `min:${k}`, v > 0 && v === tierMinMax[k] && grp.classes.length > 1, si === 0);
         }).join("");
 
+        const expTags = c.skillExp
+          ? `<div class="cls-exp-row">${String(c.skillExp).split(/[、,，\s]+/).filter(Boolean).map(t => `<span class="cls-exp-tag">${U.esc(t)}</span>`).join("")}</div>`
+          : "";
         const reqBits = [
-          U.esc(c.requirement || "—"),
-          c.skillExp ? `<br><small class="hint">技能EXP：${U.esc(c.skillExp)}</small>` : "",
-          c.unlock ? `<br><small class="hint">解锁：${U.esc(c.unlock)}</small>` : "",
+          `<div class="cls-req-main">${U.esc(c.requirement || "—")}</div>`,
+          expTags,
+          c.unlock ? `<div class="cls-unlock">解锁：${U.esc(c.unlock)}</div>` : "",
         ].join("");
 
-        const skillBits = [
-          (c.innate || []).length ? `<span>${LL.linkifyList(reg, "skill", c.innate, "、")}</span>` : `<span class="hint">—</span>`,
-          c.mastery && c.mastery !== "—"
-            ? `<br><small>精通：<b>${LL.renderEntityLink(reg, "skill", c.mastery)}</b>${c.masteryExp ? ` (EXP ${c.masteryExp})` : ""}</small>`
-            : "",
-          hasGrowthLv ? `<br><small class="hint">${U.esc(growthLvTip)}</small>` : "",
+        const innateList = c.innate || [];
+        const innateHtml = [
+          innateList.length
+            ? `<div class="sk-list">${innateList.map(sk => `<span class="cls-sk-chip">${LL.renderEntityLink(reg, "skill", sk)}</span>`).join("")}</div>`
+            : `<span class="hint">—</span>`,
+          hasGrowthLv ? `<div class="cls-lv-note">${U.esc(growthLvTip)}</div>` : "",
         ].join("");
 
-        return `<tr class="${isFocused ? "ent-focused" : ""}" data-cls-name="${U.esc(c.name)}"${isFocused ? ' data-ent-focused="true"' : ""}>
+        const masteryHtml = c.mastery && c.mastery !== "—"
+          ? `<div class="cls-mast-name">${LL.renderEntityLink(reg, "skill", c.mastery)}</div>${c.masteryExp ? `<span class="cls-exp-pill">EXP ${c.masteryExp}</span>` : ""}`
+          : `<span class="hint">—</span>`;
+
+        const tierCell = idx === 0
+          ? `<td class="cls-tier-cell cls-tier-${tSlug}" rowspan="${grp.classes.length}" data-cls-tier-cell="${U.esc(grp.tier)}">
+              <div class="cls-tier-box">
+                <span class="cls-tier-name">${U.esc(grp.tier)}</span>
+                <small class="cls-tier-cnt">${grp.classes.length} 个</small>
+                ${meta && meta.masteryExp ? `<small class="cls-tier-exp">EXP ${meta.masteryExp}</small>` : ""}
+              </div>
+            </td>`
+          : "";
+
+        const trCls = [
+          isFocused ? "ent-focused" : "",
+          idx === 0 ? "cls-tier-start" : "",
+        ].filter(Boolean).join(" ");
+
+        return `<tr class="${trCls}" data-cls-name="${U.esc(c.name)}" data-cls-tier="${U.esc(grp.tier)}"${isFocused ? ' data-ent-focused="true"' : ""}>
+          ${tierCell}
           <td class="cls-name"><b>${LL.renderEntityLink(reg, "class", c.name, { className: "ent-self" })}</b><div class="cls-meta">${badges}</div></td>
           <td class="cls-skills"><div class="sk-list">${skillPills}</div></td>
           <td class="cls-prof">${advPills}${weakPills}</td>
@@ -238,45 +287,53 @@
           ${minCells}
           <td class="n cls-min-tot${sortKey === "min:total" ? " cls-sort-td" : ""}">${minTot > 0 ? `<b>${minTot}</b>` : `<span class="cls-z">—</span>`}</td>
           <td class="note cls-grp-sep cls-req">${reqBits}</td>
-          <td class="note cls-innate">${skillBits}</td>
+          <td class="note cls-grp-sep cls-innate">${innateHtml}</td>
+          <td class="note cls-mastery">${masteryHtml}</td>
         </tr>`;
       }).join("");
 
-      const growthHeaders = CL.STAT_KEYS.map((k, i) => renderSortTh(`growth:${k}`, CL.STAT_LABELS[i])).join("")
-        + renderSortTh("growth:total", "合计");
-      const minHeaders = CL.STAT_KEYS.map((k, i) => renderSortTh(`min:${k}`, CL.STAT_LABELS[i], i === 0 ? "cls-grp-sep" : "")).join("")
-        + renderSortTh("min:total", "合计");
+      return `<tbody data-cls-tier-sec="${U.esc(grp.tier)}" class="cls-tier-body cls-tier-body-${tSlug}">${rows}</tbody>`;
+    }).join("");
 
-      return `<section class="alerts" data-cls-tier-sec="${U.esc(grp.tier)}">
-        <h2>${U.esc(grp.tier)}职业（${grp.classes.length} 个${U.esc(expNote)}）${sortLabel ? `<small class="hint" style="margin-left:8px;font-weight:400">按 ${U.esc(sortLabel)} ${sortDir === "desc" ? "↓" : "↑"}</small>` : ""}</h2>
-        <div class="scroll"><table class="cls-tbl">
-          <tr>
-            <th rowspan="2" class="cls-sticky-th">职业</th>
-            <th rowspan="2">可用技能</th>
-            <th rowspan="2">优势 / 劣势属性</th>
-            <th colspan="10" class="grp">成长率补正（% · 点击排序）</th>
-            <th colspan="10" class="grp cls-grp-sep">职业保底 / 转职保底（每属性一列 · 点击排序）</th>
-            <th rowspan="2" class="cls-grp-sep">转职要求 / 技能 EXP</th>
-            <th rowspan="2">固有特技 / 精通</th>
-          </tr>
-          <tr>
-            ${growthHeaders}
-            ${minHeaders}
-          </tr>
-          ${rows}
-        </table></div>
-      </section>`;
-    }).join("") : `<section class="alerts"><p class="txt">没有符合当前阶级、技能或优势属性条件的职业，可尝试切到「任一满足（OR）」或清空筛选。</p></section>`;
+    const unifiedSectionHtml = groups.length
+      ? `<section class="alerts cls-unified-sec" data-cls-unified>
+          <div class="cls-sec-head">
+            <h2>全职业总览（${filtered.length} 个 · ${groups.length} 个阶段）</h2>
+            ${sortLabel ? `<span class="cat-pill">各阶段内按 ${U.esc(sortLabel)} ${sortDir === "desc" ? "↓ 降序" : "↑ 升序"}</span>` : `<span class="hint">最左侧「阶段」列已按阶别合并区分 · 点击任意属性列头可在各阶段内独立排序</span>`}
+          </div>
+          <div class="scroll cls-scroll"><table class="cls-tbl">
+            <thead>
+              <tr>
+                <th rowspan="2" class="cls-tier-th">阶段</th>
+                <th rowspan="2" class="cls-sticky-th">职业</th>
+                <th rowspan="2">可用技能</th>
+                <th rowspan="2">优势 / 劣势</th>
+                <th colspan="10" class="grp">成长率补正（% · 点击排序）</th>
+                <th colspan="10" class="grp cls-grp-sep">职业保底 / 转职保底（每属性一列 · 点击排序）</th>
+                <th rowspan="2" class="cls-grp-sep">转职要求 / 技能 EXP</th>
+                <th rowspan="2" class="cls-grp-sep">固有特技</th>
+                <th rowspan="2">精通</th>
+              </tr>
+              <tr>
+                ${growthHeaders}
+                ${minHeaders}
+              </tr>
+            </thead>
+            ${bodiesHtml}
+          </table></div>
+        </section>`
+      : `<section class="alerts"><p class="txt">没有符合当前阶段、兵系、技能或优势属性条件的职业，可尝试切到「任一满足（OR）」或清空筛选。</p></section>`;
 
     const sourcesList = (D.sources || []).map(s =>
       `<li><a href="${U.esc(s.url)}" target="_blank" rel="noopener noreferrer">${U.esc(s.name)}</a>（${U.esc(s.url)}）</li>`
     ).join("");
 
-    return `<p class="lede">职业图鉴：整理全阶级职业的可用技能、<b>优势 / 劣势属性</b>、成长率补正（%）、<b>职业保底（转职保底，每属性一列）</b>、转职要求、固有特技与精通奖励。点击任意成长率或职业保底列头即可在<b>各自阶段（基础 / 初级 / 中级 / 上级 / 最上级 / 神将）内独立排序</b>；点击固有特技或精通技能可直接跳转 <a href="#skills" class="ent-link">技能图鉴</a>。</p>
+    return `<p class="lede">职业图鉴：单表整合全阶段职业的可用技能、<b>优势 / 劣势属性</b>、成长率补正（%）、<b>职业保底（转职保底，每属性一列）</b>、转职要求、<b>固有特技</b>与<b>精通奖励</b>（分列展示）。点击任意成长率或职业保底列头可在<b>各自阶段内独立排序</b>；点击固有特技或精通技能可直接跳转 <a href="#skills" class="ent-link">技能图鉴</a>。</p>
       ${focusBanner}
       <div class="filterbar">
-        <input type="search" id="clsQuery" data-cls-q placeholder="搜职业名、优势属性、特技、精通、转职要求，比如 重装、天翼、乘降术、流星" value="${U.esc(query)}" aria-label="搜索职业">
+        <input type="search" id="clsQuery" data-cls-q placeholder="搜职业名、兵系、优势属性、固有特技、精通、转职要求，比如 重装、天翼、乘降术、流星" value="${U.esc(query)}" aria-label="搜索职业">
         <div class="fchips">${tierChips}</div>
+        <div class="fchips">${familyChips}</div>
       </div>
       <section class="alerts skill-panel">
         <h2>按可用技能与优势属性筛选职业（Checkbox 多选）</h2>
@@ -284,7 +341,7 @@
         ${statCheckboxesHtml}
         ${modeHtml}
       </section>
-      ${groupsHtml}
+      ${unifiedSectionHtml}
       <details class="notes">
         <summary>数据来源与算法说明</summary>
         <ul>

@@ -372,6 +372,12 @@ def make_planner(name, target=None):
         for c, r in p.renown_req.items():
             if RENOWN < r:
                 p.exam_chance = dict(p.exam_chance or {}, **{c: 0})
+    # Lv35+ 逐级「改为考试」支持查算上级职业通过率（不加入 p.exam_options，不影响主路线规划）
+    for c in ADV_CLASSES.get(name, []):
+        if c not in p.exam_req:
+            req_adv = exam_req(name, c)
+            if req_adv:
+                p.exam_req[c] = req_adv
     p.exam_train_ranks = {}
     p.skip_pool = [
         c for c, x in _CLASSES.items()

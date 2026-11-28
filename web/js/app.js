@@ -789,6 +789,13 @@
         render();
         return;
       }
+      const clsFamily = e.target.closest("[data-cls-family]");
+      if (clsFamily) {
+        clearEntityFocusFor("classes");
+        store.state.classesFamily = clsFamily.dataset.clsFamily;
+        render();
+        return;
+      }
       const clsMode = e.target.closest("[data-cls-mode]");
       if (clsMode) {
         clearEntityFocusFor("classes");
@@ -814,6 +821,7 @@
       if (e.target.closest("[data-cls-clear]")) {
         clearEntityFocusFor("classes");
         store.state.classesTier = "全部";
+        store.state.classesFamily = "全部";
         store.state.classesSkills = [];
         store.state.classesStats = [];
         store.state.classesMatchMode = "all";
@@ -862,7 +870,13 @@
       if (expBtn) {
         const w = expBtn.closest(".fullwrap");
         const open = expBtn.textContent === "展开所有等级";
-        w.querySelectorAll("ol.full li:not(.done) details").forEach(d => { d.open = open; });
+        if (open) {
+          // 仅展开未完成的「升级」步骤本身的选择列表，不展开考试/跳过步骤，也不展开内部「改为考试 / 一键提前考」折叠
+          w.querySelectorAll("ol.full > li:not(.done):not(.isx) > .body > details.more").forEach(d => { d.open = true; });
+          w.querySelectorAll("ol.full details.exam-pick-fold, ol.full details.early-exam-fold").forEach(d => { d.open = false; });
+        } else {
+          w.querySelectorAll("ol.full > li:not(.done) details").forEach(d => { d.open = false; });
+        }
         expBtn.textContent = open ? "收起所有等级" : "展开所有等级";
         return;
       }
@@ -877,6 +891,29 @@
       }
 
       const chars = (DATA.route && DATA.route.chars) || [];
+      const rstStep = e.target.closest("[data-reset-step]");
+      if (rstStep) {
+        e.preventDefault();
+        const c = chars.find(x => U.slug(x) === rstStep.closest("[data-slug]").dataset.slug);
+        const s = c && c.steps.find(x => x.key === rstStep.closest("[data-key]").dataset.key);
+        if (c && s) {
+          store.setProg(c, s, p => { p.choice = undefined; });
+          render();
+        }
+        return;
+      }
+      const rstChar = e.target.closest("[data-reset-char-steps]");
+      if (rstChar) {
+        e.preventDefault();
+        const c = chars.find(x => U.slug(x) === rstChar.closest("[data-slug]").dataset.slug);
+        if (c) {
+          for (const s of (c.steps || [])) {
+            store.setProg(c, s, p => { if (p.choice !== undefined) p.choice = undefined; });
+          }
+          render();
+        }
+        return;
+      }
       const ap = e.target.closest("[data-apply]");
       if (ap) {
         const c = chars.find(x => U.slug(x) === ap.closest("[data-slug]").dataset.slug);
@@ -886,7 +923,30 @@
         render();
         return;
       }
-      const ee = e.target.closest("[data-early-exam-cls]");
+      const eeStage = e.target.closest("[data-early-exam-stage]");
+      if (eeStage) {
+        e.preventDefault();
+        const fold = eeStage.closest(".early-exam-fold");
+        const box = fold && fold.querySelector("[data-early-confirm-box]");
+        if (box) {
+          const desc = eeStage.dataset.earlyDesc || "";
+          box.innerHTML = `<div class="early-confirm-desc"><b>请确认以下 2 步联动修改：</b>${U.esc(desc)}</div>
+            <div class="early-confirm-acts">
+              <button type="button" class="btn pri" data-early-exam-apply data-early-exam-key="${U.esc(eeStage.dataset.earlyExamKey)}" data-early-exam-cls="${U.esc(eeStage.dataset.earlyExamCls)}" data-use-key="${U.esc(eeStage.dataset.useKey)}">确认同时修改这 2 步</button>
+              <button type="button" class="btn ghost" data-early-exam-cancel>取消</button>
+            </div>`;
+          box.style.display = "";
+        }
+        return;
+      }
+      const eeCancel = e.target.closest("[data-early-exam-cancel]");
+      if (eeCancel) {
+        e.preventDefault();
+        const box = eeCancel.closest("[data-early-confirm-box]");
+        if (box) { box.style.display = "none"; box.innerHTML = ""; }
+        return;
+      }
+      const ee = e.target.closest("[data-early-exam-apply]");
       if (ee) {
         const c = chars.find(x => U.slug(x) === ee.closest("[data-slug]").dataset.slug);
         const sEarly = c && c.steps.find(x => x.key === ee.dataset.earlyExamKey);

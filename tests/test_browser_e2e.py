@@ -262,12 +262,28 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('button[data-exp-preset="p0_gather"]')
         page.wait_for_timeout(80)
 
-        # 3) 职业图鉴：按阶级分组 + 可用技能 Checkbox 筛选（AND / OR + 清空）
+        # 3) 职业图鉴：统一单表 + 左侧按阶段合并列 + 固有特技/精通分列 + 兵系/可用技能/优势属性筛选 + 阶段内排序
         page.click('#domains a[data-domain="classes"]')
         page.wait_for_selector("#clsQuery")
+        self.assertEqual(page.locator("section[data-cls-unified]").count(), 1)
+        self.assertEqual(page.locator("section[data-cls-unified] table.cls-tbl").count(), 1)
         cls_txt = page.inner_text("#view")
-        for t in ("基础职业", "初级职业", "中级职业", "上级职业", "最上级职业", "神将职业"):
+        for t in ("基础", "初级", "中级", "上级", "最上级", "神将"):
             self.assertIn(t, cls_txt)
+        cls_hdrs = page.evaluate("""() => [...document.querySelectorAll('table.cls-tbl thead th')].map(th => th.textContent.trim())""")
+        self.assertIn("阶段", cls_hdrs)
+        self.assertIn("固有特技", cls_hdrs)
+        self.assertIn("精通", cls_hdrs)
+        tier_spans = page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('td[data-cls-tier-cell]')].map(td => [td.dataset.clsTierCell, td.rowSpan]))""")
+        self.assertEqual(tier_spans, {"基础": 2, "初级": 5, "中级": 12, "上级": 17, "最上级": 16, "神将": 8})
+        # 兵系快捷筛选（飞行系）
+        page.click('button[data-cls-family="飞行系"]')
+        page.wait_for_timeout(100)
+        fly_txt = page.inner_text("#view")
+        self.assertIn("天翼兵", fly_txt)
+        self.assertNotIn("萨满巫师", fly_txt)
+        page.click('button[data-cls-clear]')
+        page.wait_for_timeout(80)
         page.check('input[data-cls-skill="剑术"]')
         page.check('input[data-cls-skill="马术"]')
         page.wait_for_timeout(100)
@@ -278,7 +294,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(100)
         mid_txt = page.inner_text("#view")
         self.assertIn("轻骑兵", mid_txt)
-        self.assertNotIn("上级职业", mid_txt)
+        self.assertEqual(page.locator('tbody[data-cls-tier-sec="上级"]').count(), 0)
         page.click('button[data-cls-clear]')
         page.wait_for_timeout(100)
         self.assertIn("当前匹配 60 / 60", page.inner_text("#view"))
@@ -414,6 +430,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("全员下一步总览（主角优先 · 按 P 级 → 强度 → 名字排序", next_txt)
         self.assertIn("何时停下当前职业升级", next_txt)
         self.assertNotIn("下一次跳过", next_txt)
+        self.assertIn("用 剑客 升级到 Lv26 停下", next_txt)
 
         page.wait_for_selector('#who button[data-who="esmeralda"]')
         page.click('#routeTabs a[data-v="plan"]')
@@ -428,7 +445,15 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("Lv34 留作上级转职停止", plan_txt)
         self.assertIn("严格更优", plan_txt)
 
-        # 聚焦杨界验证「改考其他单中级对比（替 萨满巫师 -> 牧师）」及折叠式考试选择器、等级+考试标签与提前考按钮
+        # 聚焦迪托利希：验证 Lv35+ 出现上级职业考试选项（侍道 / 勇士 / 游侠）及「含上级职业」提示
+        page.click('#who button[data-who="dietrich"]')
+        page.wait_for_timeout(150)
+        page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
+        dt_txt = page.inner_text("#view")
+        self.assertIn("含上级职业", dt_txt)
+        self.assertIn("上级 考试（到 侍道）", dt_txt)
+
+        # 聚焦杨界验证「改考其他单中级对比（替 萨满巫师 -> 牧师）」、折叠式考试选择器、以及两步显式确认的提前考联动试改
         page.click('#who button[data-who="yokai"]')
         page.wait_for_timeout(150)
         self.assertGreater(page.locator("details.exam-pick-fold").count(), 0)
@@ -437,17 +462,50 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("改考其他单中级对比（替换 萨满巫师", yk_txt)
         self.assertIn("Lv26 考试", yk_txt)
         self.assertIn("考试（到 牧师）", yk_txt)
-        self.assertIn("提前考 牧师", yk_txt)
+        self.assertIn("想换本步更高的未考职业？", yk_txt)
+        self.assertIn("改用 牧师", yk_txt)
+        # 点选联动试改：第一步仅展开显式预览确认框，不静默改写；第二步点击确认后生效，再点撤销全部恢复
+        stage_btn = page.locator('button[data-early-exam-stage][data-early-exam-cls="牧师"]').first
+        stage_btn.click()
+        page.wait_for_timeout(80)
+        self.assertIn("请确认以下 2 步联动修改", page.inner_text("#view"))
+        self.assertEqual(page.locator("button[data-reset-char-steps]").count(), 0, "点击预览前不应静默修改步骤")
+        page.locator('button[data-early-exam-apply][data-early-exam-cls="牧师"]').first.click()
+        page.wait_for_timeout(100)
+        self.assertGreater(page.locator("button[data-reset-char-steps]").count(), 0)
+        page.locator("button[data-reset-char-steps]").first.click()
+        page.wait_for_timeout(100)
+        self.assertEqual(page.locator("button[data-reset-char-steps]").count(), 0)
 
-        # 聚焦艾丝梅拉尔达：P0 不计金币成本自动推荐 Lv21 天翼兵 + Lv30 重装步兵，确认「展开所有等级」不勾已完成
+        # 聚焦艾丝梅拉尔达：方案卡显示到多少等级/对比口径/乱数消耗差异；「展开所有等级」不勾已完成、不展开考试步骤与「改为考试」折叠；同分步无无用提前考按钮
         page.click('#who button[data-who="esmeralda"]')
         page.wait_for_timeout(150)
+        es_card_txt = page.inner_text("#sec-decision-esmeralda")
+        self.assertIn("到 Lv", es_card_txt)
+        self.assertIn("对比口径", es_card_txt)
+        self.assertIn("乱数消耗", es_card_txt)
         page.click('button[data-expand-all]')
         page.wait_for_timeout(100)
         sd_el = page.query_selector('.fullwrap input.sd')
         if sd_el:
             self.assertFalse(sd_el.is_checked(), "展开所有等级不应自动勾选显示已经走过的步骤")
-        self.assertIn("预选", page.inner_text("#view"))
+        expand_chk = page.evaluate("""() => ({
+          openExamSteps: document.querySelectorAll('ol.full > li.isx:not(.done) > .body > details.more[open]').length,
+          openExamFolds: document.querySelectorAll('ol.full details.exam-pick-fold[open]').length,
+          openEarlyFolds: document.querySelectorAll('ol.full details.early-exam-fold[open]').length,
+          openLevelSteps: document.querySelectorAll('ol.full > li:not(.done):not(.isx) > .body > details.more[open]').length,
+        })""")
+        self.assertGreater(expand_chk["openLevelSteps"], 0)
+        self.assertEqual(expand_chk["openExamSteps"], 0, "展开所有等级不应展开考试/跳过步骤")
+        self.assertEqual(expand_chk["openExamFolds"], 0, "展开所有等级不应展开内部「改为考试」折叠")
+        self.assertEqual(expand_chk["openEarlyFolds"], 0, "展开所有等级不应展开内部「提前考」折叠")
+        self.assertIn("当前选择", page.inner_text("#view"))
+        # 验证艾丝梅拉尔达 Lv28->29（所有职业同分）不存在无用的提前考按钮
+        self.assertEqual(
+            page.locator('ol.full li[data-key="9"] details.early-exam-fold').count(),
+            0,
+            "全职业同分的等级不应出现无用的提前考按钮",
+        )
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         es_txt = page.inner_text("#view")
         self.assertIn("考试（到 天翼兵）（新职业", es_txt)

@@ -39,6 +39,7 @@
       itemsTab: "all", // all | tiers | shops | barter | materials
       itemsWeaponTier: "全部", // 全部 | SS | S | A | B
       classesTier: "全部",
+      classesFamily: "全部",
       classesSkills: [],
       classesStats: [],
       classesMatchMode: "all", // all | any

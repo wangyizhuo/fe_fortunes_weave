@@ -299,6 +299,15 @@
           : "";
 
         const finalVec = (opt.statVec || []).map((v, i) => `${ST[i]}+${v}`).join(" ");
+        const scopeText = opt.scopeText || `到 Lv${opt.endLevel}（用 ${opt.seedsUsed ?? "?"} 个乱数）`;
+        const seedDiffList = opt.seedDiff || [];
+        const seedDiffHtml = isBase
+          ? `<div class="hint">🎯 <b>规划口径</b>：${U.esc(scopeText)}</div>`
+          : `<div class="hint">🎯 <b>对比口径</b>：${U.esc(scopeText)}</div>${
+              seedDiffList.length
+                ? `<div class="hint">🎲 <b>乱数消耗差异（${seedDiffList.length} 处）</b>：${seedDiffList.map(x => U.esc(x)).join("；")}</div>`
+                : `<div class="hint">🎲 <b>乱数消耗</b>：<span class="ok">与旧路线消耗相同乱数</span>（所有考试/跳过均占用同一批乱数）</div>`
+            }`;
         const optTid = `opt:${pr.name}:${opt.id}`;
         const optLbl = `${pr.name}（${pr.tier}）· ${opt.title}`;
 
@@ -307,11 +316,12 @@
             <div class="rp-opt-head">
               <input type="radio" name="${U.esc(radioPrefix || "rpick-")}${U.esc(U.slug({ name: pr.name }))}" value="${U.esc(opt.id)}" data-rpick="${U.esc(pr.name)}"${picked ? " checked" : ""}>
               <b>${U.esc(opt.title)}</b>
-              <span class="cat-pill">${U.esc(opt.tag)}</span>
+              <span class="cat-pill">${U.esc(opt.tag)} · 到 Lv${opt.endLevel}${opt.seedsUsed != null ? ` · ${opt.seedsUsed}乱数` : ""}</span>
               <span class="r">${renderCommentBtn(optTid, optLbl, "批注此方案")}</span>
             </div>
             <div class="rp-opt-body">
               ${slHtml}
+              ${seedDiffHtml}
               <div class="rp-sdiff"><span class="lab">相对旧路线 9 项能力差</span><div class="sdiff-list">${renderStatDiffChips(d.statDiff, isBase)}</div></div>
               ${metricsHtml}
               ${promoHtml}
@@ -349,32 +359,28 @@
         ? (groups.find(g => g.classes.includes(row.choice) || RL.resultOf(s, row.choice) === g) || null)
         : null;
       const ownedNow = new Set(row.ownedBefore || []);
-      const earlyBtns = [];
-      const seenEarly = new Set();
+      const isModified = row.choice !== RL.recOf(s);
+      const origLabel = s.exam ? (s.cls ? `考试（到 ${s.cls}）` : "跳过") : `用 ${s.cls} 升级`;
+      const curLabel = row.r.exam ? (row.r.examCls ? `考试（到 ${row.r.examCls}）` : "跳过") : `用 ${row.choice} 升级`;
+      const modBarHtml = isModified
+        ? `<div class="step-mod-bar"><span>⚠️ <b>本步已手动修改</b>：当前为 <b>${U.esc(curLabel)}</b>${row.missing ? ' <span class="changed">（还没考到）</span>' : ""}；原规划为 <b>${U.esc(origLabel)}</b></span><button type="button" class="btn ghost" data-reset-step>↩ 恢复原规划</button></div>`
+        : "";
 
       const o = groups.map(g => {
         const val = g.classes.includes(s.cls) ? s.cls : (g.classes.find((x, i) => g.owned[i] || ownedNow.has(x)) || g.classes[0]);
         const have = s.src === "record" ? g.classes : g.classes.filter((x, i) => g.owned[i] || ownedNow.has(x));
         const need = s.src === "record" ? [] : g.classes.filter((x, i) => !g.owned[i] && !ownedNow.has(x));
-        for (const nc of need) {
-          if (seenEarly.has(nc)) continue;
-          seenEarly.add(nc);
-          const slot = w ? RL.findEarlyExamSlot(c, w, s.key, nc) : null;
-          if (slot) {
-            earlyBtns.push(`<button type="button" class="btn ghost" data-early-exam-key="${U.esc(slot.key)}" data-early-exam-cls="${U.esc(nc)}" data-use-key="${U.esc(s.key)}" title="把前面较差的乱数改为考${U.esc(nc)}，并把这一步改为用${U.esc(nc)}升级"><span>🎯 在前面最差乱数 Lv${slot.lv}（${slot.score}分，判定 ${slot.roll}%${slot.pct != null ? ` / 估 ${slot.pct}%` : ""}）提前考 <b>${U.esc(nc)}</b>，这里改用 ${U.esc(nc)}</span></button>`);
-          }
-        }
         const label = clsList(have, " / ") + (need.length ? `<span class="need">${have.length ? "　" : ""}要先考试：${clsList(need, " ")}</span>` : "");
-        const on = row.choice === val || (!row.r.exam && row.r.classes && RL.resultOf(s, val) === row.r);
+        const on = row.choice === val || (!row.missing && !row.r.exam && row.r.classes && RL.resultOf(s, val) === row.r);
         let gainBody = "";
         let numBody = `${g.cnt}点 · ${g.score}分`;
         if (on) {
-          gainBody = `<span class="tag ok">预选</span> ${U.esc(g.gains.join(" ") || "—")}`;
+          gainBody = `<span class="tag ok">当前选择</span> ${U.esc(g.gains.join(" ") || "—")}`;
         } else if (baseG) {
           const df = RL.diffOptionGains(g.gains, baseG.gains, ST);
           const chips = df.diffItems.length
             ? df.diffItems.map(x => `<span class="sdiff ${x.delta > 0 ? "up" : "dn"}">${U.esc(x.stat)}${x.delta > 0 ? "+" : ""}${x.delta}</span>`).join(" ")
-            : `<span class="sdiff eq">与预选相同</span>`;
+            : `<span class="sdiff eq">与当前相同</span>`;
           gainBody = `<span title="绝对加点：${U.esc(g.gains.join(" ") || "—")}（${g.cnt}点·${g.score}分）">${chips}</span>`;
           const dCnt = g.cnt - baseG.cnt;
           const dSc = g.score - baseG.score;
@@ -387,13 +393,16 @@
 
       const curExamCls = row.r.exam ? (row.r.examCls || "") : "";
       const passExams = RL.passableExamChoices(s, row.ownedBefore);
+      const hasAdvExam = passExams.some(e => e.tier === "上级");
       const examOpts = passExams.map(e => {
         const val = (s.exam && s.cls === e.cls) ? "exam" : ("exam:" + e.cls);
         const checked = row.r.exam && curExamCls === e.cls;
-        return `<label class="opt"><input type="radio" name="${name}" value="${U.esc(val)}" data-f="pick"${checked ? " checked" : ""}><span><span class="oc">考试（到 ${clsLink(e.cls)}）</span>　这一步不升级（判定值 ${s.roll ?? "—"}%${e.pct != null ? ` / 估 ${e.pct}%` : ""} · ${floorBadgeOf(c.name, e.cls, s.exam && s.cls === e.cls ? s.floor : null)}）</span><span class="on">考试</span></label>`;
+        const tierBadge = e.tier === "上级" ? `<span class="tag warn">上级</span> ` : "";
+        return `<label class="opt"><input type="radio" name="${name}" value="${U.esc(val)}" data-f="pick"${checked ? " checked" : ""}><span><span class="oc">${tierBadge}考试（到 ${clsLink(e.cls)}）</span>　这一步不升级（判定值 ${s.roll ?? "—"}%${e.pct != null ? ` / 估 ${e.pct}%` : ""} · ${floorBadgeOf(c.name, e.cls, s.exam && s.cls === e.cls ? s.floor : null)}）</span><span class="on">${e.tier === "上级" ? "上级考" : "考试"}</span></label>`;
       }).join("");
+      const advSuffix = hasAdvExam ? " · 含上级职业" : "";
       const examFold = passExams.length
-        ? `<details class="exam-pick-fold"${row.r.exam && curExamCls ? " open" : ""}><summary>${row.r.exam && curExamCls ? `当前选择：考试（到 ${U.esc(curExamCls)}）· 点此改考其他职业（共 ${passExams.length} 个可考）` : `🎯 改为考试（不升级 · 展开 ${passExams.length} 个可考职业）`}</summary><div class="exam-pick-list">${examOpts}</div></details>`
+        ? `<details class="exam-pick-fold"${row.r.exam && curExamCls ? " open" : ""}><summary>${row.r.exam && curExamCls ? `当前选择：考试（到 ${U.esc(curExamCls)}）· 点此改考其他职业（共 ${passExams.length} 个可考${advSuffix}）` : `🎯 改为考试（不升级 · 展开 ${passExams.length} 个可考职业${advSuffix}）`}</summary><div class="exam-pick-list">${examOpts}</div></details>`
         : "";
       const skipVal = (s.exam && s.cls) ? "exam:" : "exam";
       const skipChecked = row.r.exam && !curExamCls;
@@ -407,11 +416,20 @@
         ? `<div class="hint" style="margin-top:4px">本步考不过：${failTargets.map(e => `<b>${clsLink(e.cls)}</b>（估 ${e.pct ?? "—"}% ≤ 判定 ${s.roll ?? "—"}% · ${floorBadgeOf(c.name, e.cls)}）`).join("、")}</div>`
         : "";
 
-      const earlyHtml = earlyBtns.length
-        ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${earlyBtns.join("")}</div>`
+      // 仅针对「本步严格更优（加权分更高或同分点数更多）」的未考职业提供一键联动试改（两步显式确认，绝不静默改写）
+      const shortcuts = (!row.r.exam && w) ? RL.collectEarlyExamShortcuts(c, w, s, baseG, row.ownedBefore, ST) : [];
+      const bestDSc = shortcuts.length ? shortcuts[0].dScore : 0;
+      const earlyHtml = shortcuts.length
+        ? `<details class="early-exam-fold"><summary>⚡ 想换本步更高的未考职业？（共 ${shortcuts.length} 个未考职业在本步更优，最高 ${U.sgn(bestDSc)} 分）</summary><div class="early-exam-body"><div class="hint" style="margin-bottom:6px"><b>用途</b>：如果你想在本步改用下面某个「还没考到」的更高加点职业，直接点上面单选会提示缺职业。这里帮你找到前面最差的一次升级乱数，<b>点选后会先预览两步联动修改，再由你显式确认</b>（把前面最差升级改成考试 + 本步切换为该职业升级）。</div><div class="early-exam-btns">${shortcuts.map(sc => {
+            const gainTxt = `${sc.diffText}（${U.sgn(sc.dCnt)}点 · ${U.sgn(sc.dScore)}分）`;
+            const pctTxt = sc.slot.pct != null ? `估 ${sc.slot.pct}% / ` : "";
+            const previewDesc = `① 把前面最差乱数 Lv${sc.slot.lv}（原升级 ${sc.slot.score} 分）改为「考试：${sc.cls}」（${pctTxt}判定 ${sc.slot.roll}%）；② 把本步 Lv${row.frm}→${row.to} 改为「用 ${sc.cls} 升级」（本步变化：${gainTxt}）。`;
+            return `<button type="button" class="btn ghost" data-early-exam-stage data-early-exam-key="${U.esc(sc.slot.key)}" data-early-exam-cls="${U.esc(sc.cls)}" data-use-key="${U.esc(s.key)}" data-early-desc="${U.esc(previewDesc)}"><span>🎯 改用 <b>${U.esc(sc.cls)}</b>（本步 <b class="ok">${U.esc(sc.diffText)}</b> · ${U.sgn(sc.dScore)}分）← 占前面 Lv${sc.slot.lv}（${sc.slot.score}分，${pctTxt}判 ${sc.slot.roll}%）</span></button>`;
+          }).join("")}</div><div class="early-exam-confirm" data-early-confirm-box style="display:none"></div></div></details>`
         : "";
+
       const curVal = row.r.exam ? (curExamCls ? ((s.exam && s.cls === curExamCls) ? "exam" : ("exam:" + curExamCls)) : skipVal) : row.choice;
-      return `<div class="opts" role="radiogroup" aria-label="这一步的选择">${o}${skipOpt}${examFold}</div>${failHintHtml}${earlyHtml}<button type="button" class="btn pri" data-apply data-cur="${U.esc(curVal)}" data-lv="${s.exam ? "这一步" : `Lv${row.frm}→${row.to}`}" style="display:none">确认更改</button>`;
+      return `${modBarHtml}<div class="opts" role="radiogroup" aria-label="这一步的选择">${o}${skipOpt}${examFold}</div>${failHintHtml}${earlyHtml}<button type="button" class="btn pri" data-apply data-cur="${U.esc(curVal)}" data-lv="${s.exam ? "这一步" : `Lv${row.frm}→${row.to}`}" style="display:none">确认更改</button>`;
     }
 
     function examBox(c, s) {
@@ -538,7 +556,7 @@
             : "";
           return `<div class="next-step-line"><span class="sev warn">立刻停下</span> <b>Lv${st.lv}</b> → ${actionHtml}</div>${folHtml}`;
         }
-        return `<div class="next-step-line"><span class="sev ok">直升 ${st.stepsAway} 级</span> <b>到 Lv${st.lv} 停下</b>（先用 ${row.curClass ? clsLink(row.curClass) : "原职业"} 升级）</div><div class="next-step-line">→ ${actionHtml}</div>`;
+        return `<div class="next-step-line"><span class="sev ok">直升 ${st.stepsAway} 级</span> <span>用 ${row.curClass ? clsLink(row.curClass) : "原职业"} 升级到 <b>Lv${st.lv}</b> 停下</span></div><div class="next-step-line">→ ${actionHtml}</div>`;
       };
 
       const fmtTrain = row => {
@@ -728,16 +746,19 @@
 
         // 逐级列表
         const nd = w.rows.filter(r => r.done).length;
-        const fullList = `<div class="fullwrap"><div class="acts"><button type="button" class="btn ghost" data-expand-all>展开所有等级</button>${nd ? `<label class="showdone"><input type="checkbox" class="sd"> 显示已经走过的 ${nd} 步</label>` : ""}</div><ol class="full">${w.rows.map(row => {
+        const nMod = w.rows.filter(r => r.choice !== RL.recOf(r.s)).length;
+        const fullList = `<div class="fullwrap"><div class="acts"><button type="button" class="btn ghost" data-expand-all>展开所有等级</button>${nd ? `<label class="showdone"><input type="checkbox" class="sd"> 显示已经走过的 ${nd} 步</label>` : ""}${nMod ? `<button type="button" class="btn ghost" data-reset-char-steps>↩ 撤销本角色全部 ${nMod} 处手动修改</button>` : ""}</div><ol class="full">${w.rows.map(row => {
           const s = row.s, r = row.r;
           const exCls = r.exam ? (r.examCls || "") : "";
           const isOrigExam = r.exam && s.exam && s.cls === exCls;
           const customExamPct = r.exam && exCls && !isOrigExam ? ((s.routes && s.routes.exams || []).find(e => e.cls === exCls)?.pct ?? null) : s.pct;
           const curP = isOrigExam && s.curPct != null ? s.curPct : customExamPct;
+          const isMod = row.choice !== RL.recOf(s);
+          const origName = s.exam ? (s.cls ? `考 ${s.cls}` : "跳过") : s.cls;
           return `<li class="${row.done ? "done" : ""} ${r.exam ? "isx" : ""}" data-key="${s.key}">
             <input type="checkbox" data-f="done" id="d-${U.keyOf(c, s)}"${row.done ? " checked" : ""} aria-label="已完成">
             <label class="lvl" for="d-${U.keyOf(c, s)}">${r.exam ? `Lv${row.frm} ${exCls ? "考试" : "跳过"}` : `Lv${row.frm}→${row.to}`}</label>
-            <div class="body">${r.exam ? `${exCls ? "考试（到 " + clsLink(exCls) + "）" : (s.skipNone ? `跳过 <span class="changed">没有可用的初级考试</span>` : s.skipFail && s.skipFail.length ? `跳过（考 ${clsList(s.skipFail, " / ")}，会考不过，不拿职业）` : s.skipCls ? `跳过（只能考 ${clsLink(s.skipCls)}，会考过，用掉一个可跳过的职业，还剩 ${s.skipLeft} 个）` : "跳过")}<span class="hint">　判定值 ${s.roll}%${exCls && curP != null ? `｜当前预估 ${curP}%` : ""}${isOrigExam && s.skillSummary ? `｜当前：${U.esc(s.skillSummary)}` : ""}${isOrigExam && s.renown ? `｜要名声 Lv${s.renown}` : ""}</span>${exCls ? ` · ${floorBadgeOf(c.name, exCls, isOrigExam ? s.floor : null)}` : ""}${isOrigExam && s.minReqText ? ` <span class="changed">🎯 ${U.esc(s.minReqText)}</span>` : (isOrigExam && s.train ? (s.trainOk ? ` <span class="changed">🎯 Lv${s.trainLv} 考试前练好：${U.esc(s.train.join("、"))}</span>` : ` <span class="changed">技能差：${U.esc(s.train.join("、"))}（不练，按实际成功率）</span>`) : "")}${!exCls ? smHint(c, s) : ""}${isOrigExam && s.use ? `<span class="hint">　之后到 Lv${c.planTo} 用它升级：${fmtUsedLevels(s.use[0], s.use[3], s.use[4], !!(s.floor && s.floor.length))}${s.use[0] ? `（${U.esc(s.use[1])}，${U.sgn(s.use[2])} 分）` : ""}</span>` : ""}` : `<b>${clsText(RL.eqName(row))}</b>　${U.esc(r.gains.join(" ") || "—")}`}${row.choice !== RL.recOf(s) ? ` <span class="changed">已改</span>` : ""}${row.missing ? ` <span class="changed">还没考到</span>` : ""}${row.fail ? ` <span class="changed">估计考不过</span>` : ""}
+            <div class="body">${r.exam ? `${exCls ? "考试（到 " + clsLink(exCls) + "）" : (s.skipNone ? `跳过 <span class="changed">没有可用的初级考试</span>` : s.skipFail && s.skipFail.length ? `跳过（考 ${clsList(s.skipFail, " / ")}，会考不过，不拿职业）` : s.skipCls ? `跳过（只能考 ${clsLink(s.skipCls)}，会考过，用掉一个可跳过的职业，还剩 ${s.skipLeft} 个）` : "跳过")}<span class="hint">　判定值 ${s.roll}%${exCls && curP != null ? `｜当前预估 ${curP}%` : ""}${isOrigExam && s.skillSummary ? `｜当前：${U.esc(s.skillSummary)}` : ""}${isOrigExam && s.renown ? `｜要名声 Lv${s.renown}` : ""}</span>${exCls ? ` · ${floorBadgeOf(c.name, exCls, isOrigExam ? s.floor : null)}` : ""}${isOrigExam && s.minReqText ? ` <span class="changed">🎯 ${U.esc(s.minReqText)}</span>` : (isOrigExam && s.train ? (s.trainOk ? ` <span class="changed">🎯 Lv${s.trainLv} 考试前练好：${U.esc(s.train.join("、"))}</span>` : ` <span class="changed">技能差：${U.esc(s.train.join("、"))}（不练，按实际成功率）</span>`) : "")}${!exCls ? smHint(c, s) : ""}${isOrigExam && s.use ? `<span class="hint">　之后到 Lv${c.planTo} 用它升级：${fmtUsedLevels(s.use[0], s.use[3], s.use[4], !!(s.floor && s.floor.length))}${s.use[0] ? `（${U.esc(s.use[1])}，${U.sgn(s.use[2])} 分）` : ""}</span>` : ""}` : `<b>${clsText(RL.eqName(row))}</b>　${U.esc(r.gains.join(" ") || "—")}`}${isMod ? ` <span class="changed" title="原规划：${U.esc(origName)}">已改（原：${U.esc(origName)}）</span> <button type="button" class="btn ghost step-reset-inline" data-reset-step>↩ 恢复</button>` : ""}${row.missing ? ` <span class="changed">还没考到</span>` : ""}${row.fail ? ` <span class="changed">估计考不过</span>` : ""}
               ${row.done ? "" : `<details class="more"><summary>选择</summary>${optsHtml(c, s, row, "f", w)}</details>`}</div>
             <span class="sc">${r.exam ? "—" : U.PW(r.cnt, r.score)}</span></li>`;
         }).join("")}</ol></div>`;

@@ -253,12 +253,36 @@ def _pack_option(
     bv = baseline_summary["statVec"]
     sdiff = [sv[i] - bv[i] for i in range(9)]
     end_lv = p.level + sum(1 for a, _ in acts if a == "升级")
+    seeds_used = len(acts)
+    base_acts = baseline_summary.get("acts")
+    base_end_lv = baseline_summary.get("endLevel", end_lv)
+    base_seeds = baseline_summary.get("seeds", seeds_used)
+    seed_diff_list: list[str] = []
+    if opt_id != "old_baseline" and base_acts is not None:
+        from compare import exam_seed_summary, seed_diff
+        seed_diff_list = exam_seed_summary(seed_diff(p, acts, base_acts), "此方案", "旧路线")
+
+    if opt_id == "old_baseline":
+        scope_text = f"到 Lv{end_lv}（用 {seeds_used} 个乱数 · 当前路线基准）"
+    elif seeds_used == base_seeds and not seed_diff_list:
+        scope_text = f"同 {seeds_used} 个乱数 · 到 Lv{end_lv}（与旧路线消耗相同乱数）"
+    elif seeds_used == base_seeds and end_lv == base_end_lv:
+        scope_text = f"同 {seeds_used} 个乱数 · 均到 Lv{end_lv}（考试/跳过乱数有区别：{len(seed_diff_list)} 处）"
+    elif seeds_used == base_seeds:
+        scope_text = f"同 {seeds_used} 个乱数 · 此方案到 Lv{end_lv} vs 旧路线到 Lv{base_end_lv}（乱数消耗有区别：{len(seed_diff_list)} 处）"
+    else:
+        scope_text = f"此方案用 {seeds_used} 个乱数到 Lv{end_lv} vs 旧路线用 {base_seeds} 个乱数到 Lv{base_end_lv}（乱数窗口有区别）"
 
     return {
         "id": opt_id,
         "tag": tag,
         "title": _title_from_exams(exams, skips),
         "summaryNote": summary_note,
+        "scopeText": scope_text,
+        "seedsUsed": seeds_used,
+        "baselineEndLevel": base_end_lv,
+        "baselineSeedsUsed": base_seeds,
+        "seedDiff": seed_diff_list,
         "exams": exams,
         "skips": skips,
         "endLevel": end_lv,
@@ -373,6 +397,9 @@ def build_route_proposals() -> list[dict[str, Any]]:
         old_obj = old_net + old_mastery * pol.mastery_pts_per_lv
 
         baseline_summary = {
+            "acts": old_acts,
+            "endLevel": p_old.level + sum(1 for a, _ in old_acts if a == "升级"),
+            "seeds": len(old_acts),
             "statVec": old_tot_g,
             "rawPoints": sum(old_tot_g),
             "statWeighted": float(old_plan.total),
