@@ -314,5 +314,40 @@ test("walk supports custom exam:<cls> choices and findEarlyExamSlot picks worst 
   assert.equal(Boolean(w1.rows[2].missing), false);
 });
 
+test("passableExamChoices preserves tier and collectEarlyExamShortcuts filters out non-improving classes", () => {
+  const char = {
+    name: "测试角色",
+    level: 34,
+    curClass: "剑客",
+    owned: ["剑客"],
+    planFrom: 34,
+    steps: [
+      {
+        key: "1", src: "plan", exam: false, cls: "剑客", frm: 34, gains: ["HP", "幸"], cnt: 2, score: 8, roll: 20.0,
+        routes: { exams: [{ cls: "侍道", tier: "上级", pct: 100, pass: true }, { cls: "猎兵", tier: "中级", pct: 100, pass: true }, { cls: "重装步兵", tier: "中级", pct: 100, pass: true }] },
+        opts: [{ classes: ["剑客"], owned: [true], gains: ["HP", "幸"], cnt: 2, score: 8 }],
+      },
+      {
+        key: "2", src: "plan", exam: false, cls: "剑客", frm: 35, gains: ["力", "速"], cnt: 2, score: 12, roll: 50.0,
+        routes: { exams: [{ cls: "侍道", tier: "上级", pct: 100, pass: true }] },
+        opts: [
+          { classes: ["重装步兵"], owned: [false], gains: ["力", "速", "防"], cnt: 3, score: 16 },
+          { classes: ["剑客", "猎兵"], owned: [true, false], gains: ["力", "速"], cnt: 2, score: 12 },
+        ],
+      },
+    ],
+  };
+  const w = RL.walk(char, {}, {});
+  const pass = RL.passableExamChoices(char.steps[1], w.rows[1].ownedBefore);
+  assert.equal(pass[0].cls, "侍道");
+  assert.equal(pass[0].tier, "上级");
 
-
+  // 猎兵 is tied with 剑客 (12分/2点) so must be excluded; 重装步兵 is strictly better (+4分/+1点) so included
+  const baseG = char.steps[1].opts[1];
+  const scs = RL.collectEarlyExamShortcuts(char, w, char.steps[1], baseG, w.rows[1].ownedBefore);
+  assert.deepEqual(scs.map(x => x.cls), ["重装步兵"]);
+  assert.equal(scs[0].dScore, 4);
+  assert.equal(scs[0].dCnt, 1);
+  assert.equal(scs[0].diffText, "防+1");
+  assert.equal(scs[0].slot.key, "1");
+});

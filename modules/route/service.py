@@ -30,22 +30,28 @@ def gain_names(g: list[int] | tuple[int, ...]) -> list[str]:
 
 
 def step_routes(name: str, p: Any, step: int, lv: int, have: list[str]) -> dict[str, Any]:
-    """每一级的四种走法（正常/转职/考试/跳过），使用精确 exam_ok 避免浮点舍入偏差。"""
+    """每一级的四种走法（正常/转职/考试/跳过），Lv35+ 自动纳入可考上级职业，使用精确 exam_ok 避免浮点舍入偏差。"""
     roll = round(p.exam_value(step), 2)
+    exam_pool = list(R.EXAM_OPTIONS[name])
+    if lv >= 35:
+        for adv_cls in R.ADV_CLASSES.get(name, []):
+            if adv_cls not in exam_pool:
+                exam_pool.append(adv_cls)
     exams = []
-    for cls in R.EXAM_OPTIONS[name]:
+    for cls in exam_pool:
         if cls in have:
             continue
         pct = p.exam_pct(cls, lv)
         sc = p.result(step, lv, cls)[0]
+        tier = _TIER.get(cls, "中级")
         exams.append({
             "cls": cls,
-            "tier": _TIER.get(cls, "中级"),
+            "tier": tier,
             "pct": pct,
             "pass": None if pct is None else p.exam_ok(step, cls, lv),
             "s": sc,
         })
-    exams.sort(key=lambda e: (e["pass"] is not True, -(e["pct"] or 0)))
+    exams.sort(key=lambda e: (e["pass"] is not True, -_TIER_RANK.get(e["tier"], 0), -(e["pct"] or 0)))
     fut = [max(p.result(j, lv, c)[0] for c in have) for j in range(step + 1, step + 16)]
     return {
         "roll": roll,
@@ -143,7 +149,8 @@ def build_route_data() -> dict[str, Any]:
         ct = get_character_tier(name, tiers_data)
         # 严格以 R.OWNED 为单一数据源（移除已过时的 CUR_CLASS_EXTRA 脏补丁）
         owned = list(dict.fromkeys(R.OWNED.get(name, [])))
-        opts_pool = list(dict.fromkeys(owned + R.EXAM_OPTIONS.get(name, [])))
+        adv_for_char = R.ADV_CLASSES.get(name, []) if R.TARGET.get(name, 0) >= 35 else []
+        opts_pool = list(dict.fromkeys(owned + R.EXAM_OPTIONS.get(name, []) + adv_for_char))
         c: dict[str, Any] = {
             "name": name,
             "isLord": name == current_lord,
@@ -478,7 +485,8 @@ def build_route_data() -> dict[str, Any]:
             lv = p.level
             for r in plan.rows:
                 exam = r.action != "升级"
-                pool = list(dict.fromkeys(have + list(R.EXAM_OPTIONS[name])))
+                adv_step = list(R.ADV_CLASSES.get(name, [])) if lv >= 35 else []
+                pool = list(dict.fromkeys(have + list(R.EXAM_OPTIONS[name]) + adv_step))
                 opts = grouped_options(name, p.seed_at(r.step), lv, pool, have, w)
                 have_before = list(have)
                 if exam and r.cls in R.EXAM_OPTIONS[name] and r.cls not in have:

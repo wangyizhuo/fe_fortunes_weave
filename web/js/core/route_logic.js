@@ -611,10 +611,10 @@
     for (const e of list) {
       if (!e || !e.cls || e.pass === false || ownedSet.has(e.cls) || seen.has(e.cls)) continue;
       seen.add(e.cls);
-      out.push({ cls: e.cls, pct: e.pct ?? null, pass: e.pass !== false });
+      out.push({ cls: e.cls, tier: e.tier || "", pct: e.pct ?? null, pass: e.pass !== false });
     }
     if (s && s.exam && s.cls && !ownedSet.has(s.cls) && !seen.has(s.cls)) {
-      out.unshift({ cls: s.cls, pct: s.pct ?? null, pass: s.pct == null || s.roll < s.pct });
+      out.unshift({ cls: s.cls, tier: "", pct: s.pct ?? null, pass: s.pct == null || s.roll < s.pct });
     }
     return out;
   }
@@ -645,11 +645,44 @@
     return best;
   }
 
+  function collectEarlyExamShortcuts(c, w, s, baseG, ownedBefore, stats = U.DEFAULT_STATS) {
+    if (!c || !w || !s || !baseG || s.src === "record") return [];
+    const ownedNow = new Set(ownedBefore || []);
+    const seen = new Set();
+    const out = [];
+    for (const g of (s.opts || [])) {
+      const dScore = (g.score ?? 0) - (baseG.score ?? 0);
+      const dCnt = (g.cnt ?? 0) - (baseG.cnt ?? 0);
+      if (!(dScore > 0 || (dScore === 0 && dCnt > 0))) continue;
+      const need = (g.classes || []).filter((x, i) => !(g.owned && g.owned[i]) && !ownedNow.has(x));
+      if (!need.length) continue;
+      const df = diffOptionGains(g.gains, baseG.gains, stats);
+      for (const nc of need) {
+        if (seen.has(nc)) continue;
+        seen.add(nc);
+        const slot = findEarlyExamSlot(c, w, s.key, nc);
+        if (!slot) continue;
+        out.push({
+          cls: nc,
+          slot,
+          dScore,
+          dCnt,
+          diffText: df.text,
+          gains: g.gains || [],
+          score: g.score ?? 0,
+          cnt: g.cnt ?? 0,
+        });
+      }
+    }
+    out.sort((a, b) => (b.dScore - a.dScore) || (b.dCnt - a.dCnt) || (a.slot.score - b.slot.score));
+    return out;
+  }
+
   return {
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, eqName,
     examVerdict, walk, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
     resolveRoutePick, summarizeRoutePicks, formatRoutePicksExport,
     tierOrderOf, sortCharsByTier, groupCharsByTier, summarizeNextActions, summarizeOptionHighlights, diffOptionGains,
-    passableExamChoices, findEarlyExamSlot,
+    passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
   };
 });

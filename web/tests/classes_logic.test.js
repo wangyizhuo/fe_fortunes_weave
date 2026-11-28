@@ -158,3 +158,21 @@ test("groupClassesByTier sorts strictly within each tier without mixing tiers", 
 
   assert.equal(CL.minStatsTotal(mixed[4].minStats), 45);
 });
+
+test("filterClasses filters by family and summarizeClasses counts familyCounts", () => {
+  const withFam = [
+    { name: "斗士", tier: "初级", family: "斗士系", usableSkills: ["剑术"] },
+    { name: "天翼兵", tier: "中级", family: "飞行系", usableSkills: ["枪术", "飞行术"] },
+    { name: "飞鸵兵", tier: "初级", family: "飞行系", usableSkills: ["枪术", "飞行术"] },
+    { name: "萨满巫师", tier: "中级", family: "魔道系", usableSkills: ["黑魔术"] },
+  ];
+  assert.deepEqual(
+    CL.filterClasses(withFam, { family: "飞行系" }).map(c => c.name),
+    ["天翼兵", "飞鸵兵"]
+  );
+  const sum = CL.summarizeClasses(withFam, ["枪术"]);
+  assert.equal(sum.familyCounts["飞行系"], 2);
+  assert.equal(sum.familyCounts["魔道系"], 1);
+  assert.equal(sum.familyCounts["斗士系"], 1);
+});
+
