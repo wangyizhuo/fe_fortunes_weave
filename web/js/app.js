@@ -173,7 +173,125 @@
       focusTarget,
       routeData: DATA.route,
       affinityData: DATA.affinity,
+      skillsData: DATA.skills,
     };
+    const VIEW_LABELS = {
+      next: "路线规划 · 下一步",
+      plan: "路线规划 · 到目标级",
+      past: "路线规划 · 回顾",
+      l45: "路线规划 · 到 Lv45",
+      long: "路线规划 · 长线观星",
+      opts: "路线规划 · 职业选择",
+      mine: "路线规划 · 我的决定",
+      meal: "友好度培养",
+      explore: "探索规划",
+      items: "道具 / 材料采集",
+      classes: "职业图鉴",
+      skills: "技能图鉴",
+      chars: "角色图鉴",
+    };
+
+    function renderGlobalPlanModeBar(curView) {
+      const st = store.state;
+      const planComments = st.planComments || [];
+      const commentMode = st.commentMode !== false;
+      const commentDraft = st.commentDraft || null;
+      const editingId = st.editingCommentId || null;
+      const cmtSum = CL.summarizeComments(planComments);
+      const isRouteDom = ROUTE_VIEWS.includes(curView);
+      const defaultTid = isRouteDom ? "rules:global" : `page:${curView}`;
+      const defaultLbl = isRouteDom ? "全局路线规划规则" : `${VIEW_LABELS[curView] || curView}（页面批注）`;
+
+      const renderItem = c => {
+        if (editingId === c.id) {
+          return `<div class="cmt-item editing" data-cmt-id="${U.esc(c.id)}">
+            ${c.quote ? `<blockquote class="cmt-quote">「${U.esc(c.quote)}」</blockquote>` : ""}
+            <textarea class="cmt-input" id="cmtEditInput" data-cmt-edit-text rows="2">${U.esc(c.text)}</textarea>
+            <div class="cmt-actions">
+              <button type="button" class="btn pri" data-cmt-edit-save="${U.esc(c.id)}">保存修改</button>
+              <button type="button" class="btn ghost" data-cmt-edit-cancel>取消</button>
+            </div>
+          </div>`;
+        }
+        const locBits = [c.viewHash || (c.section ? "#" + c.section : ""), c.anchorId ? "#" + c.anchorId : "", c.version ? "v" + c.version : ""].filter(Boolean).join(" · ");
+        return `<div class="cmt-item${c.resolved ? " resolved" : ""}" data-cmt-id="${U.esc(c.id)}">
+          <div class="cmt-dr-top"><span class="cat-pill">${U.esc(c.targetLabel)}</span></div>
+          ${c.quote ? `<blockquote class="cmt-quote">「${U.esc(c.quote)}」</blockquote>` : ""}
+          <div class="cmt-text">${U.esc(c.text)}</div>
+          <div class="cmt-meta">
+            ${locBits ? `<span class="cmt-loc" title="${U.esc(c.xpath || "")}">${U.esc(locBits)}</span>` : ""}
+            <span>${c.at ? U.esc(c.at.slice(5, 16).replace("T", " ")) : ""}</span>
+            <button type="button" class="cmt-act" data-cmt-resolve="${U.esc(c.id)}">${c.resolved ? "↺ 重新打开" : "✓ 标为已解决"}</button>
+            <button type="button" class="cmt-act" data-cmt-edit="${U.esc(c.id)}">编辑</button>
+            <button type="button" class="cmt-act dn" data-cmt-del="${U.esc(c.id)}">删除</button>
+          </div>
+        </div>`;
+      };
+
+      const drawerItems = planComments.length
+        ? planComments.map(c => {
+            const locBits = [c.viewHash || (c.section ? "#" + c.section : ""), c.anchorId ? "#" + c.anchorId : "", c.xpath || "", c.version ? "v" + c.version : ""].filter(Boolean).join(" · ");
+            return `<div class="cmt-drawer-row${c.resolved ? " resolved" : ""}">
+              <div class="cmt-dr-top">
+                <span class="cat-pill">${U.esc(c.targetLabel)}</span>
+                <span class="hint">${c.at ? U.esc(c.at.slice(5, 16).replace("T", " ")) : ""}</span>
+                <span class="r">
+                  <button type="button" class="cmt-act" data-cmt-resolve="${U.esc(c.id)}">${c.resolved ? "↺ 重开" : "✓ 已解决"}</button>
+                  <button type="button" class="cmt-act dn" data-cmt-del="${U.esc(c.id)}">删除</button>
+                </span>
+              </div>
+              ${locBits ? `<div class="hint" style="font-family:var(--mono);font-size:11px;word-break:break-all">${U.esc(locBits)}</div>` : ""}
+              ${c.quote ? `<blockquote class="cmt-quote">「${U.esc(c.quote)}」</blockquote>` : ""}
+              <div class="cmt-text">${U.esc(c.text)}</div>
+            </div>`;
+          }).join("")
+        : `<p class="hint" style="margin:4px 0">还没有批注。在任意页面点击「💬 批注」，或者直接<b>划选任意文字</b>即可像 Plan Mode 一样就地批注。</p>`;
+
+      // 路线页的 route/char/opt/summary/opts/rules:history 批注由 route_views 就地渲染；
+      // 其余目标（rules:global 以及非路线页的技能/职业/角色/整页批注）直接在顶部工具栏内展开输入与展示
+      const ROUTE_INLINE_PREFIXES = ["route:", "char:", "opt:", "summary:", "opts:", "rules:history"];
+      const isRouteInlineTarget = tid => isRouteDom && ROUTE_INLINE_PREFIXES.some(p => tid === p || tid.startsWith(p));
+      const showDraftHere = commentDraft && !isRouteInlineTarget(commentDraft.targetId || "");
+      const pageComments = planComments.filter(c => {
+        if (isRouteDom) return c.targetId === "rules:global";
+        return c.section === curView || c.targetId === defaultTid;
+      });
+
+      const composerHtml = showDraftHere ? `
+        <div class="cmt-composer" data-cmt-box style="margin-top:6px">
+          <div class="cmt-comp-head">
+            <b>💬 Plan Mode 批注 · ${U.esc(commentDraft.targetLabel || defaultLbl)}</b>
+            <button type="button" class="cmt-act" data-cmt-cancel>关闭</button>
+          </div>
+          ${commentDraft.anchorId || commentDraft.xpath ? `<div class="hint" style="font-family:var(--mono);font-size:11px">定位：${U.esc(commentDraft.viewHash || ("#" + curView))}${commentDraft.anchorId ? ` · #${U.esc(commentDraft.anchorId)}` : ""}${commentDraft.xpath ? ` · ${U.esc(commentDraft.xpath)}` : ""}${commentDraft.version ? ` · v${U.esc(commentDraft.version)}` : ""}</div>` : ""}
+          ${commentDraft.quote ? `<blockquote class="cmt-quote">选中内容：「${U.esc(commentDraft.quote)}」</blockquote>` : ""}
+          <textarea class="cmt-input" id="cmtDraftInput" data-cmt-draft-text rows="2" placeholder="写下你的审阅意见、改法或数据问题（Ctrl/Cmd+Enter 保存）…">${U.esc(commentDraft.text || "")}</textarea>
+          <div class="cmt-actions">
+            <button type="button" class="btn pri" data-cmt-save>保存批注</button>
+            <button type="button" class="btn ghost" data-cmt-cancel>取消</button>
+          </div>
+        </div>
+      ` : "";
+
+      const pageThreadHtml = (pageComments.length || composerHtml)
+        ? `<div class="cmt-thread">${pageComments.map(renderItem).join("")}${composerHtml}</div>`
+        : "";
+
+      return `<section class="pm-bar${commentMode ? " on" : ""}" aria-label="Plan Mode 批注工具栏">
+        <div class="pm-row">
+          <button type="button" class="pill${commentMode ? " on" : ""}" data-pm-toggle>💬 Plan Mode 批注：${commentMode ? "已开启" : "已关闭"}</button>
+          <button type="button" class="pill${st.commentDrawerOpen ? " on" : ""}" data-pm-drawer>📋 批注清单（待处理 ${cmtSum.open}${cmtSum.resolved ? ` / 已解决 ${cmtSum.resolved}` : ""}）</button>
+          <button type="button" class="btn pri" data-pm-export>复制批注 + 路线选择给 AI</button>
+          ${commentMode ? `<button type="button" class="btn ghost" data-cmt-open="${U.esc(defaultTid)}" data-cmt-label="${U.esc(defaultLbl)}">+ ${isRouteDom ? "全局批注" : "本页批注"}</button>` : ""}
+          ${planComments.length ? `<button type="button" class="btn ghost" data-pm-clear>清空批注</button>` : ""}
+        </div>
+        ${commentMode ? `<div class="pm-tip">💡 全站 Plan Mode 已开启：在任意页面点击 <b>「💬 批注」</b>，或直接<b>鼠标划选任意文字</b>即可弹窗批注；所有批注自动保存在本地浏览器，点右侧按钮一键复制发给 AI 执行修改。</div>` : ""}
+        ${st.copyFeedback ? `<div class="ok" style="font-size:13px;margin-top:6px">${U.esc(st.copyFeedback)}</div>` : ""}
+        ${st.commentDrawerOpen ? `<div class="pm-drawer">${drawerItems}</div>` : ""}
+        ${pageThreadHtml}
+      </section>`;
+    }
+
     let html = "";
     if (view === "meal") html = V.renderAffinityView(DATA.affinity, store.state, ctx);
     else if (view === "items") html = V.renderItemsView(DATA.items, store.state, ctx);
@@ -184,7 +302,7 @@
     else html = V.renderRouteView(view, DATA.route, store.state, ctx);
 
     const viewEl = document.getElementById("view");
-    viewEl.innerHTML = html;
+    viewEl.innerHTML = renderGlobalPlanModeBar(view) + html;
 
     document.querySelectorAll("#view details.more").forEach((d, i) => {
       d.dataset.keep = (d.closest("[data-key]")?.dataset.key || "") + (d.closest("[data-slug]")?.dataset.slug || "") + i;
@@ -511,6 +629,7 @@
       if (chGrp) {
         clearEntityFocusFor("chars");
         store.state.charsGroup = chGrp.dataset.chGrp;
+        store.state.charsTier = "全部";
         render();
         return;
       }
@@ -1149,11 +1268,17 @@
       render();
     });
 
-    // Plan Mode 划词批注：在路线规划域选中任意文本后弹出浮动「💬 对选中内容添加批注」按钮
+    // Plan Mode 划词批注：全站所有页面选中任意文本后弹出浮动「💬 对选中内容添加批注」按钮
+    const ALL_VIEW_TITLES = {
+      next: "路线规划 · 下一步", plan: "路线规划 · 到目标级", past: "路线规划 · 回顾",
+      l45: "路线规划 · 到 Lv45", long: "路线规划 · 长线观星", opts: "路线规划 · 职业选择",
+      mine: "路线规划 · 我的决定", meal: "友好度培养", explore: "探索规划",
+      items: "道具 / 材料采集", classes: "职业图鉴", skills: "技能图鉴", chars: "角色图鉴",
+    };
     const selPop = document.getElementById("selCommentBtn");
     document.addEventListener("mouseup", e => {
       if (e.target === selPop || (selPop && selPop.contains(e.target))) return;
-      if (domainOf(store.state.view) !== "route" || !store.state.commentMode) {
+      if (!store.state.commentMode) {
         hideSelPop();
         return;
       }
@@ -1171,9 +1296,10 @@
         hideSelPop();
         return;
       }
+      const curView = store.state.view;
       const targetEl = anchor.closest("[data-cmt-target]");
-      const targetId = targetEl ? targetEl.dataset.cmtTarget : "rules:global";
-      const targetLabel = targetEl ? targetEl.dataset.cmtLabel : "全局路线规划规则";
+      const targetId = targetEl ? targetEl.dataset.cmtTarget : (ROUTE_VIEWS.includes(curView) ? "rules:global" : `page:${curView}`);
+      const targetLabel = targetEl ? targetEl.dataset.cmtLabel : (ROUTE_VIEWS.includes(curView) ? "全局路线规划规则" : `${ALL_VIEW_TITLES[curView] || curView}（页面批注）`);
       const rect = range.getBoundingClientRect();
       if (!rect || (!rect.width && !rect.height)) {
         hideSelPop();
@@ -1220,6 +1346,117 @@
         render();
       });
     }
+
+    // --- 全站技能 Hover 悬浮详情卡片（与技能图鉴 DATA.skills 100% 一致：评级 / 参数 / 效果 / 简评） ---
+    const SK_TIER_SUB = { S: "核心", A: "强力", B: "实用", C: "偏弱" };
+    let skillHoverEl = document.getElementById("skillHoverCard");
+    if (!skillHoverEl) {
+      skillHoverEl = document.createElement("div");
+      skillHoverEl.id = "skillHoverCard";
+      skillHoverEl.className = "sk-hover-card";
+      skillHoverEl.setAttribute("role", "tooltip");
+      skillHoverEl.hidden = true;
+      document.body.appendChild(skillHoverEl);
+    }
+    let skillHoverTimer = null;
+    let skillHoverAnchor = null;
+
+    function lookupSkillObj(rawName) {
+      if (!rawName || !DATA.skills || !Array.isArray(DATA.skills.skills)) return null;
+      const canon = ENTITY_REGISTRY ? (LL.resolveEntity(ENTITY_REGISTRY, "skill", rawName) || rawName) : rawName;
+      return DATA.skills.skills.find(s => s.name === canon) || DATA.skills.skills.find(s => s.name === rawName) || null;
+    }
+
+    function renderSkillHoverHtml(sk) {
+      const p = sk.params;
+      const pBits = [];
+      if (p) {
+        if (p.cost != null) pBits.push(`消耗 ${p.cost}`);
+        if (p.mt != null) pBits.push(`威力 ${p.mt}`);
+        if (p.hit != null) pBits.push(`命中 ${p.hit}`);
+        if (p.crit != null) pBits.push(`必杀 ${p.crit}`);
+        if (p.rng != null) pBits.push(`射程 ${p.rng}`);
+        if (p.uses != null) pBits.push(`回数 ${p.uses}`);
+        if (p.wt != null) pBits.push(`重 ${p.wt}`);
+      }
+      const utHtml = (sk.unitTypes || []).map(u => `<span class="sk-ut ut-${U.esc(u)}">${u === "仅限本职业" ? "限 本职业" : "限 " + U.esc(u)}</span>`).join(" ");
+      const sub = SK_TIER_SUB[sk.rating] ? ` · ${SK_TIER_SUB[sk.rating]}` : "";
+      return `<div class="skh-head">
+          <span class="sk-tier sk-tier-badge tier-${U.esc(sk.rating || "B")}">${U.esc(sk.rating || "B")} 级${sub}</span>
+          <b class="skh-name">${U.esc(sk.name)}</b>
+          ${sk.enName ? `<span class="sk-en">${U.esc(sk.enName)}</span>` : ""}
+        </div>
+        <div class="skh-meta">
+          ${sk.category ? `<span class="cat-pill">${U.esc(sk.category)}</span>` : ""}
+          ${sk.discipline && sk.discipline !== "角色" && sk.discipline !== "职业" ? `<span class="cat-pill">${U.esc(sk.discipline)}</span>` : ""}
+          ${sk.scopeLabel ? `<span class="cat-pill">${U.esc(sk.scopeLabel)}</span>` : ""}
+          ${utHtml}
+        </div>
+        ${pBits.length ? `<div class="sk-params skh-params">${pBits.map(x => `<span>${U.esc(x)}</span>`).join("")}</div>` : ""}
+        <div class="skh-eff">${sk.effect ? U.esc(sk.effect) : `<span class="hint">暂无效果描述</span>`}</div>
+        ${sk.review ? `<div class="skh-rev"><b>简评：</b>${U.esc(sk.review)}</div>` : ""}
+        <div class="skh-foot">点击跳转技能图鉴详情 →</div>`;
+    }
+
+    function positionSkillHover(anchorEl) {
+      if (!anchorEl || !skillHoverEl || skillHoverEl.hidden) return;
+      const r = anchorEl.getBoundingClientRect();
+      const cw = skillHoverEl.offsetWidth || 320;
+      const ch = skillHoverEl.offsetHeight || 160;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      let left = r.left;
+      if (left + cw > vw - 12) left = Math.max(12, vw - cw - 12);
+      let top = r.bottom + 8;
+      if (top + ch > vh - 12) top = Math.max(12, r.top - ch - 8);
+      skillHoverEl.style.left = Math.round(left) + "px";
+      skillHoverEl.style.top = Math.round(top) + "px";
+    }
+
+    function showSkillHover(anchorEl) {
+      if (!anchorEl || store.state.view === "skills") return;
+      const sk = lookupSkillObj(anchorEl.dataset.entName || anchorEl.textContent.trim());
+      if (!sk) return;
+      if (skillHoverTimer) { clearTimeout(skillHoverTimer); skillHoverTimer = null; }
+      skillHoverAnchor = anchorEl;
+      skillHoverEl.innerHTML = renderSkillHoverHtml(sk);
+      skillHoverEl.hidden = false;
+      positionSkillHover(anchorEl);
+    }
+
+    function scheduleHideSkillHover() {
+      if (skillHoverTimer) clearTimeout(skillHoverTimer);
+      skillHoverTimer = setTimeout(() => {
+        skillHoverEl.hidden = true;
+        skillHoverAnchor = null;
+      }, 120);
+    }
+
+    document.addEventListener("mouseover", e => {
+      const a = e.target.closest('a.ent-link[data-ent-kind="skill"]');
+      if (a) { showSkillHover(a); return; }
+      if (skillHoverEl && skillHoverEl.contains(e.target)) {
+        if (skillHoverTimer) { clearTimeout(skillHoverTimer); skillHoverTimer = null; }
+      }
+    });
+    document.addEventListener("mouseout", e => {
+      const a = e.target.closest('a.ent-link[data-ent-kind="skill"]');
+      const to = e.relatedTarget;
+      if (a && (!to || (!a.contains(to) && !skillHoverEl.contains(to)))) {
+        scheduleHideSkillHover();
+      } else if (skillHoverEl && skillHoverEl.contains(e.target) && (!to || (!skillHoverEl.contains(to) && !(skillHoverAnchor && skillHoverAnchor.contains(to))))) {
+        scheduleHideSkillHover();
+      }
+    });
+    document.addEventListener("focusin", e => {
+      const a = e.target.closest('a.ent-link[data-ent-kind="skill"]');
+      if (a) showSkillHover(a);
+    });
+    document.addEventListener("focusout", e => {
+      if (e.target.closest('a.ent-link[data-ent-kind="skill"]')) scheduleHideSkillHover();
+    });
+    window.addEventListener("scroll", () => { if (!skillHoverEl.hidden) skillHoverEl.hidden = true; }, true);
+    document.addEventListener("click", () => { if (!skillHoverEl.hidden) skillHoverEl.hidden = true; });
 
     const syncBtn = document.getElementById("syncBtn");
     if (syncBtn) {

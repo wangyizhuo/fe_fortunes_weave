@@ -611,10 +611,24 @@
     for (const e of list) {
       if (!e || !e.cls || e.pass === false || ownedSet.has(e.cls) || seen.has(e.cls)) continue;
       seen.add(e.cls);
-      out.push({ cls: e.cls, tier: e.tier || "", pct: e.pct ?? null, pass: e.pass !== false });
+      out.push({
+        cls: e.cls,
+        tier: e.tier || "",
+        pct: e.pct ?? null,
+        curPct: e.curPct ?? null,
+        train: Array.isArray(e.train) ? e.train : [],
+        pass: e.pass !== false,
+      });
     }
     if (s && s.exam && s.cls && !ownedSet.has(s.cls) && !seen.has(s.cls)) {
-      out.unshift({ cls: s.cls, tier: "", pct: s.pct ?? null, pass: s.pct == null || s.roll < s.pct });
+      out.unshift({
+        cls: s.cls,
+        tier: "",
+        pct: s.pct ?? null,
+        curPct: s.curPct ?? null,
+        train: Array.isArray(s.train) ? s.train : [],
+        pass: s.pct == null || s.roll < s.pct,
+      });
     }
     return out;
   }

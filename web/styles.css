@@ -609,4 +609,89 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .wt-tbl td { white-space: normal; vertical-align: top; }
 .wt-tbl th { white-space: nowrap; }
 
+/* 路线规划角色卡：当前等级 / 特技 / 9 项能力 / 12 项技能快照面板 */
+.snap-box { display: grid; gap: 5px; margin: 8px 0 6px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 75%, var(--panel)); font-size: 12.5px; }
+.snap-row { display: flex; flex-wrap: wrap; gap: 5px 10px; align-items: baseline; line-height: 1.45; }
+.snap-head { padding-bottom: 4px; border-bottom: 1px dashed var(--line); }
+.snap-tag { font-weight: 700; font-size: 11.5px; padding: 1px 6px; border-radius: 5px; background: var(--tint); color: var(--accent-ink); white-space: nowrap; }
+.snap-lab { font-weight: 700; font-size: 11.5px; color: var(--muted); min-width: 4.5em; flex-shrink: 0; }
+.snap-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.snap-st { display: inline-flex; gap: 3px; align-items: baseline; padding: 1px 6px; border-radius: 5px; background: var(--panel); border: 1px solid var(--line); font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+.snap-st b { font-weight: 700; color: var(--ink); }
+.snap-st.boost { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: var(--tint); color: var(--accent-ink); }
+.snap-st.tot { background: var(--bg); font-weight: 600; }
+.snap-sk { display: inline-flex; gap: 3px; align-items: baseline; padding: 1px 6px; border-radius: 5px; background: var(--panel); border: 1px solid var(--line); font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+.snap-sk.hi { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); background: var(--good-bg); color: var(--good); }
+.snap-sk.hi b { color: var(--good); }
+.snap-sk.low { opacity: .62; }
+.snap-sk.gd { box-shadow: inset 0 -2px 0 var(--accent); }
+.snap-trait { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: baseline; }
+.snap-desc { font-size: 11.5px; color: var(--muted); }
+.snap-lvsk { display: inline-flex; gap: 3px; padding: 0 5px; border-radius: 4px; background: var(--panel); border: 1px solid var(--line); font-size: 11.5px; }
+.snap-lvsk.on { border-color: color-mix(in srgb, var(--good) 50%, var(--line)); background: var(--good-bg); }
+.snap-bm { display: inline; }
+
+/* 角色图鉴：简洁强度列表 + 详情页 6 档技能总表 */
+.pill.is-zero { opacity: .45; }
+.ch-tier-sec { padding-bottom: 10px; }
+.ch-tier-hd { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.ch-list-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ch-list-tbl th { text-align: left; padding: 7px 9px; background: var(--bg); border-bottom: 1.5px solid var(--line); white-space: nowrap; font-size: 12px; color: var(--muted); }
+.ch-list-tbl td { padding: 8px 9px; border-top: 1px solid var(--line); vertical-align: top; }
+.ch-list-tbl tbody tr:hover td { background: color-mix(in srgb, var(--tint) 38%, transparent); }
+.ch-l-name { white-space: nowrap; min-width: 8em; }
+.ch-detail-link { color: var(--ink); text-decoration: none; font-size: 14px; }
+.ch-detail-link:hover { color: var(--accent-ink); text-decoration: underline; }
+.ch-l-sub { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; align-items: center; }
+.ch-l-role { min-width: 9em; }
+.ch-l-ps { min-width: 12em; max-width: 24em; }
+.ch-l-pdesc { font-size: 11.5px; line-height: 1.4; margin-top: 3px; white-space: normal; }
+.ch-l-sk { min-width: 14em; }
+.ch-l-act { white-space: nowrap; }
+.ch-open-btn { font-size: 12px; padding: 3px 8px; margin-right: 4px; }
+
+.ch-hi-box { margin: 8px 0 4px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--tint) 42%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); display: grid; gap: 6px; }
+.ch-hi-lab { font-size: 12px; font-weight: 700; color: var(--accent-ink); }
+.ch-hi-list { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+.ch-sk-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--panel); }
+.ch-sk-tbl th { padding: 6px 8px; background: var(--bg); border-bottom: 1.5px solid var(--line); text-align: left; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.ch-sk-col-th { min-width: 7.4em; text-align: center !important; border-left: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
+.ch-sk-tbl td { padding: 7px 7px; border-top: 1px solid var(--line); border-left: 1px solid color-mix(in srgb, var(--line) 45%, transparent); vertical-align: top; }
+.ch-sk-tbl td:first-child { border-left: 0; }
+.ch-sk-disc { white-space: nowrap; background: color-mix(in srgb, var(--bg) 55%, var(--panel)); min-width: 7.5em; }
+.ch-sk-tbl tr.is-good-disc .ch-sk-disc { border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--tint) 55%, var(--panel)); }
+.ch-good-tag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 0 5px; border-radius: 4px; background: var(--tint); color: var(--accent-ink); }
+.ch-cur-rk { display: block; margin-top: 2px; font-family: var(--mono); font-size: 11px; color: var(--good); font-weight: 700; }
+.ch-sk-cell { text-align: left; }
+.ch-sk-stack { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+
+.ch-sk-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px; font-size: 12px; line-height: 1.35; border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-decoration: none !important; white-space: nowrap; transition: filter .12s, outline-color .12s; }
+.ch-sk-chip:hover { filter: brightness(0.96); outline: 1.5px solid var(--accent); }
+.ch-sk-chip.tier-S { background: #fff1f2; border-color: #fda4af; color: #9f1239; font-weight: 700; }
+.ch-sk-chip.tier-A { background: #fffbeb; border-color: #fcd34d; color: #92400e; font-weight: 600; }
+.ch-sk-chip.tier-B { background: var(--panel); border-color: var(--line); color: var(--ink); }
+.ch-sk-chip.tier-C { background: var(--bg); border-color: color-mix(in srgb, var(--line) 75%, transparent); color: var(--muted); }
+.ch-sk-chip.unlocked { box-shadow: inset 2.5px 0 0 var(--good); }
+.ch-sk-rt { display: inline-block; font-style: normal; font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 0 4px; border-radius: 3px; line-height: 1.4; }
+.ch-sk-rt.rt-S { background: #be123c; color: #fff; }
+.ch-sk-rt.rt-A { background: #d97706; color: #fff; }
+.ch-sk-rk { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+.ch-sk-ok { font-style: normal; font-size: 11px; color: var(--good); font-weight: 800; }
+
+/* 技能图鉴行内紧凑批注按钮 */
+.sk-cmt-btn { padding: 0 5px; font-size: 11px; line-height: 1.4; margin-left: auto; }
+
+/* 全站技能 Hover 悬浮详情卡片 */
+.sk-hover-card { position: fixed; z-index: 10020; width: 330px; max-width: calc(100vw - 24px); padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--accent); background: var(--panel); color: var(--ink); box-shadow: 0 10px 28px rgba(0, 0, 0, .18); font-size: 12.5px; line-height: 1.5; pointer-events: auto; }
+.skh-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 5px; }
+.skh-name { font-size: 14px; color: var(--ink); }
+.skh-meta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 6px; }
+.skh-params { margin-bottom: 5px; }
+.skh-eff { color: var(--ink); font-weight: 500; margin-bottom: 4px; white-space: pre-line; }
+.skh-rev { font-size: 12px; color: var(--muted); padding-top: 5px; margin-top: 5px; border-top: 1px dashed var(--line); }
+.skh-rev b { color: var(--ink); }
+.skh-foot { margin-top: 6px; font-size: 11px; color: var(--accent-ink); text-align: right; font-weight: 600; }
+
+
 

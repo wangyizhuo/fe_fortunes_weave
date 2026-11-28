@@ -38,16 +38,22 @@ def step_routes(name: str, p: Any, step: int, lv: int, have: list[str]) -> dict[
             if adv_cls not in exam_pool:
                 exam_pool.append(adv_cls)
     exams = []
+    train_map = getattr(p, "exam_train", {}) or {}
     for cls in exam_pool:
         if cls in have:
             continue
         pct = p.exam_pct(cls, lv)
+        sk_det = _exam_skill_details(p, cls, lv, roll=roll)
+        cur_pct = sk_det["curPct"] if sk_det else pct
+        tr_list = list(train_map.get(cls) or [])
         sc = p.result(step, lv, cls)[0]
         tier = _TIER.get(cls, "中级")
         exams.append({
             "cls": cls,
             "tier": tier,
             "pct": pct,
+            "curPct": cur_pct,
+            "train": tr_list,
             "pass": None if pct is None else p.exam_ok(step, cls, lv),
             "s": sc,
         })

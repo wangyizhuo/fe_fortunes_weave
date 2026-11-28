@@ -169,16 +169,20 @@
     const showLimit = focusName || state.skillsShowAll ? filtered.length : 120;
     const shown = filtered.slice(0, showLimit);
 
+    const commentMode = state.commentMode !== false;
     const rows = shown.map(sk => {
       const isFocused = focusName && sk.name === focusName;
+      const cmtBtn = commentMode
+        ? `<button type="button" class="cmt-trig sk-cmt-btn" data-cmt-open="skill:${U.esc(sk.name)}" data-cmt-label="技能图鉴 · ${U.esc(sk.name)}" title="批注此技能">💬</button>`
+        : "";
       return `
-      <tr class="sk-row tier-row-${U.esc(sk.rating)}${isFocused ? " ent-focused" : ""}" data-sk-name="${U.esc(sk.name)}"${isFocused ? ' data-ent-focused="true"' : ""}>
+      <tr class="sk-row tier-row-${U.esc(sk.rating)}${isFocused ? " ent-focused" : ""}" data-sk-name="${U.esc(sk.name)}" data-cmt-target="skill:${U.esc(sk.name)}" data-cmt-label="技能图鉴 · ${U.esc(sk.name)}"${isFocused ? ' data-ent-focused="true"' : ""}>
         <td class="sk-c-tier">
           <span class="sk-tier sk-tier-badge tier-${U.esc(sk.rating)}">${U.esc(sk.rating)} 级</span>
           ${TIER_SUB[sk.rating] ? `<div class="sk-tier-sub">${U.esc(TIER_SUB[sk.rating])}</div>` : ""}
         </td>
         <td class="sk-c-name">
-          <div class="sk-name-line"><b class="sk-name">${LL.renderEntityLink(reg, "skill", sk.name, { className: "ent-self" })}</b>${sk.enName ? ` <span class="sk-en">${U.esc(sk.enName)}</span>` : ""}</div>
+          <div class="sk-name-line"><b class="sk-name">${LL.renderEntityLink(reg, "skill", sk.name, { className: "ent-self" })}</b>${sk.enName ? ` <span class="sk-en">${U.esc(sk.enName)}</span>` : ""} ${cmtBtn}</div>
           <div class="sk-meta-line"><span class="cat-pill">${U.esc(sk.category)}</span>${sk.discipline && sk.discipline !== "角色" && sk.discipline !== "职业" ? ` <span class="cat-pill">${U.esc(sk.discipline)}</span>` : ""}${renderUnitTypeBadges(sk) ? ` ${renderUnitTypeBadges(sk)}` : ""}</div>
         </td>
         <td class="sk-c-scope">${renderScopePill(sk)}</td>
@@ -199,7 +203,7 @@
       : "";
 
     return `
-      <p class="lede">技能图鉴：收录全 <b>${data.summary.skillCount}</b> 项技能/战技/魔法/职业精通/个人特技，按习得条件整理角色并清晰区分「全员通用（职业获取）」「角色表限定」「稀有习得」与「角色特有」。点击任意<b>职业</b>或<b>角色</b>可直接跳转对应图鉴页（全 <b>${data.summary.charCount}</b> 位角色总览请见 <a href="#chars" class="ent-link">角色图鉴 →</a>）。</p>
+      <p class="lede">技能图鉴：收录全 <b>${data.summary.skillCount}</b> 项技能/战技/魔法/职业精通/个人特技，全部效果与数值已汉化，按习得条件整理角色并清晰区分「全员通用（职业获取）」「角色表限定」「稀有习得」与「角色特有」。点击任意<b>职业</b>或<b>角色</b>可直接跳转对应图鉴页（全 <b>${data.summary.charCount}</b> 位角色总览请见 <a href="#chars" class="ent-link">角色图鉴 →</a>）。</p>
       <section class="alerts">
         <div class="sk-legend">${tierLegend}</div>
         <p class="hint" style="margin:6px 0 0">${U.esc(meta.ratingNote || "")}<br>数据与参考来源：${srcLinks}</p>
@@ -216,7 +220,7 @@
       <div class="sk-filter-row"><span class="sk-flbl">获取范围</span><div class="pills">${scopeBtns}</div></div>
       <div class="sk-filter-row"><span class="sk-flbl">分类</span><div class="pills">${catBtns}</div></div>
       <div class="sk-filter-row"><span class="sk-flbl">生效兵种</span><div class="skill-cbs">${utChecks}</div></div>
-      <div class="sk-callout"><b>获取范围 &amp; 生效兵种说明：</b>「<b>全员通用（职业获取）</b>」指任意角色转职该职业即可获得的职业固有/精通技能；「<b>角色表限定（N/63 人熟练度）</b>」指仅写在对应角色个人熟练度习得表里的技能（如 <b>体格 / 体格+</b> 不在习得名单内练满重装术也学不到）。<b>生效兵种</b>按自身兵种条件标注（如 <code>[Armored]</code>=重装、<code>[Infantry]</code>=步兵、<code>[Cavalry]/【骑兵】</code>=骑兵、<code>[Flying]</code>=飞行；<b>体格 / 体格+ / 大防御</b> 虽属重装术习得但<b>无兵种限制</b>，任意职业都能生效；「对重装特攻」等对敌特攻也不计入自身兵种限制）。</div>
+      <div class="sk-callout"><b>获取范围 &amp; 生效兵种说明：</b>「<b>全员通用（职业获取）</b>」指任意角色转职该职业即可获得的职业固有/精通技能；「<b>角色表限定（N/63 人熟练度）</b>」指仅写在对应角色个人熟练度习得表里的技能（如 <b>体格 / 体格+</b> 不在习得名单内练满重装术也学不到）。<b>生效兵种</b>按自身兵种条件标注（如 <code>【重装】</code>、<code>【步兵】</code>、<code>【骑兵】</code>、<code>【飞行】</code>；<b>体格 / 体格+ / 大防御</b> 虽属重装术习得但<b>无兵种限制</b>，任意职业都能生效；「对重装特攻」等对敌特攻也不计入自身兵种限制）。</div>
       ${shown.length ? `<div class="scroll"><table class="sk-tbl"><colgroup><col class="sk-col-tier"><col class="sk-col-name"><col class="sk-col-scope"><col class="sk-col-eff"><col class="sk-col-src"></colgroup><thead><tr><th class="sk-c-tier">评级</th><th>技能名</th><th>获取范围</th><th>效果与数值</th><th>习得途径（按习得条件整理）</th></tr></thead><tbody>${rows}</tbody></table></div>${moreBtn}` : `<section class="alerts"><p class="txt">没有符合条件的技能，试试放宽筛选或清空搜索词。</p></section>`}
     `;
   }

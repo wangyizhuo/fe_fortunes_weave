@@ -68,149 +68,172 @@
   "skills": {
     "一刀两断": {
       "enName": "Single Sunder",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 4,
         "mt": 12,
         "hit": -50,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "三段尖刺": {
       "enName": "Triple Spike",
-      "effect": "Strikes 3 times. When foe avoids a strike, grants Hit+10 to unit.",
+      "effect": "连续攻击 3 次；每次被闪避后，后续攻击命中+10。",
       "params": {
         "cost": 10,
         "mt": 0,
         "hit": -50,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Strikes 3 times. When foe avoids a strike, grants Hit+10 to unit."
     },
     "不退架势": {
       "enName": "Resolute Stance",
-      "effect": "If unit's HP = 100%, grants Shld+5 during combat."
+      "effect": "自身满血（HP=100%）时，战斗中双防减伤+5。",
+      "effectEn": "If unit's HP = 100%, grants Shld+5 during combat."
     },
     "不退的觉悟": {
       "enName": "Royal Resolve",
-      "effect": "Unit takes half damage when attacked. Trigger % = 30.\n(Unit takes half damage when attacked. Trigger % = 50.)"
+      "effect": "受击时伤害减半（触发率 30%，强化版 50%）。",
+      "effectEn": "Unit takes half damage when attacked. Trigger % = 30.\n(Unit takes half damage when attacked. Trigger % = 50.)"
     },
     "与爱马连携": {
       "enName": "With My Steed",
-      "effect": "[Cavalry] If unit attacks first, grants Shld+3, Ddg+30 during combat."
+      "effect": "【骑兵】己方主动攻击时，战斗中双防减伤+3、必杀回避+30。",
+      "effectEn": "[Cavalry] If unit attacks first, grants Shld+3, Ddg+30 during combat."
     },
     "两断": {
       "enName": "Sunder",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 2,
         "mt": 4,
         "hit": 0,
         "crit": 10,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "乘降术": {
       "enName": "Mount/Dismount",
-      "effect": "Allows use of Mount and Dismount commands."
+      "effect": "可使用「上马/下马（乘降）」指令。",
+      "effectEn": "Allows use of Mount and Dismount commands."
     },
     "乱射": {
       "enName": "Haphazard",
-      "effect": "Strikes 4 times at 90% damage.",
+      "effect": "以 90% 伤害连续攻击 4 次。",
       "params": {
         "cost": 10,
         "mt": 0,
         "hit": -50,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Strikes 4 times at 90% damage."
     },
     "争强好胜": {
       "enName": "Competitive Zeal",
-      "effect": "When equipped with magic, grants Crit+10."
+      "effect": "装备魔法时，必杀+10。",
+      "effectEn": "When equipped with magic, grants Crit+10."
     },
     "二连投掷": {
       "enName": "Double Throw",
-      "effect": "Attacks twice. Only usable by spears with Rng = 1-2.",
+      "effect": "连续攻击 2 次；仅限射程 1-2 的枪类武器使用。",
       "params": {
         "cost": 5,
         "mt": 0,
         "hit": -30,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Attacks twice. Only usable by spears with Rng = 1-2."
     },
     "云手": {
       "enName": "Yun Shou",
-      "effect": "When equipped with gauntlets, grants Hit+10."
+      "effect": "装备格斗武器时，命中+10。",
+      "effectEn": "When equipped with gauntlets, grants Hit+10."
     },
     "休息": {
       "enName": "Restore",
-      "effect": "Removes all status effects from an ally.",
+      "effect": "解除 1 名友军的全部异常状态。",
       "params": {
         "rng": "1-3",
         "uses": 10
-      }
+      },
+      "effectEn": "Removes all status effects from an ally."
     },
     "优位战斗术": {
       "enName": "Combat Advantage",
-      "effect": "[Infantry] If unit is on favorable terrain, grants Atk+5 during combat."
+      "effect": "【步兵】处于有利地形时，战斗中攻击+5。",
+      "effectEn": "[Infantry] If unit is on favorable terrain, grants Atk+5 during combat."
     },
     "传送": {
       "enName": "Warp",
-      "effect": "Moves an ally to a space within 5 spaces of user.",
+      "effect": "将 1 名友军传送至施术者 5 格内任意位置。",
       "params": {
         "rng": 1,
         "uses": 1
-      }
+      },
+      "effectEn": "Moves an ally to a space within 5 spaces of user."
     },
     "体力强化": {
       "enName": "Bolster Health",
-      "effect": "Grants max HP +3."
+      "effect": "最大 HP +3。",
+      "effectEn": "Grants max HP +3."
     },
     "体格": {
       "enName": "Build",
-      "effect": "Grants Bld+5 (+10)."
+      "effect": "体格+5（+版为 +10）。",
+      "effectEn": "Grants Bld+5 (+10)."
     },
     "体格+": {
       "enName": "Build+",
-      "effect": "Grants Bld+5 (+10)."
+      "effect": "体格+5（+版为 +10）。",
+      "effectEn": "Grants Bld+5 (+10)."
     },
     "佯攻": {
       "enName": "Distraction",
-      "effect": "Inflicts Hit-3 (-5) on adjacent foes."
+      "effect": "相邻敌人命中-3（+版为 -5）。",
+      "effectEn": "Inflicts Hit-3 (-5) on adjacent foes."
     },
     "佯攻+": {
       "enName": "Distraction+",
-      "effect": "Inflicts Hit-3 (-5) on adjacent foes."
+      "effect": "相邻敌人命中-3（+版为 -5）。",
+      "effectEn": "Inflicts Hit-3 (-5) on adjacent foes."
     },
     "佯攻拳": {
       "enName": "Feint",
-      "effect": "After combat, inflicts Avo-20 on foe through their next combat.",
+      "effect": "战斗后，令敌人下次战斗前回避-20。",
       "params": {
         "cost": 2,
         "mt": 0,
         "hit": -50,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "After combat, inflicts Avo-20 on foe through their next combat."
     },
     "保镖": {
       "enName": "Caretaker",
-      "effect": "Adjacent allies cannot suffer a follow-up during combat. Trigger % = 5."
+      "effect": "相邻友军战斗中不会受到追击（触发率 5%）。",
+      "effectEn": "Adjacent allies cannot suffer a follow-up during combat. Trigger % = 5."
     },
     "信仰心": {
       "enName": "Piety",
-      "effect": "Grants Lck+3."
+      "effect": "幸+3。",
+      "effectEn": "Grants Lck+3."
     },
     "先发制人": {
       "enName": "Quick Draw",
-      "effect": "If unit attacks first, grants Atk+3 during combat. Trigger % = 50."
+      "effect": "己方主动攻击时，战斗中攻击+3（触发率 50%）。",
+      "effectEn": "If unit attacks first, grants Atk+3 during combat. Trigger % = 50."
     },
     "光箭": {
       "enName": "Sagittae",
-      "effect": "Magic that attacks a foe with mystical arrows.",
+      "effect": "以神秘魔矢攻击敌人的魔法。",
       "params": {
         "mt": 13,
         "hit": 100,
@@ -218,61 +241,70 @@
         "wt": 12,
         "crit": 0,
         "uses": 3
-      }
+      },
+      "effectEn": "Magic that attacks a foe with mystical arrows."
     },
     "光辉一击": {
       "enName": "Brilliant Strike",
-      "effect": "After defeating a foe, grants Rsl+7 until unit's next phase.",
+      "effect": "击败敌人后，魔防减伤+7，持续至己方下次行动开始。",
       "params": {
         "cost": 5,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "After defeating a foe, grants Rsl+7 until unit's next phase."
     },
     "全力+": {
       "enName": "Full Strength",
-      "effect": "Multiplies damage by 1.3 when attacking. Trigger % = Str/2.\n(Multiplies damage by 1.5 when attacking. Trigger % = Str/2.)"
+      "effect": "攻击时伤害 ×1.3（强化版 ×1.5；触发率 = 力/2%）。",
+      "effectEn": "Multiplies damage by 1.3 when attacking. Trigger % = Str/2.\n(Multiplies damage by 1.5 when attacking. Trigger % = Str/2.)"
     },
     "全力一射": {
       "enName": "Mighty Shot",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 4,
         "mt": 12,
         "hit": -30,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "兽之冲动": {
       "enName": "Bestial Impulse",
-      "effect": "After combat, grants Crit+2 until a unit makes a critical."
+      "effect": "每次战斗后必杀+2，直至触发一次必杀后重置。",
+      "effectEn": "After combat, grants Crit+2 until a unit makes a critical."
     },
     "再生": {
       "enName": "Regenera",
-      "effect": "Restores a little HP at start of unit's phase for 5 turns.",
+      "effect": "连续 5 回合在己方行动开始时恢复少量 HP。",
       "params": {
         "rng": 1,
         "uses": 5
-      }
+      },
+      "effectEn": "Restores a little HP at start of unit's phase for 5 turns."
     },
     "冒险王的英运": {
       "enName": "Swashbuckler's Luck",
-      "effect": "Grants Lck+3.\n(Grants Lck+5 to unit and all allies.)"
+      "effect": "幸+3（强化版：自身与全体友军幸+5）。",
+      "effectEn": "Grants Lck+3.\n(Grants Lck+5 to unit and all allies.)"
     },
     "军师之才": {
       "enName": "Tactician's Wit",
-      "effect": "Grants Rng+1 to combat arts usable on allies."
+      "effect": "对友军使用的支援战技射程+1。",
+      "effectEn": "Grants Rng+1 to combat arts usable on allies."
     },
     "冥炎之主": {
       "enName": "Flamekeeper",
-      "effect": "Unit and allies are unaffected by Underworld Flames and take half damage from attacks while in Underworld Flames."
+      "effect": "自身与友军不受「冥界之炎」负面影响，且在冥界之炎中受击伤害减半。",
+      "effectEn": "Unit and allies are unaffected by Underworld Flames and take half damage from attacks while in Underworld Flames."
     },
     "冰刃": {
       "enName": "Ice Blade",
-      "effect": "Advanced ice magic that attacks an enemy with sliding ice blades.",
+      "effect": "高级冰魔法，以滑行冰刃攻击敌人。",
       "params": {
         "mt": 12,
         "hit": 75,
@@ -280,22 +312,24 @@
         "wt": 10,
         "crit": 5,
         "uses": 6
-      }
+      },
+      "effectEn": "Advanced ice magic that attacks an enemy with sliding ice blades."
     },
     "冰枪": {
       "enName": "Frozen Spear",
-      "effect": "Treated as a magical attack.",
+      "effect": "按魔法攻击计算。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Treated as a magical attack."
     },
     "冰风雪": {
       "enName": "Blizzard",
-      "effect": "Basic ice magic that freezes the target.",
+      "effect": "基础冰魔法，冻结目标。",
       "params": {
         "mt": 4,
         "hit": 80,
@@ -303,313 +337,350 @@
         "wt": 6,
         "crit": 5,
         "uses": 5
-      }
+      },
+      "effectEn": "Basic ice magic that freezes the target."
     },
     "冲撞": {
       "enName": "Shove",
-      "effect": "[Infantry] Adjacent ally moves 1 space forward. (Cannot use on large-scale allies.)",
+      "effect": "【步兵】令相邻友军向前移动 1 格（无法对大型友军使用）。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "[Infantry] Adjacent ally moves 1 space forward. (Cannot use on large-scale allies.)"
     },
     "冷静沉着": {
       "enName": "Steady Hands",
-      "effect": "If foe attacks first, grants AS+3, Avo+10 to unit during combat."
+      "effect": "敌方先攻时，战斗中自身攻速+3、回避+10。",
+      "effectEn": "If foe attacks first, grants AS+3, Avo+10 to unit during combat."
     },
     "冻结": {
       "enName": "Freeze",
-      "effect": "Inflicts Immobilize on foe.",
+      "effect": "令敌方陷入「无法移动」。",
       "params": {
         "hit": 60,
         "rng": "1-10",
         "uses": 1
-      }
+      },
+      "effectEn": "Inflicts Immobilize on foe."
     },
     "出谋划策": {
       "enName": "Sage Advice",
-      "effect": "Grants Dex+3 to adjacent allies."
+      "effect": "相邻友军技+3。",
+      "effectEn": "Grants Dex+3 to adjacent allies."
     },
     "击倒": {
       "enName": "Knockout",
-      "effect": "If unit's attack hits, inflicts Confusion on foe for ??? (trigger % = 5). Cannot make a follow-up.",
+      "effect": "攻击命中时令敌方陷入「混乱」（触发率 5%）；无法追击。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If unit's attack hits, inflicts Confusion on foe for ??? (trigger % = 5). Cannot make a follow-up."
     },
     "击飞": {
       "enName": "Propel",
-      "effect": "[Infantry] Adjacent ally moves 2 spaces forward. (Cannot use on large-scale allies.)",
+      "effect": "【步兵】令相邻友军向前移动 2 格（无法对大型友军使用）。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "[Infantry] Adjacent ally moves 2 spaces forward. (Cannot use on large-scale allies.)"
     },
     "刀背打": {
       "enName": "Subdue",
-      "effect": "If foe's HP ≥ 2, leaves foe with 1 HP. Cannot follow up.",
+      "effect": "若敌方 HP ≥ 2，最多将其打至 1 HP（手下留情）；无法追击。",
       "params": {
         "cost": 2,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If foe's HP ≥ 2, leaves foe with 1 HP. Cannot follow up."
     },
     "刚击": {
       "enName": "Wrath Strike",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 2,
         "mt": 4,
         "hit": 10,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "刚玉": {
       "enName": "Sturdy Corundum",
-      "effect": "For the first combat in enemy's phase, unit takes half damage."
+      "effect": "敌方阶段首场战斗中受到的伤害减半。",
+      "effectEn": "For the first combat in enemy's phase, unit takes half damage."
     },
     "刚腕投掷": {
       "enName": "Power Throw",
-      "effect": "Only usable by axes with Rng = 1-2.",
+      "effect": "仅限射程 1-2 的斧类武器使用。",
       "params": {
         "cost": 7,
         "mt": 10,
         "hit": 10,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Only usable by axes with Rng = 1-2."
     },
     "判读风向": {
       "enName": "Read the Winds",
-      "effect": "If foe uses a bow, grants Avo+10 to unit during combat"
+      "effect": "敌方使用弓时，战斗中自身回避+10。",
+      "effectEn": "If foe uses a bow, grants Avo+10 to unit during combat"
     },
     "刺针": {
       "enName": "Stinger",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 3,
         "mt": 7,
         "hit": -20,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "剃刀铁拳": {
       "enName": "Razor Fist",
-      "effect": "If unit makes a critical, reduces weapon durability cost to 0.",
+      "effect": "触发必杀时，本次武器耐久消耗归 0。",
       "params": {
         "cost": 6,
         "mt": 8,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If unit makes a critical, reduces weapon durability cost to 0."
     },
     "前线计略术": {
       "enName": "Frontline Gambit",
-      "effect": "After using an offensive gambit, grants Atk+5 until unit's next phase."
+      "effect": "使用攻击型计策后，攻击+5，持续至己方下次行动开始。",
+      "effectEn": "After using an offensive gambit, grants Atk+5 until unit's next phase."
     },
     "剑刃猛击": {
       "enName": "Blade Slam",
-      "effect": "Sets unit's Hit% to 50.",
+      "effect": "将自身命中固定为 50%。",
       "params": {
         "cost": 5,
         "mt": 13,
         "hit": "Set to 50%",
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Sets unit's Hit% to 50."
     },
     "剑术的奥妙": {
       "enName": "Swordfaire"
     },
     "劈刺": {
       "enName": "Spike",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 2,
         "mt": 4,
         "hit": 10,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "力量尖刺": {
       "enName": "Power Spike",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 8,
         "mt": 12,
         "hit": 10,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "力量的大防御": {
       "enName": "Strength Fend",
-      "effect": "Unit takes half damage when attacked. Trigger % = Str/2"
+      "effect": "受击时伤害减半（触发率 = 力/2%）。",
+      "effectEn": "Unit takes half damage when attacked. Trigger % = Str/2"
     },
     "力量连击": {
       "enName": "Power Combo",
-      "effect": "Strikes 2 times. Reduces Hit to 50%.",
+      "effect": "连续攻击 2 次，命中降至 50%。",
       "params": {
         "cost": 7,
         "mt": 7,
         "hit": "Halved",
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Strikes 2 times. Reduces Hit to 50%."
     },
     "加快节奏": {
       "enName": "Beatdown",
-      "effect": "After combat, grants Spd+1 until the end of the map. (Max +10)",
+      "effect": "战斗后速+1，持续至本关结束（上限 +10）。",
       "params": {
         "cost": 3,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "After combat, grants Spd+1 until the end of the map. (Max +10)"
     },
     "勇气之咒歌": {
       "enName": "Song of Courage",
-      "effect": "Grants Dex/Spd+2 to allies in range until unit's next phase.",
+      "effect": "范围内友军技/速+2，持续至己方下次行动开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": "1-2"
-      }
+      },
+      "effectEn": "Grants Dex/Spd+2 to allies in range until unit's next phase."
     },
     "十字智慧": {
       "enName": "Crosswise Cut",
-      "effect": "After combat, grants Dex+2 until the end of the map. (Max +10)",
+      "effect": "战斗后技+2，持续至本关结束（上限 +10）。",
       "params": {
         "cost": 4,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "After combat, grants Dex+2 until the end of the map. (Max +10)"
     },
     "半劈刺": {
       "enName": "Half Spike",
-      "effect": "Grants Avo+10 during combat.",
+      "effect": "战斗中回避+10。",
       "params": {
         "cost": 2,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Avo+10 during combat."
     },
     "单挑": {
       "enName": "One-on-One",
-      "effect": "If unit's attack hits, inflicts Immobilize on foe.",
+      "effect": "攻击命中时，令敌方陷入「无法移动」。",
       "params": {
         "cost": 3,
         "mt": 0,
         "hit": -50,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If unit's attack hits, inflicts Immobilize on foe."
     },
     "占地": {
       "enName": "Positioning",
-      "effect": "[Infantry] If unit is on favorable terrain, grants Avo+10 (Avo+15, Shld+3) during combat."
+      "effect": "【步兵】处于有利地形时，战斗中回避+10（+版为回避+15、双防减伤+3）。",
+      "effectEn": "[Infantry] If unit is on favorable terrain, grants Avo+10 (Avo+15, Shld+3) during combat."
     },
     "占地+": {
       "enName": "Positioning+",
-      "effect": "[Infantry] If unit is on favorable terrain, grants Avo+10 (Avo+15, Shld+3) during combat."
+      "effect": "【步兵】处于有利地形时，战斗中回避+10（+版为回避+15、双防减伤+3）。",
+      "effectEn": "[Infantry] If unit is on favorable terrain, grants Avo+10 (Avo+15, Shld+3) during combat."
     },
     "即兴": {
       "enName": "Improviso",
-      "effect": "After using Blaze Arts during Overblaze, unit can attack."
+      "effect": "圣焰爆发期间使用圣焰战技后，仍可进行攻击。",
+      "effectEn": "After using Blaze Arts during Overblaze, unit can attack."
     },
     "即席修理": {
       "enName": "Makeshift",
-      "effect": "When using a combat art, reduces weapon durability cost to 0 during combat. Trigger % = 10."
+      "effect": "使用战技时，武器耐久消耗归 0（触发率 10%）。",
+      "effectEn": "When using a combat art, reduces weapon durability cost to 0 during combat. Trigger % = 10."
     },
     "即时回避": {
       "enName": "Evasion",
-      "effect": "[Infantry] Grants Avo+100 when attacked. Trigger % = 3 (5)."
+      "effect": "【步兵】受击时回避+100（触发率 3%，+版 5%）。",
+      "effectEn": "[Infantry] Grants Avo+100 when attacked. Trigger % = 3 (5)."
     },
     "即时回避+": {
       "enName": "Evasion+",
-      "effect": "[Infantry] Grants Avo+100 when attacked. Trigger % = 3 (5)."
+      "effect": "【步兵】受击时回避+100（触发率 3%，+版 5%）。",
+      "effectEn": "[Infantry] Grants Avo+100 when attacked. Trigger % = 3 (5)."
     },
     "及时防御": {
       "enName": "Narrow Defense",
-      "effect": "Grants Shld+3 when attacked. Trigger % = 25."
+      "effect": "受击时双防减伤+3（触发率 25%）。",
+      "effectEn": "Grants Shld+3 when attacked. Trigger % = 25."
     },
     "双刃": {
       "enName": "Twin Blades",
-      "effect": "Strikes 2 times at 80% damage.",
+      "effect": "以 80% 伤害连续攻击 2 次。",
       "params": {
         "cost": 10,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Strikes 2 times at 80% damage."
     },
     "双重攻击": {
       "enName": "Double Attack",
-      "effect": "Strikes twice at 90% damage.",
+      "effect": "以 90% 伤害连续攻击 2 次。",
       "params": {
         "cost": 5,
         "mt": 0,
         "hit": -30,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Strikes twice at 90% damage."
     },
     "双鹰": {
       "enName": "Double Swing",
-      "effect": "Only usable by axes with Rng = 1-2. Strikes twice at 90% damage.",
+      "effect": "仅限射程 1-2 的斧类武器使用，以 90% 伤害连续攻击 2 次。",
       "params": {
         "cost": 7,
         "mt": 0,
         "hit": -20,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Only usable by axes with Rng = 1-2. Strikes twice at 90% damage."
     },
     "反击": {
       "enName": "One-Two Punch",
-      "effect": "Foe attacks first. Grants Avo+20 during combat.",
+      "effect": "敌方先攻，战斗中自身回避+20。",
       "params": {
         "cost": 5,
         "mt": 10,
         "hit": 20,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Foe attacks first. Grants Avo+20 during combat."
     },
     "反击射击": {
       "enName": "Countershot",
-      "effect": "When equipped with a bow, unit can counter adjacent foes during combat. Trigger % = 50."
+      "effect": "装备弓时可反击相邻敌人（近距离反击，触发率 50%）。",
+      "effectEn": "When equipped with a bow, unit can counter adjacent foes during combat. Trigger % = 50."
     },
     "反击的号令": {
       "enName": "Counter Order"
     },
     "史莱姆B": {
       "enName": "Mire B",
-      "effect": "Attacks using the digestive fluids of artificial lifeforms.",
+      "effect": "以人造生命体的消化液攻击敌人。",
       "params": {
         "mt": 3,
         "hit": 70,
@@ -617,74 +688,82 @@
         "wt": 15,
         "crit": 0,
         "uses": 1
-      }
+      },
+      "effectEn": "Attacks using the digestive fluids of artificial lifeforms."
     },
     "合围之箭": {
       "enName": "Encloser",
-      "effect": "If unit's attack hits, inflicts Mov-3 on foe until unit's next phase.",
+      "effect": "攻击命中时，令敌方移动力-3，持续至己方下次行动开始。",
       "params": {
         "cost": 3,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "If unit's attack hits, inflicts Mov-3 on foe until unit's next phase."
     },
     "后撤突击": {
       "enName": "Fading Assault",
-      "effect": "After combat, unit can move up to 2 spaces.",
+      "effect": "战斗后可再移动最多 2 格。",
       "params": {
         "cost": 8,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "After combat, unit can move up to 2 spaces."
     },
     "呼唤平静": {
       "enName": "Calm Call",
-      "effect": "After defeating a foe, grants Avo+30 through unit's next combat.",
+      "effect": "击败敌人后，自身下次战斗前回避+30。",
       "params": {
         "cost": 3,
         "mt": 1,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "After defeating a foe, grants Avo+30 through unit's next combat."
     },
     "命运一击": {
       "enName": "Fateful Strike",
-      "effect": "Grants Atk+10 for the atk. Trigger % = Lck/2.",
+      "effect": "本次攻击时攻击+10（触发率 = 幸/2%）。",
       "params": {
         "cost": 7,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Atk+10 for the atk. Trigger % = Lck/2."
     },
     "哈姆辛": {
       "enName": "Khamsin",
-      "effect": "If foe's Hit ≤ 20, reduces foe's Hit to 0 during combat",
+      "effect": "若敌方命中 ≤ 20%，战斗中将其命中降至 0%。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If foe's Hit ≤ 20, reduces foe's Hit to 0 during combat"
     },
     "唤暗": {
       "enName": "Dark Calling",
-      "effect": "Inflicts Ddg-5 on adjacent foes."
+      "effect": "相邻敌人必杀回避-5。",
+      "effectEn": "Inflicts Ddg-5 on adjacent foes."
     },
     "商会理事": {
       "enName": "Management Skills",
-      "effect": "Allows storage access to unit and allies within 2 spaces."
+      "effect": "自身及 2 格内友军可随时存取输送队仓库。",
+      "effectEn": "Allows storage access to unit and allies within 2 spaces."
     },
     "圣吸": {
       "enName": "Nosferatu",
-      "effect": "Unit recovers HP equal to half the damage they deal.",
+      "effect": "回复相当于造成伤害一半的 HP。",
       "params": {
         "mt": 1,
         "hit": 80,
@@ -692,68 +771,76 @@
         "wt": 8,
         "crit": 0,
         "uses": 8
-      }
+      },
+      "effectEn": "Unit recovers HP equal to half the damage they deal."
     },
     "圣愈": {
       "enName": "Recover",
-      "effect": "Restores a lot of HP to an ally.",
+      "effect": "大幅恢复 1 名友军的 HP。",
       "params": {
         "mt": 30,
         "rng": 1,
         "uses": 5
-      }
+      },
+      "effectEn": "Restores a lot of HP to an ally."
     },
     "圣治": {
       "enName": "Laia",
-      "effect": "Restores a little HP to an ally. Sometimes restores +100 HP. (Trigger % = 10)",
+      "effect": "为 1 名友军恢复少量 HP，有 10% 几率额外恢复 +100 HP。",
       "params": {
         "mt": 3,
         "rng": 1,
         "uses": 15
-      }
+      },
+      "effectEn": "Restores a little HP to an ally. Sometimes restores +100 HP. (Trigger % = 10)"
     },
     "圣疗": {
       "enName": "Heal",
-      "effect": "Restores HP to an ally.",
+      "effect": "恢复 1 名友军的 HP。",
       "params": {
         "mt": 10,
         "rng": 1,
         "uses": 10
-      }
+      },
+      "effectEn": "Restores HP to an ally."
     },
     "圣盾": {
       "enName": "Aegis",
-      "effect": "Unit takes half damage when attacked with a magical attack. Trigger % = 20."
+      "effect": "受到魔法攻击时伤害减半（触发率 20%）。",
+      "effectEn": "Unit takes half damage when attacked with a magical attack. Trigger % = 20."
     },
     "圣突枪": {
       "enName": "Holy Spear",
-      "effect": "After combat, restores a little HP to unit.",
+      "effect": "战斗后自身恢复少量 HP。",
       "params": {
         "cost": 6,
         "mt": 8,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "After combat, restores a little HP to unit."
     },
     "坚如磐石": {
       "enName": "Solid and Sturdy",
-      "effect": "Grants Def+5. Unit is armored. Cannot change class to cavalry or flying."
+      "effect": "防+5，自身视为重装单位；无法转职为骑兵或飞行职业。",
+      "effectEn": "Grants Def+5. Unit is armored. Cannot change class to cavalry or flying."
     },
     "复苏": {
       "enName": "Revival",
-      "effect": "Restores HP after defeating foe.",
+      "effect": "击败敌人后恢复 HP。",
       "params": {
         "cost": 6,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Restores HP after defeating foe."
     },
     "多拉Δ": {
       "enName": "Miasma Δ",
-      "effect": "Attacks a foe with a ball of concentrated dark matter.",
+      "effect": "以浓缩暗物质球体攻击敌人。",
       "params": {
         "mt": 5,
         "hit": 80,
@@ -761,41 +848,46 @@
         "wt": 5,
         "crit": 0,
         "uses": 10
-      }
+      },
+      "effectEn": "Attacks a foe with a ball of concentrated dark matter."
     },
     "多重反击术": {
       "enName": "Counterflurry",
-      "effect": "If foe attacks first, unit makes a follow-up regardless of AS during combat. Trigger % = 20"
+      "effect": "敌方先攻时，无视攻速差必定追击（触发率 20%）。",
+      "effectEn": "If foe attacks first, unit makes a follow-up regardless of AS during combat. Trigger % = 20"
     },
     "大一番枪": {
       "enName": "Vanguard Spear",
-      "effect": "Grants Atk+5 for the attack. Trigger % = Str/2.",
+      "effect": "本次攻击时攻击+5（触发率 = 力/2%）。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Atk+5 for the attack. Trigger % = Str/2."
     },
     "大刚击": {
       "enName": "Furious Strike",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 8,
         "mt": 12,
         "hit": 10,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "大反击": {
       "enName": "Great Counter",
-      "effect": "If foe attacks first, grants Atk +3 to unit during combat."
+      "effect": "敌方先攻时，战斗中自身攻击+3。",
+      "effectEn": "If foe attacks first, grants Atk +3 to unit during combat."
     },
     "大地之颚": {
       "enName": "Earth's Jaws",
-      "effect": "Calculates damage based on foe's Prt.",
+      "effect": "按敌方物防计算伤害。",
       "params": {
         "mt": 17,
         "hit": 90,
@@ -803,66 +895,73 @@
         "wt": 25,
         "crit": 0,
         "uses": 1
-      }
+      },
+      "effectEn": "Calculates damage based on foe's Prt."
     },
     "大强弓": {
       "enName": "Leaden Draw",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 8,
         "mt": 12,
         "hit": 10,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "大投掷": {
       "enName": "Yawning Throw",
-      "effect": "Only usable by spears with Rng = 1-2.",
+      "effect": "仅限射程 1-2 的枪类武器使用。",
       "params": {
         "cost": 7,
         "mt": 10,
         "hit": 10,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Only usable by spears with Rng = 1-2."
     },
     "大招": {
       "enName": "Power Arts",
-      "effect": "Grants Atk+3 when attacking with a combat art."
+      "effect": "使用战技攻击时，攻击+3。",
+      "effectEn": "Grants Atk+3 when attacking with a combat art."
     },
     "大招的号令": {
       "enName": "Power-Arts Order"
     },
     "大物粉碎": {
       "enName": "Giant Breaker",
-      "effect": "If foe is large scale, grants Atk+7.",
+      "effect": "敌方为大型单位时，攻击+7。",
       "params": {
         "cost": 5,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If foe is large scale, grants Atk+7."
     },
     "大盾": {
       "enName": "Pavise",
-      "effect": "Unit takes half damage when attacked with a physical attack. Trigger % = 20."
+      "effect": "受到物理攻击时伤害减半（触发率 20%）。",
+      "effectEn": "Unit takes half damage when attacked with a physical attack. Trigger % = 20."
     },
     "大魔刃": {
       "enName": "Greater Hexblade",
-      "effect": "Treated as a magical attack.",
+      "effect": "按魔法攻击计算。",
       "params": {
         "cost": 8,
         "mt": 12,
         "hit": 10,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Treated as a magical attack."
     },
     "天使": {
       "enName": "Seraphim",
-      "effect": "Effective vs. undead.",
+      "effect": "对不死单位特攻。",
       "params": {
         "mt": 10,
         "hit": 75,
@@ -870,112 +969,129 @@
         "wt": 10,
         "crit": 0,
         "uses": 3
-      }
+      },
+      "effectEn": "Effective vs. undead."
     },
     "天马的护翼": {
       "enName": "Protecting Wings",
-      "effect": "Grants Res+3."
+      "effect": "魔防+3。",
+      "effectEn": "Grants Res+3."
     },
     "奇袭": {
       "enName": "Surprise Attack",
-      "effect": "[Infantry] If unit is on favorable terrain, grants Hit+15 during combat."
+      "effect": "【步兵】处于有利地形时，战斗中命中+15。",
+      "effectEn": "[Infantry] If unit is on favorable terrain, grants Hit+15 during combat."
     },
     "奇袭之箭": {
       "enName": "Surprise Shot",
-      "effect": "If foe's HP = 100%, grants Atk+5. Trigger % = 30.",
+      "effect": "敌方满血（HP=100%）时，攻击+5（触发率 30%）。",
       "params": {
         "cost": 2,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "If foe's HP = 100%, grants Atk+5. Trigger % = 30."
     },
     "女神的恩宠": {
       "enName": "Goddess's Favor",
-      "effect": "After combat, restores 5 HP to unit."
+      "effect": "战斗后自身恢复 5 点 HP。",
+      "effectEn": "After combat, restores 5 HP to unit."
     },
     "威吓": {
       "enName": "Threaten",
-      "effect": "Inflicts Crit-5 (-10) on adjacent foes."
+      "effect": "相邻敌人必杀-5（+版为 -10）。",
+      "effectEn": "Inflicts Crit-5 (-10) on adjacent foes."
     },
     "威吓+": {
       "enName": "Threaten+",
-      "effect": "Inflicts Crit-5 (-10) on adjacent foes."
+      "effect": "相邻敌人必杀-5（+版为 -10）。",
+      "effectEn": "Inflicts Crit-5 (-10) on adjacent foes."
     },
     "娴熟一击": {
       "enName": "Destreza",
-      "effect": "If foe's HP ≤ 50%, grants Atk+5, Crit+10.",
+      "effect": "敌方 HP ≤ 50% 时，攻击+5、必杀+10。",
       "params": {
         "cost": 3,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If foe's HP ≤ 50%, grants Atk+5, Crit+10."
     },
     "孤注一掷": {
       "enName": "One Chance",
-      "effect": "If unit and foe cannot make a follow-up, grants Atk+5 to unit during combat."
+      "effect": "双方均无法追击时，战斗中自身攻击+5。",
+      "effectEn": "If unit and foe cannot make a follow-up, grants Atk+5 to unit during combat."
     },
     "守护旋风": {
       "enName": "Protective Storm",
-      "effect": "Grants Prt+7 during combat.",
+      "effect": "战斗中物防减伤+7。",
       "params": {
         "cost": 6,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Prt+7 during combat."
     },
     "守护突枪": {
       "enName": "Defending Spear",
-      "effect": "Grants Shld+3 during combat.",
+      "effect": "战斗中双防减伤+3。",
       "params": {
         "cost": 4,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Shld+3 during combat."
     },
     "守护骑士的教导": {
       "enName": "Teach Guardian"
     },
     "守护骑士的职责": {
       "enName": "Guardian's Duty",
-      "effect": "Reduces damage to 90% when attacked."
+      "effect": "受击时受到的伤害降至 90%。",
+      "effectEn": "Reduces damage to 90% when attacked."
     },
     "安全攻击": {
       "enName": "Careful Attack",
-      "effect": "When foe avoids attack, foe cannot counter. Deals half damage. Cannot make a follow-up.",
+      "effect": "若敌方闪避攻击则无法反击；造成伤害减半；无法追击。",
       "params": {
         "cost": 2,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "When foe avoids attack, foe cannot counter. Deals half damage. Cannot make a follow-up."
     },
     "安全策略": {
       "enName": "Safety First",
-      "effect": "If foe cannot counter, grants Hit+10 to unit during combat."
+      "effect": "敌方无法反击时，战斗中自身命中+10。",
+      "effectEn": "If foe cannot counter, grants Hit+10 to unit during combat."
     },
     "安全策略的号令": {
       "enName": "Safety First Order"
     },
     "安定射击": {
       "enName": "Steady Shot",
-      "effect": "[Infantry] When unit is equipped with a bow or magic, grants Hit+5 (+10)."
+      "effect": "【步兵】装备弓或魔法时，命中+5（+版为 +10）。",
+      "effectEn": "[Infantry] When unit is equipped with a bow or magic, grants Hit+5 (+10)."
     },
     "安定射击+": {
       "enName": "Steady Shot+",
-      "effect": "[Infantry] When unit is equipped with a bow or magic, grants Hit+5 (+10)."
+      "effect": "【步兵】装备弓或魔法时，命中+5（+版为 +10）。",
+      "effectEn": "[Infantry] When unit is equipped with a bow or magic, grants Hit+5 (+10)."
     },
     "对狙击战术": {
       "enName": "Counter Snipers",
-      "effect": "Inflicts Hit/Avo-5 on bow foes within 2 (3) spaces."
+      "effect": "2 格内（+版 3 格内）持弓敌人命中/回避-5。",
+      "effectEn": "Inflicts Hit/Avo-5 on bow foes within 2 (3) spaces."
     },
     "对飞行战术": {
       "enName": "Counter Fliers"
@@ -985,121 +1101,139 @@
     },
     "对骑兵战术": {
       "enName": "Counter Cavalry",
-      "effect": "Inflicts Hit/Avo-5 on cavalry foes within 2 (3) spaces."
+      "effect": "2 格内（+版 3 格内）骑兵敌人命中/回避-5。",
+      "effectEn": "Inflicts Hit/Avo-5 on cavalry foes within 2 (3) spaces."
     },
     "对骑兵战术+": {
       "enName": "Counter Cavalry+",
-      "effect": "Inflicts Hit/Avo-5 on cavalry foes within 2 (3) spaces."
+      "effect": "2 格内（+版 3 格内）骑兵敌人命中/回避-5。",
+      "effectEn": "Inflicts Hit/Avo-5 on cavalry foes within 2 (3) spaces."
     },
     "对魔法战术": {
       "enName": "Counter Mages",
-      "effect": "Inflicts Hit/Avo-5 on magic foes within 2 (3) spaces."
+      "effect": "2 格内（+版 3 格内）魔法敌人命中/回避-5。",
+      "effectEn": "Inflicts Hit/Avo-5 on magic foes within 2 (3) spaces."
     },
     "对魔法战术+": {
       "enName": "Counter Mages+",
-      "effect": "Inflicts Hit/Avo-5 on magic foes within 2 (3) spaces."
+      "effect": "2 格内（+版 3 格内）魔法敌人命中/回避-5。",
+      "effectEn": "Inflicts Hit/Avo-5 on magic foes within 2 (3) spaces."
     },
     "封魔之矢": {
       "enName": "Ward Arrow",
-      "effect": "If unit's attack hits, inflicts Silence on foe.",
+      "effect": "攻击命中时，令敌方陷入「沉默」。",
       "params": {
         "cost": 6,
         "mt": 0,
         "hit": -40,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "If unit's attack hits, inflicts Silence on foe."
     },
     "射击专家": {
       "enName": "Marksmanship",
-      "effect": "When equipped with a bow, grants Hit+15."
+      "effect": "装备弓时，命中+15。",
+      "effectEn": "When equipped with a bow, grants Hit+15."
     },
     "射足": {
       "enName": "Leg Shot",
-      "effect": "If unit's attack hits, inflicts Avo-20 on foe through their next combat. Cannot make a follow-up.",
+      "effect": "攻击命中时，令敌方下次战斗前回避-20；无法追击。",
       "params": {
         "cost": 2,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "If unit's attack hits, inflicts Avo-20 on foe through their next combat. Cannot make a follow-up."
     },
     "屏障": {
       "enName": "Barrier",
-      "effect": "Ally takes half damage during their next combat.",
+      "effect": "令 1 名友军下次战斗中受到的伤害减半。",
       "params": {
         "rng": 1,
         "uses": 2
-      }
+      },
+      "effectEn": "Ally takes half damage during their next combat."
     },
     "帮手": {
       "enName": "Brave Assist",
-      "effect": "Grants Def+3 to adjacent allies."
+      "effect": "相邻友军防+3。",
+      "effectEn": "Grants Def+3 to adjacent allies."
     },
     "帮手的架势": {
       "enName": "Counter Cavalry+",
-      "effect": "Inflicts Hit/Avo-5 on cavalry foes within 2 (3) spaces."
+      "effect": "2 格内（+版 3 格内）骑兵敌人命中/回避-5。",
+      "effectEn": "Inflicts Hit/Avo-5 on cavalry foes within 2 (3) spaces."
     },
     "平静之咒歌": {
       "enName": "Song of Calm",
-      "effect": "Grants Res+2 to all allies within range until unit's next turn.",
+      "effect": "范围内全体友军魔防+2，持续至己方下回合开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": "1-2"
-      }
+      },
+      "effectEn": "Grants Res+2 to all allies within range until unit's next turn."
     },
     "幸运的大防御": {
       "enName": "Luck Fend",
-      "effect": "Unit takes half damage when attacked. Trigger % = Lck/2"
+      "effect": "受击时伤害减半（触发率 = 幸/2%）。",
+      "effectEn": "Unit takes half damage when attacked. Trigger % = Lck/2"
     },
     "弓姬": {
       "enName": "Princess of Arrows",
-      "effect": "When equipped with a bow, grants Hit+20."
+      "effect": "装备弓时，命中+20。",
+      "effectEn": "When equipped with a bow, grants Hit+20."
     },
     "强化防弓盾": {
       "enName": "Bowblock+",
-      "effect": "[Armored] If foe uses a bow, grants Shld+5 (+10) during combat."
+      "effect": "【重装】敌方使用弓时，战斗中双防减伤+5（+版为 +10）。",
+      "effectEn": "[Armored] If foe uses a bow, grants Shld+5 (+10) during combat."
     },
     "强弓手": {
       "enName": "Heavy-Bow User",
-      "effect": "When equipped with a bow, grants Str+3."
+      "effect": "装备弓时，力+3。",
+      "effectEn": "When equipped with a bow, grants Str+3."
     },
     "强打&治愈": {
       "enName": "Strike and Heal",
-      "effect": "Unit can use assist magic after attacking.",
+      "effect": "攻击后仍可使用辅助魔法。",
       "params": {
         "cost": 10,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Unit can use assist magic after attacking."
     },
     "强行突破": {
       "enName": "Barge Through",
-      "effect": "[Cavalry] Can move through foe's space. (Cannot move through large-scale foes.)"
+      "effect": "【骑兵】可穿越敌方所在格（无法穿越大型敌人）。",
+      "effectEn": "[Cavalry] Can move through foe's space. (Cannot move through large-scale foes.)"
     },
     "强行突破的号令": {
       "enName": "Barging Order"
     },
     "影眩之箭": {
       "enName": "Shadow Arrow",
-      "effect": "Grants Avo+10 during combat.",
+      "effect": "战斗中回避+10。",
       "params": {
         "cost": 7,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Grants Avo+10 during combat."
     },
     "彷徨之壁": {
       "enName": "Thunder",
-      "effect": "Additional (double) damage during Rainy Weather.",
+      "effect": "雨天时伤害翻倍。",
       "params": {
         "mt": 5,
         "hit": 75,
@@ -1107,122 +1241,137 @@
         "wt": 7,
         "crit": 0,
         "uses": 8
-      }
+      },
+      "effectEn": "Additional (double) damage during Rainy Weather."
     },
     "心眼一击": {
       "enName": "Mind's-Eye Blow",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 30,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "必杀防守": {
       "enName": "Crit Defense",
-      "effect": "Unit takes half damage when attacked with a critical. Trigger % = 30."
+      "effect": "受到敌方必杀攻击时伤害减半（触发率 30%）。",
+      "effectEn": "Unit takes half damage when attacked with a critical. Trigger % = 30."
     },
     "必闪一击": {
       "enName": "Flash Blow",
-      "effect": "Grants Atk+5 for the attack. Trigger % = Dex/2.",
+      "effect": "本次攻击时攻击+5（触发率 = 技/2%）。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Atk+5 for the attack. Trigger % = Dex/2."
     },
     "忘我": {
       "enName": "Wild Abandon"
     },
     "急救": {
       "enName": "Patch Up",
-      "effect": "After an adjacent ally's combat, restores a little HP to that ally."
+      "effect": "相邻友军战斗后，为其恢复少量 HP。",
+      "effectEn": "After an adjacent ally's combat, restores a little HP to that ally."
     },
     "急救的架势": {
       "enName": "Patch Up Stance"
     },
     "怪力": {
       "enName": "Brawn",
-      "effect": "Reduces Wt of unit's equipment to 80%."
+      "effect": "自身装备的武器/装备品重量降至 80%。",
+      "effectEn": "Reduces Wt of unit's equipment to 80%."
     },
     "愤怒激发": {
       "enName": "Enrage",
-      "effect": "After combat, grants Str+1 until the end of the map. (Max +5)",
+      "effect": "战斗后力+1，持续至本关结束（上限 +5）。",
       "params": {
         "cost": 4,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "After combat, grants Str+1 until the end of the map. (Max +5)"
     },
     "成长的预兆": {
       "enName": "Signs of Growth",
-      "effect": "When unit levels up, gains enhanced basic stat growth."
+      "effect": "升级时基础能力成长率提升。",
+      "effectEn": "When unit levels up, gains enhanced basic stat growth."
     },
     "战刃一击": {
       "enName": "Battleblade Strike",
-      "effect": "After combat, grants Dex+2 until the end of the map. (Max +10)",
+      "effect": "战斗后技+2，持续至本关结束（上限 +10）。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "After combat, grants Dex+2 until the end of the map. (Max +10)"
     },
     "战场剧作家": {
       "enName": "Stage Direction",
-      "effect": "Grants Ddg+10 to allies within 2 spaces during their combats. Trigger % = ally's Cha/2."
+      "effect": "2 格内友军战斗时必杀回避+10（触发率 = 友军魅/2%）。",
+      "effectEn": "Grants Ddg+10 to allies within 2 spaces during their combats. Trigger % = ally's Cha/2."
     },
     "战斗强打": {
       "enName": "Battle Rush",
-      "effect": "Unit's follow-up occurs before foe's counter.",
+      "effect": "己方追击先于敌方反击发动（攻立）。",
       "params": {
         "cost": 7,
         "mt": -2,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Unit's follow-up occurs before foe's counter."
     },
     "战斗重拳": {
       "enName": "Battle Blow",
-      "effect": "If unit's HP = 100%, grants Atk+3.",
+      "effect": "自身满血（HP=100%）时，攻击+3。",
       "params": {
         "cost": 4,
         "mt": 4,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If unit's HP = 100%, grants Atk+3."
     },
     "战神": {
       "enName": "Divine Insight",
-      "effect": "Grants Spd+10."
+      "effect": "速+10。",
+      "effectEn": "Grants Spd+10."
     },
     "战象旗手": {
       "enName": "Elephant Vanguard",
-      "effect": "If unit is an elephant rider, grants Hit+10."
+      "effect": "自身为战象骑乘职业时，命中+10。",
+      "effectEn": "If unit is an elephant rider, grants Hit+10."
     },
     "战鬼一击": {
       "enName": "War Master's Strike",
-      "effect": "Multiplies damage dealt by 1.5x.",
+      "effect": "造成 1.5 倍伤害。",
       "params": {
         "cost": 9,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Multiplies damage dealt by 1.5x."
     },
     "托隆": {
       "enName": "Thoron",
-      "effect": "Additional (double) damage during Rainy Weather.",
+      "effect": "雨天时伤害翻倍。",
       "params": {
         "mt": 20,
         "hit": 55,
@@ -1230,237 +1379,266 @@
         "wt": 25,
         "crit": 5,
         "uses": 4
-      }
+      },
+      "effectEn": "Additional (double) damage during Rainy Weather."
     },
     "技巧咒缚": {
       "enName": "Bind Dexterity",
-      "effect": "Inflicts Dex-3 on adjacent foes."
+      "effect": "相邻敌人技-3。",
+      "effectEn": "Inflicts Dex-3 on adjacent foes."
     },
     "技巧的大防御": {
       "enName": "Dexterity Fend",
-      "effect": "Unit takes half damage when attacked. Trigger % = Dex/2"
+      "effect": "受击时伤害减半（触发率 = 技/2%）。",
+      "effectEn": "Unit takes half damage when attacked. Trigger % = Dex/2"
     },
     "技巧精湛": {
       "enName": "Ravaging Arts",
-      "effect": "If unit makes a critical, deal +6 damage."
+      "effect": "触发必杀时，额外造成 +6 伤害。",
+      "effectEn": "If unit makes a critical, deal +6 damage."
     },
     "技术指挥": {
       "enName": "Lend Dexterity",
-      "effect": "Grants Dex +2/3/5 to an ally until unit's next phase.",
+      "effect": "令 1 名友军技 +2/3/5，持续至己方下次行动开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Dex +2/3/5 to an ally until unit's next phase."
     },
     "技术指挥+": {
       "enName": "Lend Dexterity+",
-      "effect": "Grants Dex +2/3/5 to an ally until unit's next phase.",
+      "effect": "令 1 名友军技 +2/3/5，持续至己方下次行动开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Dex +2/3/5 to an ally until unit's next phase."
     },
     "技术指挥++": {
       "enName": "Lend Dexterity++"
     },
     "投击": {
       "enName": "Hurl",
-      "effect": "Only usable by axes with Rng = 1-2.",
+      "effect": "仅限射程 1-2 的斧类武器使用。",
       "params": {
         "cost": 3,
         "mt": 3,
         "hit": 20,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Only usable by axes with Rng = 1-2."
     },
     "投掷魔斧": {
       "enName": "Magic Throw",
-      "effect": "Magic. Only usable by axes with Rng = 1-2.",
+      "effect": "魔法攻击；仅限射程 1-2 的斧类武器使用。",
       "params": {
         "cost": 3,
         "mt": 1,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Magic. Only usable by axes with Rng = 1-2."
     },
     "护身枪": {
       "enName": "Protective Spear",
-      "effect": "Grants Ddg+20 during combat.",
+      "effect": "战斗中必杀回避+20。",
       "params": {
         "cost": 4,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Ddg+20 during combat."
     },
     "抵抗魔装": {
       "enName": "Resistant Armor",
-      "effect": "[Armored] Grants Res+5 (+10)."
+      "effect": "【重装】魔防+5（+版为 +10）。",
+      "effectEn": "[Armored] Grants Res+5 (+10)."
     },
     "抵抗魔装+": {
       "enName": "Resistant Armor+",
-      "effect": "[Armored] Grants Res+5 (+10)."
+      "effect": "【重装】魔防+5（+版为 +10）。",
+      "effectEn": "[Armored] Grants Res+5 (+10)."
     },
     "拉近": {
       "enName": "Draw Back",
-      "effect": "[Infantry] Unit and adjacent ally move 1 space back. (Cannot use on large scale allies.)",
+      "effect": "【步兵】自身与相邻友军同时后退 1 格（无法对大型友军使用）。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "[Infantry] Unit and adjacent ally move 1 space back. (Cannot use on large scale allies.)"
     },
     "指挥术的奥妙": {
       "enName": "Authority Mastery"
     },
     "挽留者": {
       "enName": "Cooler Heads",
-      "effect": "After using Draw Back, unit can use assist magic."
+      "effect": "使用「拉近」后，可再使用辅助魔法。",
+      "effectEn": "After using Draw Back, unit can use assist magic."
     },
     "推撞": {
       "enName": "Jab",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 1,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "攻击&远离": {
       "enName": "Attack, Get Back",
-      "effect": "When using a combat art, grants Avo +10 during combat."
+      "effect": "使用战技时，战斗中回避+10。",
+      "effectEn": "When using a combat art, grants Avo +10 during combat."
     },
     "攻击的基本": {
       "enName": "Attack Basics",
-      "effect": "Grants Str+1."
+      "effect": "力+1。",
+      "effectEn": "Grants Str+1."
     },
     "攻击阵形": {
       "enName": "Attack Formation",
-      "effect": "Grants Atk+1 (+2) to adjacent allies."
+      "effect": "相邻友军攻击+1（+版为 +2）。",
+      "effectEn": "Grants Atk+1 (+2) to adjacent allies."
     },
     "攻击阵形+": {
       "enName": "Attack Formation+",
-      "effect": "Grants Atk+1 (+2) to adjacent allies."
+      "effect": "相邻友军攻击+1（+版为 +2）。",
+      "effectEn": "Grants Atk+1 (+2) to adjacent allies."
     },
     "攻势指挥": {
       "enName": "Lend Strength",
-      "effect": "Grants Str +2/3/5 to an ally until unit's next phase.",
+      "effect": "令 1 名友军力 +2/3/5，持续至己方下次行动开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Str +2/3/5 to an ally until unit's next phase."
     },
     "攻势指挥+": {
       "enName": "Lend Strength+",
-      "effect": "Grants Str +2/3/5 to an ally until unit's next phase.",
+      "effect": "令 1 名友军力 +2/3/5，持续至己方下次行动开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Str +2/3/5 to an ally until unit's next phase."
     },
     "攻势指挥++": {
       "enName": "Lend Strength++"
     },
     "攻势的基本": {
       "enName": "Offense Basics",
-      "effect": "Grants Str/Mag+1."
+      "effect": "力/魔+1。",
+      "effectEn": "Grants Str/Mag+1."
     },
     "攻速指挥": {
       "enName": "Lend Speed",
-      "effect": "Grants Spd +2/3/5 to an ally until unit's next phase.",
+      "effect": "令 1 名友军速 +2/3/5，持续至己方下次行动开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Spd +2/3/5 to an ally until unit's next phase."
     },
     "攻速指挥+": {
       "enName": "Lend Speed+",
-      "effect": "Grants Spd +2/3/5 to an ally until unit's next phase.",
+      "effect": "令 1 名友军速 +2/3/5，持续至己方下次行动开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Spd +2/3/5 to an ally until unit's next phase."
     },
     "攻速指挥++": {
       "enName": "Lend Speed++"
     },
     "救世之光": {
       "enName": "Light of Salvation",
-      "effect": "Neutralizes Underworld Boon on foes within 2 spaces."
+      "effect": "消除 2 格内敌方的「冥界加护」效果。",
+      "effectEn": "Neutralizes Underworld Boon on foes within 2 spaces."
     },
     "救出": {
       "enName": "Rescue",
-      "effect": "Teleports distant ally to a space adjacent to user.",
+      "effect": "将远处的 1 名友军传送至施术者相邻格（救援）。",
       "params": {
         "rng": "2-10",
         "uses": 1
-      }
+      },
+      "effectEn": "Teleports distant ally to a space adjacent to user."
     },
     "救援": {
       "enName": "Resquia",
-      "effect": "Teleports nearby ally to a space adjacent to user.",
+      "effect": "将附近的 1 名友军传送至施术者相邻格。",
       "params": {
         "rng": "2-3",
         "uses": 3
-      }
+      },
+      "effectEn": "Teleports nearby ally to a space adjacent to user."
     },
     "斧术的奥妙": {
       "enName": "Axe Mastery"
     },
     "斧菜刀": {
       "enName": "Hatchet Man",
-      "effect": "When equipped with an axe, grants Hit+10."
+      "effect": "装备斧时，命中+10。",
+      "effectEn": "When equipped with an axe, grants Hit+10."
     },
     "旋风枪": {
       "enName": "Tempest Spear",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 2,
         "mt": 4,
         "hit": 10,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "明镜止水": {
       "enName": "Focused Strike",
-      "effect": "No additional effect.",
+      "effect": "无额外特效。",
       "params": {
         "cost": 7,
         "mt": 5,
         "hit": 40,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect."
     },
     "星光": {
       "enName": "Starlight",
-      "effect": "Effective vs. undead.",
+      "effect": "对不死单位特攻。",
       "params": {
         "mt": 13,
         "hit": 90,
@@ -1468,45 +1646,51 @@
         "wt": 30,
         "crit": 0,
         "uses": 3
-      }
+      },
+      "effectEn": "Effective vs. undead."
     },
     "暗中袭击": {
       "enName": "Blindside",
-      "effect": "If unit attacks first, cannot be countered during combat. Trigger % = 5.\n(If unit attacks first, cannot be countered during combat. Trigger % = 10.)"
+      "effect": "己方主动攻击时敌方无法反击（触发率 5%，强化版 10%）。",
+      "effectEn": "If unit attacks first, cannot be countered during combat. Trigger % = 5.\n(If unit attacks first, cannot be countered during combat. Trigger % = 10.)"
     },
     "暗影迫近": {
       "enName": "Shadow Gambit",
-      "effect": "If foe is on favorable terrain, ignores those terrain effects.",
+      "effect": "无视敌方所处有利地形的增益效果。",
       "params": {
         "cost": 2,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If foe is on favorable terrain, ignores those terrain effects."
     },
     "暗影隐身": {
       "enName": "In Shadow",
-      "effect": "After defeating a foe, grants Avo+10 through unit's next combat."
+      "effect": "击败敌人后，自身下次战斗前回避+10。",
+      "effectEn": "After defeating a foe, grants Avo+10 through unit's next combat."
     },
     "暗月": {
       "enName": "Dark Moon",
-      "effect": "Halves foe's Shld when attacking. Trigger % = 10."
+      "effect": "攻击时敌方双防减伤减半（触发率 10%）。",
+      "effectEn": "Halves foe's Shld when attacking. Trigger % = 10."
     },
     "暗杀拳": {
       "enName": "Assassin's Fist",
-      "effect": "Deals at least 20 damage",
+      "effect": "至少造成 20 点伤害。",
       "params": {
         "cost": 6,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Deals at least 20 damage"
     },
     "暗黑冲击T": {
       "enName": "Dark Spikes T",
-      "effect": "Effective+ vs. Cavalry",
+      "effect": "对骑兵强特攻。",
       "params": {
         "mt": 20,
         "hit": 60,
@@ -1514,59 +1698,65 @@
         "wt": 20,
         "crit": 0,
         "uses": 2
-      }
+      },
+      "effectEn": "Effective+ vs. Cavalry"
     },
     "暗黑射线": {
       "enName": "Dark Ray",
-      "effect": "Inflicts Hit/Crit/Avo-20 on foe during combat.",
+      "effect": "战斗中令敌方命中/必杀/回避-20。",
       "params": {
         "cost": 7,
         "mt": 8,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Inflicts Hit/Crit/Avo-20 on foe during combat."
     },
     "暴动": {
       "enName": "Riot",
-      "effect": "Grants Atk+5 when making a follow-up.",
+      "effect": "追击时攻击+5。",
       "params": {
         "cost": 4,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Atk+5 when making a follow-up."
     },
     "暴虐": {
       "enName": "Tyranny",
-      "effect": "If foe has a status effect, grants Atk+3, Crit+10 to unit during combat."
+      "effect": "敌方处于异常状态时，战斗中自身攻击+3、必杀+10。",
+      "effectEn": "If foe has a status effect, grants Atk+3, Crit+10 to unit during combat."
     },
     "曲射": {
       "enName": "Curved Shot",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 2,
         "mt": 4,
         "hit": 10,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "替换": {
       "enName": "Swap",
-      "effect": "[Infantry] Unit and adjacent ally swap spaces. (Cannot use on large-scale allies.)",
+      "effect": "【步兵】自身与相邻友军互换位置（无法对大型友军使用）。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "[Infantry] Unit and adjacent ally swap spaces. (Cannot use on large-scale allies.)"
     },
     "月神Λ": {
       "enName": "Luna Λ",
-      "effect": "Ignores foe's Res.",
+      "effect": "无视敌方魔防。",
       "params": {
         "mt": 1,
         "hit": 50,
@@ -1574,59 +1764,66 @@
         "wt": 20,
         "crit": 0,
         "uses": 1
-      }
+      },
+      "effectEn": "Ignores foe's Res."
     },
     "朱明": {
       "enName": "Zhu Ming",
-      "effect": "When equipped with magic, grants Hit+10."
+      "effect": "装备魔法时，命中+10。",
+      "effectEn": "When equipped with magic, grants Hit+10."
     },
     "杀弓之矢": {
       "enName": "Bowbreaker Arrow",
-      "effect": "If foe uses a bow, strikes 2 times at 90% damage.",
+      "effect": "敌方使用弓时，以 90% 伤害连续攻击 2 次。",
       "params": {
         "cost": 6,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "If foe uses a bow, strikes 2 times at 90% damage."
     },
     "杀意": {
       "enName": "Murderous Intent",
-      "effect": "If unit attacks first, grants Crit+5 during combat.\n(If unit attacks first, grants Crit+10 during combat.)"
+      "effect": "己方主动攻击时，战斗中必杀+5（强化版：必杀+10）。",
+      "effectEn": "If unit attacks first, grants Crit+5 during combat.\n(If unit attacks first, grants Crit+10 during combat.)"
     },
     "杀手尖刺": {
       "enName": "Killer Spike",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 7,
         "mt": 10,
         "hit": 0,
         "crit": 15,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "杰克一击": {
       "enName": "Jack Hit",
-      "effect": "Grants Atk+10 for the attack. Trigger % = 5.",
+      "effect": "本次攻击时攻击+10（触发率 5%）。",
       "params": {
         "cost": 1,
         "mt": 1,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Atk+10 for the attack. Trigger % = 5."
     },
     "极一闪": {
       "enName": "Vicious Flash",
-      "effect": "Grants Atk+8 for the attack. Trigger % = Dex/2.",
+      "effect": "本次攻击时攻击+8（触发率 = 技/2%）。",
       "params": {
         "cost": 1,
         "mt": 2,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Atk+8 for the attack. Trigger % = Dex/2."
     },
     "枪术的奥妙": {
       "enName": "Spearfaire"
@@ -1636,23 +1833,27 @@
     },
     "步行再移动": {
       "enName": "Infantry Canto",
-      "effect": "[Infantry] After combat, unit can move up to 1 (2) space(s)."
+      "effect": "【步兵】战斗后可再移动最多 1 格（+版为 2 格）。",
+      "effectEn": "[Infantry] After combat, unit can move up to 1 (2) space(s)."
     },
     "步行移动术": {
       "enName": "Infantry Move",
-      "effect": "[Infantry] Applies -1 (-2) to movement cost for terrain (cannot be reduced below 1)."
+      "effect": "【步兵】地形移动消耗 -1（+版 -2，最低降至 1）。",
+      "effectEn": "[Infantry] Applies -1 (-2) to movement cost for terrain (cannot be reduced below 1)."
     },
     "步行移动术+": {
       "enName": "Infantry Move+",
-      "effect": "[Infantry] Applies -1 (-2) to movement cost for terrain (cannot be reduced below 1)."
+      "effect": "【步兵】地形移动消耗 -1（+版 -2，最低降至 1）。",
+      "effectEn": "[Infantry] Applies -1 (-2) to movement cost for terrain (cannot be reduced below 1)."
     },
     "武神": {
       "enName": "Divine Might",
-      "effect": "Grants Str+10."
+      "effect": "力+10。",
+      "effectEn": "Grants Str+10."
     },
     "死神Γ": {
       "enName": "Death Γ",
-      "effect": "Summons the power of death and unleashes it on a foe. High Crit.",
+      "effect": "召唤死神之力释放于敌人，具备高必杀。",
       "params": {
         "mt": 15,
         "hit": 75,
@@ -1660,147 +1861,166 @@
         "wt": 13,
         "crit": 20,
         "uses": 5
-      }
+      },
+      "effectEn": "Summons the power of death and unleashes it on a foe. High Crit."
     },
     "死里逃生": {
       "enName": "Close Call",
-      "effect": "If unit's HP ≥ 2 and damage would reduce it to 0, leaves unit with 1 HP. Trigger % = Lck."
+      "effect": "HP ≥ 2 时若受到致命伤害，保留 1 点 HP 存活（祈祷，触发率 = 幸%）。",
+      "effectEn": "If unit's HP ≥ 2 and damage would reduce it to 0, leaves unit with 1 HP. Trigger % = Lck."
     },
     "残心": {
       "enName": "Ever Vigilant",
-      "effect": "After defeating a foe with a critical attack, restores a little HP to unit."
+      "effect": "以必杀击败敌人后，自身恢复少量 HP。",
+      "effectEn": "After defeating a foe with a critical attack, restores a little HP to unit."
     },
     "气流功": {
       "enName": "Celestial Flow\n(Meridian Rotation)",
-      "effect": "Grants Avo+3.\n(Grants Avo+5. Allows use of the Shining Dragon Strike Blaze Art.)"
+      "effect": "回避+3（强化版：回避+5，并解锁圣焰战技「闪龙击」）。",
+      "effectEn": "Grants Avo+3.\n(Grants Avo+5. Allows use of the Shining Dragon Strike Blaze Art.)"
     },
     "沉默": {
       "enName": "Silence",
-      "effect": "Inflicts Silence on foe.",
+      "effect": "令敌方陷入「沉默」。",
       "params": {
         "hit": 60,
         "rng": "1-10",
         "uses": 2
-      }
+      },
+      "effectEn": "Inflicts Silence on foe."
     },
     "治愈的号令": {
       "enName": "Healing Order"
     },
     "治愈的心得": {
       "enName": "Healing Knowledge",
-      "effect": "When healing an ally with magic, restores +10 HP."
+      "effect": "用魔法回复友军时，额外回复 +10 HP。",
+      "effectEn": "When healing an ally with magic, restores +10 HP."
     },
     "治愈铠甲": {
       "enName": "Healing Armor",
-      "effect": "[Armored] Heal equal to half the damage dealt. Trigger % = Mag"
+      "effect": "【重装】回复相当于造成伤害一半的 HP（触发率 = 魔%）。",
+      "effectEn": "[Armored] Heal equal to half the damage dealt. Trigger % = Mag"
     },
     "波纹斩": {
       "enName": "Ripple Slash",
-      "effect": "Guaranteed hit.",
+      "effect": "必定命中。",
       "params": {
         "cost": 5,
         "mt": -3,
         "hit": "Guaranteed",
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Guaranteed hit."
     },
     "注意唤起+": {
       "enName": "Watchfulness",
-      "effect": "Grants Spd+2 to adjacent allies.\n(Grants Spd+4 to adjacent allies.)"
+      "effect": "相邻友军速+2（强化版：相邻友军速+4）。",
+      "effectEn": "Grants Spd+2 to adjacent allies.\n(Grants Spd+4 to adjacent allies.)"
     },
     "活人拳": {
       "enName": "Saving Fist",
-      "effect": "If foe's HP ≥ 2, leaves foe with 1 HP. Cannot make a follow-up.",
+      "effect": "若敌方 HP ≥ 2，最多将其打至 1 HP（手下留情）；无法追击。",
       "params": {
         "cost": 4,
         "mt": 12,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If foe's HP ≥ 2, leaves foe with 1 HP. Cannot make a follow-up."
     },
     "活杀一击": {
       "enName": "Deal Death",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 2,
         "mt": 4,
         "hit": 0,
         "crit": 5,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "活泼": {
       "enName": "Brio",
-      "effect": "Grants Mov+1.\n(Grants Mov+2.)"
+      "effect": "移动力+1（强化版：移动力+2）。",
+      "effectEn": "Grants Mov+1.\n(Grants Mov+2.)"
     },
     "流丽一击": {
       "enName": "Graceful Blow",
-      "effect": "Reduces weapon durability cost to 0 for the attack. Trigger % = Dex/2.",
+      "effect": "攻击时武器耐久消耗归 0（触发率 = 技/2%）。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Reduces weapon durability cost to 0 for the attack. Trigger % = Dex/2."
     },
     "流丽双射": {
       "enName": "Twin-Shot Flow",
-      "effect": "Strikes 2 times at 70% damage.",
+      "effect": "以 70% 伤害连续攻击 2 次。",
       "params": {
         "cost": 10,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Strikes 2 times at 70% damage."
     },
     "流星": {
       "enName": "Astra",
-      "effect": "Strikes 5 times at 50% damage.",
+      "effect": "以 50% 伤害连续攻击 5 次。",
       "params": {
         "cost": 10,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Strikes 5 times at 50% damage."
     },
     "流风枪": {
       "enName": "Flowing Spear",
-      "effect": "Grants Avo+10 during combat.",
+      "effect": "战斗中回避+10。",
       "params": {
         "cost": 2,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Avo+10 during combat."
     },
     "淑光": {
       "enName": "Graceful Light",
-      "effect": "When healing an ally with magic, reduces magic cost to 0. Trigger % = Lck."
+      "effect": "用魔法回复友军时，不消耗魔法回数（触发率 = 幸%）。",
+      "effectEn": "When healing an ally with magic, reduces magic cost to 0. Trigger % = Lck."
     },
     "游刃有余": {
       "enName": "Steadfast",
-      "effect": "If unit's HP ≥ 50%, grants Avo+10 during combat."
+      "effect": "自身 HP ≥ 50% 时，战斗中回避+10。",
+      "effectEn": "If unit's HP ≥ 50%, grants Avo+10 during combat."
     },
     "激动之咒歌": {
       "enName": "Song of Feeling",
-      "effect": "Grants Str+2 to all allies within range until unit's next turn.",
+      "effect": "范围内全体友军力+2，持续至己方下回合开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": "1-2"
-      }
+      },
+      "effectEn": "Grants Str+2 to all allies within range until unit's next turn."
     },
     "火山爆焰": {
       "enName": "Bolganone",
-      "effect": "Reduced (halved) damage during Rainy Weather.",
+      "effect": "雨天时伤害减半。",
       "params": {
         "mt": 10,
         "hit": 85,
@@ -1808,19 +2028,21 @@
         "wt": 8,
         "crit": 0,
         "uses": 5
-      }
+      },
+      "effectEn": "Reduced (halved) damage during Rainy Weather."
     },
     "火炬": {
       "enName": "Torch",
-      "effect": "Grants Vis+3 until unit's next phase.",
+      "effect": "视野+3，持续至己方下次行动开始。",
       "params": {
         "rng": "Self",
         "uses": 5
-      }
+      },
+      "effectEn": "Grants Vis+3 until unit's next phase."
     },
     "火焰": {
       "enName": "Fire",
-      "effect": "Reduced (halved) damage during Rainy Weather",
+      "effect": "雨天时伤害减半。",
       "params": {
         "mt": 3,
         "hit": 90,
@@ -1828,22 +2050,24 @@
         "wt": 5,
         "crit": 0,
         "uses": 10
-      }
+      },
+      "effectEn": "Reduced (halved) damage during Rainy Weather"
     },
     "烈炎一击": {
       "enName": "Blaze Blow",
-      "effect": "Grants Atk+5 for the attack. Trigger % = Str/2.",
+      "effect": "本次攻击时攻击+5（触发率 = 力/2%）。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Atk+5 for the attack. Trigger % = Str/2."
     },
     "烈风": {
       "enName": "Wind",
-      "effect": "Effective vs. flying.",
+      "effect": "对飞行特攻。",
       "params": {
         "mt": 3,
         "hit": 100,
@@ -1851,131 +2075,152 @@
         "wt": 3,
         "crit": 0,
         "uses": 10
-      }
+      },
+      "effectEn": "Effective vs. flying."
     },
     "烈风枪": {
       "enName": "Gale Spear",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 2,
         "mt": 4,
         "hit": 0,
         "crit": 5,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "熟练之技": {
       "enName": "Practiced Art",
-      "effect": "Grants Hit+10 when attacking with a combat art."
+      "effect": "使用战技攻击时，命中+10。",
+      "effectEn": "Grants Hit+10 when attacking with a combat art."
     },
     "熟练的反击术": {
       "enName": "Expert Counter",
-      "effect": "If foe attacks first, grants Hit+20 to unit during combat."
+      "effect": "敌方先攻时，战斗中自身命中+20。",
+      "effectEn": "If foe attacks first, grants Hit+20 to unit during combat."
     },
     "燕返": {
       "enName": "Grounder",
-      "effect": "Effective against flying.",
+      "effect": "对飞行特攻。",
       "params": {
         "cost": 3,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Effective against flying."
     },
     "牵制": {
       "enName": "Rein",
-      "effect": "Inflicts Avo-3 (-5) on adjacent foes."
+      "effect": "相邻敌人回避-3（+版为 -5）。",
+      "effectEn": "Inflicts Avo-3 (-5) on adjacent foes."
     },
     "牵制+": {
       "enName": "Rein+",
-      "effect": "Inflicts Avo-3 (-5) on adjacent foes."
+      "effect": "相邻敌人回避-3（+版为 -5）。",
+      "effectEn": "Inflicts Avo-3 (-5) on adjacent foes."
     },
     "特别舞蹈": {
       "enName": "Special Dance",
-      "effect": "When using Dance, grants Dex/Spd+3 to target ally for the current phase."
+      "effect": "使用「舞蹈」时，目标友军本回合技/速+3。",
+      "effectEn": "When using Dance, grants Dex/Spd+3 to target ally for the current phase."
     },
     "状态不错": {
       "enName": "Crescendo",
-      "effect": "After defeating a foe, grants Hit +3 until the end of the map. (Max +30)"
+      "effect": "击败敌人后，命中+3，持续至本关结束（上限 +30）。",
+      "effectEn": "After defeating a foe, grants Hit +3 until the end of the map. (Max +30)"
     },
     "狂乱": {
       "enName": "Berserk",
-      "effect": "Inflicts Confusion on foe.",
+      "effect": "令敌方陷入「混乱」。",
       "params": {
         "hit": 60,
         "rng": "1-10",
         "uses": 1
-      }
+      },
+      "effectEn": "Inflicts Confusion on foe."
     },
     "狂暴斧": {
       "enName": "Hellbent Axe",
-      "effect": "When equipped with an axe, grants Str+3."
+      "effect": "装备斧时，力+3。",
+      "effectEn": "When equipped with an axe, grants Str+3."
     },
     "狙击回避": {
       "enName": "Sniper Evasion",
-      "effect": "[Infantry] Grants Avo+10 (+20) during combat against a foe 3+ spaces away."
+      "effect": "【步兵】与 3 格及以上远处敌人战斗时，回避+10（+版为 +20）。",
+      "effectEn": "[Infantry] Grants Avo+10 (+20) during combat against a foe 3+ spaces away."
     },
     "狙击回避+": {
       "enName": "Sniper Evasion+",
-      "effect": "[Infantry] Grants Avo+10 (+20) during combat against a foe 3+ spaces away."
+      "effect": "【步兵】与 3 格及以上远处敌人战斗时，回避+10（+版为 +20）。",
+      "effectEn": "[Infantry] Grants Avo+10 (+20) during combat against a foe 3+ spaces away."
     },
     "狙射": {
       "enName": "Steady Aim",
-      "effect": "Grants Rng+1 when attacking with a bow combat art."
+      "effect": "使用弓类战技攻击时，射程+1。",
+      "effectEn": "Grants Rng+1 when attacking with a bow combat art."
     },
     "狩猎的基本": {
       "enName": "Hunting Basics",
-      "effect": "Grants Dex/Spd+1."
+      "effect": "技/速+1。",
+      "effectEn": "Grants Dex/Spd+1."
     },
     "猎人之眼": {
       "enName": "Hunter's Eye",
-      "effect": "When equipped with a bow, grants Atk+3 when making a follow-up."
+      "effect": "装备弓时，追击攻击+3。",
+      "effectEn": "When equipped with a bow, grants Atk+3 when making a follow-up."
     },
     "猎人十字": {
       "enName": "Hunter's Cross",
-      "effect": "No additional effect.",
+      "effect": "无额外特效。",
       "params": {
         "cost": 6,
         "mt": 8,
         "hit": 20,
         "crit": 10,
         "rng": 2
-      }
+      },
+      "effectEn": "No additional effect."
     },
     "猎人的埋伏": {
       "enName": "Hunter's Snare",
-      "effect": "In enemy's phase, if foe is damaged, unit attacks first during combat. Trigger % = 30."
+      "effect": "敌方阶段中若敌人已受伤，己方先攻（触发率 30%）。",
+      "effectEn": "In enemy's phase, if foe is damaged, unit attacks first during combat. Trigger % = 30."
     },
     "猛击": {
       "enName": "Smash",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 2,
         "mt": 4,
         "hit": 0,
         "crit": 5,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "猛斩": {
       "enName": "Chop",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 4,
         "mt": 8,
         "hit": -30,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "猛盾": {
       "enName": "Fierce Shield",
-      "effect": "If unit attacks first, unit takes half damage during combat. Trigger % = 50."
+      "effect": "己方主动攻击时，战斗中受到的伤害减半（触发率 50%）。",
+      "effectEn": "If unit attacks first, unit takes half damage during combat. Trigger % = 50."
     },
     "玻璃车轮": {
       "enName": "Glass Wheel",
-      "effect": "Calculates damage based on foe's Prt. Effective vs. flying.",
+      "effect": "按敌方物防计算伤害；对飞行特攻。",
       "params": {
         "mt": 12,
         "hit": 90,
@@ -1983,201 +2228,228 @@
         "wt": 7,
         "crit": 0,
         "uses": 7
-      }
+      },
+      "effectEn": "Calculates damage based on foe's Prt. Effective vs. flying."
     },
     "用心一击": {
       "enName": "Cautious Blow",
-      "effect": "Grants Avo+10 during combat.",
+      "effect": "战斗中回避+10。",
       "params": {
         "cost": 2,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Avo+10 during combat."
     },
     "疾行攻击": {
       "enName": "Racing Attack",
-      "effect": "If unit attacks first, grants Avo+15 during combat."
+      "effect": "己方主动攻击时，战斗中回避+15。",
+      "effectEn": "If unit attacks first, grants Avo+15 during combat."
     },
     "疾风": {
       "enName": "Punishing Squall",
-      "effect": "If AS ≥ foe's AS+3, grants Hit+20 during combat."
+      "effect": "若自身攻速 ≥ 敌方攻速 +3，战斗中命中+20。",
+      "effectEn": "If AS ≥ foe's AS+3, grants Hit+20 during combat."
     },
     "疾风一击": {
       "enName": "Gale Blow",
-      "effect": "Grants Atk+5 for the attack. Trigger % = Spd/2.",
+      "effect": "本次攻击时攻击+5（触发率 = 速/2%）。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Atk+5 for the attack. Trigger % = Spd/2."
     },
     "疾风横扫": {
       "enName": "Windsweep",
-      "effect": "If attack hits, cannot be countered. Trigger % = 20.",
+      "effect": "攻击命中时，敌方无法反击（触发率 20%）。",
       "params": {
         "cost": 10,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If attack hits, cannot be countered. Trigger % = 20."
     },
     "疾风的号令": {
       "enName": "Squall Order"
     },
     "白银的乙女": {
       "enName": "Silver Maiden",
-      "effect": "Grants Hit/Avo+5 to unit for each adjacent ally."
+      "effect": "每有 1 名相邻友军，自身命中/回避+5。",
+      "effectEn": "Grants Hit/Avo+5 to unit for each adjacent ally."
     },
     "白魔术的奥妙": {
       "enName": "White Magic Mastery"
     },
     "皮同的流仪": {
       "enName": "Python Technique",
-      "effect": "When using a gauntlet combat art, unit makes a follow-up regardless of AS during combat. Trigger % = 15."
+      "effect": "使用格斗战技时，无视攻速差必定追击（触发率 15%）。",
+      "effectEn": "When using a gauntlet combat art, unit makes a follow-up regardless of AS during combat. Trigger % = 15."
     },
     "直击": {
       "enName": "Unstoppable Force",
-      "effect": "Multiplies damage by 3 when attacking obstacles.\nDeals +10 damage when attacking with Blaze Arts. Trigger % = 30."
+      "effect": "攻击障碍物时伤害 ×3；使用圣焰战技攻击时伤害 +10（触发率 30%）。",
+      "effectEn": "Multiplies damage by 3 when attacking obstacles.\nDeals +10 damage when attacking with Blaze Arts. Trigger % = 30."
     },
     "看穿一击": {
       "enName": "Discerning Blow",
-      "effect": "Deals half damage.",
+      "effect": "造成的伤害减半。",
       "params": {
         "cost": 3,
         "mt": 0,
         "hit": 50,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Deals half damage."
     },
     "瞬击": {
       "enName": "Instant Strike",
-      "effect": "Grants Atk+5 for the attack and when making a follow up. Trigger % = Spd/2.",
+      "effect": "攻击及追击时攻击+5（触发率 = 速/2%）。",
       "params": {
         "cost": 2,
         "mt": 2,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Atk+5 for the attack and when making a follow up. Trigger % = Spd/2."
     },
     "瞬转": {
       "enName": "Blink of an Eye",
-      "effect": "After using Swap, grants Def+3 until unit's next phase."
+      "effect": "使用「替换」后，防+3，持续至己方下次行动开始。",
+      "effectEn": "After using Swap, grants Def+3 until unit's next phase."
     },
     "短兵相接": {
       "enName": "Close Quarters",
-      "effect": "[Infantry] Inflicts Mov-1 (-2) on adjacent foes."
+      "effect": "【步兵】令相邻敌人移动力-1（+版为 -2）。",
+      "effectEn": "[Infantry] Inflicts Mov-1 (-2) on adjacent foes."
     },
     "短兵相接+": {
       "enName": "Close Quarters+",
-      "effect": "[Infantry] Inflicts Mov-1 (-2) on adjacent foes."
+      "effect": "【步兵】令相邻敌人移动力-1（+版为 -2）。",
+      "effectEn": "[Infantry] Inflicts Mov-1 (-2) on adjacent foes."
     },
     "破剑": {
       "enName": "Sword Breaker",
-      "effect": "If foes uses a sword, grants Atk+8.",
+      "effect": "敌方使用剑时，攻击+8。",
       "params": {
         "cost": 4,
         "mt": 4,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If foes uses a sword, grants Atk+8."
     },
     "破坏光箭": {
       "enName": "Arrowcrack",
-      "effect": "Grants Atk+15 for the attack. Trigger % = 50.",
+      "effect": "本次攻击时攻击+15（触发率 50%）。",
       "params": {
         "cost": 5,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Grants Atk+15 for the attack. Trigger % = 50."
     },
     "破戒僧": {
       "enName": "Monkly Havoc",
-      "effect": "After defeating a foe, recovers HP equal to max HP. Trigger % = Lck/2."
+      "effect": "击败敌人后恢复至满 HP（触发率 = 幸/2%）。",
+      "effectEn": "After defeating a foe, recovers HP equal to max HP. Trigger % = Lck/2."
     },
     "破戒僧的教导": {
       "enName": "Lend Magic++"
     },
     "破枪": {
       "enName": "Spear Buster",
-      "effect": "If foe uses a spear, grants Atk+7.",
+      "effect": "敌方使用枪时，攻击+7。",
       "params": {
         "cost": 3,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If foe uses a spear, grants Atk+7."
     },
     "破盔": {
       "enName": "Helm Splitter",
-      "effect": "Effective vs. armored.",
+      "effect": "对重装特攻。",
       "params": {
         "cost": 3,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Effective vs. armored."
     },
     "破魔": {
       "enName": "Magic Breaker",
-      "effect": "If foe uses magic, Atk+12.",
+      "effect": "敌方使用魔法时，攻击+12。",
       "params": {
         "cost": 5,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If foe uses magic, Atk+12."
     },
     "碎铠拳": {
       "enName": "Crush Armor",
-      "effect": "Effective vs armored.",
+      "effect": "对重装特攻。",
       "params": {
         "cost": 4,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Effective vs armored."
     },
     "神命": {
       "enName": "Divine Will",
-      "effect": "Grants Lck+10."
+      "effect": "幸+10。",
+      "effectEn": "Grants Lck+10."
     },
     "神壁": {
       "enName": "Divine Wall",
-      "effect": "Grants Def+10."
+      "effect": "防+10。",
+      "effectEn": "Grants Def+10."
     },
     "神技": {
       "enName": "Divine Dexterity",
-      "effect": "Grants Dex+10."
+      "effect": "技+10。",
+      "effectEn": "Grants Dex+10."
     },
     "神法": {
       "enName": "Divine Law",
-      "effect": "Grants Mag+10."
+      "effect": "魔+10。",
+      "effectEn": "Grants Mag+10."
     },
     "神舞": {
       "enName": "Divine Dance",
-      "effect": "Grants Cha+10."
+      "effect": "魅+10。",
+      "effectEn": "Grants Cha+10."
     },
     "神装": {
       "enName": "Divine Adornment",
-      "effect": "Grants Res+10."
+      "effect": "魔防+10。",
+      "effectEn": "Grants Res+10."
     },
     "神风之剑": {
       "enName": "Excalibur",
-      "effect": "Effective vs. flying.",
+      "effect": "对飞行特攻。",
       "params": {
         "mt": 15,
         "hit": 100,
@@ -2185,181 +2457,204 @@
         "wt": 10,
         "crit": 10,
         "uses": 3
-      }
+      },
+      "effectEn": "Effective vs. flying."
     },
     "秘剑": {
       "enName": "Finesse Blade",
-      "effect": "Deals at least 10 damage.",
+      "effect": "至少造成 10 点伤害。",
       "params": {
         "cost": 2,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Deals at least 10 damage."
     },
     "秘奥+": {
       "enName": "Precision Strike",
-      "effect": "If unit is effective against foe, grants Hit+10 during combat.\n(If unit is effective against foe, grants Hit+20 during combat.)"
+      "effect": "对敌方触发特攻时，战斗中命中+10（强化版：命中+20）。",
+      "effectEn": "If unit is effective against foe, grants Hit+10 during combat.\n(If unit is effective against foe, grants Hit+20 during combat.)"
     },
     "穿行": {
       "enName": "Pass",
-      "effect": "[Infantry] Unit can move through foe's space."
+      "effect": "【步兵】可穿越敌方所在格。",
+      "effectEn": "[Infantry] Unit can move through foe's space."
     },
     "穿铠": {
       "enName": "Rend Armor",
-      "effect": "Effective against armor.",
+      "effect": "对重装特攻。",
       "params": {
         "cost": 3,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Effective against armor."
     },
     "突击态势": {
       "enName": "Charger",
-      "effect": "When using Charge, grants Prt+10 until unit's next phase."
+      "effect": "使用「冲撞」时，物防减伤+10，持续至己方下次行动开始。",
+      "effectEn": "When using Charge, grants Prt+10 until unit's next phase."
     },
     "箭术的奥妙": {
       "enName": "Bow Mastery"
     },
     "粉碎": {
       "enName": "Crash",
-      "effect": "If unit's attack hits, inflicts Confusion on foe (trigger % = 5). Cannot make follow-up.",
+      "effect": "攻击命中时令敌方陷入「混乱」（触发率 5%）；无法追击。",
       "params": {
         "cost": 6,
         "mt": 9,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If unit's attack hits, inflicts Confusion on foe (trigger % = 5). Cannot make follow-up."
     },
     "精准射击": {
       "enName": "Snipe",
-      "effect": "If foe's HP ≤ 50%, grants Atk+3, Hit+10.",
+      "effect": "敌方 HP ≤ 50% 时，攻击+3、命中+10。",
       "params": {
         "cost": 4,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "If foe's HP ≤ 50%, grants Atk+3, Hit+10."
     },
     "精灵之声": {
       "enName": "Spirits' Voice",
-      "effect": "If foe uses magic, grants Hit/Avo+10 to unit during combat."
+      "effect": "敌方使用魔法时，战斗中自身命中/回避+10。",
+      "effectEn": "If foe uses magic, grants Hit/Avo+10 to unit during combat."
     },
     "精灵弓": {
       "enName": "Spirit Bow",
-      "effect": "Grants Rsl+7 during combat.",
+      "effect": "战斗中魔防减伤+7。",
       "params": {
         "cost": 6,
         "mt": 8,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Grants Rsl+7 during combat."
     },
     "精灵拳": {
       "enName": "Spirit Fist",
-      "effect": "Grants Atk+5 for the attack. Trigger % = Res/2.",
+      "effect": "本次攻击时攻击+5（触发率 = 魔防/2%）。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Atk+5 for the attack. Trigger % = Res/2."
     },
     "精魂一击": {
       "enName": "Spirit Blow",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 8,
         "mt": 12,
         "hit": 10,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "结界": {
       "enName": "Barrier",
-      "effect": "Ally takes half damage during their next combat.",
+      "effect": "令 1 名友军下次战斗中受到的伤害减半。",
       "params": {
         "rng": 1,
         "uses": 2
-      }
+      },
+      "effectEn": "Ally takes half damage during their next combat."
     },
     "绝境回避": {
       "enName": "Close-Call Evasion",
-      "effect": "[Infantry] If unit's HP ≤ 50%, Avo+20."
+      "effect": "【步兵】自身 HP ≤ 50% 时，回避+20。",
+      "effectEn": "[Infantry] If unit's HP ≤ 50%, Avo+20."
     },
     "绝对防御": {
       "enName": "Absolute Defense",
-      "effect": "[Armored] Grants Shld+10 when attacked. Trigger % = 10 (20)."
+      "effect": "【重装】受击时双防减伤+10（触发率 10%，+版 20%）。",
+      "effectEn": "[Armored] Grants Shld+10 when attacked. Trigger % = 10 (20)."
     },
     "绝对防御+": {
       "enName": "Absolute Defense+",
-      "effect": "[Armored] Grants Shld+10 when attacked. Trigger % = 10 (20)."
+      "effect": "【重装】受击时双防减伤+10（触发率 10%，+版 20%）。",
+      "effectEn": "[Armored] Grants Shld+10 when attacked. Trigger % = 10 (20)."
     },
     "绷紧神经": {
       "enName": "Brace",
-      "effect": "After defeating a foe, grants Prt+3 until unit's next phase."
+      "effect": "击败敌人后，物防减伤+3，持续至己方下次行动开始。",
+      "effectEn": "After defeating a foe, grants Prt+3 until unit's next phase."
     },
     "群体圣疗": {
       "enName": "Fortify",
-      "effect": "Restores HP to all allies in range.",
+      "effect": "恢复范围内全体友军的 HP。",
       "params": {
         "mt": 20,
         "rng": "1-5",
         "uses": 2
-      }
+      },
+      "effectEn": "Restores HP to all allies in range."
     },
     "翔闪枪": {
       "enName": "Flying Spear",
-      "effect": "Unit's follow-up occurs before foe's counter.",
+      "effect": "己方追击先于敌方反击发动（攻立）。",
       "params": {
         "cost": 7,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Unit's follow-up occurs before foe's counter."
     },
     "脱离射击": {
       "enName": "Breakaway Shot",
-      "effect": "After combat, unit can move up to 1 space.",
+      "effect": "战斗后可再移动最多 1 格。",
       "params": {
         "cost": 10,
         "mt": -5,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "After combat, unit can move up to 1 space."
     },
     "致命回避": {
       "enName": "Avoid Fatality",
-      "effect": "[Infantry] Grants Ddg+10 (+20)."
+      "effect": "【步兵】必杀回避+10（+版为 +20）。",
+      "effectEn": "[Infantry] Grants Ddg+10 (+20)."
     },
     "致命回避+": {
       "enName": "Avoid Fatality+",
-      "effect": "[Infantry] Grants Ddg+10 (+20)."
+      "effect": "【步兵】必杀回避+10（+版为 +20）。",
+      "effectEn": "[Infantry] Grants Ddg+10 (+20)."
     },
     "落影之刃": {
       "enName": "Dropshadow Blade",
-      "effect": "If foe is on favorable terrain, ignores those terrain effects.",
+      "effect": "无视敌方所处有利地形的增益效果。",
       "params": {
         "cost": 7,
         "mt": 10,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If foe is on favorable terrain, ignores those terrain effects."
     },
     "葬骑连击": {
       "enName": "Knightkneel",
-      "effect": "#REF!",
+      "effect": "对骑兵特攻的连续枪击战技。",
       "params": {
         "cost": 10,
         "mt": 0,
@@ -2370,40 +2665,43 @@
     },
     "虎切": {
       "enName": "Tiger Slash",
-      "effect": "Effective against cavalry.",
+      "effect": "对骑兵特攻。",
       "params": {
         "cost": 3,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Effective against cavalry."
     },
     "螺旋射击": {
       "enName": "Spiral Shot",
-      "effect": "Grants Atk+5 for the attack. Trigger % = Dex/2.",
+      "effect": "本次攻击时攻击+5（触发率 = 技/2%）。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Grants Atk+5 for the attack. Trigger % = Dex/2."
     },
     "血风铁火": {
       "enName": "Bloodbath",
-      "effect": "After defeating foe, grants Shld+10 through unit's next combat.",
+      "effect": "击败敌人后，自身下次战斗前双防减伤+10。",
       "params": {
         "cost": 7,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "After defeating foe, grants Shld+10 through unit's next combat."
     },
     "裁决之剑": {
       "enName": "Sword of Judgment",
-      "effect": "Strikes 2 times. Calculates damage based on foe's Prt.",
+      "effect": "连续攻击 2 次，按敌方物防计算伤害。",
       "params": {
         "mt": 6,
         "hit": 80,
@@ -2411,100 +2709,111 @@
         "wt": 10,
         "crit": 0,
         "uses": 2
-      }
+      },
+      "effectEn": "Strikes 2 times. Calculates damage based on foe's Prt."
     },
     "裂空": {
       "enName": "Skysplit",
-      "effect": "Grants AS+5 during combat.",
+      "effect": "战斗中攻速+5。",
       "params": {
         "cost": 5,
         "mt": 1,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants AS+5 during combat."
     },
     "要害回避": {
       "enName": "Emergis",
-      "effect": "Grants Ddg+30 to an ally until unit's next phase.",
+      "effect": "令 1 名友军必杀回避+30，持续至己方下次行动开始。",
       "params": {
         "rng": "1-10",
         "uses": 1
-      }
+      },
+      "effectEn": "Grants Ddg+30 to an ally until unit's next phase."
     },
     "要害射击": {
       "enName": "Vital Shot",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 2,
         "mt": 4,
         "hit": 0,
         "crit": 5,
         "rng": 2
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "警戒射击": {
       "enName": "Warning Shot",
-      "effect": "Grants Avo+10 during combat.",
+      "effect": "战斗中回避+10。",
       "params": {
         "cost": 2,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Grants Avo+10 during combat."
     },
     "计略达人": {
       "enName": "Gambit Mastery",
-      "effect": "Grants +1 use to gambits."
+      "effect": "计策使用次数 +1。",
+      "effectEn": "Grants +1 use to gambits."
     },
     "豪拳一击": {
       "enName": "Mighty Fist",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 2,
         "mt": 4,
         "hit": 10,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "跳舞": {
       "enName": "Dance",
-      "effect": "Allows an ally to act again.",
+      "effect": "令 1 名友军再次行动。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Allows an ally to act again."
     },
     "踏步烈风": {
       "enName": "Lunging Gale",
-      "effect": "AS+3 during combat, grants Atk+7 when making a follow up.",
+      "effect": "战斗中攻速+3，追击时攻击+7。",
       "params": {
         "cost": 7,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "AS+3 during combat, grants Atk+7 when making a follow up."
     },
     "身经百战的强者": {
       "enName": "Veteran's Mettle",
-      "effect": "Grants Hit+10 during combat against an adjacent foe."
+      "effect": "与相邻敌人战斗时，命中+10。",
+      "effectEn": "Grants Hit+10 during combat against an adjacent foe."
     },
     "车上战斗术": {
       "enName": "Wheeled Warrior",
-      "effect": "[Cavalry] If unit is a Charioteer, grants Hit+20."
+      "effect": "【骑兵】自身为战车兵时，命中+20。",
+      "effectEn": "[Cavalry] If unit is a Charioteer, grants Hit+20."
     },
     "转击": {
       "enName": "Pivot Strike"
     },
     "辉光": {
       "enName": "Aura",
-      "effect": "Sacred magic that incinerates a target with light from the ground.",
+      "effect": "从地面升起圣光焚烧目标的神圣魔法。",
       "params": {
         "mt": 22,
         "hit": 70,
@@ -2512,293 +2821,339 @@
         "wt": 18,
         "crit": 0,
         "uses": 3
-      }
+      },
+      "effectEn": "Sacred magic that incinerates a target with light from the ground."
     },
     "迅隼": {
       "enName": "Falcon",
-      "effect": "If unit attacks first, grants AS+3 during combat."
+      "effect": "己方主动攻击时，战斗中攻速+3。",
+      "effectEn": "If unit attacks first, grants AS+3 during combat."
     },
     "迅雷风烈": {
       "enName": "Lightning Reflexes",
-      "effect": "If unit attacks first, and AS ≥ foe's AS+10, unit's follow-up occurs before foe's counter during combat."
+      "effect": "己方主动攻击且攻速 ≥ 敌方攻速 +10 时，追击先于敌方反击发动。",
+      "effectEn": "If unit attacks first, and AS ≥ foe's AS+10, unit's follow-up occurs before foe's counter during combat."
     },
     "迎战态势": {
       "enName": "Ready for Battle",
-      "effect": "For the first combat in enemy's phase, unit attacks first. Trigger % = 50."
+      "effect": "敌方阶段首场战斗中己方先攻（触发率 50%）。",
+      "effectEn": "For the first combat in enemy's phase, unit attacks first. Trigger % = 50."
     },
     "远程圣疗": {
       "enName": "Physic",
-      "effect": "Restores HP to an ally at a distance.",
+      "effect": "远程恢复 1 名友军的 HP。",
       "params": {
         "mt": 8,
         "rng": "1-10",
         "uses": 5
-      }
+      },
+      "effectEn": "Restores HP to an ally at a distance."
     },
     "追击防御": {
       "enName": "Pursuit Defense",
-      "effect": "Unit takes half damage when attacked by a follow-up. Trigger % = 50"
+      "effect": "受到敌方追击时伤害减半（触发率 50%）。",
+      "effectEn": "Unit takes half damage when attacked by a follow-up. Trigger % = 50"
     },
     "退身拳": {
       "enName": "Fading Blow",
-      "effect": "After combat, unit can move up to 1 space.",
+      "effect": "战斗后可再移动最多 1 格。",
       "params": {
         "cost": 10,
         "mt": -5,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "After combat, unit can move up to 1 space."
     },
     "适应": {
       "enName": "Adaptability",
-      "effect": "After combat, grants Hit+2 until the end of the map. (Max +30)"
+      "effect": "战斗后命中+2，持续至本关结束（上限 +30）。",
+      "effectEn": "After combat, grants Hit+2 until the end of the map. (Max +30)"
     },
     "逆转乱舞": {
       "enName": "Reflecting Dance",
-      "effect": "If foe would have made a followup, foe cannot and unit makes a followup instead.",
+      "effect": "若敌方原本可追击，则改为敌方无法追击、改为己方发动追击。",
       "params": {
         "cost": 10,
         "mt": -10,
         "hit": -20,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "If foe would have made a followup, foe cannot and unit makes a followup instead."
     },
     "速度咒缚": {
       "enName": "Bind Speed",
-      "effect": "Inflict Spd-3 on adjacent foes."
+      "effect": "相邻敌人速-3。",
+      "effectEn": "Inflict Spd-3 on adjacent foes."
     },
     "速突": {
       "enName": "Quick Thrust",
-      "effect": "Grants AS+3 during combat.",
+      "effect": "战斗中攻速+3。",
       "params": {
         "cost": 2,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants AS+3 during combat."
     },
     "部族的秘技": {
       "enName": "Har Hali Wisdom",
-      "effect": "If unit is effective against foe, grant Atk+3 during combat."
+      "effect": "对敌方触发特攻时，战斗中攻击+3。",
+      "effectEn": "If unit is effective against foe, grant Atk+3 during combat."
     },
     "重整态势": {
       "enName": "Regroup",
-      "effect": "When foe avoids an attack, grants Avo+20 to unit during combat."
+      "effect": "敌方闪避攻击时，战斗中自身回避+20。",
+      "effectEn": "When foe avoids an attack, grants Avo+20 to unit during combat."
     },
     "重破坏": {
       "enName": "Heavy Break",
-      "effect": "[Armored] Multiplies damage by 1.5 (2.0) when attacking. Trigger % = Def/2."
+      "effect": "【重装】攻击时伤害 ×1.5（+版 ×2.0；触发率 = 防/2%）。",
+      "effectEn": "[Armored] Multiplies damage by 1.5 (2.0) when attacking. Trigger % = Def/2."
     },
     "重破坏+": {
       "enName": "Heavy Break+",
-      "effect": "[Armored] Multiplies damage by 1.5 (2.0) when attacking. Trigger % = Def/2."
+      "effect": "【重装】攻击时伤害 ×1.5（+版 ×2.0；触发率 = 防/2%）。",
+      "effectEn": "[Armored] Multiplies damage by 1.5 (2.0) when attacking. Trigger % = Def/2."
     },
     "重装战斗术": {
       "enName": "Armored Combat",
-      "effect": "[Armored] Grants Dex+5 (+10)."
+      "effect": "【重装】技+5（+版为 +10）。",
+      "effectEn": "[Armored] Grants Dex+5 (+10)."
     },
     "重装战斗术+": {
       "enName": "Armored Combat+",
-      "effect": "[Armored] Grants Dex+5 (+10)."
+      "effect": "【重装】技+5（+版为 +10）。",
+      "effectEn": "[Armored] Grants Dex+5 (+10)."
     },
     "重装移动术": {
       "enName": "Armored Move",
-      "effect": "[Armored] Grants Mov+1 (+2)."
+      "effect": "【重装】移动力+1（+版为 +2）。",
+      "effectEn": "[Armored] Grants Mov+1 (+2)."
     },
     "重装移动术+1": {
       "enName": "Armored Move+",
-      "effect": "[Armored] Grants Mov+1 (+2)."
+      "effect": "【重装】移动力+1（+版为 +2）。",
+      "effectEn": "[Armored] Grants Mov+1 (+2)."
     },
     "重量级战士": {
       "enName": "Heavyweight Class",
-      "effect": "Unit cannot change to cavalry or flying. Grants Bld+5."
+      "effect": "无法转职为骑兵或飞行职业；体格+5。",
+      "effectEn": "Unit cannot change to cavalry or flying. Grants Bld+5."
     },
     "金刚一击": {
       "enName": "Armored Blow",
-      "effect": "After defeating a foe, grants Prt+3 until unit's next phase. Cannot make a follow-up.",
+      "effect": "击败敌人后，物防减伤+3，持续至己方下次行动开始；无法追击。",
       "params": {
         "cost": 4,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "After defeating a foe, grants Prt+3 until unit's next phase. Cannot make a follow-up."
     },
     "铅之矢": {
       "enName": "Lead Arrow",
-      "effect": "Effective vs. armored.",
+      "effect": "对重装特攻。",
       "params": {
         "cost": 4,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Effective vs. armored."
     },
     "铠甲跳跃": {
       "enName": "Armored Leap",
-      "effect": "[Armored] Grants Avo+10 (+20)."
+      "effect": "【重装】回避+10（+版为 +20）。",
+      "effectEn": "[Armored] Grants Avo+10 (+20)."
     },
     "铠甲跳跃+": {
       "enName": "Armored Leap+",
-      "effect": "[Armored] Grants Avo+10 (+20)."
+      "effect": "【重装】回避+10（+版为 +20）。",
+      "effectEn": "[Armored] Grants Avo+10 (+20)."
     },
     "铠葬流": {
       "enName": "Requiem Style",
-      "effect": "Unit makes a follow-up regardless of AS during combat. Trigger % = 5.\n(Unit makes a follow-up regardless of AS during combat. Trigger % = 10.)"
+      "effect": "战斗中无视攻速差必定追击（触发率 5%，强化版 10%）。",
+      "effectEn": "Unit makes a follow-up regardless of AS during combat. Trigger % = 5.\n(Unit makes a follow-up regardless of AS during combat. Trigger % = 10.)"
     },
     "铠葬流的教导": {
       "enName": "Teach Requiem"
     },
     "银之精神": {
       "enName": "Spirit of Silver",
-      "effect": "After combat, grants Def+1 to unit until the end of the map. (Max +10) Trigger % = Def."
+      "effect": "战斗后防+1，持续至本关结束（上限 +10；触发率 = 防%）。",
+      "effectEn": "After combat, grants Def+1 to unit until the end of the map. (Max +10) Trigger % = Def."
     },
     "闪身": {
       "enName": "Dodge",
-      "effect": "[Infantry] If foe uses a bow or magic, grants Avo+5 (+10) to unit during combat."
+      "effect": "【步兵】敌方使用弓或魔法时，战斗中自身回避+5（+版为 +10）。",
+      "effectEn": "[Infantry] If foe uses a bow or magic, grants Avo+5 (+10) to unit during combat."
     },
     "闪身+": {
       "enName": "Dodge+",
-      "effect": "[Infantry] If foe uses a bow or magic, grants Avo+5 (+10) to unit during combat."
+      "effect": "【步兵】敌方使用弓或魔法时，战斗中自身回避+5（+版为 +10）。",
+      "effectEn": "[Infantry] If foe uses a bow or magic, grants Avo+5 (+10) to unit during combat."
     },
     "防卫指挥": {
       "enName": "Lend Defense",
-      "effect": "Grants Def +2/3/5 to an ally until unit's next phase.",
+      "effect": "令 1 名友军防 +2/3/5，持续至己方下次行动开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Def +2/3/5 to an ally until unit's next phase."
     },
     "防卫指挥+": {
       "enName": "Lend Defense+",
-      "effect": "Grants Def +2/3/5 to an ally until unit's next phase.",
+      "effect": "令 1 名友军防 +2/3/5，持续至己方下次行动开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Def +2/3/5 to an ally until unit's next phase."
     },
     "防卫指挥++": {
       "enName": "Lend Defense++"
     },
     "防卫的基本": {
       "enName": "Defense Basics",
-      "effect": "Grants Def+1."
+      "effect": "防+1。",
+      "effectEn": "Grants Def+1."
     },
     "防守架势": {
       "enName": "Defense Stance",
-      "effect": "[Infantry] Grants Def+3 at cost of Avo-10 to unit until unit's next phase.",
+      "effect": "【步兵】以回避-10 为代价获得防+3，持续至己方下次行动开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": "Self"
-      }
+      },
+      "effectEn": "[Infantry] Grants Def+3 at cost of Avo-10 to unit until unit's next phase."
     },
     "防守的大防御": {
       "enName": "Defense Fend",
-      "effect": "Unit takes half damage when attacked. Trigger % = Def/2"
+      "effect": "受击时伤害减半（触发率 = 防/2%）。",
+      "effectEn": "Unit takes half damage when attacked. Trigger % = Def/2"
     },
     "防弓术": {
       "enName": "Bowblock",
-      "effect": "[Armored] If foe uses a bow, grants Shld+5 (+10) during combat."
+      "effect": "【重装】敌方使用弓时，战斗中双防减伤+5（+版为 +10）。",
+      "effectEn": "[Armored] If foe uses a bow, grants Shld+5 (+10) during combat."
     },
     "防御劈刺": {
       "enName": "Guard Spike",
-      "effect": "Grants Prt+10 during combat.",
+      "effect": "战斗中物防减伤+10。",
       "params": {
         "cost": 6,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Prt+10 during combat."
     },
     "防御阵形": {
       "enName": "Defense Formation",
-      "effect": "Grants Shld+1 (+2) to adjacent allies."
+      "effect": "相邻友军双防减伤+1（+版为 +2）。",
+      "effectEn": "Grants Shld+1 (+2) to adjacent allies."
     },
     "防御阵形+": {
       "enName": "Defense Formation+",
-      "effect": "Grants Shld+1 (+2) to adjacent allies."
+      "effect": "相邻友军双防减伤+1（+版为 +2）。",
+      "effectEn": "Grants Shld+1 (+2) to adjacent allies."
     },
     "防枪术": {
       "enName": "Spearblock",
-      "effect": "[Armored] If foe uses a spear, grants Shld+5 (+10) during combat."
+      "effect": "【重装】敌方使用枪时，战斗中双防减伤+5（+版为 +10）。",
+      "effectEn": "[Armored] If foe uses a spear, grants Shld+5 (+10) during combat."
     },
     "阳炎": {
       "enName": "Heat Haze",
-      "effect": "After defeating foe, grants Avo+20 until unit's next phase.",
+      "effect": "击败敌人后，回避+20，持续至己方下次行动开始。",
       "params": {
         "cost": 3,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "After defeating foe, grants Avo+20 until unit's next phase."
     },
     "阻绝": {
       "enName": "Intercept",
-      "effect": "Reduces damage taken by 5 when attacked."
+      "effect": "受击时受到的伤害减少 5 点。",
+      "effectEn": "Reduces damage taken by 5 when attacked."
     },
     "随心所欲": {
       "enName": "Hot-Headed",
-      "effect": "Grants one of Hit+10, Avo+10, or Crit+10 during combat."
+      "effect": "战斗中随机获得命中+10、回避+10 或必杀+10 之一。",
+      "effectEn": "Grants one of Hit+10, Avo+10, or Crit+10 during combat."
     },
     "隐匿射击": {
       "enName": "Sneaky Shot",
-      "effect": "If unit is on favorable terrain, grants Atk+5, Hit/Crit +10.",
+      "effect": "处于有利地形时，攻击+5、命中/必杀+10。",
       "params": {
         "cost": 4,
         "mt": 5,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "If unit is on favorable terrain, grants Atk+5, Hit/Crit +10."
     },
     "集中": {
       "enName": "Warrior's Clarity",
-      "effect": "After combat, grants Avo+3 until unit's next phase."
+      "effect": "战斗后，回避+3，持续至己方下次行动开始。",
+      "effectEn": "After combat, grants Avo+3 until unit's next phase."
     },
     "集中反击": {
       "enName": "Focused Counter",
-      "effect": "If foe attacks first, grants Hit+10 to unit during combat."
+      "effect": "敌方先攻时，战斗中自身命中+10。",
+      "effectEn": "If foe attacks first, grants Hit+10 to unit during combat."
     },
     "集中投掷": {
       "enName": "Focused Throw",
-      "effect": "Only usable by spears with Rng = 1-2.",
+      "effect": "仅限射程 1-2 的枪类武器使用。",
       "params": {
         "cost": 3,
         "mt": 3,
         "hit": 20,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Only usable by spears with Rng = 1-2."
     },
     "雷斧": {
       "enName": "Lightning Axe",
-      "effect": "Treated as a magical attack.",
+      "effect": "按魔法攻击计算。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Treated as a magical attack."
     },
     "雷暴": {
       "enName": "Bolting",
-      "effect": "Cannot make a follow-up.",
+      "effect": "无法追击。",
       "params": {
         "mt": 10,
         "hit": 50,
@@ -2806,11 +3161,12 @@
         "wt": 30,
         "crit": 5,
         "uses": 1
-      }
+      },
+      "effectEn": "Cannot make a follow-up."
     },
     "雷电": {
       "enName": "Thunder",
-      "effect": "Additional (double) damage during Rainy Weather.",
+      "effect": "雨天时伤害翻倍。",
       "params": {
         "mt": 5,
         "hit": 75,
@@ -2818,44 +3174,48 @@
         "wt": 7,
         "crit": 0,
         "uses": 8
-      }
+      },
+      "effectEn": "Additional (double) damage during Rainy Weather."
     },
     "雾刃": {
       "enName": "Mist Reaper",
-      "effect": "Grants Avo+10 during combat. Grants Crit+10 when making a follow-up.",
+      "effect": "战斗中回避+10，追击时必杀+10。",
       "params": {
         "cost": 6,
         "mt": 2,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Avo+10 during combat. Grants Crit+10 when making a follow-up."
     },
     "霞切": {
       "enName": "Haze Slice",
-      "effect": "Grants Avo+10 during combat.",
+      "effect": "战斗中回避+10。",
       "params": {
         "cost": 2,
         "mt": 3,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Avo+10 during combat."
     },
     "静心之咒歌": {
       "enName": "Song of Calm",
-      "effect": "Grants Res+2 to all allies within range until unit's next turn.",
+      "effect": "范围内全体友军魔防+2，持续至己方下回合开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": "1-2"
-      }
+      },
+      "effectEn": "Grants Res+2 to all allies within range until unit's next turn."
     },
     "风刃": {
       "enName": "Cutting Gale",
-      "effect": "Effective vs. flying.",
+      "effect": "对飞行特攻。",
       "params": {
         "mt": 7,
         "hit": 95,
@@ -2863,220 +3223,469 @@
         "wt": 8,
         "crit": 5,
         "uses": 8
-      }
+      },
+      "effectEn": "Effective vs. flying."
     },
     "风切冰枪": {
       "enName": "Frozen-Spear Slice",
-      "effect": "Treated as a magical attack. Only usable by spears with Rng = 1-2.",
+      "effect": "按魔法攻击计算；仅限射程 1-2 的枪类武器使用。",
       "params": {
         "cost": 6,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Treated as a magical attack. Only usable by spears with Rng = 1-2."
     },
     "飓风": {
       "enName": "Raging Tempest",
-      "effect": "No additional effect",
+      "effect": "无额外特效。",
       "params": {
         "cost": 8,
         "mt": 12,
         "hit": 20,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "No additional effect"
     },
     "飞空猎手": {
       "enName": "Sky Hunter",
-      "effect": "If foe is flying, grants Hit+50.",
+      "effect": "敌方为飞行单位时，命中+50。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "If foe is flying, grants Hit+50."
     },
     "飞行战斗术": {
       "enName": "Airfighter",
-      "effect": "[Flying] If unit attacks first, grants Hit+5 (+10) during combat."
+      "effect": "【飞行】己方主动攻击时，战斗中命中+5（+版为 +10）。",
+      "effectEn": "[Flying] If unit attacks first, grants Hit+5 (+10) during combat."
     },
     "飞行战斗术+": {
       "enName": "Airfighter+",
-      "effect": "[Flying] If unit attacks first, grants Hit+5 (+10) during combat."
+      "effect": "【飞行】己方主动攻击时，战斗中命中+5（+版为 +10）。",
+      "effectEn": "[Flying] If unit attacks first, grants Hit+5 (+10) during combat."
     },
     "驰骋": {
       "enName": "Overtake",
-      "effect": "After defeating a foe, grant Mov+1 through the end of the next turn. (Max +3)"
+      "effect": "击败敌人后，移动力+1，持续至下回合结束（上限 +3）。",
+      "effectEn": "After defeating a foe, grant Mov+1 through the end of the next turn. (Max +3)"
     },
     "骑兵移动术": {
       "enName": "Cavalry Move",
-      "effect": "[Cavalry] Applies -1 (-2) to movement cost for terrain (cannot be reduced below 1)."
+      "effect": "【骑兵】地形移动消耗 -1（+版 -2，最低降至 1）。",
+      "effectEn": "[Cavalry] Applies -1 (-2) to movement cost for terrain (cannot be reduced below 1)."
     },
     "骑兵移动术+": {
       "enName": "Cavalry Move+",
-      "effect": "[Cavalry] Applies -1 (-2) to movement cost for terrain (cannot be reduced below 1)."
+      "effect": "【骑兵】地形移动消耗 -1（+版 -2，最低降至 1）。",
+      "effectEn": "[Cavalry] Applies -1 (-2) to movement cost for terrain (cannot be reduced below 1)."
     },
     "骑士先阵": {
       "enName": "Vanguard",
-      "effect": "[Cavalry] If unit attacks first, grants Shld+2 (+4) during combat."
+      "effect": "【骑兵】己方主动攻击时，战斗中双防减伤+2（+版为 +4）。",
+      "effectEn": "[Cavalry] If unit attacks first, grants Shld+2 (+4) during combat."
     },
     "骑士先阵+": {
       "enName": "Vanguard+",
-      "effect": "[Cavalry] If unit attacks first, grants Shld+2 (+4) during combat."
+      "effect": "【骑兵】己方主动攻击时，战斗中双防减伤+2（+版为 +4）。",
+      "effectEn": "[Cavalry] If unit attacks first, grants Shld+2 (+4) during combat."
     },
     "骑士烈枪": {
       "enName": "Fierce Spear",
-      "effect": "Unit cannot suffer a follow-up during combat.",
+      "effect": "战斗中自身不会受到追击。",
       "params": {
         "cost": 10,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Unit cannot suffer a follow-up during combat."
     },
     "骑士的感觉": {
       "enName": "Knightly Senses",
-      "effect": "If a foe uses a spear, grants Avo+10 to unit during combat."
+      "effect": "敌方使用枪时，战斗中自身回避+10。",
+      "effectEn": "If a foe uses a spear, grants Avo+10 to unit during combat."
     },
     "高速飞行术": {
       "enName": "Flitting Flier",
-      "effect": "[Flying] If unit attacks first, grants AS+2 (+4) during combat."
+      "effect": "【飞行】己方主动攻击时，战斗中攻速+2（+版为 +4）。",
+      "effectEn": "[Flying] If unit attacks first, grants AS+2 (+4) during combat."
     },
     "高速飞行术+": {
       "enName": "Flitting Flier+",
-      "effect": "[Flying] If unit attacks first, grants AS+2 (+4) during combat."
+      "effect": "【飞行】己方主动攻击时，战斗中攻速+2（+版为 +4）。",
+      "effectEn": "[Flying] If unit attacks first, grants AS+2 (+4) during combat."
     },
     "魔刃": {
       "enName": "Hexblade",
-      "effect": "Treated as a magical attack.",
+      "effect": "按魔法攻击计算。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Treated as a magical attack."
     },
     "魔力掌握": {
       "enName": "Dominate Magic",
-      "effect": "If foe uses magic, unit cannot be countered during combat. Trigger % = 10."
+      "effect": "敌方使用魔法时，战斗中不会受到反击（触发率 10%）。",
+      "effectEn": "If foe uses magic, unit cannot be countered during combat. Trigger % = 10."
     },
     "魔力的大防御": {
       "enName": "Magic Fend",
-      "effect": "Unit takes half damage when attacked. Trigger % = Res/2"
+      "effect": "受击时伤害减半（触发率 = 魔防/2%）。",
+      "effectEn": "Unit takes half damage when attacked. Trigger % = Res/2"
     },
     "魔法之矢": {
       "enName": "Magic Arrow",
-      "effect": "Treated as a magical attack.",
+      "effect": "按魔法攻击计算。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 2
-      }
+      },
+      "effectEn": "Treated as a magical attack."
     },
     "魔法截断": {
       "enName": "Curtail Magic",
-      "effect": "Grants Rsl+5 during combat.",
+      "effect": "战斗中魔防减伤+5。",
       "params": {
         "cost": 3,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Rsl+5 during combat."
     },
     "魔法护盾": {
       "enName": "Ward",
-      "effect": "Grants Res+10 to an ally until unit's next phase. (Decreases by 2 every 1 turn.)",
+      "effect": "令 1 名友军魔防+10（每回合衰减 2 点）。",
       "params": {
         "rng": 1,
         "uses": 3
-      }
+      },
+      "effectEn": "Grants Res+10 to an ally until unit's next phase. (Decreases by 2 every 1 turn.)"
     },
     "魔法指挥": {
       "enName": "Lend Magic",
-      "effect": "Grants Mag +2/3/5 to an ally until unit's next phase.",
+      "effect": "令 1 名友军魔 +2/3/5，持续至己方下次行动开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Mag +2/3/5 to an ally until unit's next phase."
     },
     "魔法指挥+": {
       "enName": "Lend Magic+",
-      "effect": "Grants Mag +2/3/5 to an ally until unit's next phase.",
+      "effect": "令 1 名友军魔 +2/3/5，持续至己方下次行动开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Grants Mag +2/3/5 to an ally until unit's next phase."
     },
     "魔法指挥++": {
       "enName": "Lend Magic++"
     },
     "魔法连击": {
       "enName": "Magic Combo",
-      "effect": "Strikes 2 times at 80% damage. Treated as a magical attack.",
+      "effect": "以 80% 伤害连续攻击 2 次，按魔法攻击计算。",
       "params": {
         "cost": 10,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Strikes 2 times at 80% damage. Treated as a magical attack."
     },
     "魔法重拳": {
       "enName": "Mystic Blow",
-      "effect": "Treated as a magical attack.",
+      "effect": "按魔法攻击计算。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Treated as a magical attack."
     },
     "魔盾架势": {
       "enName": "Resist Stance",
-      "effect": "[Infantry] Grants Res+3 at cost of Avo-10 to unit until unit's next phase.",
+      "effect": "【步兵】以回避-10 为代价获得魔防+3，持续至己方下次行动开始。",
       "params": {
         "cost": 0,
         "mt": 0,
         "hit": 0,
         "crit": 0,
         "rng": "Self"
-      }
+      },
+      "effectEn": "[Infantry] Grants Res+3 at cost of Avo-10 to unit until unit's next phase."
     },
     "魔道的基本": {
       "enName": "Magic Basics",
-      "effect": "Grants Mag/Res+1."
+      "effect": "魔/魔防+1。",
+      "effectEn": "Grants Mag/Res+1."
     },
     "魔防咒缚": {
       "enName": "Bind Resistance",
-      "effect": "Inflict Res-3 on adjacent foes."
+      "effect": "相邻敌人魔防-3。",
+      "effectEn": "Inflict Res-3 on adjacent foes."
     },
     "魔风连刃": {
       "enName": "Devilwind Flurry",
-      "effect": "Will make a follow-up regardless of AS during combat. Trigger % = Mag/2.",
+      "effect": "战斗中无视攻速差必定追击（触发率 = 魔/2%）。",
       "params": {
         "cost": 5,
         "mt": 7,
         "hit": 0,
         "crit": 0,
         "rng": 1
-      }
+      },
+      "effectEn": "Will make a follow-up regardless of AS during combat. Trigger % = Mag/2."
     },
     "黑魔术的奥妙": {
       "enName": "Black Magic Mastery"
+    },
+    "黑魔术的探究": {
+      "enName": "Black-Magic Seeker",
+      "effect": "黑魔术使用次数 ×2。"
+    },
+    "白魔术的探究": {
+      "enName": "White-Magic Seeker",
+      "effect": "白魔术使用次数 ×2。"
+    },
+    "白魔术的极限": {
+      "enName": "White-Magic Zenith",
+      "effect": "白魔术使用次数 ×3。"
+    },
+    "全魔术的极限": {
+      "enName": "All-Magic Zenith",
+      "effect": "黑魔术与白魔术使用次数 ×3。"
+    },
+    "战技装备+1": {
+      "enName": "Combat Arts +1",
+      "effect": "可装备的战技槽位 +1。"
+    },
+    "战技装备+2": {
+      "enName": "Combat Arts +2",
+      "effect": "可装备的战技槽位 +2。"
+    },
+    "战技装备+3": {
+      "enName": "Combat Arts +3",
+      "effect": "可装备的战技槽位 +3。"
+    },
+    "剑必杀+3": {
+      "enName": "Sword Crit +3",
+      "effect": "装备剑时，必杀 +3。"
+    },
+    "剑必杀+5": {
+      "enName": "Sword Crit +5",
+      "effect": "装备剑时，必杀 +5。"
+    },
+    "剑必杀+7": {
+      "enName": "Sword Crit +7",
+      "effect": "装备剑时，必杀 +7。"
+    },
+    "剑必杀+10": {
+      "enName": "Sword Crit +10",
+      "effect": "装备剑时，必杀 +10。"
+    },
+    "斧命中+3": {
+      "enName": "Axe Hit +3",
+      "effect": "装备斧时，命中 +3。"
+    },
+    "斧命中+5": {
+      "enName": "Axe Hit +5",
+      "effect": "装备斧时，命中 +5。"
+    },
+    "斧命中+7": {
+      "enName": "Axe Hit +7",
+      "effect": "装备斧时，命中 +7。"
+    },
+    "斧命中+10": {
+      "enName": "Axe Hit +10",
+      "effect": "装备斧时，命中 +10。"
+    },
+    "格斗命中+5": {
+      "enName": "Brawl Hit +5",
+      "effect": "装备格斗武器时，命中 +5。"
+    },
+    "格斗命中+7": {
+      "enName": "Brawl Hit +7",
+      "effect": "装备格斗武器时，命中 +7。"
+    },
+    "格斗命中+10": {
+      "enName": "Brawl Hit +10",
+      "effect": "装备格斗武器时，命中 +10。"
+    },
+    "格斗回避+3": {
+      "enName": "Brawl Avo +3",
+      "effect": "装备格斗武器时，回避 +3。"
+    },
+    "格斗回避+7": {
+      "enName": "Brawl Avo +7",
+      "effect": "装备格斗武器时，回避 +7。"
+    },
+    "格斗回避+10": {
+      "enName": "Brawl Avo +10",
+      "effect": "装备格斗武器时，回避 +10。"
+    },
+    "弓命中+5": {
+      "enName": "Bow Hit +5",
+      "effect": "装备弓时，命中 +5。"
+    },
+    "弓命中+10": {
+      "enName": "Bow Hit +10",
+      "effect": "装备弓时，命中 +10。"
+    },
+    "弓命中+15": {
+      "enName": "Bow Hit +15",
+      "effect": "装备弓时，命中 +15。"
+    },
+    "魔法命中+3": {
+      "enName": "Magic Hit +3",
+      "effect": "装备魔法时，命中 +3。"
+    },
+    "魔法命中+5": {
+      "enName": "Magic Hit +5",
+      "effect": "装备魔法时，命中 +5。"
+    },
+    "魔法命中+7": {
+      "enName": "Magic Hit +7",
+      "effect": "装备魔法时，命中 +7。"
+    },
+    "魔法命中+10": {
+      "enName": "Magic Hit +10",
+      "effect": "装备魔法时，命中 +10。"
+    },
+    "魔法回复+5": {
+      "enName": "Magic Heal +5",
+      "effect": "使用魔法回复友军时，回复量 +5 HP。"
+    },
+    "魔法回复+10": {
+      "enName": "Magic Heal +10",
+      "effect": "使用魔法回复友军时，回复量 +10 HP。"
+    },
+    "魔法回复+15": {
+      "enName": "Magic Heal +15",
+      "effect": "使用魔法回复友军时，回复量 +15 HP。"
+    },
+    "魔法回复+20": {
+      "enName": "Magic Heal +20",
+      "effect": "使用魔法回复友军时，回复量 +20 HP。"
+    },
+    "后攻防守+3": {
+      "enName": "Strike-Last Def +3",
+      "effect": "敌方先攻时，战斗中物防减伤 +3。"
+    },
+    "后攻防守+5": {
+      "enName": "Strike-Last Def +5",
+      "effect": "敌方先攻时，战斗中物防减伤 +5。"
+    },
+    "后攻防守 +7": {
+      "enName": "Strike-Last Def +7",
+      "effect": "敌方先攻时，战斗中物防减伤 +7。"
+    },
+    "后攻防守+7": {
+      "enName": "Strike-Last Def +7",
+      "effect": "敌方先攻时，战斗中物防减伤 +7。"
+    },
+    "开锁": {
+      "enName": "Locktouch",
+      "effect": "无需钥匙即可开启宝箱。"
+    },
+    "探索术": {
+      "enName": "Search",
+      "effect": "探索结果略微更容易达成「完美」。"
+    },
+    "上级探索术": {
+      "enName": "Advanced Search",
+      "effect": "探索结果更容易达成「完美」。"
+    },
+    "最上级探索术": {
+      "enName": "Master Search",
+      "effect": "探索结果大幅更容易达成「完美」。"
+    },
+    "超级探索术": {
+      "enName": "Ultimate Search",
+      "effect": "探索结果极大幅更容易达成「完美」。"
+    },
+    "战车装甲": {
+      "enName": "Chariot Armor",
+      "effect": "【骑兵】双防减伤 +5，但自身无法回避攻击。"
+    },
+    "战象装甲": {
+      "enName": "War-Elephant Boots",
+      "effect": "【骑兵】受击时伤害减半，但自身无法回避攻击。"
+    },
+    "战车兵的战术": {
+      "enName": "Charioteer Tactics",
+      "effect": "可使用「乘降」指令；【骑兵】可使用「冲锋」指令。"
+    },
+    "战象兵的战术": {
+      "enName": "Elephant Tactics",
+      "effect": "可使用「乘降」指令；【骑兵】可使用「重型冲锋」指令。"
+    },
+    "战车兵之道": {
+      "enName": "Charioteer's Path",
+      "effect": "随角色等级提升，自身成长率分段提高（Lv35、Lv45 起提升）。"
+    },
+    "战象兵之道": {
+      "enName": "Elephant Rider's Path",
+      "effect": "随角色等级提升，自身成长率逐步提高。"
+    },
+    "飞行回避+7": {
+      "enName": "Flying Avo +7",
+      "effect": "回避 +7。"
+    },
+    "黄金骑术": {
+      "enName": "Golden Ride",
+      "effect": "无效化敌方对骑兵的特攻。"
+    },
+    "战斗的基本": {
+      "enName": "Combat Basics",
+      "effect": "命中/回避 +3。"
+    },
+    "威胁察觉": {
+      "enName": "Sense Threat",
+      "effect": "敌方对自身触发特攻时，战斗中回避 +20。"
+    },
+    "突破围城": {
+      "enName": "Besieger",
+      "effect": "敌方处于有利地形时，战斗中命中 +20。"
+    },
+    "袭击": {
+      "enName": "Ambush",
+      "effect": "处于无法进入的地形上时，攻击 +4。"
+    },
+    "投枪达人": {
+      "enName": "Throwing Arm",
+      "effect": "使用投掷枪攻击时，战斗中命中 +10、攻击 +2。"
+    },
+    "投枪达人+": {
+      "enName": "Throwing Arm+",
+      "effect": "使用投掷枪攻击时，战斗中命中 +20、攻击 +4。"
     }
   }
 }

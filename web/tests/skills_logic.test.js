@@ -166,3 +166,28 @@ test("groupCharSourcesByCondition groups by learn condition ordered D->C->B with
   assert.deepEqual(grouped.map(g => g.condition), ["重装术 D", "重装术 C", "重装术 B"]);
   assert.deepEqual(grouped[1].chars.map(c => c.char), ["努蒂奴", "凯伊"]);
 });
+
+test("countCharsByStrength, bucketSkillRank, and isRankUnlocked work accurately", () => {
+  const counts = SL.countCharsByStrength([
+    { name: "迪托利希", strengthTier: "S" },
+    { name: "艾丝梅拉尔达", strengthTier: "S" },
+    { name: "米迦艾拉", strengthTier: "A" },
+  ]);
+  assert.equal(counts.total, 3);
+  assert.equal(counts.S, 2);
+  assert.equal(counts.A, 1);
+  assert.equal(counts.SS, 0);
+
+  assert.equal(SL.bucketSkillRank("D"), "D");
+  assert.equal(SL.bucketSkillRank("C+"), "C");
+  assert.equal(SL.bucketSkillRank("B+"), "B");
+  assert.equal(SL.bucketSkillRank("A"), "A");
+  assert.equal(SL.bucketSkillRank("S"), "S");
+  assert.equal(SL.bucketSkillRank("S+"), "S+");
+  assert.equal(SL.bucketSkillRank("Lv45"), "S+");
+
+  assert.equal(SL.isRankUnlocked("B", "C+"), true);
+  assert.equal(SL.isRankUnlocked("C", "C"), true);
+  assert.equal(SL.isRankUnlocked("E", "C"), false);
+});
+
