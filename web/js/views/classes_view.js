@@ -277,7 +277,7 @@
           idx === 0 ? "cls-tier-start" : "",
         ].filter(Boolean).join(" ");
 
-        return `<tr class="${trCls}" data-cls-name="${U.esc(c.name)}" data-cls-tier="${U.esc(grp.tier)}"${isFocused ? ' data-ent-focused="true"' : ""}>
+        return `<tr class="${trCls}" data-cls-name="${U.esc(c.name)}" data-cls-tier="${U.esc(grp.tier)}" data-cmt-target="class:${U.esc(c.name)}" data-cmt-label="职业图鉴 · ${U.esc(c.name)}"${isFocused ? ' data-ent-focused="true"' : ""}>
           ${tierCell}
           <td class="cls-name"><b>${LL.renderEntityLink(reg, "class", c.name, { className: "ent-self" })}</b><div class="cls-meta">${badges}</div></td>
           <td class="cls-skills"><div class="sk-list">${skillPills}</div></td>

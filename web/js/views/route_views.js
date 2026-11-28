@@ -41,6 +41,8 @@
     const commentDraft = state.commentDraft || null;
     const editingId = state.editingCommentId || null;
     const cmtSum = CL.summarizeComments(planComments);
+    const charByName = new Map(CH.map(c => [c.name, c]));
+    const skillsCharByName = new Map((((ctx && ctx.skillsData && ctx.skillsData.characters) || [])).map(ch => [ch.name, ch]));
 
     const walkOf = c => RL.walk(c, prog, info);
     const remainOf = (c, w) => RL.remain(c, w, ST);
@@ -102,39 +104,75 @@
       return `<div class="cmt-thread">${itemsHtml}${composerHtml}</div>`;
     }
 
-    function renderPlanModeBar() {
-      const drawerItems = planComments.length
-        ? planComments.map(c => {
-            const locBits = [c.viewHash || (c.section ? "#" + c.section : ""), c.anchorId ? "#" + c.anchorId : "", c.xpath || "", c.version ? "v" + c.version : ""].filter(Boolean).join(" · ");
-            return `<div class="cmt-drawer-row${c.resolved ? " resolved" : ""}">
-              <div class="cmt-dr-top">
-                <span class="cat-pill">${U.esc(c.targetLabel)}</span>
-                <span class="hint">${c.at ? U.esc(c.at.slice(5, 16).replace("T", " ")) : ""}</span>
-                <span class="r">
-                  <button type="button" class="cmt-act" data-cmt-resolve="${U.esc(c.id)}">${c.resolved ? "↺ 重开" : "✓ 已解决"}</button>
-                  <button type="button" class="cmt-act dn" data-cmt-del="${U.esc(c.id)}">删除</button>
-                </span>
-              </div>
-              ${locBits ? `<div class="hint" style="font-family:var(--mono);font-size:11px;word-break:break-all">${U.esc(locBits)}</div>` : ""}
-              ${c.quote ? `<blockquote class="cmt-quote">「${U.esc(c.quote)}」</blockquote>` : ""}
-              <div class="cmt-text">${U.esc(c.text)}</div>
-            </div>`;
-          }).join("")
-        : `<p class="hint" style="margin:4px 0">还没有批注。点击任意角色/方案/规则上的「💬 批注」，或者直接<b>划选任意文字</b>即可像 Plan Mode 一样就地批注。</p>`;
+    function fmtExamRate(e, withLabel = false) {
+      if (!e || e.pct == null) return withLabel ? "成功率未知" : "估 —";
+      const needTrain = (e.curPct != null && e.curPct < e.pct) || (e.train && e.train.length > 0);
+      const base = withLabel ? `成功率 <b>${e.pct}%</b>（估计）` : `估 <b>${e.pct}%</b>`;
+      if (!needTrain) return base;
+      const tr = (e.train && e.train.length) ? `，需练 ${U.esc(e.train.join("、"))}` : "，需先练技能";
+      const curTxt = e.curPct != null ? `当前不练 ${e.curPct}%` : "当前未达标";
+      return `${base}<span class="changed">（${curTxt}${tr}）</span>`;
+    }
 
-      return `<section class="pm-bar${commentMode ? " on" : ""}" aria-label="Plan Mode 批注工具栏">
-        <div class="pm-row">
-          <button type="button" class="pill${commentMode ? " on" : ""}" data-pm-toggle>💬 Plan Mode 批注：${commentMode ? "已开启" : "已关闭"}</button>
-          <button type="button" class="pill${state.commentDrawerOpen ? " on" : ""}" data-pm-drawer>📋 批注清单（待处理 ${cmtSum.open}${cmtSum.resolved ? ` / 已解决 ${cmtSum.resolved}` : ""}）</button>
-          <button type="button" class="btn pri" data-pm-export>复制批注 + 路线选择给 AI</button>
-          ${commentMode ? `<button type="button" class="btn ghost" data-cmt-open="rules:global" data-cmt-label="全局路线规划规则">+ 全局批注</button>` : ""}
-          ${planComments.length ? `<button type="button" class="btn ghost" data-pm-clear>清空批注</button>` : ""}
+    function renderCharSnapshotBox(c, w) {
+      if (!c) return "";
+      const ci = (w && w.ci) || { level: c.level, owned: c.owned || [], skills: c.skills || {} };
+      const curLv = ci.level ?? c.level;
+      const curCls = (w && w.cur) || c.curClass || "";
+      const ownedList = ci.owned && ci.owned.length ? ci.owned : (c.owned || []);
+      const skChar = skillsCharByName.get(c.name) || null;
+      const goodSet = new Set((skChar && skChar.skillsGood) || []);
+      const boostedSet = new Set(c.boosted || []);
+
+      // 1) 特技（个人特技 + 等级特技 + 血印）
+      const traitParts = [];
+      if (skChar && skChar.personalSkill && skChar.personalSkill.name) {
+        const ps = skChar.personalSkill;
+        traitParts.push(`<span class="snap-trait"><b>个人特技</b>：${LL.renderEntityLink(reg, "skill", ps.name)}${ps.text ? `<small class="snap-desc">（${U.esc(ps.text)}）</small>` : ""}</span>`);
+      }
+      if (skChar && Array.isArray(skChar.lvSkills) && skChar.lvSkills.length) {
+        const lvHtml = skChar.lvSkills.map(ls => {
+          const unlocked = curLv != null && ls.lv != null && curLv >= ls.lv;
+          return `<span class="snap-lvsk${unlocked ? " on" : ""}" title="${U.esc(ls.effect || "")}">Lv${ls.lv ?? "?"} ${LL.renderEntityLink(reg, "skill", ls.name)}${unlocked ? " ✓" : ""}</span>`;
+        }).join(" ");
+        traitParts.push(`<span class="snap-trait"><b>等级特技</b>：${lvHtml}</span>`);
+      }
+      if (skChar && Array.isArray(skChar.bloodMarks) && skChar.bloodMarks.length) {
+        const bmHtml = skChar.bloodMarks.map(bm => `<span class="snap-bm" title="${U.esc(bm.text || "")}"><b>${U.esc(bm.name)}</b>${bm.text ? `<small class="snap-desc">（${U.esc(bm.text)}）</small>` : ""}</span>`).join(" ");
+        traitParts.push(`<span class="snap-trait"><b>血印</b>：${bmHtml}</span>`);
+      }
+
+      // 2) 9 项能力快照
+      const stats = c.stats || [];
+      const hasStats = stats.length === ST.length && stats.every(v => v != null);
+      const statChips = hasStats
+        ? ST.map((k, i) => {
+            const boost = boostedSet.has(k);
+            return `<span class="snap-st${boost ? " boost" : ""}"${boost ? ` title="${U.esc(k)}含装备/道具加成"` : ""}>${U.esc(k)}<b>${stats[i]}</b>${boost ? "★" : ""}</span>`;
+          }).join("") + `<span class="snap-st tot">合计<b>${U.psum(stats)}</b></span>`
+        : `<span class="hint">暂无能力快照</span>`;
+
+      // 3) 12 项技能熟练度快照
+      const skMap = ci.skills || c.skills || {};
+      const skillChips = SKILLS.map(sk => {
+        const rk = skMap[sk] || "—";
+        const hi = /^(C|B|A|S)/.test(rk);
+        const low = rk === "E" || rk === "—";
+        const gd = goodSet.has(sk);
+        return `<span class="snap-sk${hi ? " hi" : ""}${low ? " low" : ""}${gd ? " gd" : ""}"${gd ? ` title="${U.esc(sk)}（擅长）"` : ""}>${U.esc(sk.replace(/术$/, ""))}<b>${U.esc(rk)}</b></span>`;
+      }).join("");
+
+      return `<div class="snap-box" data-char-snapshot="${U.esc(c.name)}">
+        <div class="snap-row snap-head">
+          <span class="snap-tag">📸 ${U.esc(shotLabel)}</span>
+          <span>等级 <b>Lv${curLv ?? "?"}</b></span>
+          <span>职业 ${curCls ? clsLink(curCls) : "—"}</span>
+          <span>已有 ${ownedList.length ? clsList(ownedList, "、") : "—"}</span>
         </div>
-        ${commentMode ? `<div class="pm-tip">💡 Plan Mode 已开启：点击任意卡片/候选方案的 <b>「💬 批注」</b>，或直接<b>鼠标划选任意文字</b>即可弹窗批注；所有批注自动保存在本地浏览器，点右侧按钮一键导出发给 AI 执行修改。</div>` : ""}
-        ${state.copyFeedback ? `<div class="ok" style="font-size:13px;margin-top:6px">${U.esc(state.copyFeedback)}</div>` : ""}
-        ${state.commentDrawerOpen ? `<div class="pm-drawer">${drawerItems}</div>` : ""}
-        ${renderCommentThread("rules:global", "全局路线规划规则")}
-      </section>`;
+        ${traitParts.length ? `<div class="snap-row snap-traits">${traitParts.join("")}</div>` : ""}
+        <div class="snap-row"><span class="snap-lab">能力快照</span><div class="snap-chips">${statChips}</div></div>
+        <div class="snap-row"><span class="snap-lab">技能等级</span><div class="snap-chips">${skillChips}</div></div>
+      </div>`;
     }
 
     function fmtSignedStats(g) {
@@ -222,6 +260,7 @@
       const isLord = Boolean(c.isLord || (RM.currentLord && c.name === RM.currentLord));
       return `<div class="ch" data-cmt-target="route:${U.esc(c.name)}" data-cmt-label="${U.esc(c.name)}（路线规划）"><div class="ct"><h3>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${chLink(c.name)}</h3>${renderPTierBadge(c.tier, c.priorityNote)}${renderStrengthBadge(c)}<span class="lv">Lv${w.ci.level ?? "?"} ${clsLink(w.cur || "")}</span><span class="r">${right} ${cmtBtn}</span></div>
         ${c.steps.length ? `<div class="meter" title="完成 ${n} / ${c.steps.length}"><i style="width:${100 * n / c.steps.length}%"></i></div>` : ""}
+        ${renderCharSnapshotBox(c, w)}
         ${c.weights ? `<div class="wts" title="能力权重，加权分 = 每项加点 × 权重">${ST.map((k, i) => `<span class="w${c.weights[i]}">${k}<b>${c.weights[i]}</b></span>`).join("")}</div>` : ""}
         ${c.priorityNote ? `<p class="intro note2">📌 <b>路线优先级：</b>${U.esc(c.priorityNote)}</p>` : ""}
         ${c.text ? `<p class="intro">${U.esc(c.text.intro)}</p>` : ""}${c.text && c.text.note ? `<p class="intro note2">${U.esc(c.text.note)}</p>` : ""}${c.guide ? `<p class="intro note2"><b>攻略评价 ${U.esc(c.guide.tier)}</b>（憨色 Ver1.0）：${U.esc(c.guide.t)}</p>` : ""}
@@ -398,7 +437,7 @@
         const val = (s.exam && s.cls === e.cls) ? "exam" : ("exam:" + e.cls);
         const checked = row.r.exam && curExamCls === e.cls;
         const tierBadge = e.tier === "上级" ? `<span class="tag warn">上级</span> ` : "";
-        return `<label class="opt"><input type="radio" name="${name}" value="${U.esc(val)}" data-f="pick"${checked ? " checked" : ""}><span><span class="oc">${tierBadge}考试（到 ${clsLink(e.cls)}）</span>　这一步不升级（判定值 ${s.roll ?? "—"}%${e.pct != null ? ` / 估 ${e.pct}%` : ""} · ${floorBadgeOf(c.name, e.cls, s.exam && s.cls === e.cls ? s.floor : null)}）</span><span class="on">${e.tier === "上级" ? "上级考" : "考试"}</span></label>`;
+        return `<label class="opt"><input type="radio" name="${name}" value="${U.esc(val)}" data-f="pick"${checked ? " checked" : ""}><span><span class="oc">${tierBadge}考试（到 ${clsLink(e.cls)}）</span>　这一步不升级（判定值 ${s.roll ?? "—"}%${e.pct != null ? ` / ${fmtExamRate(e, false)}` : ""} · ${floorBadgeOf(c.name, e.cls, s.exam && s.cls === e.cls ? s.floor : null)}）</span><span class="on">${e.tier === "上级" ? "上级考" : "考试"}</span></label>`;
       }).join("");
       const advSuffix = hasAdvExam ? " · 含上级职业" : "";
       const examFold = passExams.length
@@ -413,7 +452,7 @@
       const failTargets = ((s.routes && s.routes.exams) || [])
         .filter(e => e && e.pass === false && targetSet.has(e.cls) && !ownedNow.has(e.cls));
       const failHintHtml = failTargets.length
-        ? `<div class="hint" style="margin-top:4px">本步考不过：${failTargets.map(e => `<b>${clsLink(e.cls)}</b>（估 ${e.pct ?? "—"}% ≤ 判定 ${s.roll ?? "—"}% · ${floorBadgeOf(c.name, e.cls)}）`).join("、")}</div>`
+        ? `<div class="hint" style="margin-top:4px">本步考不过：${failTargets.map(e => `<b>${clsLink(e.cls)}</b>（${fmtExamRate(e, false)} ≤ 判定 ${s.roll ?? "—"}% · ${floorBadgeOf(c.name, e.cls)}）`).join("、")}</div>`
         : "";
 
       // 仅针对「本步严格更优（加权分更高或同分点数更多）」的未考职业提供一键联动试改（两步显式确认，绝不静默改写）
@@ -455,7 +494,7 @@
       const best = Math.max(...own.map(g => g.score));
       const pick = row.r.exam ? (RL.examName(s) ? 3 : 4) : (g1 && g1.classes.includes(row.choice) ? 1 : 2);
       const prob = e => e.pct == null ? `成功率未知（游戏显示要高于 ${rt.roll}% 才过）`
-        : `成功率 <b>${e.pct}%</b>（估计）· 这个种子<b class="${e.pass ? "ok" : "bad"}">${e.pass ? "过" : "不过"}</b>`;
+        : `${fmtExamRate(e, true)}· 这个种子<b class="${e.pass ? "ok" : "bad"}">${e.pass ? "过" : "不过"}</b>`;
       const gline = g => g ? `${U.esc(g.gains.join(" ") || "—")}（${U.PW(g.cnt, g.score)}）` : "—";
       const pn = RL.examName(s) || "";
       const ex = [...rt.exams.filter(e => e.cls === pn), ...rt.exams.filter(e => e.cls !== pn)];
@@ -1055,7 +1094,7 @@
         const hasCmt = (cmtSum.byTarget[tid] && cmtSum.byTarget[tid].total > 0) || (commentDraft && commentDraft.targetId === tid);
         const refSeeds = (o.recRow && o.recRow.toT && o.recRow.toT.seeds) || ((o.options.find(x => x.ok && x.toT) || {}).toT || {}).seeds || "";
         return `<details class="char" data-slug="${U.slug(c)}" data-cmt-target="${U.esc(tid)}" data-cmt-label="${U.esc(tlbl)}"${focus || hasCmt ? " open" : ""}><summary><h3>${chLink(c.name)}</h3><span>${o.tier} · Lv${o.level}→目标 Lv${o.target} · 已有 ${clsList(o.owned, "、")}${o.required.length ? ` · 必考 ${clsList(o.required, "、")}` : ""}${o.recommended.length ? ` · 推荐 ${clsList(o.recommended, "、")}` : " · 推荐：不考新职业"}</span></summary>
-          <div class="sec" style="padding-bottom:0">${renderCommentBtn(tid, tlbl, "批注此角色职业选择")}${renderCommentThread(tid, tlbl)}</div>
+          <div class="sec" style="padding-bottom:0">${renderCharSnapshotBox(c, walkOf(c))}${renderCommentBtn(tid, tlbl, "批注此角色职业选择")}${renderCommentThread(tid, tlbl)}</div>
           ${reasonsBox(c.name)}<div class="sec">${renderHighlightsBox(c, o)}<div class="scroll"><table><tr><th rowspan="2">职业</th><th class="n" rowspan="2">考的时机</th><th class="n" rowspan="2">判定值</th><th class="n" rowspan="2">成功率</th><th rowspan="2">要练 / 转职保底</th><th class="n" rowspan="2">用它升级<br><small>严格更优 + 同分</small></th><th colspan="4" class="grp">到目标 Lv${o.target} 差距（同${refSeeds ? " " + refSeeds + " 个" : ""}乱数 · 含转职保底，相对不考）</th></tr><tr><th>能力差（到 Lv${o.target}）</th><th class="n">点数差</th><th class="n">加权分差</th><th class="n">金币差</th></tr>${rows}${rr}</table></div>${smTable(o)}</div></details>`;
       }).join("");
       const maxLvTxt = RM.horizonMaxLevel ? `min(Lv${RM.horizonMaxLevel}, max(Lv35, 当前+15))` : "max(Lv35, 当前+15)";
@@ -1086,6 +1125,8 @@
         const charTid = "char:" + pr.name;
         const charLbl = `${pr.name}（${pr.tier}）`;
         const isLord = Boolean(pr.isLord || (RM.currentLord && pr.name === RM.currentLord));
+        const chObj = charByName.get(pr.name);
+        const snapHtml = chObj ? renderCharSnapshotBox(chObj, walkOf(chObj)) : "";
 
         return `<article class="card rp-card" id="rp-${U.esc(U.slug({ name: pr.name }))}" data-rp-char="${U.esc(pr.name)}" data-cmt-target="${U.esc(charTid)}" data-cmt-label="${U.esc(charLbl)}">
           <div class="ch"><div class="ct">
@@ -1094,7 +1135,7 @@
             ${renderStrengthBadge(pr)}
             <span class="lv">Lv${pr.level}→目标 Lv${pr.target}（${pr.seeds} 个乱数）</span>
             <span class="r">${statusBadge} ${renderCommentBtn(charTid, charLbl, "批注")}</span>
-          </div>${pr.priorityNote ? `<p class="intro note2">📌 ${U.esc(pr.priorityNote)}</p>` : ""}</div>
+          </div>${snapHtml}${pr.priorityNote ? `<p class="intro note2">📌 ${U.esc(pr.priorityNote)}</p>` : ""}</div>
           <div class="sec rp-opts">
             ${renderCommentThread(charTid, charLbl)}
             ${renderProposalOptionsBody(pr, r, "rpick-")}
@@ -1196,7 +1237,7 @@
     else if (view === "mine") body = viewMine();
     else body = viewNext();
 
-    return renderPlanModeBar() + body;
+    return body;
   }
 
   root.FE = root.FE || {};

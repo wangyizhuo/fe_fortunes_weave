@@ -330,15 +330,26 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('button[data-cls-sort-reset]')
         page.wait_for_timeout(80)
 
-        # 4) 技能图鉴：一个技能一行表格 + 生效兵种 Checkbox 筛选 + 评级筛选 S + 角色表限定说明 + 角色特有筛选 + 切换角色 SS~D 评级与 12 项熟练度矩阵
+        # 4) 技能图鉴：全中文效果与数值 + Plan Mode 批注 + 生效兵种 Checkbox + 黑魔术的探究效果 + 职业技能 Hover 卡片 + 深链互通
         page.click('#domains a[data-domain="skills"]')
         page.wait_for_selector("#skSearch")
         self.assertGreater(page.locator("table.sk-tbl tbody tr.sk-row").count(), 20)
-        # 生效兵种 Checkbox：勾选重装 -> 命中重装移动术+1、排除体格+（无兵种限制）与穿铠（对敌特攻），并验证列间零重叠 + 点击角色跳转角色页
+        # 验证技能图鉴也具备全局 Plan Mode 批注工具栏与行内批注入口
+        self.assertIn("Plan Mode 批注：已开启", page.inner_text("#view"))
+        # 验证「黑魔术的探究」已有明确中文效果
+        page.fill("#skSearch", "黑魔术的探究")
+        page.wait_for_timeout(120)
+        bm_txt = page.inner_text("#view")
+        self.assertIn("黑魔术使用次数 ×2", bm_txt)
+        page.click('button[data-sk-clear]')
+        page.wait_for_timeout(80)
+        # 生效兵种 Checkbox：勾选重装 -> 命中重装移动术+1（且效果已汉化为【重装】）、排除体格+与穿铠，并验证列间零重叠 + 点击角色跳转角色详情页
         page.check('input[data-sk-ut="重装"]')
         page.wait_for_timeout(100)
         arm_txt = page.inner_text("#view")
         self.assertIn("重装移动术+1", arm_txt)
+        self.assertIn("【重装】移动力+1", arm_txt)
+        self.assertNotIn("[Armored]", arm_txt)
         self.assertIn("限 重装", arm_txt)
         self.assertIn("S 级", arm_txt)
         self.assertIn("重装术 D", arm_txt)
@@ -346,6 +357,12 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("重装术 B", arm_txt)
         self.assertNotIn("穿铠", arm_txt)
         self.assertNotIn("传送", arm_txt)
+        # 测试在技能图鉴打开行内批注框并关闭
+        page.click('button[data-cmt-open="skill:重装移动术+1"]')
+        page.wait_for_selector("#cmtDraftInput")
+        self.assertIn("技能图鉴 · 重装移动术+1", page.inner_text(".pm-bar"))
+        page.click("button[data-cmt-cancel]")
+        page.wait_for_timeout(60)
         # 校验表格所有单元格无横向文字溢出导致相邻列重叠，且评级列紧凑
         layout_chk = page.evaluate("""() => {
           const tbl = document.querySelector('table.sk-tbl');
@@ -360,19 +377,27 @@ class TestBrowserE2E(unittest.TestCase):
         }""")
         self.assertLess(layout_chk["tierW"], 95, f"评级列过宽: {layout_chk['tierW']}px")
         self.assertEqual(layout_chk["overflows"], [], f"技能表单元格文字溢出重叠: {layout_chk['overflows']}")
-        # 点击技能行内角色超链接 -> 自动切到独立 #chars/努蒂奴 深链定位页
+        # 点击技能行内角色超链接 -> 自动切到独立 #chars/努蒂奴 角色详情页（含 6 档技能表）
         page.click('a.sk-char-link[data-ent-kind="char"][data-ent-name="努蒂奴"]')
         page.wait_for_selector('[data-ent-focused="true"]')
         jump_txt = page.inner_text("#view")
         self.assertIn("当前定位角色：努蒂奴", jump_txt)
         self.assertIn("查看路线规划", jump_txt)
+        self.assertGreater(page.locator("table.ch-sk-tbl").count(), 0)
         # 在角色卡内点击初始职业「飞驼兵」（自动归一化至 飞鸵兵） -> 跳至 #classes/飞鸵兵 深链定位页
         page.click('a.ent-link[data-ent-kind="class"][data-ent-name="飞鸵兵"]')
         page.wait_for_selector('tr[data-cls-name="飞鸵兵"][data-ent-focused="true"]')
         cls_jump_txt = page.inner_text("#view")
         self.assertIn("当前定位职业：飞鸵兵", cls_jump_txt)
+        # 悬停职业图鉴中的技能链接 -> 弹出 #skillHoverCard 并显示评级、效果与简评
+        sk_link = page.locator('tr[data-cls-name="飞鸵兵"] a.ent-link[data-ent-kind="skill"]').first
+        sk_link.hover()
+        page.wait_for_selector('#skillHoverCard:not([hidden])')
+        hover_txt = page.inner_text("#skillHoverCard")
+        self.assertIn("级", hover_txt)
+        self.assertIn("点击跳转技能图鉴详情", hover_txt)
         # 在职业行内点击技能超链接 -> 跳回 #skills/<技能名> 深链定位页
-        page.click('tr[data-cls-name="飞鸵兵"] a.ent-link[data-ent-kind="skill"]')
+        sk_link.click()
         page.wait_for_selector('tr.sk-row[data-ent-focused="true"]')
         self.assertIn("当前定位技能：", page.inner_text("#view"))
 
@@ -382,6 +407,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(100)
         arm_fly_txt = page.inner_text("#view")
         self.assertIn("高速飞行术+", arm_fly_txt)
+        self.assertIn("【飞行】", arm_fly_txt)
         self.assertIn("限 飞行", arm_fly_txt)
         page.click('button[data-sk-clear]')
         page.wait_for_timeout(80)
@@ -397,12 +423,25 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("秘传·落燕+", u_txt)
         self.assertIn("角色特有（唯一）", u_txt)
 
-        # 4.5) 独立顶栏「角色图鉴」（#chars）：验证 63 角色筛选与 SS 档 3 人
+        # 4.5) 独立顶栏「角色图鉴」（#chars）：按主角线分组（迪线已招/迪线可招/全角色）+ 强度人数联动 + 简洁强度列表 -> 点击进详情页
         page.click('#domains a[data-domain="chars"]')
         page.wait_for_selector("#charSearch")
         ch_txt = page.inner_text("#view")
+        self.assertIn("迪线已招（9）", ch_txt)
+        self.assertIn("迪线可招", ch_txt)
+        self.assertIn("全强度（9）", ch_txt)
+        self.assertIn("S（3）", ch_txt)
         self.assertIn("迪托利希", ch_txt)
         self.assertIn("个人特技", ch_txt)
+        self.assertGreater(page.locator("table.ch-list-tbl").count(), 0)
+        # 从列表点击迪托利希进入详情页 -> 验证 6 档技能表与返回列表
+        page.click('a.ch-detail-link[data-ent-name="迪托利希"]')
+        page.wait_for_selector("table.ch-sk-tbl")
+        dt_det_txt = page.inner_text("#view")
+        self.assertIn("当前定位角色：迪托利希", dt_det_txt)
+        self.assertIn("核心习得技能", dt_det_txt)
+        page.click('a[data-ch-showall]')
+        page.wait_for_selector("#charSearch")
         page.click('button[data-ch-grp="all"]')
         page.click('button[data-ch-tier="SS"]')
         page.wait_for_timeout(100)
@@ -510,6 +549,14 @@ class TestBrowserE2E(unittest.TestCase):
         es_txt = page.inner_text("#view")
         self.assertIn("考试（到 天翼兵）（新职业", es_txt)
         self.assertIn("考试（到 重装步兵）（新职业", es_txt)
+        # 验证角色路线卡内嵌当前角色快照（等级 + 特技 + 9 项能力 + 12 项技能熟练度）及斗拳手标注当前不练 8%
+        snap_txt = page.inner_text('[data-char-snapshot="艾丝梅拉尔达"]')
+        self.assertIn("Lv21", snap_txt)
+        self.assertIn("怪力", snap_txt)
+        self.assertIn("能力快照", snap_txt)
+        self.assertIn("技能等级", snap_txt)
+        self.assertIn("当前不练 8%", es_txt)
+        self.assertIn("格斗术 E→C（4 段）", es_txt)
 
         # 验证 #opts（职业选择）：移除 Lv35->45 额外影响列 + 明确标注转职保底/无转职保底 + 红绿着色 + 改去该级变化 + 核心属性速览 + 严格更优/同分口径
         page.click('#who button[data-who="michaela"]')

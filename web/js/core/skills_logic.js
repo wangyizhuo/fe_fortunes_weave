@@ -179,11 +179,48 @@
     return list;
   }
 
+  const STRENGTH_TIERS = ["SS", "S", "A", "B", "C", "D"];
+  const RANK_BUCKETS = ["D", "C", "B", "A", "S", "S+"];
+  const RANK_SCORE = { E: 1, "E+": 2, D: 3, "D+": 4, C: 5, "C+": 6, B: 7, "B+": 8, A: 9, "A+": 10, S: 11, "S+": 12 };
+
+  function countCharsByStrength(chars) {
+    const counts = { total: 0 };
+    for (const t of STRENGTH_TIERS) counts[t] = 0;
+    for (const c of (chars || [])) {
+      counts.total += 1;
+      const t = c && c.strengthTier;
+      if (t && Object.prototype.hasOwnProperty.call(counts, t)) counts[t] += 1;
+    }
+    return counts;
+  }
+
+  function bucketSkillRank(rank) {
+    const r = String(rank || "").trim().toUpperCase();
+    if (r === "S+" || r.startsWith("LV")) return "S+";
+    if (r === "S") return "S";
+    if (r.startsWith("A")) return "A";
+    if (r.startsWith("B")) return "B";
+    if (r.startsWith("C")) return "C";
+    return "D";
+  }
+
+  function isRankUnlocked(curRank, reqRank) {
+    const c = RANK_SCORE[String(curRank || "").trim().toUpperCase()] || 0;
+    const r = RANK_SCORE[String(reqRank || "").trim().toUpperCase()] || 0;
+    if (!c || !r) return false;
+    return c >= r;
+  }
+
   return {
     UNIT_TYPE_ORDER,
+    STRENGTH_TIERS,
+    RANK_BUCKETS,
     filterSkills,
     filterSkillChars,
     summarizeSkills,
     groupCharSourcesByCondition,
+    countCharsByStrength,
+    bucketSkillRank,
+    isRankUnlocked,
   };
 });
