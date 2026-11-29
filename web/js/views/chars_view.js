@@ -72,7 +72,7 @@
         ? (it.rank ? `<small>${U.esc(it.rank)}</small>` : "")
         : (showExactRank ? `<small class="ch-sk-rk">${U.esc(it.rank)}</small>` : "");
       const okTag = unlocked ? `<i class="ch-sk-ok" title="当前快照熟练度已达标">✓</i>` : "";
-      const inner = `${badge}<span>${LL.formatBilingualHtml(reg, "skill", it.name)}</span>${rkTag}${uniq}${okTag}`;
+      const inner = `${badge}<span>${U.esc(it.name)}</span>${rkTag}${uniq}${okTag}`;
       return LL.renderEntityLink(reg, "skill", it.name, {
         className: `ch-sk-chip tier-${it.rating}${unlocked ? " unlocked" : ""}${it.scope === "unique" ? " is-uniq" : ""}`,
         innerHtml: inner,
@@ -103,7 +103,7 @@
         ? `<div class="ch-hi-box">
             <span class="ch-hi-lab">✨ 核心习得技能（S / A / 特有 · 悬停看详情）</span>
             <div class="ch-hi-list">${hiSkills.map(it => {
-              const inner = `${it.rating === "S" ? `<i class="ch-sk-rt rt-S">S</i>` : it.rating === "A" ? `<i class="ch-sk-rt rt-A">A</i>` : ""}<span>${LL.formatBilingualHtml(reg, "skill", it.name)}</span><small>${U.esc(it.disc.replace(/术$/, ""))}${U.esc(it.rank || "")}</small>${it.scope === "unique" ? `<i class="sk-star">★</i>` : ""}`;
+              const inner = `${it.rating === "S" ? `<i class="ch-sk-rt rt-S">S</i>` : it.rating === "A" ? `<i class="ch-sk-rt rt-A">A</i>` : ""}<span>${U.esc(it.name)}</span><small>${U.esc(it.disc.replace(/术$/, ""))}${U.esc(it.rank || "")}</small>${it.scope === "unique" ? `<i class="sk-star">★</i>` : ""}`;
               return LL.renderEntityLink(reg, "skill", it.name, {
                 className: `ch-sk-chip tier-${it.rating}${it.scope === "unique" ? " is-uniq" : ""}`,
                 innerHtml: inner,
@@ -155,7 +155,7 @@
       const lvHtml = (ch.lvSkills || []).length
         ? `<div class="sk-ch-line"><b>等级特技：</b>${ch.lvSkills.map(x => {
             const skMeta = skillByName.get(x.name);
-            const inner = `<span>${LL.formatBilingualHtml(reg, "skill", x.name)}</span><small>${U.esc(x.lv ? "Lv" + x.lv : (x.cond || ""))}</small>`;
+            const inner = `<span>${U.esc(x.name)}</span><small>${U.esc(x.lv ? "Lv" + x.lv : (x.cond || ""))}</small>`;
             const link = LL.renderEntityLink(reg, "skill", x.name, {
               className: `ch-sk-chip tier-${(skMeta && skMeta.rating) || "B"}`,
               innerHtml: inner,
@@ -268,11 +268,11 @@
         const topSkills = [
           ...(ch.sSkills || []).slice(0, 3).map(n => LL.renderEntityLink(reg, "skill", n, {
             className: "ch-sk-chip tier-S",
-            innerHtml: `<i class="ch-sk-rt rt-S">S</i><span>${LL.formatBilingualHtml(reg, "skill", n)}</span>`,
+            innerHtml: `<i class="ch-sk-rt rt-S">S</i><span>${U.esc(n)}</span>`,
           })),
           ...(ch.aSkills || []).slice(0, 3).map(n => LL.renderEntityLink(reg, "skill", n, {
             className: "ch-sk-chip tier-A",
-            innerHtml: `<i class="ch-sk-rt rt-A">A</i><span>${LL.formatBilingualHtml(reg, "skill", n)}</span>`,
+            innerHtml: `<i class="ch-sk-rt rt-A">A</i><span>${U.esc(n)}</span>`,
           })),
         ];
         const extraCnt = Math.max(0, (ch.sSkills || []).length - 3) + Math.max(0, (ch.aSkills || []).length - 3);

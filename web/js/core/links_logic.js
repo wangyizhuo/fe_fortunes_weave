@@ -175,7 +175,8 @@
 
   /**
    * 渲染单个实体超链接；若实体不在图鉴索引中则退化为安全转义文本，绝不产生死链。
-   * 默认为角色 / 职业 / 技能自动附加中英双语副名（可通过 opts.bilingual = false 关闭）。
+   * 引用的地方默认只显示中文以节省空间（英文名保留在悬浮 title / 技能悬浮卡片内）；
+   * 图鉴主名与卡片标题可显式传入 opts.bilingual = true 展示中英双语。
    */
   function renderEntityLink(registry, kind, rawName, opts) {
     const o = opts || {};
@@ -211,7 +212,7 @@
       : formatBilingualHtml(registry, kind, canon, {
           label: linkText,
           enName,
-          bilingual: o.bilingual,
+          bilingual: o.bilingual === true,
           breakLine: o.breakLine,
         });
     const extra = o.extraAttrs ? " " + o.extraAttrs : "";

@@ -136,6 +136,7 @@ class TestBrowserE2E(unittest.TestCase):
                 else:
                     page.evaluate("t => { location.hash = '#' + t; }", tab)
                 page.wait_for_selector("#view > *", timeout=20000)
+                page.wait_for_function("() => (document.querySelector('#view')?.textContent || '').trim().length > 50", timeout=20000)
                 page.wait_for_timeout(120)
 
                 if idx == 0 and width == 1200:
@@ -572,7 +573,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("当前等级可直接升级", next_txt)
         self.assertIn("何时停下当前职业升级", next_txt)
         self.assertNotIn("下一次跳过", next_txt)
-        self.assertIn("用 剑客 Myrmidon 升级到 Lv26 停下", next_txt)
+        self.assertIn("用 剑客 升级到 Lv26 停下", next_txt)
+        self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
         self.assertIn("现有 初8/中9/上1", next_txt)
         self.assertIn("中级×1", next_txt)
 
@@ -582,12 +584,18 @@ class TestBrowserE2E(unittest.TestCase):
         plan_txt = page.inner_text("#view")
         self.assertNotIn("11-05 截图", plan_txt)
         self.assertNotIn("11-11 起不再要求", plan_txt)
-        self.assertIn("恶棍 Rogue（Lv26，判定 58.16%）", plan_txt)
+        self.assertIn("恶棍（Lv26，判定 58.16%）", plan_txt)
         self.assertIn("防 +10（平均 5.8）", plan_txt)
-        self.assertIn("弓箭手 Archer（Lv25", plan_txt)
-        self.assertIn("天翼兵 Wing Soldier（Lv21", plan_txt)
+        self.assertIn("弓箭手（Lv25", plan_txt)
+        self.assertIn("天翼兵（Lv21", plan_txt)
         self.assertIn("Lv34 留作上级转职停止", plan_txt)
         self.assertIn("严格更优", plan_txt)
+        # 卡片标题应保留中英双语（迪托利希 Dietrich），而步骤引用区不出现冗余英文
+        self.assertIn("迪托利希 Dietrich", plan_txt)
+        # 验证米迦艾拉改考单中级表：明确标注「相对原已有职业」与「含训练2段-1分」
+        altmid_mi = page.text_content("#sec-altmid-michaela") or ""
+        self.assertIn("相对原已有职业", altmid_mi)
+        self.assertIn("含训练2段-1分", altmid_mi)
         # 验证「考试券总体需求统计」模块渲染（总计张数、库存初8/中9/上1、缺口1张500G、初级/中级分类、逐人及多少级后）
         passes_txt = page.inner_text("#sec-plan-passes")
         self.assertIn("考试券总体需求统计", passes_txt)
@@ -604,7 +612,8 @@ class TestBrowserE2E(unittest.TestCase):
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         dt_txt = page.inner_text("#view")
         self.assertIn("含上级职业", dt_txt)
-        self.assertIn("上级 考试（到 侍道 Shido）", dt_txt)
+        self.assertIn("上级 考试（到 侍道）", dt_txt)
+        self.assertNotIn("侍道 Shido", dt_txt, "步骤选项引用处不应展示英文")
 
         # 聚焦杨界验证「改考其他单中级对比（替 萨满巫师 -> 牧师）」、折叠式考试选择器、以及两步显式确认的提前考联动试改
         page.click('#who button[data-who="yokai"]')
@@ -614,7 +623,7 @@ class TestBrowserE2E(unittest.TestCase):
         yk_txt = page.inner_text("#view")
         self.assertIn("改考其他单中级对比（替换 萨满巫师", yk_txt)
         self.assertIn("Lv26 考试", yk_txt)
-        self.assertIn("考试（到 牧师 Priest）", yk_txt)
+        self.assertIn("考试（到 牧师）", yk_txt)
         self.assertIn("想换本步更高的未考职业？", yk_txt)
         self.assertIn("改用 牧师", yk_txt)
         # 点选联动试改：第一步仅展开显式预览确认框，不静默改写；第二步点击确认后生效，再点撤销全部恢复
@@ -661,12 +670,12 @@ class TestBrowserE2E(unittest.TestCase):
         )
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         es_txt = page.inner_text("#view")
-        self.assertIn("考试（到 天翼兵 Wing Soldier）（新职业", es_txt)
-        self.assertIn("考试（到 重装步兵 Armored Knight）（新职业", es_txt)
+        self.assertIn("考试（到 天翼兵）（新职业", es_txt)
+        self.assertIn("考试（到 重装步兵）（新职业", es_txt)
         # 验证角色路线卡内嵌当前角色快照（等级 + 特技 + 9 项能力 + 12 项技能熟练度）及斗拳手标注当前不练 8%
         snap_txt = page.inner_text('[data-char-snapshot="艾丝梅拉尔达"]')
         self.assertIn("Lv21", snap_txt)
-        self.assertIn("怪力 Brawn", snap_txt)
+        self.assertIn("怪力", snap_txt)
         self.assertIn("能力快照", snap_txt)
         self.assertIn("技能等级", snap_txt)
         self.assertIn("当前不练 8%", es_txt)

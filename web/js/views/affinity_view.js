@@ -10,7 +10,8 @@
       maxed: [], absent: [], pairsDone: [], currentRenown: null,
     };
     const reg = (ctx && ctx.registry) || null;
-    const chLink = (n, useShort) => LL.renderEntityLink(reg, "char", n, useShort ? { label: U.shortName(n) } : undefined);
+    const chLink = (n, useShort, bilingual = false) =>
+      LL.renderEntityLink(reg, "char", n, useShort ? { label: U.shortName(n), bilingual } : { bilingual });
 
     const summary = AL.summarizeAffinity(D);
     const rosterSum = AL.summarizeRoster(D.roster);
@@ -32,7 +33,7 @@
       <div class="ct" style="align-items:center"><h2>主角 / 领主（4 位 · 当前主线：${chLink(D.lord || "迪托利希")}${D.currentRenown != null ? ` · 当前声望 Lv${D.currentRenown}` : ""}）</h2><span class="r">${cmtBtn("affinity:lords", "友好度 · 四大主角")}</span></div>
       <div class="grid">${D.lords.map(l => `<article class="card" data-cmt-target="affinity:lord:${U.esc(l.name)}" data-cmt-label="友好度 · ${U.esc(l.name)}">
         <div class="ch"><div class="ct">
-          <h3>${chLink(l.name)}</h3>${ctierBadge(l)}
+          <h3>${chLink(l.name, false, true)}</h3>${ctierBadge(l)}
           ${l.isCurrent ? `<span class="tag ok">当前主角</span>` : `<span class="cat-pill">其他路线领主</span>`}
           <span class="r">待刷目标 ${l.activeTargets.length} 人 · 已达标 ${l.doneTargets.length} 人 ${cmtBtn(`affinity:lord:${l.name}`, `友好度 · ${l.name}`)}</span>
         </div></div>
@@ -76,7 +77,7 @@
     };
 
     const rosterRows = filteredRoster.map(x => `<tr class="${x.statusKey === "met" ? "cur" : ""}" data-cmt-target="affinity:char:${U.esc(x.name)}" data-cmt-label="友好度 · ${U.esc(x.name)}">
-      <td><b>${chLink(x.name)}</b>${ctierBadge(x)}${x.isLord ? ` <span class="cat-pill">主角</span>` : ""}</td>
+      <td><b>${chLink(x.name, false, true)}</b>${ctierBadge(x)}${x.isLord ? ` <span class="cat-pill">主角</span>` : ""}</td>
       <td><span class="cat-pill">${U.esc(x.dietTier || "—")}</span></td>
       <td class="n">${renownCell(x)}</td>
       <td class="n">${x.dietSupport != null ? `支援 ${x.dietSupport}` : "—"}</td>

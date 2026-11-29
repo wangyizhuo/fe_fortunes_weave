@@ -57,7 +57,7 @@
     const list = sk.classSources || [];
     if (!list.length) return "";
     const chips = list.map(cs => {
-      const inner = `${LL.formatBilingualHtml(reg, "class", cs.cls)}<small>${U.esc(cs.tier)}·${U.esc(cs.how)}${cs.masteryExp ? " " + cs.masteryExp + "EXP" : ""}</small>`;
+      const inner = `${U.esc(cs.cls)}<small>${U.esc(cs.tier)}·${U.esc(cs.how)}${cs.masteryExp ? " " + cs.masteryExp + "EXP" : ""}</small>`;
       return LL.renderEntityLink(reg, "class", cs.cls, {
         className: "sk-cls-chip",
         title: `查看职业图鉴：${cs.cls}（${cs.tier}·${cs.how}）`,

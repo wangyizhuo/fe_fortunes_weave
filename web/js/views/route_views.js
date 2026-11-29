@@ -21,7 +21,7 @@
 
   function renderRouteView(view, D, state, ctx) {
     const reg = (ctx && ctx.registry) || null;
-    const chLink = (n, useShort) => LL.renderEntityLink(reg, "char", n, useShort ? { label: U.shortName(n) } : undefined);
+    const chLink = (n, useShort) => LL.renderEntityLink(reg, "char", n, useShort ? { label: U.shortName(n) } : { bilingual: true });
     const clsLink = n => LL.renderEntityLink(reg, "class", n);
     const clsList = (arr, sep = "、") => LL.linkifyList(reg, "class", arr, sep);
     const clsText = t => LL.linkifyClassText(reg, t);
@@ -638,7 +638,7 @@
         const isLord = Boolean((r.char && r.char.isLord) || (RM.currentLord && r.name === RM.currentLord));
         return `<tr class="${needStop ? "cur" : ""}" data-next-row="${U.esc(r.name)}" data-next-group="${U.esc(groupKey)}" data-tier="${U.esc(r.tier)}" data-strength="${U.esc(r.strengthTier)}">
           <td class="next-who">
-            <a href="#next" data-go="${U.slug(r.char)}"><b>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${LL.formatBilingualHtml(reg, "char", r.name, { label: U.shortName(r.name) })}</b></a>
+            <a href="#next" data-go="${U.slug(r.char)}"><b>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${U.esc(U.shortName(r.name))}</b></a>
             <span class="next-badges">${renderPTierBadge(r.tier, r.priorityNote)}${renderStrengthBadge(r)}</span>
             ${r.role ? `<span class="next-sub">${U.esc(r.role)} · ${LL.renderEntityLink(reg, "char", r.name, { label: "图鉴", bilingual: false })}</span>` : `<span class="next-sub">${LL.renderEntityLink(reg, "char", r.name, { label: "角色图鉴", bilingual: false })}</span>`}
           </td>
@@ -897,8 +897,17 @@
           </tr>
           ${list.map(r => {
             const dn = r.dnetReal != null ? r.dnetReal : r.dnet;
-            const upStr = r.upDiff ? `${U.esc(r.upDiff)}（${U.sgn(r.upDiffW ?? 0)}分，${fmtUsedLevels(r.used, r.usedStrict, r.usedTied)}）` : "—";
+            const usedTxt = fmtUsedLevels(r.used, r.usedStrict, r.usedTied);
+            const upStr = r.upDiff
+              ? (mode === "alt"
+                  ? `${U.esc(r.upDiff)}（${U.sgn(r.upDiffW ?? 0)}分）<br><small class="hint">${U.esc(r.cls)}共升级 ${usedTxt}（相对原已有职业）</small>`
+                  : `${U.esc(r.upDiff)}（${U.sgn(r.upDiffW ?? 0)}分，${usedTxt}）`)
+              : "—";
             const lossStr = r.examLoss ? `${U.esc(r.examLoss)}${r.examLossW ? `（${U.sgn(r.examLossW)}分）` : ""}` : "—";
+            const costDelta = Math.round((dn - (r.dsc || 0)) * 10) / 10;
+            const costExplain = costDelta !== 0
+              ? `<br><small class="hint">${r.trainRanks ? `含训练${r.trainRanks}段` : "含手形折算"}${U.sgn(costDelta)}分</small>`
+              : "";
             const clsLabel = mode === "alt" && r.replaces ? `<b>${clsLink(r.cls)}</b><br><small class="hint">替 ${clsLink(r.replaces)}</small>` : `<b>${clsLink(r.cls)}</b>`;
             return `<tr>
               <td>${clsLabel}</td>
@@ -907,7 +916,7 @@
               <td class="note">${upStr}</td>
               <td class="note">${lossStr}</td>
               <td class="note">${U.esc(r.diff || "")}（${r.dpts == null ? "—" : U.sgn(r.dpts)}点）</td>
-              <td class="n ${dn > 0 ? "up" : dn < 0 ? "dn" : ""}">${U.sgn(r.dsc)}分 / <b>${U.sgn(dn)}</b></td>
+              <td class="n ${dn > 0 ? "up" : dn < 0 ? "dn" : ""}">${U.sgn(r.dsc)}分 / <b>${U.sgn(dn)}</b>${costExplain}</td>
               <td class="n">${r.gold}G${r.dgold ? `<br><small class="hint">${U.sgn(r.dgold)}G</small>` : ""}</td>
             </tr>`;
           }).join("")}
