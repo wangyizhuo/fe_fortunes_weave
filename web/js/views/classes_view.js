@@ -178,12 +178,10 @@
       const canon = LL.resolveEntity(reg, "skill", skName) || skName;
       const sk = skillByName.get(canon) || skillByName.get(skName);
       const rating = (sk && sk.rating) || "B";
-      const en = (sk && sk.enName) || LL.getEntityEnName(reg, "skill", canon);
       const badge = `<i class="ch-sk-rt rt-${U.esc(rating)}">${U.esc(rating)}</i>`;
-      const nameHtml = LL.formatBilingualHtml(reg, "skill", canon, { label: skName, enName: en });
       return LL.renderEntityLink(reg, "skill", canon, {
         className: `ch-sk-chip cls-sk-link tier-${rating}`,
-        innerHtml: `${badge}<span>${nameHtml}</span>`,
+        innerHtml: `${badge}<span>${U.esc(skName)}</span>`,
         extraAttrs: `data-skill-hover="${U.esc(canon)}"`,
       });
     };
@@ -297,7 +295,7 @@
 
         return `<tr class="${trCls}" data-cls-name="${U.esc(c.name)}" data-cls-tier="${U.esc(grp.tier)}" data-cmt-target="class:${U.esc(c.name)}" data-cmt-label="职业图鉴 · ${U.esc(c.name)}"${isFocused ? ' data-ent-focused="true"' : ""}>
           ${tierCell}
-          <td class="cls-name"><div class="cls-name-top"><b>${LL.renderEntityLink(reg, "class", c.name, { className: "ent-self", breakLine: true })}</b>${cmtBtn}</div><div class="cls-meta">${badges}</div></td>
+          <td class="cls-name"><div class="cls-name-top"><b>${LL.renderEntityLink(reg, "class", c.name, { className: "ent-self", bilingual: true, breakLine: true })}</b>${cmtBtn}</div><div class="cls-meta">${badges}</div></td>
           <td class="cls-skills"><div class="sk-list">${skillPills}</div></td>
           <td class="cls-prof">${advPills}${weakPills}</td>
           ${growthCells}

@@ -102,15 +102,24 @@ test("bilingual registry resolves English names, renders bilingual spans, and om
   assert.equal(LL.getEntityEnName(reg, "char", "迪"), "Dietrich");
   assert.equal(LL.getEntityEnName(reg, "class", "剑客"), "Myrmidon");
 
-  const chHtml = LL.renderEntityLink(reg, "char", "迪托利希");
-  assert.match(chHtml, />迪托利希 <span class="ent-en">Dietrich<\/span><\/a>$/);
+  // Inline references default to Chinese-only to save space (English stays in title tooltip)
+  const chInline = LL.renderEntityLink(reg, "char", "迪托利希");
+  assert.match(chInline, />迪托利希<\/a>$/);
+  assert.match(chInline, /title="查看角色图鉴：迪托利希 \(Dietrich\)"/);
 
-  const clsBreak = LL.renderEntityLink(reg, "class", "剑客", { breakLine: true });
+  // Encyclopedias and card headers explicitly opt in with bilingual: true
+  const chCard = LL.renderEntityLink(reg, "char", "迪托利希", { bilingual: true });
+  assert.match(chCard, />迪托利希 <span class="ent-en">Dietrich<\/span><\/a>$/);
+
+  const clsBreak = LL.renderEntityLink(reg, "class", "剑客", { bilingual: true, breakLine: true });
   assert.match(clsBreak, />剑客<br><span class="ent-en">Myrmidon<\/span><\/a>$/);
 
-  const skHtml = LL.renderEntityLink(reg, "skill", "体格+");
-  assert.match(skHtml, />体格\+ <span class="ent-en">Build\+<\/span><\/a>$/);
-  assert.doesNotMatch(skHtml, /\stitle=/, "技能链接默认不输出原生 title 以免与自定义 Hover 卡片冲突");
+  const skInline = LL.renderEntityLink(reg, "skill", "体格+");
+  assert.match(skInline, />体格\+<\/a>$/);
+  assert.doesNotMatch(skInline, /\stitle=/, "技能链接默认不输出原生 title 以免与自定义 Hover 卡片冲突");
+
+  const skCard = LL.renderEntityLink(reg, "skill", "体格+", { bilingual: true });
+  assert.match(skCard, />体格\+ <span class="ent-en">Build\+<\/span><\/a>$/);
 
   const noBi = LL.renderEntityLink(reg, "char", "迪托利希", { label: "图鉴", bilingual: false });
   assert.match(noBi, />图鉴<\/a>$/);
