@@ -220,6 +220,27 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("当前显示 1 道", page.inner_text("#view"))
         page.fill("#affQuery", "")
         page.wait_for_timeout(50)
+        # 切换其他三位主角路线，验证各线独立待挖角名册、12 道菜 perfect 组合与讨厌菜提醒
+        page.click('button.fchip[data-aff-lord="蕾达"]')
+        page.wait_for_timeout(100)
+        leda_txt = page.inner_text("#view")
+        self.assertIn("蕾达线 · 每道菜带谁", leda_txt)
+        self.assertIn("9/12 道能 perfect", leda_txt)
+        self.assertIn("蕾达讨厌这道菜", leda_txt)
+        page.click('button.fchip[data-aff-lord="凯伊"]')
+        page.wait_for_timeout(100)
+        kai_txt = page.inner_text("#view")
+        self.assertIn("凯伊线 · 每道菜带谁", kai_txt)
+        self.assertIn("12/12 道能 perfect", kai_txt)
+        page.click('button.fchip[data-aff-lord="赛奥朵拉"]')
+        page.wait_for_timeout(100)
+        theo_txt = page.inner_text("#view")
+        self.assertIn("赛奥朵拉线 · 每道菜带谁", theo_txt)
+        self.assertIn("11/12 道能 perfect", theo_txt)
+        self.assertIn("赛奥朵拉讨厌这道菜", theo_txt)
+        page.click('button.fchip[data-aff-lord="迪托利希"]')
+        page.wait_for_timeout(80)
+        self.assertIn("迪托利希线 · 每道菜带谁", page.inner_text("#view"))
 
         # 2) 道具 / 材料采集：点一级导航切换 + 武器评级总榜（中英双语）+ 分类筛选 + 纯中文材料反查搜索
         page.click('#domains a[data-domain="items"]')
@@ -676,7 +697,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotIn("下一次跳过", next_txt)
         self.assertIn("用 剑客 升级到 Lv31 停下", next_txt)
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
-        self.assertIn("现有 初8/中9/上1", next_txt)
+        self.assertIn("现有 初8/中8/上1", next_txt)
         self.assertIn("中级×2", next_txt)
 
         page.wait_for_selector('#who button[data-who="esmeralda"]')
@@ -700,19 +721,18 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("替换 弓箭手", altmid_mi)
         self.assertIn("相对原已有职业", altmid_mi)
         self.assertIn("严格更优", altmid_mi)
-        # 验证「考试券总体需求统计」模块渲染（库存初8/中9/上1、中级需11缺2张1,000G、逐人及多少级后）
+        # 验证「考试券总体需求统计」模块渲染（库存初8/中8/上1、中级需10缺2张1,000G、逐人及多少级后）
         passes_txt = page.inner_text("#sec-plan-passes")
         self.assertIn("考试券总体需求统计", passes_txt)
         self.assertNotIn("规划总计需要", passes_txt)
         self.assertIn("初级考试券", passes_txt)
         self.assertIn("中级考试券", passes_txt)
-        self.assertIn("需 11 · 现有 9", passes_txt)
+        self.assertIn("需 10 · 现有 8", passes_txt)
         self.assertIn("缺 2（1,000G）", passes_txt)
         self.assertIn("Lv31 后", passes_txt)
         self.assertIn("Lv21 后", passes_txt)
-        self.assertIn("Lv16 后", passes_txt)
         self.assertIn("预留上级考试券", passes_txt)
-        self.assertIn("初 8 / 中 9 / 上 1", passes_txt)
+        self.assertIn("初 8 / 中 8 / 上 1", passes_txt)
         self.assertIn("2 张 · 1,000G", passes_txt)
 
         # 验证 #l45 视图展示伊欧上级目标「铁甲骑兵」并着「上级」紫色色标（满足 WCAG >= 4.5:1）
@@ -874,7 +894,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("新旧一致：Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次", mine_txt)
         self.assertIn("新旧一致：Lv29 考弓箭手 + 跳过 1 次", mine_txt)
         self.assertIn("新旧一致：Lv21 考牧师", mine_txt)
-        self.assertIn("新旧一致：Lv16 考重装步兵", mine_txt)
+        self.assertIn("新旧一致：不考新职业", mine_txt)
         self.assertIn("Lv23 考恶棍 + Lv29 考战车兵", mine_txt)
         self.assertIn("Plan Mode 批注：已开启", mine_txt)
         # 修改备注草稿未点确认键前不会立即持久化，点击「✓ 确认保存选择」后才写入 localStorage

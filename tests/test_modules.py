@@ -51,10 +51,22 @@ class TestAffinityModule(unittest.TestCase):
     def test_build_affinity_data_schema(self):
         d = build_affinity_data()
         self.assertEqual(d["module"], "affinity")
-        self.assertEqual(d["schemaVersion"], 2)
+        self.assertEqual(d["schemaVersion"], 3)
         self.assertEqual(len(d["dishes"]), 12)
         self.assertTrue(any(x["perfect"] for x in d["dishes"]))
         self.assertEqual([x["name"] for x in d["lords"]], ["迪托利希", "蕾达", "凯伊", "赛奥朵拉"])
+        # 四大主角均有独立吃饭规划 routePlans，且每桌无凑数、无讨厌
+        self.assertEqual(set(d["routePlans"].keys()), {"迪托利希", "蕾达", "凯伊", "赛奥朵拉"})
+        for ln in ("迪托利希", "蕾达", "凯伊", "赛奥朵拉"):
+            rp = d["routePlans"][ln]
+            self.assertEqual(len(rp["dishes"]), 12)
+            self.assertGreaterEqual(rp["summary"]["perfectCount"], 8, f"{ln}线 perfect 菜数偏低")
+            self.assertGreaterEqual(len(rp["roster"]), 40, f"{ln}线名册过少")
+            for dish in rp["dishes"]:
+                for opt in dish["options"]:
+                    self.assertEqual(opt["filler"], [], f"{ln}线 {dish['dish']} 不应有凑数座位")
+                    self.assertGreater(min(opt["pref"]), 0, f"{ln}线 {dish['dish']} 不应有讨厌此菜的角色")
+        self.assertEqual(d["routePlans"]["凯伊"]["summary"]["perfectCount"], 12)
         by_name = {x["name"]: x for x in d["roster"]}
         self.assertGreaterEqual(len(by_name), 40)
         # 迪线已满足友好度（待招）角色
@@ -190,9 +202,9 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "Lv21 考牧师")
-        self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "Lv16 考重装步兵")
+        self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "不考新职业")
         self.assertEqual(len(by_name["努蒂奴"]["options"][0]["diffVsBaseline"]["statDiff"]), 9)
-        # 直接校验 _exam_skill_details：艾丝梅拉尔达 斗拳手（8% -> 练 3 段 50%）与 努蒂奴 Lv16 重装步兵（当前 4% -> 练 2 段 8% 过 7.31%）
+        # 直接校验 _exam_skill_details：艾丝梅拉尔达 斗拳手（8% -> 练 3 段 50%）与 努蒂奴 Lv16 已练满技能（斧 C + 重装 E+ -> 8%）
         from modules.route.choice_builder import _exam_skill_details
         from modules.route.two_stage_planner import prepare_goal_first_planner
         p_es, _ = prepare_goal_first_planner("艾丝梅拉尔达")
@@ -204,9 +216,8 @@ class TestClassesModule(unittest.TestCase):
         self.assertIn("格斗术 E（要求 C，差4段）", brawler_sk["skillSummary"])
         p_nu, _ = prepare_goal_first_planner("努蒂奴")
         armor_sk = _exam_skill_details(p_nu, "重装步兵", 16, roll=7.31)
-        self.assertEqual(armor_sk["curPct"], 4)
-        self.assertEqual(armor_sk["minTrainRanks"], 2)
-        self.assertEqual(armor_sk["minPassPct"], 8)
+        self.assertEqual(armor_sk["curPct"], 8)
+        self.assertEqual(armor_sk["minTrainRanks"], 0)
 
 
 class TestSkillsModule(unittest.TestCase):

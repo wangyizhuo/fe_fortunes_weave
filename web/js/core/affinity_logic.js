@@ -85,7 +85,48 @@
     });
   }
 
+  function selectLordRoute(data, selectedLord) {
+    const D = data || {};
+    const defaultLord = D.lord || "迪托利希";
+    const rpMap = D.routePlans || null;
+    const picked = selectedLord && rpMap && rpMap[selectedLord]
+      ? selectedLord
+      : (rpMap && rpMap[defaultLord] ? defaultLord : defaultLord);
+    if (rpMap && rpMap[picked]) {
+      const rp = rpMap[picked];
+      return {
+        lord: rp.lord || picked,
+        isCurrentSave: !!rp.isCurrentSave,
+        currentRenown: rp.currentRenown != null ? rp.currentRenown : (rp.isCurrentSave ? D.currentRenown : null),
+        dishes: rp.dishes || [],
+        weights: rp.weights || [],
+        roster: rp.roster || [],
+        goals: rp.goals || [],
+        pairsDone: rp.pairsDone || [],
+        maxed: rp.maxed || [],
+        absent: rp.absent || [],
+        storyAuto: rp.storyAuto || [],
+        hatedDishes: rp.hatedDishes || [],
+      };
+    }
+    return {
+      lord: defaultLord,
+      isCurrentSave: true,
+      currentRenown: D.currentRenown ?? null,
+      dishes: D.dishes || [],
+      weights: D.weights || [],
+      roster: D.roster || [],
+      goals: D.goals || [],
+      pairsDone: D.pairsDone || [],
+      maxed: D.maxed || [],
+      absent: D.absent || [],
+      storyAuto: [],
+      hatedDishes: [],
+    };
+  }
+
   return {
+    selectLordRoute,
     summarizeAffinity,
     summarizeRoster,
     filterRoster,

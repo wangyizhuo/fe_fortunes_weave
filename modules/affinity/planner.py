@@ -99,9 +99,12 @@ def table_score(names: list[str], weights: dict[tuple[str, str], int]) -> int:
     return sum(weights.get((a, b), 0) + weights.get((b, a), 0) for a, b in itertools.combinations(names, 2))
 
 
-def plan_meals(cfg: dict[str, Any], tab_path: str | Path) -> dict[str, Any]:
-    """生成 12 道菜的三人同桌方案和目标支援权重清单。"""
-    dishes, people = load_people(tab_path, cfg)
+def plan_meals_from_people(
+    dishes: list[str],
+    people: list[dict[str, Any]],
+    cfg: dict[str, Any],
+) -> dict[str, Any]:
+    """纯函数：根据给定的菜品列表、角色喜好/招募表与配置，生成 12 道菜的三人同桌方案和目标支援权重清单。"""
     out_of = set(cfg.get("maxed", [])) | set(cfg.get("absent", []))
     cand = [p for p in people if p["name"] not in out_of]
     order = {p["name"]: i for i, p in enumerate(cand)}
@@ -160,6 +163,12 @@ def plan_meals(cfg: dict[str, Any], tab_path: str | Path) -> dict[str, Any]:
         for (a, b), s in sorted(weights.items(), key=lambda x: (-x[1], order[x[0][1]]))
     ]
     return {"dishes": res, "weights": weight_rows}
+
+
+def plan_meals(cfg: dict[str, Any], tab_path: str | Path) -> dict[str, Any]:
+    """生成 12 道菜的三人同桌方案和目标支援权重清单。"""
+    dishes, people = load_people(tab_path, cfg)
+    return plan_meals_from_people(dishes, people, cfg)
 
 
 def fmt_table(t: dict[str, Any]) -> str:
@@ -330,3 +339,203 @@ def build_roster(
         })
 
     return {"lords": lords, "roster": roster, "currentRenown": current_renown}
+
+
+def build_all_lord_route_plans(
+    tab_path: str | Path,
+    cfg: dict[str, Any],
+    four_routes_path: str | Path | None = None,
+    current_renown: int | None = None,
+) -> dict[str, dict[str, Any]]:
+    """为四大主角（迪托利希 / 蕾达 / 凯伊 / 赛奥朵拉）分别生成独立的吃饭规划与待挖角名册。"""
+    current_lord = cfg.get("current_lord", "迪托利希")
+    lord_names = [current_lord] + [n for n in cfg.get("lord_prefs", {}) if n != current_lord]
+    dishes, base_people = load_people(tab_path, cfg)
+    people_by_name = {p["name"]: p for p in base_people}
+
+    four_chars: dict[str, dict[str, Any]] = {}
+    if four_routes_path and Path(four_routes_path).exists():
+        with open(four_routes_path, encoding="utf-8") as f:
+            four_chars = json.load(f).get("characters", {})
+
+    # 1) 当前存档主线（默认迪托利希）复用完整定制进度
+    cur_plan = plan_meals_from_people(dishes, base_people, cfg)
+    cur_roster = build_roster(tab_path, cfg, current_renown=current_renown)["roster"]
+    cur_lord_p = people_by_name.get(current_lord)
+    cur_hated = [d for d, v in zip(dishes, cur_lord_p["pref"]) if v == 0] if cur_lord_p else []
+    route_plans: dict[str, dict[str, Any]] = {
+        current_lord: {
+            "lord": current_lord,
+            "isCurrentSave": True,
+            "currentRenown": current_renown,
+            "dishes": cur_plan["dishes"],
+            "weights": cur_plan["weights"],
+            "roster": cur_roster,
+            "goals": [g.get("why", "") for g in cfg.get("goals", [])],
+            "pairsDone": cfg.get("pairs_done", []),
+            "maxed": cfg.get("maxed", []),
+            "absent": cfg.get("absent", []),
+            "hatedDishes": cur_hated,
+            "summary": {
+                "totalDishes": len(cur_plan["dishes"]),
+                "perfectCount": sum(1 for d in cur_plan["dishes"] if d.get("perfect")),
+                "targetCount": len(cur_plan["weights"]),
+            },
+        }
+    }
+
+    # 2) 其他三条主角路线：基于四线招募表 + route_profiles 独立算 12 道菜 perfect 组合与全员名册
+    profiles = cfg.get("route_profiles", {})
+    all_pairs_done = {tuple(x) for x in cfg.get("pairs_done", [])}
+    for ln in lord_names:
+        if ln == current_lord:
+            continue
+        prof = profiles.get(ln) or {
+            "renown_weight": {"3": 4, "4": 4, "5": 4, "6": 3, "7": 2, "8": 1},
+            "min_support": 2,
+            "why": f"{ln}线：名声 ≤5（易招）4 分、名声 6 3 分、名声 7 2 分、名声 8 1 分；仅含需支援 ≥2 且非剧情加入的角色",
+        }
+        story_auto = [
+            name for name, routes in four_chars.items()
+            if (routes.get(ln) or {}).get("auto")
+        ]
+        story_set = set(story_auto)
+        lord_pairs_done = [[a, b] for (a, b) in sorted(all_pairs_done) if a == ln]
+
+        # 合并四线招募表的 rep / sup 到每个拥有料理喜好的角色，保持纯函数不修改 base_people
+        merged_people: list[dict[str, Any]] = []
+        for p in base_people:
+            n = p["name"]
+            rec_info = (four_chars.get(n) or {}).get(ln)
+            rep = dict(p.get("rep", {}))
+            sup = dict(p.get("sup", {}))
+            if rec_info is not None:
+                if rec_info.get("recruitable") and not rec_info.get("auto") and rec_info.get("renown") is not None:
+                    rep[ln] = int(rec_info["renown"])
+                    if rec_info.get("support") is not None:
+                        sup[ln] = int(rec_info["support"])
+                else:
+                    rep.pop(ln, None)
+                    sup.pop(ln, None)
+            merged_people.append({**p, "rep": rep, "sup": sup})
+
+        route_cfg = {
+            "current_lord": ln,
+            "unscouted_need_current_lord": False,
+            "recruited": sorted(story_set),
+            "maxed": [],
+            "absent": [],
+            "pairs_done": lord_pairs_done,
+            "options_per_dish": cfg.get("options_per_dish", 3),
+            "goals": [
+                {
+                    "lord": ln,
+                    "route": ln,
+                    "renown_weight": prof.get("renown_weight", {"3": 4, "4": 4, "5": 4, "6": 3, "7": 2, "8": 1}),
+                    "min_support": prof.get("min_support", 2),
+                    "why": prof.get("why", ""),
+                }
+            ],
+        }
+        plan = plan_meals_from_people(dishes, merged_people, route_cfg)
+
+        # 构建该主角路线的完整招募名册
+        route_roster: list[dict[str, Any]] = []
+        base_roster_by_name = {r["name"]: r for r in cur_roster}
+        ordered_names = list(four_chars.keys()) + [n for n in base_roster_by_name if n not in four_chars]
+        for n in ordered_names:
+            rec_info = (four_chars.get(n) or {}).get(ln)
+            if not rec_info or not rec_info.get("recruitable"):
+                continue
+            p_obj = people_by_name.get(n)
+            base_r = base_roster_by_name.get(n) or {}
+            prefs = p_obj["pref"] if p_obj else []
+            favs = [d for d, v in zip(dishes, prefs) if v == 3]
+            is_auto = bool(rec_info.get("auto"))
+            rep_v = rec_info.get("renown")
+            sup_v = rec_info.get("support")
+            diff = rec_info.get("difficulty") or ""
+            cond = rec_info.get("condition") or ""
+            is_pair_done = (ln, n) in all_pairs_done
+            has_pref = bool(prefs)
+            is_important = is_auto or diff in ("易", "中")
+
+            if is_auto:
+                status_key = "recruited"
+                reason = "剧情自动加入"
+                tier_label = "自动加入"
+                aff_met = True
+            elif is_pair_done:
+                status_key = "met"
+                reason = f"{ln}线支援已达标"
+                tier_label = diff or "已达标"
+                aff_met = True
+            elif sup_v == 1:
+                status_key = "todo" if is_important else "other_route"
+                reason = "支援 1（无需吃饭）"
+                tier_label = diff or "易"
+                aff_met = False
+            elif not has_pref:
+                status_key = "todo" if is_important else "other_route"
+                reason = f"待刷{ln}线支援（料理喜好待补录）"
+                tier_label = diff or "可选"
+                aff_met = False
+            else:
+                status_key = "todo" if is_important else "other_route"
+                reason = f"待刷{ln}线支援" if is_important else f"高难度（名声 {rep_v}）"
+                tier_label = diff or "可选"
+                aff_met = False
+
+            route_roster.append({
+                "name": n,
+                "jpName": "",
+                "isLord": n in lord_names,
+                "dietTier": tier_label,
+                "isImportant": is_important,
+                "method": "剧情加入" if is_auto else "挖角",
+                "chapter": "",
+                "dietRenown": rep_v,
+                "dietSupport": sup_v,
+                "renownMet": True if is_auto else None,
+                "condition": cond,
+                "difficulty": diff,
+                "note": "" if has_pref else "料理喜好待补录",
+                "easiestRoute": base_r.get("easiestRoute", ""),
+                "secondRoute": base_r.get("secondRoute", ""),
+                "favoriteDishes": favs,
+                "recruited": is_auto,
+                "maxed": False,
+                "absent": False,
+                "dietAffinityMet": aff_met,
+                "dietAffinityReason": reason,
+                "statusKey": status_key,
+                "otherLords": [],
+            })
+
+        # 按 剧情加入 → 易/中低名声 → 难/极难 排序
+        diff_rank = {"自动加入": 0, "易": 1, "中": 2, "难": 3, "极难": 4}
+        route_roster.sort(key=lambda x: (diff_rank.get(x["difficulty"], 5), x["dietRenown"] or 99, x["dietSupport"] or 99, x["name"]))
+
+        lord_p = people_by_name.get(ln)
+        hated = [d for d, v in zip(dishes, lord_p["pref"]) if v == 0] if lord_p else []
+        route_plans[ln] = {
+            "lord": ln,
+            "isCurrentSave": False,
+            "currentRenown": None,
+            "dishes": plan["dishes"],
+            "weights": plan["weights"],
+            "roster": route_roster,
+            "goals": [prof.get("why", "")],
+            "pairsDone": lord_pairs_done,
+            "maxed": [],
+            "absent": [],
+            "storyAuto": story_auto,
+            "hatedDishes": hated,
+            "summary": {
+                "totalDishes": len(plan["dishes"]),
+                "perfectCount": sum(1 for d in plan["dishes"] if d.get("perfect")),
+                "targetCount": len(plan["weights"]),
+            },
+        }
+
+    return route_plans

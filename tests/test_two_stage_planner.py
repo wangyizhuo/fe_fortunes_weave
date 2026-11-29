@@ -56,45 +56,27 @@ class TestObjectiveClassification(unittest.TestCase):
 
 
 class TestPurifiedGoalFirstPlanner(unittest.TestCase):
-    def test_nutinu_lv16_wins_with_sl_warning_and_lv18_safe_fallback(self):
+    def test_nutinu_lv16_armor_knight_needs_no_more_mid_exams(self):
+        # 努蒂奴已实机完成 Lv16 重装步兵转职（owned 含重装步兵、防保底已生效），后续到 Lv36 无需再考新职业
         p, tier = prepare_goal_first_planner("努蒂奴")
-        pol = DEFAULT_TIER_POLICIES[tier]
-
-        ev_lv16 = simulate_fixed_exams(p, {1: "重装步兵"}, pol, ("重装步兵",))
-        ev_lv18 = simulate_fixed_exams(p, {3: "重装步兵"}, pol, ("重装步兵",))
-        ev_lv21 = simulate_fixed_exams(p, {6: "重装步兵"}, pol, ("重装步兵",))
-        self.assertIsNotNone(ev_lv16)
-        self.assertIsNotNone(ev_lv18)
-        self.assertIsNotNone(ev_lv21)
-
-        # 转职保底差：Lv16/Lv18 裸防 7->10 (+9分)，Lv21 裸防 8->10 (+6分)，早转多白嫖 +3 转职保底分
-        self.assertEqual(ev_lv16.breakdown.promo_floor_weighted, 9)
-        self.assertEqual(ev_lv18.breakdown.promo_floor_weighted, 9)
-        self.assertEqual(ev_lv21.breakdown.promo_floor_weighted, 6)
-
-        # 区间不变性定理 + 提醒提前 S/L 实测
-        diff16 = compare_timing_interval(p, "重装步兵", ev_lv16, ev_lv21, pol)
-        self.assertEqual(diff16.verdict, "GOOD_EARLY_NEEDS_SL")
-        self.assertTrue(diff16.needs_sl_test)
-        self.assertEqual(diff16.post_carryover_pts, 0)
-        self.assertEqual(diff16.promo_floor_w, 3)
-
-        diff18 = compare_timing_interval(p, "重装步兵", ev_lv18, ev_lv21, pol)
-        self.assertEqual(diff18.verdict, "GOOD_EARLY")
-        self.assertFalse(diff18.needs_sl_test)
-        self.assertEqual(diff18.post_carryover_pts, 0)
-
-        # 全局最优：不因余量小而硬杀 Lv16，产出 S/L 提醒 + 稳过备选 Lv18
+        self.assertEqual(p.level, 16)
+        self.assertIn("重装步兵", p.owned)
         res = plan_two_stage(p, tier)
-        self.assertEqual(res.best.exam_at, {1: "重装步兵"})
-        self.assertEqual(len(res.best.sl_warnings), 1)
-        self.assertEqual(res.best.sl_warnings[0].cls, "重装步兵")
-        self.assertIsNotNone(res.safe_fallback)
-        self.assertEqual(res.safe_fallback.exam_at, {3: "重装步兵"})
-        self.assertEqual(res.safe_fallback.sl_warnings, ())
+        self.assertEqual(res.best.exam_at, {})
+        self.assertEqual(res.best.breakdown.gold, 0)
+        self.assertEqual(res.best.breakdown.train_ranks, 0)
 
     def test_urtand_lv19_wins_with_sl_warning_and_safe_fallback(self):
         p, tier = prepare_goal_first_planner("乌尔坦德")
+        pol = DEFAULT_TIER_POLICIES[tier]
+        ev_lv19 = simulate_fixed_exams(p, {4: "牧师"}, pol, ("牧师",))
+        ev_lv21 = simulate_fixed_exams(p, {6: "牧师"}, pol, ("牧师",))
+        self.assertIsNotNone(ev_lv19)
+        self.assertIsNotNone(ev_lv21)
+        diff19 = compare_timing_interval(p, "牧师", ev_lv19, ev_lv21, pol)
+        self.assertEqual(diff19.post_carryover_pts, 0)
+        self.assertTrue(diff19.needs_sl_test)
+
         res = plan_two_stage(p, tier)
         self.assertEqual(res.best.exam_at, {4: "牧师"})
         self.assertEqual(res.best.breakdown.raw_points, 92)
