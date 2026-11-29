@@ -153,10 +153,10 @@ test("buildFetopMapUrl generates chapter, fame, focus pin, material JP, and sear
   const pinUrl = EL.buildFetopMapUrl({ routeKey: "dietrich", fame: 6, spotId: "8026" });
   assert.equal(
     pinUrl,
-    "https://fireemblem.top/maps?chapter=%E3%83%87%E3%82%A3%E3%83%BC%E3%83%88%E3%83%AA%E3%83%92&fame=6&focus=%E3%83%87%E3%82%A3%E3%83%BC%E3%83%88%E3%83%AA%E3%83%92%7C8026"
+    "https://fireemblem.top/zh-CN/maps?chapter=%E3%83%87%E3%82%A3%E3%83%BC%E3%83%88%E3%83%AA%E3%83%92&fame=6&focus=%E3%83%87%E3%82%A3%E3%83%BC%E3%83%88%E3%83%AA%E3%83%92%7C8026"
   );
   const matUrl = EL.buildFetopMapUrl({ routeKey: "dietrich", fame: 6, material: "尤那魅", materialJp: "ユナメイ" });
-  assert.match(matUrl, /^https:\/\/fireemblem\.top\/maps\?chapter=.*&fame=6&material=%E3%83%A6%E3%83%8A%E3%83%A1%E3%82%A4$/);
+  assert.match(matUrl, /^https:\/\/fireemblem\.top\/zh-CN\/maps\?chapter=.*&fame=6&material=%E3%83%A6%E3%83%8A%E3%83%A1%E3%82%A4$/);
   const qUrl = EL.buildFetopMapUrl({ routeKey: "cai", fame: 4, material: "槟迦舍" });
   assert.match(qUrl, /chapter=%E3%82%AB%E3%82%A4&fame=4&q=%E6%A7%9F%E8%BF%A6%E8%88%8D&scope=current$/);
 });

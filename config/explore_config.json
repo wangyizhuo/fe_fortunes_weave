@@ -217,7 +217,7 @@
   "externalMaps": [
     {
       "name": "FireEmblem.top · 互动世界地图（首选：素材与路线规划 / 名声通行）",
-      "url": "https://fireemblem.top/maps",
+      "url": "https://fireemblem.top/zh-CN/maps",
       "note": "支持通过 URL 参数直接带入主角篇章（chapter）、名声通行等级（fame）、点位聚焦（focus）与素材产地规划（material / q）"
     },
     {

@@ -76,7 +76,7 @@
     };
 
     const rosterRows = filteredRoster.map(x => `<tr class="${x.statusKey === "met" ? "cur" : ""}" data-cmt-target="affinity:char:${U.esc(x.name)}" data-cmt-label="友好度 · ${U.esc(x.name)}">
-      <td><b>${chLink(x.name)}</b>${ctierBadge(x)}${x.isLord ? ` <span class="cat-pill">主角</span>` : ""}${x.jpName ? `<br><span class="jp">${U.esc(x.jpName)}</span>` : ""}</td>
+      <td><b>${chLink(x.name)}</b>${ctierBadge(x)}${x.isLord ? ` <span class="cat-pill">主角</span>` : ""}</td>
       <td><span class="cat-pill">${U.esc(x.dietTier || "—")}</span></td>
       <td class="n">${renownCell(x)}</td>
       <td class="n">${x.dietSupport != null ? `支援 ${x.dietSupport}` : "—"}</td>

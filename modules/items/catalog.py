@@ -54,10 +54,30 @@ def build_catalog(
 ) -> dict[str, Any]:
     """根据纯配置与武器 TSV 构建商店、以物易物及采集材料反查数据结构，并融合武器强度评级。"""
     weapon_names: dict[str, str] = cfg["weaponNames"]
+    item_en_names: dict[str, str] = cfg.get("itemEnNames", {})
+    material_names: dict[str, str] = cfg.get("materialNames", {})
     item_notes: dict[str, str] = cfg.get("itemNotes", {})
     town_meta: dict[str, dict[str, Any]] = cfg["towns"]
     type_map: dict[str, str] = cfg["typeMap"]
     wt_by_jp, wt_by_cn = _index_weapon_tiers(weapon_tiers)
+
+    def _translate_materials(mats: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str]:
+        out: list[dict[str, Any]] = []
+        parts: list[str] = []
+        for m in mats:
+            cn_mat = material_names.get(m["material"], m["material"])
+            qty = m["qty"]
+            out.append({"material": cn_mat, "qty": qty})
+            parts.append(f"{cn_mat} ×{qty}")
+        return out, "、".join(parts)
+
+    def _en_name(cn_name: str, jp_name: str, explicit_en: str = "") -> str:
+        if explicit_en:
+            return explicit_en
+        w = wt_by_jp.get(jp_name) or wt_by_cn.get(cn_name)
+        if w and w.get("en"):
+            return str(w["en"])
+        return item_en_names.get(jp_name, "")
 
     def _wt_fields(cn_name: str, jp_name: str) -> dict[str, Any]:
         w = wt_by_jp.get(jp_name) or wt_by_cn.get(cn_name)
@@ -82,7 +102,6 @@ def build_catalog(
             {
                 "cn": meta["cn"],
                 "en": meta.get("en", ""),
-                "jp": jp_town,
                 "priority": bool(meta.get("priority", False)),
                 "items": [],
             },
@@ -95,16 +114,17 @@ def build_catalog(
                 continue
             name_jp, typ_jp, shop, price_str, stock = line.split("\t")
             cn = weapon_names[name_jp]
+            en = _en_name(cn, name_jp)
             cat = type_map[typ_jp]
             note = item_notes.get(name_jp, "")
             wtf = _wt_fields(cn, name_jp)
             if "ヴァンダル" in shop:
-                mats = parse_materials(price_str)
+                mats, cost_cn = _translate_materials(parse_materials(price_str))
                 barter.append({
                     "cn": cn,
-                    "jp": name_jp,
+                    "en": en,
                     "type": cat,
-                    "cost": price_str,
+                    "cost": cost_cn,
                     "materials": mats,
                     "location": "帝都达格席翁 · 范达尔商会",
                     "note": note,
@@ -113,8 +133,8 @@ def build_catalog(
                 if wtf:
                     weapon_places.setdefault(name_jp, []).append("商会以物易物")
                 csv_rows.append([
-                    "帝都达格席翁 · 范达尔商会", "Dagsion", cat, cn, name_jp,
-                    "以物易物：" + price_str, "", note, "AppMedia",
+                    "帝都达格席翁 · 范达尔商会", "Dagsion", cat, cn, en,
+                    "以物易物：" + cost_cn, "", note, "AppMedia",
                 ])
                 continue
             price_clean = price_str.replace("G", "").strip()
@@ -122,7 +142,7 @@ def build_catalog(
             row = {
                 "cat": cat,
                 "cn": cn,
-                "jp": name_jp,
+                "en": en,
                 "price": price_val,
                 "stock": "" if stock == "-" else stock,
                 "note": note,
@@ -134,14 +154,15 @@ def build_catalog(
             if wtf:
                 p_txt = f"{meta['cn']}（{price_val}G）" if price_val is not None else meta["cn"]
                 weapon_places.setdefault(name_jp, []).append(p_txt)
-            csv_rows.append([meta["cn"], meta.get("en", ""), cat, cn, name_jp, price_clean, stock, note, "AppMedia"])
+            csv_rows.append([meta["cn"], meta.get("en", ""), cat, cn, en, price_clean, stock, note, "AppMedia"])
 
     for ex in cfg.get("extraShopItems", []):
         wtf = _wt_fields(ex["cn"], ex["jp"])
+        en = _en_name(ex["cn"], ex["jp"], ex.get("en", ""))
         row = {
             "cat": ex["cat"],
             "cn": ex["cn"],
-            "jp": ex["jp"],
+            "en": en,
             "price": ex.get("price"),
             "stock": ex.get("stock", ""),
             "note": ex.get("note", ""),
@@ -151,30 +172,32 @@ def build_catalog(
         add_town_item(ex["town"], row)
         meta = town_meta[ex["town"]]
         csv_rows.append([
-            meta["cn"], meta.get("en", ""), row["cat"], row["cn"], row["jp"],
+            meta["cn"], meta.get("en", ""), row["cat"], row["cn"], row["en"],
             row["price"] if row["price"] is not None else "", row["stock"], row["note"], row["src"],
         ])
 
     for b in cfg.get("extraBarter", []):
         wtf = _wt_fields(b["cn"], b["jp"])
+        en = _en_name(b["cn"], b["jp"], b.get("en", ""))
+        mats, cost_cn = _translate_materials(parse_materials(b["cost"]))
         barter.append({
             "cn": b["cn"],
-            "jp": b["jp"],
+            "en": en,
             "type": b["type"],
-            "cost": b["cost"],
-            "materials": parse_materials(b["cost"]),
+            "cost": cost_cn,
+            "materials": mats,
             "location": b.get("location", "范达尔商会"),
             "note": b.get("note", ""),
             **wtf,
         })
 
-    # 按材料反查可兑换装备（道具/材料采集视图用）
+    # 按材料反查可兑换装备（道具/材料采集视图用，全部为中文材料名）
     mat_map: dict[str, list[dict[str, Any]]] = {}
     for b in barter:
         for m in b["materials"]:
             entry = {
                 "cn": b["cn"],
-                "jp": b["jp"],
+                "en": b.get("en", ""),
                 "type": b["type"],
                 "qty": m["qty"],
                 "location": b["location"],
@@ -204,9 +227,9 @@ def build_catalog(
             wt_list.append({
                 "tier": w.get("tier", ""),
                 "name": w.get("name", ""),
+                "en": w.get("en") or item_en_names.get(jp, ""),
                 "repoName": w.get("repoName") or w.get("name", ""),
                 "forge": w.get("forge", ""),
-                "jp": jp,
                 "type": w.get("type", ""),
                 "rank": w.get("rank", ""),
                 "might": w.get("might"),
@@ -241,5 +264,5 @@ def build_catalog(
 def export_csv(csv_rows: list[list[Any]], out_path: str | Path) -> None:
     with open(out_path, "w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["城镇", "英文名", "类别", "物品", "原名", "价格G", "库存", "备注", "来源"])
+        writer.writerow(["城镇", "英文名", "类别", "物品", "物品英文名", "价格G", "库存", "备注", "来源"])
         writer.writerows(csv_rows)

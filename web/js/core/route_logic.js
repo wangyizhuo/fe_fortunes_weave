@@ -699,11 +699,186 @@
     return out;
   }
 
+  const DEFAULT_PERMIT_GOLD = { "初级": 300, "中级": 500, "上级": 3000, "最上级": 5000 };
+  const PASS_TIER_ORDER = ["初级", "中级", "上级", "最上级"];
+  const PASS_LABELS = {
+    "初级": "初级考试券",
+    "中级": "中级考试券",
+    "上级": "上级考试券",
+    "最上级": "最上级考试券",
+  };
+  const FALLBACK_CLASS_TIER = {
+    "斗士": "初级", "士兵": "初级", "猎兵": "初级", "诅咒师": "初级", "飞鸵兵": "初级",
+    "剑客": "中级", "弓箭手": "中级", "恶棍": "中级", "重装步兵": "中级", "土匪": "中级",
+    "斗拳手": "中级", "轻骑兵": "中级", "战车兵": "中级", "骑甲鸵兵": "中级", "天翼兵": "中级",
+    "萨满巫师": "中级", "牧师": "中级",
+    "侍道": "上级", "勇士": "上级", "狙击手": "上级", "巨型重甲兵": "上级", "卫士": "上级",
+    "游侠": "上级", "锻造师": "上级", "先知": "上级", "主教": "上级", "游唱诗人": "上级",
+    "荣光骑士": "上级", "森林骑士": "上级", "铁甲骑兵": "上级", "驭龙兵": "上级", "舞者": "上级",
+  };
+
+  function resolvePassTier(cls, classTierMap, fallbackTier) {
+    if (!cls || cls === "跳过") return "初级";
+    const fromMap = classTierMap && classTierMap[cls];
+    if (fromMap && PASS_LABELS[fromMap]) return fromMap;
+    if (fallbackTier && PASS_LABELS[fallbackTier]) return fallbackTier;
+    return FALLBACK_CLASS_TIER[cls] || "中级";
+  }
+
+  function _finalizeExamPassSummary(entries, reservedAdv, permitGold) {
+    const pg = { ...DEFAULT_PERMIT_GOLD, ...(permitGold || {}) };
+    entries.sort((a, b) =>
+      (a.lv - b.lv) ||
+      (tierOrderOf(a.pTier) - tierOrderOf(b.pTier)) ||
+      (Number(a.isSkip) - Number(b.isSkip)) ||
+      (PASS_TIER_ORDER.indexOf(a.passTier) - PASS_TIER_ORDER.indexOf(b.passTier)) ||
+      String(a.name).localeCompare(String(b.name), "zh-Hans-CN")
+    );
+    const byTier = {};
+    for (const t of PASS_TIER_ORDER) {
+      byTier[t] = { tier: t, label: PASS_LABELS[t], unitGold: pg[t] || 500, total: 0, remaining: 0, done: 0, gold: 0, remainingGold: 0 };
+    }
+    const byCharMap = new Map();
+    let total = 0, remaining = 0, done = 0, totalGold = 0, remainingGold = 0;
+    for (const e of entries) {
+      total += 1;
+      totalGold += e.gold;
+      if (e.done) {
+        done += 1;
+      } else {
+        remaining += 1;
+        remainingGold += e.gold;
+      }
+      const tb = byTier[e.passTier] || (byTier[e.passTier] = {
+        tier: e.passTier, label: e.passLabel, unitGold: e.gold, total: 0, remaining: 0, done: 0, gold: 0, remainingGold: 0,
+      });
+      tb.total += 1;
+      tb.gold += e.gold;
+      if (e.done) tb.done += 1;
+      else {
+        tb.remaining += 1;
+        tb.remainingGold += e.gold;
+      }
+      if (!byCharMap.has(e.name)) {
+        byCharMap.set(e.name, { name: e.name, char: e.char, pTier: e.pTier, total: 0, remaining: 0, gold: 0, items: [] });
+      }
+      const cb = byCharMap.get(e.name);
+      cb.total += 1;
+      if (!e.done) cb.remaining += 1;
+      cb.gold += e.gold;
+      cb.items.push(e);
+    }
+    const byChar = [...byCharMap.values()].sort((a, b) =>
+      (tierOrderOf(a.pTier) - tierOrderOf(b.pTier)) ||
+      (a.items[0].lv - b.items[0].lv) ||
+      String(a.name).localeCompare(String(b.name), "zh-Hans-CN")
+    );
+    return {
+      total,
+      remaining,
+      done,
+      totalGold,
+      remainingGold,
+      byTier,
+      tierList: PASS_TIER_ORDER.map(t => byTier[t]).filter(x => x && x.total > 0),
+      byChar,
+      entries,
+      reservedAdv: reservedAdv || [],
+    };
+  }
+
+  /**
+   * 统计「到目标级」规划（动态联动用户勾选已完成与手动改选）中总体需要的考试券数量、类型、归属角色与触发等级（多少级后）。
+   */
+  function summarizeExamPasses(chars, prog, infoMap, opts) {
+    const o = opts || {};
+    const classTierMap = o.classTierMap || {};
+    const pg = { ...DEFAULT_PERMIT_GOLD, ...(o.permitGold || {}) };
+    const entries = [];
+    const reservedAdv = [];
+    for (const c of chars || []) {
+      const w = walk(c, prog, infoMap);
+      for (const row of w.rows) {
+        const s = row.s;
+        if (s.src !== "plan" || !row.r || !row.r.exam) continue;
+        const cls = row.r.examCls || "";
+        const isSkip = !cls;
+        const routeEx = cls && s.routes && Array.isArray(s.routes.exams)
+          ? s.routes.exams.find(e => e.cls === cls)
+          : null;
+        const passTier = isSkip ? "初级" : resolvePassTier(cls, classTierMap, routeEx && routeEx.tier);
+        const gold = pg[passTier] || (isSkip ? 300 : 500);
+        entries.push({
+          name: c.name,
+          char: c,
+          pTier: c.tier || "P1",
+          lv: row.frm,
+          cls,
+          isSkip,
+          passTier,
+          passLabel: PASS_LABELS[passTier] || `${passTier}考试券`,
+          gold,
+          done: !!row.done,
+          roll: s.roll ?? null,
+          pct: (s.exam && s.cls === cls) ? (s.pct ?? null) : (routeEx ? (routeEx.pct ?? null) : null),
+          stepKey: s.key,
+        });
+      }
+      if (c.stopAdv && c.stopAdv.lv != null) {
+        reservedAdv.push({
+          name: c.name,
+          char: c,
+          pTier: c.tier || "P1",
+          lv: c.stopAdv.lv,
+          reason: c.stopAdv.reason || "留作上级职业转职",
+        });
+      }
+    }
+    return _finalizeExamPassSummary(entries, reservedAdv, pg);
+  }
+
+  /**
+   * 统计「到 Lv45」最优路线中总体需要的考试券数量、类型、归属角色与触发等级（含上级考试券）。
+   */
+  function summarizeL45ExamPasses(chars, opts) {
+    const o = opts || {};
+    const classTierMap = o.classTierMap || {};
+    const pg = { ...DEFAULT_PERMIT_GOLD, ...(o.permitGold || {}) };
+    const entries = [];
+    for (const c of chars || []) {
+      const L = c && c.l45;
+      if (!L || !Array.isArray(L.steps)) continue;
+      for (const st of L.steps) {
+        if (!st || !st.exam) continue;
+        const isSkip = st.exam === "跳过";
+        const cls = isSkip ? "" : st.exam;
+        const passTier = isSkip ? "初级" : resolvePassTier(cls, classTierMap, null);
+        const gold = pg[passTier] || (isSkip ? 300 : 500);
+        entries.push({
+          name: c.name,
+          char: c,
+          pTier: c.tier || "P1",
+          lv: st.lv,
+          cls,
+          isSkip,
+          passTier,
+          passLabel: PASS_LABELS[passTier] || `${passTier}考试券`,
+          gold,
+          done: false,
+          roll: null,
+          pct: null,
+        });
+      }
+    }
+    return _finalizeExamPassSummary(entries, [], pg);
+  }
+
   return {
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, eqName,
     examVerdict, walk, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
     resolveRoutePick, summarizeRoutePicks, formatRoutePicksExport,
     tierOrderOf, sortCharsByTier, groupCharsByTier, summarizeNextActions, summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
+    summarizeExamPasses, summarizeL45ExamPasses,
   };
 });
