@@ -180,6 +180,18 @@
           }).join("") + `<span class="snap-st tot">合计<b>${U.psum(stats)}</b></span>`
         : `<span class="hint">暂无能力快照</span>`;
 
+      // 2.5) 角色个人成长率（9 项 % + 合计）
+      const growth = c.growth || [];
+      const hasGrowth = growth.length === ST.length && growth.every(v => v != null);
+      const growthChips = hasGrowth
+        ? ST.map((k, i) => {
+            const v = growth[i];
+            const hi = v >= 45;
+            const low = v <= 25;
+            return `<span class="snap-st${hi ? " gr-hi" : low ? " gr-low" : ""}">${U.esc(k)}<b>${v}%</b></span>`;
+          }).join("") + `<span class="snap-st tot">合计<b>${U.psum(growth)}%</b></span>`
+        : "";
+
       // 3) 12 项技能熟练度快照
       const skMap = ci.skills || c.skills || {};
       const skillChips = SKILLS.map(sk => {
@@ -199,6 +211,7 @@
         </div>
         ${traitParts.length ? `<div class="snap-row snap-traits">${traitParts.join("")}</div>` : ""}
         <div class="snap-row"><span class="snap-lab">能力快照</span><div class="snap-chips">${statChips}</div></div>
+        ${growthChips ? `<div class="snap-row"><span class="snap-lab">角色成长率</span><div class="snap-chips">${growthChips}</div></div>` : ""}
         <div class="snap-row"><span class="snap-lab">技能等级</span><div class="snap-chips">${skillChips}</div></div>
       </div>`;
     }

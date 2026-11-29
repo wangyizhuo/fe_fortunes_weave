@@ -165,6 +165,7 @@ def build_route_data() -> dict[str, Any]:
             "level": shot.get("level"),
             "curClass": shot.get("class"),
             "stats": shot.get("stats"),
+            "growth": list(R.data.characters.get(name, [])),
             "boosted": shot.get("boosted", []),
             "skills": shot.get("skills", {}),
             "owned": owned,
