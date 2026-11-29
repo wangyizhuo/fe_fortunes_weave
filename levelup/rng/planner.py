@@ -588,6 +588,19 @@ class Planner:
         pl = self._pair_polish(pl)
         if getattr(self, "first_bad_exam", False) and pl is not None:
             pl = self._first_bad_timing(pl)
+        elif (getattr(self, "exam_at_override", None) or {}) and pl is not None:
+            ov = self.exam_at_override
+            targets = list(pl.targets)
+            ea = {st - 1: c for c, st in ov.items() if c in targets}
+            if ea:
+                sv = self.exam_at
+                self.exam_at = {**(sv or {}), **ea}
+                new = self._rule_plan(fixed=targets, mid=getattr(self, "mid_trained", None))
+                if new is not None and all(("考试", c) in new.raw_actions for c in ea.values()):
+                    pl = new
+                    self.first_bad_info = {c: {"how": "你指定", "step": st - 1} for c, st in ov.items() if c in targets}
+                else:
+                    self.exam_at = sv
         pl = self._apply_stop_adv(pl)
         self.window = len(pl.raw_actions) if pl is not None else self.n_seeds
         mt = getattr(self, "mid_train", None) or {}

@@ -174,22 +174,17 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["伊欧"]["tier"], "P1")
         self.assertEqual(by_name["伊欧"]["strengthTier"], "B")
         self.assertEqual(by_name["迪托利希"]["strengthTier"], "S")
-        for confirmed in ("艾丝梅拉尔达", "米迦艾拉", "法毕欧", "奇洛伊卡", "伊欧", "杨界", "乌尔坦德"):
-            self.assertEqual(by_name[confirmed]["defaultPick"], "new_best")
-        for pending in ("迪托利希", "努蒂奴"):
-            self.assertIsNone(by_name[pending]["defaultPick"])
-        # 艾丝梅拉尔达与法毕欧在同终点等级 + 同乱数上限口径下与基准新旧一致，不再误推吃烂级多升 1 级的方案
-        self.assertEqual(by_name["艾丝梅拉尔达"]["status"], "identical")
-        self.assertEqual(by_name["法毕欧"]["status"], "identical")
-        self.assertEqual(by_name["米迦艾拉"]["status"], "identical")
-        # 努蒂奴必须同时有 new_best (含 S/L 提醒 + 9项具体能力差) 与 safe_fallback
-        nu_opts = {o["id"]: o for o in by_name["努蒂奴"]["options"]}
-        self.assertIn("new_best", nu_opts)
-        self.assertIn("safe_fallback", nu_opts)
-        self.assertEqual(len(nu_opts["new_best"]["diffVsBaseline"]["statDiff"]), 9)
-        self.assertIn("防+3", nu_opts["new_best"]["diffVsBaseline"]["statDiffText"])
-        self.assertGreaterEqual(len(nu_opts["new_best"]["slWarnings"]), 1)
-        # 直接校验 _exam_skill_details：艾丝梅拉尔达 斗拳手按当前等级与技能计算真实预估率（8%），并按判定值 45.60% 反推最低要求（格斗术 E→D+，练 3 段 → 估 50%）
+        # 全员 9/9 已拍板入库，新旧完全一致且全部默认确认
+        for p in props:
+            self.assertEqual(p["status"], "identical", f"{p['name']} 应已新旧一致")
+            self.assertEqual(p["defaultPick"], "new_best", f"{p['name']} 应默认确认 new_best")
+        self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "Lv31 考恶棍")
+        self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次")
+        self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
+        self.assertEqual(by_name["杨界"]["options"][0]["title"], "Lv21 考牧师")
+        self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "Lv16 考重装步兵")
+        self.assertEqual(len(by_name["努蒂奴"]["options"][0]["diffVsBaseline"]["statDiff"]), 9)
+        # 直接校验 _exam_skill_details：艾丝梅拉尔达 斗拳手（8% -> 练 3 段 50%）与 努蒂奴 Lv16 重装步兵（当前 4% -> 练 2 段 8% 过 7.31%）
         from modules.route.choice_builder import _exam_skill_details
         from modules.route.two_stage_planner import prepare_goal_first_planner
         p_es, _ = prepare_goal_first_planner("艾丝梅拉尔达")
@@ -199,6 +194,11 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(brawler_sk["minPassPct"], 50)
         self.assertIn("格斗术 E→D+", brawler_sk["minReqText"])
         self.assertIn("格斗术 E（要求 C，差4段）", brawler_sk["skillSummary"])
+        p_nu, _ = prepare_goal_first_planner("努蒂奴")
+        armor_sk = _exam_skill_details(p_nu, "重装步兵", 16, roll=7.31)
+        self.assertEqual(armor_sk["curPct"], 4)
+        self.assertEqual(armor_sk["minTrainRanks"], 2)
+        self.assertEqual(armor_sk["minPassPct"], 8)
 
 
 class TestSkillsModule(unittest.TestCase):

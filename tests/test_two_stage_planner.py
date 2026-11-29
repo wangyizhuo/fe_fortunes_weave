@@ -176,11 +176,14 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
                     f"{pr['name']} {opt['id']} 消耗乱数超上限: {opt['seedsUsed']} > {opt['baselineSeedsUsed']}",
                 )
 
-        # 艾丝梅拉尔达与米迦艾拉均不再因多吃 1 个差级或白嫖窗口外乱数而被误导
+        # 艾丝梅拉尔达、米迦艾拉与杨界（必考牧师）均与基准新旧一致
         self.assertEqual(by_name["艾丝梅拉尔达"]["status"], "identical")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["status"], "identical")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
+        self.assertEqual(by_name["杨界"]["status"], "identical")
+        self.assertEqual(by_name["杨界"]["options"][0]["title"], "Lv21 考牧师")
+        self.assertEqual(by_name["杨界"]["options"][0]["net"], 201.0)
 
     def test_mikhaila_archer_is_still_good_late(self):
         p, tier = prepare_goal_first_planner("米迦艾拉")
