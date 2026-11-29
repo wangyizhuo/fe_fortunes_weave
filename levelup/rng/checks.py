@@ -769,6 +769,82 @@ def u_reasons():
     return bad
 
 
+@check("U12", "路线比较数据结构铁律（AGENTS.md 铁律 7）：全站所有路线比较结果除能力差外必带 levelDiff 与 extraSeeds（含额外消耗乱数对应能力值与完整职业排列），且等级不同绝不武断判「更差」")
+def u_comparison_contract():
+    pg = page()
+    if pg is None:
+        return []
+    bad = []
+
+    def _verify(ctx, obj):
+        if not isinstance(obj, dict):
+            return
+        if "levelDiff" not in obj or not isinstance(obj["levelDiff"], int):
+            bad.append(f"{ctx}：缺少整数 levelDiff 字段")
+            return
+        if "extraSeeds" not in obj or not isinstance(obj["extraSeeds"], list):
+            bad.append(f"{ctx}：缺少 extraSeeds 列表字段")
+            return
+        ld = obj["levelDiff"]
+        es = obj["extraSeeds"]
+        if ld != 0 and not es:
+            bad.append(f"{ctx}：levelDiff={ld} 但 extraSeeds 为空")
+        for it in es:
+            for req_k in ("step", "roll", "nonLevelLv", "nonLevelAction", "levelClass", "levelStats", "levelPts", "levelW", "bestOwned", "bestAll", "groups"):
+                if req_k not in it:
+                    bad.append(f"{ctx} 第 {it.get('step')} 颗乱数：缺少 {req_k}")
+            if not it.get("groups"):
+                bad.append(f"{ctx} 第 {it.get('step')} 颗乱数：缺少完整职业可能排列 groups")
+
+    # 1. routeProposals（#mine 方案对照 + 边际收益）
+    for pr in pg.get("routeProposals") or []:
+        nm = pr.get("name", "?")
+        for opt in pr.get("options") or []:
+            oid = opt.get("id", "?")
+            if oid != "old_baseline":
+                _verify(f"routeProposals[{nm}].{oid}", opt)
+                _verify(f"routeProposals[{nm}].{oid}.diffVsBaseline", opt.get("diffVsBaseline"))
+            for m in opt.get("marginals") or []:
+                _verify(f"routeProposals[{nm}].{oid}.marginals[{m.get('cls')}]", m)
+
+    # 2. chars（#plan 的 exam_benefit / midGain / altMid）
+    for c in _plan_chars(pg):
+        nm = c.get("name", "?")
+        for eb in (c.get("hist") or {}).get("exam_benefit") or []:
+            _verify(f"detail[{nm}].exam_benefit[{eb.get('cls')}]", eb)
+        for mg in c.get("midGain") or []:
+            _verify(f"chars[{nm}].midGain[{mg.get('cls')}]", mg)
+        for am in c.get("altMid") or []:
+            _verify(f"chars[{nm}].altMid[{am.get('cls')}]", am)
+
+    # 3. options（#opts 的 toT / recRow / skipMid）
+    for nm, o in (pg.get("options") or {}).items():
+        if o.get("recRow") and o["recRow"].get("toT"):
+            _verify(f"options[{nm}].recRow.toT", o["recRow"]["toT"])
+        for opt in o.get("options") or []:
+            if opt.get("ok") and opt.get("toT"):
+                _verify(f"options[{nm}].options[{opt.get('cls')}].toT", opt["toT"])
+        for sm in o.get("skipMid") or []:
+            for sk in sm.get("skips") or []:
+                for so in sk.get("opts") or []:
+                    if so.get("ok") and so.get("d"):
+                        _verify(f"options[{nm}].skipMid[Lv{sk.get('lv')}->{so.get('cls')}]", so["d"])
+
+    # 4. reasons（#opts 选择原因的 vsDrop / vsRoute）
+    for nm, r in (pg.get("reasons") or {}).items():
+        for e in (r.get("route") or {}).get("exams") or []:
+            if e.get("vsDrop"):
+                _verify(f"reasons[{nm}].exams[{e.get('cls')}].vsDrop", e["vsDrop"])
+        for m in r.get("mids") or []:
+            vr = m.get("vsRoute")
+            if vr:
+                _verify(f"reasons[{nm}].mids[{m.get('cls')}].vsRoute", vr)
+                if vr.get("levelDiff", 0) != 0 and "更差" in (m.get("why") or ""):
+                    bad.append(f"reasons[{nm}].mids[{m.get('cls')}]：levelDiff={vr.get('levelDiff')} 却将 why 武断标为「更差」：{m.get('why')}")
+
+    return bad
+
+
 @check("G1", "结果快照：每人的路线、加权分、点数、净值和上次确认的一样；有意改了规则就跑 --update-golden，并把变化告诉 Yizhuo")
 def g_golden():
     if not os.path.exists(GOLDEN):

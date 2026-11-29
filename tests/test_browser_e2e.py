@@ -997,6 +997,71 @@ class TestBrowserE2E(unittest.TestCase):
         page.close()
         ctx.close()
 
+    def test_unequal_level_comparisons_visibly_show_level_diff_and_extra_seeds(self):
+        ctx, page = self._new_ctx_page(1200, 900)
+        page_errors = []
+        page.on("pageerror", lambda err: page_errors.append(str(err)))
+
+        def on_err(pg):
+            page_errors.clear()
+            pg.on("pageerror", lambda err: page_errors.append(str(err)))
+
+        # 1) #opts：展开卡片（不强制展开内部完整排列折叠），确认等级差与额外消耗乱数对应能力值直接可见，且无旧版武断判差文案
+        page = self._goto_safe(ctx, page, f"{self.base_url}#opts", on_err)
+        page.wait_for_selector("details.char")
+        page.evaluate("() => document.querySelectorAll('details.char').forEach(d => d.open = true)")
+        page.wait_for_timeout(120)
+        opts_res = page.evaluate("""() => {
+            const badges = [...document.querySelectorAll('#view [data-level-diff]')];
+            const visibleBadges = badges.filter(el => el.offsetParent !== null);
+            const seeds = [...document.querySelectorAll('#view [data-extra-seed]')];
+            const visibleSeeds = seeds.filter(el => el.offsetParent !== null);
+            const txt = document.querySelector('#view')?.innerText || '';
+            return {
+                badgeCount: visibleBadges.length,
+                seedCount: visibleSeeds.length,
+                hasOldVerdict: txt.includes('和现在路线比到目标级更差（同样多的乱数）'),
+                hasPerLevelAvg: txt.includes('级均成长'),
+            };
+        }""")
+        self.assertGreater(opts_res["badgeCount"], 0, "#opts 应直接显式展示等级差徽标")
+        self.assertGreater(opts_res["seedCount"], 0, "#opts 升级数不同的对比应直接显式展示额外消耗乱数及能力值（不折起隐藏）")
+        self.assertFalse(opts_res["hasOldVerdict"], "#opts 不应再出现旧版等级不同却武断标为更差的文案")
+        self.assertFalse(opts_res["hasPerLevelAvg"], "#opts 不应出现级均拉平对比文案")
+
+        # 2) #plan：展开角色主卡片，确认考试收益/多转中级对比里等级差与额外消耗乱数直接可见
+        page = self._goto_safe(ctx, page, f"{self.base_url}#plan", on_err)
+        page.wait_for_selector("details.cbody")
+        page.evaluate("() => document.querySelectorAll('details.cbody').forEach(d => d.open = true)")
+        page.wait_for_timeout(120)
+        plan_res = page.evaluate("""() => {
+            const visibleBadges = [...document.querySelectorAll('#view [data-level-diff]')].filter(el => el.offsetParent !== null);
+            const visibleSeeds = [...document.querySelectorAll('#view [data-extra-seed]')].filter(el => el.offsetParent !== null);
+            const txt = document.querySelector('#view')?.innerText || '';
+            return { badgeCount: visibleBadges.length, seedCount: visibleSeeds.length, hasPerLevelAvg: txt.includes('级均成长') };
+        }""")
+        self.assertGreater(plan_res["badgeCount"], 0, "#plan 应直接显式展示等级差徽标")
+        self.assertGreater(plan_res["seedCount"], 0, "#plan 应直接显式展示额外消耗乱数及对应能力值")
+        self.assertFalse(plan_res["hasPerLevelAvg"], "#plan 不应出现级均拉平对比文案")
+
+        # 3) #mine：确认边际收益中等级不同时直接可见等级差与额外消耗乱数
+        page = self._goto_safe(ctx, page, f"{self.base_url}#mine", on_err)
+        page.wait_for_selector(".rp-card")
+        page.wait_for_timeout(120)
+        mine_res = page.evaluate("""() => {
+            const visibleBadges = [...document.querySelectorAll('#view [data-level-diff]')].filter(el => el.offsetParent !== null);
+            const visibleSeeds = [...document.querySelectorAll('#view [data-extra-seed]')].filter(el => el.offsetParent !== null);
+            const txt = document.querySelector('#view')?.innerText || '';
+            return { badgeCount: visibleBadges.length, seedCount: visibleSeeds.length, hasPerLevelAvg: txt.includes('级均成长') };
+        }""")
+        self.assertGreater(mine_res["badgeCount"], 0, "#mine 应直接显式展示等级差徽标")
+        self.assertGreater(mine_res["seedCount"], 0, "#mine 应直接显式展示额外消耗乱数及对应能力值")
+        self.assertFalse(mine_res["hasPerLevelAvg"], "#mine 不应出现级均拉平对比文案")
+
+        self.assertEqual(page_errors, [])
+        page.close()
+        ctx.close()
+
 
 if __name__ == "__main__":
     unittest.main()

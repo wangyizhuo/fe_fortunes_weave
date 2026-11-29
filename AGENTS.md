@@ -16,7 +16,7 @@
 
 ---
 
-## 2. 六条不可违反的工程铁律
+## 2. 七条不可违反的工程铁律
 
 1. **数据与逻辑分离**：
    - 角色优先级、已有/必考/排除职业、特批训练、跳过条件、商店翻译、以物易物配置等**必须写在 `config/*.json` 或 `meals/meal_config.json`**，禁止把配置表硬编码回 `.py` 文件。
@@ -37,12 +37,20 @@
    - 禁止在外部脚本中原地修改 `run_plans.EXAM_CHANCE` / `REQUIRED` / `EXAM_OPTIONS` 等模块全局字典。
    - 禁止用函数属性（如 `fn.attr = ...`）替代返回值；所有核心函数保持纯函数或显式参数传递。
    - `decisions.json` 的代码引用字段统一规范（`checks.py` `D4` 会同时校验 `where` 与 `code`）。
+7. **路线取舍比较铁律（严禁「乱数不同硬比」「等级不同只比总能力」与「替用户拉平/下结论」，详见 skill `fe-route-comparison`）**：
+   - **严禁不同乱数窗口硬比**：任何两条路线对比必须严格对齐相同乱数个数 `S`；禁止用 `target_level` 截停把多出来的 1 颗乱数白送给某一方。
+   - **严禁等级不同只比总能力，也不得用级均/折算把不同等级拉平**：升级数不同（`endA != endB`）时，绝不能只报裸能力差（如 `防-1、魔防-1、幸+1`）就直接判输赢，也不要用「级均成长」「理论期望折算」替用户把不同维度拉平——只给最准确、最全面、最容易决策的原始事实，由用户自己拍板。
+   - **代码返回数据结构铁律**：仓库内所有路线比较函数（`compare.py`、`make_options.py`、`make_reasons.py`、`make_detail.py`、`modules/route/service.py`、`modules/route/choice_builder.py`）返回的结果对象，除能力差（`g`/`diff`/`statDiff`）外**必须同时包含**：
+     - `levelDiff`（等级差 `endA - endB`，附 `endA` / `endB` / `seeds`）
+     - `extraSeeds`（额外消耗/未升级的乱数数组，每项含 `step`、`roll`、`nonLevelLabel`、`nonLevelLv`、`nonLevelAction`、**该乱数对应的能力值** `levelClass`/`levelStats`/`levelPts`/`levelW`、少升级方当前已有最佳职业 `bestOwned`、全职业上限 `bestAll`、以及该乱数按成长分组的完整职业可能排列 `groups`）
+   - 上述数据结构与页面显式展示由 `checks.py` **`U12`** 自动守卫，缺项即拦截失败。
 
 ---
 
 ## 3. 配套项目 Skills（按任务选用）
 
 详见 `.agents/skills/` 目录：
+- `fe-route-comparison`：**路线取舍比较铁律与代码数据结构规范**（比较任意路线、输出取舍结论或修改对比代码/页面前必读）。
 - `fe-route-planning`：修改路线规则、录入新截图/种子、核对 golden diff 的标准流程。
 - `fe-affinity-meals`：修改吃饭配置、招募/支援状态与验证 perfect 组合的标准流程。
 - `fe-items-materials`：维护城镇商店、以物易物与材料反查数据的标准流程。

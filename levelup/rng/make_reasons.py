@@ -23,7 +23,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 from planner import STATS, plan_all, plan_gold, _TIER
 from fe_growth import exam_roll
 import timing
-from compare import seed_diff, explain, exam_seed_summary, exam_seed_detail
+from compare import comparison_fields, seed_diff, explain, exam_seed_summary, exam_seed_detail
 
 def stats_after(p, acts):
     """按动作走完的能力（含考进新职业时的保底）和到达的等级。"""
@@ -92,9 +92,11 @@ def timing_part(p, acts, step, c):
                 d = seed_diff(p, acts, r[0])
                 d_alt = seed_diff(p, r[0], acts)
                 lv_alt = p.level + sum(1 for a, _ in r[0][:st] if a == "升级")
+                det_t = exam_seed_detail(d, "现在", f"Lv{lv_alt} 考")
                 out.append({"step": st, "lv": lv_alt, "roll": round(p.exam_value(st), 2), "pct": p.exam_pct(c, lv_alt),
                             "exam": d["examPart"], "cls": d["classPart"], "floor": d["floorPart"], "total": d["total"],
                             "gold": plan_gold_acts(p, acts) - plan_gold_acts(p, r[0]),
+                            "levelDiff": det_t["levelDiff"], "extraSeeds": det_t["items"],
                             "explain": explain(d, "现在", f"Lv{lv_alt} 考"),
                             "explainAlt": explain(d_alt, f"改在 Lv{lv_alt} 考", "现在")})
     out.sort(key=lambda x: (x["total"]["w"], x["total"]["pts"]))
@@ -153,14 +155,12 @@ def route_part(p, pl):
             a2, _, g2, _ = r
             st2, lv2 = stats_after(p, a2)
             d = diff(p, st, st2)
-            sd = seed_diff(p, acts, a2)
-            det = exam_seed_detail(sd, f"考{c}", f"不考{c}")
+            cf = comparison_fields(p, acts, a2, f"考{c}", f"不考{c}")
             d.update(gold=gold - g2, train=train - p.train_ranks(a2), lvDrop=lv2,
                      floorW=floor_w_now - p.floor_value(a2),
-                     seedDiff=[it["line"] for it in det["items"]],
-                     seedDiffDetail=det,
                      dropExams=[x for y, x in a2 if y == "考试" and x != "跳过"],
-                     dropSkips=sum(1 for y, x in a2 if x == "跳过"))
+                     dropSkips=sum(1 for y, x in a2 if x == "跳过"),
+                     **cf)
             row["vsDrop"] = d
         row["timing"] = timing_part(p, acts, step, c)
         rows.append(row)
@@ -185,27 +185,45 @@ def mid_part(name, p, opts, route_classes):
             t = o["toT"]
             seed_diff_list = t.get("seedDiffVsRoute") if t.get("seedDiffVsRoute") is not None else (t.get("seedDiff") or [])
             seed_diff_detail = t.get("seedDiffVsRouteDetail") if t.get("seedDiffVsRouteDetail") is not None else t.get("seedDiffDetail")
+            extra_seeds_r = t.get("extraSeedsVsRoute") if t.get("extraSeedsVsRoute") is not None else (t.get("extraSeeds") or [])
             if rec:
                 g = [x - y for x, y in zip(t["g"], rec["g"])]
+                end_a, end_b = t.get("endA"), rec.get("endA")
+                lv_diff_r = t.get("levelDiffVsRoute") if t.get("levelDiffVsRoute") is not None else (
+                    (end_a - end_b) if (end_a is not None and end_b is not None) else 0
+                )
                 row["vsRoute"] = {"g": g, "pts": sum(g), "w": t["total"] - rec["total"],
                                   "gold": t["gold"] - rec["gold"], "train": t.get("train", 0) - rec.get("train", 0),
-                                  "seeds": t.get("seeds"), "endA": t.get("endA"), "endB": rec.get("endA"),
+                                  "seeds": t.get("seeds"), "endA": end_a, "endB": end_b,
+                                  "levelDiff": lv_diff_r, "extraSeeds": extra_seeds_r,
                                   "seedDiff": seed_diff_list, "seedDiffDetail": seed_diff_detail}
             else:
+                end_a, end_b = t.get("endA"), t.get("endB")
+                lv_diff_r = t.get("levelDiffVsRoute") if t.get("levelDiffVsRoute") is not None else (
+                    (end_a - end_b) if (end_a is not None and end_b is not None) else 0
+                )
                 row["vsRoute"] = {"g": t["g"], "pts": sum(t["g"]), "w": t["total"], "gold": t["gold"], "train": t.get("train", 0),
-                                  "seeds": t.get("seeds"), "endA": t.get("endA"), "endB": t.get("endB"),
+                                  "seeds": t.get("seeds"), "endA": end_a, "endB": end_b,
+                                  "levelDiff": lv_diff_r, "extraSeeds": extra_seeds_r,
                                   "seedDiff": seed_diff_list, "seedDiffDetail": seed_diff_detail}
             row.update(lv=o["lv"], roll=o["roll"], pctNow=o.get("pctNow"), pct=o.get("pct"), ranks=o.get("ranks", 0),
                        train=o.get("train", []))
             v = row["vsRoute"]
+            ld = v.get("levelDiff") or 0
             if o.get("ruleBlocked"):
                 row["why"] = f"现在技能不够（{'、'.join(o.get('train', [])) or '差技能'}），{tier_name} 按规则不练技能，不练成功率 {o.get('pctNow', 0)}%"
+            elif ld != 0:
+                rel = f"多升 {ld} 级" if ld > 0 else f"少升 {-ld} 级"
+                row["why"] = (
+                    f"能考；同 {v['seeds']} 颗乱数下考它到 Lv{v['endA']} vs 现路线到 Lv{v['endB']}（{rel}，等级差 {ld:+d}），"
+                    "等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+                )
             elif v["w"] < 0 or (v["w"] == 0 and v["pts"] < 0):
-                row["why"] = "能考，但和现在路线比到目标级更差（同样多的乱数）"
+                row["why"] = "能考，但和现在路线比同乱数同升级数下能力更低"
             elif v["w"] == 0 and v["pts"] == 0:
-                row["why"] = "能考，到目标级能力和现在路线一样" + ("，但要多花钱" if v["gold"] > 0 else "") + ("、多练技能" if v["train"] > 0 else "")
+                row["why"] = "能考，同乱数同升级数下能力和现在路线一样" + ("，但要多花钱" if v["gold"] > 0 else "") + ("、多练技能" if v["train"] > 0 else "")
             else:
-                row["why"] = "能考，到目标级略好，但规划器内部换算（含金币、练技能）没有超过门槛"
+                row["why"] = "能考，同乱数同升级数下能力略高，但规划器内部换算（含金币、练技能）没有超过门槛"
         out.append(row)
     return out
 

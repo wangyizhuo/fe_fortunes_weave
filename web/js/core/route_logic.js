@@ -612,6 +612,11 @@
         ranks: 0,
         floor: [],
         ruleBlocked: false,
+        levelDiff: 0,
+        endA: null,
+        endB: null,
+        seeds: null,
+        extraSeeds: [],
       },
       ...okOpts.map(x => ({
         cls: x.floorOnly ? `${x.cls}（仅吃转职保底）` : x.cls,
@@ -626,6 +631,13 @@
         ranks: x.ranks || 0,
         floor: x.floor || [],
         ruleBlocked: !!x.ruleBlocked,
+        levelDiff: x.toT.levelDiff != null
+          ? x.toT.levelDiff
+          : ((x.toT.endA != null && x.toT.endB != null) ? x.toT.endA - x.toT.endB : 0),
+        endA: x.toT.endA ?? null,
+        endB: x.toT.endB ?? null,
+        seeds: x.toT.seeds ?? null,
+        extraSeeds: Array.isArray(x.toT.extraSeeds) ? x.toT.extraSeeds : [],
       })),
     ];
 

@@ -108,6 +108,7 @@ def seed_diff(p, acts_a, acts_b):
     tot = [a + b for a, b in zip(tot_lv, fl)]
     sum_g = lambda rows: [sum(r["g"][i] for r in rows) for i in range(9)]
     return {"seeds": n, "seedsA": len(wa), "seedsB": len(wb), "endA": end_a, "endB": end_b,
+            "levelDiff": end_a - end_b,
             "examSeeds": exam_seeds, "examPart": _pw(p, sum_g(exam_seeds)),
             "classSeeds": class_seeds, "classPart": _pw(p, sum_g(class_seeds)),
             "floorPart": _pw(p, fl), "total": _pw(p, tot)}
@@ -128,12 +129,14 @@ def explain(d, label_a="A", label_b="B"):
     f = d["floorPart"]
     L.append(f"③ 转职保底：{gtxt(f['g'])}（{f['pts']:+d} 点，{f['w']:+d} 加权）")
     t = d["total"]
-    L.append(f"合计（同样 {d['seeds']} 个乱数）：{gtxt(t['g'])}（{t['pts']:+d} 点，{t['w']:+d} 加权）")
+    lv_diff = d.get("levelDiff", (d.get("endA") or 0) - (d.get("endB") or 0))
+    lv_note = f"，等级差 {lv_diff:+d}（Lv{d.get('endA')} vs Lv{d.get('endB')}）" if lv_diff else ""
+    L.append(f"合计（同样 {d['seeds']} 个乱数{lv_note}）：{gtxt(t['g'])}（{t['pts']:+d} 点，{t['w']:+d} 加权）")
     return L
 
 
 def exam_seed_detail(d, label_a="路线A", label_b="路线B"):
-    """按全局永久规则生成结构化等乱数对比说明：多升 N 级整体数值差 + 未升级乱数最佳职业 + 完整职业排列。"""
+    """按全局永久规则生成结构化等乱数对比说明：多升 N 级整体数值差 + 未升级乱数最佳职业 + 完整职业排列（不做级均拉平）。"""
     end_a, end_b = d.get("endA"), d.get("endB")
     lv_diff = (end_a - end_b) if (end_a is not None and end_b is not None) else 0
     tot = d.get("total") or {"g": [0] * 9, "pts": 0, "w": 0}
@@ -210,9 +213,31 @@ def exam_seed_detail(d, label_a="路线A", label_b="路线B"):
     }
 
 
+def comparison_fields(p, acts_a, acts_b, label_a="路线A", label_b="路线B"):
+    """所有路线比较结果的统一必备字段（AGENTS.md 铁律 7）：等级差 + 额外消耗乱数及其对应能力值与完整职业排列。"""
+    sd = seed_diff(p, acts_a, acts_b)
+    det = exam_seed_detail(sd, label_a, label_b)
+    return {
+        "seeds": det["seeds"],
+        "endA": det["endA"],
+        "endB": det["endB"],
+        "levelDiff": det["levelDiff"],
+        "extraSeeds": det["items"],
+        "seedDiff": [it["line"] for it in det["items"]],
+        "seedDiffDetail": {
+            "seeds": det["seeds"],
+            "endA": det["endA"],
+            "endB": det["endB"],
+            "levelDiff": det["levelDiff"],
+            "headline": det["headline"],
+        },
+    }
+
+
 def exam_seed_summary(d, label_a="路线A", label_b="路线B"):
     """仅提取两条路线「考试/跳过用掉的乱数」差异，便于页面直观说明消耗了哪一个乱数与最佳可升级职业。"""
     det = exam_seed_detail(d, label_a, label_b)
     return [it["line"] for it in det["items"]]
+
 
 

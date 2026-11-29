@@ -264,10 +264,15 @@ def _pack_option(
     base_seeds = baseline_summary.get("seeds", seeds_used)
     seed_diff_list: list[str] = []
     seed_diff_detail: dict[str, Any] | None = None
+    extra_seeds: list[dict[str, Any]] = []
+    level_diff = 0
     if opt_id != "old_baseline" and base_acts is not None:
-        from compare import exam_seed_detail, seed_diff
-        seed_diff_detail = exam_seed_detail(seed_diff(p, acts, base_acts), "此方案", "旧路线")
-        seed_diff_list = [it["line"] for it in seed_diff_detail["items"]]
+        from compare import comparison_fields
+        cf = comparison_fields(p, acts, base_acts, "此方案", "旧路线")
+        level_diff = cf["levelDiff"]
+        extra_seeds = cf["extraSeeds"]
+        seed_diff_list = cf["seedDiff"]
+        seed_diff_detail = cf["seedDiffDetail"]
 
     if opt_id == "old_baseline":
         scope_text = f"同 {seeds_used} 颗乱数（到 Lv{end_lv} · 升 {end_lv - p.level} 级 · 跳 {skips} 次 · 当前基准）"
@@ -288,6 +293,8 @@ def _pack_option(
         "seedsUsed": seeds_used,
         "baselineEndLevel": base_end_lv,
         "baselineSeedsUsed": base_seeds,
+        "levelDiff": level_diff,
+        "extraSeeds": extra_seeds,
         "seedDiff": seed_diff_list,
         "seedDiffDetail": seed_diff_detail,
         "exams": exams,
@@ -306,6 +313,11 @@ def _pack_option(
         "slWarnings": sl_warnings or [],
         "marginals": marginals or [],
         "diffVsBaseline": {
+            "seeds": max(seeds_used, base_seeds),
+            "endA": end_lv,
+            "endB": base_end_lv,
+            "levelDiff": level_diff,
+            "extraSeeds": extra_seeds,
             "statDiff": sdiff,
             "statDiffText": _fmt_stat_diff(sdiff),
             "pts": sum(sv) - baseline_summary["rawPoints"],
@@ -434,15 +446,23 @@ def build_route_proposals() -> list[dict[str, Any]]:
             and list(best.breakdown.stat_vector) == old_tot_g
         )
 
-        from compare import exam_seed_detail, seed_diff
+        from compare import comparison_fields
         confirmed_set = _load_confirmed_new_best()
         marginals_packed = []
         for m in res.marginal_gains:
             ub = p_new.class_usage_breakdown(best.actions, m.cls)
-            m_det = (
-                exam_seed_detail(seed_diff(p_new, best.actions, m.sub_actions), f"考{m.cls}", f"不考{m.cls}")
+            cf_m = (
+                comparison_fields(p_new, best.actions, m.sub_actions, f"考{m.cls}", f"不考{m.cls}")
                 if m.sub_actions
-                else None
+                else {
+                    "seeds": m.seeds,
+                    "endA": m.end_best,
+                    "endB": m.end_sub,
+                    "levelDiff": m.end_best - m.end_sub,
+                    "extraSeeds": [],
+                    "seedDiff": [],
+                    "seedDiffDetail": None,
+                }
             )
             marginals_packed.append({
                 "cls": m.cls,
@@ -450,10 +470,8 @@ def build_route_proposals() -> list[dict[str, Any]]:
                 "usedLevels": m.used_levels,
                 "strictUsedLevels": ub["strict"],
                 "tiedUsedLevels": ub["tied"],
-                "seeds": m.seeds,
                 "endBest": m.end_best,
                 "endSub": m.end_sub,
-                "levelDiff": m.end_best - m.end_sub,
                 "statDiff": list(m.delta_stat_vector),
                 "statDiffText": _fmt_stat_diff(m.delta_stat_vector),
                 "deltaPts": m.delta_pts,
@@ -464,7 +482,7 @@ def build_route_proposals() -> list[dict[str, Any]]:
                 "deltaMasteryLv": m.delta_mastery_lv,
                 "deltaNet": round(m.delta_net, 1),
                 "deltaObjective": round(m.delta_objective, 2),
-                "seedDiffDetail": m_det,
+                **cf_m,
             })
 
         options: list[dict[str, Any]] = []

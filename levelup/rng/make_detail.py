@@ -161,8 +161,8 @@ def build(name):
         if f["kind"] == "升级":
             total_g = [a + b for a, b in zip(total_g, f["g"])]
 
-    # ---------- 考试收益（严格同等乱数 + 含转职保底 + 明确对照路线与未升级乱数完整排列） ----------
-    from compare import seed_diff, exam_seed_detail
+    # ---------- 考试收益（严格同等乱数 + 含转职保底 + 明确等级差与额外消耗乱数能力值/完整排列） ----------
+    from compare import comparison_fields
     base_acts = tuple(getattr(plan, "raw_actions", None) or [(r.action, r.cls) for r in plan.rows])
     S_base = len(base_acts)
     base_fl = p.floor_lifts(base_acts)
@@ -213,21 +213,19 @@ def build(name):
         alt_net = q.plan_net(alt_acts, alt.total, alt_gold)
         alt_end_lv = q.level + sum(1 for a, _ in alt_acts if a == "升级")
         diff = [a - b for a, b in zip(base_tot_g, alt_tot_g)]
-        sd = seed_diff(p, base_acts, alt_acts)
         cls_lbl = f["cls"] or "跳过"
         alt_exams = [r.cls for r in alt.rows if r.action == "考试"]
         alt_lbl = "改走(" + "+".join(alt_exams) + ")" if alt_exams else "不考新职业"
-        det = exam_seed_detail(sd, f"现路线({cls_lbl})", alt_lbl)
+        cf = comparison_fields(p, base_acts, alt_acts, f"现路线({cls_lbl})", alt_lbl)
         exams.append(dict(step=f["step"], cls=cls_lbl, roll=f["roll"], diff=diff,
                           pts=sum(diff), pts_no_hp=sum(diff[1:]), pts_hp=diff[0],
                           wdiff=base_w_all - alt_w_all, floorW=base_fl_w - alt_fl_w,
-                          seeds=S_base, endBase=base_end_lv, endAlt=alt_end_lv,
+                          endBase=base_end_lv, endAlt=alt_end_lv,
                           alt_exams=alt_exams, alt_label=alt_lbl,
                           req=f["cls"] in REQUIRED.get(name, []),
                           dgold=base_gold - alt_gold,
                           net=round(base_net - alt_net, 1),
-                          seedDiff=[it["line"] for it in det["items"]],
-                          seedDiffDetail=det))
+                          **cf))
 
     return dict(
         name=name, weights=W,

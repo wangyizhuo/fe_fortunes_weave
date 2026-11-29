@@ -111,17 +111,26 @@ def reasons_md(r):
             L.append("    - 最接近的那个：" + "；".join(tm[0]["explain"]))
         d = e.get("vsDrop")
         if d:
-            L.append(f"  - 和不考它比（同样多的乱数；不考时考 {'、'.join(d['dropExams']) or '无'}、跳过 {d['dropSkips']} 次）："
+            lv_tag = f"（考 Lv{d.get('endA')} vs 不考 Lv{d.get('endB')}，等级差 {d.get('levelDiff', 0):+d}）" if d.get("levelDiff") else ""
+            L.append(f"  - 和不考它比（同样 {d.get('seeds', rt['seeds'])} 个乱数{lv_tag}；不考时考 {'、'.join(d['dropExams']) or '无'}、跳过 {d['dropSkips']} 次）："
                      f"{_g(d['g'])}；点数 {_d(d['pts'])}，加权分 {_d(d['w'])}；金币 {_d(d['gold'], 'G')}；练技能 {_d(d['train'], ' 段')}")
+            for es in (d.get("extraSeeds") or []):
+                L.append(f"    - 🎲 {es['line']}")
         else:
             L.append(f"  - {e.get('dropNote', '')}")
     if r["mids"]:
         L += ["", "### 没选的中级职业"]
         for m in r["mids"]:
             v = m.get("vsRoute")
-            tail = (f"；和现在路线比：{_g(v['g'])}，点数 {_d(v['pts'])}，加权分 {_d(v['w'])}，金币 {_d(v['gold'], 'G')}，练技能 {_d(v['train'], ' 段')}"
-                    if v else "")
+            if v:
+                lv_tag = f"（等级差 {v.get('levelDiff', 0):+d}，考它 Lv{v.get('endA')} vs 现路线 Lv{v.get('endB')}）" if v.get("levelDiff") else ""
+                tail = (f"；和现在路线比{lv_tag}：{_g(v['g'])}，点数 {_d(v['pts'])}，加权分 {_d(v['w'])}，金币 {_d(v['gold'], 'G')}，练技能 {_d(v['train'], ' 段')}")
+            else:
+                tail = ""
             L.append(f"- {m['cls']}：{m['why']}{tail}")
+            if v:
+                for es in (v.get("extraSeeds") or []):
+                    L.append(f"  - 🎲 {es['line']}")
     if r["excluded"]:
         L += ["", "### 不考虑的职业", "、".join(f"{x['cls']}（{x['why']}）" for x in r["excluded"])]
     if r["decisions"]:
