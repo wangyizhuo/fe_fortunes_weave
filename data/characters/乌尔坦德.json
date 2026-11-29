@@ -668,6 +668,8 @@
    "exams": 1,
    "net": 394.0,
    "advOptions": [],
+   "requiredAdv": [],
+   "requiredAdvTrain": {},
    "follow": {
     "total": 410,
     "pts": 138,

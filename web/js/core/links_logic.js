@@ -27,6 +27,16 @@
     "飞驼兵": "飞鸵兵",
   };
 
+  const CLASS_TIER_CODES = {
+    "基础": "base",
+    "初级": "basic",
+    "中级": "mid",
+    "上级": "adv",
+    "高级": "adv",
+    "最上级": "master",
+    "神将": "hero",
+  };
+
   const CHAR_ALIASES = {
     "迪": "迪托利希",
     "米迦": "米迦艾拉",
@@ -66,13 +76,14 @@
   }
 
   /**
-   * 根据模块数据构建三大实体规范索引表（用于校验超链接不出现死链，并缓存中英双语映射）。
+   * 根据模块数据构建三大实体规范索引表（用于校验超链接不出现死链，并缓存中英双语映射与职业阶级映射）。
    */
   function buildEntityRegistry(sources) {
     const src = sources || {};
     const chars = new Set();
     const classes = new Set();
     const skills = new Set();
+    const classTiers = new Map();
     const enNames = { char: new Map(), class: new Map(), skill: new Map() };
     const enToCanon = { char: new Map(), class: new Map(), skill: new Map() };
 
@@ -95,6 +106,7 @@
       if (c && c.name) {
         const n = String(c.name).trim();
         classes.add(n);
+        if (c.tier) classTiers.set(n, String(c.tier).trim());
         addEn("class", n, c.enName);
       }
     }
@@ -110,7 +122,7 @@
       .filter((v, i, a) => v && a.indexOf(v) === i)
       .sort((a, b) => b.length - a.length);
 
-    return { chars, classes, skills, sortedClasses, enNames, enToCanon };
+    return { chars, classes, skills, classTiers, sortedClasses, enNames, enToCanon };
   }
 
   /**
@@ -161,6 +173,23 @@
   }
 
   /**
+   * 查询职业阶级（基础 / 初级 / 中级 / 上级 / 最上级 / 神将）；未知返回空字符串。
+   */
+  function getClassTier(registry, rawName) {
+    if (!registry || !registry.classTiers) return "";
+    const canon = resolveEntity(registry, "class", rawName);
+    if (!canon) return "";
+    return registry.classTiers.get(canon) || "";
+  }
+
+  /**
+   * 将中文职业阶级映射为稳定 CSS 色标代号（base / basic / mid / adv / master / hero）。
+   */
+  function getClassTierCode(tier) {
+    return CLASS_TIER_CODES[String(tier || "").trim()] || "";
+  }
+
+  /**
    * 格式化中英双语显示片段（中文主名 + 淡色英文副名）。
    */
   function formatBilingualHtml(registry, kind, rawName, opts) {
@@ -176,7 +205,8 @@
   /**
    * 渲染单个实体超链接；若实体不在图鉴索引中则退化为安全转义文本，绝不产生死链。
    * 引用的地方默认只显示中文以节省空间（英文名保留在悬浮 title / 技能悬浮卡片内）；
-   * 图鉴主名与卡片标题可显式传入 opts.bilingual = true 展示中英双语。
+   * 图鉴主名与卡片标题可显式传入 opts.bilingual = true 展示中英双语；
+   * 路线规划可传入 opts.tierBadge = true 为职业附加阶级色标（基础/初级/中级/上级等）。
    */
   function renderEntityLink(registry, kind, rawName, opts) {
     const o = opts || {};
@@ -199,14 +229,19 @@
     }
 
     const href = buildEntityHref(kind, canon);
-    const cls = ["ent-link", `ent-${kind}`, o.className || ""].filter(Boolean).join(" ");
+    const clsTier = kind === "class" ? getClassTier(registry, canon) : "";
+    const clsTierCode = clsTier ? getClassTierCode(clsTier) : "";
+    const tierClasses = o.tierBadge && clsTierCode ? `cls-tier-badge cls-t-${clsTierCode}` : "";
+    const cls = ["ent-link", `ent-${kind}`, tierClasses, o.className || ""].filter(Boolean).join(" ");
     const enName = getEntityEnName(registry, kind, canon);
     // 技能链接由全站自定义 Hover 卡片承接，默认不输出原生 title 以避免双 tooltip 互相遮挡
+    const tierHint = clsTier ? `（${clsTier}）` : "";
     const defaultTitle = kind === "skill"
       ? ""
-      : `查看${ENTITY_LABELS[kind] || "图鉴"}：${canon}${enName ? ` (${enName})` : ""}`;
+      : `查看${ENTITY_LABELS[kind] || "图鉴"}：${canon}${tierHint}${enName ? ` (${enName})` : ""}`;
     const title = o.title !== undefined ? o.title : defaultTitle;
     const titleAttr = title ? ` title="${U.esc(title)}"` : "";
+    const tierAttr = clsTier ? ` data-cls-tier="${U.esc(clsTier)}"` : "";
     const inner = o.innerHtml != null
       ? o.innerHtml
       : formatBilingualHtml(registry, kind, canon, {
@@ -216,7 +251,7 @@
           breakLine: o.breakLine,
         });
     const extra = o.extraAttrs ? " " + o.extraAttrs : "";
-    return `<a href="${U.esc(href)}" class="${U.esc(cls)}" data-ent-kind="${U.esc(kind)}" data-ent-name="${U.esc(canon)}"${titleAttr}${extra}>${inner}</a>${U.esc(trailingNote)}`;
+    return `<a href="${U.esc(href)}" class="${U.esc(cls)}" data-ent-kind="${U.esc(kind)}" data-ent-name="${U.esc(canon)}"${tierAttr}${titleAttr}${extra}>${inner}</a>${U.esc(trailingNote)}`;
   }
 
   /**
@@ -253,12 +288,15 @@
     ENTITY_VIEWS,
     ENTITY_LABELS,
     CLASS_ALIASES,
+    CLASS_TIER_CODES,
     CHAR_ALIASES,
     parseRouteHash,
     buildEntityHref,
     buildEntityRegistry,
     resolveEntity,
     getEntityEnName,
+    getClassTier,
+    getClassTierCode,
     formatBilingualHtml,
     renderEntityLink,
     linkifyList,

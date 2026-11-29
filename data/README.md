@@ -11,7 +11,7 @@
 | [艾丝梅拉尔达](characters/艾丝梅拉尔达.md) | P0 | Lv21 | 飞鸵兵 | 208 | 381 |
 | [米迦艾拉](characters/米迦艾拉.md) | P0 | Lv20 | 士兵 | 261 | 388 |
 | [杨界](characters/杨界.md) | P1 | Lv20 | 诅咒师 | 213 | 394 |
-| [伊欧](characters/伊欧.md) | P1 | Lv23 | 轻骑兵 | 228 | 346 |
+| [伊欧](characters/伊欧.md) | P0 | Lv23 | 轻骑兵 | 222 | 305 |
 | [奇洛伊卡](characters/奇洛伊卡.md) | P1 | Lv15 | 猎兵 | 259 | 388 |
 | [努蒂奴](characters/努蒂奴.md) | P2 | Lv15 | 飞鸵兵 | 266 | 384 |
 | [乌尔坦德](characters/乌尔坦德.md) | P2 | Lv15 | 诅咒师 | 277 | 410 |

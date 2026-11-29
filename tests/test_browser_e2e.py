@@ -564,11 +564,53 @@ class TestBrowserE2E(unittest.TestCase):
         )
         imm_names = [r["name"] for r in imm_rows]
         direct_names = [r["name"] for r in direct_rows]
-        self.assertEqual(imm_names, ["艾丝梅拉尔达", "米迦艾拉"])
-        self.assertEqual(direct_names, ["迪托利希", "法毕欧", "奇洛伊卡", "伊欧", "杨界", "努蒂奴", "乌尔坦德"])
+        self.assertEqual(imm_names, ["艾丝梅拉尔达", "米迦艾拉", "伊欧"])
+        self.assertEqual(direct_names, ["迪托利希", "法毕欧", "奇洛伊卡", "杨界", "努蒂奴", "乌尔坦德"])
         self.assertEqual(set(imm_names) & set(direct_names), set(), "同一角色绝不能同时出现在两个表格")
-        self.assertEqual(next(r["tier"] for r in direct_rows if r["name"] == "伊欧"), "P1")
-        # 回归守卫：验证 #sec-next-overview 两张总览表在 1200px / 1024px 桌面宽下均零横向溢出、单元格零裁切、两表列宽对齐
+        self.assertEqual(next(r["tier"] for r in imm_rows if r["name"] == "伊欧"), "P0")
+        # 回归守卫 1：验证路线规划职业阶级色标图例、升级与考试职业均着区分色，且每个阶级徽章满足 WCAG AA >= 4.5:1 对比度
+        tier_audit = page.evaluate("""() => {
+            const parseRgb = s => {
+                const m = (s || "").match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
+                return m ? [+m[1], +m[2], +m[3]] : [255, 255, 255];
+            };
+            const relLum = ([r, g, b]) => [r, g, b].map(v => {
+                const x = v / 255;
+                return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+            }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+            const contrast = (c1, c2) => {
+                const l1 = relLum(parseRgb(c1)), l2 = relLum(parseRgb(c2));
+                return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            };
+            const legend = document.querySelector(".cls-tier-legend")?.textContent || "";
+            const byTier = {};
+            for (const el of document.querySelectorAll("a.ent-class.cls-tier-badge[data-cls-tier]")) {
+                const t = el.dataset.clsTier;
+                if (!byTier[t]) {
+                    const cs = getComputedStyle(el);
+                    byTier[t] = {
+                        color: cs.color,
+                        bg: cs.backgroundColor,
+                        contrast: Math.round(contrast(cs.color, cs.backgroundColor) * 100) / 100,
+                        sample: el.textContent.trim(),
+                    };
+                }
+            }
+            return { legend, byTier };
+        }""")
+        self.assertIn("职业阶级色标", tier_audit["legend"])
+        for req_tier in ("基础", "初级", "中级"):
+            self.assertIn(req_tier, tier_audit["byTier"], f"#next 应展示「{req_tier}」阶级职业色标")
+            self.assertGreaterEqual(
+                tier_audit["byTier"][req_tier]["contrast"],
+                4.5,
+                f"职业阶级「{req_tier}」色标对比度不足 4.5:1: {tier_audit['byTier'][req_tier]}",
+            )
+        self.assertNotEqual(tier_audit["byTier"]["初级"]["color"], tier_audit["byTier"]["中级"]["color"])
+        self.assertNotEqual(tier_audit["byTier"]["初级"]["bg"], tier_audit["byTier"]["中级"]["bg"])
+        self.assertNotEqual(tier_audit["byTier"]["基础"]["bg"], tier_audit["byTier"]["中级"]["bg"])
+
+        # 回归守卫 2：验证 #sec-next-overview 两张总览表在 1200px / 1024px 桌面宽下均零横向溢出、单元格零裁切、两表列宽对齐
         def _check_next_tables_fit(tag: str):
             fit = page.evaluate("""() => [...document.querySelectorAll('#sec-next-overview .scroll')].map((sc, i) => {
                 const tbl = sc.querySelector('table.next-tbl');
@@ -603,7 +645,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.locator('table[data-next-table="immediate"] button[data-stage-done]').first.click()
         page.wait_for_selector('#sec-next-overview button[data-confirm-ok]')
         _check_next_tables_fit("1200px-confirm")
-        self.assertEqual(page.locator('table[data-next-table="immediate"] tr[data-next-row]').count(), 2, "未点确认前不应自动完成")
+        self.assertEqual(page.locator('table[data-next-table="immediate"] tr[data-next-row]').count(), 3, "未点确认前不应自动完成")
         page.click('#sec-next-overview button[data-confirm-cancel]')
         page.wait_for_timeout(80)
         self.assertEqual(page.locator('#sec-next-overview button[data-confirm-ok]').count(), 0)
@@ -635,7 +677,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("用 剑客 升级到 Lv31 停下", next_txt)
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
         self.assertIn("现有 初8/中9/上1", next_txt)
-        self.assertIn("中级×1", next_txt)
+        self.assertIn("中级×2", next_txt)
 
         page.wait_for_selector('#who button[data-who="esmeralda"]')
         page.click('#routeTabs a[data-v="plan"]')
@@ -648,8 +690,9 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("弓箭手（Lv25", plan_txt)
         self.assertIn("弓箭手（Lv29", plan_txt)
         self.assertIn("天翼兵（Lv21", plan_txt)
+        self.assertIn("战车兵（Lv29", plan_txt)
         self.assertIn("Lv34 留作上级转职停止", plan_txt)
-        self.assertIn("已确认 9/9 人 · 全部已确认", plan_txt)
+        self.assertIn("已确认 8/9 人", plan_txt)
         # 卡片标题应保留中英双语（迪托利希 Dietrich），而步骤引用区不出现冗余英文
         self.assertIn("迪托利希 Dietrich", plan_txt)
         # 验证米迦艾拉改考单中级表：替换 弓箭手，明确标注「相对原已有职业」与「严格更优」口径
@@ -657,20 +700,48 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("替换 弓箭手", altmid_mi)
         self.assertIn("相对原已有职业", altmid_mi)
         self.assertIn("严格更优", altmid_mi)
-        # 验证「考试券总体需求统计」模块渲染（不再显示总计需要张数，库存初8/中9/上1、中级需10缺1张500G、逐人及多少级后）
+        # 验证「考试券总体需求统计」模块渲染（库存初8/中9/上1、中级需11缺2张1,000G、逐人及多少级后）
         passes_txt = page.inner_text("#sec-plan-passes")
         self.assertIn("考试券总体需求统计", passes_txt)
         self.assertNotIn("规划总计需要", passes_txt)
         self.assertIn("初级考试券", passes_txt)
         self.assertIn("中级考试券", passes_txt)
-        self.assertIn("需 10 · 现有 9", passes_txt)
-        self.assertIn("缺 1（500G）", passes_txt)
+        self.assertIn("需 11 · 现有 9", passes_txt)
+        self.assertIn("缺 2（1,000G）", passes_txt)
         self.assertIn("Lv31 后", passes_txt)
         self.assertIn("Lv21 后", passes_txt)
         self.assertIn("Lv16 后", passes_txt)
         self.assertIn("预留上级考试券", passes_txt)
         self.assertIn("初 8 / 中 9 / 上 1", passes_txt)
-        self.assertIn("1 张 · 500G", passes_txt)
+        self.assertIn("2 张 · 1,000G", passes_txt)
+
+        # 验证 #l45 视图展示伊欧上级目标「铁甲骑兵」并着「上级」紫色色标（满足 WCAG >= 4.5:1）
+        page.click('#routeTabs a[data-v="l45"]')
+        page.wait_for_timeout(120)
+        l45_txt = page.inner_text("#view")
+        self.assertIn("铁甲骑兵", l45_txt)
+        self.assertIn("重装术 E→E+（1 段）", l45_txt)
+        adv_badge = page.evaluate("""() => {
+            const el = document.querySelector('a.ent-class.cls-tier-badge[data-cls-tier="上级"]');
+            if (!el) return null;
+            const cs = getComputedStyle(el);
+            const parseRgb = s => {
+                const m = (s || "").match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
+                return m ? [+m[1], +m[2], +m[3]] : [255, 255, 255];
+            };
+            const relLum = ([r, g, b]) => [r, g, b].map(v => {
+                const x = v / 255;
+                return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+            }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+            const l1 = relLum(parseRgb(cs.color)), l2 = relLum(parseRgb(cs.backgroundColor));
+            return { name: el.textContent.trim(), color: cs.color, bg: cs.backgroundColor, contrast: (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05) };
+        }""")
+        self.assertIsNotNone(adv_badge, "#l45 应渲染「上级」职业色标徽章")
+        self.assertEqual(adv_badge["name"], "铁甲骑兵")
+        self.assertGreaterEqual(adv_badge["contrast"], 4.5, f"上级职业色标对比度不足 4.5:1: {adv_badge}")
+        self.assertNotEqual(adv_badge["color"], tier_audit["byTier"]["中级"]["color"])
+        page.click('#routeTabs a[data-v="plan"]')
+        page.wait_for_timeout(120)
 
         # 聚焦迪托利希：验证 Lv35+ 出现上级职业考试选项（侍道 / 勇士 / 游侠）及「含上级职业」提示 + 勾选步骤 checkbox 需显式确认
         page.click('#who button[data-who="dietrich"]')
@@ -717,10 +788,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(100)
         self.assertEqual(page.locator("button[data-reset-char-steps]").count(), 0)
 
-        # 全员 9/9 路线均已新旧一致，#plan 不应再残留待决方案对比框
-        page.click('#who button[data-who=""]')
-        page.wait_for_timeout(120)
-        self.assertEqual(page.locator('[id^="sec-decision-"]').count(), 0, "全员 9/9 已新旧一致，不应再出现待决方案框")
+        # 其余 8 人新旧一致；伊欧提供 Lv29 战车兵（多 1 速）vs Lv25 战车兵（+2 分，速-1）对比
         page.click('#who button[data-who="esmeralda"]')
         page.wait_for_timeout(150)
         self.assertEqual(page.locator("#sec-decision-esmeralda").count(), 0, "艾丝梅拉尔达已新旧一致，不应再出现误导性斗拳手方案框")
@@ -797,16 +865,17 @@ class TestBrowserE2E(unittest.TestCase):
         mine_chars = page.evaluate("""() => [...document.querySelectorAll('article[data-rp-char]')].map(el => el.dataset.rpChar)""")
         self.assertEqual(
             mine_chars,
-            ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "法毕欧", "奇洛伊卡", "伊欧", "杨界", "努蒂奴", "乌尔坦德"],
+            ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "伊欧", "法毕欧", "奇洛伊卡", "杨界", "努蒂奴", "乌尔坦德"],
         )
         mine_txt = page.inner_text("#view")
         self.assertIn("新路线方案选择与确认", mine_txt)
-        self.assertIn("已确认 9 / 9 人", mine_txt)
+        self.assertIn("已确认 8 / 9 人", mine_txt)
         self.assertIn("新旧一致：Lv31 考恶棍", mine_txt)
         self.assertIn("新旧一致：Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次", mine_txt)
         self.assertIn("新旧一致：Lv29 考弓箭手 + 跳过 1 次", mine_txt)
         self.assertIn("新旧一致：Lv21 考牧师", mine_txt)
         self.assertIn("新旧一致：Lv16 考重装步兵", mine_txt)
+        self.assertIn("Lv23 考恶棍 + Lv29 考战车兵", mine_txt)
         self.assertIn("Plan Mode 批注：已开启", mine_txt)
         # 修改备注草稿未点确认键前不会立即持久化，点击「✓ 确认保存选择」后才写入 localStorage
         page.fill('input[data-rpick-note="努蒂奴"]', "实机 S/L 8% 已通过")

@@ -124,3 +124,42 @@ test("bilingual registry resolves English names, renders bilingual spans, and om
   const noBi = LL.renderEntityLink(reg, "char", "迪托利希", { label: "图鉴", bilingual: false });
   assert.match(noBi, />图鉴<\/a>$/);
 });
+
+test("class tier color-coding exposes data-cls-tier, tier badge classes, and hover tier hints", () => {
+  const reg = LL.buildEntityRegistry({
+    classes: [
+      { name: "平民", tier: "基础", enName: "Commoner" },
+      { name: "斗士", tier: "初级", enName: "Gladiator" },
+      { name: "猎兵", tier: "初级", enName: "Hunter" },
+      { name: "恶棍", tier: "中级", enName: "Rogue" },
+      { name: "战车兵", tier: "中级", enName: "Charioteer" },
+      { name: "铁甲骑兵", tier: "上级", enName: "Iron Knight" },
+    ],
+  });
+  assert.equal(LL.getClassTier(reg, "平民"), "基础");
+  assert.equal(LL.getClassTier(reg, "斗士"), "初级");
+  assert.equal(LL.getClassTier(reg, "恶棍"), "中级");
+  assert.equal(LL.getClassTier(reg, "铁甲骑兵"), "上级");
+  assert.equal(LL.getClassTierCode("基础"), "base");
+  assert.equal(LL.getClassTierCode("初级"), "basic");
+  assert.equal(LL.getClassTierCode("中级"), "mid");
+  assert.equal(LL.getClassTierCode("上级"), "adv");
+
+  const basicHtml = LL.renderEntityLink(reg, "class", "斗士", { tierBadge: true });
+  assert.match(basicHtml, /class="ent-link ent-class cls-tier-badge cls-t-basic"/);
+  assert.match(basicHtml, /data-cls-tier="初级"/);
+  assert.match(basicHtml, /title="查看职业图鉴：斗士（初级） \(Gladiator\)"/);
+
+  const midHtml = LL.renderEntityLink(reg, "class", "恶棍", { tierBadge: true });
+  assert.match(midHtml, /class="ent-link ent-class cls-tier-badge cls-t-mid"/);
+  assert.match(midHtml, /data-cls-tier="中级"/);
+
+  const advHtml = LL.renderEntityLink(reg, "class", "铁甲骑兵", { tierBadge: true });
+  assert.match(advHtml, /class="ent-link ent-class cls-tier-badge cls-t-adv"/);
+  assert.match(advHtml, /data-cls-tier="上级"/);
+
+  const multiHtml = LL.linkifyClassText(reg, "猎兵 / 斗士 -> 战车兵", { tierBadge: true });
+  assert.match(multiHtml, /cls-t-basic" data-ent-kind="class" data-ent-name="猎兵"/);
+  assert.match(multiHtml, /cls-t-basic" data-ent-kind="class" data-ent-name="斗士"/);
+  assert.match(multiHtml, /cls-t-mid" data-ent-kind="class" data-ent-name="战车兵"/);
+});

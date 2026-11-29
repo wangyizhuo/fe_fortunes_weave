@@ -42,12 +42,18 @@ def best_net(p, k):
 
 def mk45(name):
     p = R.make_planner(name, 45)
-    # 11-17（审查）：名声要求高于现在名声（R.RENOWN）的上级不考
-    adv = [c for c in ADV[name] if c not in p.owned and adv_ok(name, c) and (R.renown_req(c) or 0) <= (R.RENOWN or 99)]
+    req_adv = [c for c in R.REQUIRED_ADV.get(name, []) if c not in p.owned]
+    # 11-17（审查）：名声要求高于现在名声（R.RENOWN）的上级默认不考；但用户明确指定的 Lv35+ 上级目标（requiredAdv）假定后期名声达标并必考
+    adv = [c for c in ADV[name] if c not in p.owned and adv_ok(name, c) and ((R.renown_req(c) or 0) <= (R.RENOWN or 99) or c in req_adv)]
+    for c in req_adv:
+        if c not in adv:
+            adv.append(c)
     p.exam_options = tuple(p.exam_options) + tuple(adv)
     for c in adv:
         p.exam_req[c] = (35, 0)
         p.confident.add(c)
+    if req_adv:
+        p.required = tuple(dict.fromkeys(list(p.required) + req_adv))
     p.adv_cap = 1
     return p
 
@@ -91,12 +97,16 @@ for name in R.OWNED:
     diffs = []
     if ex35 != ex45:
         diffs.append({"r35": [f"Lv{l} {e}" for l, e in ex35], "r45": [f"Lv{l} {e}" for l, e in ex45]})
-    adv = [x for x in s45 if "exam" in x and x["exam"] in ADV[name]]
-    fadv = [x for x in sf if "exam" in x and x["exam"] in ADV[name]]
+    adv_pool = set(ADV[name]) | set(R.REQUIRED_ADV.get(name, []))
+    adv = [x for x in s45 if "exam" in x and x["exam"] in adv_pool]
+    fadv = [x for x in sf if "exam" in x and x["exam"] in adv_pool]
+    req_adv = list(R.REQUIRED_ADV.get(name, []))
+    req_adv_train = {c: R.train_need(name, c) for c in req_adv}
     res[name] = {
         "from": p.level, "total": best.total, "pts": sum(summary(p, best)), "add": summary(p, best),
         "steps": s45, "adv": adv[0] if adv else None, "exams": best.exams,
         "net": net(p, best), "advOptions": [c for c in ADV[name] if c in p.exam_options],
+        "requiredAdv": req_adv, "requiredAdvTrain": req_adv_train,
         "follow": {"total": follow.total, "pts": sum(summary(pf, follow)), "net": net(pf, follow), "exams": follow.exams,
                    "steps": sf, "adv": fadv[0] if fadv else None},
         "diffs": diffs, "loss": round(net(p, best) - net(pf, follow), 1),

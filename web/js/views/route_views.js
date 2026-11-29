@@ -22,9 +22,9 @@
   function renderRouteView(view, D, state, ctx) {
     const reg = (ctx && ctx.registry) || null;
     const chLink = (n, useShort) => LL.renderEntityLink(reg, "char", n, useShort ? { label: U.shortName(n) } : { bilingual: true });
-    const clsLink = n => LL.renderEntityLink(reg, "class", n);
-    const clsList = (arr, sep = "、") => LL.linkifyList(reg, "class", arr, sep);
-    const clsText = t => LL.linkifyClassText(reg, t);
+    const clsLink = n => LL.renderEntityLink(reg, "class", n, { tierBadge: true });
+    const clsList = (arr, sep = "、") => LL.linkifyList(reg, "class", arr, sep, () => ({ tierBadge: true }));
+    const clsText = t => LL.linkifyClassText(reg, t, { tierBadge: true });
 
     const CH = (D && D.chars) || [];
     const ST = (D && D.stats) || U.DEFAULT_STATS;
@@ -406,7 +406,7 @@
           <label class="rp-opt${picked ? " on" : ""}">
             <div class="rp-opt-head">
               <input type="radio" name="${U.esc(radioPrefix || "rpick-")}${U.esc(U.slug({ name: pr.name }))}" value="${U.esc(opt.id)}" data-rpick="${U.esc(pr.name)}"${picked ? " checked" : ""}>
-              <b>${U.esc(opt.title)}</b>
+              <b>${clsText(opt.title)}</b>
               <span class="cat-pill">${U.esc(opt.tag)} · 到 Lv${opt.endLevel}${opt.seedsUsed != null ? ` · ${opt.seedsUsed}乱数` : ""}</span>
               <span class="r">${renderCommentBtn(optTid, optLbl, "批注此方案")}</span>
             </div>
@@ -664,7 +664,7 @@
         if (im.kind === "skip") return `<span class="sev warn">先跳过</span> <b>Lv${im.lv} 跳过</b>${im.roll != null ? `<span class="next-sub">任意初级考试（判定 ${im.roll}%）</span>` : ""}`;
         if (im.kind === "switch") return `<span class="sev warn">先转职</span> <b>${clsLink(im.fromCls)} → ${clsLink(im.cls)}</b><span class="next-sub">转完升 Lv${im.lv}→${im.to}</span>`;
         if (im.kind === "missing") return `<span class="sev bad">缺职业</span> <b>需先考 ${clsLink(im.cls)}</b><span class="next-sub">用于 Lv${im.lv}→${im.to}</span>`;
-        if (im.kind === "level") return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>（${clsLink(im.cls)}）`;
+        if (im.kind === "level") return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>（${clsText(im.cls)}）`;
         return `<span class="hint">全部完成</span>`;
       };
 
@@ -694,7 +694,7 @@
         if (st.stepsAway === 0) {
           const fol = row.followingStop;
           const folHtml = fol
-            ? `<div class="next-sub">完成本次后，下一次停下：${fol.kind === "exam" ? `Lv${fol.lv} 考 ${U.esc(fol.cls)}` : fol.kind === "skip" ? `Lv${fol.lv} 跳过` : fol.kind === "switch" ? `Lv${fol.lv} 换 ${U.esc(fol.toCls)}` : `Lv${fol.lv} 缺 ${U.esc(fol.cls)}`}</div>`
+            ? `<div class="next-sub">完成本次后，下一次停下：${fol.kind === "exam" ? `Lv${fol.lv} 考 ${clsText(fol.cls)}` : fol.kind === "skip" ? `Lv${fol.lv} 跳过` : fol.kind === "switch" ? `Lv${fol.lv} 换 ${clsText(fol.toCls)}` : `Lv${fol.lv} 缺 ${clsText(fol.cls)}`}</div>`
             : "";
           return `<div class="next-step-line"><span class="sev warn">立刻停下</span> <b>Lv${st.lv}</b> → ${actionHtml}</div>${folHtml}`;
         }
@@ -1153,9 +1153,16 @@
         const l45Tid = "l45:" + c.name;
         const l45Lbl = `${c.name}（到 Lv45）`;
         const tgtLv = c.planTo || 35;
+        const reqAdvList = L.requiredAdv || [];
+        const reqAdvHint = reqAdvList.length
+          ? ` 目标上级：<b>${clsList(reqAdvList, "、")}</b>${reqAdvList.map(ac => {
+              const tr = (L.requiredAdvTrain && L.requiredAdvTrain[ac]) || [];
+              return tr.length ? `（Lv35 考前练：${U.esc(tr.join("、"))}）` : "";
+            }).join("")}。`
+          : "";
         return `<article class="card" data-slug="${U.slug(c)}" id="${U.slug(c)}" data-cmt-target="${U.esc(l45Tid)}" data-cmt-label="${U.esc(l45Lbl)}"><div class="ch"><div class="ct"><h3>${chLink(c.name)}</h3><span class="lv">Lv${L.from}→45</span><span class="r">${U.PW(L.pts, L.total)} · 到目标级 Lv${tgtLv} ${L.plan35.total} 分 ${renderCommentBtn(l45Tid, l45Lbl, "批注")}</span></div></div>
           ${renderCommentThread(l45Tid, l45Lbl)}
-          <div class="sec"><h4>上级职业</h4><p class="txt">${L.adv ? `转 <b>${clsLink(L.adv.exam)}</b>（Lv${L.adv.lv}）` : "最优路线里不转上级"}。当前名声 Lv${RM.renown ?? "?"} 下可选上级：${(L.advOptions || []).length ? clsList(L.advOptions, "、") : "无（需更高名声或技能达标）"}。</p></div>
+          <div class="sec"><h4>上级职业</h4><p class="txt">${L.adv ? `转 <b>${clsLink(L.adv.exam)}</b>（Lv${L.adv.lv}）` : "最优路线里不转上级"}。${reqAdvHint} 当前名声 Lv${RM.renown ?? "?"} 下可选上级：${(L.advOptions || []).length ? clsList(L.advOptions, "、") : "无（需更高名声或技能达标）"}。</p></div>
           <div class="sec"><h4>路线</h4><p class="txt">${fmtCompact(L.steps)}</p></div>
           <div class="sec"><h4>和到目标级（Lv${tgtLv}）的路线比</h4>${L.diffs.length ? `<p class="txt">目标级（Lv${tgtLv}）前安排不同。按目标级路线走、之后再最优：${U.PW(L.follow.pts, L.follow.total)}；扣手形后差 <b>${L.loss}</b> 分。</p>` : `<p class="txt">目标级（Lv${tgtLv}）前的考试安排一样，没影响。</p>`}</div>
           <div class="sec"><h4>Lv45 时比现在多</h4><p class="txt">${U.esc(L.add.map((v, i) => (v ? ST[i] + "+" + v : "")).filter(Boolean).join(" "))}</p></div>
@@ -1435,6 +1442,14 @@
         </section>`;
     }
 
+    const classTierLegend = `<div class="cls-tier-legend" role="note" aria-label="职业阶级色标图例">
+      <b>职业阶级色标（升级与考试职业通用）：</b>
+      <span class="cls-tier-swatch cls-t-base">基础</span><span class="hint">平民</span>
+      <span class="cls-tier-swatch cls-t-basic">初级</span><span class="hint">斗士 / 士兵 / 猎兵 / 飞鸵兵 / 诅咒师</span>
+      <span class="cls-tier-swatch cls-t-mid">中级</span><span class="hint">剑客 / 恶棍 / 弓箭手 / 重装 / 战车 / 天翼 / 萨满 / 牧师等</span>
+      <span class="cls-tier-swatch cls-t-adv">上级</span><span class="hint">铁甲骑兵 / 侍道 / 勇士 / 驭龙兵等</span>
+    </div>`;
+
     let body = "";
     if (view === "plan") body = viewPlan();
     else if (view === "past") body = viewPast();
@@ -1444,7 +1459,7 @@
     else if (view === "mine") body = viewMine();
     else body = viewNext();
 
-    return body;
+    return classTierLegend + body;
   }
 
   root.FE = root.FE || {};

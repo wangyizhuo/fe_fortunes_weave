@@ -787,6 +787,8 @@
    "advOptions": [
     "锻造师"
    ],
+   "requiredAdv": [],
+   "requiredAdvTrain": {},
    "follow": {
     "total": 379,
     "pts": 97,

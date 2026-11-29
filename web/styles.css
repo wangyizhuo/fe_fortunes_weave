@@ -5,6 +5,12 @@
   --exam: #c4632d; --exam-bg: #fbeee5;
   --good: #1f6a3a; --good-bg: #e2f1e6; --bad: #b3372b; --bad-bg: #fbe6e3; --done: #9aa1b3;
   --chip: #eceef4;
+  --cls-base-fg: #334155; --cls-base-bg: #eef2f6; --cls-base-bd: #cbd5e1;
+  --cls-basic-fg: #0b5d4b; --cls-basic-bg: #e2f5ee; --cls-basic-bd: #8bd3bc;
+  --cls-mid-fg: #1a44b8; --cls-mid-bg: #e7effe; --cls-mid-bd: #99bcf9;
+  --cls-adv-fg: #6d228f; --cls-adv-bg: #f3e8fb; --cls-adv-bd: #cda0e8;
+  --cls-master-fg: #8c4100; --cls-master-bg: #fef0d6; --cls-master-bd: #f0ba6a;
+  --cls-hero-fg: #941135; --cls-hero-bg: #ffe7ee; --cls-hero-bd: #f1a0b8;
   --serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
   --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
@@ -13,12 +19,26 @@
   --bg: #12151d; --panel: #1b202b; --ink: #e6e9f2; --muted: #9aa3ba; --line: #2c3342;
   --accent: #d9a84e; --accent-ink: #f0c879; --tint: #2d2717; --exam: #ec8f5a; --exam-bg: #33231a;
   --good: #8fdcaa; --good-bg: #1c3526; --bad: #f19a8f; --bad-bg: #3a1f1c; --done: #5e6679;
-  --chip: #252b38; color-scheme: dark; } }
+  --chip: #252b38;
+  --cls-base-fg: #cbd5e1; --cls-base-bg: #242b38; --cls-base-bd: #475569;
+  --cls-basic-fg: #6ee7c4; --cls-basic-bg: #13352b; --cls-basic-bd: #286e58;
+  --cls-mid-fg: #93c5fd; --cls-mid-bg: #162a4a; --cls-mid-bd: #315ca8;
+  --cls-adv-fg: #dfb8ff; --cls-adv-bg: #301a42; --cls-adv-bd: #6e41a3;
+  --cls-master-fg: #fcd34d; --cls-master-bg: #3a2710; --cls-master-bd: #8f5c14;
+  --cls-hero-fg: #fda4af; --cls-hero-bg: #401624; --cls-hero-bd: #8f2645;
+  color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #12151d; --panel: #1b202b; --ink: #e6e9f2; --muted: #9aa3ba; --line: #2c3342;
   --accent: #d9a84e; --accent-ink: #f0c879; --tint: #2d2717; --exam: #ec8f5a; --exam-bg: #33231a;
   --good: #8fdcaa; --good-bg: #1c3526; --bad: #f19a8f; --bad-bg: #3a1f1c; --done: #5e6679;
-  --chip: #252b38; color-scheme: dark; }
+  --chip: #252b38;
+  --cls-base-fg: #cbd5e1; --cls-base-bg: #242b38; --cls-base-bd: #475569;
+  --cls-basic-fg: #6ee7c4; --cls-basic-bg: #13352b; --cls-basic-bd: #286e58;
+  --cls-mid-fg: #93c5fd; --cls-mid-bg: #162a4a; --cls-mid-bd: #315ca8;
+  --cls-adv-fg: #dfb8ff; --cls-adv-bg: #301a42; --cls-adv-bd: #6e41a3;
+  --cls-master-fg: #fcd34d; --cls-master-bg: #3a2710; --cls-master-bd: #8f5c14;
+  --cls-hero-fg: #fda4af; --cls-hero-bg: #401624; --cls-hero-bd: #8f2645;
+  color-scheme: dark; }
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
@@ -588,6 +608,40 @@ a.ent-link.ent-self { text-decoration: none; }
 a.ent-link.ent-self:hover { color: var(--accent-ink); text-decoration: underline; }
 a.ent-link.sk-mpill, a.ent-link.sk-cls-chip, a.ent-link.sk-owner { text-decoration: none; }
 a.ent-link.sk-mpill:hover, a.ent-link.sk-cls-chip:hover { filter: brightness(0.95); outline: 1.5px solid var(--accent); }
+
+/* 路线规划职业阶级色标（基础 / 初级 / 中级 / 上级 / 最上级 / 神将）：双模式高对比度且防撑宽 */
+a.ent-link.cls-tier-badge, .cls-tier-swatch {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  font-weight: 700;
+  line-height: 1.42;
+  text-decoration: none;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+a.ent-link.cls-tier-badge:hover { text-decoration: none; filter: brightness(0.95); outline: 1.5px solid currentColor; outline-offset: 0; }
+.alerts a.ent-link.cls-tier-badge.cls-t-base, a.ent-link.cls-tier-badge.cls-t-base, .cls-tier-swatch.cls-t-base { color: var(--cls-base-fg); background: var(--cls-base-bg); border-color: var(--cls-base-bd); }
+.alerts a.ent-link.cls-tier-badge.cls-t-basic, a.ent-link.cls-tier-badge.cls-t-basic, .cls-tier-swatch.cls-t-basic { color: var(--cls-basic-fg); background: var(--cls-basic-bg); border-color: var(--cls-basic-bd); }
+.alerts a.ent-link.cls-tier-badge.cls-t-mid, a.ent-link.cls-tier-badge.cls-t-mid, .cls-tier-swatch.cls-t-mid { color: var(--cls-mid-fg); background: var(--cls-mid-bg); border-color: var(--cls-mid-bd); }
+.alerts a.ent-link.cls-tier-badge.cls-t-adv, a.ent-link.cls-tier-badge.cls-t-adv, .cls-tier-swatch.cls-t-adv { color: var(--cls-adv-fg); background: var(--cls-adv-bg); border-color: var(--cls-adv-bd); }
+.alerts a.ent-link.cls-tier-badge.cls-t-master, a.ent-link.cls-tier-badge.cls-t-master, .cls-tier-swatch.cls-t-master { color: var(--cls-master-fg); background: var(--cls-master-bg); border-color: var(--cls-master-bd); }
+.alerts a.ent-link.cls-tier-badge.cls-t-hero, a.ent-link.cls-tier-badge.cls-t-hero, .cls-tier-swatch.cls-t-hero { color: var(--cls-hero-fg); background: var(--cls-hero-bg); border-color: var(--cls-hero-bd); }
+.cls-tier-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.cls-tier-legend b { color: var(--ink); font-weight: 700; }
+.cls-tier-legend .cls-tier-swatch { font-size: 12px; }
 .ent-focus-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--accent); background: var(--tint); font-size: 13.5px; color: var(--ink); }
 .ent-focus-acts { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 tr.ent-focused td { background: color-mix(in srgb, var(--tint) 90%, var(--panel)) !important; }

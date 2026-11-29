@@ -41,6 +41,7 @@ class RouteConfig:
     owned: dict[str, list[str]]
     exclude: dict[str, list[str]]
     required: dict[str, list[str]]
+    required_adv: dict[str, list[str]]
     skip_take: dict[str, list[str]]
     prefer: dict[str, dict[str, float]]
     confident: dict[str, list[str]]
@@ -142,6 +143,7 @@ def load_route_config(path: str | Path = DEFAULT_ROUTE_CONFIG) -> RouteConfig:
         owned=owned,
         exclude={k: list(v) for k, v in raw.get("exclude", {}).items()},
         required={k: list(v) for k, v in raw.get("required", {}).items()},
+        required_adv={k: list(v) for k, v in raw.get("requiredAdv", {}).items()},
         skip_take={k: list(v) for k, v in raw.get("skipTake", {}).items()},
         prefer={k: dict(v) for k, v in raw.get("prefer", {}).items()},
         confident={k: list(v) for k, v in raw.get("confident", {}).items()},
