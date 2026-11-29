@@ -330,7 +330,7 @@ def _classify_item(
             "tier": prio,
             "score": score,
             "tag": f"武器榜{wt}级",
-            "reason": f"PR#31 最强武器榜 {wt} 级：{w.get('reason', '')}",
+            "reason": f"最强武器榜 {wt} 级：{w.get('reason', '')}",
             "exchanges": exchanges,
         }
 
@@ -445,7 +445,7 @@ def build_explore_plan(
                 })
 
     for m in ref.get("merchants") or []:
-        if m.get("kind") != "旺达尔商会":
+        if m.get("kind") not in ("旺达尔商会", "范达尔商会"):
             continue
         place = m.get("place", "")
         for st in m.get("stock") or []:
@@ -607,7 +607,7 @@ def build_explore_plan(
                         "name": rew,
                         "tier": tier,
                         "score": score,
-                        "tag": f"武器榜{wt}级" if wt else "旺达尔兑换",
+                        "tag": f"武器榜{wt}级" if wt else "范达尔兑换",
                         "reason": f"需 {cost_txt}" + (f"（{lack_t}）" if lack_t else ""),
                         "cost": st["cost"],
                     })
@@ -616,7 +616,7 @@ def build_explore_plan(
                 spots.append({
                     "id": f"{rkey}-mer-{pname}",
                     "route": rkey,
-                    "name": f"{pname}（旺达尔商会）",
+                    "name": f"{pname}（范达尔商会）",
                     "placeName": pname,
                     "type": "商会",
                     "x": round(px, 1),
@@ -627,7 +627,7 @@ def build_explore_plan(
                     "barterLackTier": best_tier if best_tier in ("P0", "P1") else "",
                     "highlights": [it["name"] for it in m_items if it["tier"] == best_tier][:3],
                     "items": m_items,
-                    "desc": f"旺达尔商会素材兑换点（共 {len(m_items)} 项）",
+                    "desc": f"范达尔商会素材兑换点（共 {len(m_items)} 项）",
                     "region": region,
                     "nearestStation": st_info["name"] if st_info else "",
                     "stationDist": st_info["dist"] if st_info else None,

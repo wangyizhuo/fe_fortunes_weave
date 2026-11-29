@@ -79,10 +79,16 @@
       </tr>`;
     }).join("");
 
-    const wtHtml = allRatedWeapons.length && (tab === "all" || tab === "tiers") ? `<section class="alerts">
+    const PM = root.FE.ui && root.FE.ui.planMode;
+    const cmtBtn = (tid, lbl) => PM ? PM.renderCommentBtn(state, tid, lbl, { compact: true }) : "";
+
+    const wtHtml = allRatedWeapons.length && (tab === "all" || tab === "tiers") ? `<section class="alerts" data-cmt-target="items:weapons" data-cmt-label="道具 · 最强武器评级总榜">
       <div class="ct" style="align-items:center">
         <h2>🏆 最强武器评级总榜（共 ${ratedRes.length} / ${allRatedWeapons.length} 件 · SS/S→探索 P0，A→P1，B→P2）</h2>
-        ${wtSrc.url ? `<a class="btn ghost" href="${U.esc(wtSrc.url)}" target="_blank" rel="noopener" style="margin-left:auto">原评级攻略（${U.esc(wtSrc.title || "Archi-gjj")}）↗</a>` : ""}
+        <span class="r">
+          ${wtSrc.url ? `<a class="btn ghost" href="${U.esc(wtSrc.url)}" target="_blank" rel="noopener">原评级攻略（${U.esc(wtSrc.title || "Archi-gjj")}）↗</a>` : ""}
+          ${cmtBtn("items:weapons", "道具 · 最强武器评级总榜")}
+        </span>
       </div>
       ${wtSrc.note ? `<p class="hint" style="margin:2px 0 4px">${U.esc(wtSrc.note)}</p>` : ""}
       ${tab === "tiers"
@@ -91,8 +97,8 @@
     </section>` : "";
 
     const shopHtml = (tab === "all" || tab === "shops") ? (
-      shopRes.towns.length ? shopRes.towns.map(t => `<details class="char" open>
-        <summary><h3>${IL.highlightMatch(t.cn, q)}</h3><span>${U.esc(t.jp.replace("-武器屋", ""))}${t.en ? " · " + U.esc(t.en) : ""} · ${t.items.length} 件</span></summary>
+      shopRes.towns.length ? shopRes.towns.map(t => `<details class="char" open data-cmt-target="items:shop:${U.esc(t.cn)}" data-cmt-label="商店 · ${U.esc(t.cn)}">
+        <summary><h3>${IL.highlightMatch(t.cn, q)}</h3><span>${U.esc(t.jp.replace("-武器屋", ""))}${t.en ? " · " + U.esc(t.en) : ""} · ${t.items.length} 件 ${cmtBtn(`items:shop:${t.cn}`, `商店 · ${t.cn}`)}</span></summary>
         <div class="sec"><div class="scroll"><table>
           <tr><th>类别</th><th>评级</th><th>物品</th><th class="n">价格</th><th class="n">库存</th><th>备注 / 评级简评</th><th>来源</th></tr>
           ${t.items.map(it => `<tr${it.weaponTier === "SS" || it.weaponTier === "S" ? ' class="cur"' : ""}>
@@ -108,8 +114,8 @@
       </details>`).join("") : `<section class="alerts"><p class="txt">没有匹配的商店物品。换个关键词或把类别/评级切回「全部」。</p></section>`
     ) : "";
 
-    const barterHtml = (tab === "all" || tab === "barter") ? `<section class="alerts">
-      <h2>范达尔商会 · 以物易物（${barterRes.length} 件）</h2>
+    const barterHtml = (tab === "all" || tab === "barter") ? `<section class="alerts" data-cmt-target="items:barter" data-cmt-label="道具 · 范达尔商会以物易物">
+      <div class="ct" style="align-items:center"><h2>范达尔商会 · 以物易物（${barterRes.length} 件）</h2><span class="r">${cmtBtn("items:barter", "道具 · 范达尔商会以物易物")}</span></div>
       ${barterRes.length ? `<div class="scroll"><table>
         <tr><th>类别</th><th>评级</th><th>物品</th><th>需要采集/钓鱼材料</th><th>地点</th><th>备注 / 评级简评</th></tr>
         ${barterRes.map(x => `<tr${x.weaponTier === "SS" || x.weaponTier === "S" ? ' class="cur"' : ""}>
@@ -123,8 +129,8 @@
       </table></div>` : `<p class="txt">没有匹配的以物易物装备。</p>`}
     </section>` : "";
 
-    const matHtml = (tab === "all" || tab === "materials") ? `<section class="alerts">
-      <h2>采集 / 钓鱼材料反查表（${matRes.length} 种材料 → 可兑换装备）</h2>
+    const matHtml = (tab === "all" || tab === "materials") ? `<section class="alerts" data-cmt-target="items:materials" data-cmt-label="道具 · 采集材料反查">
+      <div class="ct" style="align-items:center"><h2>采集 / 钓鱼材料反查表（${matRes.length} 种材料 → 可兑换装备）</h2><span class="r">${cmtBtn("items:materials", "道具 · 采集材料反查")}</span></div>
       ${matRes.length ? `<div class="scroll"><table>
         <tr><th>材料（原名）</th><th class="n">用途数</th><th>可兑换装备与数量</th></tr>
         ${matRes.map(m => `<tr>
@@ -142,9 +148,9 @@
       "模块数据：config/items_config.json + config/weapon_tier_ref.json + dietrich/shops-src/weapons.tsv；纯逻辑：modules/items/catalog.py。",
     ].filter(Boolean);
 
-    return `<p class="lede">道具 / 材料采集模块：按城镇检索武器、教本、手形、武具箱与道具，同步融合 <b>PR #31 最强武器评级（SS / S / A / B）</b>、范达尔商会以物易物与「采集材料反查」。</p>
+    return `<p class="lede">道具 / 材料采集模块：按城镇检索武器、教本、手形、武具箱与道具，同步融合<b>最强武器评级（SS / S / A / B）</b>、范达尔商会以物易物与「采集材料反查」。</p>
       <div class="filterbar">
-        <input type="search" id="itemQuery" data-item-q placeholder="搜物品、城镇、评级（SS/S/A/B）、特性或材料，比如 雷电剑、伏力萨、克骑、バク、教本" value="${U.esc(q)}" aria-label="搜索道具与材料">
+        <input type="search" id="itemQuery" data-item-q placeholder="搜物品、城镇、评级（SS/S/A/B）、特性或材料，比如 雷电剑、伏力萨、克骑、巴谷、教本" value="${U.esc(q)}" aria-label="搜索道具与材料">
         <div class="fchips">${chips}</div>
       </div>
       ${wtChips ? `<div class="sk-filter-row"><span class="sk-flbl">武器评级</span><div class="pills">${wtChips}</div></div>` : ""}

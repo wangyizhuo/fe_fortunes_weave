@@ -1,19 +1,23 @@
-/* 应用入口：动态加载独立模块数据（HTTP fetch JSON / file:// 回退）+ 路由 + 事件委托 */
+/* 应用入口：动态加载独立模块数据（HTTP fetch JSON / file:// 回退）+ 路由 + 轻量事件编排 */
 (function (root) {
   const U = root.FE.utils;
   const RL = root.FE.routeLogic;
-  const CL = root.FE.commentsLogic;
   const EL = root.FE.exploreLogic;
   const LL = root.FE.linksLogic;
+  const CLS = root.FE.classesLogic;
+  const PM = root.FE.ui.planMode;
+  const SH = root.FE.ui.skillHover;
+  const EM = root.FE.ui.exploreMap;
 
-  const ROUTE_VIEWS = ["next", "plan", "past", "l45", "long", "opts", "mine"];
+  const ROUTE_VIEWS = PM.ROUTE_VIEWS;
   const ALL_VIEWS = [...ROUTE_VIEWS, "meal", "explore", "items", "classes", "skills", "chars"];
 
   let MANIFEST = null;
   let DATA = { affinity: null, items: null, explore: null, classes: null, skills: null, route: null };
   let ENTITY_REGISTRY = null;
   let pending = false;
-  let pendingSelection = null; // { targetId, targetLabel, quote }
+  let isComposing = false;
+  let pmController = null;
 
   function setStatus(text, k) {
     const el = document.getElementById("status");
@@ -59,7 +63,6 @@
   }
 
   async function loadModuleData() {
-    // 1) HTTP(S) 访问时，按功能模块独立 fetch JSON，彻底分离网页与数据（不重复下载 bundle_data.js）
     if (location.protocol === "http:" || location.protocol === "https:") {
       try {
         const [manifest, affinity, items, explore, classes, skills, route] = await Promise.all([
@@ -86,7 +89,6 @@
         throw err;
       }
     }
-    // 2) file:// 离线打开时，动态回退到独立数据文件 ./data/bundle_data.js
     const b = await loadBundleScript().catch(() => null);
     if (b) {
       MANIFEST = b.manifest;
@@ -109,10 +111,14 @@
     }
   }
 
-  function hideSelPop() {
-    const pop = document.getElementById("selCommentBtn");
-    if (pop) pop.hidden = true;
-    pendingSelection = null;
+  function getVersionMeta() {
+    const rm = (DATA.route && DATA.route.rulesMeta) || {};
+    return {
+      version: (MANIFEST && MANIFEST.version) || "local",
+      builtAt: (MANIFEST && MANIFEST.builtAt) || "",
+      shotKey: (MANIFEST && MANIFEST.shotKey) || rm.shotKey || "",
+      viewHash: "#" + store.state.view,
+    };
   }
 
   function render() {
@@ -126,7 +132,7 @@
     const selEnd = focusInputId ? a.selectionEnd : null;
 
     pending = false;
-    hideSelPop();
+    if (pmController) pmController.hideSelPop();
     const y = scrollY;
     const view = store.state.view;
     const dom = domainOf(view);
@@ -175,122 +181,6 @@
       affinityData: DATA.affinity,
       skillsData: DATA.skills,
     };
-    const VIEW_LABELS = {
-      next: "路线规划 · 下一步",
-      plan: "路线规划 · 到目标级",
-      past: "路线规划 · 回顾",
-      l45: "路线规划 · 到 Lv45",
-      long: "路线规划 · 长线观星",
-      opts: "路线规划 · 职业选择",
-      mine: "路线规划 · 我的决定",
-      meal: "友好度培养",
-      explore: "探索规划",
-      items: "道具 / 材料采集",
-      classes: "职业图鉴",
-      skills: "技能图鉴",
-      chars: "角色图鉴",
-    };
-
-    function renderGlobalPlanModeBar(curView) {
-      const st = store.state;
-      const planComments = st.planComments || [];
-      const commentMode = st.commentMode !== false;
-      const commentDraft = st.commentDraft || null;
-      const editingId = st.editingCommentId || null;
-      const cmtSum = CL.summarizeComments(planComments);
-      const isRouteDom = ROUTE_VIEWS.includes(curView);
-      const defaultTid = isRouteDom ? "rules:global" : `page:${curView}`;
-      const defaultLbl = isRouteDom ? "全局路线规划规则" : `${VIEW_LABELS[curView] || curView}（页面批注）`;
-
-      const renderItem = c => {
-        if (editingId === c.id) {
-          return `<div class="cmt-item editing" data-cmt-id="${U.esc(c.id)}">
-            ${c.quote ? `<blockquote class="cmt-quote">「${U.esc(c.quote)}」</blockquote>` : ""}
-            <textarea class="cmt-input" id="cmtEditInput" data-cmt-edit-text rows="2">${U.esc(c.text)}</textarea>
-            <div class="cmt-actions">
-              <button type="button" class="btn pri" data-cmt-edit-save="${U.esc(c.id)}">保存修改</button>
-              <button type="button" class="btn ghost" data-cmt-edit-cancel>取消</button>
-            </div>
-          </div>`;
-        }
-        const locBits = [c.viewHash || (c.section ? "#" + c.section : ""), c.anchorId ? "#" + c.anchorId : "", c.version ? "v" + c.version : ""].filter(Boolean).join(" · ");
-        return `<div class="cmt-item${c.resolved ? " resolved" : ""}" data-cmt-id="${U.esc(c.id)}">
-          <div class="cmt-dr-top"><span class="cat-pill">${U.esc(c.targetLabel)}</span></div>
-          ${c.quote ? `<blockquote class="cmt-quote">「${U.esc(c.quote)}」</blockquote>` : ""}
-          <div class="cmt-text">${U.esc(c.text)}</div>
-          <div class="cmt-meta">
-            ${locBits ? `<span class="cmt-loc" title="${U.esc(c.xpath || "")}">${U.esc(locBits)}</span>` : ""}
-            <span>${c.at ? U.esc(c.at.slice(5, 16).replace("T", " ")) : ""}</span>
-            <button type="button" class="cmt-act" data-cmt-resolve="${U.esc(c.id)}">${c.resolved ? "↺ 重新打开" : "✓ 标为已解决"}</button>
-            <button type="button" class="cmt-act" data-cmt-edit="${U.esc(c.id)}">编辑</button>
-            <button type="button" class="cmt-act dn" data-cmt-del="${U.esc(c.id)}">删除</button>
-          </div>
-        </div>`;
-      };
-
-      const drawerItems = planComments.length
-        ? planComments.map(c => {
-            const locBits = [c.viewHash || (c.section ? "#" + c.section : ""), c.anchorId ? "#" + c.anchorId : "", c.xpath || "", c.version ? "v" + c.version : ""].filter(Boolean).join(" · ");
-            return `<div class="cmt-drawer-row${c.resolved ? " resolved" : ""}">
-              <div class="cmt-dr-top">
-                <span class="cat-pill">${U.esc(c.targetLabel)}</span>
-                <span class="hint">${c.at ? U.esc(c.at.slice(5, 16).replace("T", " ")) : ""}</span>
-                <span class="r">
-                  <button type="button" class="cmt-act" data-cmt-resolve="${U.esc(c.id)}">${c.resolved ? "↺ 重开" : "✓ 已解决"}</button>
-                  <button type="button" class="cmt-act dn" data-cmt-del="${U.esc(c.id)}">删除</button>
-                </span>
-              </div>
-              ${locBits ? `<div class="hint" style="font-family:var(--mono);font-size:11px;word-break:break-all">${U.esc(locBits)}</div>` : ""}
-              ${c.quote ? `<blockquote class="cmt-quote">「${U.esc(c.quote)}」</blockquote>` : ""}
-              <div class="cmt-text">${U.esc(c.text)}</div>
-            </div>`;
-          }).join("")
-        : `<p class="hint" style="margin:4px 0">还没有批注。在任意页面点击「💬 批注」，或者直接<b>划选任意文字</b>即可像 Plan Mode 一样就地批注。</p>`;
-
-      // 路线页的 route/char/opt/summary/opts/rules:history 批注由 route_views 就地渲染；
-      // 其余目标（rules:global 以及非路线页的技能/职业/角色/整页批注）直接在顶部工具栏内展开输入与展示
-      const ROUTE_INLINE_PREFIXES = ["route:", "char:", "opt:", "summary:", "opts:", "rules:history"];
-      const isRouteInlineTarget = tid => isRouteDom && ROUTE_INLINE_PREFIXES.some(p => tid === p || tid.startsWith(p));
-      const showDraftHere = commentDraft && !isRouteInlineTarget(commentDraft.targetId || "");
-      const pageComments = planComments.filter(c => {
-        if (isRouteDom) return c.targetId === "rules:global";
-        return c.section === curView || c.targetId === defaultTid;
-      });
-
-      const composerHtml = showDraftHere ? `
-        <div class="cmt-composer" data-cmt-box style="margin-top:6px">
-          <div class="cmt-comp-head">
-            <b>💬 Plan Mode 批注 · ${U.esc(commentDraft.targetLabel || defaultLbl)}</b>
-            <button type="button" class="cmt-act" data-cmt-cancel>关闭</button>
-          </div>
-          ${commentDraft.anchorId || commentDraft.xpath ? `<div class="hint" style="font-family:var(--mono);font-size:11px">定位：${U.esc(commentDraft.viewHash || ("#" + curView))}${commentDraft.anchorId ? ` · #${U.esc(commentDraft.anchorId)}` : ""}${commentDraft.xpath ? ` · ${U.esc(commentDraft.xpath)}` : ""}${commentDraft.version ? ` · v${U.esc(commentDraft.version)}` : ""}</div>` : ""}
-          ${commentDraft.quote ? `<blockquote class="cmt-quote">选中内容：「${U.esc(commentDraft.quote)}」</blockquote>` : ""}
-          <textarea class="cmt-input" id="cmtDraftInput" data-cmt-draft-text rows="2" placeholder="写下你的审阅意见、改法或数据问题（Ctrl/Cmd+Enter 保存）…">${U.esc(commentDraft.text || "")}</textarea>
-          <div class="cmt-actions">
-            <button type="button" class="btn pri" data-cmt-save>保存批注</button>
-            <button type="button" class="btn ghost" data-cmt-cancel>取消</button>
-          </div>
-        </div>
-      ` : "";
-
-      const pageThreadHtml = (pageComments.length || composerHtml)
-        ? `<div class="cmt-thread">${pageComments.map(renderItem).join("")}${composerHtml}</div>`
-        : "";
-
-      return `<section class="pm-bar${commentMode ? " on" : ""}" aria-label="Plan Mode 批注工具栏">
-        <div class="pm-row">
-          <button type="button" class="pill${commentMode ? " on" : ""}" data-pm-toggle>💬 Plan Mode 批注：${commentMode ? "已开启" : "已关闭"}</button>
-          <button type="button" class="pill${st.commentDrawerOpen ? " on" : ""}" data-pm-drawer>📋 批注清单（待处理 ${cmtSum.open}${cmtSum.resolved ? ` / 已解决 ${cmtSum.resolved}` : ""}）</button>
-          <button type="button" class="btn pri" data-pm-export>复制批注 + 路线选择给 AI</button>
-          ${commentMode ? `<button type="button" class="btn ghost" data-cmt-open="${U.esc(defaultTid)}" data-cmt-label="${U.esc(defaultLbl)}">+ ${isRouteDom ? "全局批注" : "本页批注"}</button>` : ""}
-          ${planComments.length ? `<button type="button" class="btn ghost" data-pm-clear>清空批注</button>` : ""}
-        </div>
-        ${commentMode ? `<div class="pm-tip">💡 全站 Plan Mode 已开启：在任意页面点击 <b>「💬 批注」</b>，或直接<b>鼠标划选任意文字</b>即可弹窗批注；所有批注自动保存在本地浏览器，点右侧按钮一键复制发给 AI 执行修改。</div>` : ""}
-        ${st.copyFeedback ? `<div class="ok" style="font-size:13px;margin-top:6px">${U.esc(st.copyFeedback)}</div>` : ""}
-        ${st.commentDrawerOpen ? `<div class="pm-drawer">${drawerItems}</div>` : ""}
-        ${pageThreadHtml}
-      </section>`;
-    }
 
     let html = "";
     if (view === "meal") html = V.renderAffinityView(DATA.affinity, store.state, ctx);
@@ -302,7 +192,10 @@
     else html = V.renderRouteView(view, DATA.route, store.state, ctx);
 
     const viewEl = document.getElementById("view");
-    viewEl.innerHTML = renderGlobalPlanModeBar(view) + html;
+    viewEl.innerHTML =
+      PM.renderGlobalPlanModeBar(view, store.state)
+      + html
+      + PM.renderFloatingComposer(view, store.state);
 
     document.querySelectorAll("#view details.more").forEach((d, i) => {
       d.dataset.keep = (d.closest("[data-key]")?.dataset.key || "") + (d.closest("[data-slug]")?.dataset.slug || "") + i;
@@ -318,20 +211,28 @@
     }
 
     if (focusInputId) {
+      scrollTo(0, y);
       const nextInput = document.getElementById(focusInputId);
       if (nextInput) {
-        nextInput.focus();
+        nextInput.focus({ preventScroll: true });
         if (selStart != null && selEnd != null) nextInput.setSelectionRange(selStart, selEnd);
       }
     } else if (store.state.commentDraft) {
+      scrollTo(0, y);
       const box = document.getElementById("cmtDraftInput");
       if (box) {
-        box.focus();
-        box.scrollIntoView({ behavior: "smooth", block: "center" });
+        box.focus({ preventScroll: true });
+        if (!box.closest(".cmt-float-composer")) {
+          const r = box.getBoundingClientRect();
+          if (r.top < 80 || r.bottom > window.innerHeight - 20) {
+            box.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
       }
     } else if (store.state.editingCommentId) {
+      scrollTo(0, y);
       const box = document.getElementById("cmtEditInput");
-      if (box) box.focus();
+      if (box) box.focus({ preventScroll: true });
     } else {
       scrollTo(0, y);
     }
@@ -349,9 +250,41 @@
     }
   }
 
+  function applySearchInput(target) {
+    if (target.matches("[data-aff-q]")) {
+      store.state.affinityQuery = target.value;
+      render();
+    } else if (target.matches("[data-item-q]")) {
+      store.state.itemsQuery = target.value;
+      render();
+    } else if (target.matches("[data-exp-q]")) {
+      store.state.exploreQuery = target.value;
+      render();
+    } else if (target.matches("[data-cls-q]")) {
+      clearEntityFocusFor("classes");
+      store.state.classesQuery = target.value;
+      render();
+    } else if (target.matches("[data-sk-q]")) {
+      clearEntityFocusFor("skills");
+      store.state.skillsQuery = target.value;
+      store.state.skillsShowAll = false;
+      render();
+    } else if (target.matches("[data-ch-q]")) {
+      clearEntityFocusFor("chars");
+      store.state.charsQuery = target.value;
+      render();
+    }
+  }
+
   function bindEvents() {
     document.addEventListener("focusout", () => { if (pending) setTimeout(render, 0); });
-    addEventListener("hashchange", () => { setViewFromHash(); if (!store.state.entityFocus) scrollTo(0, 0); });
+    addEventListener("hashchange", () => {
+      if (store.state.commentDraft && !(store.state.commentDraft.text || "").trim()) {
+        store.state.commentDraft = null;
+      }
+      setViewFromHash();
+      if (!store.state.entityFocus) scrollTo(0, 0);
+    });
 
     document.getElementById("who").addEventListener("click", e => {
       const b = e.target.closest("button[data-who]");
@@ -362,265 +295,57 @@
 
     const viewEl = document.getElementById("view");
 
-    // 输入过滤（友好度培养 / 道具与材料采集 / 探索规划 / 职业图鉴 / 技能图鉴 / 角色图鉴 / Plan Mode 草稿同步）
-    viewEl.addEventListener("input", e => {
-      if (e.target.matches("[data-aff-q]")) {
-        store.state.affinityQuery = e.target.value;
-        render();
-      } else if (e.target.matches("[data-item-q]")) {
-        store.state.itemsQuery = e.target.value;
-        render();
-      } else if (e.target.matches("[data-exp-q]")) {
-        store.state.exploreQuery = e.target.value;
-        render();
-      } else if (e.target.matches("[data-cls-q]")) {
-        clearEntityFocusFor("classes");
-        store.state.classesQuery = e.target.value;
-        render();
-      } else if (e.target.matches("[data-sk-q]")) {
-        clearEntityFocusFor("skills");
-        store.state.skillsQuery = e.target.value;
-        store.state.skillsShowAll = false;
-        render();
-      } else if (e.target.matches("[data-ch-q]")) {
-        clearEntityFocusFor("chars");
-        store.state.charsQuery = e.target.value;
-        render();
-      } else if (e.target.matches("[data-cmt-draft-text]") && store.state.commentDraft) {
-        store.state.commentDraft.text = e.target.value;
-      }
+    // 绑定 Plan Mode 批注控制器（快捷键 / 工具栏 / 划词弹窗）
+    pmController = PM.bindPlanModeEvents({
+      viewEl,
+      store,
+      getVersionMeta,
+      getExportPayload: () => ({
+        proposals: (DATA.route && DATA.route.routeProposals) || [],
+        formatRoutePicksExport: RL.formatRoutePicksExport,
+      }),
+      render,
     });
 
-    function getNearestAnchorId(el) {
-      let cur = el && el.nodeType === 1 ? el : (el && el.parentElement);
-      while (cur && cur !== document.body) {
-        if (cur.id) return cur.id;
-        cur = cur.parentElement;
-      }
-      return "view";
-    }
+    // 绑定全站技能 Hover 悬浮详情卡片
+    SH.initSkillHover({
+      getSkills: () => (DATA.skills && DATA.skills.skills) || [],
+      getRegistry: () => ENTITY_REGISTRY,
+      getCurrentView: () => store.state.view,
+    });
 
-    function getElementXPath(el) {
-      let cur = el && el.nodeType === 1 ? el : (el && el.parentElement);
-      if (!cur) return "";
-      const segs = [];
-      while (cur && cur.nodeType === 1 && cur !== document.documentElement) {
-        if (cur.id) {
-          segs.unshift(`//*[@id="${cur.id}"]`);
-          return segs.join("/");
-        }
-        const tag = cur.tagName.toLowerCase();
-        let idx = 1;
-        let sib = cur.previousElementSibling;
-        while (sib) {
-          if (sib.tagName === cur.tagName) idx += 1;
-          sib = sib.previousElementSibling;
-        }
-        segs.unshift(`${tag}[${idx}]`);
-        cur = cur.parentElement;
-      }
-      return "/" + segs.join("/");
-    }
+    // 绑定探索地图拖拽平移与滚轮缩放
+    EM.bindExploreMapInteraction(viewEl, store);
 
-    function getVersionMeta() {
-      const rm = (DATA.route && DATA.route.rulesMeta) || {};
-      return {
-        version: (MANIFEST && MANIFEST.version) || "local",
-        builtAt: (MANIFEST && MANIFEST.builtAt) || "",
-        shotKey: (MANIFEST && MANIFEST.shotKey) || rm.shotKey || "",
-        viewHash: "#" + store.state.view,
-      };
-    }
+    // 中文 IME 拼音输入保护：组合期间不重绘 DOM，选词上屏后再触发搜索
+    viewEl.addEventListener("compositionstart", () => { isComposing = true; });
+    viewEl.addEventListener("compositionend", e => {
+      isComposing = false;
+      applySearchInput(e.target);
+    });
 
-    // Plan Mode 快捷键：Ctrl/Cmd + Enter 直接保存批注，Esc 取消
-    viewEl.addEventListener("keydown", e => {
-      if (e.target.matches("[data-cmt-draft-text]")) {
-        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-          e.preventDefault();
-          const d = store.state.commentDraft;
-          if (d && (e.target.value || "").trim()) {
-            const vm = getVersionMeta();
-            store.addPlanComment({
-              targetId: d.targetId,
-              targetLabel: d.targetLabel,
-              section: store.state.view,
-              viewHash: d.viewHash || vm.viewHash,
-              anchorId: d.anchorId || "",
-              xpath: d.xpath || "",
-              version: d.version || vm.version,
-              quote: d.quote || "",
-              text: e.target.value,
-            });
-            store.state.commentDraft = null;
-            render();
-          }
-        } else if (e.key === "Escape") {
-          store.state.commentDraft = null;
-          render();
-        }
-      } else if (e.target.matches("[data-cmt-edit-text]")) {
-        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-          e.preventDefault();
-          const cid = store.state.editingCommentId;
-          if (cid && (e.target.value || "").trim()) {
-            store.updatePlanComment(cid, e.target.value);
-            store.state.editingCommentId = null;
-            render();
-          }
-        } else if (e.key === "Escape") {
-          store.state.editingCommentId = null;
-          render();
-        }
+    viewEl.addEventListener("input", e => {
+      if (e.target.matches("[data-cmt-draft-text]") && store.state.commentDraft) {
+        store.state.commentDraft.text = e.target.value;
+        return;
       }
+      if (isComposing || e.isComposing) return;
+      applySearchInput(e.target);
     });
 
     // 统一点击事件委托
     viewEl.addEventListener("click", e => {
-      // --- Plan Mode 批注工具栏与卡片内联批注 ---
-      if (e.target.closest("[data-pm-toggle]")) {
-        store.state.commentMode = !store.state.commentMode;
-        if (!store.state.commentMode) {
-          store.state.commentDraft = null;
-          hideSelPop();
-        }
-        render();
-        return;
-      }
-      if (e.target.closest("[data-pm-drawer]")) {
-        store.state.commentDrawerOpen = !store.state.commentDrawerOpen;
-        render();
-        return;
-      }
-      if (e.target.closest("[data-pm-export]")) {
-        const txt = CL.formatPlanReviewExport({
-          comments: store.state.planComments,
-          proposals: (DATA.route && DATA.route.routeProposals) || [],
-          routePicks: store.state.routePicks,
-          formatRoutePicksExport: RL.formatRoutePicksExport,
-          includeResolved: false,
-          meta: getVersionMeta(),
-        });
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(() => {
-            store.state.copyFeedback = "✓ 已复制全部 Plan Mode 批注（含 div id / XPath / 版本号）与路线选择，可直接粘贴发给我";
-            render();
-          }).catch(() => {
-            store.state.copyFeedback = "已生成批注与选择文本（浏览器限制剪贴板权限，请展开批注清单查看）";
-            store.state.commentDrawerOpen = true;
-            render();
-          });
-        } else {
-          store.state.copyFeedback = "已生成批注与选择汇总（已展开批注清单）";
-          store.state.commentDrawerOpen = true;
-          render();
-        }
-        return;
-      }
-      if (e.target.closest("[data-pm-clear]")) {
-        store.clearAllPlanComments();
-        store.state.commentDraft = null;
-        store.state.editingCommentId = null;
-        store.state.copyFeedback = "已清空全部本地批注";
-        render();
-        return;
-      }
-      const cmtOpen = e.target.closest("[data-cmt-open]");
-      if (cmtOpen) {
-        e.preventDefault();
-        e.stopPropagation();
-        const host = cmtOpen.closest("[data-cmt-target]") || cmtOpen;
-        const vm = getVersionMeta();
-        store.state.editingCommentId = null;
-        store.state.commentDraft = {
-          targetId: cmtOpen.dataset.cmtOpen,
-          targetLabel: cmtOpen.dataset.cmtLabel || cmtOpen.dataset.cmtOpen,
-          section: store.state.view,
-          viewHash: vm.viewHash,
-          anchorId: getNearestAnchorId(host),
-          xpath: getElementXPath(host),
-          version: vm.version,
-          quote: "",
-          text: "",
-        };
-        render();
-        return;
-      }
-      if (e.target.closest("[data-cmt-save]")) {
-        e.preventDefault();
-        const box = e.target.closest("[data-cmt-box]");
-        const ta = box && box.querySelector("[data-cmt-draft-text]");
-        const txt = ta ? ta.value.trim() : (store.state.commentDraft && store.state.commentDraft.text || "").trim();
-        if (store.state.commentDraft && txt) {
-          const vm = getVersionMeta();
-          store.addPlanComment({
-            targetId: store.state.commentDraft.targetId,
-            targetLabel: store.state.commentDraft.targetLabel,
-            section: store.state.view,
-            viewHash: store.state.commentDraft.viewHash || vm.viewHash,
-            anchorId: store.state.commentDraft.anchorId || "",
-            xpath: store.state.commentDraft.xpath || "",
-            version: store.state.commentDraft.version || vm.version,
-            quote: store.state.commentDraft.quote || "",
-            text: txt,
-          });
-          store.state.commentDraft = null;
-          store.state.copyFeedback = "";
-          render();
-        }
-        return;
-      }
-      if (e.target.closest("[data-cmt-cancel]")) {
-        e.preventDefault();
-        store.state.commentDraft = null;
-        render();
-        return;
-      }
-      const cmtRes = e.target.closest("[data-cmt-resolve]");
-      if (cmtRes) {
-        e.preventDefault();
-        store.toggleResolvePlanComment(cmtRes.dataset.cmtResolve);
-        render();
-        return;
-      }
-      const cmtEdit = e.target.closest("[data-cmt-edit]");
-      if (cmtEdit) {
-        e.preventDefault();
-        store.state.commentDraft = null;
-        store.state.editingCommentId = cmtEdit.dataset.cmtEdit;
-        render();
-        return;
-      }
-      const cmtEditSave = e.target.closest("[data-cmt-edit-save]");
-      if (cmtEditSave) {
-        e.preventDefault();
-        const item = cmtEditSave.closest("[data-cmt-id]");
-        const ta = item && item.querySelector("[data-cmt-edit-text]");
-        if (ta && ta.value.trim()) {
-          store.updatePlanComment(cmtEditSave.dataset.cmtEditSave, ta.value);
-          store.state.editingCommentId = null;
-          render();
-        }
-        return;
-      }
-      if (e.target.closest("[data-cmt-edit-cancel]")) {
-        e.preventDefault();
-        store.state.editingCommentId = null;
-        render();
-        return;
-      }
-      const cmtDel = e.target.closest("[data-cmt-del]");
-      if (cmtDel) {
-        e.preventDefault();
-        store.deletePlanComment(cmtDel.dataset.cmtDel);
-        if (store.state.editingCommentId === cmtDel.dataset.cmtDel) store.state.editingCommentId = null;
-        render();
-        return;
-      }
+      if (pmController && pmController.handleClick(e)) return;
 
-      // --- 通用实体深链返回上一页 ---
+      // --- 通用实体深链返回上一页（直达深链无历史时回退到当前图鉴首页） ---
       if (e.target.closest("[data-ent-back]")) {
         e.preventDefault();
-        history.back();
+        if (history.length > 1) {
+          history.back();
+        } else {
+          clearEntityFocusFor(store.state.view);
+          render();
+        }
         return;
       }
 
@@ -635,14 +360,15 @@
       }
       const chTier = e.target.closest("[data-ch-tier]");
       if (chTier) {
+        if (chTier.disabled) return;
         clearEntityFocusFor("chars");
         store.state.charsTier = chTier.dataset.chTier;
         render();
         return;
       }
       if (e.target.closest("[data-ch-showall]")) {
+        e.preventDefault();
         clearEntityFocusFor("chars");
-        store.state.charsGroup = "all";
         store.state.charsTier = "全部";
         store.state.charsQuery = "";
         render();
@@ -700,7 +426,7 @@
         return;
       }
 
-      // --- 探索规划：路线/预设/缩放定位/PNG 与 HTML 导出/外部地图同步 ---
+      // --- 探索规划交互 ---
       const expRouteBtn = e.target.closest("[data-exp-route]");
       if (expRouteBtn) {
         store.state.exploreRoute = expRouteBtn.dataset.expRoute;
@@ -769,7 +495,6 @@
         const rObj = DATA.explore && DATA.explore.routes && DATA.explore.routes[store.state.exploreRoute || DATA.explore.defaultRoute];
         const sp = rObj && (rObj.spots || []).find(x => x.id === sid);
         if (sp) {
-          // 确保目标点位的优先级与类型均处于开启状态，防止点击后因过滤隐藏
           const prSet = new Set(store.state.explorePriorities || ["P0"]);
           if (sp.priority) prSet.add(sp.priority);
           store.state.explorePriorities = [...prSet];
@@ -811,16 +536,8 @@
         if (act === "reset") {
           store.state.exploreViewBox = defVb.slice();
         } else if (act === "fit") {
-          const rObj = DATA.explore.routes[store.state.exploreRoute || DATA.explore.defaultRoute];
-          const fSpots = EL.filterExploreSpots((rObj && rObj.spots) || [], {
-            priorities: store.state.explorePriorities,
-            types: store.state.exploreTypes,
-            query: store.state.exploreQuery,
-            hideVisited: store.state.exploreHideVisited,
-            onlyBarterLack: store.state.exploreOnlyBarterLack,
-            visitedMap: store.state.exploreVisited,
-          });
-          store.state.exploreViewBox = EL.computeFitViewBox(fSpots, defVb, mw, mh);
+          const ctxInfo = EM.getExploreExportContext(DATA.explore, store.state);
+          store.state.exploreViewBox = EL.computeFitViewBox(ctxInfo ? ctxInfo.spots : [], defVb, mw, mh);
         } else {
           const factor = act === "in" ? 0.72 : 1.38;
           const nw = Math.max(520, Math.min(mw, Math.round(cur[2] * factor)));
@@ -838,17 +555,9 @@
         return;
       }
       if (e.target.closest("[data-exp-fwcopy]") && DATA.explore) {
-        const rk = store.state.exploreRoute || DATA.explore.defaultRoute;
-        const rObj = DATA.explore.routes[rk];
-        const fSpots = EL.filterExploreSpots((rObj && rObj.spots) || [], {
-          priorities: store.state.explorePriorities,
-          types: store.state.exploreTypes,
-          query: store.state.exploreQuery,
-          hideVisited: store.state.exploreHideVisited,
-          onlyBarterLack: store.state.exploreOnlyBarterLack,
-          visitedMap: store.state.exploreVisited,
-        });
-        const info = EL.extractFwCollectItems(fSpots, rk);
+        const ctxInfo = EM.getExploreExportContext(DATA.explore, store.state);
+        if (!ctxInfo) return;
+        const info = EL.extractFwCollectItems(ctxInfo.spots, ctxInfo.rk);
         const script =
           `localStorage.setItem("route",${JSON.stringify(info.routeKey)});` +
           `localStorage.setItem("collect",JSON.stringify(${JSON.stringify(info.items)}));` +
@@ -868,11 +577,11 @@
         return;
       }
       if (e.target.closest("[data-exp-png]") && DATA.explore) {
-        exportExplorePng();
+        EM.exportExplorePng(DATA.explore, store.state, render);
         return;
       }
       if (e.target.closest("[data-exp-html]") && DATA.explore) {
-        exportExploreHtml();
+        EM.exportExploreHtml(DATA.explore, store.state, render);
         return;
       }
 
@@ -924,8 +633,7 @@
       }
       const clsSort = e.target.closest("[data-cls-sort]");
       if (clsSort) {
-        const CL = root.FE.classesLogic;
-        const nxt = CL.nextSortState(store.state.classesSortKey, store.state.classesSortDir, clsSort.dataset.clsSort);
+        const nxt = CLS.nextSortState(store.state.classesSortKey, store.state.classesSortDir, clsSort.dataset.clsSort);
         store.state.classesSortKey = nxt.key;
         store.state.classesSortDir = nxt.dir;
         render();
@@ -950,6 +658,8 @@
         render();
         return;
       }
+
+      // --- 路线规划交互 ---
       if (e.target.closest("[data-rpick-copy]")) {
         const txt = RL.formatRoutePicksExport((DATA.route && DATA.route.routeProposals) || [], store.state.routePicks);
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -988,14 +698,14 @@
       const expBtn = e.target.closest("[data-expand-all]");
       if (expBtn) {
         const w = expBtn.closest(".fullwrap");
-        const open = expBtn.textContent === "展开所有等级";
+        const open = expBtn.dataset.expanded !== "1";
         if (open) {
-          // 仅展开未完成的「升级」步骤本身的选择列表，不展开考试/跳过步骤，也不展开内部「改为考试 / 一键提前考」折叠
           w.querySelectorAll("ol.full > li:not(.done):not(.isx) > .body > details.more").forEach(d => { d.open = true; });
           w.querySelectorAll("ol.full details.exam-pick-fold, ol.full details.early-exam-fold").forEach(d => { d.open = false; });
         } else {
           w.querySelectorAll("ol.full > li:not(.done) details").forEach(d => { d.open = false; });
         }
+        expBtn.dataset.expanded = open ? "1" : "0";
         expBtn.textContent = open ? "收起所有等级" : "展开所有等级";
         return;
       }
@@ -1268,431 +978,10 @@
       render();
     });
 
-    // Plan Mode 划词批注：全站所有页面选中任意文本后弹出浮动「💬 对选中内容添加批注」按钮
-    const ALL_VIEW_TITLES = {
-      next: "路线规划 · 下一步", plan: "路线规划 · 到目标级", past: "路线规划 · 回顾",
-      l45: "路线规划 · 到 Lv45", long: "路线规划 · 长线观星", opts: "路线规划 · 职业选择",
-      mine: "路线规划 · 我的决定", meal: "友好度培养", explore: "探索规划",
-      items: "道具 / 材料采集", classes: "职业图鉴", skills: "技能图鉴", chars: "角色图鉴",
-    };
-    const selPop = document.getElementById("selCommentBtn");
-    document.addEventListener("mouseup", e => {
-      if (e.target === selPop || (selPop && selPop.contains(e.target))) return;
-      if (!store.state.commentMode) {
-        hideSelPop();
-        return;
-      }
-      const sel = window.getSelection();
-      const txt = sel ? sel.toString().trim() : "";
-      if (!txt || txt.length < 2 || !sel.rangeCount) {
-        hideSelPop();
-        return;
-      }
-      const range = sel.getRangeAt(0);
-      const anchor = range.commonAncestorContainer.nodeType === 1
-        ? range.commonAncestorContainer
-        : range.commonAncestorContainer.parentElement;
-      if (!anchor || !viewEl.contains(anchor) || anchor.closest("textarea,input,.cmt-composer")) {
-        hideSelPop();
-        return;
-      }
-      const curView = store.state.view;
-      const targetEl = anchor.closest("[data-cmt-target]");
-      const targetId = targetEl ? targetEl.dataset.cmtTarget : (ROUTE_VIEWS.includes(curView) ? "rules:global" : `page:${curView}`);
-      const targetLabel = targetEl ? targetEl.dataset.cmtLabel : (ROUTE_VIEWS.includes(curView) ? "全局路线规划规则" : `${ALL_VIEW_TITLES[curView] || curView}（页面批注）`);
-      const rect = range.getBoundingClientRect();
-      if (!rect || (!rect.width && !rect.height)) {
-        hideSelPop();
-        return;
-      }
-      const vm = getVersionMeta();
-      pendingSelection = {
-        targetId,
-        targetLabel,
-        viewHash: vm.viewHash,
-        anchorId: getNearestAnchorId(anchor),
-        xpath: getElementXPath(anchor),
-        version: vm.version,
-        quote: txt.slice(0, 180),
-      };
-      if (selPop) {
-        const left = Math.max(12, Math.min(window.innerWidth - 200, rect.left + rect.width / 2 - 90));
-        const top = Math.max(12, rect.top - 40);
-        selPop.style.left = left + "px";
-        selPop.style.top = top + "px";
-        selPop.hidden = false;
-      }
-    });
-
-    if (selPop) {
-      selPop.addEventListener("click", () => {
-        if (!pendingSelection) return;
-        const ps = pendingSelection;
-        hideSelPop();
-        const sel = window.getSelection();
-        if (sel) sel.removeAllRanges();
-        store.state.editingCommentId = null;
-        store.state.commentDraft = {
-          targetId: ps.targetId,
-          targetLabel: ps.targetLabel,
-          section: store.state.view,
-          viewHash: ps.viewHash,
-          anchorId: ps.anchorId,
-          xpath: ps.xpath,
-          version: ps.version,
-          quote: ps.quote,
-          text: "",
-        };
-        render();
-      });
-    }
-
-    // --- 全站技能 Hover 悬浮详情卡片（与技能图鉴 DATA.skills 100% 一致：评级 / 参数 / 效果 / 简评） ---
-    const SK_TIER_SUB = { S: "核心", A: "强力", B: "实用", C: "偏弱" };
-    let skillHoverEl = document.getElementById("skillHoverCard");
-    if (!skillHoverEl) {
-      skillHoverEl = document.createElement("div");
-      skillHoverEl.id = "skillHoverCard";
-      skillHoverEl.className = "sk-hover-card";
-      skillHoverEl.setAttribute("role", "tooltip");
-      skillHoverEl.hidden = true;
-      document.body.appendChild(skillHoverEl);
-    }
-    let skillHoverTimer = null;
-    let skillHoverAnchor = null;
-
-    function lookupSkillObj(rawName) {
-      if (!rawName || !DATA.skills || !Array.isArray(DATA.skills.skills)) return null;
-      const canon = ENTITY_REGISTRY ? (LL.resolveEntity(ENTITY_REGISTRY, "skill", rawName) || rawName) : rawName;
-      return DATA.skills.skills.find(s => s.name === canon) || DATA.skills.skills.find(s => s.name === rawName) || null;
-    }
-
-    function renderSkillHoverHtml(sk) {
-      const p = sk.params;
-      const pBits = [];
-      if (p) {
-        if (p.cost != null) pBits.push(`消耗 ${p.cost}`);
-        if (p.mt != null) pBits.push(`威力 ${p.mt}`);
-        if (p.hit != null) pBits.push(`命中 ${p.hit}`);
-        if (p.crit != null) pBits.push(`必杀 ${p.crit}`);
-        if (p.rng != null) pBits.push(`射程 ${p.rng}`);
-        if (p.uses != null) pBits.push(`回数 ${p.uses}`);
-        if (p.wt != null) pBits.push(`重 ${p.wt}`);
-      }
-      const utHtml = (sk.unitTypes || []).map(u => `<span class="sk-ut ut-${U.esc(u)}">${u === "仅限本职业" ? "限 本职业" : "限 " + U.esc(u)}</span>`).join(" ");
-      const sub = SK_TIER_SUB[sk.rating] ? ` · ${SK_TIER_SUB[sk.rating]}` : "";
-      return `<div class="skh-head">
-          <span class="sk-tier sk-tier-badge tier-${U.esc(sk.rating || "B")}">${U.esc(sk.rating || "B")} 级${sub}</span>
-          <b class="skh-name">${U.esc(sk.name)}</b>
-          ${sk.enName ? `<span class="sk-en">${U.esc(sk.enName)}</span>` : ""}
-        </div>
-        <div class="skh-meta">
-          ${sk.category ? `<span class="cat-pill">${U.esc(sk.category)}</span>` : ""}
-          ${sk.discipline && sk.discipline !== "角色" && sk.discipline !== "职业" ? `<span class="cat-pill">${U.esc(sk.discipline)}</span>` : ""}
-          ${sk.scopeLabel ? `<span class="cat-pill">${U.esc(sk.scopeLabel)}</span>` : ""}
-          ${utHtml}
-        </div>
-        ${pBits.length ? `<div class="sk-params skh-params">${pBits.map(x => `<span>${U.esc(x)}</span>`).join("")}</div>` : ""}
-        <div class="skh-eff">${sk.effect ? U.esc(sk.effect) : `<span class="hint">暂无效果描述</span>`}</div>
-        ${sk.review ? `<div class="skh-rev"><b>简评：</b>${U.esc(sk.review)}</div>` : ""}
-        <div class="skh-foot">点击跳转技能图鉴详情 →</div>`;
-    }
-
-    function positionSkillHover(anchorEl) {
-      if (!anchorEl || !skillHoverEl || skillHoverEl.hidden) return;
-      const r = anchorEl.getBoundingClientRect();
-      const cw = skillHoverEl.offsetWidth || 320;
-      const ch = skillHoverEl.offsetHeight || 160;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      let left = r.left;
-      if (left + cw > vw - 12) left = Math.max(12, vw - cw - 12);
-      let top = r.bottom + 8;
-      if (top + ch > vh - 12) top = Math.max(12, r.top - ch - 8);
-      skillHoverEl.style.left = Math.round(left) + "px";
-      skillHoverEl.style.top = Math.round(top) + "px";
-    }
-
-    function showSkillHover(anchorEl) {
-      if (!anchorEl || store.state.view === "skills") return;
-      const sk = lookupSkillObj(anchorEl.dataset.entName || anchorEl.textContent.trim());
-      if (!sk) return;
-      if (skillHoverTimer) { clearTimeout(skillHoverTimer); skillHoverTimer = null; }
-      skillHoverAnchor = anchorEl;
-      skillHoverEl.innerHTML = renderSkillHoverHtml(sk);
-      skillHoverEl.hidden = false;
-      positionSkillHover(anchorEl);
-    }
-
-    function scheduleHideSkillHover() {
-      if (skillHoverTimer) clearTimeout(skillHoverTimer);
-      skillHoverTimer = setTimeout(() => {
-        skillHoverEl.hidden = true;
-        skillHoverAnchor = null;
-      }, 120);
-    }
-
-    document.addEventListener("mouseover", e => {
-      const a = e.target.closest('a.ent-link[data-ent-kind="skill"]');
-      if (a) { showSkillHover(a); return; }
-      if (skillHoverEl && skillHoverEl.contains(e.target)) {
-        if (skillHoverTimer) { clearTimeout(skillHoverTimer); skillHoverTimer = null; }
-      }
-    });
-    document.addEventListener("mouseout", e => {
-      const a = e.target.closest('a.ent-link[data-ent-kind="skill"]');
-      const to = e.relatedTarget;
-      if (a && (!to || (!a.contains(to) && !skillHoverEl.contains(to)))) {
-        scheduleHideSkillHover();
-      } else if (skillHoverEl && skillHoverEl.contains(e.target) && (!to || (!skillHoverEl.contains(to) && !(skillHoverAnchor && skillHoverAnchor.contains(to))))) {
-        scheduleHideSkillHover();
-      }
-    });
-    document.addEventListener("focusin", e => {
-      const a = e.target.closest('a.ent-link[data-ent-kind="skill"]');
-      if (a) showSkillHover(a);
-    });
-    document.addEventListener("focusout", e => {
-      if (e.target.closest('a.ent-link[data-ent-kind="skill"]')) scheduleHideSkillHover();
-    });
-    window.addEventListener("scroll", () => { if (!skillHoverEl.hidden) skillHoverEl.hidden = true; }, true);
-    document.addEventListener("click", () => { if (!skillHoverEl.hidden) skillHoverEl.hidden = true; });
-
     const syncBtn = document.getElementById("syncBtn");
     if (syncBtn) {
       syncBtn.addEventListener("click", () => store.syncSheet(DATA.route, syncBtn, setSyncStatus));
     }
-
-    // --- 探索规划 SVG 地图滚轮缩放与鼠标拖拽平移（直接改 viewBox 保持 60fps 流畅） ---
-    let dragState = null;
-    viewEl.addEventListener("mousedown", e => {
-      const wrap = e.target.closest("#expCanvasWrap");
-      if (!wrap || e.button !== 0 || e.target.closest("[data-exp-pin]")) return;
-      const svg = wrap.querySelector("#expMapSvg");
-      if (!svg) return;
-      const vb = (svg.getAttribute("viewBox") || "210 230 2900 2100").split(/\s+/).map(Number);
-      const rect = svg.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      dragState = { wrap, svg, startX: e.clientX, startY: e.clientY, vb, rect, moved: false };
-      wrap.classList.add("dragging");
-    });
-    document.addEventListener("mousemove", e => {
-      if (!dragState) return;
-      const dxPx = e.clientX - dragState.startX;
-      const dyPx = e.clientY - dragState.startY;
-      if (Math.abs(dxPx) > 3 || Math.abs(dyPx) > 3) dragState.moved = true;
-      const mw = Number(dragState.svg.dataset.mapW) || 3328;
-      const mh = Number(dragState.svg.dataset.mapH) || 2560;
-      const [vx, vy, vw, vh] = dragState.vb;
-      const nx = Math.max(0, Math.min(mw - vw, vx - (dxPx / dragState.rect.width) * vw));
-      const ny = Math.max(0, Math.min(mh - vh, vy - (dyPx / dragState.rect.height) * vh));
-      const nextVb = [Math.round(nx), Math.round(ny), Math.round(vw), Math.round(vh)];
-      dragState.svg.setAttribute("viewBox", nextVb.join(" "));
-      store.state.exploreViewBox = nextVb;
-    });
-    document.addEventListener("mouseup", () => {
-      if (!dragState) return;
-      dragState.wrap.classList.remove("dragging");
-      dragState = null;
-    });
-    viewEl.addEventListener("wheel", e => {
-      const wrap = e.target.closest("#expCanvasWrap");
-      if (!wrap) return;
-      const svg = wrap.querySelector("#expMapSvg");
-      if (!svg) return;
-      e.preventDefault();
-      const mw = Number(svg.dataset.mapW) || 3328;
-      const mh = Number(svg.dataset.mapH) || 2560;
-      const [vx, vy, vw, vh] = (svg.getAttribute("viewBox") || "210 230 2900 2100").split(/\s+/).map(Number);
-      const rect = svg.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const rx = (e.clientX - rect.left) / rect.width;
-      const ry = (e.clientY - rect.top) / rect.height;
-      const factor = e.deltaY > 0 ? 1.18 : 0.84;
-      const nw = Math.max(520, Math.min(mw, vw * factor));
-      const nh = Math.max(400, Math.min(mh, vh * factor));
-      const nx = Math.max(0, Math.min(mw - nw, vx + rx * (vw - nw)));
-      const ny = Math.max(0, Math.min(mh - nh, vy + ry * (vh - nh)));
-      const nextVb = [Math.round(nx), Math.round(ny), Math.round(nw), Math.round(nh)];
-      svg.setAttribute("viewBox", nextVb.join(" "));
-      store.state.exploreViewBox = nextVb;
-    }, { passive: false });
-  }
-
-  function getExploreExportContext() {
-    if (!DATA.explore) return null;
-    const rk = store.state.exploreRoute || DATA.explore.defaultRoute || "dietrich";
-    const rObj = DATA.explore.routes && DATA.explore.routes[rk];
-    if (!rObj) return null;
-    const spots = EL.filterExploreSpots(rObj.spots || [], {
-      priorities: store.state.explorePriorities,
-      types: store.state.exploreTypes,
-      query: store.state.exploreQuery,
-      hideVisited: store.state.exploreHideVisited,
-      onlyBarterLack: store.state.exploreOnlyBarterLack,
-      visitedMap: store.state.exploreVisited,
-    });
-    return { rk, rObj, spots };
-  }
-
-  function loadImageEl(src) {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error("地图底图加载失败"));
-      img.src = src;
-    });
-  }
-
-  function triggerDownload(url, filename) {
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }
-
-  async function exportExplorePng() {
-    const ctxInfo = getExploreExportContext();
-    if (!ctxInfo) return;
-    try {
-      const img = await loadImageEl(DATA.explore.mapImage || "./assets/world_map.jpg");
-      const W = 1664, H = 1280;
-      const sx = W / (DATA.explore.mapWidth || 3328);
-      const sy = H / (DATA.explore.mapHeight || 2560);
-      const cv = document.createElement("canvas");
-      cv.width = W;
-      cv.height = H;
-      const g = cv.getContext("2d");
-      g.drawImage(img, 0, 0, W, H);
-
-      // 1) 驿站路标
-      if (store.state.exploreShowStations !== false) {
-        for (const st of ctxInfo.rObj.stations || []) {
-          const x = st.x * sx, y = st.y * sy;
-          g.fillStyle = "#0f766e";
-          g.strokeStyle = "#ffffff";
-          g.lineWidth = 2;
-          g.fillRect(x - 8, y - 8, 16, 16);
-          g.strokeRect(x - 8, y - 8, 16, 16);
-          g.fillStyle = "#ffffff";
-          g.font = "bold 10px sans-serif";
-          g.textAlign = "center";
-          g.textBaseline = "middle";
-          g.fillText("站", x, y + 0.5);
-        }
-      }
-
-      // 2) 高显眼优先级标记（P2 -> P1 -> P0）
-      const ordered = [...ctxInfo.spots].sort((a, b) => {
-        const tr = { P2: 0, P1: 1, P0: 2 };
-        return (tr[a.priority] || 0) - (tr[b.priority] || 0) || (b.rank - a.rank);
-      });
-      for (const sp of ordered) {
-        const tm = EL.TIER_META[sp.priority] || EL.TIER_META.P2;
-        const vis = !!(store.state.exploreVisited && store.state.exploreVisited[sp.id]);
-        const x = sp.x * sx, y = sp.y * sy;
-        const r = sp.priority === "P0" ? 14 : (sp.priority === "P1" ? 11 : 8);
-        g.save();
-        g.globalAlpha = vis ? 0.45 : 1;
-        // 外光环
-        g.beginPath();
-        g.arc(x, y, r + 6, 0, Math.PI * 2);
-        g.fillStyle = vis ? "rgba(100,116,139,0.22)" : tm.halo;
-        g.fill();
-        // 主体
-        g.fillStyle = vis ? "#64748b" : (sp.type === "商会" ? "#b45309" : tm.color);
-        g.strokeStyle = sp.type === "商会" ? "#fef08a" : "#ffffff";
-        g.lineWidth = 2.5;
-        g.beginPath();
-        if (sp.type === "迷宫") {
-          g.moveTo(x, y - r - 2);
-          g.lineTo(x + r + 2, y);
-          g.lineTo(x, y + r + 2);
-          g.lineTo(x - r - 2, y);
-          g.closePath();
-        } else if (sp.type === "商会") {
-          g.rect(x - r, y - r, r * 2, r * 2);
-        } else {
-          g.arc(x, y, r, 0, Math.PI * 2);
-        }
-        g.fill();
-        g.stroke();
-        // 序号
-        g.fillStyle = "#ffffff";
-        g.font = `bold ${sp.priority === "P0" ? 11 : 9}px sans-serif`;
-        g.textAlign = "center";
-        g.textBaseline = "middle";
-        g.fillText(vis ? "✓" : String(sp.rank), x, y + 0.5);
-
-        // 常驻高对比度标签
-        if (store.state.exploreShowLabels !== false && !vis && (sp.priority === "P0" || (sp.priority === "P1" && sp.score >= 70))) {
-          const hi = sp.highlights && sp.highlights[0] ? ` · ${sp.highlights[0]}` : "";
-          const txt = `${sp.name.replace("（旺达尔商会）", "·商")}${hi}`;
-          g.font = "bold 11px sans-serif";
-          const tw = Math.min(180, g.measureText(txt).width + 12);
-          const lx = x > W * 0.78 ? x - r - 6 - tw : x + r + 6;
-          g.fillStyle = "rgba(15,23,42,0.88)";
-          g.strokeStyle = tm.color;
-          g.lineWidth = 1.5;
-          g.fillRect(lx, y - 10, tw, 20);
-          g.strokeRect(lx, y - 10, tw, 20);
-          g.fillStyle = "#ffffff";
-          g.textAlign = "left";
-          g.textBaseline = "middle";
-          g.fillText(txt, lx + 6, y + 0.5, tw - 10);
-        }
-        g.restore();
-      }
-
-      // 3) 左上角标题与色标图例条
-      g.fillStyle = "rgba(15,23,42,0.88)";
-      g.fillRect(16, 16, 560, 44);
-      g.fillStyle = "#ffffff";
-      g.font = "bold 15px sans-serif";
-      g.textAlign = "left";
-      g.textBaseline = "middle";
-      g.fillText(`万紫千红 · 探索规划（${ctxInfo.rObj.name}｜共 ${ctxInfo.spots.length} 处）  🔴P0必抢  🟠P1重点  🔵P2常规  ◇迷宫  ■商会`, 28, 38);
-
-      const url = cv.toDataURL("image/png");
-      triggerDownload(url, `万紫千红-探索规划-${ctxInfo.rObj.name}.png`);
-      store.state.exploreFeedback = `✓ 已导出高清标记地图 PNG（1664×1280，共 ${ctxInfo.spots.length} 处标记）`;
-      render();
-    } catch (err) {
-      store.state.exploreFeedback = "导出 PNG 失败：" + (err && err.message ? err.message : String(err));
-      render();
-    }
-  }
-
-  async function exportExploreHtml() {
-    const ctxInfo = getExploreExportContext();
-    if (!ctxInfo) return;
-    let imgDataUrl = DATA.explore.mapImage || "./assets/world_map.jpg";
-    try {
-      const img = await loadImageEl(imgDataUrl);
-      const cv = document.createElement("canvas");
-      cv.width = img.naturalWidth || 1664;
-      cv.height = img.naturalHeight || 1280;
-      cv.getContext("2d").drawImage(img, 0, 0);
-      imgDataUrl = cv.toDataURL("image/jpeg", 0.82);
-    } catch (_) {}
-    const html = EL.buildStandaloneMapHtml({
-      title: `万紫千红 · 探索规划（${ctxInfo.rObj.name}）`,
-      mapImageDataUrl: imgDataUrl,
-      mapWidth: DATA.explore.mapWidth || 3328,
-      mapHeight: DATA.explore.mapHeight || 2560,
-      viewBox: store.state.exploreViewBox || DATA.explore.defaultViewBox,
-      spots: ctxInfo.spots,
-      stations: store.state.exploreShowStations !== false ? (ctxInfo.rObj.stations || []) : [],
-    });
-    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    triggerDownload(url, `万紫千红-探索规划-${ctxInfo.rObj.name}.html`);
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-    store.state.exploreFeedback = `✓ 已导出离线独立标记地图 HTML（含内嵌高清世界底图与 ${ctxInfo.spots.length} 处优先级清单）`;
-    render();
   }
 
   async function boot() {

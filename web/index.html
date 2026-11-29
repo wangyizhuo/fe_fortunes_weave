@@ -28,12 +28,12 @@
         <a href="#items" data-domain="items">道具 / 材料采集<small>商店 · 武器评级 · 材料反查</small></a>
         <a href="#classes" data-domain="classes">职业图鉴<small>阶级总览 · 可用技能筛选</small></a>
         <a href="#skills" data-domain="skills">技能图鉴<small>评级 · 通用/特有 · 习得条件</small></a>
-        <a href="#chars" data-domain="chars">角色图鉴<small>63角色评级 · 熟练度 · 路线</small></a>
+        <a href="#chars" data-domain="chars">角色图鉴<small>全角色评级 · 熟练度 · 路线</small></a>
       </nav>
       <!-- 二级子导航（路线规划模块下展示） -->
       <nav class="tabs" id="routeTabs" aria-label="路线规划子视图">
         <a href="#next" data-v="next">下一步<small>今天升级前看</small></a>
-        <a href="#plan" data-v="plan">到目标级<small>Lv35 或 +15 级</small></a>
+        <a href="#plan" data-v="plan">到目标级<small>目标级规划</small></a>
         <a href="#past" data-v="past">回顾<small>入队到现在</small></a>
         <a href="#l45" data-v="l45">到 Lv45<small>可转一次上级</small></a>
         <a href="#long" data-v="long">长线观星<small>未来 40 级</small></a>
@@ -64,6 +64,11 @@
   <script src="./js/core/comments_logic.js"></script>
   <!-- 状态与同步层 -->
   <script src="./js/state/store.js"></script>
+  <!-- 共享 UI 控制器层（Plan Mode 批注 / 技能悬浮卡片 / 探索地图交互导出） -->
+  <script src="./js/ui/shared_ui.js"></script>
+  <script src="./js/ui/plan_mode_ui.js"></script>
+  <script src="./js/ui/skill_hover_ui.js"></script>
+  <script src="./js/ui/explore_map_ui.js"></script>
   <!-- 按功能域拆分的视图层 -->
   <script src="./js/views/affinity_view.js"></script>
   <script src="./js/views/items_view.js"></script>

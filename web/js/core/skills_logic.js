@@ -99,8 +99,6 @@
           ch.strengthTier,
           ch.pserTier,
           ch.role,
-          ch.tierSummary,
-          ch.note,
           ch.personalSkill ? `${ch.personalSkill.name} ${ch.personalSkill.text}` : "",
           ...(ch.lvSkills || []).map(x => x.name),
           ...(ch.bloodMarks || []).map(x => x.name),
@@ -211,10 +209,34 @@
     return c >= r;
   }
 
+  const SKILL_TIER_SUB = { S: "必练核心", A: "强力实用", B: "常规可用", C: "偏弱/备选" };
+
+  function formatSkillParams(p) {
+    if (!p || typeof p !== "object") return "";
+    const parts = [];
+    if (p.mt) parts.push(`威力 ${p.mt}`);
+    if (p.hit) parts.push(`命中 ${p.hit}`);
+    if (p.crit) parts.push(`必杀 ${p.crit}`);
+    if (p.avo) parts.push(`回避 ${p.avo}`);
+    if (p.rng) parts.push(`射程 ${p.rng}`);
+    if (p.uses) parts.push(`次数 ${p.uses}`);
+    if (p.cost) parts.push(`消耗 ${p.cost}`);
+    return parts.join(" · ");
+  }
+
+  function formatUnitTypeLabel(u) {
+    return u === "仅限本职业" ? "限 本职业" : `限 ${u}`;
+  }
+
+  function isDisplayableDiscipline(d) {
+    return Boolean(d && d !== "职业" && d !== "角色");
+  }
+
   return {
     UNIT_TYPE_ORDER,
     STRENGTH_TIERS,
     RANK_BUCKETS,
+    SKILL_TIER_SUB,
     filterSkills,
     filterSkillChars,
     summarizeSkills,
@@ -222,5 +244,8 @@
     countCharsByStrength,
     bucketSkillRank,
     isRankUnlocked,
+    formatSkillParams,
+    formatUnitTypeLabel,
+    isDisplayableDiscipline,
   };
 });
