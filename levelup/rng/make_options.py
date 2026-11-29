@@ -10,7 +10,7 @@
 import json, os
 import run_plans as R
 from planner import STATS, gold_cost
-from compare import seed_diff, exam_seed_summary, exam_seed_detail
+from compare import comparison_fields, seed_diff, exam_seed_summary, exam_seed_detail
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -62,12 +62,10 @@ def diff(a, b, p=None, label_a="考它", label_b="基准"):
     out = {"g": [x - y for x, y in zip(a["g"], b["g"])], "total": a["total"] - b["total"],
            "net": round(a["net"] - b["net"], 1), "gold": a["gold"] - b["gold"], "train": a["train"] - b["train"],
            "floorW": a.get("floorW", 0) - b.get("floorW", 0),
-           "seeds": len(a["acts"]), "endA": a["end"], "endB": b["end"]}
+           "seeds": len(a["acts"]), "endA": a["end"], "endB": b["end"],
+           "levelDiff": a["end"] - b["end"], "extraSeeds": []}
     if p is not None:
-        sd = seed_diff(p, a["acts"], b["acts"])
-        det = exam_seed_detail(sd, label_a, label_b)
-        out["seedDiff"] = [it["line"] for it in det["items"]]
-        out["seedDiffDetail"] = det
+        out.update(comparison_fields(p, a["acts"], b["acts"], label_a, label_b))
     return out
 
 
@@ -155,13 +153,11 @@ def skip_mid(name, target):
             # 考进去却没用来升级：页面上会显示成「跳过」，金币按初级算，但保底照拿
             if not m["used"].get(c):
                 m["gold"] -= p.permit_gold[MID] - p.permit_gold["初级"]
-            sd_sm = seed_diff(q, r[0], rb[0])
-            det_sm = exam_seed_detail(sd_sm, f"改考{c}", "原跳过路线")
+            cf_sm = comparison_fields(q, r[0], rb[0], f"改考{c}", "原跳过路线")
             d = {"g": [x - y for x, y in zip(m["g"], base["g"])], "pts": sum(m["g"]) - sum(base["g"]),
                  "total": round(m["total"] - base["total"], 1),
                  "floorPts": m["floorPts"] - base["floorPts"], "floorW": m["floorW"] - base["floorW"],
-                 "gold": m["gold"] - base["gold"], "seeds": S, "endA": m["end"], "endB": base["end"],
-                 "seedDiff": [it["line"] for it in det_sm["items"]], "seedDiffDetail": det_sm}
+                 "gold": m["gold"] - base["gold"], **cf_sm}
             # 只用来排序/标记：规划器内部换算（加权分 + 转职保底 − 金币折算 − 段×每段扣分），页面不合成一个数
             inner = d["total"] + d["floorW"] - gold_cost(d["gold"], p.gold_per_pt) - o["ranks"] * R.TRAIN_PTS[R.tier_of(name)]
             later = [(x, c2) for x, (a2, c2) in enumerate(r[0]) if a2 == "考试" and x != st]
@@ -201,9 +197,11 @@ def floor_only_option(P, bT, c, name, rec, blocked, S=None, base_label="基准")
     lv = a_fo["lv_exam"][c][1]
     dT = diff(a_fo, bT, P, f"仅吃{c}转职保底", base_label)
     if rec and rec.raw_actions:
-        det_r = exam_seed_detail(seed_diff(P, a_fo["acts"], rec.raw_actions), f"仅吃{c}转职保底", "现在路线")
-        dT["seedDiffVsRoute"] = [it["line"] for it in det_r["items"]]
-        dT["seedDiffVsRouteDetail"] = det_r
+        cf_r = comparison_fields(P, a_fo["acts"], rec.raw_actions, f"仅吃{c}转职保底", "现在路线")
+        dT["levelDiffVsRoute"] = cf_r["levelDiff"]
+        dT["extraSeedsVsRoute"] = cf_r["extraSeeds"]
+        dT["seedDiffVsRoute"] = cf_r["seedDiff"]
+        dT["seedDiffVsRouteDetail"] = cf_r["seedDiffDetail"]
     return {
         "cls": c, "tier": R._TIER_OF(c), "ok": True, "floorOnly": True, "lv": lv, "roll": round(P.exam_value(st), 2),
         "pct": P.exam_pct(c, lv), "pctNow": now_pct(name, c, lv),
@@ -261,9 +259,11 @@ def build(name):
         ub = P.class_usage_breakdown(aT["acts"], c)
         dT = diff(aT, bT, P, f"考{c}", base_label)
         if rec and rec.raw_actions:
-            det_r = exam_seed_detail(seed_diff(P, aT["acts"], rec.raw_actions), f"考{c}", "现在路线")
-            dT["seedDiffVsRoute"] = [it["line"] for it in det_r["items"]]
-            dT["seedDiffVsRouteDetail"] = det_r
+            cf_r = comparison_fields(P, aT["acts"], rec.raw_actions, f"考{c}", "现在路线")
+            dT["levelDiffVsRoute"] = cf_r["levelDiff"]
+            dT["extraSeedsVsRoute"] = cf_r["extraSeeds"]
+            dT["seedDiffVsRoute"] = cf_r["seedDiff"]
+            dT["seedDiffVsRouteDetail"] = cf_r["seedDiffDetail"]
         d45 = diff(a45, b45) if a45 and c in a45["lv_exam"] else None
         after = None if d45 is None else {"g": [x - y for x, y in zip(d45["g"], dT["g"])], "total": d45["total"] - dT["total"],
                                           "net": round(d45["net"] - dT["net"], 1)}

@@ -512,5 +512,11 @@
   "scope": "伊欧、升职数据、采集材料",
   "rule": "① 升职数据（#classes 职业图鉴）与路线快照接入骑兵/战车坐骑与亲密度选项（默认读取伊欧当前「罗西南 · 亲密 4」），骑兵计 ×1、战车兵计 ×2 双倍坐骑成长奖励并实时参与排序；② 同步 2026-11-29 材料袋截图库存（青津吉 3/3 祝胜宝珠可换、津吉 8、姬金鱼草 12、菱花 3 等），帝都范达尔商会铁枪已换完标为「已换」并附 9 处城镇武器屋直购索引",
   "where": "modules/classes/catalog.py#load_classes_catalog"
+ },
+ {
+  "date": "2026-11-29",
+  "scope": "全部",
+  "rule": "严格禁止在同等乱数但升级次数不同（如 15 级 vs 16 级）时只比能力差就判输赢，也禁止用级均拉平替用户做决定。代码内所有路线比较返回结构（compare.py / make_options.py / make_reasons.py / make_detail.py / service.py / choice_builder.py）除能力差外，必须同时包含 levelDiff（等级差）与 extraSeeds（额外消耗的乱数、对应等级/判定值、该乱数对应的能力值及完整职业可能排列），并在网站 #plan / #opts / #mine 显式展示；由 checks.py U12 自动守卫，沉淀为 AGENTS.md 铁律 7 与 fe-route-comparison skill",
+  "where": "levelup/rng/compare.py#exam_seed_detail"
  }
 ]

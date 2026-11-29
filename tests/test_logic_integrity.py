@@ -174,6 +174,32 @@ class TestRouteDataIntegrity(unittest.TestCase):
                 if not s["exam"]:
                     lv += 1
 
+    def test_comparison_fields_returns_level_diff_and_extra_seeds_with_groups(self):
+        from compare import comparison_fields
+
+        p = R.make_planner("杨界", R.TARGET["杨界"])
+        pl = p.rule_plan()
+        acts_a = list(pl.raw_actions)
+        # 构造「同样乱数个数、但少考 1 场多升 1 级」的对照动作序列
+        p_no = R.make_planner("杨界", R.TARGET["杨界"])
+        p_no.required = ()
+        p_no.require_mid = False
+        r_no = p_no.window_value([], len(acts_a))
+        self.assertIsNotNone(r_no)
+        acts_b = list(r_no[0])
+        self.assertEqual(len(acts_a), len(acts_b))
+
+        cf = comparison_fields(p, acts_a, acts_b, "现路线", "不考新职业")
+        self.assertIn("levelDiff", cf)
+        self.assertIn("extraSeeds", cf)
+        self.assertIsInstance(cf["levelDiff"], int)
+        self.assertNotEqual(cf["levelDiff"], 0)
+        self.assertTrue(cf["extraSeeds"])
+        for es in cf["extraSeeds"]:
+            for k in ("step", "roll", "nonLevelLv", "nonLevelAction", "levelClass", "levelStats", "levelPts", "levelW", "bestOwned", "bestAll", "groups"):
+                self.assertIn(k, es, f"extraSeeds 缺少字段 {k}")
+            self.assertTrue(es["groups"], "extraSeeds 缺少完整职业可能排列 groups")
+
 
 if __name__ == "__main__":
     unittest.main()

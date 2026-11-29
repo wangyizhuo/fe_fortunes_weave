@@ -358,15 +358,13 @@ def build_route_data() -> dict[str, Any]:
                 else:
                     rec_lv, rec_rk = "不推荐", 1
 
-                from compare import seed_diff, exam_seed_detail
-                sd_v = seed_diff(p, new_acts, base_acts)
+                from compare import comparison_fields
                 lbl_v = f"改考{cls_}替{replaces}" if replaces else f"多考{cls_}"
-                det_v = exam_seed_detail(sd_v, lbl_v, "现路线")
+                cf_v = comparison_fields(p, new_acts, base_acts, lbl_v, "现路线")
 
                 return {
                     "cls": cls_,
                     "replaces": replaces,
-                    "seeds": len(base_acts),
                     "endBase": p.level + base_ups,
                     "endNew": p.level + new_ups,
                     "total": new_total,
@@ -387,12 +385,12 @@ def build_route_data() -> dict[str, Any]:
                     "levelsLost": levels_lost,
                     "examLoss": exam_loss_txt,
                     "examLossW": exam_loss_w,
-                    "seedDiffDetail": det_v,
                     "trainRanks": tr_ranks,
                     "trainSkills": tr_skills,
                     "trainText": tr_text,
                     "recLevel": rec_lv,
                     "_recRk": rec_rk,
+                    **cf_v,
                 }
 
             mid_candidates = [x for x in p.exam_options if _TIER_RANK.get(_TIER.get(x, ""), 0) == 2 and x not in tg]
