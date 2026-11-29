@@ -32,7 +32,7 @@ from .two_stage_planner import (  # noqa: E402
 )
 
 # Yizhuo 已确认按新目标函数更新的角色（网页上默认预选 new_best，但仍保留旧基准对照并可随时改选）
-CONFIRMED_NEW_BEST = {"伊欧", "奇洛伊卡", "米迦艾拉", "杨界"}
+CONFIRMED_NEW_BEST = {"奇洛伊卡", "米迦艾拉", "杨界"}
 
 
 def _fmt_stat_diff(vec: list[int] | tuple[int, ...]) -> str:

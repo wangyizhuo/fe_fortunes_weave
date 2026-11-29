@@ -53,6 +53,7 @@ MAGIC = CFG.magic
 ALL_CLASSES = CFG.all_classes
 EXCLUDE = CFG.exclude
 REQUIRED = CFG.required
+REQUIRED_ADV = CFG.required_adv
 SKIP_TAKE = CFG.skip_take
 PREFER = CFG.prefer
 LEVEL_FIX = CFG.level_fix

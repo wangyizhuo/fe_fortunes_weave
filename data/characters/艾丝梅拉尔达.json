@@ -802,6 +802,8 @@
     "锻造师",
     "驭龙兵"
    ],
+   "requiredAdv": [],
+   "requiredAdvTrain": {},
    "follow": {
     "total": 378,
     "pts": 108,

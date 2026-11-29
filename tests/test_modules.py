@@ -165,19 +165,27 @@ class TestClassesModule(unittest.TestCase):
         from modules.route.choice_builder import build_route_proposals
         props = build_route_proposals()
         self.assertEqual(len(props), 9)
-        # 严格按 当前主角 -> P -> 综合强度(SS~D) -> 名字(拼音) 排序，且伊欧已下调至 P1
+        # 严格按 当前主角 -> P -> 综合强度(SS~D) -> 名字(拼音) 排序，伊欧已撤回下调恢复 P0
         self.assertEqual(
             [p["name"] for p in props],
-            ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "法毕欧", "奇洛伊卡", "伊欧", "杨界", "努蒂奴", "乌尔坦德"],
+            ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "伊欧", "法毕欧", "奇洛伊卡", "杨界", "努蒂奴", "乌尔坦德"],
         )
         by_name = {p["name"]: p for p in props}
-        self.assertEqual(by_name["伊欧"]["tier"], "P1")
+        self.assertEqual(by_name["伊欧"]["tier"], "P0")
         self.assertEqual(by_name["伊欧"]["strengthTier"], "B")
         self.assertEqual(by_name["迪托利希"]["strengthTier"], "S")
-        # 全员 9/9 已拍板入库，新旧完全一致且全部默认确认
+        # 其余 8 人新旧完全一致；伊欧当前执行 Lv23 考恶棍 + Lv29 考战车兵（多 1 速），对比两阶段 Lv25 考战车兵（净值 +2，速-1 防+1 魔防+1 幸-1）
         for p in props:
-            self.assertEqual(p["status"], "identical", f"{p['name']} 应已新旧一致")
-            self.assertEqual(p["defaultPick"], "new_best", f"{p['name']} 应默认确认 new_best")
+            if p["name"] == "伊欧":
+                self.assertEqual(p["status"], "pending")
+                self.assertIsNone(p["defaultPick"])
+                io_opts = {o["id"]: o for o in p["options"]}
+                self.assertEqual(io_opts["old_baseline"]["title"], "Lv23 考恶棍 + Lv29 考战车兵")
+                self.assertEqual(io_opts["new_best"]["title"], "Lv23 考恶棍 + Lv25 考战车兵")
+                self.assertIn("速-1", io_opts["new_best"]["diffVsBaseline"]["statDiffText"])
+            else:
+                self.assertEqual(p["status"], "identical", f"{p['name']} 应已新旧一致")
+                self.assertEqual(p["defaultPick"], "new_best", f"{p['name']} 应默认确认 new_best")
         self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "Lv31 考恶棍")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
@@ -246,7 +254,7 @@ class TestSkillsModule(unittest.TestCase):
         self.assertEqual(c_by_name["救世主"]["strengthTier"], "SS")
         self.assertEqual(c_by_name["蕾达"]["strengthTier"], "SS")
         self.assertEqual(c_by_name["伊欧"]["strengthTier"], "B")
-        self.assertEqual(c_by_name["伊欧"]["dietrichPriority"], "P1")
+        self.assertEqual(c_by_name["伊欧"]["dietrichPriority"], "P0")
         # 全量技能均应有非空中文效果与官方英文名，全 63 角色均应有官方英文名，不含占位血印「（隐藏）」，且每条技能角色来源不重复
         self.assertEqual([s["name"] for s in d["skills"] if not (s.get("effect") or "").strip()], [])
         self.assertEqual([s["name"] for s in d["skills"] if not (s.get("enName") or "").strip()], [])

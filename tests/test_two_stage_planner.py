@@ -123,13 +123,13 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(r_di.best.breakdown.skips, 0)
         self.assertEqual(r_di.best.breakdown.pure_stat_score, 247)
 
-        # 伊欧：已调整为 P1，且不人工锁种子，最终面板与净值显著高于锁种子旧方案（224分 / 206.4净值）
+        # 伊欧：已撤回下调恢复为 P0，必考恶棍 + 战车兵，两阶段最优净值 224（不扣金币）
         p_io, t_io = prepare_goal_first_planner("伊欧")
-        self.assertEqual(t_io, "P1")
+        self.assertEqual(t_io, "P0")
         self.assertEqual(p_io.no_skip_seeds, set())
         r_io = plan_two_stage(p_io, t_io)
-        self.assertGreater(r_io.best.breakdown.pure_stat_score, 224)
-        self.assertGreater(r_io.best.breakdown.net_without_mastery, 206.4)
+        self.assertGreaterEqual(r_io.best.breakdown.pure_stat_score, 224)
+        self.assertGreaterEqual(r_io.best.breakdown.net_without_mastery, 224.0)
 
     def test_unlimited_classes_marginal_gains_and_zero_use_allowed(self):
         # 艾丝梅拉尔达：在同终点等级 Lv33 与同乱数上限 16 口径下，最优为 天翼兵 + 重装步兵 + 跳过 2 次（不误推吃烂级多升 1 级的斗拳手）
