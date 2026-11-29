@@ -699,6 +699,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
         self.assertIn("现有 初8/中8/上1", next_txt)
         self.assertIn("中级×2", next_txt)
+        self.assertIn("本乱数若升级", next_txt)
+        self.assertIn("消耗乱数若升级", next_txt)
 
         page.wait_for_selector('#who button[data-who="esmeralda"]')
         page.click('#routeTabs a[data-v="plan"]')
@@ -721,7 +723,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("替换 弓箭手", altmid_mi)
         self.assertIn("相对原已有职业", altmid_mi)
         self.assertIn("严格更优", altmid_mi)
-        # 验证「考试券总体需求统计」模块渲染（库存初8/中8/上1、中级需10缺2张1,000G、逐人及多少级后）
+        # 验证「考试券总体需求统计」模块渲染（库存初8/中8/上1、中级需10缺2张1,000G、逐人及多少级后、以及每场考试消耗乱数的原最佳升级数值）
         passes_txt = page.inner_text("#sec-plan-passes")
         self.assertIn("考试券总体需求统计", passes_txt)
         self.assertNotIn("规划总计需要", passes_txt)
@@ -729,6 +731,9 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("中级考试券", passes_txt)
         self.assertIn("需 10 · 现有 8", passes_txt)
         self.assertIn("缺 2（1,000G）", passes_txt)
+        self.assertIn("消耗乱数若升级（当前最佳）", passes_txt)
+        self.assertIn("速 技 魔防", passes_txt)
+        self.assertIn("防 魔防 幸", passes_txt)
         self.assertIn("Lv31 后", passes_txt)
         self.assertIn("Lv21 后", passes_txt)
         self.assertIn("预留上级考试券", passes_txt)

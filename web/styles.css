@@ -773,6 +773,8 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .exam-chance-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
 .next-act-cell { white-space: normal; vertical-align: middle; }
 .next-done-btn { white-space: nowrap; padding: 4px 9px; font-size: 12px; max-width: 100%; }
+.seed-best-line { margin-top: 3px; line-height: 1.5; }
+.seed-best { display: inline; overflow-wrap: anywhere; word-break: break-word; }
 
 /* 窄屏（手机 ≤640px）响应式优化：压缩顶栏占高，职业表仅固定职业名列以免遮挡右侧数值 */
 @media (max-width: 640px) {
