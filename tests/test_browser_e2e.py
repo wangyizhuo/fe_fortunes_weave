@@ -718,11 +718,14 @@ class TestBrowserE2E(unittest.TestCase):
         es_txt = page.inner_text("#view")
         self.assertIn("考试（到 天翼兵）（新职业", es_txt)
         self.assertIn("考试（到 重装步兵）（新职业", es_txt)
-        # 验证角色路线卡内嵌当前角色快照（等级 + 特技 + 9 项能力 + 12 项技能熟练度）及斗拳手标注当前不练 8%
+        # 验证角色路线卡内嵌当前角色快照（等级 + 特技 + 9 项能力 + 角色成长率 + 12 项技能熟练度）及斗拳手标注当前不练 8%
         snap_txt = page.inner_text('[data-char-snapshot="艾丝梅拉尔达"]')
         self.assertIn("Lv21", snap_txt)
         self.assertIn("怪力", snap_txt)
         self.assertIn("能力快照", snap_txt)
+        self.assertIn("角色成长率", snap_txt)
+        self.assertIn("55%", snap_txt)
+        self.assertIn("335%", snap_txt)
         self.assertIn("技能等级", snap_txt)
         self.assertIn("当前不练 8%", es_txt)
         self.assertIn("格斗术 E→C（4 段）", es_txt)
