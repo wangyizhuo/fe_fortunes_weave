@@ -89,3 +89,29 @@ test("linkifyClassText links multiple known classes longest-first and escapes su
   assert.match(html, /data-ent-kind="class" data-ent-name="重装步兵"/);
   assert.match(html, /-&gt; 跳过$/);
 });
+
+test("bilingual registry resolves English names, renders bilingual spans, and omits native title on skills", () => {
+  const reg = LL.buildEntityRegistry({
+    characters: [{ name: "迪托利希", enName: "Dietrich" }],
+    classes: [{ name: "剑客", enName: "Myrmidon" }],
+    skills: [{ name: "体格+", enName: "Build+" }],
+  });
+  assert.equal(LL.resolveEntity(reg, "char", "dietrich"), "迪托利希");
+  assert.equal(LL.resolveEntity(reg, "class", "Myrmidon"), "剑客");
+  assert.equal(LL.resolveEntity(reg, "skill", "BUILD+"), "体格+");
+  assert.equal(LL.getEntityEnName(reg, "char", "迪"), "Dietrich");
+  assert.equal(LL.getEntityEnName(reg, "class", "剑客"), "Myrmidon");
+
+  const chHtml = LL.renderEntityLink(reg, "char", "迪托利希");
+  assert.match(chHtml, />迪托利希 <span class="ent-en">Dietrich<\/span><\/a>$/);
+
+  const clsBreak = LL.renderEntityLink(reg, "class", "剑客", { breakLine: true });
+  assert.match(clsBreak, />剑客<br><span class="ent-en">Myrmidon<\/span><\/a>$/);
+
+  const skHtml = LL.renderEntityLink(reg, "skill", "体格+");
+  assert.match(skHtml, />体格\+ <span class="ent-en">Build\+<\/span><\/a>$/);
+  assert.doesNotMatch(skHtml, /\stitle=/, "技能链接默认不输出原生 title 以免与自定义 Hover 卡片冲突");
+
+  const noBi = LL.renderEntityLink(reg, "char", "迪托利希", { label: "图鉴", bilingual: false });
+  assert.match(noBi, />图鉴<\/a>$/);
+});

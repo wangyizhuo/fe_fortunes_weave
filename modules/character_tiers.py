@@ -47,18 +47,36 @@ def char_sort_key(
     )
 
 
+COMMUNITY_REF_PATH = ROOT / "config" / "community_skills_ref.json"
+
+
+def load_char_en_map(path: str | Path = COMMUNITY_REF_PATH) -> dict[str, str]:
+    p = Path(path)
+    if not p.exists():
+        return {}
+    try:
+        with open(p, encoding="utf-8") as f:
+            return dict(json.load(f).get("charEnMap") or {})
+    except Exception:
+        return {}
+
+
 def load_character_tiers(path: str | Path = TIERS_PATH) -> dict[str, Any]:
     p = Path(path)
     if not p.exists():
-        return {"source": "", "scale": [], "priorityLinkNote": "", "characters": {}}
+        return {"source": "", "scale": [], "priorityLinkNote": "", "characters": {}, "charEnMap": load_char_en_map()}
     with open(p, encoding="utf-8") as f:
-        return json.load(f)
+        data = json.load(f)
+    data.setdefault("charEnMap", load_char_en_map())
+    return data
 
 
 def get_character_tier(name: str, tiers_data: dict[str, Any] | None = None) -> dict[str, Any]:
     data = tiers_data if tiers_data is not None else load_character_tiers()
     entry = (data.get("characters") or {}).get(name) or {}
+    en_map = data.get("charEnMap") or {}
     return {
+        "enName": en_map.get(name, ""),
         "strengthTier": entry.get("rating") or "",
         "pserTier": entry.get("pserTier") or "",
         "role": entry.get("role") or "",

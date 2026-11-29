@@ -42,6 +42,7 @@
       if (!q) return true;
       const hay = [
         c.name,
+        c.enName,
         c.tier,
         c.unitType,
         c.family,

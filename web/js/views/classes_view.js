@@ -76,7 +76,7 @@
 
     const focusBanner = focusName
       ? `<div class="ent-focus-bar">
-          <span>🎯 当前定位职业：<b>${U.esc(focusName)}</b>（链接已固定在地址栏，可直接收藏或分享）</span>
+          <span>🎯 当前定位职业：<b>${LL.formatBilingualHtml(reg, "class", focusName)}</b>（链接已固定在地址栏，可直接收藏或分享）</span>
           <span class="ent-focus-acts">
             <a class="btn pri" href="#classes" data-cls-clear>显示全部职业</a>
             <button type="button" class="btn ghost" data-ent-back>← 返回上一页</button>
@@ -173,6 +173,21 @@
     const minHeaders = CL.STAT_KEYS.map((k, i) => renderSortTh(`min:${k}`, CL.STAT_LABELS[i], i === 0 ? "cls-grp-sep" : "")).join("")
       + renderSortTh("min:total", "合计");
 
+    const skillByName = new Map(((C.skillsData && C.skillsData.skills) || []).map(s => [s.name, s]));
+    const renderClassSkillChip = skName => {
+      const canon = LL.resolveEntity(reg, "skill", skName) || skName;
+      const sk = skillByName.get(canon) || skillByName.get(skName);
+      const rating = (sk && sk.rating) || "B";
+      const en = (sk && sk.enName) || LL.getEntityEnName(reg, "skill", canon);
+      const badge = `<i class="ch-sk-rt rt-${U.esc(rating)}">${U.esc(rating)}</i>`;
+      const nameHtml = LL.formatBilingualHtml(reg, "skill", canon, { label: skName, enName: en });
+      return LL.renderEntityLink(reg, "skill", canon, {
+        className: `ch-sk-chip cls-sk-link tier-${rating}`,
+        innerHtml: `${badge}<span>${nameHtml}</span>`,
+        extraAttrs: `data-skill-hover="${U.esc(canon)}"`,
+      });
+    };
+
     // 3) 统一单 section + 单张总表：最左侧「阶段」列按阶段 rowspan 合并，排序严格在各阶段内部执行
     const bodiesHtml = groups.map(grp => {
       const meta = tierMetaMap.get(grp.tier);
@@ -253,13 +268,13 @@
         const innateList = c.innate || [];
         const innateHtml = [
           innateList.length
-            ? `<div class="sk-list">${innateList.map(sk => `<span class="cls-sk-chip">${LL.renderEntityLink(reg, "skill", sk)}</span>`).join("")}</div>`
+            ? `<div class="sk-list">${innateList.map(sk => renderClassSkillChip(sk)).join("")}</div>`
             : `<span class="hint">—</span>`,
           hasGrowthLv ? `<div class="cls-lv-note">${U.esc(growthLvTip)}</div>` : "",
         ].join("");
 
         const masteryHtml = c.mastery && c.mastery !== "—"
-          ? `<div class="cls-mast-name">${LL.renderEntityLink(reg, "skill", c.mastery)}</div>${c.masteryExp ? `<span class="cls-exp-pill">EXP ${c.masteryExp}</span>` : ""}`
+          ? `<div class="cls-mast-name">${renderClassSkillChip(c.mastery)}</div>${c.masteryExp ? `<span class="cls-exp-pill">EXP ${c.masteryExp}</span>` : ""}`
           : `<span class="hint">—</span>`;
 
         const tierCell = idx === 0
@@ -282,7 +297,7 @@
 
         return `<tr class="${trCls}" data-cls-name="${U.esc(c.name)}" data-cls-tier="${U.esc(grp.tier)}" data-cmt-target="class:${U.esc(c.name)}" data-cmt-label="职业图鉴 · ${U.esc(c.name)}"${isFocused ? ' data-ent-focused="true"' : ""}>
           ${tierCell}
-          <td class="cls-name"><div class="cls-name-top"><b>${LL.renderEntityLink(reg, "class", c.name, { className: "ent-self" })}</b>${cmtBtn}</div><div class="cls-meta">${badges}</div></td>
+          <td class="cls-name"><div class="cls-name-top"><b>${LL.renderEntityLink(reg, "class", c.name, { className: "ent-self", breakLine: true })}</b>${cmtBtn}</div><div class="cls-meta">${badges}</div></td>
           <td class="cls-skills"><div class="sk-list">${skillPills}</div></td>
           <td class="cls-prof">${advPills}${weakPills}</td>
           ${growthCells}
@@ -331,10 +346,10 @@
       `<li><a href="${U.esc(s.url)}" target="_blank" rel="noopener noreferrer">${U.esc(s.name)}</a>（${U.esc(s.url)}）</li>`
     ).join("");
 
-    return `<p class="lede">职业图鉴：单表整合全阶段职业的可用技能、<b>优势 / 劣势属性</b>、成长率补正（%）、<b>职业保底（转职保底，每属性一列）</b>、转职要求、<b>固有特技</b>与<b>精通奖励</b>（分列展示）。点击任意成长率或职业保底列头可在<b>各自阶段内独立排序</b>；点击固有特技或精通技能可直接跳转 <a href="#skills" class="ent-link">技能图鉴</a>。</p>
+    return `<p class="lede">职业图鉴：单表整合全阶段职业的<b>中英双语名称</b>、可用技能、<b>优势 / 劣势属性</b>、成长率补正（%）、<b>职业保底（转职保底，每属性一列）</b>、转职要求、<b>固有特技</b>与<b>精通奖励</b>（分列展示）。点击任意成长率或职业保底列头可在<b>各自阶段内独立排序</b>；<b>悬停任意固有特技或精通技能即展示完整技能卡片</b>（评级 / 参数 / 效果 / 简评），点击直达 <a href="#skills" class="ent-link">技能图鉴</a>。</p>
       ${focusBanner}
       <div class="filterbar">
-        <input type="search" id="clsQuery" data-cls-q placeholder="搜职业名、兵系、优势属性、固有特技、精通、转职要求，比如 重装、天翼、乘降术、流星" value="${U.esc(query)}" aria-label="搜索职业">
+        <input type="search" id="clsQuery" data-cls-q placeholder="搜职业中/英文名、兵系、优势属性、固有特技、精通，比如 重装、Myrmidon、天翼、乘降术、流星" value="${U.esc(query)}" aria-label="搜索职业">
         <div class="fchips">${tierChips}</div>
         <div class="fchips">${familyChips}</div>
       </div>

@@ -401,16 +401,25 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('a.ent-link[data-ent-kind="class"][data-ent-name="飞鸵兵"]')
         page.wait_for_selector('tr[data-cls-name="飞鸵兵"][data-ent-focused="true"]')
         cls_jump_txt = page.inner_text("#view")
-        self.assertIn("当前定位职业：飞鸵兵", cls_jump_txt)
-        # 悬停职业图鉴中的技能链接 -> 弹出 #skillHoverCard 并显示评级、效果与简评
-        sk_link = page.locator('tr[data-cls-name="飞鸵兵"] a.ent-link[data-ent-kind="skill"]').first
-        sk_link.hover()
+        self.assertIn("当前定位职业：飞鸵兵 Ornius Rider", cls_jump_txt)
+        # 悬停职业图鉴中的固有特技与精通技能胶囊 -> 弹出 #skillHoverCard 并显示中英双语、评级、效果与简评（且无原生 title 干扰）
+        innate_sk = page.locator('tr[data-cls-name="飞鸵兵"] td.cls-innate a.cls-sk-link[data-ent-kind="skill"]').first
+        self.assertIsNone(innate_sk.get_attribute("title"), "职业技能胶囊不应有原生 title 干扰 Hover 卡片")
+        innate_sk.hover()
         page.wait_for_selector('#skillHoverCard:not([hidden])')
         hover_txt = page.inner_text("#skillHoverCard")
+        self.assertIn("乘降术", hover_txt)
+        self.assertIn("Mount/Dismount", hover_txt)
         self.assertIn("级", hover_txt)
         self.assertIn("点击跳转技能图鉴详情", hover_txt)
+        mast_sk = page.locator('tr[data-cls-name="飞鸵兵"] td.cls-mastery a.cls-sk-link[data-ent-kind="skill"]').first
+        mast_sk.hover()
+        page.wait_for_selector('#skillHoverCard:not([hidden])')
+        mast_hover_txt = page.inner_text("#skillHoverCard")
+        self.assertIn("攻势的基本", mast_hover_txt)
+        self.assertIn("Offense Basics", mast_hover_txt)
         # 在职业行内点击技能超链接 -> 跳回 #skills/<技能名> 深链定位页
-        sk_link.click()
+        innate_sk.click()
         page.wait_for_selector('tr.sk-row[data-ent-focused="true"]')
         self.assertIn("当前定位技能：", page.inner_text("#view"))
 
@@ -490,7 +499,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("全员下一步总览（主角优先 · 按 P 级 → 强度 → 名字排序", next_txt)
         self.assertIn("何时停下当前职业升级", next_txt)
         self.assertNotIn("下一次跳过", next_txt)
-        self.assertIn("用 剑客 升级到 Lv26 停下", next_txt)
+        self.assertIn("用 剑客 Myrmidon 升级到 Lv26 停下", next_txt)
 
         page.wait_for_selector('#who button[data-who="esmeralda"]')
         page.click('#routeTabs a[data-v="plan"]')
@@ -498,10 +507,10 @@ class TestBrowserE2E(unittest.TestCase):
         plan_txt = page.inner_text("#view")
         self.assertNotIn("11-05 截图", plan_txt)
         self.assertNotIn("11-11 起不再要求", plan_txt)
-        self.assertIn("恶棍（Lv26，判定 58.16%）", plan_txt)
+        self.assertIn("恶棍 Rogue（Lv26，判定 58.16%）", plan_txt)
         self.assertIn("防 +10（平均 5.8）", plan_txt)
-        self.assertIn("弓箭手（Lv25", plan_txt)
-        self.assertIn("天翼兵（Lv21", plan_txt)
+        self.assertIn("弓箭手 Archer（Lv25", plan_txt)
+        self.assertIn("天翼兵 Wing Soldier（Lv21", plan_txt)
         self.assertIn("Lv34 留作上级转职停止", plan_txt)
         self.assertIn("严格更优", plan_txt)
 
@@ -511,7 +520,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         dt_txt = page.inner_text("#view")
         self.assertIn("含上级职业", dt_txt)
-        self.assertIn("上级 考试（到 侍道）", dt_txt)
+        self.assertIn("上级 考试（到 侍道 Shido）", dt_txt)
 
         # 聚焦杨界验证「改考其他单中级对比（替 萨满巫师 -> 牧师）」、折叠式考试选择器、以及两步显式确认的提前考联动试改
         page.click('#who button[data-who="yokai"]')
@@ -521,7 +530,7 @@ class TestBrowserE2E(unittest.TestCase):
         yk_txt = page.inner_text("#view")
         self.assertIn("改考其他单中级对比（替换 萨满巫师", yk_txt)
         self.assertIn("Lv26 考试", yk_txt)
-        self.assertIn("考试（到 牧师）", yk_txt)
+        self.assertIn("考试（到 牧师 Priest）", yk_txt)
         self.assertIn("想换本步更高的未考职业？", yk_txt)
         self.assertIn("改用 牧师", yk_txt)
         # 点选联动试改：第一步仅展开显式预览确认框，不静默改写；第二步点击确认后生效，再点撤销全部恢复
@@ -568,12 +577,12 @@ class TestBrowserE2E(unittest.TestCase):
         )
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         es_txt = page.inner_text("#view")
-        self.assertIn("考试（到 天翼兵）（新职业", es_txt)
-        self.assertIn("考试（到 重装步兵）（新职业", es_txt)
+        self.assertIn("考试（到 天翼兵 Wing Soldier）（新职业", es_txt)
+        self.assertIn("考试（到 重装步兵 Armored Knight）（新职业", es_txt)
         # 验证角色路线卡内嵌当前角色快照（等级 + 特技 + 9 项能力 + 12 项技能熟练度）及斗拳手标注当前不练 8%
         snap_txt = page.inner_text('[data-char-snapshot="艾丝梅拉尔达"]')
         self.assertIn("Lv21", snap_txt)
-        self.assertIn("怪力", snap_txt)
+        self.assertIn("怪力 Brawn", snap_txt)
         self.assertIn("能力快照", snap_txt)
         self.assertIn("技能等级", snap_txt)
         self.assertIn("当前不练 8%", es_txt)

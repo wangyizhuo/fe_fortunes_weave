@@ -159,6 +159,7 @@ def build_route_data() -> dict[str, Any]:
         opts_pool = list(dict.fromkeys(owned + R.EXAM_OPTIONS.get(name, []) + adv_for_char))
         c: dict[str, Any] = {
             "name": name,
+            "enName": ct.get("enName", ""),
             "isLord": name == current_lord,
             "level": shot.get("level"),
             "curClass": shot.get("class"),

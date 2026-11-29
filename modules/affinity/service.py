@@ -25,6 +25,7 @@ def _enrich_tier(entry: dict[str, Any], tiers_data: dict[str, Any]) -> dict[str,
     t = get_character_tier(entry.get("name", ""), tiers_data)
     return {
         **entry,
+        "enName": t.get("enName", ""),
         "strengthTier": t["strengthTier"],
         "pserTier": t["pserTier"],
         "role": t["role"],
