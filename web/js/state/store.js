@@ -50,6 +50,8 @@
       classesQuery: "",
       classesSortKey: "", // "" | "min:<stat>" | "min:total" | "growth:<stat>" | "growth:total"
       classesSortDir: "desc", // desc | asc
+      classesMountId: null, // null = use defaultMountSelection (伊欧 罗西南), "" = 不计坐骑
+      classesMountBond: null, // null = use defaultMountSelection (亲密4), 1..5
       skillsQuery: "",
       skillsRating: "全部",
       skillsScope: "全部",

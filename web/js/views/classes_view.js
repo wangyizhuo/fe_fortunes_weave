@@ -13,11 +13,20 @@
     "神将": "god",
   };
 
-  function fmtGrowthCell(val, isSorted) {
-    const cls = isSorted ? " cls-sort-td" : "";
-    if (!val) return `<td class="n cls-z${cls}">—</td>`;
-    if (val > 0) return `<td class="n cls-pos${cls}">+${val}</td>`;
-    return `<td class="n cls-neg${cls}">${val}</td>`;
+  function fmtGrowthCell(val, isSorted, bonus, baseVal, mult) {
+    const cls = [
+      isSorted ? "cls-sort-td" : "",
+      bonus ? "cls-mb-cell" : "",
+    ].filter(Boolean).join(" ");
+    const clsAttr = cls ? " " + cls : "";
+    const tip = bonus
+      ? ` title="含坐骑加成：职业 ${baseVal >= 0 ? "+" : ""}${baseVal || 0}% + 坐骑(×${mult || 1}) +${bonus}%"`
+      : "";
+    if (!val) return bonus
+      ? `<td class="n cls-z${clsAttr}"${tip}>0<sup class="cls-mb-sup">+${bonus}</sup></td>`
+      : `<td class="n cls-z${clsAttr}"${tip}>—</td>`;
+    if (val > 0) return `<td class="n cls-pos${clsAttr}"${tip}>+${val}${bonus ? `<sup class="cls-mb-sup">+${bonus}</sup>` : ""}</td>`;
+    return `<td class="n cls-neg${clsAttr}"${tip}>${val}${bonus ? `<sup class="cls-mb-sup">+${bonus}</sup>` : ""}</td>`;
   }
 
   function fmtMinCell(val, isSorted, isTierMax, isFirst) {
@@ -34,6 +43,9 @@
       tierOrder: CL.TIER_ORDER,
       tiers: [],
       skillGroups: [],
+      mounts: [],
+      mountTypeOrder: [],
+      defaultMountSelection: null,
       summary: { classCount: 0, tierCounts: {}, skillCounts: {} },
       sources: [],
     };
@@ -42,6 +54,18 @@
     const focusName = C.focusTarget ? (LL.resolveEntity(reg, "class", C.focusTarget) || C.focusTarget) : "";
 
     const allClasses = D.classes || [];
+    const allMounts = D.mounts || [];
+    const defMount = D.defaultMountSelection || {};
+    const selectedMountId = state.classesMountId !== null && state.classesMountId !== undefined
+      ? state.classesMountId
+      : (defMount.mountId || "");
+    const selectedBond = Number(
+      state.classesMountBond !== null && state.classesMountBond !== undefined
+        ? state.classesMountBond
+        : (defMount.bondLevel || 4)
+    ) || 4;
+    const activeMount = selectedMountId ? allMounts.find(m => m.id === selectedMountId) || null : null;
+
     const tierOrder = D.tierOrder || CL.TIER_ORDER;
     const skillGroups = D.skillGroups || [];
     const allSkills = skillGroups.flatMap(g => g.skills || []);
@@ -71,7 +95,8 @@
         query,
       });
     }
-    const groups = CL.groupClassesByTier(filtered, tierOrder, { key: sortKey, dir: sortDir });
+    const enriched = CL.applyMountBonusToClasses(filtered, allMounts, { mountId: selectedMountId, bondLevel: selectedBond });
+    const groups = CL.groupClassesByTier(enriched, tierOrder, { key: sortKey, dir: sortDir });
     const tierMetaMap = new Map((D.tiers || []).map(t => [t.tier, t]));
 
     const focusBanner = focusName
@@ -186,6 +211,66 @@
       });
     };
 
+    const mountPanelHtml = allMounts.length ? (() => {
+      const typeOrder = D.mountTypeOrder && D.mountTypeOrder.length ? D.mountTypeOrder : ["马", "欧鲁尼乌斯", "飞马", "巴乌", "战象"];
+      const byType = new Map();
+      for (const m of allMounts) {
+        const t = m.type || "其他";
+        if (!byType.has(t)) byType.set(t, []);
+        byType.get(t).push(m);
+      }
+      const optGroups = typeOrder
+        .filter(t => byType.has(t))
+        .map(t => `<optgroup label="${U.esc(t)}系坐骑">${byType.get(t).map(m => {
+          const isDef = defMount.mountId && m.id === defMount.mountId;
+          const lbl = isDef && defMount.owner ? `${m.name}（${defMount.owner}当前）` : m.name;
+          return `<option value="${U.esc(m.id)}"${selectedMountId === m.id ? " selected" : ""}>${U.esc(lbl)}</option>`;
+        }).join("")}</optgroup>`).join("");
+      const bondOpts = [1, 2, 3, 4, 5].map(lv => {
+        const isDefBond = activeMount && defMount.mountId === activeMount.id && defMount.bondLevel === lv;
+        return `<option value="${lv}"${selectedBond === lv ? " selected" : ""}>亲密 ${lv}${isDefBond ? "（当前）" : ""}</option>`;
+      }).join("");
+      let summaryTxt = `<span class="hint">当前显示<b>裸职业成长率</b>（不叠加坐骑加成）</span>`;
+      if (activeMount) {
+        const st = (activeMount.growthStages || [])[Math.max(0, Math.min(4, selectedBond - 1))] || {};
+        const fmtVec = mult => {
+          const parts = [];
+          let tot = 0;
+          for (let i = 0; i < CL.STAT_KEYS.length; i++) {
+            const v = Number(st[CL.STAT_KEYS[i]] || 0) * mult;
+            if (v) {
+              parts.push(`${CL.STAT_LABELS[i]}+${v}%`);
+              tot += v;
+            }
+          }
+          return { text: parts.join(" ") || "无", tot };
+        };
+        const x1 = fmtVec(1);
+        const x2 = fmtVec(2);
+        const isHorse = activeMount.type === "马";
+        summaryTxt = `<span class="cls-mount-sum">当前生效：<b>${U.esc(activeMount.name)}（${U.esc(activeMount.type)} · 亲密 ${selectedBond}）</b> → 仅对<b>「${U.esc(activeMount.type)}」系职业</b>生效 <b>×1</b>（${U.esc(x1.text)}，合计 +${x1.tot}%）${
+          isHorse ? ` ｜ <span class="cls-chariot-hi">🛞 <b>战车兵 ×2 双倍坐骑奖励</b>（${U.esc(x2.text)}，合计 <b>+${x2.tot}%</b>）</span>` : ""
+        } <span class="hint">（不影响其他坐骑系与步兵）</span></span>`;
+      }
+      return `<div class="cls-mount-bar" id="clsMountBar" data-cls-mount-bar>
+        <div class="cls-mount-ctrl">
+          <span class="skill-glab" style="margin:0">🐎 坐骑与亲密度（骑兵 / 战车 / 飞行系实时叠加到下方成长率与排序）</span>
+          <label class="cls-mount-field">坐骑
+            <select data-cls-mount aria-label="选择坐骑">
+              <option value=""${selectedMountId === "" ? " selected" : ""}>不计坐骑（裸职业成长）</option>
+              ${optGroups}
+            </select>
+          </label>
+          <label class="cls-mount-field">亲密度
+            <select data-cls-bond aria-label="选择坐骑亲密度"${activeMount ? "" : " disabled"}>
+              ${bondOpts}
+            </select>
+          </label>
+        </div>
+        <div class="cls-mount-meta">${summaryTxt}</div>
+      </div>`;
+    })() : "";
+
     // 3) 统一单 section + 单张总表：最左侧「阶段」列按阶段 rowspan 合并，排序严格在各阶段内部执行
     const bodiesHtml = groups.map(grp => {
       const meta = tierMetaMap.get(grp.tier);
@@ -204,10 +289,18 @@
 
       const rows = grp.classes.map((c, idx) => {
         const isFocused = focusName && c.name === focusName;
+        const mountBadge = c.mountApplied
+          ? (c.mountAppliedMultiplier >= 2
+              ? `<span class="cls-chariot-badge" title="战车兵享有双倍坐骑成长奖励（${U.esc(c.mountAppliedName)} 亲密${c.mountAppliedBond} ×2）">🛞 坐骑×${c.mountAppliedMultiplier} +${c.mountBonusTotal}%</span>`
+              : `<span class="cls-mount-badge" title="${U.esc(c.mountAppliedName)} 亲密${c.mountAppliedBond} ×${c.mountAppliedMultiplier}">🐎 坐骑×${c.mountAppliedMultiplier} +${c.mountBonusTotal}%</span>`)
+          : (c.mountType
+              ? `<span class="cat-pill" title="该职业坐骑系为「${U.esc(c.mountType)}」（倍率 ×${c.mountMultiplier || 1}），仅选择同系坐骑时叠加">${c.mountMultiplier >= 2 ? `🛞 ${U.esc(c.mountType)}×${c.mountMultiplier}` : `${U.esc(c.mountType)}系`}</span>`
+              : "");
         const badges = [
           c.unitType ? `<span class="cat-pill">${U.esc(c.unitType)}</span>` : "",
           c.limit ? `<span class="tag warn">${U.esc(c.limit)}专用</span>` : "",
           c.move != null ? `<span class="cat-pill">移 ${c.move}</span>` : "",
+          mountBadge,
         ].filter(Boolean).join(" ");
 
         const skillPills = (c.usableSkills || []).map(sk => {
@@ -225,7 +318,7 @@
           const k = CL.STAT_KEYS[si];
           const gv = growthMap[k] || 0;
           const bv = baseMap[k] || 0;
-          return `${lbl}：成长 ${gv >= 0 ? "+" : ""}${gv}% · 职业加成 ${bv >= 0 ? "+" : ""}${bv}`;
+          return `${lbl}：裸职业成长 ${gv >= 0 ? "+" : ""}${gv}% · 职业加成 ${bv >= 0 ? "+" : ""}${bv}`;
         };
         const advPills = advList.length
           ? `<div class="sk-list">${advList.map(st => {
@@ -239,8 +332,14 @@
             ).join("")}</div>`
           : "";
 
-        const g = c.growth || {};
-        const growthCells = CL.STAT_KEYS.map(k => fmtGrowthCell(g[k], sortKey === `growth:${k}`)).join("");
+        const baseG = c.growth || {};
+        const effG = c.effectiveGrowth || baseG;
+        const mBonus = c.mountBonus || {};
+        const growthCells = CL.STAT_KEYS.map(k => fmtGrowthCell(effG[k], sortKey === `growth:${k}`, mBonus[k] || 0, baseG[k] || 0, c.mountAppliedMultiplier || 1)).join("");
+        const effTot = c.effectiveGrowthTotal != null ? c.effectiveGrowthTotal : (c.growthTotal ?? 0);
+        const totTip = c.mountApplied
+          ? ` title="原职业合计 ${c.growthTotal ?? 0}% + 坐骑(×${c.mountAppliedMultiplier}) +${c.mountBonusTotal}%"`
+          : "";
         const hasGrowthLv = (c.growthLv || []).length > 0;
         const growthLvTip = c.growthLvNote || "随等级提升成长率";
         const growthLvBadge = hasGrowthLv
@@ -288,6 +387,7 @@
         const trCls = [
           isFocused ? "ent-focused" : "",
           idx === 0 ? "cls-tier-start" : "",
+          c.mountApplied ? "cls-mounted-row" : "",
         ].filter(Boolean).join(" ");
 
         const PM = root.FE.ui && root.FE.ui.planMode;
@@ -299,7 +399,7 @@
           <td class="cls-skills"><div class="sk-list">${skillPills}</div></td>
           <td class="cls-prof">${advPills}${weakPills}</td>
           ${growthCells}
-          <td class="n cls-gtot${sortKey === "growth:total" ? " cls-sort-td" : ""}"><b>${c.growthTotal ?? 0}</b>${growthLvBadge}</td>
+          <td class="n cls-gtot${sortKey === "growth:total" ? " cls-sort-td" : ""}${c.mountApplied ? " cls-mb-cell" : ""}"${totTip}><b>${effTot}</b>${c.mountApplied ? `<sup class="cls-mb-sup">+${c.mountBonusTotal}</sup>` : ""}${growthLvBadge}</td>
           ${minCells}
           <td class="n cls-min-tot${sortKey === "min:total" ? " cls-sort-td" : ""}">${minTot > 0 ? `<b>${minTot}</b>` : `<span class="cls-z">—</span>`}</td>
           <td class="note cls-grp-sep cls-req">${reqBits}</td>
@@ -323,8 +423,8 @@
                 <th rowspan="2" class="cls-tier-th">阶段</th>
                 <th rowspan="2" class="cls-sticky-th">职业</th>
                 <th rowspan="2">可用技能</th>
-                <th rowspan="2">优势 / 劣势</th>
-                <th colspan="10" class="grp">成长率补正（% · 点击排序）</th>
+                <th rowspan="2">裸职业优势 / 劣势</th>
+                <th colspan="10" class="grp">成长率补正（% · ${activeMount ? `含${U.esc(activeMount.name)}亲密${selectedBond}·仅${U.esc(activeMount.type)}系` : "裸职业"} · 点击排序）</th>
                 <th colspan="10" class="grp cls-grp-sep">职业保底 / 转职保底（每属性一列 · 点击排序）</th>
                 <th rowspan="2" class="cls-grp-sep">转职要求 / 技能 EXP</th>
                 <th rowspan="2" class="cls-grp-sep">固有特技</th>
@@ -344,15 +444,27 @@
       `<li><a href="${U.esc(s.url)}" target="_blank" rel="noopener noreferrer">${U.esc(s.name)}</a>（${U.esc(s.url)}）</li>`
     ).join("");
 
-    return `<p class="lede">职业图鉴：单表整合全阶段职业的<b>中英双语名称</b>、可用技能、<b>优势 / 劣势属性</b>、成长率补正（%）、<b>职业保底（转职保底，每属性一列）</b>、转职要求、<b>固有特技</b>与<b>精通奖励</b>（分列展示）。点击任意成长率或职业保底列头可在<b>各自阶段内独立排序</b>；<b>悬停任意固有特技或精通技能即展示完整技能卡片</b>（评级 / 参数 / 效果 / 简评），点击直达 <a href="#skills" class="ent-link">技能图鉴</a>。</p>
+    const defMountNote = (() => {
+      if (!defMount || !defMount.mountId) return "";
+      const dm = allMounts.find(m => m.id === defMount.mountId);
+      if (!dm) return "";
+      const bLv = Number(defMount.bondLevel || 4);
+      const st = (dm.growthStages || [])[Math.max(0, Math.min(4, bLv - 1))] || {};
+      const x1 = CL.STAT_KEYS.map((k, i) => (st[k] ? `${CL.STAT_LABELS[i]}+${st[k]}%` : "")).filter(Boolean).join(" ");
+      const x2 = CL.STAT_KEYS.map((k, i) => (st[k] ? `${CL.STAT_LABELS[i]}+${st[k] * 2}%` : "")).filter(Boolean).join(" ");
+      return `（当前默认 ${U.esc(defMount.owner || "")} ${U.esc(dm.name)} 亲密 ${bLv}：${U.esc(dm.type)}系 ×1 为 ${U.esc(x1)}${dm.type === "马" ? `，战车兵 ×2 为 ${U.esc(x2)}` : ""}）`;
+    })();
+
+    return `<p class="lede">职业图鉴（升职数据）：单表整合全阶段职业的<b>中英双语名称</b>、可用技能、<b>裸职业优势 / 劣势属性</b>、成长率补正（%，<b>支持按坐骑与亲密度实时叠加，战车兵自动计 ×2 双倍坐骑奖励</b>）、<b>职业保底（转职保底，每属性一列）</b>、转职要求、<b>固有特技</b>与<b>精通奖励</b>。</p>
       ${focusBanner}
       <div class="filterbar">
-        <input type="search" id="clsQuery" data-cls-q placeholder="搜职业中/英文名、兵系、优势属性、固有特技、精通，比如 重装、Myrmidon、天翼、乘降术、流星" value="${U.esc(query)}" aria-label="搜索职业">
+        <input type="search" id="clsQuery" data-cls-q placeholder="搜职业中/英文名、兵系、优势属性、固有特技、精通，比如 重装、战车、Myrmidon、天翼、乘降术" value="${U.esc(query)}" aria-label="搜索职业">
         <div class="fchips">${tierChips}</div>
         <div class="fchips">${familyChips}</div>
       </div>
       <section class="alerts skill-panel">
-        <h2>按可用技能与优势属性筛选职业（Checkbox 多选）</h2>
+        <h2>按坐骑亲密度、可用技能与优势属性筛选职业</h2>
+        ${mountPanelHtml}
         ${skillGroupsHtml}
         ${statCheckboxesHtml}
         ${modeHtml}
@@ -361,7 +473,8 @@
       <details class="notes">
         <summary>数据来源与算法说明</summary>
         <ul>
-          ${D.advantageAlgorithm ? `<li><b>优势 / 劣势属性算法</b>：${U.esc(D.advantageAlgorithm)}（悬停属性徽章可查看该项成长率补正与常驻职业加成）。</li>` : ""}
+          ${D.advantageAlgorithm ? `<li><b>优势 / 劣势属性算法</b>：${U.esc(D.advantageAlgorithm)}（悬停属性徽章可查看该项裸职业成长率补正与常驻职业加成）。</li>` : ""}
+          <li><b>坐骑与亲密度奖励</b>：骑乘/飞行职业匹配对应坐骑类型（马 / 欧鲁尼乌斯 / 飞马 / 巴乌 / 战象）时，按亲密度 1～5 叠加坐骑成长率；其中<b>战车兵享有双倍（×2）坐骑成长奖励</b>${defMountNote}。</li>
           ${sourcesList}
           <li><b>职业保底（转职保底）</b>：转职瞬间若裸属性低于该职业底线，将永久补足至底线值（同阶段内每项属性最大值会加粗高亮；点击任意列头会在各阶段内独立按降序 → 升序 → 默认顺序切换）。</li>
           <li>「同时满足（AND）」适合找同时具备多种技能与优势属性的复合职业（如 重装术 + 优势「力、防」）；「任一满足（OR）」适合查看宽范围备选。</li>

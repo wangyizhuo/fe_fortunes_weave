@@ -108,6 +108,13 @@ class TestItemsModule(unittest.TestCase):
         self.assertEqual(barter_by_cn["雷电剑"]["en"], "Levin Sword")
         self.assertEqual(barter_by_cn["伏力萨"]["weaponTier"], "S")
         self.assertEqual(barter_by_cn["伏力萨"]["en"], "Flyssa")
+        self.assertTrue(barter_by_cn["铁枪"]["done"])
+        self.assertTrue(barter_by_cn["巨人戒指"]["done"])
+        self.assertIn("王都布雷斯顿", barter_by_cn["达·米纳剑"]["location"])
+        self.assertIn("菲那礁岩", barter_by_cn["达·米纳枪"]["location"])
+        self.assertIn("海都阿雷库托", barter_by_cn["达·米纳斧"]["location"])
+        self.assertIn("黑翼之谷", barter_by_cn["达·米纳弓"]["location"])
+        self.assertIn("佐托湖", barter_by_cn["达·米纳手甲"]["location"])
         mats = {m["material"]: m for m in d["materials"]}
         self.assertIn("巴谷", mats)
         self.assertGreaterEqual(mats["巴谷"]["totalUses"], 2)
@@ -154,6 +161,10 @@ class TestClassesModule(unittest.TestCase):
     def test_build_classes_data_schema_and_tiers(self):
         d = build_classes_data()
         self.assertEqual(d["module"], "classes")
+        self.assertEqual(d["schemaVersion"], 3)
+        self.assertEqual(d["defaultMountSelection"]["owner"], "伊欧")
+        self.assertEqual(d["defaultMountSelection"]["mountName"], "罗西南")
+        self.assertEqual(d["defaultMountSelection"]["bondLevel"], 4)
         self.assertEqual(d["tierOrder"], ["基础", "初级", "中级", "上级", "最上级", "神将"])
         self.assertEqual(d["summary"]["classCount"], 60)
         self.assertEqual(d["summary"]["tierCounts"]["初级"], 5)
@@ -163,6 +174,9 @@ class TestClassesModule(unittest.TestCase):
         tier_indices = [d["tierOrder"].index(c["tier"]) for c in d["classes"]]
         self.assertEqual(tier_indices, sorted(tier_indices))
         by_cls = {c["name"]: c for c in d["classes"]}
+        self.assertEqual(by_cls["战车兵"]["mountType"], "马")
+        self.assertEqual(by_cls["战车兵"]["mountMultiplier"], 2)
+        self.assertEqual(by_cls["轻骑兵"]["mountMultiplier"], 1)
         self.assertIn("防", by_cls["重装步兵"]["advantageStats"])
         self.assertIn("力", by_cls["重装步兵"]["advantageStats"])
         self.assertIn("魔防", by_cls["重装步兵"]["disadvantageStats"])
@@ -295,8 +309,10 @@ class TestExploreModule(unittest.TestCase):
         self.assertEqual(by_entry[("屠马弓", "帝都鞑古席翁")]["weaponTier"], "S")
         self.assertEqual(by_entry[("达·米纳手甲", "佐托湖")]["priority"], "P1")
         self.assertEqual(by_entry[("达·米纳手甲", "佐托湖")]["weaponTier"], "A")
-        self.assertEqual(by_entry[("铁枪", "帝都鞑古席翁")]["priority"], "P0")
-        self.assertIn("招募需要", by_entry[("铁枪", "帝都鞑古席翁")]["changeReason"])
+        self.assertTrue(by_entry[("铁枪", "帝都鞑古席翁")]["done"])
+        self.assertEqual(by_entry[("铁枪", "帝都鞑古席翁")]["priority"], "—")
+        self.assertTrue(by_entry[("祝胜宝珠", "戈拉草原带")]["canExchangeNow"])
+        self.assertEqual(by_entry[("青津吉（材料）", "桑塔纳桥")]["priority"], "P2")
         self.assertTrue(by_entry[("巨人戒指", "海都阿雷库托")]["done"])
 
         dt = d["routes"]["dietrich"]
@@ -305,18 +321,18 @@ class TestExploreModule(unittest.TestCase):
         by_name = {s["name"]: s for s in dt["spots"]}
         self.assertEqual(by_name["亚特拉山顶"]["priority"], "P0")
         self.assertIn("奥利哈钢", by_name["亚特拉山顶"]["highlights"])
-        # P0 真实缺口素材采集点：尤那魅(SS雷电剑)、挪亚果(S伏力萨+封魔盾)、恩黎艾特(S屠马弓)、青津吉(P0祝胜宝珠)
+        self.assertEqual(by_name["帝都鞑古席翁（范达尔商会）"]["highlights"][0], "雷电剑")
+        # P0 真实缺口素材采集点：尤那魅(SS雷电剑)、挪亚果(S伏力萨+封魔盾)、恩黎艾特(S屠马弓)
         self.assertEqual(by_name["达玛先海岬"]["priority"], "P0")
         self.assertTrue(by_name["达玛先海岬"]["hasBarterLack"])
         self.assertEqual(by_name["观日岭"]["priority"], "P0")
         self.assertEqual(by_name["阳光花园"]["priority"], "P0")
-        self.assertEqual(by_name["内皮亚之森"]["priority"], "P0")
         # 迷宫宝箱 S 级武器猎兽弓同步升为 P0
         self.assertEqual(by_name["迦连堡垒残迹"]["priority"], "P0")
         # 巨人戒指已换完，布隆提斯湖(辉光鱼)自动降为 P2 不再干扰地图 P0
         self.assertEqual(by_name["布隆提斯湖"]["priority"], "P2")
         self.assertTrue(by_name["亚特拉山顶"]["nearestStation"])
-        self.assertTrue(by_name["亚特拉山顶"]["fwMapUrl"].startswith("https://fire-emblem-fw.site/map.html#n:"))
+        self.assertTrue(by_name["亚特拉山顶"]["fwMapUrl"].startswith("https://fire-emblem-fw.site/map.html#dietrich:"))
 
 
 if __name__ == "__main__":

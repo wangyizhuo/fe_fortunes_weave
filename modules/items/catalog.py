@@ -15,6 +15,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+ROOT = Path(__file__).resolve().parents[2]
+
 
 def parse_materials(cost_str: str) -> list[dict[str, Any]]:
     """解析 'バクx10,キンバイx3' 或 'Paradise Fish ×1' 为结构化材料需求列表。"""
@@ -107,6 +109,32 @@ def build_catalog(
             },
         )["items"].append(row)
 
+    # 同步范达尔商会真实地点与已换完进度（单一数据源：explore_config.json + explore_map_ref.json）
+    explore_cfg_path = ROOT / "config" / "explore_config.json"
+    explore_ref_path = ROOT / "config" / "explore_map_ref.json"
+    barter_place_by_item: dict[str, str] = {}
+    barter_done_by_item: dict[str, bool] = {}
+    if explore_ref_path.exists():
+        eref = json.loads(explore_ref_path.read_text(encoding="utf-8"))
+        for m_obj in (eref.get("merchants") or []):
+            if "商会" not in str(m_obj.get("kind") or ""):
+                continue
+            place = m_obj.get("place") or ""
+            for st in (m_obj.get("stock") or []):
+                rew = st.get("n") or st.get("reward")
+                if rew and place and rew not in barter_place_by_item:
+                    barter_place_by_item[rew] = place
+    if explore_cfg_path.exists():
+        ecfg = json.loads(explore_cfg_path.read_text(encoding="utf-8"))
+        for ent in ((ecfg.get("barterPlan") or {}).get("entries") or []):
+            it_name = ent.get("item")
+            if not it_name:
+                continue
+            if ent.get("place") and it_name not in barter_place_by_item:
+                barter_place_by_item[it_name] = ent["place"]
+            if ent.get("done"):
+                barter_done_by_item[it_name] = True
+
     with open(weapons_tsv_path, encoding="utf-8") as f:
         for line in f:
             line = line.rstrip("\n")
@@ -120,21 +148,25 @@ def build_catalog(
             wtf = _wt_fields(cn, name_jp)
             if "ヴァンダル" in shop:
                 mats, cost_cn = _translate_materials(parse_materials(price_str))
+                place_cn = barter_place_by_item.get(cn, "帝都鞑古席翁")
+                loc_str = f"{place_cn} · 范达尔商会"
+                is_done = bool(barter_done_by_item.get(cn, False))
                 barter.append({
                     "cn": cn,
                     "en": en,
                     "type": cat,
                     "cost": cost_cn,
                     "materials": mats,
-                    "location": "帝都达格席翁 · 范达尔商会",
-                    "note": note,
+                    "location": loc_str,
+                    "done": is_done,
+                    "note": ("已换完（库存 0）" + (f" · {note}" if note else "")) if is_done else note,
                     **wtf,
                 })
                 if wtf:
-                    weapon_places.setdefault(name_jp, []).append("商会以物易物")
+                    weapon_places.setdefault(name_jp, []).append(f"{place_cn}商会以物易物")
                 csv_rows.append([
-                    "帝都达格席翁 · 范达尔商会", "Dagsion", cat, cn, en,
-                    "以物易物：" + cost_cn, "", note, "AppMedia",
+                    loc_str, "Dagsion" if "帝都" in place_cn else "", cat, cn, en,
+                    "以物易物：" + cost_cn, "0（已换）" if is_done else "", note, "AppMedia",
                 ])
                 continue
             price_clean = price_str.replace("G", "").strip()
@@ -180,14 +212,19 @@ def build_catalog(
         wtf = _wt_fields(b["cn"], b["jp"])
         en = _en_name(b["cn"], b["jp"], b.get("en", ""))
         mats, cost_cn = _translate_materials(parse_materials(b["cost"]))
+        is_done = bool(barter_done_by_item.get(b["cn"], False))
+        place_cn = barter_place_by_item.get(b["cn"])
+        loc_str = f"{place_cn} · 范达尔商会" if place_cn else b.get("location", "范达尔商会")
+        raw_note = b.get("note", "")
         barter.append({
             "cn": b["cn"],
             "en": en,
             "type": b["type"],
             "cost": cost_cn,
             "materials": mats,
-            "location": b.get("location", "范达尔商会"),
-            "note": b.get("note", ""),
+            "location": loc_str,
+            "done": is_done,
+            "note": ("已换完（库存 0）" + (f" · {raw_note}" if raw_note else "")) if is_done else raw_note,
             **wtf,
         })
 

@@ -127,13 +127,15 @@
         g.restore();
       }
 
-      g.fillStyle = "rgba(15,23,42,0.88)";
-      g.fillRect(16, 16, 560, 44);
-      g.fillStyle = "#ffffff";
+      const legendTxt = `万紫千红 · 探索规划（${ctxInfo.rObj.name}｜共 ${ctxInfo.spots.length} 处）  🔴P0必抢  🟠P1重点  🔵P2常规  ◇迷宫  ■商会`;
       g.font = "bold 15px sans-serif";
+      const legendW = Math.min(cv.width - 32, Math.max(560, Math.ceil(g.measureText(legendTxt).width) + 28));
+      g.fillStyle = "rgba(15,23,42,0.88)";
+      g.fillRect(16, 16, legendW, 44);
+      g.fillStyle = "#ffffff";
       g.textAlign = "left";
       g.textBaseline = "middle";
-      g.fillText(`万紫千红 · 探索规划（${ctxInfo.rObj.name}｜共 ${ctxInfo.spots.length} 处）  🔴P0必抢  🟠P1重点  🔵P2常规  ◇迷宫  ■商会`, 28, 38);
+      g.fillText(legendTxt, 28, 38);
 
       const url = cv.toDataURL("image/png");
       triggerDownload(url, `万紫千红-探索规划-${ctxInfo.rObj.name}.png`);
@@ -176,19 +178,25 @@
 
   function bindExploreMapInteraction(viewEl, store) {
     let dragState = null;
-    viewEl.addEventListener("mousedown", e => {
+    viewEl.addEventListener("pointerdown", e => {
       const wrap = e.target.closest("#expCanvasWrap");
-      if (!wrap || e.button !== 0 || e.target.closest("[data-exp-pin]")) return;
+      if (!wrap || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("[data-exp-pin]")) return;
       const svg = wrap.querySelector("#expMapSvg");
       if (!svg) return;
       const vb = (svg.getAttribute("viewBox") || "210 230 2900 2100").split(/\s+/).map(Number);
+      const mw = Number(svg.dataset.mapW) || 3328;
+      // 触控未放大时不抢占手势，保证手机端正常上下滚屏；放大后支持单指拖动平移
+      if (e.pointerType === "touch" && vb[2] >= mw * 0.86) return;
       const rect = svg.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      dragState = { wrap, svg, startX: e.clientX, startY: e.clientY, vb, rect, moved: false };
+      dragState = { wrap, svg, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, vb, rect, moved: false };
       wrap.classList.add("dragging");
+      if (wrap.setPointerCapture) {
+        try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+      }
     });
-    document.addEventListener("mousemove", e => {
-      if (!dragState) return;
+    document.addEventListener("pointermove", e => {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
       const dxPx = e.clientX - dragState.startX;
       const dyPx = e.clientY - dragState.startY;
       if (Math.abs(dxPx) > 3 || Math.abs(dyPx) > 3) dragState.moved = true;
@@ -201,11 +209,13 @@
       dragState.svg.setAttribute("viewBox", nextVb.join(" "));
       store.state.exploreViewBox = nextVb;
     });
-    document.addEventListener("mouseup", () => {
-      if (!dragState) return;
+    const endDrag = e => {
+      if (!dragState || (e && e.pointerId != null && e.pointerId !== dragState.pointerId)) return;
       dragState.wrap.classList.remove("dragging");
       dragState = null;
-    });
+    };
+    document.addEventListener("pointerup", endDrag);
+    document.addEventListener("pointercancel", endDrag);
   }
 
   root.FE.ui.exploreMap = {

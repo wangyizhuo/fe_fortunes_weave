@@ -673,21 +673,25 @@ def compute_marginal_gains(
     target_level: int | None = None,
     max_seeds: int | None = None,
 ) -> list[ClassMarginalGain]:
-    """计算最终方案中每个目标职业的精确边际收益（含该职业最优 减 去掉该职业后的最优，同终点等级与同乱数上限口径）。"""
+    """计算最终方案中每个目标职业的精确边际收益（严格按同等乱数 len(best.actions) 对比含该职业 vs 去掉该职业，
+    禁止用 target_level 截断导致少算 1 颗乱数虚增收益）。"""
     req_set = set(p.required)
     out: list[ClassMarginalGain] = []
     bb = best.breakdown
+    exact_seeds = len(best.actions)
     for cls in best.targets:
         sub_tg = tuple(t for t in best.targets if t != cls)
         sub_key = frozenset(sub_tg)
-        sub = by_set.get(sub_key)
-        if sub is None:
+        cached = by_set.get(sub_key)
+        # 仅当缓存方案恰好用掉同等乱数 exact_seeds 时才直接复用，否则严格按 exact_seeds 重算
+        if cached is not None and len(cached.actions) == exact_seeds:
+            sub = cached
+        else:
             sub = optimize_exam_timings(
-                p, sub_tg, policy, step_hints, target_level=target_level, max_seeds=max_seeds
+                p, sub_tg, policy, step_hints, target_level=None, max_seeds=exact_seeds
             )
         used_lv = sum(1 for a, c in best.actions if a == "升级" and c == cls)
         if sub is None:
-            # 去掉该职业后无合法方案（罕见），记相对 0 基准
             out.append(
                 ClassMarginalGain(
                     cls=cls,
@@ -702,6 +706,10 @@ def compute_marginal_gains(
                     delta_net=bb.net_without_mastery,
                     delta_objective=bb.objective,
                     used_levels=used_lv,
+                    seeds=exact_seeds,
+                    end_best=bb.end_level,
+                    end_sub=p.level,
+                    sub_actions=(),
                 )
             )
             continue
@@ -720,6 +728,10 @@ def compute_marginal_gains(
                 delta_net=round(bb.net_without_mastery - sb.net_without_mastery, 2),
                 delta_objective=round(bb.objective - sb.objective, 2),
                 used_levels=used_lv,
+                seeds=exact_seeds,
+                end_best=bb.end_level,
+                end_sub=sb.end_level,
+                sub_actions=sub.actions,
             )
         )
     return out

@@ -10,14 +10,17 @@ from planner import STATS
 
 
 def _walk(p, acts):
-    """每个乱数：(动作, 职业, 当时等级, 加点)；考试/跳过的加点为 None。"""
+    """每个乱数：(动作, 职业, 当时等级, 加点, 当时已有职业列表)；考试/跳过的加点为 None。"""
     out, lv = [], p.level
+    owned = list(p.owned)
     for k, (a, c) in enumerate(acts):
         if a == "升级":
-            out.append((a, c, lv, tuple(p.result(k, lv, c)[1])))
+            out.append((a, c, lv, tuple(p.result(k, lv, c)[1]), tuple(owned)))
             lv += 1
         else:
-            out.append((a, c, lv, None))
+            out.append((a, c, lv, None, tuple(owned)))
+            if c and c != "跳过" and c not in owned:
+                owned.append(c)
     return out
 
 
@@ -37,29 +40,75 @@ def gtxt(g):
     return " ".join(f"{s}{v:+d}" for s, v in zip(STATS, g) if v) or "一样"
 
 
+def seed_class_groups(p, step, lv, owned=None):
+    """计算单个乱数在全部可选职业下的完整可能排列（按成长分组，降序），及当前已有/全职业最佳。"""
+    owned_set = set(owned if owned is not None else p.owned)
+    pool = list(dict.fromkeys(list(p.owned) + list(getattr(p, "exam_options", ()) or ())))
+    grouped = {}
+    for cls in pool:
+        s, g = p.result(step, lv, cls)
+        key = (tuple(g), int(s))
+        if key not in grouped:
+            grouped[key] = {"g": list(g), "stats": [STATS[i] for i, v in enumerate(g) if v],
+                            "pts": sum(g), "w": int(s), "classes": []}
+        grouped[key]["classes"].append(cls)
+    groups = sorted(grouped.values(), key=lambda x: (-x["w"], -x["pts"], x["classes"][0]))
+
+    def _pick_best(filter_owned):
+        best = None
+        for grp in groups:
+            cands = [c for c in grp["classes"] if (c in owned_set)] if filter_owned else list(grp["classes"])
+            if not cands:
+                continue
+            cand = {"cls": cands[0], "classes": cands, "pts": grp["pts"], "w": grp["w"],
+                    "stats": grp["stats"], "g": grp["g"]}
+            if best is None or (cand["w"], cand["pts"]) > (best["w"], best["pts"]):
+                best = cand
+        return best
+
+    return {
+        "step": step + 1,
+        "lv": lv,
+        "roll": round(p.exam_value(step), 2),
+        "bestOwned": _pick_best(True),
+        "bestAll": _pick_best(False),
+        "groups": [
+            {"pts": grp["pts"], "w": grp["w"], "stats": grp["stats"], "classes": grp["classes"]}
+            for grp in groups
+        ],
+    }
+
+
 def seed_diff(p, acts_a, acts_b):
     """路线 A 减路线 B。两条要用同样多的乱数（不够长的按没有这个乱数算）。"""
     wa, wb = _walk(p, acts_a), _walk(p, acts_b)
     n = max(len(wa), len(wb))
+    end_a = p.level + sum(1 for a, _ in acts_a if a == "升级")
+    end_b = p.level + sum(1 for a, _ in acts_b if a == "升级")
     exam_seeds, class_seeds = [], []
     tot_lv = [0] * 9
     for k in range(n):
-        x = wa[k] if k < len(wa) else ("无", None, None, None)
-        y = wb[k] if k < len(wb) else ("无", None, None, None)
+        x = wa[k] if k < len(wa) else ("无", None, end_a, None, wa[-1][4] if wa else tuple(p.owned))
+        y = wb[k] if k < len(wb) else ("无", None, end_b, None, wb[-1][4] if wb else tuple(p.owned))
         ga, gb = x[3] or (0,) * 9, y[3] or (0,) * 9
         d = [i - j for i, j in zip(ga, gb)]
         tot_lv = [a + b for a, b in zip(tot_lv, d)]
         if (x[3] is None) != (y[3] is None):
+            non_lv = x[2] if x[3] is None else y[2]
+            non_owned = x[4] if x[3] is None else y[4]
+            sinfo = seed_class_groups(p, k, non_lv, non_owned)
             exam_seeds.append({"step": k, "a": x[1] if x[3] is None else f"{x[1]}升级", "b": y[1] if y[3] is None else f"{y[1]}升级",
-                               "lvA": x[2], "lvB": y[2], "roll": round(p.exam_value(k), 2),
-                               "lost": [STATS[i] for i, v in enumerate(gb if x[3] is None else ga) if v], **_pw(p, d)})
+                               "lvA": x[2], "lvB": y[2], "roll": sinfo["roll"],
+                               "lost": [STATS[i] for i, v in enumerate(gb if x[3] is None else ga) if v],
+                               "seedInfo": sinfo, **_pw(p, d)})
         elif x[3] is not None and d != [0] * 9:
             class_seeds.append({"step": k, "a": x[1], "b": y[1], "lvA": x[2], "lvB": y[2],
                                 "gA": [STATS[i] for i, v in enumerate(ga) if v], "gB": [STATS[i] for i, v in enumerate(gb) if v], **_pw(p, d)})
     fl = [a - b for a, b in zip(_floor_total(p, acts_a), _floor_total(p, acts_b))]
     tot = [a + b for a, b in zip(tot_lv, fl)]
     sum_g = lambda rows: [sum(r["g"][i] for r in rows) for i in range(9)]
-    return {"seeds": n, "examSeeds": exam_seeds, "examPart": _pw(p, sum_g(exam_seeds)),
+    return {"seeds": n, "seedsA": len(wa), "seedsB": len(wb), "endA": end_a, "endB": end_b,
+            "examSeeds": exam_seeds, "examPart": _pw(p, sum_g(exam_seeds)),
             "classSeeds": class_seeds, "classPart": _pw(p, sum_g(class_seeds)),
             "floorPart": _pw(p, fl), "total": _pw(p, tot)}
 
@@ -83,29 +132,87 @@ def explain(d, label_a="A", label_b="B"):
     return L
 
 
-def exam_seed_summary(d, label_a="路线A", label_b="路线B"):
-    """仅提取两条路线「考试/跳过用掉的乱数」差异，便于页面直观说明消耗了哪一个乱数。"""
-    out = []
+def exam_seed_detail(d, label_a="路线A", label_b="路线B"):
+    """按全局永久规则生成结构化等乱数对比说明：多升 N 级整体数值差 + 未升级乱数最佳职业 + 完整职业排列。"""
+    end_a, end_b = d.get("endA"), d.get("endB")
+    lv_diff = (end_a - end_b) if (end_a is not None and end_b is not None) else 0
+    tot = d.get("total") or {"g": [0] * 9, "pts": 0, "w": 0}
+    headline = ""
+    if lv_diff != 0:
+        if lv_diff > 0:
+            more_lbl, less_lbl = label_a, label_b
+            more_end, less_end = end_a, end_b
+            more_g, more_pts, more_w = tot["g"], tot["pts"], tot["w"]
+        else:
+            more_lbl, less_lbl = label_b, label_a
+            more_end, less_end = end_b, end_a
+            more_g, more_pts, more_w = [-x for x in tot["g"]], -tot["pts"], -tot["w"]
+        headline = (
+            f"同 {d['seeds']} 颗乱数：{more_lbl}多升 {abs(lv_diff)} 级（Lv{more_end} vs Lv{less_end}），"
+            f"整体数值差（{more_lbl}减{less_lbl}）：{gtxt(more_g)}（{more_pts:+d} 点 / {more_w:+d} 加权分）"
+        )
+    items = []
     for r in d.get("examSeeds") or []:
         step_no = r["step"] + 1
         roll = r["roll"]
         lost = "、".join(r.get("lost") or []) or "无"
         a_is_exam = "升级" not in str(r["a"])
+        sinfo = r.get("seedInfo") or {}
+        bo = sinfo.get("bestOwned")
+        ba = sinfo.get("bestAll")
         if a_is_exam:
-            if r["a"] is None:
-                part_a = f"{label_a}已停止规划（未用该乱数）"
-            else:
-                act_a = "跳过" if r["a"] == "跳过" else f"考{r['a']}"
-                part_a = f"{label_a}在 Lv{r['lvA']} 用来{act_a}"
-            part_b = f"{label_b}在 Lv{r['lvB']} 用来{r['b']}（涨 {lost}，{abs(r['pts'])} 点 / {abs(r['w'])} 加权分）"
-            out.append(f"第 {step_no} 个乱数（判定值 {roll}%）：{part_a}；{part_b}")
+            non_lbl, non_lv = label_a, r["lvA"]
+            non_act = "已停止规划" if r["a"] is None else ("跳过" if r["a"] == "跳过" else f"考{r['a']}")
+            up_lbl, up_lv, up_cls = label_b, r["lvB"], str(r["b"]).replace("升级", "")
         else:
-            part_a = f"{label_a}在 Lv{r['lvA']} 用来{r['a']}（涨 {lost}，{abs(r['pts'])} 点 / {abs(r['w'])} 加权分）"
-            if r["b"] is None:
-                part_b = f"{label_b}已停止规划（未用该乱数）"
-            else:
-                act_b = "跳过" if r["b"] == "跳过" else f"考{r['b']}"
-                part_b = f"{label_b}在 Lv{r['lvB']} 用来{act_b}"
-            out.append(f"第 {step_no} 个乱数（判定值 {roll}%）：{part_a}；{part_b}")
-    return out
+            non_lbl, non_lv = label_b, r["lvB"]
+            non_act = "已停止规划" if r["b"] is None else ("跳过" if r["b"] == "跳过" else f"考{r['b']}")
+            up_lbl, up_lv, up_cls = label_a, r["lvA"], str(r["a"]).replace("升级", "")
+        bo_txt = (
+            f"{'/'.join(bo['classes'][:3])}（{bo['pts']} 点 / {bo['w']} 加权分｜{'、'.join(bo['stats']) or '无'}）"
+            if bo else "—"
+        )
+        ba_txt = (
+            f"{'/'.join(ba['classes'][:3])}（{ba['pts']} 点 / {ba['w']} 加权分｜{'、'.join(ba['stats']) or '无'}）"
+            if ba else "—"
+        )
+        best_note = f"当前已有最佳 {bo_txt}" + (
+            f"；全职业上限 {ba_txt}" if (ba and bo and (ba["w"], ba["pts"]) > (bo["w"], bo["pts"])) else ""
+        )
+        line = (
+            f"第 {step_no} 颗乱数（{non_lbl} Lv{non_lv} 未升级·{non_act}，判定值 {roll}%；"
+            f"{up_lbl}在 Lv{up_lv} 用{up_cls}升级涨 {lost}，{abs(r['pts'])} 点 / {abs(r['w'])} 加权分）｜{best_note}"
+        )
+        items.append({
+            "step": step_no,
+            "roll": roll,
+            "nonLevelLabel": non_lbl,
+            "nonLevelLv": non_lv,
+            "nonLevelAction": non_act,
+            "levelLabel": up_lbl,
+            "levelLv": up_lv,
+            "levelClass": up_cls,
+            "levelStats": list(r.get("lost") or []),
+            "levelPts": abs(r["pts"]),
+            "levelW": abs(r["w"]),
+            "bestOwned": bo,
+            "bestAll": ba,
+            "groups": sinfo.get("groups") or [],
+            "line": line,
+        })
+    return {
+        "seeds": d["seeds"],
+        "endA": end_a,
+        "endB": end_b,
+        "levelDiff": lv_diff,
+        "headline": headline,
+        "items": items,
+    }
+
+
+def exam_seed_summary(d, label_a="路线A", label_b="路线B"):
+    """仅提取两条路线「考试/跳过用掉的乱数」差异，便于页面直观说明消耗了哪一个乱数与最佳可升级职业。"""
+    det = exam_seed_detail(d, label_a, label_b)
+    return [it["line"] for it in det["items"]]
+
 

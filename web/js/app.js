@@ -531,7 +531,7 @@
           const tpSet = new Set(store.state.exploreTypes || []);
           if (sp.type) tpSet.add(sp.type);
           store.state.exploreTypes = [...tpSet];
-          if (store.state.exploreOnlyBarterLack && !sp.hasBarterShortage) {
+          if (store.state.exploreOnlyBarterLack && !sp.hasBarterLack) {
             store.state.exploreOnlyBarterLack = false;
           }
           if (store.state.exploreHideVisited && store.state.exploreVisited && store.state.exploreVisited[sp.id]) {
@@ -595,8 +595,8 @@
         if (!ctxInfo) return;
         const info = EL.extractFwCollectItems(ctxInfo.spots, ctxInfo.rk);
         const script =
-          `localStorage.setItem("route",${JSON.stringify(info.routeKey)});` +
-          `localStorage.setItem("collect",JSON.stringify(${JSON.stringify(info.items)}));` +
+          `localStorage.setItem("map:route",${JSON.stringify(info.routeKey)});` +
+          `localStorage.setItem("collect:v1",JSON.stringify(${JSON.stringify(info.items)}));` +
           `location.hash="#c";location.reload();`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(script).then(() => {
@@ -1110,6 +1110,16 @@
         if (e.target.checked) cur.add(st);
         else cur.delete(st);
         store.state.classesStats = [...cur];
+        render();
+        return;
+      }
+      if (e.target.matches("[data-cls-mount]")) {
+        store.state.classesMountId = e.target.value;
+        render();
+        return;
+      }
+      if (e.target.matches("[data-cls-bond]")) {
+        store.state.classesMountBond = Number(e.target.value) || 1;
         render();
         return;
       }

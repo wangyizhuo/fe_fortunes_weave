@@ -10,7 +10,7 @@
 import json, os
 import run_plans as R
 from planner import STATS, gold_cost
-from compare import seed_diff, exam_seed_summary
+from compare import seed_diff, exam_seed_summary, exam_seed_detail
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -53,18 +53,21 @@ def run(p, targets, S=None, no_level=()):
                 train=p.train_ranks(acts), floor=fl, floorW=floor_w, lv_exam=lv_exam, used=used)
 
 
-def eq(p, ta, tb):
-    """11-25 Yizhuo：两条路线都在同样多的乱数（p.n_seeds）里走，直接比。"""
-    return run(p, ta), run(p, tb)
+def eq(p, ta, tb, S=None):
+    """11-25 Yizhuo：两条路线都在同样多的乱数（S 或 p.n_seeds）里走，直接比。"""
+    return run(p, ta, S=S), run(p, tb, S=S)
 
 
-def diff(a, b, p=None, label_a="考它", label_b="不考基准"):
+def diff(a, b, p=None, label_a="考它", label_b="基准"):
     out = {"g": [x - y for x, y in zip(a["g"], b["g"])], "total": a["total"] - b["total"],
            "net": round(a["net"] - b["net"], 1), "gold": a["gold"] - b["gold"], "train": a["train"] - b["train"],
            "floorW": a.get("floorW", 0) - b.get("floorW", 0),
            "seeds": len(a["acts"]), "endA": a["end"], "endB": b["end"]}
     if p is not None:
-        out["seedDiff"] = exam_seed_summary(seed_diff(p, a["acts"], b["acts"]), label_a, label_b)
+        sd = seed_diff(p, a["acts"], b["acts"])
+        det = exam_seed_detail(sd, label_a, label_b)
+        out["seedDiff"] = [it["line"] for it in det["items"]]
+        out["seedDiffDetail"] = det
     return out
 
 
@@ -152,10 +155,13 @@ def skip_mid(name, target):
             # 考进去却没用来升级：页面上会显示成「跳过」，金币按初级算，但保底照拿
             if not m["used"].get(c):
                 m["gold"] -= p.permit_gold[MID] - p.permit_gold["初级"]
+            sd_sm = seed_diff(q, r[0], rb[0])
+            det_sm = exam_seed_detail(sd_sm, f"改考{c}", "原跳过路线")
             d = {"g": [x - y for x, y in zip(m["g"], base["g"])], "pts": sum(m["g"]) - sum(base["g"]),
                  "total": round(m["total"] - base["total"], 1),
                  "floorPts": m["floorPts"] - base["floorPts"], "floorW": m["floorW"] - base["floorW"],
-                 "gold": m["gold"] - base["gold"], "seeds": S, "endA": m["end"], "endB": base["end"]}
+                 "gold": m["gold"] - base["gold"], "seeds": S, "endA": m["end"], "endB": base["end"],
+                 "seedDiff": [it["line"] for it in det_sm["items"]], "seedDiffDetail": det_sm}
             # 只用来排序/标记：规划器内部换算（加权分 + 转职保底 − 金币折算 − 段×每段扣分），页面不合成一个数
             inner = d["total"] + d["floorW"] - gold_cost(d["gold"], p.gold_per_pt) - o["ranks"] * R.TRAIN_PTS[R.tier_of(name)]
             later = [(x, c2) for x, (a2, c2) in enumerate(r[0]) if a2 == "考试" and x != st]
@@ -169,16 +175,17 @@ def skip_mid(name, target):
     return {"target": target, "seeds": S, "skips": out, "baseExams": [c for a, c in base_acts if a == "考试"]}
 
 
-def floor_only_option(P, bT, c, name, rec, blocked):
+def floor_only_option(P, bT, c, name, rec, blocked, S=None, base_label="基准"):
     """11-27 Yizhuo：显式评估「只考进该职业吃转职保底、全程不用它升级」的方案（如努蒂奴重装步兵只吃防保底、仍用飞鸵兵升级）。"""
     if not (getattr(P, "floors", None) or {}).get(c) or not bT:
         return None
     best = None
     sv_ea = getattr(P, "exam_at", None)
+    lim = S if S is not None else P.n_seeds
     try:
-        for st in range(P.n_seeds):
+        for st in range(lim):
             P.exam_at = {**(sv_ea or {}), st: c}
-            a_fo = run(P, [c], no_level=(c,))
+            a_fo = run(P, [c], S=S, no_level=(c,))
             if not a_fo or st >= len(a_fo["acts"]) or a_fo["acts"][st] != ("考试", c):
                 continue
             if st not in a_fo["floor"]:
@@ -192,9 +199,11 @@ def floor_only_option(P, bT, c, name, rec, blocked):
         return None
     _, st, a_fo = best
     lv = a_fo["lv_exam"][c][1]
-    dT = diff(a_fo, bT, P, f"仅吃{c}转职保底", "不考基准")
+    dT = diff(a_fo, bT, P, f"仅吃{c}转职保底", base_label)
     if rec and rec.raw_actions:
-        dT["seedDiffVsRoute"] = exam_seed_summary(seed_diff(P, a_fo["acts"], rec.raw_actions), f"仅吃{c}转职保底", "现在路线")
+        det_r = exam_seed_detail(seed_diff(P, a_fo["acts"], rec.raw_actions), f"仅吃{c}转职保底", "现在路线")
+        dT["seedDiffVsRoute"] = [it["line"] for it in det_r["items"]]
+        dT["seedDiffVsRouteDetail"] = det_r
     return {
         "cls": c, "tier": R._TIER_OF(c), "ok": True, "floorOnly": True, "lv": lv, "roll": round(P.exam_value(st), 2),
         "pct": P.exam_pct(c, lv), "pctNow": now_pct(name, c, lv),
@@ -209,12 +218,15 @@ def floor_only_option(P, bT, c, name, rec, blocked):
 @__import__("timing").timed("make_options.build（每人）")
 def build(name):
     T = R.TARGET[name]
+    req_list = list(R.REQUIRED.get(name, []))
+    base_label = f"仅考必考({'+'.join(req_list)})基准" if req_list else "不考新职业基准"
     out = {"name": name, "tier": R.tier_of(name), "level": R.current_state(name)[1], "target": T,
-           "owned": list(R.OWNED[name]), "required": list(R.REQUIRED.get(name, [])),
+           "owned": list(R.OWNED[name]), "required": req_list, "baselineLabel": base_label,
            "trainAllowed": R.TRAIN_ALLOWED[R.tier_of(name)], "options": []}
     pT, p45 = planner(name, T, True), planner(name, 45, True)
     rp = R.make_planner(name, T)
     rec = rp.rule_plan()
+    S_T = len(rec.raw_actions) if rec and rec.raw_actions else pT.n_seeds
     mid_ok = getattr(rp, "mid_trained", None)   # P1/P2 规则破例可以练的那个中级
     # 11-23 Yizhuo（「要先练 6 段的为什么需要考虑」）：不练技能的档位按规则算（不练，只有破例的那个中级可以练）；
     # 不练考不过的职业才用「先练够」的版本算出来，标「规则不考虑」，页面折起来
@@ -227,10 +239,10 @@ def build(name):
                 q.exam_req = dict(q.exam_req, **{mid_ok: (q.exam_req[mid_ok][0], 0)})
                 q.exam_chance = {k: v for k, v in (q.exam_chance or {}).items() if k != mid_ok}
     out["recommended"] = [c for a, c in rec.raw_actions if a == "考试" and c != "跳过" and c not in R.REQUIRED.get(name, [])]
-    # 现在规划器推荐的组合，和基准比（同一套计分）
+    # 现在规划器推荐的组合，和基准比（严格按同乱数长度 S_T）
     if out["recommended"]:
-        (rT, bT), (r45, b45) = eq(pR, out["recommended"], []), eq(pR45, out["recommended"], [])
-        dT = diff(rT, bT, pR, "推荐组合", "不考基准")
+        (rT, bT), (r45, b45) = eq(pR, out["recommended"], [], S=S_T), eq(pR45, out["recommended"], [])
+        dT = diff(rT, bT, pR, "推荐组合", base_label)
         d45 = diff(r45, b45) if r45 else None
         out["recRow"] = {"toT": dT, "after": None if d45 is None else {"g": [x - y for x, y in zip(d45["g"], dT["g"])],
                                                                         "total": d45["total"] - dT["total"], "net": round(d45["net"] - dT["net"], 1)}}
@@ -238,18 +250,20 @@ def build(name):
         if c in R.OWNED[name] or c in R.REQUIRED.get(name, []):
             continue
         P, P45, blocked = pR, pR45, False
-        (aT, bT), (a45, b45) = eq(P, [c], []), eq(P45, [c], [])
+        (aT, bT), (a45, b45) = eq(P, [c], [], S=S_T), eq(P45, [c], [])
         if P is not pT and (not aT or c not in aT["lv_exam"]):
             P, P45, blocked = pT, p45, True
-            (aT, bT), (a45, b45) = eq(P, [c], []), eq(P45, [c], [])
+            (aT, bT), (a45, b45) = eq(P, [c], [], S=S_T), eq(P45, [c], [])
         if not aT or c not in aT["lv_exam"]:
             out["options"].append({"cls": c, "tier": R._TIER_OF(c), "ok": False, "why": "到目标级前没有能考过的种子"})
             continue
         st, lv = aT["lv_exam"][c]
         ub = P.class_usage_breakdown(aT["acts"], c)
-        dT = diff(aT, bT, P, f"考{c}", "不考基准")
+        dT = diff(aT, bT, P, f"考{c}", base_label)
         if rec and rec.raw_actions:
-            dT["seedDiffVsRoute"] = exam_seed_summary(seed_diff(P, aT["acts"], rec.raw_actions), f"考{c}", "现在路线")
+            det_r = exam_seed_detail(seed_diff(P, aT["acts"], rec.raw_actions), f"考{c}", "现在路线")
+            dT["seedDiffVsRoute"] = [it["line"] for it in det_r["items"]]
+            dT["seedDiffVsRouteDetail"] = det_r
         d45 = diff(a45, b45) if a45 and c in a45["lv_exam"] else None
         after = None if d45 is None else {"g": [x - y for x, y in zip(d45["g"], dT["g"])], "total": d45["total"] - dT["total"],
                                           "net": round(d45["net"] - dT["net"], 1)}
@@ -263,7 +277,7 @@ def build(name):
             "ruleBlocked": blocked})
         # 若该职业存在转职保底且常规方案里用它升了级，额外列出「仅吃转职保底、升级不切它」方案供对比
         if ub["used"] > 0:
-            fo = floor_only_option(P, bT, c, name, rec, blocked)
+            fo = floor_only_option(P, bT, c, name, rec, blocked, S=S_T, base_label=base_label)
             if fo:
                 out["options"].append(fo)
     out["skipMid"] = [skip_mid(name, T)] + ([skip_mid(name, 45)] if T < 45 else [])

@@ -185,3 +185,51 @@ test("filterClasses matches official English class names case-insensitively", ()
   assert.deepEqual(CL.filterClasses(sample, { query: "VALKYRIUM" }).map(c => c.name), ["瓦尔基里姆"]);
 });
 
+test("applyMountBonusToClasses applies 1x to horse cavalry, 2x double bonus to Chariot, ignores infantry, and updates sort order", () => {
+  const rosinante = {
+    id: "RID_ロシナン",
+    name: "罗西南",
+    type: "马",
+    growthStages: [
+      { hp: 0, str: 0, mag: 0, spd: 0, dex: 5, def: 5, res: 0, lck: 0, cha: 0 },
+      { hp: 0, str: 0, mag: 0, spd: 5, dex: 5, def: 5, res: 0, lck: 0, cha: 0 },
+      { hp: 0, str: 0, mag: 0, spd: 5, dex: 5, def: 5, res: 5, lck: 0, cha: 0 },
+      { hp: 5, str: 0, mag: 0, spd: 5, dex: 5, def: 5, res: 5, lck: 0, cha: 0 },
+      { hp: 5, str: 0, mag: 0, spd: 5, dex: 5, def: 10, res: 5, lck: 0, cha: 0 },
+    ],
+  };
+  const sample = [
+    { name: "恶棍", tier: "中级", mountType: "", mountMultiplier: 0, growth: { hp: 0, spd: 10, dex: 5, def: 0, res: 0 }, growthTotal: 15 },
+    { name: "轻骑兵", tier: "中级", mountType: "马", mountMultiplier: 1, growth: { hp: 5, spd: 0, dex: 5, def: 5, res: 0 }, growthTotal: 15 },
+    { name: "战车兵", tier: "中级", mountType: "马", mountMultiplier: 2, growth: { hp: 5, spd: -5, dex: 5, def: 5, res: 0 }, growthTotal: 10 },
+  ];
+
+  // 罗西南 亲密 4 -> 轻骑兵 +25% (HP/速/技/防/魔防各+5), 战车兵 ×2 双倍 +50% (各+10), 恶棍不受影响
+  const enriched = CL.applyMountBonusToClasses(sample, [rosinante], { mountId: "RID_ロシナン", bondLevel: 4 });
+  const rogue = enriched.find(c => c.name === "恶棍");
+  const cav = enriched.find(c => c.name === "轻骑兵");
+  const chariot = enriched.find(c => c.name === "战车兵");
+
+  assert.equal(rogue.mountApplied, false);
+  assert.equal(rogue.effectiveGrowthTotal, 15);
+
+  assert.equal(cav.mountApplied, true);
+  assert.equal(cav.mountAppliedMultiplier, 1);
+  assert.equal(cav.mountBonusTotal, 25);
+  assert.equal(cav.effectiveGrowth.spd, 5);
+  assert.equal(cav.effectiveGrowthTotal, 40);
+
+  assert.equal(chariot.mountApplied, true);
+  assert.equal(chariot.mountAppliedMultiplier, 2);
+  assert.equal(chariot.mountBonusTotal, 50);
+  assert.equal(chariot.effectiveGrowth.hp, 15);
+  assert.equal(chariot.effectiveGrowth.spd, 5); // -5 + 10 = +5
+  assert.equal(chariot.effectiveGrowth.dex, 15);
+  assert.equal(chariot.effectiveGrowthTotal, 60);
+
+  // Sorting by growth:total ranks Chariot (60) > Cavalry (40) > Rogue (15)
+  const sorted = CL.groupClassesByTier(enriched, null, { key: "growth:total", dir: "desc" });
+  assert.deepEqual(sorted[0].classes.map(c => c.name), ["战车兵", "轻骑兵", "恶棍"]);
+});
+
+

@@ -134,6 +134,10 @@ class ClassMarginalGain:
     delta_net: float              # 扣除金币和训练后的纯能力净增量
     delta_objective: float        # 含精通激励的总目标增量
     used_levels: int              # 该职业在窗口内用来升级的次数（0 表示纯为转职保底/技能/替跳过而考）
+    seeds: int = 0                # 严格同等乱数个数
+    end_best: int = 0             # 含该职业方案的终点等级
+    end_sub: int = 0              # 去掉该职业方案的终点等级
+    sub_actions: tuple[tuple[str, str], ...] = ()  # 去掉该职业的同等乱数动作序列
 
 
 @dataclass(frozen=True)

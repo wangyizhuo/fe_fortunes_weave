@@ -31,8 +31,13 @@ from .two_stage_planner import (  # noqa: E402
     prepare_goal_first_planner,
 )
 
-# Yizhuo 已确认按新目标函数更新的角色（网页上默认预选 new_best，但仍保留旧基准对照并可随时改选）
-CONFIRMED_NEW_BEST = {"奇洛伊卡", "米迦艾拉", "杨界"}
+def _load_confirmed_new_best() -> set[str]:
+    import json
+    cfg_path = ROOT / "config" / "route_config.json"
+    if cfg_path.exists():
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+        return set(data.get("confirmedNewBest") or [])
+    return set()
 
 
 def _fmt_stat_diff(vec: list[int] | tuple[int, ...]) -> str:
@@ -258,16 +263,18 @@ def _pack_option(
     base_end_lv = baseline_summary.get("endLevel", end_lv)
     base_seeds = baseline_summary.get("seeds", seeds_used)
     seed_diff_list: list[str] = []
+    seed_diff_detail: dict[str, Any] | None = None
     if opt_id != "old_baseline" and base_acts is not None:
-        from compare import exam_seed_summary, seed_diff
-        seed_diff_list = exam_seed_summary(seed_diff(p, acts, base_acts), "此方案", "旧路线")
+        from compare import exam_seed_detail, seed_diff
+        seed_diff_detail = exam_seed_detail(seed_diff(p, acts, base_acts), "此方案", "旧路线")
+        seed_diff_list = [it["line"] for it in seed_diff_detail["items"]]
 
     if opt_id == "old_baseline":
-        scope_text = f"同终点等级 Lv{end_lv}（共升 {end_lv - p.level} 级 · 用 {seeds_used} 乱数 · 跳 {skips} 次 · 当前基准）"
+        scope_text = f"同 {seeds_used} 颗乱数（到 Lv{end_lv} · 升 {end_lv - p.level} 级 · 跳 {skips} 次 · 当前基准）"
     elif seeds_used == base_seeds and not seed_diff_list:
-        scope_text = f"同到 Lv{end_lv}（同样升 {end_lv - p.level} 级 · 用 {seeds_used} 乱数，与旧路线消耗相同乱数）"
+        scope_text = f"同 {seeds_used} 颗乱数（同到 Lv{end_lv} · 升 {end_lv - p.level} 级，与旧路线消耗相同乱数）"
     elif seeds_used == base_seeds and end_lv == base_end_lv:
-        scope_text = f"同到 Lv{end_lv}（同样升 {end_lv - p.level} 级 · 同用 {seeds_used} 乱数，考试/跳过乱数差异 {len(seed_diff_list)} 处）"
+        scope_text = f"同 {seeds_used} 颗乱数（同到 Lv{end_lv} · 升 {end_lv - p.level} 级，考试/跳过乱数差异 {len(seed_diff_list)} 处）"
     else:
         base_skips = sum(1 for a, c in (base_acts or ()) if a == "考试" and c == "跳过")
         scope_text = f"同到 Lv{end_lv}（同样升 {end_lv - p.level} 级）· 本方案用 {seeds_used} 乱数（跳 {skips} 次）vs 旧路线用 {base_seeds} 乱数（跳 {base_skips} 次）"
@@ -282,6 +289,7 @@ def _pack_option(
         "baselineEndLevel": base_end_lv,
         "baselineSeedsUsed": base_seeds,
         "seedDiff": seed_diff_list,
+        "seedDiffDetail": seed_diff_detail,
         "exams": exams,
         "skips": skips,
         "endLevel": end_lv,
@@ -426,15 +434,26 @@ def build_route_proposals() -> list[dict[str, Any]]:
             and list(best.breakdown.stat_vector) == old_tot_g
         )
 
+        from compare import exam_seed_detail, seed_diff
+        confirmed_set = _load_confirmed_new_best()
         marginals_packed = []
         for m in res.marginal_gains:
             ub = p_new.class_usage_breakdown(best.actions, m.cls)
+            m_det = (
+                exam_seed_detail(seed_diff(p_new, best.actions, m.sub_actions), f"考{m.cls}", f"不考{m.cls}")
+                if m.sub_actions
+                else None
+            )
             marginals_packed.append({
                 "cls": m.cls,
                 "isRequired": m.is_required,
                 "usedLevels": m.used_levels,
                 "strictUsedLevels": ub["strict"],
                 "tiedUsedLevels": ub["tied"],
+                "seeds": m.seeds,
+                "endBest": m.end_best,
+                "endSub": m.end_sub,
+                "levelDiff": m.end_best - m.end_sub,
                 "statDiff": list(m.delta_stat_vector),
                 "statDiffText": _fmt_stat_diff(m.delta_stat_vector),
                 "deltaPts": m.delta_pts,
@@ -445,6 +464,7 @@ def build_route_proposals() -> list[dict[str, Any]]:
                 "deltaMasteryLv": m.delta_mastery_lv,
                 "deltaNet": round(m.delta_net, 1),
                 "deltaObjective": round(m.delta_objective, 2),
+                "seedDiffDetail": m_det,
             })
 
         options: list[dict[str, Any]] = []
@@ -463,7 +483,7 @@ def build_route_proposals() -> list[dict[str, Any]]:
             default_pick: str | None = "new_best"
             status = "identical"
         else:
-            is_confirmed = name in CONFIRMED_NEW_BEST
+            is_confirmed = name in confirmed_set
             best_tag = (
                 "新最优（已确认默认）"
                 if is_confirmed

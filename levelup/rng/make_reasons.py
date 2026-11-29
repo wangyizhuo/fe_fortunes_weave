@@ -23,7 +23,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 from planner import STATS, plan_all, plan_gold, _TIER
 from fe_growth import exam_roll
 import timing
-from compare import seed_diff, explain, exam_seed_summary
+from compare import seed_diff, explain, exam_seed_summary, exam_seed_detail
 
 def stats_after(p, acts):
     """按动作走完的能力（含考进新职业时的保底）和到达的等级。"""
@@ -154,9 +154,11 @@ def route_part(p, pl):
             st2, lv2 = stats_after(p, a2)
             d = diff(p, st, st2)
             sd = seed_diff(p, acts, a2)
+            det = exam_seed_detail(sd, f"考{c}", f"不考{c}")
             d.update(gold=gold - g2, train=train - p.train_ranks(a2), lvDrop=lv2,
                      floorW=floor_w_now - p.floor_value(a2),
-                     seedDiff=exam_seed_summary(sd, f"考{c}", f"不考{c}"),
+                     seedDiff=[it["line"] for it in det["items"]],
+                     seedDiffDetail=det,
                      dropExams=[x for y, x in a2 if y == "考试" and x != "跳过"],
                      dropSkips=sum(1 for y, x in a2 if x == "跳过"))
             row["vsDrop"] = d
@@ -182,16 +184,17 @@ def mid_part(name, p, opts, route_classes):
         else:
             t = o["toT"]
             seed_diff_list = t.get("seedDiffVsRoute") if t.get("seedDiffVsRoute") is not None else (t.get("seedDiff") or [])
+            seed_diff_detail = t.get("seedDiffVsRouteDetail") if t.get("seedDiffVsRouteDetail") is not None else t.get("seedDiffDetail")
             if rec:
                 g = [x - y for x, y in zip(t["g"], rec["g"])]
                 row["vsRoute"] = {"g": g, "pts": sum(g), "w": t["total"] - rec["total"],
                                   "gold": t["gold"] - rec["gold"], "train": t.get("train", 0) - rec.get("train", 0),
                                   "seeds": t.get("seeds"), "endA": t.get("endA"), "endB": rec.get("endA"),
-                                  "seedDiff": seed_diff_list}
+                                  "seedDiff": seed_diff_list, "seedDiffDetail": seed_diff_detail}
             else:
                 row["vsRoute"] = {"g": t["g"], "pts": sum(t["g"]), "w": t["total"], "gold": t["gold"], "train": t.get("train", 0),
                                   "seeds": t.get("seeds"), "endA": t.get("endA"), "endB": t.get("endB"),
-                                  "seedDiff": seed_diff_list}
+                                  "seedDiff": seed_diff_list, "seedDiffDetail": seed_diff_detail}
             row.update(lv=o["lv"], roll=o["roll"], pctNow=o.get("pctNow"), pct=o.get("pct"), ranks=o.get("ranks", 0),
                        train=o.get("train", []))
             v = row["vsRoute"]
