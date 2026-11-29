@@ -176,3 +176,12 @@ test("filterClasses filters by family and summarizeClasses counts familyCounts",
   assert.equal(sum.familyCounts["斗士系"], 1);
 });
 
+test("filterClasses matches official English class names case-insensitively", () => {
+  const sample = [
+    { name: "剑客", enName: "Myrmidon", tier: "中级", usableSkills: ["剑术"] },
+    { name: "瓦尔基里姆", enName: "Valkyrium", tier: "最上级", usableSkills: ["黑魔术"] },
+  ];
+  assert.deepEqual(CL.filterClasses(sample, { query: "myrmidon" }).map(c => c.name), ["剑客"]);
+  assert.deepEqual(CL.filterClasses(sample, { query: "VALKYRIUM" }).map(c => c.name), ["瓦尔基里姆"]);
+});
+

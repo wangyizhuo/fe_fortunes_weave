@@ -69,9 +69,12 @@
       hoverEl.style.top = Math.round(top) + "px";
     }
 
+    const SEL = 'a.ent-link[data-ent-kind="skill"], [data-skill-hover]';
+
     function show(anchorEl) {
       if (!anchorEl || getCurrentView() === "skills") return;
-      const sk = lookupSkill(anchorEl.dataset.entName || anchorEl.textContent.trim());
+      const rawName = anchorEl.dataset.entName || anchorEl.dataset.skillHover || anchorEl.textContent.trim();
+      const sk = lookupSkill(rawName);
       if (!sk) return;
       if (timer) { clearTimeout(timer); timer = null; }
       anchor = anchorEl;
@@ -89,7 +92,7 @@
     }
 
     document.addEventListener("mouseover", e => {
-      const a = e.target.closest('a.ent-link[data-ent-kind="skill"]');
+      const a = e.target.closest(SEL);
       if (a) { show(a); return; }
       if (hoverEl && hoverEl.contains(e.target) && timer) {
         clearTimeout(timer);
@@ -97,7 +100,7 @@
       }
     });
     document.addEventListener("mouseout", e => {
-      const a = e.target.closest('a.ent-link[data-ent-kind="skill"]');
+      const a = e.target.closest(SEL);
       const to = e.relatedTarget;
       if (a && (!to || (!a.contains(to) && !hoverEl.contains(to)))) {
         scheduleHide();
@@ -106,14 +109,29 @@
       }
     });
     document.addEventListener("focusin", e => {
-      const a = e.target.closest('a.ent-link[data-ent-kind="skill"]');
+      const a = e.target.closest(SEL);
       if (a) show(a);
     });
     document.addEventListener("focusout", e => {
-      if (e.target.closest('a.ent-link[data-ent-kind="skill"]')) scheduleHide();
+      if (e.target.closest(SEL)) scheduleHide();
     });
-    window.addEventListener("scroll", () => { if (!hoverEl.hidden) hoverEl.hidden = true; }, true);
-    document.addEventListener("click", () => { if (!hoverEl.hidden) hoverEl.hidden = true; });
+    window.addEventListener("scroll", () => {
+      if (hoverEl.hidden) return;
+      if (!anchor || !anchor.isConnected) {
+        hoverEl.hidden = true;
+        anchor = null;
+        return;
+      }
+      const r = anchor.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0 || r.bottom <= 0 || r.top >= window.innerHeight || r.right <= 0 || r.left >= window.innerWidth) {
+        hoverEl.hidden = true;
+        anchor = null;
+      } else {
+        position(anchor);
+      }
+    }, true);
+    window.addEventListener("hashchange", () => { if (!hoverEl.hidden) { hoverEl.hidden = true; anchor = null; } });
+    document.addEventListener("click", () => { if (!hoverEl.hidden) { hoverEl.hidden = true; anchor = null; } });
   }
 
   root.FE.ui.skillHover = { initSkillHover };

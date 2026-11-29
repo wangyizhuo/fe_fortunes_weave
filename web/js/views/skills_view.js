@@ -57,7 +57,7 @@
     const list = sk.classSources || [];
     if (!list.length) return "";
     const chips = list.map(cs => {
-      const inner = `${U.esc(cs.cls)}<small>${U.esc(cs.tier)}·${U.esc(cs.how)}${cs.masteryExp ? " " + cs.masteryExp + "EXP" : ""}</small>`;
+      const inner = `${LL.formatBilingualHtml(reg, "class", cs.cls)}<small>${U.esc(cs.tier)}·${U.esc(cs.how)}${cs.masteryExp ? " " + cs.masteryExp + "EXP" : ""}</small>`;
       return LL.renderEntityLink(reg, "class", cs.cls, {
         className: "sk-cls-chip",
         title: `查看职业图鉴：${cs.cls}（${cs.tier}·${cs.how}）`,
@@ -151,7 +151,7 @@
 
     const focusBanner = focusName
       ? `<div class="ent-focus-bar">
-          <span>🎯 当前定位技能：<b>${U.esc(focusName)}</b>（链接已固定在地址栏，可直接收藏或分享）</span>
+          <span>🎯 当前定位技能：<b>${LL.formatBilingualHtml(reg, "skill", focusName)}</b>（链接已固定在地址栏，可直接收藏或分享）</span>
           <span class="ent-focus-acts">
             <a class="btn pri" href="#skills" data-sk-clear>显示全部技能</a>
             <button type="button" class="btn ghost" data-ent-back>← 返回上一页</button>
@@ -173,7 +173,7 @@
           ${tierSub ? `<div class="sk-tier-sub">${U.esc(tierSub)}</div>` : ""}
         </td>
         <td class="sk-c-name">
-          <div class="sk-name-line"><b class="sk-name">${LL.renderEntityLink(reg, "skill", sk.name, { className: "ent-self" })}</b>${sk.enName ? ` <span class="sk-en">${U.esc(sk.enName)}</span>` : ""} ${cmtBtn}</div>
+          <div class="sk-name-line"><b class="sk-name">${LL.renderEntityLink(reg, "skill", sk.name, { className: "ent-self", bilingual: false })}</b>${sk.enName ? ` <span class="sk-en">${U.esc(sk.enName)}</span>` : ""} ${cmtBtn}</div>
           <div class="sk-meta-line"><span class="cat-pill">${U.esc(sk.category)}</span>${SL.isDisplayableDiscipline(sk.discipline) ? ` <span class="cat-pill">${U.esc(sk.discipline)}</span>` : ""}${renderUnitTypeBadges(sk) ? ` ${renderUnitTypeBadges(sk)}` : ""}</div>
         </td>
         <td class="sk-c-scope">${renderScopePill(sk)}</td>

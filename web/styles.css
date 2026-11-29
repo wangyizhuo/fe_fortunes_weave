@@ -658,18 +658,26 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .ch-sk-cell { text-align: left; }
 .ch-sk-stack { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 
-.ch-sk-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px; font-size: 12px; line-height: 1.35; border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-decoration: none !important; white-space: nowrap; transition: filter .12s, outline-color .12s; }
+.ch-sk-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px; font-size: 12px; line-height: 1.35; border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-decoration: none !important; max-width: 100%; flex-wrap: wrap; transition: filter .12s, outline-color .12s; }
 .ch-sk-chip:hover { filter: brightness(0.96); outline: 1.5px solid var(--accent); }
 .ch-sk-chip.tier-S { background: #fff1f2; border-color: #fda4af; color: #9f1239; font-weight: 700; }
 .ch-sk-chip.tier-A { background: #fffbeb; border-color: #fcd34d; color: #92400e; font-weight: 600; }
 .ch-sk-chip.tier-B { background: var(--panel); border-color: var(--line); color: var(--ink); }
 .ch-sk-chip.tier-C { background: var(--bg); border-color: color-mix(in srgb, var(--line) 75%, transparent); color: var(--muted); }
 .ch-sk-chip.unlocked { box-shadow: inset 2.5px 0 0 var(--good); }
-.ch-sk-rt { display: inline-block; font-style: normal; font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 0 4px; border-radius: 3px; line-height: 1.4; }
+.ch-sk-rt { display: inline-block; font-style: normal; font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 0 4px; border-radius: 3px; line-height: 1.4; flex-shrink: 0; }
 .ch-sk-rt.rt-S { background: #be123c; color: #fff; }
 .ch-sk-rt.rt-A { background: #d97706; color: #fff; }
+.ch-sk-rt.rt-B { background: #64748b; color: #fff; }
+.ch-sk-rt.rt-C { background: #cbd5e1; color: #334155; }
 .ch-sk-rk { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
 .ch-sk-ok { font-style: normal; font-size: 11px; color: var(--good); font-weight: 800; }
+.cls-sk-link { cursor: pointer; }
+
+/* 全站双语英文副名（角色 / 职业 / 技能统一淡色次级排版） */
+.ent-en { font-size: 0.8em; font-weight: 400; color: var(--muted); font-family: var(--sans); letter-spacing: 0; }
+.who button[aria-pressed="true"] .ent-en { color: rgba(255, 255, 255, .82); }
+.cls-name .ent-en { display: inline-block; font-size: 11px; line-height: 1.2; margin-top: 1px; }
 
 /* 行内紧凑批注按钮 */
 .sk-cmt-btn { padding: 0 5px; font-size: 11px; line-height: 1.4; margin-left: auto; }
@@ -692,7 +700,7 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
   .pm-bar { padding: 7px 9px; margin-bottom: 8px; }
   .pm-tip { display: none; }
   .cls-tier-th, .cls-tier-cell { position: static !important; left: auto !important; }
-  .cls-name, .cls-sticky-th { left: 0 !important; min-width: 5.5em; max-width: 108px; }
+  .cls-name, .cls-sticky-th { left: 0 !important; min-width: 5.5em; max-width: 118px; }
   .cls-name b { font-size: 12.5px; }
   .cmt-float-composer { right: 8px; left: 8px; bottom: 8px; width: auto; }
 }

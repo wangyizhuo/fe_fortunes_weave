@@ -39,7 +39,7 @@
       if (fk === "other" && x.statusKey !== "other_route") return false;
       if (!q) return true;
       const hay = [
-        x.name, x.jpName, x.dietTier, x.condition, x.easiestRoute, x.secondRoute,
+        x.name, x.enName, x.jpName, x.dietTier, x.condition, x.easiestRoute, x.secondRoute,
         x.dietAffinityReason, ...(x.favoriteDishes || []),
       ].join(" ").toLowerCase();
       return hay.includes(q);

@@ -582,9 +582,9 @@
             const isLord = Boolean((r.char && r.char.isLord) || (RM.currentLord && r.name === RM.currentLord));
             return `<tr class="${needStop ? "cur" : ""}" data-next-row="${U.esc(r.name)}" data-tier="${U.esc(r.tier)}" data-strength="${U.esc(r.strengthTier)}">
               <td class="next-who">
-                <a href="#next" data-go="${U.slug(r.char)}"><b>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${U.esc(U.shortName(r.name))}</b></a>
+                <a href="#next" data-go="${U.slug(r.char)}"><b>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${LL.formatBilingualHtml(reg, "char", r.name, { label: U.shortName(r.name) })}</b></a>
                 <span class="next-badges">${renderPTierBadge(r.tier, r.priorityNote)}${renderStrengthBadge(r)}</span>
-                ${r.role ? `<span class="next-sub">${U.esc(r.role)} · ${LL.renderEntityLink(reg, "char", r.name, { label: "图鉴" })}</span>` : `<span class="next-sub">${LL.renderEntityLink(reg, "char", r.name, { label: "角色图鉴" })}</span>`}
+                ${r.role ? `<span class="next-sub">${U.esc(r.role)} · ${LL.renderEntityLink(reg, "char", r.name, { label: "图鉴", bilingual: false })}</span>` : `<span class="next-sub">${LL.renderEntityLink(reg, "char", r.name, { label: "角色图鉴", bilingual: false })}</span>`}
               </td>
               <td class="next-who"><b>Lv${r.curLv ?? "?"}</b> ${r.curClass ? clsLink(r.curClass) : "—"}<span class="next-sub">规划终点 Lv${r.endLevel ?? "?"}${r.char && r.char.stopAdv ? ` · 🛑 Lv${r.char.stopAdv.lv} 留作上级转职` : ""}</span></td>
               <td>${fmtImmediate(r.immediate)}</td>

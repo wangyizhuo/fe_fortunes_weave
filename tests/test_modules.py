@@ -143,6 +143,10 @@ class TestClassesModule(unittest.TestCase):
         self.assertIn("魔防", by_cls["重装步兵"]["disadvantageStats"])
         self.assertIn("魔", by_cls["萨满巫师"]["advantageStats"])
         self.assertIn("防", by_cls["萨满巫师"]["disadvantageStats"])
+        # 全 60 职业均应有官方英文名
+        self.assertEqual([c["name"] for c in d["classes"] if not (c.get("enName") or "").strip()], [])
+        self.assertEqual(by_cls["剑客"]["enName"], "Myrmidon")
+        self.assertEqual(by_cls["圣转神将"]["enName"], "The Avatar")
 
     def test_route_proposals_include_9stat_diffs_and_defaults(self):
         from modules.route.choice_builder import build_route_proposals
@@ -224,8 +228,11 @@ class TestSkillsModule(unittest.TestCase):
         self.assertEqual(c_by_name["蕾达"]["strengthTier"], "SS")
         self.assertEqual(c_by_name["伊欧"]["strengthTier"], "B")
         self.assertEqual(c_by_name["伊欧"]["dietrichPriority"], "P1")
-        # 全量技能均应有非空中文效果，不含占位血印「（隐藏）」，且每条技能角色来源不重复
+        # 全量技能均应有非空中文效果与官方英文名，全 63 角色均应有官方英文名，不含占位血印「（隐藏）」，且每条技能角色来源不重复
         self.assertEqual([s["name"] for s in d["skills"] if not (s.get("effect") or "").strip()], [])
+        self.assertEqual([s["name"] for s in d["skills"] if not (s.get("enName") or "").strip()], [])
+        self.assertEqual([c["name"] for c in d["characters"] if not (c.get("enName") or "").strip()], [])
+        self.assertEqual(by_name["永远之天冠"]["enName"], "Diadem of the Endless")
         self.assertNotIn("（隐藏）", by_name)
         for s in d["skills"]:
             chars_seen = [cs["char"] for cs in (s.get("charSources") or [])]

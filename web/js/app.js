@@ -159,8 +159,10 @@
         const btns = g.chars.map(c => {
           const slug = U.slug(c);
           const crown = c.isLord || (lord && c.name === lord) ? "★" : "";
+          const en = c.enName || LL.getEntityEnName(ENTITY_REGISTRY, "char", c.name);
+          const enSpan = en ? ` <span class="ent-en">${U.esc(en)}</span>` : "";
           const st = c.strengthTier ? ` <small class="who-st">${U.esc(c.strengthTier)}</small>` : "";
-          return `<button type="button" data-who="${slug}" aria-pressed="${store.state.focus === slug}">${crown}${U.esc(U.shortName(c.name))}${st}</button>`;
+          return `<button type="button" data-who="${slug}" aria-pressed="${store.state.focus === slug}">${crown}${U.esc(U.shortName(c.name))}${enSpan}${st}</button>`;
         }).join("");
         return `<span class="who-grp" data-who-tier="${U.esc(g.tier)}"><span class="rec ${cls}">${U.esc(g.tier)}</span>${btns}</span>`;
       }).join("");

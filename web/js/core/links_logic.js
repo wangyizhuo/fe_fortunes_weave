@@ -66,33 +66,55 @@
   }
 
   /**
-   * 根据模块数据构建三大实体规范索引表（用于校验超链接不出现死链）。
+   * 根据模块数据构建三大实体规范索引表（用于校验超链接不出现死链，并缓存中英双语映射）。
    */
   function buildEntityRegistry(sources) {
     const src = sources || {};
     const chars = new Set();
     const classes = new Set();
     const skills = new Set();
+    const enNames = { char: new Map(), class: new Map(), skill: new Map() };
+    const enToCanon = { char: new Map(), class: new Map(), skill: new Map() };
+
+    const addEn = (kind, canon, en) => {
+      const e = String(en || "").trim();
+      if (!canon || !e) return;
+      if (!enNames[kind].has(canon)) enNames[kind].set(canon, e);
+      const low = e.toLowerCase();
+      if (!enToCanon[kind].has(low)) enToCanon[kind].set(low, canon);
+    };
 
     for (const c of src.characters || []) {
-      if (c && c.name) chars.add(String(c.name).trim());
+      if (c && c.name) {
+        const n = String(c.name).trim();
+        chars.add(n);
+        addEn("char", n, c.enName);
+      }
     }
     for (const c of src.classes || []) {
-      if (c && c.name) classes.add(String(c.name).trim());
+      if (c && c.name) {
+        const n = String(c.name).trim();
+        classes.add(n);
+        addEn("class", n, c.enName);
+      }
     }
     for (const s of src.skills || []) {
-      if (s && s.name) skills.add(String(s.name).trim());
+      if (s && s.name) {
+        const n = String(s.name).trim();
+        skills.add(n);
+        addEn("skill", n, s.enName);
+      }
     }
 
     const sortedClasses = [...classes, ...Object.keys(CLASS_ALIASES)]
       .filter((v, i, a) => v && a.indexOf(v) === i)
       .sort((a, b) => b.length - a.length);
 
-    return { chars, classes, skills, sortedClasses };
+    return { chars, classes, skills, sortedClasses, enNames, enToCanon };
   }
 
   /**
-   * 将原始名称（含别名、括号附注如「哥莱亚斯（满好感）」）解析为图鉴内的规范名称；不存在则返回 null。
+   * 将原始名称（含别名、英文名、括号附注如「哥莱亚斯（满好感）」）解析为图鉴内的规范名称；不存在则返回 null。
    */
   function resolveEntity(registry, kind, rawName) {
     if (!registry || !rawName) return null;
@@ -109,17 +131,51 @@
     const aliasMap = kind === "class" ? CLASS_ALIASES : kind === "char" ? CHAR_ALIASES : null;
     if (aliasMap && aliasMap[raw] && set.has(aliasMap[raw])) return aliasMap[raw];
 
+    const enMap = registry.enToCanon && registry.enToCanon[kind];
+    if (enMap) {
+      const hit = enMap.get(raw.toLowerCase());
+      if (hit && set.has(hit)) return hit;
+    }
+
     // 剥离尾部括号附注（如「哥莱亚斯（满好感）」）后再匹配
     const stripped = raw.replace(/[（(][^）)]*[）)]\s*$/, "").trim();
     if (stripped && stripped !== raw) {
       if (set.has(stripped)) return stripped;
       if (aliasMap && aliasMap[stripped] && set.has(aliasMap[stripped])) return aliasMap[stripped];
+      if (enMap) {
+        const hit = enMap.get(stripped.toLowerCase());
+        if (hit && set.has(hit)) return hit;
+      }
     }
     return null;
   }
 
   /**
+   * 查询实体规范英文名（无则返回空字符串）。
+   */
+  function getEntityEnName(registry, kind, rawName) {
+    if (!registry || !registry.enNames || !registry.enNames[kind]) return "";
+    const canon = resolveEntity(registry, kind, rawName);
+    if (!canon) return "";
+    return registry.enNames[kind].get(canon) || "";
+  }
+
+  /**
+   * 格式化中英双语显示片段（中文主名 + 淡色英文副名）。
+   */
+  function formatBilingualHtml(registry, kind, rawName, opts) {
+    const o = opts || {};
+    const label = o.label != null ? String(o.label) : String(rawName ?? "").trim();
+    if (o.bilingual === false) return U.esc(label);
+    const en = o.enName != null ? String(o.enName).trim() : getEntityEnName(registry, kind, rawName);
+    if (!en || label.toLowerCase().includes(en.toLowerCase())) return U.esc(label);
+    const sep = o.breakLine ? "<br>" : " ";
+    return `${U.esc(label)}${sep}<span class="ent-en">${U.esc(en)}</span>`;
+  }
+
+  /**
    * 渲染单个实体超链接；若实体不在图鉴索引中则退化为安全转义文本，绝不产生死链。
+   * 默认为角色 / 职业 / 技能自动附加中英双语副名（可通过 opts.bilingual = false 关闭）。
    */
   function renderEntityLink(registry, kind, rawName, opts) {
     const o = opts || {};
@@ -143,10 +199,23 @@
 
     const href = buildEntityHref(kind, canon);
     const cls = ["ent-link", `ent-${kind}`, o.className || ""].filter(Boolean).join(" ");
-    const title = o.title || `查看${ENTITY_LABELS[kind] || "图鉴"}：${canon}`;
-    const inner = o.innerHtml != null ? o.innerHtml : U.esc(linkText);
+    const enName = getEntityEnName(registry, kind, canon);
+    // 技能链接由全站自定义 Hover 卡片承接，默认不输出原生 title 以避免双 tooltip 互相遮挡
+    const defaultTitle = kind === "skill"
+      ? ""
+      : `查看${ENTITY_LABELS[kind] || "图鉴"}：${canon}${enName ? ` (${enName})` : ""}`;
+    const title = o.title !== undefined ? o.title : defaultTitle;
+    const titleAttr = title ? ` title="${U.esc(title)}"` : "";
+    const inner = o.innerHtml != null
+      ? o.innerHtml
+      : formatBilingualHtml(registry, kind, canon, {
+          label: linkText,
+          enName,
+          bilingual: o.bilingual,
+          breakLine: o.breakLine,
+        });
     const extra = o.extraAttrs ? " " + o.extraAttrs : "";
-    return `<a href="${U.esc(href)}" class="${U.esc(cls)}" data-ent-kind="${U.esc(kind)}" data-ent-name="${U.esc(canon)}" title="${U.esc(title)}"${extra}>${inner}</a>${U.esc(trailingNote)}`;
+    return `<a href="${U.esc(href)}" class="${U.esc(cls)}" data-ent-kind="${U.esc(kind)}" data-ent-name="${U.esc(canon)}"${titleAttr}${extra}>${inner}</a>${U.esc(trailingNote)}`;
   }
 
   /**
@@ -188,6 +257,8 @@
     buildEntityHref,
     buildEntityRegistry,
     resolveEntity,
+    getEntityEnName,
+    formatBilingualHtml,
     renderEntityLink,
     linkifyList,
     linkifyClassText,

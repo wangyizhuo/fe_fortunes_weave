@@ -84,7 +84,8 @@
     "lck": 0,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Commoner"
   },
   {
    "id": "cls-5",
@@ -138,7 +139,8 @@
     "lck": 0,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Noble"
   },
   {
    "id": "cls-6",
@@ -198,7 +200,8 @@
     "lck": 0,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Gladiator"
   },
   {
    "id": "cls-7",
@@ -257,7 +260,8 @@
     "lck": 3,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Hunter"
   },
   {
    "id": "cls-8",
@@ -318,7 +322,8 @@
     "lck": 3,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Soldier"
   },
   {
    "id": "cls-9",
@@ -381,7 +386,8 @@
     "lck": 5,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Ornius Rider"
   },
   {
    "id": "cls-10",
@@ -443,7 +449,8 @@
     "lck": 5,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Diviner"
   },
   {
    "id": "cls-11",
@@ -505,7 +512,8 @@
     "lck": 3,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Myrmidon"
   },
   {
    "id": "cls-12",
@@ -568,7 +576,8 @@
     "lck": 0,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Brigand"
   },
   {
    "id": "cls-13",
@@ -629,7 +638,8 @@
     "lck": 3,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Pugilist"
   },
   {
    "id": "cls-14",
@@ -690,7 +700,8 @@
     "lck": 5,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Archer"
   },
   {
    "id": "cls-15",
@@ -753,7 +764,8 @@
     "lck": 5,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Rogue"
   },
   {
    "id": "cls-16",
@@ -817,7 +829,8 @@
     "lck": 0,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Armored Knight"
   },
   {
    "id": "cls-17",
@@ -879,7 +892,8 @@
     "lck": 8,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Light Cavalry"
   },
   {
    "id": "cls-18",
@@ -972,7 +986,8 @@
     "lck": 3,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Charioteer"
   },
   {
    "id": "cls-19",
@@ -1035,7 +1050,8 @@
     "lck": 5,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Armored Ornius Rider"
   },
   {
    "id": "cls-20",
@@ -1096,7 +1112,8 @@
     "lck": 10,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Wing Soldier"
   },
   {
    "id": "cls-21",
@@ -1160,7 +1177,8 @@
     "lck": 8,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Shaman"
   },
   {
    "id": "cls-22",
@@ -1224,7 +1242,8 @@
     "lck": 10,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Priest"
   },
   {
    "id": "cls-23",
@@ -1286,7 +1305,8 @@
     "lck": 4,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Shido"
   },
   {
    "id": "cls-24",
@@ -1350,7 +1370,8 @@
     "lck": 1,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Warrior"
   },
   {
    "id": "cls-25",
@@ -1411,7 +1432,8 @@
     "lck": 6,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Sniper"
   },
   {
    "id": "cls-26",
@@ -1474,7 +1496,8 @@
     "lck": 6,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Forest Knight"
   },
   {
    "id": "cls-27",
@@ -1537,7 +1560,8 @@
     "lck": 1,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Dreadnought"
   },
   {
    "id": "cls-28",
@@ -1600,7 +1624,8 @@
     "lck": 9,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Bardinger"
   },
   {
    "id": "cls-29",
@@ -1664,7 +1689,8 @@
     "lck": 10,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Ovate"
   },
   {
    "id": "cls-30",
@@ -1728,7 +1754,8 @@
     "lck": 13,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Bishop"
   },
   {
    "id": "cls-31",
@@ -1797,7 +1824,8 @@
     "lck": 6,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Caladrius"
   },
   {
    "id": "cls-32",
@@ -1864,7 +1892,8 @@
     "lck": 12,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Dragoon"
   },
   {
    "id": "cls-33",
@@ -1931,7 +1960,8 @@
     "lck": 13,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Troubadour"
   },
   {
    "id": "cls-34",
@@ -1997,7 +2027,8 @@
     "lck": 1,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Guardian"
   },
   {
    "id": "cls-35",
@@ -2062,7 +2093,8 @@
     "lck": 1,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Blacksmith"
   },
   {
    "id": "cls-36",
@@ -2130,7 +2162,8 @@
     "lck": 9,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Cataphract"
   },
   {
    "id": "cls-37",
@@ -2197,7 +2230,8 @@
     "lck": 7,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Ranger"
   },
   {
    "id": "cls-38",
@@ -2262,7 +2296,8 @@
     "lck": 6,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Dancer"
   },
   {
    "id": "cls-39",
@@ -2323,7 +2358,8 @@
     "lck": 4,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Elephant Rider"
   },
   {
    "id": "cls-40",
@@ -2385,7 +2421,8 @@
     "lck": 6,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Swordmaster"
   },
   {
    "id": "cls-41",
@@ -2448,7 +2485,8 @@
     "lck": 6,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "High Savant"
   },
   {
    "id": "cls-42",
@@ -2512,7 +2550,8 @@
     "lck": 2,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Battlemaster"
   },
   {
    "id": "cls-43",
@@ -2575,7 +2614,8 @@
     "lck": 2,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "War Monk"
   },
   {
    "id": "cls-44",
@@ -2636,7 +2676,8 @@
     "lck": 8,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Bow Adept"
   },
   {
    "id": "cls-45",
@@ -2699,7 +2740,8 @@
     "lck": 8,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Bow Knight"
   },
   {
    "id": "cls-46",
@@ -2762,7 +2804,8 @@
     "lck": 9,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Shadow Seeker"
   },
   {
    "id": "cls-47",
@@ -2825,7 +2868,8 @@
     "lck": 2,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Sentinel"
   },
   {
    "id": "cls-48",
@@ -2888,7 +2932,8 @@
     "lck": 2,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Castle Knight"
   },
   {
    "id": "cls-49",
@@ -2951,7 +2996,8 @@
     "lck": 11,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Orichaldia"
   },
   {
    "id": "cls-50",
@@ -3016,7 +3062,8 @@
     "lck": 10,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Great Knight"
   },
   {
    "id": "cls-51",
@@ -3079,7 +3126,8 @@
     "lck": 14,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Celestial Trooper"
   },
   {
    "id": "cls-52",
@@ -3142,7 +3190,8 @@
     "lck": 14,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Bau Lord"
   },
   {
    "id": "cls-53",
@@ -3205,7 +3254,8 @@
     "lck": 12,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Druid"
   },
   {
    "id": "cls-54",
@@ -3268,7 +3318,8 @@
     "lck": 16,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Wiseman"
   },
   {
    "id": "cls-55",
@@ -3331,7 +3382,8 @@
     "lck": 15,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "Valkyrium"
   },
   {
    "id": "cls-56",
@@ -3393,7 +3445,8 @@
     "lck": 8,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "The Blade"
   },
   {
    "id": "cls-57",
@@ -3455,7 +3508,8 @@
     "lck": 8,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "The Apsara"
   },
   {
    "id": "cls-58",
@@ -3519,7 +3573,8 @@
     "lck": 5,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "The Eternal"
   },
   {
    "id": "cls-59",
@@ -3582,7 +3637,8 @@
     "lck": 5,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "The Godhand"
   },
   {
    "id": "cls-60",
@@ -3645,7 +3701,8 @@
     "lck": 12,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "The Calamity"
   },
   {
    "id": "cls-61",
@@ -3708,7 +3765,8 @@
     "lck": 4,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "The Trident"
   },
   {
    "id": "cls-62",
@@ -3772,7 +3830,8 @@
     "lck": 13,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "The Cavalier"
   },
   {
    "id": "cls-63",
@@ -3837,7 +3896,8 @@
     "lck": 19,
     "cha": 0
    },
-   "minStatsSrc": "yuphastemple.com 2026-11-16"
+   "minStatsSrc": "yuphastemple.com 2026-11-16",
+   "enName": "The Avatar"
   }
  ]
 }

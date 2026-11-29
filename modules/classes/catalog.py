@@ -124,6 +124,7 @@ def load_classes_catalog(classes_path: str | Path = DEFAULT_CLASSES_PATH) -> dic
         normalized.append({
             "id": raw.get("id") or "",
             "name": raw["name"],
+            "enName": raw.get("enName") or "",
             "tier": tier,
             "tierKey": raw.get("tierKey") or "",
             "limit": raw.get("limit"),

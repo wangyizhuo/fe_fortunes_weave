@@ -4136,6 +4136,39 @@
     "魔力增幅+": {
       "enName": "Amplify Magic+",
       "effect": "战斗后令自身下次战斗前攻击 +7（触发率 = 魔/2%）。"
+    },
+    "勇气之天冠": {
+      "enName": "Diadem of Valor"
+    },
+    "永远之天冠": {
+      "enName": "Diadem of the Endless"
+    },
+    "使徒之天冠": {
+      "enName": "Diadem of the Apostle"
+    },
+    "再生之天冠": {
+      "enName": "Diadem of Revival"
+    },
+    "大地之天冠": {
+      "enName": "Diadem of the Earth"
+    },
+    "天秤之天冠": {
+      "enName": "Diadem of Balance"
+    },
+    "孤高之天冠": {
+      "enName": "Diadem of Reflection"
+    },
+    "束缚之天冠": {
+      "enName": "Diadem of Fetters"
+    },
+    "胜者之天冠": {
+      "enName": "Diadem of the Victor"
+    },
+    "预言者之冠": {
+      "enName": "Diadem of the Augur"
+    },
+    "魂魄之天冠": {
+      "enName": "Diadem of Duality"
     }
   }
 }
