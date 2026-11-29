@@ -351,3 +351,56 @@ test("passableExamChoices preserves tier and collectEarlyExamShortcuts filters o
   assert.equal(scs[0].diffText, "防+1");
   assert.equal(scs[0].slot.key, "1");
 });
+
+test("summarizeExamPasses and summarizeL45ExamPasses count passes by tier, character, level, and done state", () => {
+  const chars = [
+    {
+      name: "迪托利希", tier: "P0", level: 25, curClass: "剑客", owned: ["剑客"], planFrom: 25,
+      steps: [
+        { key: "1", src: "plan", exam: false, cls: "剑客", frm: 25, gains: ["力"], cnt: 1, score: 5, opts: [{ classes: ["剑客"], owned: [true], gains: ["力"], cnt: 1, score: 5 }] },
+        { key: "2", src: "plan", exam: true, cls: "恶棍", pct: 100, roll: 40.0, opts: [] },
+      ],
+      l45: { steps: [{ lv: 26, exam: "恶棍" }, { lv: 35, exam: "侍道" }] },
+    },
+    {
+      name: "米迦艾拉", tier: "P0", level: 29, curClass: "斗士", owned: ["斗士"], planFrom: 29,
+      steps: [
+        { key: "1", src: "plan", exam: true, cls: "剑客", pct: 100, roll: 17.8, opts: [] },
+        { key: "2", src: "plan", exam: true, cls: "", pct: null, roll: 52.8, opts: [] },
+      ],
+      stopAdv: { lv: 34, reason: "留作上级转职" },
+      l45: { steps: [{ lv: 29, exam: "剑客" }, { lv: 33, exam: "跳过" }, { lv: 35, exam: "锻造师" }] },
+    },
+  ];
+  const classTierMap = { "恶棍": "中级", "剑客": "中级", "侍道": "上级", "锻造师": "上级" };
+  const s1 = RL.summarizeExamPasses(chars, {}, {}, { classTierMap });
+  assert.equal(s1.total, 3);
+  assert.equal(s1.remaining, 3);
+  assert.equal(s1.byTier["中级"].total, 2);
+  assert.equal(s1.byTier["初级"].total, 1);
+  assert.equal(s1.totalGold, 1300);
+  assert.deepEqual(s1.entries.map(e => `${e.name}@Lv${e.lv}:${e.passTier}`), [
+    "迪托利希@Lv26:中级",
+    "米迦艾拉@Lv29:中级",
+    "米迦艾拉@Lv29:初级",
+  ]);
+  assert.equal(s1.reservedAdv.length, 1);
+  assert.equal(s1.reservedAdv[0].lv, 34);
+
+  // Ticking one exam done decrements remaining count and remainingGold
+  const U = require("../js/core/utils.js");
+  const prog = { [U.keyOf(chars[0], chars[0].steps[1])]: { done: true } };
+  const s2 = RL.summarizeExamPasses(chars, prog, {}, { classTierMap });
+  assert.equal(s2.total, 3);
+  assert.equal(s2.done, 1);
+  assert.equal(s2.remaining, 2);
+  assert.equal(s2.remainingGold, 800);
+
+  // Lv45 summary includes Advanced Licenses (3000G each)
+  const l45 = RL.summarizeL45ExamPasses(chars, { classTierMap });
+  assert.equal(l45.total, 5);
+  assert.equal(l45.byTier["初级"].total, 1);
+  assert.equal(l45.byTier["中级"].total, 2);
+  assert.equal(l45.byTier["上级"].total, 2);
+  assert.equal(l45.totalGold, 7300);
+});

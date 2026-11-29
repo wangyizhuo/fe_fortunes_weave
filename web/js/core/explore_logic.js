@@ -230,7 +230,7 @@
       add("q", query);
       add("scope", o.scope === "all" ? "all" : "current");
     }
-    return `https://fireemblem.top/maps?${params.join("&")}`;
+    return `https://fireemblem.top/zh-CN/maps?${params.join("&")}`;
   }
 
   return {

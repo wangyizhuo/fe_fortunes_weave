@@ -70,7 +70,7 @@
         : `<span class="exp-tier t-P2">探索 P2</span>`;
       return `<tr>
         <td>${renderWeaponTierBadge(w.tier, w.reason, w.forge)}${prioMap}</td>
-        <td><b>${IL.highlightMatch(w.name, q)}</b>${w.forge ? ` <span class="hint">${U.esc(w.forge)}</span>` : ""}${w.jp ? `<br><span class="jp">${U.esc(w.jp)}</span>` : ""}</td>
+        <td><b>${IL.highlightMatch(w.name, q)}</b>${w.en ? ` <span class="ent-en">${IL.highlightMatch(w.en, q)}</span>` : ""}${w.forge ? ` <span class="hint">${U.esc(w.forge)}</span>` : ""}</td>
         <td><span class="cat-pill">${U.esc(w.type)}</span>${w.rank ? ` <span class="hint">${U.esc(w.rank)}</span>` : ""}</td>
         <td class="note" style="font-family:var(--mono);font-size:12px">${U.esc(statsStr || "—")}</td>
         <td class="note">${IL.highlightMatch(w.effect || w.description || "—", q)}</td>
@@ -98,13 +98,13 @@
 
     const shopHtml = (tab === "all" || tab === "shops") ? (
       shopRes.towns.length ? shopRes.towns.map(t => `<details class="char" open data-cmt-target="items:shop:${U.esc(t.cn)}" data-cmt-label="商店 · ${U.esc(t.cn)}">
-        <summary><h3>${IL.highlightMatch(t.cn, q)}</h3><span>${U.esc(t.jp.replace("-武器屋", ""))}${t.en ? " · " + U.esc(t.en) : ""} · ${t.items.length} 件 ${cmtBtn(`items:shop:${t.cn}`, `商店 · ${t.cn}`)}</span></summary>
+        <summary><h3>${IL.highlightMatch(t.cn, q)}</h3><span>${t.en ? U.esc(t.en) + " · " : ""}${t.items.length} 件 ${cmtBtn(`items:shop:${t.cn}`, `商店 · ${t.cn}`)}</span></summary>
         <div class="sec"><div class="scroll"><table>
           <tr><th>类别</th><th>评级</th><th>物品</th><th class="n">价格</th><th class="n">库存</th><th>备注 / 评级简评</th><th>来源</th></tr>
           ${t.items.map(it => `<tr${it.weaponTier === "SS" || it.weaponTier === "S" ? ' class="cur"' : ""}>
             <td><span class="cat-pill">${U.esc(it.cat)}</span></td>
             <td>${it.weaponTier ? renderWeaponTierBadge(it.weaponTier, it.weaponReason, it.weaponForge) : `<span class="hint">—</span>`}</td>
-            <td><b>${IL.highlightMatch(it.cn, q)}</b> <span class="jp">${U.esc(it.jp)}</span></td>
+            <td><b>${IL.highlightMatch(it.cn, q)}</b>${it.en ? ` <span class="ent-en">${IL.highlightMatch(it.en, q)}</span>` : ""}</td>
             <td class="n">${it.price != null ? it.price.toLocaleString() + "G" : "—"}</td>
             <td class="n">${it.stock === "1" ? `<span class="one">1</span>` : U.esc(it.stock || "—")}</td>
             <td class="note">${IL.highlightMatch(it.note, q)}${it.weaponReason ? `${it.note ? " · " : ""}<span class="hint">【${U.esc(it.weaponTier)}评】${U.esc(it.weaponReason)}</span>` : ""}</td>
@@ -121,7 +121,7 @@
         ${barterRes.map(x => `<tr${x.weaponTier === "SS" || x.weaponTier === "S" ? ' class="cur"' : ""}>
           <td><span class="cat-pill">${U.esc(x.type)}</span></td>
           <td>${x.weaponTier ? renderWeaponTierBadge(x.weaponTier, x.weaponReason, x.weaponForge) : `<span class="hint">—</span>`}</td>
-          <td><b>${IL.highlightMatch(x.cn, q)}</b> <span class="jp">${U.esc(x.jp)}</span></td>
+          <td><b>${IL.highlightMatch(x.cn, q)}</b>${x.en ? ` <span class="ent-en">${IL.highlightMatch(x.en, q)}</span>` : ""}</td>
           <td>${IL.highlightMatch(x.cost, q)}</td>
           <td class="hint">${U.esc(x.location || "帝都达格席翁 · 范达尔商会")}</td>
           <td class="note">${IL.highlightMatch(x.note, q)}${x.weaponReason ? `${x.note ? " · " : ""}<span class="hint">【${U.esc(x.weaponTier)}评】${U.esc(x.weaponReason)}</span>` : ""}</td>
@@ -132,11 +132,11 @@
     const matHtml = (tab === "all" || tab === "materials") ? `<section class="alerts" data-cmt-target="items:materials" data-cmt-label="道具 · 采集材料反查">
       <div class="ct" style="align-items:center"><h2>采集 / 钓鱼材料反查表（${matRes.length} 种材料 → 可兑换装备）</h2><span class="r">${cmtBtn("items:materials", "道具 · 采集材料反查")}</span></div>
       ${matRes.length ? `<div class="scroll"><table>
-        <tr><th>材料（原名）</th><th class="n">用途数</th><th>可兑换装备与数量</th></tr>
+        <tr><th>材料</th><th class="n">用途数</th><th>可兑换装备与数量</th></tr>
         ${matRes.map(m => `<tr>
           <td><b>${IL.highlightMatch(m.material, q)}</b></td>
           <td class="n">${m.usedIn.length}</td>
-          <td class="note">${m.usedIn.map(u => `${u.weaponTier ? renderWeaponTierBadge(u.weaponTier) : ""}${IL.highlightMatch(u.cn, q)}（×${u.qty}${u.note ? "，" + U.esc(u.note) : ""}）`).join("；")}</td>
+          <td class="note">${m.usedIn.map(u => `${u.weaponTier ? renderWeaponTierBadge(u.weaponTier) : ""}${IL.highlightMatch(u.cn, q)}${u.en ? ` <span class="ent-en">${IL.highlightMatch(u.en, q)}</span>` : ""}（×${u.qty}${u.note ? "，" + U.esc(u.note) : ""}）`).join("；")}</td>
         </tr>`).join("")}
       </table></div>` : `<p class="txt">没有匹配的采集材料。</p>`}
     </section>` : "";

@@ -181,6 +181,7 @@
       focusTarget,
       routeData: DATA.route,
       affinityData: DATA.affinity,
+      classesData: DATA.classes,
       skillsData: DATA.skills,
     };
 

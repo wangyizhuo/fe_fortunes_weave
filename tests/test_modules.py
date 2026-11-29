@@ -83,6 +83,8 @@ class TestItemsModule(unittest.TestCase):
         )
 
     def test_build_items_data_schema_and_reverse_index(self):
+        import json as _json
+        import re as _re
         d = build_items_data()
         self.assertEqual(d["module"], "items")
         self.assertGreater(d["summary"]["townCount"], 10)
@@ -91,10 +93,21 @@ class TestItemsModule(unittest.TestCase):
         self.assertEqual(d["summary"]["ratedWeaponCount"], 38)
         barter_by_cn = {b["cn"]: b for b in d["barter"]}
         self.assertEqual(barter_by_cn["雷电剑"]["weaponTier"], "SS")
+        self.assertEqual(barter_by_cn["雷电剑"]["en"], "Levin Sword")
         self.assertEqual(barter_by_cn["伏力萨"]["weaponTier"], "S")
+        self.assertEqual(barter_by_cn["伏力萨"]["en"], "Flyssa")
         mats = {m["material"]: m for m in d["materials"]}
-        self.assertIn("バク", mats)
-        self.assertGreaterEqual(mats["バク"]["totalUses"], 2)
+        self.assertIn("巴谷", mats)
+        self.assertGreaterEqual(mats["巴谷"]["totalUses"], 2)
+        self.assertIn("辉光鱼", mats)
+        # 全部武器与装备必须有英文名，且整个 items.json 不含任何日文假名
+        for w in d["weaponTiers"]["weapons"]:
+            self.assertTrue(w.get("en"), f"强榜武器缺少英文名: {w['name']}")
+        for t in d["towns"]:
+            for it in t["items"]:
+                self.assertTrue(it.get("en"), f"商店物品缺少英文名: {it['cn']}")
+        kana_hits = _re.findall(r"[\u3040-\u30ff]+", _json.dumps(d, ensure_ascii=False))
+        self.assertEqual(kana_hits, [], f"items.json 不应包含任何日文假名: {kana_hits[:10]}")
 
 
 class TestRouteConfigAndBugfixes(unittest.TestCase):

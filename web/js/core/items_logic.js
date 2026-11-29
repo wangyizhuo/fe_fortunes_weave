@@ -13,11 +13,11 @@
     const out = [];
     let totalItems = 0;
     for (const t of towns || []) {
-      const townHit = q && ((t.cn || "") + (t.en || "") + (t.jp || "")).toLowerCase().includes(q);
+      const townHit = q && ((t.cn || "") + (t.en || "")).toLowerCase().includes(q);
       const items = (t.items || []).filter(it =>
         (cat === "全部" || it.cat === cat) &&
         (!wt || it.weaponTier === wt) &&
-        (!q || townHit || ((it.cn || "") + (it.jp || "") + (it.note || "") + (it.weaponTier || "") + (it.weaponReason || "")).toLowerCase().includes(q))
+        (!q || townHit || ((it.cn || "") + (it.en || "") + (it.note || "") + (it.weaponTier || "") + (it.weaponReason || "")).toLowerCase().includes(q))
       );
       if (!items.length) continue;
       totalItems += items.length;
@@ -33,7 +33,7 @@
     return (barter || []).filter(x =>
       (cat === "全部" || x.type === cat || (cat === "道具" && x.type === "戒指")) &&
       (!wt || x.weaponTier === wt) &&
-      (!q || ((x.cn || "") + (x.jp || "") + (x.cost || "") + (x.note || "") + (x.location || "") + (x.weaponTier || "") + (x.weaponReason || "")).toLowerCase().includes(q))
+      (!q || ((x.cn || "") + (x.en || "") + (x.cost || "") + (x.note || "") + (x.location || "") + (x.weaponTier || "") + (x.weaponReason || "")).toLowerCase().includes(q))
     );
   }
 
@@ -47,7 +47,7 @@
       const usedIn = (m.usedIn || []).filter(u =>
         (cat === "全部" || u.type === cat || (cat === "道具" && u.type === "戒指")) &&
         (!wt || u.weaponTier === wt) &&
-        (!q || matHit || ((u.cn || "") + (u.jp || "") + (u.note || "") + (u.location || "") + (u.weaponTier || "")).toLowerCase().includes(q))
+        (!q || matHit || ((u.cn || "") + (u.en || "") + (u.note || "") + (u.location || "") + (u.weaponTier || "")).toLowerCase().includes(q))
       );
       if (!usedIn.length) continue;
       out.push({ ...m, usedIn });
@@ -62,7 +62,7 @@
     return (weapons || []).filter(w =>
       (cat === "全部" || w.type === cat) &&
       (!wt || w.tier === wt) &&
-      (!q || ((w.name || "") + (w.repoName || "") + (w.jp || "") + (w.type || "") + (w.effect || "") + (w.reason || "") + (w.description || "") + (w.shopPlaces || []).join(" ")).toLowerCase().includes(q))
+      (!q || ((w.name || "") + (w.en || "") + (w.repoName || "") + (w.type || "") + (w.effect || "") + (w.reason || "") + (w.description || "") + (w.shopPlaces || []).join(" ")).toLowerCase().includes(q))
     );
   }
 

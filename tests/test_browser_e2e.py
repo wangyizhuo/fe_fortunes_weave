@@ -155,18 +155,20 @@ class TestBrowserE2E(unittest.TestCase):
                       const sw = document.documentElement.scrollWidth;
                       const txt = document.querySelector('#view')?.textContent || '';
                       const badWords = ['undefined', 'NaN', '[object Object]'].filter(w => txt.includes(w));
+                      const kanaMatches = txt.match(/[\\u3040-\\u30ff]+/g) || [];
                       const entLinks = [...document.querySelectorAll('#view a[data-ent-kind]')].map(a => ({
                         kind: a.dataset.entKind,
                         name: a.dataset.entName,
                         href: a.getAttribute('href') || '',
                       }));
-                      return { overflow: sw > vw + 1 ? sw : 0, badWords, textLen: txt.trim().length, entLinks };
+                      return { overflow: sw > vw + 1 ? sw : 0, badWords, kanaMatches: [...new Set(kanaMatches)].slice(0, 8), textLen: txt.trim().length, entLinks };
                     }""",
                     width,
                 )
                 self.assertGreater(check["textLen"], 50, f"[{width}px #{tab}] 页面渲染内容为空")
                 self.assertEqual(check["overflow"], 0, f"[{width}px #{tab}] 页面横向溢出 {check['overflow']}px > {width}px")
                 self.assertEqual(check["badWords"], [], f"[{width}px #{tab}] 页面出现异常文字: {check['badWords']}")
+                self.assertEqual(check["kanaMatches"], [], f"[{width}px #{tab}] 页面不允许出现日文假名: {check['kanaMatches']}")
                 for lk in check["entLinks"]:
                     k = lk["kind"]
                     seen_link_kinds.add(k)
@@ -218,7 +220,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.fill("#affQuery", "")
         page.wait_for_timeout(50)
 
-        # 2) 道具 / 材料采集：点一级导航切换 + 武器评级总榜 + 分类筛选 + 材料反查搜索
+        # 2) 道具 / 材料采集：点一级导航切换 + 武器评级总榜（中英双语）+ 分类筛选 + 纯中文材料反查搜索
         page.click('#domains a[data-domain="items"]')
         page.wait_for_selector("#itemQuery")
         items_init_txt = page.inner_text("#view")
@@ -227,8 +229,10 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(100)
         wt_txt = page.inner_text("#view")
         self.assertIn("雷电剑", wt_txt)
+        self.assertIn("Levin Sword", wt_txt)
         self.assertIn("净化剑", wt_txt)
         self.assertIn("伏力萨", wt_txt)
+        self.assertIn("Flyssa", wt_txt)
         page.click('button[data-item-tab="all"]')
         page.click('button[data-item-cat="教本"]')
         page.wait_for_timeout(100)
@@ -236,11 +240,12 @@ class TestBrowserE2E(unittest.TestCase):
 
         page.click('button[data-item-cat="全部"]')
         page.click('button[data-item-tab="materials"]')
-        page.fill("#itemQuery", "バク")
+        page.fill("#itemQuery", "巴谷")
         page.wait_for_timeout(100)
         mat_txt = page.inner_text("#view")
         self.assertIn("采集 / 钓鱼材料反查表", mat_txt)
         self.assertIn("斩马刀", mat_txt)
+        self.assertIn("Zanbato", mat_txt)
 
         # 2.5) 探索规划：采集材料缺口交叉验证表 + 铁枪 P0 + 高显眼世界地图标记 + 缺口直达定位
         page.click('#domains a[data-domain="explore"]')
@@ -287,16 +292,16 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(80)
         vb_after_zoom = page.locator("#expMapSvg").get_attribute("viewBox")
         self.assertNotEqual(vb_after_zoom, vb_before, "点击放大按钮应正常缩放地图")
-        # 优先使用 fireemblem.top/maps 自带素材与路线规划超链接（含 chapter + fame + focus/material 参数）
+        # 优先使用 fireemblem.top/zh-CN/maps 自带素材与路线规划超链接（含 chapter + fame + focus/material 参数）
         self.assertGreaterEqual(
-            page.locator('a[href^="https://fireemblem.top/maps?chapter="]').count(),
+            page.locator('a[href^="https://fireemblem.top/zh-CN/maps?chapter="]').count(),
             10,
-            "探索页应生成多处 fireemblem.top/maps 深度超链接",
+            "探索页应生成多处 fireemblem.top/zh-CN/maps 深度超链接",
         )
         self.assertGreaterEqual(
-            page.locator('a[href^="https://fireemblem.top/maps?"][href*="material="]').count(),
+            page.locator('a[href^="https://fireemblem.top/zh-CN/maps?"][href*="material="]').count(),
             4,
-            "缺口材料表应生成 fireemblem.top/maps 素材路线规划直达链接",
+            "缺口材料表应生成 fireemblem.top/zh-CN/maps 素材路线规划直达链接",
         )
         page.click('button[data-exp-preset="p0_gather"]')
         page.wait_for_timeout(80)
@@ -549,6 +554,13 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("天翼兵 Wing Soldier（Lv21", plan_txt)
         self.assertIn("Lv34 留作上级转职停止", plan_txt)
         self.assertIn("严格更优", plan_txt)
+        # 验证「考试券总体需求统计」模块渲染（总计张数、初级/中级分类、逐人及多少级后）
+        passes_txt = page.inner_text("#sec-plan-passes")
+        self.assertIn("考试券总体需求统计", passes_txt)
+        self.assertIn("初级考试券", passes_txt)
+        self.assertIn("中级考试券", passes_txt)
+        self.assertIn("Lv26 后", passes_txt)
+        self.assertIn("预留上级考试券", passes_txt)
 
         # 聚焦迪托利希：验证 Lv35+ 出现上级职业考试选项（侍道 / 勇士 / 游侠）及「含上级职业」提示
         page.click('#who button[data-who="dietrich"]')

@@ -43,6 +43,7 @@
     const cmtSum = CL.summarizeComments(planComments);
     const charByName = new Map(CH.map(c => [c.name, c]));
     const skillsCharByName = new Map((((ctx && ctx.skillsData && ctx.skillsData.characters) || [])).map(ch => [ch.name, ch]));
+    const classTierMap = Object.fromEntries((((ctx && ctx.classesData && ctx.classesData.classes) || [])).map(cl => [cl.name, cl.tier]));
 
     const walkOf = c => RL.walk(c, prog, info);
     const remainOf = (c, w) => RL.remain(c, w, ST);
@@ -54,6 +55,60 @@
       PM ? PM.renderCommentBtn(state, targetId, targetLabel, { text: btnLabel || "批注" }) : "";
     const renderCommentThread = (targetId, targetLabel) =>
       PM ? PM.renderCommentThread(state, targetId, targetLabel, view) : "";
+
+    function renderExamPassesBox(passSum, opts) {
+      const o = opts || {};
+      const title = o.title || "🎫 考试券总体需求统计";
+      const targetId = o.targetId || "plan:exam-passes";
+      const targetLabel = o.targetLabel || title;
+      const hashNav = o.hashNav || "#plan";
+      const showDoneCol = o.showDoneCol !== false;
+      const tierPills = (passSum.tierList || []).map(tb =>
+        `<div><small>${U.esc(tb.label)}（${tb.unitGold}G）</small><b>${tb.total} 张${tb.done ? ` <small class="hint">剩 ${tb.remaining}</small>` : ""}</b></div>`
+      ).join("");
+      const reservedNote = (passSum.reservedAdv || []).length
+        ? `<p class="hint" style="margin:6px 0 0">🛑 <b>预留上级考试券（3000G）：</b>${passSum.reservedAdv.map(r => `${chLink(r.name, true)}（<b>Lv${r.lv} 后</b>，${U.esc(r.reason)}）`).join("、")}。</p>`
+        : "";
+      const rowsHtml = (passSum.entries || []).map(e => {
+        const pCls = e.pTier === "P0" ? "r1" : e.pTier === "P1" ? "r2" : "r3";
+        const targetHtml = e.isSkip
+          ? `<span class="hint">跳过消耗乱数（任意初级）</span>`
+          : `<b>${clsLink(e.cls)}</b>${e.roll != null ? ` <small class="hint">判定 ${e.roll}%${e.pct != null ? ` / 估 ${e.pct}%` : ""}</small>` : ""}`;
+        const statusCell = showDoneCol
+          ? `<td>${e.done ? `<span class="ok">✓ 已完成</span>` : `<span class="rec r2">待考</span>`}</td>`
+          : "";
+        return `<tr class="${e.done ? "vis" : ""}">
+          <td class="n"><b>Lv${e.lv} 后</b></td>
+          <td><a href="${hashNav}" data-go="${U.slug(e.char)}"><b>${U.esc(U.shortName(e.name))}</b></a> <span class="rec ${pCls}">${U.esc(e.pTier)}</span></td>
+          <td><span class="cat-pill">${U.esc(e.passLabel)}</span></td>
+          <td>${targetHtml}</td>
+          <td class="n">${e.gold.toLocaleString()}G</td>
+          ${statusCell}
+        </tr>`;
+      }).join("");
+      const charDigest = (passSum.byChar || []).map(cb => {
+        const parts = cb.items.map(it => `Lv${it.lv}后·${it.isSkip ? "跳过(初级)" : `${it.cls}(${it.passTier})`}`).join("、");
+        return `<span><b>${U.esc(U.shortName(cb.name))}</b>×${cb.total}（${U.esc(parts)}）</span>`;
+      }).join(" ｜ ");
+      return `<section class="alerts" id="${U.esc(o.secId || "sec-exam-passes")}" data-cmt-target="${U.esc(targetId)}" data-cmt-label="${U.esc(targetLabel)}">
+        <div class="pm-sec-head">
+          <h2>${U.esc(title)}（共 <b>${passSum.total}</b> 张${passSum.done ? ` · 还需 <b>${passSum.remaining}</b> 张` : ""} · 预算 <b>${passSum.totalGold.toLocaleString()}G</b>${passSum.done ? ` / 剩 ${passSum.remainingGold.toLocaleString()}G` : ""}）</h2>
+          ${renderCommentBtn(targetId, targetLabel, "批注考试券")}
+        </div>
+        ${renderCommentThread(targetId, targetLabel)}
+        <div class="lvsum" style="margin:6px 0 8px">
+          <div class="hi"><small>总计需要考试券</small><b>${passSum.total} 张${passSum.done ? `（剩 ${passSum.remaining}）` : ""}</b></div>
+          ${tierPills}
+          <div><small>手形总预算</small><b>${passSum.totalGold.toLocaleString()}G</b></div>
+        </div>
+        ${passSum.entries.length ? `<div class="scroll"><table class="ovt">
+          <tr><th class="n">多少级后</th><th>角色</th><th>考试券类型</th><th>考什么职业 / 用途</th><th class="n">费用</th>${showDoneCol ? "<th>状态</th>" : ""}</tr>
+          ${rowsHtml}
+        </table></div>` : `<p class="txt">当前规划不需要额外考试券。</p>`}
+        ${charDigest ? `<p class="hint" style="margin:6px 0 0;line-height:1.6"><b>按角色汇总：</b>${charDigest}</p>` : ""}
+        ${reservedNote}
+      </section>`;
+    }
 
     function fmtExamRate(e, withLabel = false) {
       if (!e || e.pct == null) return withLabel ? "成功率未知" : "估 —";
@@ -630,7 +685,14 @@
           <div class="cfoot">${c.steps.length ? `<span>按现在的选择到 Lv${w.endLevel} 还会升 <b>${rm.lv}</b> 级、涨 <b>${rm.cnt}</b> 点，加权分 <b>${rm.sc}</b>。<a href="#plan" data-go="${U.slug(c)}">看完整路线</a></span>` : ""}${stateHtml(c, w)}</div>
         </article>`;
       }).join("");
-      return `<p class="lede">按优先级（P0 → P1 → P2）总览全员当前 Lv 与下一个跳过 / 转职 / 练习技能步骤；下方展开每人最近 3 步详情。点击任意角色名或职业名均可直接跳转对应图鉴。</p>${overviewTableHtml}${gateHtml}${alertsHtml}<div class="grid">${cards}</div>` + notesBox([
+      const nextPassSum = RL.summarizeExamPasses(visibleChars, prog, info, { classTierMap, permitGold: RM.permitGold });
+      const nextPassHtml = `<section class="alerts" id="sec-next-passes">
+        <details class="more">
+          <summary><b>🎫 考试券总体需求统计</b>：共 <b>${nextPassSum.total}</b> 张（还需 <b>${nextPassSum.remaining}</b> 张 · ${nextPassSum.tierList.map(tb => `${tb.label} ×${tb.total}`).join(" + ")} · 预算 ${nextPassSum.totalGold.toLocaleString()}G${nextPassSum.reservedAdv.length ? `｜另有 ${nextPassSum.reservedAdv.length} 人预留上级转职` : ""}）—— 点击展开逐人/等级明细</summary>
+          <div style="margin-top:8px">${renderExamPassesBox(nextPassSum, { title: "到目标级 · 考试券逐级明细", targetId: "next:exam-passes", targetLabel: "下一步 · 考试券总体需求统计", secId: "sec-next-passes-inner", hashNav: "#next" })}</div>
+        </details>
+      </section>`;
+      return `<p class="lede">按优先级（P0 → P1 → P2）总览全员当前 Lv 与下一个跳过 / 转职 / 练习技能步骤；下方展开每人最近 3 步详情。点击任意角色名或职业名均可直接跳转对应图鉴。</p>${overviewTableHtml}${nextPassHtml}${gateHtml}${alertsHtml}<div class="grid">${cards}</div>` + notesBox([
         "做完一步点「✓ 做完了」，等级、总览表和已完成状态会自动往后推。",
         "考试步骤把游戏里显示的成功率填进来，页面会直接判断能不能过：<b>判定值</b>低于游戏显示的成功率才过（等于也算失败）。考试不管过不过都消耗一个种子。",
         N_PTS,
@@ -683,6 +745,14 @@
         return `<tr><td><a href="#plan" data-go="${U.slug(c)}">${isLord ? "★ " : ""}${U.esc(U.shortName(c.name))}</a>${c.tier ? ` <span class="rec ${c.tier === "P0" ? "r1" : c.tier === "P1" ? "r2" : "r3"}">${c.tier}</span>` : ""} ${renderStrengthBadge(c)}</td><td class="n">Lv${c.planFrom}→${c.planTo}${c.stopAdv ? ` <small class="hint">🛑</small>` : ""}</td><td class="n"><b>${a.ws}</b></td><td class="n">${ap}</td><td class="n ${dv >= 3 ? "up" : dv <= -3 ? "dn" : ""}">${U.sgn(dv)}</td><td class="note">${exs.length ? exs.join("、") : "不转新职业"}${skips ? `；跳过 ${skips} 次` : ""}${c.stopAdv ? `；Lv${c.stopAdv.lv} 留作上级转职停止` : ""}</td></tr>`;
       }).join("");
       const ovBox = `<section class="alerts" id="sec-plan-ov" data-cmt-target="plan:overview" data-cmt-label="到目标级 · 路线一览"><div class="pm-sec-head"><h2>路线一览（到目标级）</h2>${renderCommentBtn("plan:overview", "到目标级 · 路线一览", "批注一览")}</div>${renderCommentThread("plan:overview", "到目标级 · 路线一览")}<div class="scroll"><table class="ovt"><tr><th>角色</th><th class="n">等级</th><th class="n">加权分</th><th class="n">点数</th><th class="n">比平均</th><th>要考的职业</th></tr>${ovRows}</table></div></section>`;
+      const planPassSum = RL.summarizeExamPasses(sortedVisible, prog, info, { classTierMap, permitGold: RM.permitGold });
+      const planPassBox = renderExamPassesBox(planPassSum, {
+        title: "🎫 到目标级 · 考试券总体需求统计",
+        targetId: "plan:exam-passes",
+        targetLabel: "到目标级 · 考试券总体需求统计",
+        secId: "sec-plan-passes",
+        hashNav: "#plan",
+      });
 
       const odd = [];
       const shortFlag = t => t.replace(/到 Lv\d+ (只)?涨 /, " +").replace(/，平均 ([\d.]+)/, "（平均 $1").replace(/（权重 (\d)）/, "，权重 $1").replace(/，明显偏(高|低).*$/, "）");
@@ -871,7 +941,7 @@
       const stopTxt = RM.stopOnBadAtOrAfter ? `；Lv${RM.stopOnBadAtOrAfter} 及以后遇到很差的乱数时，假定留作上级职业转职并停止后续规划` : "";
       const p0GoldTxt = RM.p0IgnoreGold ? " P0 角色不计手形金币成本，预设选数值最高的方案。" : "";
 
-      return `<p class="lede">每人到目标级（${maxLvTxt}${stopTxt}）的推荐路线、终点能力和考试安排。改了某一步的职业，数字会即时重算。</p>${decBox}${ovBox}${oddBox}<div class="grid one">${cards}</div>${balBox}` + notesBox([
+      return `<p class="lede">每人到目标级（${maxLvTxt}${stopTxt}）的推荐路线、终点能力和考试安排。改了某一步的职业，数字会即时重算。</p>${decBox}${ovBox}${planPassBox}${oddBox}<div class="grid one">${cards}</div>${balBox}` + notesBox([
         N_PTS,
         "<b>体格阈值</b>（所有人）：力量每涨到 5 的倍数，体格 +1，那一级额外 +3 分，已算进加权分和路线选择。",
         `<b>跳过条件与优先级</b>：${skipDesc}${tierDesc}${RM.requireMidRule ? " 每人都要考进一个中级职业（已有中级的算满足）。" : ""}${p0GoldTxt}`,
@@ -938,8 +1008,18 @@
           <div class="sec"><h4>Lv45 时比现在多</h4><p class="txt">${U.esc(L.add.map((v, i) => (v ? ST[i] + "+" + v : "")).filter(Boolean).join(" "))}</p></div>
         </article>`;
       }).join("");
+      const l45PassSum = RL.summarizeL45ExamPasses(list, { classTierMap, permitGold: RM.permitGold });
+      const l45PassBox = renderExamPassesBox(l45PassSum, {
+        title: "🎫 到 Lv45 · 考试券总体需求统计（含上级考试券）",
+        targetId: "l45:exam-passes",
+        targetLabel: "到 Lv45 · 考试券总体需求统计",
+        secId: "sec-l45-passes",
+        hashNav: "#l45",
+        showDoneCol: false,
+      });
       return `<p class="lede">到 Lv45 的最优路线，可转一次上级职业（按当前名声 Lv${RM.renown ?? "?"} 与技能差距约束，待名声升至 Lv8 后将解锁更多上级职业）。</p>
         <section class="alerts"><h2>一览</h2><div class="scroll"><table><tr><th>角色</th><th class="n">等级</th><th class="n">点数</th><th class="n">加权分</th><th>上级</th><th class="n">按目标级走差几分</th></tr>${rows}</table></div></section>
+        ${l45PassBox}
         <div class="grid one">${cards}</div>` + notesBox([N_PTS, `上级手形按 ${advGold}G 算，每人最多考一次上级，仅纳入当前名声（Lv${RM.renown ?? "?"}）已解锁的上级职业。`]);
     }
 
