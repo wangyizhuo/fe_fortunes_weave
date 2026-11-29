@@ -477,14 +477,15 @@
       "params": {
         "cost": 5,
         "mt": 13,
-        "hit": "Set to 50%",
+        "hit": "固定50%",
         "crit": 0,
         "rng": 1
       },
       "effectEn": "Sets unit's Hit% to 50."
     },
     "剑术的奥妙": {
-      "enName": "Swordfaire"
+      "enName": "Swordfaire",
+      "effect": "装备剑时，命中/回避 +10、攻击 +3。"
     },
     "劈刺": {
       "enName": "Spike",
@@ -521,7 +522,7 @@
       "params": {
         "cost": 7,
         "mt": 7,
-        "hit": "Halved",
+        "hit": "减半",
         "crit": 0,
         "rng": 1
       },
@@ -676,7 +677,8 @@
       "effectEn": "When equipped with a bow, unit can counter adjacent foes during combat. Trigger % = 50."
     },
     "反击的号令": {
-      "enName": "Counter Order"
+      "enName": "Counter Order",
+      "effect": "赋予友军敌方先攻时命中/反击强化的指挥战技。"
     },
     "史莱姆B": {
       "enName": "Mire B",
@@ -928,7 +930,8 @@
       "effectEn": "Grants Atk+3 when attacking with a combat art."
     },
     "大招的号令": {
-      "enName": "Power-Arts Order"
+      "enName": "Power-Arts Order",
+      "effect": "赋予友军使用战技时攻击强化的指挥战技。"
     },
     "大物粉碎": {
       "enName": "Giant Breaker",
@@ -1051,7 +1054,8 @@
       "effectEn": "Grants Shld+3 during combat."
     },
     "守护骑士的教导": {
-      "enName": "Teach Guardian"
+      "enName": "Teach Guardian",
+      "effect": "赋予友军受击减伤强化的指挥战技。"
     },
     "守护骑士的职责": {
       "enName": "Guardian's Duty",
@@ -1076,7 +1080,8 @@
       "effectEn": "If foe cannot counter, grants Hit+10 to unit during combat."
     },
     "安全策略的号令": {
-      "enName": "Safety First Order"
+      "enName": "Safety First Order",
+      "effect": "赋予友军攻击无法反击敌人时命中强化的指挥战技。"
     },
     "安定射击": {
       "enName": "Steady Shot",
@@ -1094,10 +1099,12 @@
       "effectEn": "Inflicts Hit/Avo-5 on bow foes within 2 (3) spaces."
     },
     "对飞行战术": {
-      "enName": "Counter Fliers"
+      "enName": "Counter Fliers",
+      "effect": "2 格内飞行敌人命中/回避 -5。"
     },
     "对飞行战术+": {
-      "enName": "Counter Fliers+"
+      "enName": "Counter Fliers+",
+      "effect": "3 格内飞行敌人命中/回避 -5。"
     },
     "对骑兵战术": {
       "enName": "Counter Cavalry",
@@ -1163,7 +1170,7 @@
       "effectEn": "Grants Def+3 to adjacent allies."
     },
     "帮手的架势": {
-      "enName": "Counter Cavalry+",
+      "enName": "Helper Stance",
       "effect": "2 格内（+版 3 格内）骑兵敌人命中/回避-5。",
       "effectEn": "Inflicts Hit/Avo-5 on cavalry foes within 2 (3) spaces."
     },
@@ -1217,7 +1224,8 @@
       "effectEn": "[Cavalry] Can move through foe's space. (Cannot move through large-scale foes.)"
     },
     "强行突破的号令": {
-      "enName": "Barging Order"
+      "enName": "Barging Order",
+      "effect": "努蒂奴专属指挥战技，赋予友军穿越/突破机动强化效果。"
     },
     "影眩之箭": {
       "enName": "Shadow Arrow",
@@ -1232,7 +1240,7 @@
       "effectEn": "Grants Avo+10 during combat."
     },
     "彷徨之壁": {
-      "enName": "Thunder",
+      "enName": "Wandering Wall",
       "effect": "雨天时伤害翻倍。",
       "params": {
         "mt": 5,
@@ -1274,7 +1282,8 @@
       "effectEn": "Grants Atk+5 for the attack. Trigger % = Dex/2."
     },
     "忘我": {
-      "enName": "Wild Abandon"
+      "enName": "Wild Abandon",
+      "effect": "降低命中换取高威力与高必杀的斧类战技。"
     },
     "急救": {
       "enName": "Patch Up",
@@ -1282,7 +1291,8 @@
       "effectEn": "After an adjacent ally's combat, restores a little HP to that ally."
     },
     "急救的架势": {
-      "enName": "Patch Up Stance"
+      "enName": "Patch Up Stance",
+      "effect": "乌尔坦德专属指挥战技，赋予友军战斗后恢复 HP 的支援效果。"
     },
     "怪力": {
       "enName": "Brawn",
@@ -1422,7 +1432,8 @@
       "effectEn": "Grants Dex +2/3/5 to an ally until unit's next phase."
     },
     "技术指挥++": {
-      "enName": "Lend Dexterity++"
+      "enName": "Lend Dexterity++",
+      "effect": "令 1 名友军技 +5，持续至己方下次行动开始。"
     },
     "投击": {
       "enName": "Hurl",
@@ -1547,7 +1558,8 @@
       "effectEn": "Grants Str +2/3/5 to an ally until unit's next phase."
     },
     "攻势指挥++": {
-      "enName": "Lend Strength++"
+      "enName": "Lend Strength++",
+      "effect": "令 1 名友军力 +5，持续至己方下次行动开始。"
     },
     "攻势的基本": {
       "enName": "Offense Basics",
@@ -1579,7 +1591,8 @@
       "effectEn": "Grants Spd +2/3/5 to an ally until unit's next phase."
     },
     "攻速指挥++": {
-      "enName": "Lend Speed++"
+      "enName": "Lend Speed++",
+      "effect": "令 1 名友军速 +5，持续至己方下次行动开始。"
     },
     "救世之光": {
       "enName": "Light of Salvation",
@@ -1826,10 +1839,12 @@
       "effectEn": "Grants Atk+8 for the attack. Trigger % = Dex/2."
     },
     "枪术的奥妙": {
-      "enName": "Spearfaire"
+      "enName": "Spearfaire",
+      "effect": "装备枪时，命中/回避 +10、攻击 +3。"
     },
     "格斗术的奥妙": {
-      "enName": "Gauntlet Mastery"
+      "enName": "Fistfaire",
+      "effect": "装备格斗武器时，命中/回避 +10、攻击 +3。"
     },
     "步行再移动": {
       "enName": "Infantry Canto",
@@ -1890,7 +1905,8 @@
       "effectEn": "Inflicts Silence on foe."
     },
     "治愈的号令": {
-      "enName": "Healing Order"
+      "enName": "Healing Order",
+      "effect": "赋予友军魔法回复量提升的指挥战技。"
     },
     "治愈的心得": {
       "enName": "Healing Knowledge",
@@ -1908,7 +1924,7 @@
       "params": {
         "cost": 5,
         "mt": -3,
-        "hit": "Guaranteed",
+        "hit": "必中",
         "crit": 0,
         "rng": 1
       },
@@ -2035,7 +2051,7 @@
       "enName": "Torch",
       "effect": "视野+3，持续至己方下次行动开始。",
       "params": {
-        "rng": "Self",
+        "rng": "自身",
         "uses": 5
       },
       "effectEn": "Grants Vis+3 until unit's next phase."
@@ -2278,7 +2294,8 @@
       "effectEn": "If attack hits, cannot be countered. Trigger % = 20."
     },
     "疾风的号令": {
-      "enName": "Squall Order"
+      "enName": "Squall Order",
+      "effect": "赋予友军高攻速时命中/追击强化的指挥战技。"
     },
     "白银的乙女": {
       "enName": "Silver Maiden",
@@ -2367,7 +2384,8 @@
       "effectEn": "After defeating a foe, recovers HP equal to max HP. Trigger % = Lck/2."
     },
     "破戒僧的教导": {
-      "enName": "Lend Magic++"
+      "enName": "Teach Havoc",
+      "effect": "杨界专属指挥战技，赋予友军击破敌人后回复 HP 的效果。"
     },
     "破枪": {
       "enName": "Spear Buster",
@@ -2809,7 +2827,8 @@
       "effectEn": "[Cavalry] If unit is a Charioteer, grants Hit+20."
     },
     "转击": {
-      "enName": "Pivot Strike"
+      "enName": "Pivot Strike",
+      "effect": "攻击后与目标换位或调整站位的机动战技。"
     },
     "辉光": {
       "enName": "Aura",
@@ -2985,7 +3004,8 @@
       "effectEn": "Unit makes a follow-up regardless of AS during combat. Trigger % = 5.\n(Unit makes a follow-up regardless of AS during combat. Trigger % = 10.)"
     },
     "铠葬流的教导": {
-      "enName": "Teach Requiem"
+      "enName": "Teach Requiem",
+      "effect": "赋予友军触发无视攻速追击效果的指挥战技。"
     },
     "银之精神": {
       "enName": "Spirit of Silver",
@@ -3027,7 +3047,8 @@
       "effectEn": "Grants Def +2/3/5 to an ally until unit's next phase."
     },
     "防卫指挥++": {
-      "enName": "Lend Defense++"
+      "enName": "Lend Defense++",
+      "effect": "令 1 名友军防 +5，持续至己方下次行动开始。"
     },
     "防卫的基本": {
       "enName": "Defense Basics",
@@ -3042,7 +3063,7 @@
         "mt": 0,
         "hit": 0,
         "crit": 0,
-        "rng": "Self"
+        "rng": "自身"
       },
       "effectEn": "[Infantry] Grants Def+3 at cost of Avo-10 to unit until unit's next phase."
     },
@@ -3404,7 +3425,8 @@
       "effectEn": "Grants Mag +2/3/5 to an ally until unit's next phase."
     },
     "魔法指挥++": {
-      "enName": "Lend Magic++"
+      "enName": "Lend Magic++",
+      "effect": "令 1 名友军魔 +5，持续至己方下次行动开始。"
     },
     "魔法连击": {
       "enName": "Magic Combo",
@@ -3438,7 +3460,7 @@
         "mt": 0,
         "hit": 0,
         "crit": 0,
-        "rng": "Self"
+        "rng": "自身"
       },
       "effectEn": "[Infantry] Grants Res+3 at cost of Avo-10 to unit until unit's next phase."
     },
@@ -3686,6 +3708,434 @@
     "投枪达人+": {
       "enName": "Throwing Arm+",
       "effect": "使用投掷枪攻击时，战斗中命中 +20、攻击 +4。"
+    },
+    "秘传·落燕+": {
+      "enName": "Secret Art: Swallow Dive+",
+      "effect": "迪托利希专属高倍率剑类秘传战技（强化版），高必杀连续斩击。"
+    },
+    "秘传·血牙": {
+      "enName": "Secret Art: Blood Fang",
+      "effect": "高倍率剑类秘传战技，兼顾高威力与高必杀。"
+    },
+    "必杀之剑": {
+      "enName": "Killing Edge Art",
+      "effect": "迪托利希专属高必杀剑类战技，大幅提升必杀率。"
+    },
+    "燕返+": {
+      "enName": "Swallow Reversal+",
+      "effect": "迪托利希剑类战技（强化版），附带高命中与反击压制。"
+    },
+    "血闪": {
+      "enName": "Crimson Flash",
+      "effect": "迪托利希专属高必杀剑类战技。"
+    },
+    "集中投掷+": {
+      "enName": "Focused Throw+",
+      "effect": "射程 1-2 的投掷枪战技（强化版），提升威力与命中。"
+    },
+    "烈火一击": {
+      "enName": "Blazing Strike",
+      "effect": "附带火焰属性加成的强力剑类战技。"
+    },
+    "铁血": {
+      "enName": "Redblade's Will",
+      "effect": "与相邻敌人战斗时，攻击 +3。"
+    },
+    "铁血+": {
+      "enName": "Redblade's Will+",
+      "effect": "与相邻敌人战斗时攻击 +3；主动攻击相邻敌人时有 30% 几率额外攻击 +3。"
+    },
+    "暗之秘术": {
+      "enName": "Dark Secrets",
+      "effect": "将个人特技「唤暗」的作用范围扩大至 2 格。"
+    },
+    "暗之秘术+": {
+      "enName": "Dark Secrets+",
+      "effect": "将个人特技「唤暗」的作用范围扩大至 3 格。"
+    },
+    "威迫": {
+      "enName": "Menace",
+      "effect": "战斗中令敌方必杀回避减半（触发率 10%）。"
+    },
+    "威迫+": {
+      "enName": "Menace+",
+      "effect": "战斗中令敌方必杀回避减半（触发率 20%）。"
+    },
+    "骑乘突击": {
+      "enName": "Mounted Push",
+      "effect": "【骑兵】己方主动攻击时，战斗中命中 +10。"
+    },
+    "骑乘突击+": {
+      "enName": "Mounted Push+",
+      "effect": "【骑兵】己方主动攻击时，战斗中命中 +10、攻击 +3。"
+    },
+    "活力结界": {
+      "enName": "Robust Health",
+      "effect": "受击时双防减伤 +3（触发率 = 自身剩余 HP%）。"
+    },
+    "活力结界+": {
+      "enName": "Robust Health+",
+      "effect": "受击时双防减伤 +5（触发率 = 自身剩余 HP%）。"
+    },
+    "疾驱": {
+      "enName": "At a Gallop",
+      "effect": "【骑兵】地形移动消耗 -1（最低降至 1）。"
+    },
+    "疾驱+": {
+      "enName": "At a Gallop+",
+      "effect": "【骑兵】地形移动消耗 -2（最低降至 1）。"
+    },
+    "平安祈祷": {
+      "enName": "Pray for Safety",
+      "effect": "相邻友军必杀回避 +10。"
+    },
+    "平安祈祷+": {
+      "enName": "Pray for Safety+",
+      "effect": "相邻友军必杀回避 +20。"
+    },
+    "专注领域": {
+      "enName": "Attuned",
+      "effect": "个人特技「战士的明澄」触发时，回避 +10 至己方下次行动开始（触发率 10%）。"
+    },
+    "专注领域+": {
+      "enName": "Attuned+",
+      "effect": "个人特技「战士的明澄」触发时，回避 +10 至己方下次行动开始（触发率 20%）。"
+    },
+    "以风为友": {
+      "enName": "Wind My Friend",
+      "effect": "若自身攻速 ≥ 敌方攻速 +5，战斗中攻击 +3。"
+    },
+    "以风为友+": {
+      "enName": "Wind My Friend+",
+      "effect": "攻速 ≥ 敌方 +5 时攻击 +3；攻速 ≥ 敌方 +8 时再获得回避 +20。"
+    },
+    "信仰的恩赐": {
+      "enName": "Gift of Faith",
+      "effect": "用魔法回复友军时，额外回复 +20 HP（触发率 = 幸%）。"
+    },
+    "信仰的恩赐+": {
+      "enName": "Gift of Faith+",
+      "effect": "用魔法回复友军时，额外回复 +30 HP（触发率 = 幸%）。"
+    },
+    "军师的炯眼": {
+      "enName": "Tactician's Insight",
+      "effect": "己方主动攻击并战斗后，令敌方下次战斗前回避 -5。"
+    },
+    "军师的炯眼+": {
+      "enName": "Tactician's Insight+",
+      "effect": "己方主动攻击并战斗后，令敌方下次战斗前回避 -10。"
+    },
+    "加速": {
+      "enName": "Accelerate",
+      "effect": "击败敌人后速 +1，持续至本关结束（上限 +10）。"
+    },
+    "加速+": {
+      "enName": "Accelerate+",
+      "effect": "击败敌人后速 +2，持续至本关结束（上限 +10）。"
+    },
+    "动态预测": {
+      "enName": "Predictive Sense",
+      "effect": "己方主动攻击时，魔法命中 +20。"
+    },
+    "卑劣": {
+      "enName": "Vulgar Conduct",
+      "effect": "敌方 HP ≤ 50% 时，战斗中命中 +20。"
+    },
+    "卑劣+": {
+      "enName": "Vulgar Conduct+",
+      "effect": "敌方 HP ≤ 50% 时，战斗中命中 +20、攻击 +3。"
+    },
+    "压制": {
+      "enName": "Pin Down",
+      "effect": "相邻敌人移动力 -3。"
+    },
+    "压制+": {
+      "enName": "Pin Down+",
+      "effect": "相邻敌人移动力 -5。"
+    },
+    "回礼一击": {
+      "enName": "Retaliatory Blow",
+      "effect": "敌方先攻时，反击伤害 ×1.3（触发率 5%）。"
+    },
+    "回礼一击+": {
+      "enName": "Retaliatory Blow+",
+      "effect": "敌方先攻时，反击伤害 ×1.3（触发率 10%）。"
+    },
+    "好机": {
+      "enName": "Seize the Chance",
+      "effect": "攻击时伤害 ×1.3（触发率 = 幸/2%）。"
+    },
+    "好机+": {
+      "enName": "Seize the Chance+",
+      "effect": "攻击时伤害 ×1.5（触发率 = 幸/2%）。"
+    },
+    "强战士之血": {
+      "enName": "Warrior's Blood",
+      "effect": "根据装备的武器类型获得额外能力加成。"
+    },
+    "强战士之血+": {
+      "enName": "Warrior's Blood+",
+      "effect": "根据装备的武器类型获得更大幅度的额外能力加成。"
+    },
+    "心情上佳": {
+      "enName": "Top Form",
+      "effect": "将个人特技「热血上头」的随机加成提升至 +15。"
+    },
+    "心情上佳+": {
+      "enName": "Top Form+",
+      "effect": "将个人特技「热血上头」的随机加成提升至 +20。"
+    },
+    "怒涛反击": {
+      "enName": "Raging Counter",
+      "effect": "敌方先攻时，战斗中自身攻击 +3。"
+    },
+    "怒涛反击+": {
+      "enName": "Raging Counter+",
+      "effect": "敌方先攻时，战斗中自身攻击 +3、必杀 +10。"
+    },
+    "恶运": {
+      "enName": "Devil's Luck",
+      "effect": "击败敌人后幸 +1，持续至本关结束（上限 +10）。"
+    },
+    "恶运+": {
+      "enName": "Devil's Luck+",
+      "effect": "击败敌人后幸 +2，持续至本关结束（上限 +10）。"
+    },
+    "感觉不错": {
+      "enName": "Upper Hand",
+      "effect": "自身命中为 100% 时，攻击时攻击 +3。"
+    },
+    "感觉不错+": {
+      "enName": "Upper Hand+",
+      "effect": "自身命中为 100% 时，攻击时攻击 +5。"
+    },
+    "我停不下来": {
+      "enName": "Never Stop",
+      "effect": "触发「快抽」后攻击时攻击 +5（触发率 30%）。"
+    },
+    "我停不下来+": {
+      "enName": "Never Stop+",
+      "effect": "触发「快抽」后攻击时攻击 +5（触发率 50%）。"
+    },
+    "战车手": {
+      "enName": "Chariot Stagger",
+      "effect": "自身为战车兵时，猛击使用次数 +1。"
+    },
+    "战车手+": {
+      "enName": "Chariot Stagger+",
+      "effect": "自身为战车兵时，猛击使用次数 +2。"
+    },
+    "改造": {
+      "enName": "Modified Weapon",
+      "effect": "装备专属武器「地狱犬」时，攻击附带对飞行特攻。"
+    },
+    "改造/改造+": {
+      "enName": "Modified Weapon+",
+      "effect": "装备专属武器「地狱犬」时，攻击附带对飞行特攻（+版为强特攻）。"
+    },
+    "无所畏惧": {
+      "enName": "Fear Nothing",
+      "effect": "己方主动攻击时，以回避 -30 为代价获得攻击 +3。"
+    },
+    "无所畏惧+": {
+      "enName": "Fear Nothing+",
+      "effect": "己方主动攻击时，以回避 -30 为代价获得攻击 +6。"
+    },
+    "正义执行": {
+      "enName": "Pass Judgment",
+      "effect": "血印「天平之天冠」触发时，攻击 +4。"
+    },
+    "正义执行+": {
+      "enName": "Pass Judgment+",
+      "effect": "血印「天平之天冠」触发时，攻击 +7。"
+    },
+    "毁坏": {
+      "enName": "Unstoppable Force",
+      "effect": "攻击障碍物时伤害 ×3。"
+    },
+    "毫不留情": {
+      "enName": "No Mercy",
+      "effect": "追击时命中/必杀 +5。"
+    },
+    "毫不留情+": {
+      "enName": "No Mercy+",
+      "effect": "追击时命中/必杀 +10。"
+    },
+    "激情圣吸": {
+      "enName": "Ardent Nosferatu",
+      "effect": "使用「圣吸」攻击时，战斗中攻击 +3、必杀 +5。"
+    },
+    "激情圣吸+": {
+      "enName": "Ardent Nosferatu+",
+      "effect": "使用「圣吸」攻击时，战斗中攻击 +5、必杀 +10。"
+    },
+    "烈日的加护": {
+      "enName": "Scorching Sun",
+      "effect": "受到不死单位攻击时伤害归 0（触发率 5%）。"
+    },
+    "烈日的加护+": {
+      "enName": "Scorching Sun+",
+      "effect": "受到不死单位攻击时伤害归 0（触发率 10%）。"
+    },
+    "熟练炮手": {
+      "enName": "Cannoning Flair",
+      "effect": "使用攻城兵器/炮台时，战斗中命中 +30。"
+    },
+    "牙闪": {
+      "enName": "Flashing Fang",
+      "effect": "攻击时攻击 +4、命中 +50（触发率 20%）。"
+    },
+    "牙闪+": {
+      "enName": "Flashing Fang+",
+      "effect": "攻击时攻击 +7、命中 +100（触发率 20%）。"
+    },
+    "状态绝佳": {
+      "enName": "Peak Form",
+      "effect": "自身满血（HP=100%）时，战斗中攻击 +3。"
+    },
+    "状态绝佳+": {
+      "enName": "Peak Form+",
+      "effect": "自身满血（HP=100%）时，战斗中攻击 +3、回避 +10。"
+    },
+    "王之威光": {
+      "enName": "King's Majesty",
+      "effect": "敌方已受伤时，战斗中攻击 +2、必杀 +5。"
+    },
+    "王之威光+": {
+      "enName": "King's Majesty+",
+      "effect": "敌方已受伤时，战斗中攻击 +4、必杀 +10。"
+    },
+    "看破": {
+      "enName": "Perception",
+      "effect": "自身可追击时，战斗中回避 +10。"
+    },
+    "看破+": {
+      "enName": "Perception+",
+      "effect": "自身可追击时，战斗中回避 +20。"
+    },
+    "瞬刃": {
+      "enName": "Flickering Edge",
+      "effect": "成功闪避攻击时，战斗中攻击 +3。"
+    },
+    "瞬刃+": {
+      "enName": "Flickering Edge+",
+      "effect": "成功闪避攻击时，战斗中攻击 +5。"
+    },
+    "精灵的引导": {
+      "enName": "Spirits' Guidance",
+      "effect": "将个人特技「精灵之声」共享给相邻友军。"
+    },
+    "精灵的引导+": {
+      "enName": "Spirits' Guidance+",
+      "effect": "将个人特技「精灵之声」共享给 2 格内友军。"
+    },
+    "经络扩张": {
+      "enName": "Meridian Expansion",
+      "effect": "击败敌人后最大 HP +2，持续至本关结束（上限 +10）。"
+    },
+    "胜利之风": {
+      "enName": "Winds of Victory",
+      "effect": "主动攻击时命中 +15、受击时回避 +15（触发率 = 幸%）。"
+    },
+    "自我修复": {
+      "enName": "Self-Repair",
+      "effect": "圣焰爆发期间，己方行动开始时大幅恢复自身 HP。"
+    },
+    "补充说明": {
+      "enName": "Additional Intel",
+      "effect": "相邻友军战斗时命中 +10（触发率 30%）。"
+    },
+    "补充说明+": {
+      "enName": "Additional Intel+",
+      "effect": "相邻友军战斗时命中 +20（触发率 30%）。"
+    },
+    "认真的一击": {
+      "enName": "All-Out Attack",
+      "effect": "使用战技攻击时伤害 ×1.3（触发率 30%）。"
+    },
+    "认真的一击+": {
+      "enName": "All-Out Attack+",
+      "effect": "使用战技攻击时伤害 ×1.5（触发率 30%）。"
+    },
+    "误差修正": {
+      "enName": "Correct for Drift",
+      "effect": "自身命中 ≥ 90% 时，战斗中命中 +10。"
+    },
+    "误差修正+": {
+      "enName": "Correct for Drift+",
+      "effect": "自身命中 ≥ 75% 时，战斗中命中 +20。"
+    },
+    "调魂": {
+      "enName": "Harmonic Soul",
+      "effect": "用魔法回复友军时，同时回复自身少量 HP。"
+    },
+    "调魂+": {
+      "enName": "Harmonic Soul+",
+      "effect": "用魔法回复友军时，同时回复自身一定量 HP。"
+    },
+    "贯穿": {
+      "enName": "Pierce",
+      "effect": "使用弓类战技攻击时，攻击 +2、必杀 +5。"
+    },
+    "贯穿+": {
+      "enName": "Pierce+",
+      "effect": "使用弓类战技攻击时，攻击 +4、必杀 +10。"
+    },
+    "远程治愈": {
+      "enName": "Distant Healing",
+      "effect": "回复魔法射程 +1。"
+    },
+    "远程治愈+": {
+      "enName": "Distant Healing+",
+      "effect": "回复魔法射程 +2。"
+    },
+    "连贯圆滑": {
+      "enName": "Continuum",
+      "effect": "闪避敌人攻击时，恢复自身 5 点 HP。"
+    },
+    "连贯圆滑+": {
+      "enName": "Continuum+",
+      "effect": "闪避敌人攻击时，恢复自身 10 点 HP。"
+    },
+    "追加演出": {
+      "enName": "Dramatic Effect",
+      "effect": "个人特技「舞台指导」触发时，目标友军命中 +10。"
+    },
+    "追加演出+": {
+      "enName": "Dramatic Effect+",
+      "effect": "个人特技「舞台指导」触发时，目标友军命中/必杀 +10。"
+    },
+    "阻滞": {
+      "enName": "Halt Advance",
+      "effect": "己方主动攻击并战斗后，令敌方下次战斗前速 -2。"
+    },
+    "阻滞+": {
+      "enName": "Halt Advance+",
+      "effect": "己方主动攻击并战斗后，令敌方下次战斗前速 -3。"
+    },
+    "随风": {
+      "enName": "Wind's Caprice",
+      "effect": "战斗中随机获得回避 +1、+5 或 +20 之一。"
+    },
+    "随风+": {
+      "enName": "Wind's Caprice+",
+      "effect": "战斗中随机获得回避 +1、+5、+20 或 +30 之一。"
+    },
+    "飞翔": {
+      "enName": "Soar",
+      "effect": "处于无法进入的地形上时，攻速 +3。"
+    },
+    "飞翔+": {
+      "enName": "Soar+",
+      "effect": "处于无法进入的地形上时，攻速 +5。"
+    },
+    "魔力增幅": {
+      "enName": "Amplify Magic",
+      "effect": "战斗后令自身下次战斗前攻击 +4（触发率 = 魔/2%）。"
+    },
+    "魔力增幅+": {
+      "enName": "Amplify Magic+",
+      "effect": "战斗后令自身下次战斗前攻击 +7（触发率 = 魔/2%）。"
     }
   }
 }

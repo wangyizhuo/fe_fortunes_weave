@@ -116,7 +116,7 @@ ul.flags li { display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-it
 ol.chg { margin: 0; padding-left: 1.6em; display: grid; gap: 2px; font-size: 13px; }
 ol.chg b { font-weight: 700; }
 .route { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12.5px; }
-.rt { border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; white-space: nowrap; }
+.rt { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; max-width: 100%; overflow-wrap: anywhere; }
 .rt.x { color: var(--exam); border-color: currentColor; background: var(--exam-bg); }
 .ar { color: var(--muted); }
 .wts { display: flex; flex-wrap: wrap; gap: 3px; font-size: 11.5px; color: var(--muted); }
@@ -292,11 +292,11 @@ th.grp { text-align: center; border-bottom: 1px solid var(--line); } td.cur, th.
 .cls-tier-adv { border-left-color: #8b5cf6; background: color-mix(in srgb, #8b5cf6 12%, var(--panel)); }
 .cls-tier-master { border-left-color: #f59e0b; background: color-mix(in srgb, #f59e0b 12%, var(--panel)); }
 .cls-tier-god { border-left-color: #ef4444; background: color-mix(in srgb, #ef4444 12%, var(--panel)); }
-.cls-name { white-space: nowrap; min-width: 6.4em; position: sticky; left: 58px; background: var(--panel); z-index: 2; box-shadow: 1px 0 0 var(--line); }
+.cls-name { white-space: nowrap; min-width: 6.8em; position: sticky; left: 58px; background: var(--panel); z-index: 2; box-shadow: 1px 0 0 var(--line); }
+.cls-name-top { display: flex; align-items: center; gap: 4px; justify-content: space-between; }
 .cls-sticky-th { position: sticky; left: 58px; background: var(--bg); z-index: 5 !important; box-shadow: 1px 0 0 var(--line); }
 .cls-meta { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
 .cls-skills { min-width: 9.2em; }
-.cls-prof { min-width: 5.5em; }
 .cls-req { min-width: 10em; font-size: 12px; }
 .cls-req-main { line-height: 1.4; }
 .cls-exp-row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
@@ -314,7 +314,6 @@ th.grp { text-align: center; border-bottom: 1px solid var(--line); } td.cur, th.
 .cls-pos { color: var(--good); font-weight: 500; }
 .cls-neg { color: var(--bad); }
 .cls-z { color: var(--muted); opacity: .45; }
-.cls-min { font-family: var(--mono); font-size: 12px; min-width: 10em; }
 .cls-grp-sep { border-left: 2px solid var(--line); }
 .cls-min-val { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .cls-min-hi { color: var(--accent-ink); font-weight: 700; }
@@ -364,19 +363,12 @@ th.grp { text-align: center; border-bottom: 1px solid var(--line); } td.cur, th.
 .pill:hover { border-color: var(--accent-ink); background: var(--tint); }
 .pill.on { border-color: var(--accent-ink); background: var(--accent-ink); color: var(--panel); font-weight: 700; }
 
-/* 技能图鉴模块（评级色标仿 B 站速览视频 + 通用/特有标签 + 12 项熟练度矩阵） */
-.sk-subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+/* 技能图鉴模块（评级色标 + 通用/特有标签） */
 .sk-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12.5px; color: var(--muted); }
 .sk-leg { display: inline-flex; align-items: center; gap: 5px; }
 .sk-filter-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 6px 0; }
 .sk-flbl { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 4.5em; }
 .sk-select { font: inherit; font-size: 13px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); }
-.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 10px; margin-top: 10px; }
-.sk-card { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 9px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; min-width: 0; }
-.sk-card.tier-bd-S { border-left-color: #c92a4c; }
-.sk-card.tier-bd-A { border-left-color: #d97706; }
-.sk-card.tier-bd-C { border-left-color: #9ca3af; }
-.sk-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .sk-name { font-size: 14.5px; }
 .sk-en { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
 .sk-tier { display: inline-block; font-family: var(--mono); font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 5px; line-height: 1.45; }
@@ -405,12 +397,6 @@ th.grp { text-align: center; border-bottom: 1px solid var(--line); } td.cur, th.
 .sk-more-box { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .sk-ch-card.is-rec { border-color: color-mix(in srgb, var(--accent-ink) 45%, var(--line)); }
 .sk-ch-line { font-size: 12.5px; margin-bottom: 5px; display: flex; flex-wrap: wrap; gap: 5px; align-items: baseline; }
-.sk-matrix { display: grid; gap: 5px; margin-top: 6px; }
-.sk-mrow { display: grid; grid-template-columns: 4.6em 1fr; gap: 6px; align-items: start; padding: 4px 0; border-top: 1px dashed var(--line); }
-.sk-mdisc { font-size: 12px; font-weight: 700; color: var(--muted); padding-top: 2px; }
-.sk-mpills { display: flex; flex-wrap: wrap; gap: 5px; }
-.sk-mpill { display: inline-flex; align-items: baseline; gap: 3px; font-size: 12px; padding: 2px 7px; border-radius: 5px; border: 1px solid var(--line); }
-.sk-mpill small { font-family: var(--mono); font-size: 10.5px; opacity: .78; }
 .sk-star { font-style: normal; color: #7e22ce; font-size: 11px; margin-left: 1px; }
 
 /* Plan Mode 批注系统（类似 Plan Mode 内联批注 + 划词批注弹窗 + 汇总抽屉） */
@@ -425,19 +411,24 @@ th.grp { text-align: center; border-bottom: 1px solid var(--line); } td.cur, th.
 .cmt-drawer-row.resolved, .cmt-item.resolved { opacity: .62; }
 .cmt-dr-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .cmt-dr-top .r { margin-left: auto; display: inline-flex; gap: 8px; }
-.cmt-trig { font: inherit; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--accent-ink) 38%, var(--line)); background: var(--panel); color: var(--accent-ink); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-.cmt-trig:hover { background: var(--tint); }
+.cmt-trig, .cmt-btn { font: inherit; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--accent-ink) 38%, var(--line)); background: var(--panel); color: var(--accent-ink); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.cmt-trig:hover, .cmt-btn:hover { background: var(--tint); }
+.cmt-btn.cmt-btn-compact { padding: 1px 6px; font-size: 11px; line-height: 1.4; }
+.cmt-btn.has { background: var(--accent-ink); color: var(--panel); border-color: var(--accent-ink); }
+.cmt-btn.has:hover { filter: brightness(1.08); background: var(--accent-ink); }
 .cmt-cnt { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 0 5px; border-radius: 99px; background: var(--accent-ink); color: var(--panel); }
 .cmt-thread { display: grid; gap: 6px; margin-top: 6px; }
 .cmt-item { background: color-mix(in srgb, var(--tint) 65%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent-ink) 35%, var(--line)); border-left: 3px solid var(--accent-ink); border-radius: 7px; padding: 7px 10px; display: grid; gap: 4px; font-size: 13px; }
 .cmt-quote { margin: 0; padding: 3px 8px; border-left: 2px solid var(--muted); background: var(--bg); color: var(--muted); font-size: 12px; border-radius: 3px; }
 .cmt-text { white-space: pre-wrap; word-break: break-word; color: var(--ink); line-height: 1.5; }
 .cmt-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 11.5px; color: var(--muted); }
+.cmt-loc-line { font-family: var(--mono); font-size: 11px; word-break: break-all; }
 .cmt-act { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: var(--accent-ink); cursor: pointer; }
 .cmt-act:hover { text-decoration: underline; }
 .cmt-act.dn { color: var(--bad); }
 .cmt-composer { background: var(--panel); border: 1.5px solid var(--accent-ink); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
-.cmt-comp-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--accent-ink); }
+.cmt-float-composer { position: fixed; right: 20px; bottom: 20px; z-index: 9500; width: min(440px, calc(100vw - 24px)); max-height: 70vh; overflow-y: auto; background: var(--panel); border: 2px solid var(--accent-ink); border-radius: 12px; padding: 12px 14px; display: grid; gap: 7px; box-shadow: 0 12px 34px rgba(0, 0, 0, .24); }
+.cmt-comp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--accent-ink); }
 .cmt-input { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); resize: vertical; }
 .cmt-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .sel-cmt-pop { position: fixed; z-index: 9999; font: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--accent-ink); background: var(--accent-ink); color: var(--panel); box-shadow: 0 6px 18px rgba(0,0,0,.22); cursor: pointer; }
@@ -595,7 +586,7 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .exam-pick-fold { margin-top: 4px; border: 1px dashed var(--line); border-radius: 6px; padding: 4px 8px; background: color-mix(in srgb, var(--bg) 65%, var(--panel)); }
 .exam-pick-fold > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--accent-ink); padding: 2px 0; }
 .exam-pick-list { display: grid; gap: 2px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
-.step-mod-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 4px 0 8px; padding: 7px 10px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 10%, var(--panel)); font-size: 12.5px; }
+.step-mod-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 4px 0 8px; padding: 7px 10px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--exam) 45%, var(--line)); background: color-mix(in srgb, var(--exam) 10%, var(--panel)); font-size: 12.5px; }
 .step-reset-inline { font-size: 11.5px; padding: 1px 7px; margin-left: 4px; vertical-align: baseline; }
 .early-exam-fold { margin-top: 6px; border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 7px; padding: 5px 9px; background: color-mix(in srgb, var(--tint) 35%, var(--panel)); }
 .early-exam-fold > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--accent-ink); padding: 2px 0; }
@@ -633,6 +624,7 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 
 /* 角色图鉴：简洁强度列表 + 详情页 6 档技能总表 */
 .pill.is-zero { opacity: .45; }
+.pill.is-zero[disabled] { cursor: not-allowed; pointer-events: none; }
 .ch-tier-sec { padding-bottom: 10px; }
 .ch-tier-hd { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .ch-list-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -679,7 +671,7 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .ch-sk-rk { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
 .ch-sk-ok { font-style: normal; font-size: 11px; color: var(--good); font-weight: 800; }
 
-/* 技能图鉴行内紧凑批注按钮 */
+/* 行内紧凑批注按钮 */
 .sk-cmt-btn { padding: 0 5px; font-size: 11px; line-height: 1.4; margin-left: auto; }
 
 /* 全站技能 Hover 悬浮详情卡片 */
@@ -692,6 +684,18 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .skh-rev { font-size: 12px; color: var(--muted); padding-top: 5px; margin-top: 5px; border-top: 1px dashed var(--line); }
 .skh-rev b { color: var(--ink); }
 .skh-foot { margin-top: 6px; font-size: 11px; color: var(--accent-ink); text-align: right; font-weight: 600; }
+
+/* 窄屏（手机 ≤640px）响应式优化：压缩顶栏占高，职业表仅固定职业名列以免遮挡右侧数值 */
+@media (max-width: 640px) {
+  .domains a small, .tabs a small { display: none; }
+  .domains a, .tabs a { padding: 5px 8px; font-size: 13px; }
+  .pm-bar { padding: 7px 9px; margin-bottom: 8px; }
+  .pm-tip { display: none; }
+  .cls-tier-th, .cls-tier-cell { position: static !important; left: auto !important; }
+  .cls-name, .cls-sticky-th { left: 0 !important; min-width: 5.5em; max-width: 108px; }
+  .cls-name b { font-size: 12.5px; }
+  .cmt-float-composer { right: 8px; left: 8px; bottom: 8px; width: auto; }
+}
 
 
 

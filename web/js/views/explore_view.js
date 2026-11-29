@@ -13,7 +13,7 @@
     },
     {
       id: "barter_p0",
-      label: "🎯 仅看商会 P0 缺口（9 处）",
+      label: "🎯 仅看商会 P0 缺口",
       priorities: ["P0"],
       types: ["矿石", "道具", "鱼", "蔬菜"],
       onlyBarterLack: true,
@@ -48,7 +48,7 @@
     },
     {
       id: "p0_barter",
-      label: "🏪 P0 缺口 + 旺达尔商会",
+      label: "🏪 P0 缺口 + 范达尔商会",
       priorities: ["P0"],
       types: ["矿石", "道具", "鱼", "蔬菜", "商会"],
       onlyBarterLack: true,
@@ -85,7 +85,7 @@
       : "";
 
     const hiText = (sp.highlights && sp.highlights[0]) ? ` · ${sp.highlights[0]}` : "";
-    const shortName = sp.name.replace("（旺达尔商会）", "·商会");
+    const shortName = sp.name.replace(/（(?:范|旺)达尔商会）/g, "·商会");
     const labelText = `${shortName}${hiText}`;
     const showThisLabel = showLabels && (isSel || (!visited && (isP0 || (isP1 && sp.score >= 70))));
     const boxW = Math.min(265, Math.max(96, labelText.length * 16 + 20));
@@ -154,7 +154,7 @@
     </div>`;
   }
 
-  function renderBarterBoard(bs, query, allSpots) {
+  function renderBarterBoard(bs, query, allSpots, state) {
     if (!bs || !bs.entries || !bs.entries.length) return "";
     const mats = bs.materials || [];
     const lackMats = mats.filter(m => m.hasShortage);
@@ -252,15 +252,18 @@
     }).join("");
 
     const cnt = bs.counts || {};
-    return `<section class="card" style="margin-top:10px">
+    const PM = root.FE.ui && root.FE.ui.planMode;
+    const cmtBtn = PM ? PM.renderCommentBtn(state, "explore:barter", "探索规划 · 范达尔商会置换表", { compact: true }) : "";
+    return `<section class="card" style="margin-top:10px" data-cmt-target="explore:barter" data-cmt-label="探索规划 · 范达尔商会置换表">
       <div class="ch"><div class="ct">
-        <h3>📦 采集材料缺口交叉验证 &amp; 旺达尔商会置换表（${U.esc(bs.snapshotDate || "")} 库存）</h3>
+        <h3>📦 采集材料缺口交叉验证 &amp; 范达尔商会置换表（${U.esc(bs.snapshotDate || "")} 库存）</h3>
         <span class="r">
           <span class="exp-tier t-P0">P0×${cnt.P0 || 0}</span>
           <span class="exp-tier t-P1">P1×${cnt.P1 || 0}</span>
           <span class="exp-tier t-P2">P2×${cnt.P2 || 0}</span>
           <span class="cat-pill">已换 ${cnt.done || 0}</span>
           ${bs.sheetUrl ? `<a class="btn ghost" href="${U.esc(bs.sheetUrl)}" target="_blank" rel="noopener">原 Google Sheet ↗</a>` : ""}
+          ${cmtBtn}
         </span>
       </div></div>
       <div class="sec">
@@ -290,7 +293,7 @@
           <summary>展开完整 ${bs.entries.length} 项商会置换重整表（含武器评级、实测库存与缺口）</summary>
           <div class="scroll" style="margin-top:8px">
             <table class="exp-tbl">
-              <thead><tr><th>新优先级</th><th>道具（PR#31评级）</th><th>地点</th><th>配方（有/需）</th><th>缺口状态</th><th>理由与来源</th></tr></thead>
+              <thead><tr><th>新优先级</th><th>道具（武器榜评级）</th><th>地点</th><th>配方（有/需）</th><th>缺口状态</th><th>理由与来源</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
           </div>
@@ -473,7 +476,7 @@
         ${feedback}
       </section>
 
-      ${renderBarterBoard(data.barterSummary, query, allSpots)}
+      ${renderBarterBoard(data.barterSummary, query, allSpots, state)}
 
       <section class="exp-stage">
         <div class="exp-hud">
@@ -486,7 +489,7 @@
             <span><i class="dot p1"></i>P1 重点兑换/矿</span>
             <span><i class="dot p2"></i>P2 常规</span>
             <span><i class="dot dg"></i>◇ 迷宫宝箱</span>
-            <span><i class="dot mer"></i>■ 旺达尔商会</span>
+            <span><i class="dot mer"></i>■ 范达尔商会</span>
             <span><i class="dot stn"></i>站 驿站</span>
           </span>
         </div>
@@ -507,10 +510,10 @@
         ${renderSelectedCard(selectedSpot, !!(selectedSpot && visitedMap[selectedSpot.id]))}
       </section>
 
-      <section class="card" style="margin-top:12px">
+      <section class="card" style="margin-top:12px" data-cmt-target="explore:spots:${U.esc(routeKey)}" data-cmt-label="探索规划 · ${U.esc(routeObj.name)}优先级清单">
         <div class="ch"><div class="ct">
           <h3>${U.esc(routeObj.name)} · 按采集优先级排序清单（共 ${filtered.length} 处）</h3>
-          <span class="r"><span class="hint">点击任意行可在上方地图立刻高亮定位 · 已采进度保存在当前浏览器</span></span>
+          <span class="r"><span class="hint">点击任意行可在上方地图立刻高亮定位 · 已采进度保存在当前浏览器</span> ${root.FE.ui && root.FE.ui.planMode ? root.FE.ui.planMode.renderCommentBtn(state, `explore:spots:${routeKey}`, `探索规划 · ${routeObj.name}优先级清单`, { compact: true }) : ""}</span>
         </div></div>
         <div class="sec">
           ${filtered.length ? `<div class="scroll"><table class="exp-tbl">

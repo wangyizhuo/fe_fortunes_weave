@@ -74,4 +74,22 @@ test("formatPlanReviewExport formats grouped quotes, locators, version, and rout
   });
   assert.match(mdWithPicks, /二、当前路线方案选择汇总/);
   assert.match(mdWithPicks, /- 努蒂奴：Lv16 重装步兵/);
+  assert.match(mdNoPicks, /^# 万紫千红 · 全站 Plan Mode 批注导出/m);
+  assert.match(mdWithPicks, /^# 万紫千红 · 全站 Plan Mode 批注与路线选择导出/m);
 });
+
+test("defaultCommentTarget and isInlineCommentTarget distinguish route vs non-route views", () => {
+  const routeViews = ["mine", "next", "plan", "past", "l45", "opts", "long"];
+  assert.deepEqual(CL.defaultCommentTarget("mine", routeViews), {
+    targetId: "general",
+    targetLabel: "全局路线规划",
+  });
+  assert.deepEqual(CL.defaultCommentTarget("skills", routeViews), {
+    targetId: "page:skills",
+    targetLabel: "技能图鉴（全页）",
+  });
+  assert.equal(CL.isInlineCommentTarget("mine", "char:迪托利希", routeViews), true);
+  assert.equal(CL.isInlineCommentTarget("mine", "general", routeViews), false);
+  assert.equal(CL.isInlineCommentTarget("skills", "skill:传送", routeViews), false);
+});
+

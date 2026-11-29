@@ -12,20 +12,10 @@
     ["common_learn", "角色表限定（>5人熟练度）"],
   ];
 
-  const TIER_SUB = { S: "核心", A: "强力", B: "实用", C: "偏弱" };
-
   function renderParams(p) {
-    if (!p) return "";
-    const parts = [];
-    if (p.cost != null) parts.push(`消耗 ${p.cost}`);
-    if (p.mt != null) parts.push(`威力 ${p.mt}`);
-    if (p.hit != null) parts.push(`命中 ${p.hit}`);
-    if (p.crit != null) parts.push(`必杀 ${p.crit}`);
-    if (p.rng != null) parts.push(`射程 ${p.rng}`);
-    if (p.uses != null) parts.push(`回数 ${p.uses}`);
-    if (p.wt != null) parts.push(`重 ${p.wt}`);
-    if (!parts.length) return "";
-    return `<div class="sk-params">${parts.map(x => `<span>${U.esc(x)}</span>`).join("")}</div>`;
+    const txt = SL.formatSkillParams(p);
+    if (!txt) return "";
+    return `<div class="sk-params">${txt.split(" · ").map(x => `<span>${U.esc(x)}</span>`).join("")}</div>`;
   }
 
   function renderScopePill(sk) {
@@ -81,7 +71,7 @@
     const uts = sk.unitTypes || [];
     if (!uts.length) return "";
     return uts.map(u => {
-      const label = u === "仅限本职业" ? "限 本职业" : `限 ${u}`;
+      const label = SL.formatUnitTypeLabel(u);
       return `<span class="sk-ut ut-${U.esc(u)}" title="仅在自身为「${U.esc(u)}」时生效">${U.esc(label)}</span>`;
     }).join(" ");
   }
@@ -90,6 +80,7 @@
     if (!data) return `<p class="lede">技能图鉴数据加载中…</p>`;
     const C = ctx || {};
     const reg = C.registry;
+    const PM = root.FE.ui && root.FE.ui.planMode;
     const focusName = C.focusTarget ? (LL.resolveEntity(reg, "skill", C.focusTarget) || C.focusTarget) : "";
 
     const meta = data.meta || {};
@@ -102,6 +93,8 @@
 
     const selectedUnitTypes = state.skillsUnitTypes || [];
     const allSkills = data.skills || [];
+    const recCount = (data.characters || []).filter(c => c.recruited).length;
+    const charCount = (data.summary && data.summary.charCount) || (data.characters || []).length;
     let filtered;
     if (focusName) {
       const exact = allSkills.filter(sk => sk.name === focusName);
@@ -169,21 +162,19 @@
     const showLimit = focusName || state.skillsShowAll ? filtered.length : 120;
     const shown = filtered.slice(0, showLimit);
 
-    const commentMode = state.commentMode !== false;
     const rows = shown.map(sk => {
       const isFocused = focusName && sk.name === focusName;
-      const cmtBtn = commentMode
-        ? `<button type="button" class="cmt-trig sk-cmt-btn" data-cmt-open="skill:${U.esc(sk.name)}" data-cmt-label="技能图鉴 · ${U.esc(sk.name)}" title="批注此技能">💬</button>`
-        : "";
+      const cmtBtn = PM ? PM.renderCommentBtn(state, `skill:${sk.name}`, `技能图鉴 · ${sk.name}`, { compact: true, extraClass: "sk-cmt-btn" }) : "";
+      const tierSub = SL.SKILL_TIER_SUB[sk.rating] || "";
       return `
       <tr class="sk-row tier-row-${U.esc(sk.rating)}${isFocused ? " ent-focused" : ""}" data-sk-name="${U.esc(sk.name)}" data-cmt-target="skill:${U.esc(sk.name)}" data-cmt-label="技能图鉴 · ${U.esc(sk.name)}"${isFocused ? ' data-ent-focused="true"' : ""}>
         <td class="sk-c-tier">
           <span class="sk-tier sk-tier-badge tier-${U.esc(sk.rating)}">${U.esc(sk.rating)} 级</span>
-          ${TIER_SUB[sk.rating] ? `<div class="sk-tier-sub">${U.esc(TIER_SUB[sk.rating])}</div>` : ""}
+          ${tierSub ? `<div class="sk-tier-sub">${U.esc(tierSub)}</div>` : ""}
         </td>
         <td class="sk-c-name">
           <div class="sk-name-line"><b class="sk-name">${LL.renderEntityLink(reg, "skill", sk.name, { className: "ent-self" })}</b>${sk.enName ? ` <span class="sk-en">${U.esc(sk.enName)}</span>` : ""} ${cmtBtn}</div>
-          <div class="sk-meta-line"><span class="cat-pill">${U.esc(sk.category)}</span>${sk.discipline && sk.discipline !== "角色" && sk.discipline !== "职业" ? ` <span class="cat-pill">${U.esc(sk.discipline)}</span>` : ""}${renderUnitTypeBadges(sk) ? ` ${renderUnitTypeBadges(sk)}` : ""}</div>
+          <div class="sk-meta-line"><span class="cat-pill">${U.esc(sk.category)}</span>${SL.isDisplayableDiscipline(sk.discipline) ? ` <span class="cat-pill">${U.esc(sk.discipline)}</span>` : ""}${renderUnitTypeBadges(sk) ? ` ${renderUnitTypeBadges(sk)}` : ""}</div>
         </td>
         <td class="sk-c-scope">${renderScopePill(sk)}</td>
         <td class="sk-c-eff">
@@ -203,7 +194,7 @@
       : "";
 
     return `
-      <p class="lede">技能图鉴：收录全 <b>${data.summary.skillCount}</b> 项技能/战技/魔法/职业精通/个人特技，全部效果与数值已汉化，按习得条件整理角色并清晰区分「全员通用（职业获取）」「角色表限定」「稀有习得」与「角色特有」。点击任意<b>职业</b>或<b>角色</b>可直接跳转对应图鉴页（全 <b>${data.summary.charCount}</b> 位角色总览请见 <a href="#chars" class="ent-link">角色图鉴 →</a>）。</p>
+      <p class="lede">技能图鉴：收录全 <b>${data.summary.skillCount}</b> 项技能/战技/魔法/职业精通/个人特技，全部效果与数值已汉化，按习得条件整理角色并清晰区分「全员通用（职业获取）」「角色表限定」「稀有习得」与「角色特有」。点击任意<b>职业</b>或<b>角色</b>可直接跳转对应图鉴页（全 <b>${charCount}</b> 位角色总览请见 <a href="#chars" class="ent-link">角色图鉴 →</a>）。</p>
       <section class="alerts">
         <div class="sk-legend">${tierLegend}</div>
         <p class="hint" style="margin:6px 0 0">${U.esc(meta.ratingNote || "")}<br>数据与参考来源：${srcLinks}</p>
@@ -212,7 +203,7 @@
       <div class="toolbar">
         <input type="search" id="skSearch" data-sk-q value="${U.esc(state.skillsQuery || "")}" placeholder="搜技能中/英文、效果、职业（如 重装步兵）或角色（如 迪托利希 / 传送 / 体格）…">
         <select data-sk-disc class="sk-select">${discOpts}</select>
-        <label class="chk"><input type="checkbox" data-sk-rec${state.skillsOnlyRecruited ? " checked" : ""}> 只看已招 9 人可获取（含全员通用职业）</label>
+        <label class="chk"><input type="checkbox" data-sk-rec${state.skillsOnlyRecruited ? " checked" : ""}> 只看已招 ${recCount} 人可获取（含全员通用职业）</label>
         ${hasFilter ? `<button type="button" class="btn ghost" data-sk-clear>清空筛选</button>` : ""}
         <span class="meta">命中 <b>${sum.total}</b> 项（S ${sum.byRating.S} · A ${sum.byRating.A} · B ${sum.byRating.B} · C ${sum.byRating.C}｜特有 ${sum.byScope.unique} · 稀有 ${sum.byScope.rare} · 职业通用 ${sum.byScope.common_class} · 角色表限定 ${sum.byScope.common_learn}）</span>
       </div>
@@ -220,7 +211,7 @@
       <div class="sk-filter-row"><span class="sk-flbl">获取范围</span><div class="pills">${scopeBtns}</div></div>
       <div class="sk-filter-row"><span class="sk-flbl">分类</span><div class="pills">${catBtns}</div></div>
       <div class="sk-filter-row"><span class="sk-flbl">生效兵种</span><div class="skill-cbs">${utChecks}</div></div>
-      <div class="sk-callout"><b>获取范围 &amp; 生效兵种说明：</b>「<b>全员通用（职业获取）</b>」指任意角色转职该职业即可获得的职业固有/精通技能；「<b>角色表限定（N/63 人熟练度）</b>」指仅写在对应角色个人熟练度习得表里的技能（如 <b>体格 / 体格+</b> 不在习得名单内练满重装术也学不到）。<b>生效兵种</b>按自身兵种条件标注（如 <code>【重装】</code>、<code>【步兵】</code>、<code>【骑兵】</code>、<code>【飞行】</code>；<b>体格 / 体格+ / 大防御</b> 虽属重装术习得但<b>无兵种限制</b>，任意职业都能生效；「对重装特攻」等对敌特攻也不计入自身兵种限制）。</div>
+      <div class="sk-callout"><b>获取范围 &amp; 生效兵种说明：</b>「<b>全员通用（职业获取）</b>」指任意角色转职该职业即可获得的职业固有/精通技能；「<b>角色表限定（N/${charCount} 人熟练度）</b>」指仅写在对应角色个人熟练度习得表里的技能（如 <b>体格 / 体格+</b> 不在习得名单内练满重装术也学不到）。<b>生效兵种</b>按自身兵种条件标注（如 <code>【重装】</code>、<code>【步兵】</code>、<code>【骑兵】</code>、<code>【飞行】</code>；<b>体格 / 体格+ / 大防御</b> 虽属重装术习得但<b>无兵种限制</b>，任意职业都能生效；「对重装特攻」等对敌特攻也不计入自身兵种限制）。</div>
       ${shown.length ? `<div class="scroll"><table class="sk-tbl"><colgroup><col class="sk-col-tier"><col class="sk-col-name"><col class="sk-col-scope"><col class="sk-col-eff"><col class="sk-col-src"></colgroup><thead><tr><th class="sk-c-tier">评级</th><th>技能名</th><th>获取范围</th><th>效果与数值</th><th>习得途径（按习得条件整理）</th></tr></thead><tbody>${rows}</tbody></table></div>${moreBtn}` : `<section class="alerts"><p class="txt">没有符合条件的技能，试试放宽筛选或清空搜索词。</p></section>`}
     `;
   }

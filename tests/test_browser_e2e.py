@@ -245,6 +245,9 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("采集材料缺口交叉验证", exp_txt)
         self.assertIn("铁枪", exp_txt)
         self.assertIn("下载高清标记地图 PNG", exp_txt)
+        self.assertIn("范达尔商会", exp_txt)
+        self.assertNotIn("旺达尔商会", exp_txt)
+        self.assertNotIn("PR#31", exp_txt)
         self.assertGreater(page.locator("table.exp-gap-tbl tbody tr").count(), 5)
         page.click('button[data-exp-mat="尤那魅"]')
         page.wait_for_timeout(100)
@@ -262,12 +265,14 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('button[data-exp-preset="p0_gather"]')
         page.wait_for_timeout(80)
 
-        # 3) 职业图鉴：统一单表 + 左侧按阶段合并列 + 固有特技/精通分列 + 兵系/可用技能/优势属性筛选 + 阶段内排序
+        # 3) 职业图鉴：统一单表 + 左侧按阶段合并列 + 固有特技/精通分列 + 兵系/可用技能/优势属性筛选 + 阶段内排序 + 行内 💬 批注
         page.click('#domains a[data-domain="classes"]')
         page.wait_for_selector("#clsQuery")
         self.assertEqual(page.locator("section[data-cls-unified]").count(), 1)
         self.assertEqual(page.locator("section[data-cls-unified] table.cls-tbl").count(), 1)
+        self.assertGreater(page.locator('button[data-cmt-open^="class:"]').count(), 50)
         cls_txt = page.inner_text("#view")
+        self.assertNotIn("minStats", cls_txt)
         for t in ("基础", "初级", "中级", "上级", "最上级", "神将"):
             self.assertIn(t, cls_txt)
         cls_hdrs = page.evaluate("""() => [...document.querySelectorAll('table.cls-tbl thead th')].map(th => th.textContent.trim())""")
@@ -330,17 +335,20 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('button[data-cls-sort-reset]')
         page.wait_for_timeout(80)
 
-        # 4) 技能图鉴：全中文效果与数值 + Plan Mode 批注 + 生效兵种 Checkbox + 黑魔术的探究效果 + 职业技能 Hover 卡片 + 深链互通
+        # 4) 技能图鉴：全中文效果与数值 + Plan Mode 右下角浮窗不跳滚动 + 生效兵种 Checkbox + 黑魔术的探究效果 + 职业技能 Hover 卡片 + 深链互通
         page.click('#domains a[data-domain="skills"]')
         page.wait_for_selector("#skSearch")
         self.assertGreater(page.locator("table.sk-tbl tbody tr.sk-row").count(), 20)
         # 验证技能图鉴也具备全局 Plan Mode 批注工具栏与行内批注入口
         self.assertIn("Plan Mode 批注：已开启", page.inner_text("#view"))
-        # 验证「黑魔术的探究」已有明确中文效果
+        # 验证「黑魔术的探究」已有明确中文效果，且无占位「（隐藏）」血印
         page.fill("#skSearch", "黑魔术的探究")
         page.wait_for_timeout(120)
         bm_txt = page.inner_text("#view")
         self.assertIn("黑魔术使用次数 ×2", bm_txt)
+        page.fill("#skSearch", "（隐藏）")
+        page.wait_for_timeout(100)
+        self.assertEqual(page.locator("table.sk-tbl tbody tr.sk-row").count(), 0, "不应包含占位血印「（隐藏）」")
         page.click('button[data-sk-clear]')
         page.wait_for_timeout(80)
         # 生效兵种 Checkbox：勾选重装 -> 命中重装移动术+1（且效果已汉化为【重装】）、排除体格+与穿铠，并验证列间零重叠 + 点击角色跳转角色详情页
@@ -357,10 +365,15 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("重装术 B", arm_txt)
         self.assertNotIn("穿铠", arm_txt)
         self.assertNotIn("传送", arm_txt)
-        # 测试在技能图鉴打开行内批注框并关闭
+        # 测试在技能图鉴滚动后点击行内 💬：弹出右下角浮窗 .cmt-float-composer，且不把页面滚回顶部
+        page.evaluate("() => window.scrollTo(0, 500)")
+        page.wait_for_timeout(60)
+        y_before = page.evaluate("() => window.scrollY")
         page.click('button[data-cmt-open="skill:重装移动术+1"]')
-        page.wait_for_selector("#cmtDraftInput")
-        self.assertIn("技能图鉴 · 重装移动术+1", page.inner_text(".pm-bar"))
+        page.wait_for_selector(".cmt-float-composer #cmtDraftInput")
+        y_after = page.evaluate("() => window.scrollY")
+        self.assertIn("技能图鉴 · 重装移动术+1", page.inner_text(".cmt-float-composer"))
+        self.assertLess(abs(y_after - y_before), 30, f"点击行内 💬 不应跳回页面顶部: {y_before} -> {y_after}")
         page.click("button[data-cmt-cancel]")
         page.wait_for_timeout(60)
         # 校验表格所有单元格无横向文字溢出导致相邻列重叠，且评级列紧凑
@@ -423,18 +436,25 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("秘传·落燕+", u_txt)
         self.assertIn("角色特有（唯一）", u_txt)
 
-        # 4.5) 独立顶栏「角色图鉴」（#chars）：按主角线分组（迪线已招/迪线可招/全角色）+ 强度人数联动 + 简洁强度列表 -> 点击进详情页
+        # 4.5) 独立顶栏「角色图鉴」（#chars）：按主角线分组（迪线已招/迪线可入队/全角色）+ 强度人数联动 + 0人档禁用 + 返回保留分组 + 搜索不误命中迪线文案
         page.click('#domains a[data-domain="chars"]')
         page.wait_for_selector("#charSearch")
         ch_txt = page.inner_text("#view")
         self.assertIn("迪线已招（9）", ch_txt)
-        self.assertIn("迪线可招", ch_txt)
+        self.assertIn("迪线可入队（46，含已招 9）", ch_txt)
         self.assertIn("全强度（9）", ch_txt)
         self.assertIn("S（3）", ch_txt)
+        self.assertTrue(page.locator('button[data-ch-tier="SS"]').is_disabled(), "0 人档位按钮应 disabled")
         self.assertIn("迪托利希", ch_txt)
         self.assertIn("个人特技", ch_txt)
         self.assertGreater(page.locator("table.ch-list-tbl").count(), 0)
-        # 从列表点击迪托利希进入详情页 -> 验证 6 档技能表与返回列表
+        # 搜索「迪」仅命中迪托利希，不因 note 中的「迪线」误命中其他角色
+        page.fill("#charSearch", "迪")
+        page.wait_for_timeout(100)
+        self.assertEqual(page.locator("tr[data-ch-list-row]").count(), 1)
+        page.click('[data-ch-clear]')
+        page.wait_for_timeout(80)
+        # 从列表点击迪托利希进入详情页 -> 验证 6 档技能表与返回列表后仍保持「迪线已招」分组
         page.click('a.ch-detail-link[data-ent-name="迪托利希"]')
         page.wait_for_selector("table.ch-sk-tbl")
         dt_det_txt = page.inner_text("#view")
@@ -442,6 +462,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("核心习得技能", dt_det_txt)
         page.click('a[data-ch-showall]')
         page.wait_for_selector("#charSearch")
+        self.assertIn("on", page.locator('button[data-ch-grp="recruited"]').get_attribute("class") or "", "返回列表应保留当前分组")
         page.click('button[data-ch-grp="all"]')
         page.click('button[data-ch-tier="SS"]')
         page.wait_for_timeout(100)

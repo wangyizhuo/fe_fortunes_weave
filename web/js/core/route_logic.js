@@ -357,6 +357,8 @@
             fromCls: curClass,
             roll: s.roll ?? null,
             pct: s.pct ?? null,
+            curPct: s.curPct ?? null,
+            train: s.train && s.trainOk ? [...s.train] : [],
           };
         } else if (first.missing) {
           immediate = {
@@ -411,6 +413,7 @@
                 cls: ex,
                 roll: s.roll ?? null,
                 pct: s.pct ?? null,
+                curPct: s.curPct ?? null,
                 stepsAway: i,
                 train: s.train && s.trainOk ? [...s.train] : [],
               };
@@ -422,6 +425,8 @@
               fromCls: prevCls,
               roll: s.roll ?? null,
               pct: s.pct ?? null,
+              curPct: s.curPct ?? null,
+              train: s.train && s.trainOk ? [...s.train] : [],
               stepsAway: i,
             };
           } else {
@@ -650,6 +655,8 @@
         cnt: row.r.cnt ?? 0,
         roll: row.s.roll,
         pct: ex.pct ?? null,
+        curPct: ex.curPct ?? null,
+        train: Array.isArray(ex.train) ? ex.train : [],
         cls,
       };
       if (!best || cand.score < best.score || (cand.score === best.score && cand.cnt < best.cnt)) {

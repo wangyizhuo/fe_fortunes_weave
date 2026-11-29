@@ -191,3 +191,24 @@ test("countCharsByStrength, bucketSkillRank, and isRankUnlocked work accurately"
   assert.equal(SL.isRankUnlocked("E", "C"), false);
 });
 
+test("formatSkillParams, formatUnitTypeLabel, isDisplayableDiscipline and boilerplate note exclusion", () => {
+  assert.equal(
+    SL.formatSkillParams({ mt: "+5", hit: "+10", crit: "+20", rng: "1-2", uses: "4" }),
+    "威力 +5 · 命中 +10 · 必杀 +20 · 射程 1-2 · 次数 4"
+  );
+  assert.equal(SL.formatSkillParams(null), "");
+  assert.equal(SL.formatUnitTypeLabel("重装"), "限 重装");
+  assert.equal(SL.formatUnitTypeLabel("仅限本职业"), "限 本职业");
+  assert.equal(SL.isDisplayableDiscipline("剑术"), true);
+  assert.equal(SL.isDisplayableDiscipline("职业"), false);
+  assert.equal(SL.isDisplayableDiscipline("角色"), false);
+
+  // Searching "迪" must NOT match boilerplate "迪线" inside ch.note
+  const chars = [
+    { name: "迪托利希", recruited: true, note: "迪线主角", matrix: {} },
+    { name: "伊欧", recruited: true, note: "迪线高机动骑飞", matrix: {} },
+  ];
+  assert.deepEqual(SL.filterSkillChars(chars, { group: "recruited", query: "迪" }).map(c => c.name), ["迪托利希"]);
+});
+
+

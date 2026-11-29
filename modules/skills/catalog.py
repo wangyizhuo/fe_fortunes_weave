@@ -188,9 +188,9 @@ def build_skills_catalog() -> dict[str, Any]:
                 "lv": None,
             })
 
-        # 血印
+        # 血印（跳过资料站占位的「（隐藏）」）
         for bm in (c.get("bloodMarks") or []):
-            if isinstance(bm, dict) and bm.get("name"):
+            if isinstance(bm, dict) and bm.get("name") and bm["name"] != "（隐藏）":
                 e = ensure_skill(bm["name"], "血印", "角色")
                 if bm.get("text"):
                     e["effect"] = bm["text"]
@@ -282,10 +282,23 @@ def build_skills_catalog() -> dict[str, Any]:
     total_chars = len(chars_raw)
     skills_list: list[dict[str, Any]] = []
     for name, e in entries.items():
-        # 去重并排序角色来源（已招 9 人优先）
-        dedup_chars: dict[tuple[str, str], dict[str, Any]] = {}
+        # 去重并排序角色来源（已招 9 人优先；同一角色多来源规范化空格后合并为一条）
+        dedup_chars: dict[str, dict[str, Any]] = {}
         for cs in e["charSources"]:
-            dedup_chars[(cs["char"], cs["how"])] = cs
+            norm_how = re.sub(r"([\u4e00-\u9fff])([A-Za-z])", r"\1 \2", str(cs.get("how") or "")).strip()
+            ch_key = cs["char"]
+            if ch_key not in dedup_chars:
+                dedup_chars[ch_key] = {**cs, "how": norm_how}
+            else:
+                prev = dedup_chars[ch_key]
+                hows = [h for h in prev["how"].split(" / ") if h]
+                if norm_how and norm_how not in hows:
+                    hows.append(norm_how)
+                    prev["how"] = " / ".join(hows)
+                if not prev.get("rank") and cs.get("rank"):
+                    prev["rank"] = cs["rank"]
+                if prev.get("lv") is None and cs.get("lv") is not None:
+                    prev["lv"] = cs["lv"]
         char_sources = sorted(
             dedup_chars.values(),
             key=lambda x: (

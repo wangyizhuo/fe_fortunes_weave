@@ -38,9 +38,10 @@
     const dietCnt = allChars.filter(c => c.dietrichRoute).length;
     const allCnt = allChars.length;
 
+    const PM = root.FE.ui && root.FE.ui.planMode;
     const grpBtns = [
       ["recruited", `迪线已招（${recCnt}）`],
-      ["dietrich", `迪线可招（${dietCnt}）`],
+      ["dietrich", `迪线可入队（${dietCnt}，含已招 ${recCnt}）`],
       ["all", `全角色（${allCnt}）`],
     ].map(([k, label]) => `<button type="button" class="pill${!focusName && group === k ? " on" : ""}" data-ch-grp="${k}">${U.esc(label)}</button>`).join("");
 
@@ -48,8 +49,8 @@
     const tierBtns = tierKeys.map(k => {
       const cnt = k === "全部" ? grpStrengthCounts.total : (grpStrengthCounts[k] || 0);
       const label = k === "全部" ? `全强度（${cnt}）` : `${k}（${cnt}）`;
-      const emptyCls = k !== "全部" && cnt === 0 ? " is-zero" : "";
-      return `<button type="button" class="pill${!focusName && ctier === k ? " on" : ""}${k !== "全部" ? " ctier-" + k : ""}${emptyCls}" data-ch-tier="${k}">${U.esc(label)}</button>`;
+      const isZero = k !== "全部" && cnt === 0;
+      return `<button type="button" class="pill${!focusName && ctier === k ? " on" : ""}${k !== "全部" ? " ctier-" + k : ""}${isZero ? " is-zero" : ""}" data-ch-tier="${k}"${isZero ? " disabled aria-disabled=\"true\"" : ""}>${U.esc(label)}</button>`;
     }).join("");
 
     const scaleLegend = (skillsData.characterTierScale || []).map(s =>
@@ -57,7 +58,6 @@
     ).join("");
 
     const discs = skillsData.disciplines || [];
-    const commentMode = state.commentMode !== false;
 
     const renderSkillChip = (it, curRank, compact = false) => {
       const unlocked = curRank ? SL.isRankUnlocked(curRank, it.rank) : false;
@@ -164,8 +164,9 @@
           }).join(" ")}</div>`
         : "";
 
-      const bmHtml = (ch.bloodMarks || []).length
-        ? `<div class="sk-ch-line"><b>血印：</b>${ch.bloodMarks.map(x => `<span class="cat-pill">${U.esc(x.name)}</span> <span class="hint">${U.esc(x.text)}</span>`).join(" ")}</div>`
+      const visibleBms = (ch.bloodMarks || []).filter(x => x && x.name && x.name !== "（隐藏）");
+      const bmHtml = visibleBms.length
+        ? `<div class="sk-ch-line"><b>血印：</b>${visibleBms.map(x => `${LL.renderEntityLink(reg, "skill", x.name, { className: "ch-sk-chip tier-A" })} <span class="hint">${U.esc(x.text || "")}</span>`).join(" ")}</div>`
         : "";
 
       const ownedHtml = rt && (rt.owned || []).length
@@ -199,9 +200,7 @@
         ? `<span class="lv">初始 ${LL.renderEntityLink(reg, "class", ch.startClass)} · 成长和 ${ch.growthTotal}%</span>`
         : "";
 
-      const cmtBtn = commentMode
-        ? `<button type="button" class="cmt-trig" data-cmt-open="char-card:${U.esc(ch.name)}" data-cmt-label="角色图鉴 · ${U.esc(ch.name)}">💬 批注</button>`
-        : "";
+      const cmtBtn = PM ? PM.renderCommentBtn(state, `char-card:${ch.name}`, `角色图鉴 · ${ch.name}`) : "";
 
       return `<article class="card sk-ch-card${ch.recruited ? " is-rec" : ""} ent-focused" id="ch-card-${U.esc(ch.name)}" data-ch-card="${U.esc(ch.name)}" data-cmt-target="char-card:${U.esc(ch.name)}" data-cmt-label="角色图鉴 · ${U.esc(ch.name)}" data-ent-focused="true">
         <div class="ch"><div class="ct">
@@ -278,6 +277,7 @@
         ];
         const extraCnt = Math.max(0, (ch.sSkills || []).length - 3) + Math.max(0, (ch.aSkills || []).length - 3);
         const detailHref = LL.buildEntityHref("char", ch.name);
+        const rowCmt = PM ? PM.renderCommentBtn(state, `char-card:${ch.name}`, `角色图鉴 · ${ch.name}`, { compact: true, extraClass: "sk-cmt-btn" }) : "";
         return `<tr class="ch-list-row" data-ch-list-row="${U.esc(ch.name)}" data-cmt-target="char-card:${U.esc(ch.name)}" data-cmt-label="角色图鉴 · ${U.esc(ch.name)}">
           <td class="ch-l-name">
             <a href="${U.esc(detailHref)}" class="ch-detail-link" data-ent-kind="char" data-ent-name="${U.esc(ch.name)}"><b>${U.esc(ch.name)}</b></a>
@@ -295,6 +295,7 @@
           <td class="ch-l-act">
             <a class="btn ghost ch-open-btn" href="${U.esc(detailHref)}" data-ent-kind="char" data-ent-name="${U.esc(ch.name)}">详情与技能表 →</a>
             ${routeSlug ? `<a class="btn ghost ch-open-btn" href="#plan" data-go="${U.esc(routeSlug)}">路线 →</a>` : ""}
+            ${rowCmt}
           </td>
         </tr>`;
       }).join("");
@@ -312,7 +313,7 @@
     }).join("");
 
     return `
-      <p class="lede">角色图鉴：按主角线分组（<b>迪线已招 / 迪线可招 / 全角色</b>）与综合强度（<b>SS~D</b>）简洁一览，下方强度人数与当前分组严格联动。点击任意角色进入<b>角色详情页</b>查看清晰排版的 6 档技能习得表，鼠标悬停任意技能可看评级、效果与简评。</p>
+      <p class="lede">角色图鉴：按主角线分组（<b>迪线已招 / 迪线可入队 / 全角色</b>）与综合强度（<b>SS~D</b>）简洁一览，下方强度人数与当前分组严格联动。点击任意角色进入<b>角色详情页</b>查看清晰排版的 6 档技能习得表，鼠标悬停任意技能可看评级、效果与简评。</p>
       <div class="toolbar">
         <div class="pills">${grpBtns}</div>
         <input type="search" id="charSearch" data-ch-q value="${U.esc(query)}" placeholder="搜角色名、定位、强度（SS~D）、初始职业或任意技能名（如 传送 / 体格+）…">

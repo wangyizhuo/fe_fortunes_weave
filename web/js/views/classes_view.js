@@ -277,9 +277,12 @@
           idx === 0 ? "cls-tier-start" : "",
         ].filter(Boolean).join(" ");
 
+        const PM = root.FE.ui && root.FE.ui.planMode;
+        const cmtBtn = PM ? PM.renderCommentBtn(state, `class:${c.name}`, `职业图鉴 · ${c.name}`, { compact: true, extraClass: "sk-cmt-btn" }) : "";
+
         return `<tr class="${trCls}" data-cls-name="${U.esc(c.name)}" data-cls-tier="${U.esc(grp.tier)}" data-cmt-target="class:${U.esc(c.name)}" data-cmt-label="职业图鉴 · ${U.esc(c.name)}"${isFocused ? ' data-ent-focused="true"' : ""}>
           ${tierCell}
-          <td class="cls-name"><b>${LL.renderEntityLink(reg, "class", c.name, { className: "ent-self" })}</b><div class="cls-meta">${badges}</div></td>
+          <td class="cls-name"><div class="cls-name-top"><b>${LL.renderEntityLink(reg, "class", c.name, { className: "ent-self" })}</b>${cmtBtn}</div><div class="cls-meta">${badges}</div></td>
           <td class="cls-skills"><div class="sk-list">${skillPills}</div></td>
           <td class="cls-prof">${advPills}${weakPills}</td>
           ${growthCells}
@@ -347,7 +350,7 @@
         <ul>
           ${D.advantageAlgorithm ? `<li><b>优势 / 劣势属性算法</b>：${U.esc(D.advantageAlgorithm)}（悬停属性徽章可查看该项成长率补正与常驻职业加成）。</li>` : ""}
           ${sourcesList}
-          <li><b>职业保底（转职保底 / minStats）</b>：转职瞬间若裸属性低于该职业底线，将永久补足至底线值（同阶段内每项属性最大值会加粗高亮；点击任意列头会在各阶段内独立按降序 → 升序 → 默认顺序切换）。</li>
+          <li><b>职业保底（转职保底）</b>：转职瞬间若裸属性低于该职业底线，将永久补足至底线值（同阶段内每项属性最大值会加粗高亮；点击任意列头会在各阶段内独立按降序 → 升序 → 默认顺序切换）。</li>
           <li>「同时满足（AND）」适合找同时具备多种技能与优势属性的复合职业（如 重装术 + 优势「力、防」）；「任一满足（OR）」适合查看宽范围备选。</li>
         </ul>
       </details>`;

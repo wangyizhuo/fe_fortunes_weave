@@ -442,6 +442,7 @@ def build_route_data() -> dict[str, Any]:
 
             seg: list[list[Any]] = []
             lv2 = p.level
+            train_map_c = getattr(p, "exam_train", {}) or {}
             for r in plan.rows:
                 if r.action == "升级":
                     if seg and seg[-1][0] == "up" and seg[-1][1] == r.cls:
@@ -452,7 +453,16 @@ def build_route_data() -> dict[str, Any]:
                 else:
                     real = r.cls in R.EXAM_OPTIONS[name]
                     pc = p.exam_pct(r.cls, lv2) if real else None
-                    seg.append(["exam", r.cls if real else "", round(p.exam_value(r.step), 2), pc])
+                    roll_seg = round(p.exam_value(r.step), 2)
+                    sk_seg = _exam_skill_details(p, r.cls, lv2, roll=roll_seg) if real else None
+                    seg.append([
+                        "exam",
+                        r.cls if real else "",
+                        roll_seg,
+                        pc,
+                        sk_seg["curPct"] if sk_seg else None,
+                        list(train_map_c.get(r.cls) or []) if real else [],
+                    ])
 
             have_, lv_, rows_ = list(R.OWNED[name]), p.level, []
             for r in plan.rows:
@@ -465,6 +475,8 @@ def build_route_data() -> dict[str, Any]:
                 if x[0] != "exam" or not x[1]:
                     continue
                 cls_ = x[1]
+                cur_p_seg, tr_seg = x[4], x[5]
+                del x[4:6]
                 n_use, dg, dsc = 0, [0] * 9, 0
                 for r, lvr, hv in rows_:
                     if r.action == "升级" and r.cls == cls_:
@@ -478,8 +490,24 @@ def build_route_data() -> dict[str, Any]:
                         dsc += r.score - p.result(r.step, lvr, alt)[0]
                 ub_seg = p.class_usage_breakdown(plan.raw_actions, cls_)
                 txt = "、".join(f"{STATS[i]}{dg[i]:+d}" for i in range(9) if dg[i]) or "能力一样"
-                x.extend([n_use, txt, dsc, ub_seg["strict"], ub_seg["tied"]])
+                x.extend([n_use, txt, dsc, ub_seg["strict"], ub_seg["tied"], cur_p_seg, tr_seg])
             use_info = {x[1]: x[4:9] for x in seg if x[0] == "exam" and x[1] and len(x) > 4}
+
+            # 为 reasons_map 中每场考试与时机对比补充当前不练成功率 curPct（不改动 reasons.json 源文件）
+            rm_entry = reasons_map.get(name)
+            if isinstance(rm_entry, dict):
+                rt_entry = rm_entry.get("route")
+                if isinstance(rt_entry, dict):
+                    for ex_r in rt_entry.get("exams") or []:
+                        if ex_r.get("cls") and ex_r.get("lv") is not None:
+                            sk_r = _exam_skill_details(p, ex_r["cls"], ex_r["lv"], roll=ex_r.get("roll"))
+                            if sk_r:
+                                ex_r["curPct"] = sk_r["curPct"]
+                            for tm_r in ex_r.get("timing") or []:
+                                if tm_r.get("lv") is not None:
+                                    sk_t = _exam_skill_details(p, ex_r["cls"], tm_r["lv"], roll=tm_r.get("roll"))
+                                    if sk_t:
+                                        tm_r["curPct"] = sk_t["curPct"]
 
             c["route"] = seg
             c["trend"] = {"cur": cur_cls, "n": p.n_seeds, "stay": stay, "best0": best0}

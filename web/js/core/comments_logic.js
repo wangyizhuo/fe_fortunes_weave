@@ -85,6 +85,37 @@
     return parts.join(" · ");
   }
 
+  const VIEW_LABELS = {
+    mine: "我的路线",
+    next: "下一级做什么",
+    plan: "到目标级",
+    past: "之前发生了什么",
+    l45: "45 级大后期",
+    opts: "其他职业和选法",
+    long: "长远规划",
+    classes: "职业图鉴",
+    skills: "技能图鉴",
+    chars: "角色图鉴",
+    explore: "探索规划",
+    affinity: "友好度培养",
+    items: "道具与材料",
+  };
+
+  function defaultCommentTarget(view, routeViews) {
+    const v = String(view || "mine");
+    if (Array.isArray(routeViews) && routeViews.includes(v)) {
+      return { targetId: "general", targetLabel: "全局路线规划" };
+    }
+    const label = VIEW_LABELS[v] || v;
+    return { targetId: `page:${v}`, targetLabel: `${label}（全页）` };
+  }
+
+  function isInlineCommentTarget(view, targetId, routeViews) {
+    if (!targetId) return false;
+    if (targetId === "general" || targetId.startsWith("page:")) return false;
+    return Array.isArray(routeViews) && routeViews.includes(String(view || ""));
+  }
+
   /**
    * 导出类似 Plan Mode 审阅批注的 Markdown 文本（含版本号、div id / XPath 精准定位、划词引用、批注内容及当前路线方案选择）。
    */
@@ -92,7 +123,19 @@
     const o = opts || {};
     const comments = (o.comments || []).filter(c => o.includeResolved || !c.resolved);
     const meta = o.meta || {};
-    const lines = ["# 路线与职业规划 · Plan Mode 批注与选择导出"];
+    const picksMap = o.routePicks || {};
+    const hasUserPicks = Object.values(picksMap).some(
+      v => v && (v.optionId || (v.note && String(v.note).trim()))
+    );
+    const includePicksSection =
+      typeof o.formatRoutePicksExport === "function"
+      && (o.proposals || []).length > 0
+      && (o.includePicks === true || hasUserPicks);
+    const lines = [
+      includePicksSection
+        ? "# 万紫千红 · 全站 Plan Mode 批注与路线选择导出"
+        : "# 万紫千红 · 全站 Plan Mode 批注导出",
+    ];
     const metaParts = [];
     if (meta.version) metaParts.push(`版本：\`${meta.version}\``);
     if (meta.builtAt) metaParts.push(`构建：\`${meta.builtAt}\``);
@@ -131,15 +174,7 @@
       }
     }
 
-    const picksMap = o.routePicks || {};
-    const hasUserPicks = Object.values(picksMap).some(
-      v => v && (v.optionId || (v.note && String(v.note).trim()))
-    );
-    if (
-      typeof o.formatRoutePicksExport === "function"
-      && (o.proposals || []).length
-      && (o.includePicks === true || hasUserPicks)
-    ) {
+    if (includePicksSection) {
       lines.push("");
       lines.push("## 二、当前路线方案选择汇总");
       lines.push(o.formatRoutePicksExport(o.proposals, picksMap));
@@ -149,6 +184,9 @@
   }
 
   return {
+    VIEW_LABELS,
+    defaultCommentTarget,
+    isInlineCommentTarget,
     addComment,
     updateComment,
     toggleResolveComment,

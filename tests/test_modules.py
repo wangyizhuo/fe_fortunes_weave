@@ -224,6 +224,12 @@ class TestSkillsModule(unittest.TestCase):
         self.assertEqual(c_by_name["蕾达"]["strengthTier"], "SS")
         self.assertEqual(c_by_name["伊欧"]["strengthTier"], "B")
         self.assertEqual(c_by_name["伊欧"]["dietrichPriority"], "P1")
+        # 全量技能均应有非空中文效果，不含占位血印「（隐藏）」，且每条技能角色来源不重复
+        self.assertEqual([s["name"] for s in d["skills"] if not (s.get("effect") or "").strip()], [])
+        self.assertNotIn("（隐藏）", by_name)
+        for s in d["skills"]:
+            chars_seen = [cs["char"] for cs in (s.get("charSources") or [])]
+            self.assertEqual(len(chars_seen), len(set(chars_seen)), f"技能 {s['name']} 存在重复角色来源")
 
 
 class TestExploreModule(unittest.TestCase):

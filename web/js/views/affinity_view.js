@@ -25,13 +25,16 @@
       : "";
 
     // 1) 四大主角（领主）卡片
-    const lordsHtml = (D.lords || []).length ? `<section class="alerts">
-      <h2>主角 / 领主（4 位 · 当前主线：${chLink(D.lord || "迪托利希")}${D.currentRenown != null ? ` · 当前声望 Lv${D.currentRenown}` : ""}）</h2>
-      <div class="grid">${D.lords.map(l => `<article class="card">
+    const PM = root.FE.ui && root.FE.ui.planMode;
+    const cmtBtn = (tid, lbl) => PM ? PM.renderCommentBtn(state, tid, lbl, { compact: true }) : "";
+
+    const lordsHtml = (D.lords || []).length ? `<section class="alerts" data-cmt-target="affinity:lords" data-cmt-label="友好度 · 四大主角">
+      <div class="ct" style="align-items:center"><h2>主角 / 领主（4 位 · 当前主线：${chLink(D.lord || "迪托利希")}${D.currentRenown != null ? ` · 当前声望 Lv${D.currentRenown}` : ""}）</h2><span class="r">${cmtBtn("affinity:lords", "友好度 · 四大主角")}</span></div>
+      <div class="grid">${D.lords.map(l => `<article class="card" data-cmt-target="affinity:lord:${U.esc(l.name)}" data-cmt-label="友好度 · ${U.esc(l.name)}">
         <div class="ch"><div class="ct">
           <h3>${chLink(l.name)}</h3>${ctierBadge(l)}
           ${l.isCurrent ? `<span class="tag ok">当前主角</span>` : `<span class="cat-pill">其他路线领主</span>`}
-          <span class="r">待刷目标 ${l.activeTargets.length} 人 · 已达标 ${l.doneTargets.length} 人</span>
+          <span class="r">待刷目标 ${l.activeTargets.length} 人 · 已达标 ${l.doneTargets.length} 人 ${cmtBtn(`affinity:lord:${l.name}`, `友好度 · ${l.name}`)}</span>
         </div></div>
         <div class="sec">
           ${(l.favoriteDishes || []).length
@@ -72,7 +75,7 @@
       return `Lv${x.dietRenown}`;
     };
 
-    const rosterRows = filteredRoster.map(x => `<tr class="${x.statusKey === "met" ? "cur" : ""}">
+    const rosterRows = filteredRoster.map(x => `<tr class="${x.statusKey === "met" ? "cur" : ""}" data-cmt-target="affinity:char:${U.esc(x.name)}" data-cmt-label="友好度 · ${U.esc(x.name)}">
       <td><b>${chLink(x.name)}</b>${ctierBadge(x)}${x.isLord ? ` <span class="cat-pill">主角</span>` : ""}${x.jpName ? `<br><span class="jp">${U.esc(x.jpName)}</span>` : ""}</td>
       <td><span class="cat-pill">${U.esc(x.dietTier || "—")}</span></td>
       <td class="n">${renownCell(x)}</td>
@@ -83,8 +86,8 @@
       <td class="note">${U.esc((x.favoriteDishes || []).join("、") || "—")}</td>
     </tr>`).join("");
 
-    const rosterHtml = `<section class="alerts">
-      <h2>主角与待挖角角色（迪线声望 & 友好度要求 · 当前声望 Lv${D.currentRenown ?? "?"}）</h2>
+    const rosterHtml = `<section class="alerts" data-cmt-target="affinity:roster" data-cmt-label="友好度 · 待挖角角色总览">
+      <div class="ct" style="align-items:center"><h2>主角与待挖角角色（迪线声望 &amp; 友好度要求 · 当前声望 Lv${D.currentRenown ?? "?"}）</h2><span class="r">${cmtBtn("affinity:roster", "友好度 · 待挖角角色总览")}</span></div>
       <div class="lvsum" style="margin:4px 0 6px">
         <div class="hi"><small>迪线友好度已满足（待招）</small><b>${rosterSum.dietMet} 人</b></div>
         <div><small>迪线待刷友好度（必招/可选）</small><b>${rosterSum.dietTodo} 人</b></div>
@@ -106,7 +109,7 @@
       + (t.filler && t.filler.length ? `（${t.filler.map(n => chLink(n, true)).join("、")} 凑数）` : "");
 
     const rows = filteredDishes.map(r => r.options.map((t, k) =>
-      `<tr>${k ? "" : `<td rowspan="${r.options.length}"><b>${U.esc(r.dish)}</b>${r.perfect ? "" : `<br><small class="note">没有 perfect，下面是备选</small>`}</td>`}
+      `<tr data-cmt-target="affinity:dish:${U.esc(r.dish)}" data-cmt-label="吃饭 · ${U.esc(r.dish)}">${k ? "" : `<td rowspan="${r.options.length}"><b>${U.esc(r.dish)}</b>${r.perfect ? "" : `<br><small class="note">没有 perfect，下面是备选</small>`}</td>`}
       <td>${k ? "" : "<b>"}${who(t)}${k ? "" : "</b>"}</td><td>${tag(t)}</td><td class="n">${spk(t)}</td><td class="n">${t.score}</td><td class="note">${why(t)}</td></tr>`
     ).join("") || `<tr><td><b>${U.esc(r.dish)}</b></td><td colspan="5" class="note">没有能用的组合</td></tr>`).join("");
 
@@ -134,11 +137,13 @@
       </div>
       ${lordsHtml}
       ${rosterHtml}
-      <section class="alerts"><h2>每道菜带谁（${summary.perfectCount}/${summary.totalDishes} 道能 perfect，当前显示 ${filteredDishes.length} 道）</h2>
+      <section class="alerts" data-cmt-target="affinity:dishes" data-cmt-label="友好度 · 吃饭三人组合">
+        <div class="ct" style="align-items:center"><h2>每道菜带谁（${summary.perfectCount}/${summary.totalDishes} 道能 perfect，当前显示 ${filteredDishes.length} 道）</h2><span class="r">${cmtBtn("affinity:dishes", "友好度 · 吃饭三人组合")}</span></div>
         <div class="scroll"><table><tr><th>菜</th><th>三人</th><th></th><th class="n">闪光</th><th class="n">分</th><th>涨哪些支援</th></tr>${rows || `<tr><td colspan="6" class="note">没有匹配的菜品或角色</td></tr>`}</table></div>
       </section>
       ${lv2.length ? `<section class="alerts"><h2>${chLink(D.lord, true)}线还要招、支援 2 就能招（${lv2.length}）</h2><p class="txt">${lv2.map(x => chLink(x.target, true)).join("、")}</p></section>` : ""}
-      <section class="alerts"><h2>从目标查菜</h2>
+      <section class="alerts" data-cmt-target="affinity:targets" data-cmt-label="友好度 · 从目标查菜">
+        <div class="ct" style="align-items:center"><h2>从目标查菜</h2><span class="r">${cmtBtn("affinity:targets", "友好度 · 从目标查菜")}</span></div>
         <div class="scroll"><table><tr><th>支援</th><th class="n">分</th><th class="n">招募要</th><th>perfect 的菜</th><th>只有备选的菜</th></tr>${tgtRows}</table></div>
       </section>
       <details class="notes"><summary>说明（友好度培养规则与数据来源）</summary><ul>${notes.map(x => `<li>${x}</li>`).join("")}</ul></details>`;
