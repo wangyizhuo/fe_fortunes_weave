@@ -334,6 +334,55 @@
     return out;
   }
 
+  /**
+   * 永久规则（2026-11-29）：计算某次考试/跳过消耗的这颗乱数，如果不考/不跳而直接升级，
+   * 当前已有职业能升到的最佳职业与具体数值（点数、加权分、逐项加点），以及全职业上限。
+   * 纯函数、零 DOM。
+   */
+  function examSeedOpportunityCost(step, ownedBefore) {
+    if (!step || !Array.isArray(step.opts) || !step.opts.length) return null;
+    const ownedSet = new Set(ownedBefore || []);
+    let ownedBest = null;
+    let allBest = null;
+    for (const g of step.opts) {
+      if (!g || !Array.isArray(g.classes) || !g.classes.length) continue;
+      const item = {
+        classes: [...g.classes],
+        gains: [...(g.gains || [])],
+        cnt: g.cnt || 0,
+        score: g.score || 0,
+      };
+      if (!allBest || item.score > allBest.score || (item.score === allBest.score && item.cnt > allBest.cnt)) {
+        allBest = item;
+      }
+      const ownCls = g.classes.filter((cls, i) => ownedSet.has(cls) || (!ownedSet.size && Array.isArray(g.owned) && g.owned[i]));
+      if (ownCls.length) {
+        const ownItem = {
+          classes: ownCls,
+          gains: [...(g.gains || [])],
+          cnt: g.cnt || 0,
+          score: g.score || 0,
+        };
+        if (!ownedBest || ownItem.score > ownedBest.score || (ownItem.score === ownedBest.score && ownItem.cnt > ownedBest.cnt)) {
+          ownedBest = ownItem;
+        }
+      }
+    }
+    const best = ownedBest || allBest;
+    if (!best) return null;
+    const hasHigherUnowned = !!(
+      ownedBest &&
+      allBest &&
+      (allBest.score > ownedBest.score || (allBest.score === ownedBest.score && allBest.cnt > ownedBest.cnt))
+    );
+    return {
+      ownedBest: ownedBest || null,
+      allBest: allBest || null,
+      best,
+      hasHigherUnowned,
+    };
+  }
+
   function summarizeNextActions(chars, prog, infoMap) {
     const ordered = sortCharsByTier(chars);
     return ordered.map(c => {
@@ -348,7 +397,7 @@
         const first = nx[0];
         const s = first.s;
         if (first.r.exam) {
-          const ex = examName(s);
+          const ex = first.r.examCls != null ? first.r.examCls : examName(s);
           immediate = {
             kind: ex ? "exam" : "skip",
             lv: first.frm,
@@ -359,6 +408,7 @@
             pct: s.pct ?? null,
             curPct: s.curPct ?? null,
             train: s.train && s.trainOk ? [...s.train] : [],
+            seedBest: examSeedOpportunityCost(s, first.ownedBefore),
           };
         } else if (first.missing) {
           immediate = {
@@ -405,7 +455,8 @@
         const s = row.s;
         let stopEntry = null;
         if (row.r.exam) {
-          const ex = examName(s);
+          const ex = row.r.examCls != null ? row.r.examCls : examName(s);
+          const seedBest = examSeedOpportunityCost(s, row.ownedBefore);
           if (ex) {
             if (!nextExam) {
               nextExam = {
@@ -416,6 +467,7 @@
                 curPct: s.curPct ?? null,
                 stepsAway: i,
                 train: s.train && s.trainOk ? [...s.train] : [],
+                seedBest,
               };
             }
             stopEntry = {
@@ -428,6 +480,7 @@
               curPct: s.curPct ?? null,
               train: s.train && s.trainOk ? [...s.train] : [],
               stepsAway: i,
+              seedBest,
             };
           } else {
             if (!nextSkip) {
@@ -435,6 +488,7 @@
                 lv: row.frm,
                 roll: s.roll ?? null,
                 stepsAway: i,
+                seedBest,
               };
             }
             stopEntry = {
@@ -445,6 +499,7 @@
               roll: s.roll ?? null,
               pct: null,
               stepsAway: i,
+              seedBest,
             };
           }
         } else {
@@ -850,6 +905,7 @@
     for (const c of chars || []) {
       const w = walk(c, prog, infoMap);
       let planLv = c.steps && c.steps.length ? (c.steps[0].frm ?? c.planFrom) : c.level;
+      const planOwned = new Set(c.owned || []);
       for (let i = 0; i < (c.steps || []).length; i++) {
         const s = c.steps[i];
         const row = w.rows[i];
@@ -863,6 +919,7 @@
           : null;
         const passTier = isSkip ? "初级" : resolvePassTier(cls, classTierMap, routeEx && routeEx.tier);
         const gold = pg[passTier] || (isSkip ? 300 : 500);
+        const seedBest = examSeedOpportunityCost(s, [...planOwned]);
         entries.push({
           name: c.name,
           char: c,
@@ -877,7 +934,9 @@
           roll: s.roll ?? null,
           pct: s.pct ?? (routeEx ? (routeEx.pct ?? null) : null),
           stepKey: s.key,
+          seedBest,
         });
+        if (cls) planOwned.add(cls);
       }
       if (c.stopAdv && c.stopAdv.lv != null) {
         reservedAdv.push({
@@ -996,7 +1055,7 @@
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, eqName,
     examVerdict, walk, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
     resolveRoutePick, summarizeRoutePicks, formatRoutePicksExport,
-    tierOrderOf, sortCharsByTier, groupCharsByTier, summarizeNextActions, isImmediateActionRow, partitionNextActions,
+    tierOrderOf, sortCharsByTier, groupCharsByTier, examSeedOpportunityCost, summarizeNextActions, isImmediateActionRow, partitionNextActions,
     summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses, sanitizeStaleProg,

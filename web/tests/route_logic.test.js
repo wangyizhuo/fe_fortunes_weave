@@ -484,4 +484,71 @@ test("sanitizeStaleProg prunes legacy broken overrides and cross-snapshot step o
   assert.match(rows[0].firstActionLabel, /Lv25→26/);
 });
 
+test("examSeedOpportunityCost computes best currently-owned level-up on exam/skip seeds and flows into summaries", () => {
+  const stepExam1 = {
+    key: "1",
+    src: "plan",
+    frm: 23,
+    exam: true,
+    cls: "恶棍",
+    roll: 78.12,
+    pct: 100,
+    opts: [
+      { classes: ["剑客", "恶棍"], owned: [false, false], gains: ["速", "技", "魔防", "幸"], cnt: 4, score: 17 },
+      { classes: ["轻骑兵", "平民"], owned: [true, true], gains: ["速", "技", "魔防"], cnt: 3, score: 15 },
+    ],
+  };
+  const stepExam2 = {
+    key: "2",
+    src: "plan",
+    frm: 24,
+    exam: true,
+    cls: "战车兵",
+    roll: 58.16,
+    pct: 100,
+    opts: [
+      { classes: ["恶棍"], owned: [false], gains: ["速", "技", "幸"], cnt: 3, score: 12 },
+      { classes: ["轻骑兵"], owned: [true], gains: ["防", "魔防", "魅"], cnt: 3, score: 10 },
+    ],
+  };
+
+  // Before acquiring 恶棍: ownedBest is 轻骑兵/平民 (15), while allBest is higher (17)
+  const sb1 = RL.examSeedOpportunityCost(stepExam1, ["轻骑兵", "平民"]);
+  assert.equal(sb1.best.score, 15);
+  assert.equal(sb1.best.cnt, 3);
+  assert.deepEqual(sb1.best.classes, ["轻骑兵", "平民"]);
+  assert.deepEqual(sb1.best.gains, ["速", "技", "魔防"]);
+  assert.equal(sb1.hasHigherUnowned, true);
+
+  // After acquiring 恶棍 dynamically: ownedBest uses 恶棍 (12) on step 2
+  const sb2 = RL.examSeedOpportunityCost(stepExam2, ["轻骑兵", "平民", "恶棍"]);
+  assert.equal(sb2.best.score, 12);
+  assert.deepEqual(sb2.best.classes, ["恶棍"]);
+  assert.equal(sb2.hasHigherUnowned, false);
+
+  // Flows cleanly into summarizeExamPasses and summarizeNextActions
+  const ch = {
+    name: "伊欧",
+    slug: "io",
+    tier: "P0",
+    level: 23,
+    planFrom: 23,
+    curClass: "轻骑兵",
+    owned: ["轻骑兵", "平民"],
+    steps: [stepExam1, stepExam2],
+  };
+  const passSum = RL.summarizeExamPasses([ch], {}, {}, { classTierMap: { 恶棍: "中级", 战车兵: "中级" } });
+  assert.equal(passSum.entries.length, 2);
+  assert.equal(passSum.entries[0].seedBest.best.score, 15);
+  assert.deepEqual(passSum.entries[0].seedBest.best.classes, ["轻骑兵", "平民"]);
+  assert.equal(passSum.entries[1].seedBest.best.score, 12);
+  assert.deepEqual(passSum.entries[1].seedBest.best.classes, ["恶棍"]);
+
+  const nextSum = RL.summarizeNextActions([ch], {}, {});
+  assert.equal(nextSum[0].immediate.kind, "exam");
+  assert.equal(nextSum[0].immediate.seedBest.best.score, 15);
+  assert.deepEqual(nextSum[0].nextExam.seedBest.best.gains, ["速", "技", "魔防"]);
+});
+
+
 
