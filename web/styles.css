@@ -700,6 +700,15 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .skh-rev b { color: var(--ink); }
 .skh-foot { margin-top: 6px; font-size: 11px; color: var(--accent-ink); text-align: right; font-weight: 600; }
 
+/* 行内显式确认条（所有数据改动均需确认键生效） */
+.confirm-inline { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--tint); font-size: 12px; vertical-align: middle; }
+.confirm-inline .btn { padding: 3px 8px; font-size: 12px; }
+.rp-confirm-bar { display: flex; margin-top: 8px; padding: 7px 10px; }
+.state-confirm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.exam-chance-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.next-act-cell { white-space: nowrap; vertical-align: middle; }
+.next-done-btn { padding: 4px 9px; font-size: 12px; }
+
 /* 窄屏（手机 ≤640px）响应式优化：压缩顶栏占高，职业表仅固定职业名列以免遮挡右侧数值 */
 @media (max-width: 640px) {
   .domains a small, .tabs a small { display: none; }
@@ -711,6 +720,3 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
   .cls-name b { font-size: 12.5px; }
   .cmt-float-composer { right: 8px; left: 8px; bottom: 8px; width: auto; }
 }
-
-
-

@@ -488,6 +488,16 @@
 
       const allTrains = (c.trainPlan || []).filter(t => !doneKeys.has(t.key));
       const nextTrain = allTrains.length ? allTrains[0] : null;
+      const firstStepKey = nx.length ? nx[0].s.key : null;
+      const firstActionLabel = (() => {
+        if (!nx.length) return "";
+        if (immediate.kind === "exam") return `Lv${immediate.lv} 考 ${immediate.cls}`;
+        if (immediate.kind === "skip") return `Lv${immediate.lv} 跳过`;
+        if (immediate.kind === "switch") return `转职 ${immediate.fromCls}→${immediate.cls} 并升 Lv${immediate.lv}→${immediate.to}`;
+        if (immediate.kind === "missing") return `需先考 ${immediate.cls}（用于 Lv${immediate.lv}→${immediate.to}）`;
+        if (immediate.kind === "level") return `用 ${immediate.cls} 升 Lv${immediate.lv}→${immediate.to}`;
+        return "";
+      })();
 
       return {
         char: c,
@@ -501,6 +511,8 @@
         curClass,
         endLevel: w.endLevel,
         remainingCount: nx.length,
+        firstStepKey,
+        firstActionLabel,
         immediate,
         nextStop,
         followingStop,
@@ -787,9 +799,9 @@
       if (!tb) continue;
       if (hasInventory) {
         ownedTotal += tb.owned;
-        tb.shortage = Math.max(0, tb.remaining - tb.owned);
-        tb.shortageWithReserved = Math.max(0, tb.remaining + tb.reserved - tb.owned);
-        tb.surplus = Math.max(0, tb.owned - (tb.remaining + tb.reserved));
+        tb.shortage = Math.max(0, tb.total - tb.owned);
+        tb.shortageWithReserved = Math.max(0, tb.total + tb.reserved - tb.owned);
+        tb.surplus = Math.max(0, tb.owned - (tb.total + tb.reserved));
         tb.buyGold = tb.shortage * tb.unitGold;
         tb.buyGoldWithReserved = tb.shortageWithReserved * tb.unitGold;
         totalShortage += tb.shortage;
@@ -826,7 +838,8 @@
   }
 
   /**
-   * 统计「到目标级」规划（动态联动用户勾选已完成与手动改选）中总体需要的考试券数量、类型、归属角色与触发等级（多少级后）。
+   * 统计「到目标级」官方规划中总体需要的考试券数量、类型、归属角色与触发等级（多少级后）。
+   * 固定以规划路线本身的考试步骤（s.exam / s.cls）为准，避免旧快照本地存储里的手动试改选择意外扣减规划需求。
    */
   function summarizeExamPasses(chars, prog, infoMap, opts) {
     const o = opts || {};
@@ -836,10 +849,14 @@
     const reservedAdv = [];
     for (const c of chars || []) {
       const w = walk(c, prog, infoMap);
-      for (const row of w.rows) {
-        const s = row.s;
-        if (s.src !== "plan" || !row.r || !row.r.exam) continue;
-        const cls = row.r.examCls || "";
+      let planLv = c.steps && c.steps.length ? (c.steps[0].frm ?? c.planFrom) : c.level;
+      for (let i = 0; i < (c.steps || []).length; i++) {
+        const s = c.steps[i];
+        const row = w.rows[i];
+        const curLv = planLv;
+        if (!s.exam) planLv++;
+        if (s.src !== "plan" || !s.exam) continue;
+        const cls = s.cls || "";
         const isSkip = !cls;
         const routeEx = cls && s.routes && Array.isArray(s.routes.exams)
           ? s.routes.exams.find(e => e.cls === cls)
@@ -850,15 +867,15 @@
           name: c.name,
           char: c,
           pTier: c.tier || "P1",
-          lv: row.frm,
+          lv: curLv,
           cls,
           isSkip,
           passTier,
           passLabel: PASS_LABELS[passTier] || `${passTier}考试券`,
           gold,
-          done: !!row.done,
+          done: !!(row && row.done),
           roll: s.roll ?? null,
-          pct: (s.exam && s.cls === cls) ? (s.pct ?? null) : (routeEx ? (routeEx.pct ?? null) : null),
+          pct: s.pct ?? (routeEx ? (routeEx.pct ?? null) : null),
           stepKey: s.key,
         });
       }
@@ -937,6 +954,44 @@
     return { immediate, direct };
   }
 
+  /**
+   * 清理跨快照或旧版浏览器本地存储残留的错位步骤覆盖：
+   *  - 若 savedShotKey 与 currentShotKey 不同（快照已更新，步骤序号 1,2,... 已整体偏移），清空旧快照的逐级覆盖（prog）。
+   *  - 若 savedShotKey 缺失（历史遗留本地存储）且某角色干净规划无缺职业，但旧 prog[key].choice 覆盖导致出现 missing（如杨界第 7 步），
+   *    自动剥离该角色失效的 choice 覆盖，防止跨快照残留误报「前面没有考到它」。
+   *  - 纯函数，不修改输入对象。
+   */
+  function sanitizeStaleProg(chars, prog, infoMap, savedShotKey, currentShotKey) {
+    const src = prog && typeof prog === "object" ? prog : {};
+    const keys = Object.keys(src);
+    if (!keys.length) return { prog: {}, prunedKeys: [], changed: false };
+    if (savedShotKey && currentShotKey && savedShotKey !== currentShotKey) {
+      return { prog: {}, prunedKeys: keys, changed: true };
+    }
+    const next = {};
+    for (const k of keys) next[k] = { ...src[k] };
+    const prunedKeys = [];
+    if (!savedShotKey) {
+      for (const c of chars || []) {
+        const wCur = walk(c, next, infoMap);
+        const curHasMissing = wCur.rows.some(r => !r.done && r.missing);
+        if (!curHasMissing) continue;
+        const wClean = walk(c, {}, infoMap);
+        const cleanHasMissing = wClean.rows.some(r => !r.done && r.missing);
+        if (cleanHasMissing) continue;
+        for (const s of c.steps || []) {
+          const k = U.keyOf(c, s);
+          if (next[k] && next[k].choice !== undefined) {
+            delete next[k].choice;
+            if (!Object.keys(next[k]).length) delete next[k];
+            prunedKeys.push(k);
+          }
+        }
+      }
+    }
+    return { prog: next, prunedKeys, changed: prunedKeys.length > 0 };
+  }
+
   return {
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, eqName,
     examVerdict, walk, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
@@ -944,6 +999,6 @@
     tierOrderOf, sortCharsByTier, groupCharsByTier, summarizeNextActions, isImmediateActionRow, partitionNextActions,
     summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
-    summarizeExamPasses, summarizeL45ExamPasses,
+    summarizeExamPasses, summarizeL45ExamPasses, sanitizeStaleProg,
   };
 });

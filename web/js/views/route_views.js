@@ -67,8 +67,8 @@
       const tierPills = (passSum.tierList || []).map(tb => {
         if (hasInv) {
           const needTxt = tb.reserved > 0
-            ? (tb.remaining > 0 ? `需 ${tb.remaining}+预留 ${tb.reserved}` : `预留 ${tb.reserved}`)
-            : `需 ${tb.remaining}`;
+            ? (tb.total > 0 ? `需 ${tb.total}+预留 ${tb.reserved}` : `预留 ${tb.reserved}`)
+            : `需 ${tb.total}`;
           const gapHtml = tb.shortageWithReserved > 0
             ? `<small class="bad">缺 ${tb.shortageWithReserved}（${tb.buyGoldWithReserved.toLocaleString()}G）</small>`
             : tb.surplus > 0
@@ -86,8 +86,8 @@
           }</b></div>`
         : `<div><small>手形总预算</small><b>${passSum.totalGold.toLocaleString()}G</b></div>`;
       const headSummary = hasInv
-        ? `共需 <b>${passSum.total}</b> 张${passSum.done ? `（剩 <b>${passSum.remaining}</b> 张）` : ""}${passSum.reservedAdv.length ? ` + 预留上级 <b>${passSum.reservedAdv.length}</b> 张` : ""} ｜ 现有库存 <b>初 ${passSum.inventory["初级"]} / 中 ${passSum.inventory["中级"]} / 上 ${passSum.inventory["上级"]}</b> ｜ 还需补买 <b>${passSum.totalShortageWithReserved}</b> 张（<b>${passSum.totalBuyGoldWithReserved.toLocaleString()}G</b>）`
-        : `共 <b>${passSum.total}</b> 张${passSum.done ? ` · 还需 <b>${passSum.remaining}</b> 张` : ""} · 预算 <b>${passSum.totalGold.toLocaleString()}G</b>${passSum.done ? ` / 剩 ${passSum.remainingGold.toLocaleString()}G` : ""}`;
+        ? `现有库存 <b>初 ${passSum.inventory["初级"]} / 中 ${passSum.inventory["中级"]} / 上 ${passSum.inventory["上级"]}</b> ｜ 还需补买 <b>${passSum.totalShortageWithReserved}</b> 张（<b>${passSum.totalBuyGoldWithReserved.toLocaleString()}G</b>）`
+        : `${(passSum.tierList || []).map(tb => `${tb.label} <b>${tb.total}</b> 张`).join(" + ")} · 预算 <b>${passSum.totalGold.toLocaleString()}G</b>`;
       const reservedNote = (passSum.reservedAdv || []).length
         ? `<p class="hint" style="margin:6px 0 0">🛑 <b>预留上级考试券（3000G）：</b>${passSum.reservedAdv.map(r => `${chLink(r.name, true)}（<b>Lv${r.lv} 后</b>，${U.esc(r.reason)}）`).join("、")}${hasInv ? `（现有上级库存 ${passSum.inventory["上级"]} 张，${passSum.byTier["上级"].shortageWithReserved > 0 ? `还缺 ${passSum.byTier["上级"].shortageWithReserved} 张` : "已备齐"}）` : ""}。</p>`
         : "";
@@ -119,7 +119,6 @@
         </div>
         ${renderCommentThread(targetId, targetLabel)}
         <div class="lvsum" style="margin:6px 0 8px">
-          <div class="hi"><small>规划总计需要</small><b>${passSum.total} 张${passSum.done ? `（剩 ${passSum.remaining}）` : ""}</b></div>
           ${tierPills}
           ${buyTile}
         </div>
@@ -311,8 +310,16 @@
     }
 
     function renderProposalOptionsBody(pr, r, radioPrefix) {
+      const drafts = state.routePickDrafts || {};
+      const draft = drafts[pr.name] || null;
+      const effOptionId = draft && draft.optionId !== undefined ? draft.optionId : r.optionId;
+      const effNote = draft && draft.note !== undefined ? draft.note : (r.note || "");
+      const hasDraft = !!draft && (draft.optionId !== r.optionId || (draft.note || "") !== (r.note || ""));
+      const pc = state.pendingConfirm;
+      const isClearing = pc && pc.kind === "rpick-clear" && pc.charName === pr.name;
+
       const optHtml = (pr.options || []).map(opt => {
-        const picked = r.optionId === opt.id;
+        const picked = effOptionId === opt.id;
         const d = opt.diffVsBaseline || {};
         const isBase = opt.id === "old_baseline";
         const slHtml = (opt.slWarnings || []).map(w =>
@@ -405,11 +412,26 @@
         </div>`;
       }).join("");
 
+      const draftOpt = (pr.options || []).find(o => o.id === effOptionId) || null;
+      const confirmBar = hasDraft
+        ? `<div class="confirm-inline rp-confirm-bar">
+            <span>待确认：将 <b>${U.esc(U.shortName(pr.name))}</b> 的路线保存为 <b>${U.esc(draftOpt ? draftOpt.title : (effOptionId || "当前备注"))}</b></span>
+            <button type="button" class="btn pri" data-rpick-save="${U.esc(pr.name)}">✓ 确认保存选择</button>
+            <button type="button" class="btn ghost" data-rpick-cancel="${U.esc(pr.name)}">取消</button>
+          </div>`
+        : "";
+      const clearHtml = r.source === "user"
+        ? (isClearing
+            ? `<span class="confirm-inline"><span>确认恢复默认？</span><button type="button" class="btn pri" data-confirm-ok>✓ 确认恢复</button><button type="button" class="btn ghost" data-confirm-cancel>取消</button></span>`
+            : `<button type="button" class="btn ghost" data-rpick-clear="${U.esc(pr.name)}">恢复默认</button>`)
+        : "";
+
       return `${optHtml}
         <div class="rp-note-row">
-          <input type="text" class="rp-note" data-rpick-note="${U.esc(pr.name)}" placeholder="可选简短备注（例如 S/L 实测结果、个人偏好）" value="${U.esc(r.note || "")}">
-          ${r.source === "user" ? `<button type="button" class="btn ghost" data-rpick-clear="${U.esc(pr.name)}">恢复默认</button>` : ""}
-        </div>`;
+          <input type="text" class="rp-note" data-rpick-note="${U.esc(pr.name)}" placeholder="可选简短备注（例如 S/L 实测结果、个人偏好）" value="${U.esc(effNote)}">
+          ${clearHtml}
+        </div>
+        ${confirmBar}`;
     }
 
     function floorBadgeOf(charName, clsName, explicitFloor) {
@@ -512,7 +534,8 @@
       const skHint = s.skillSummary ? `（当前：${U.esc(s.skillSummary)}）` : "";
       const minHint = s.minReqText ? `<div class="changed" style="margin-top:3px">🎯 ${U.esc(s.minReqText)}</div>` : "";
       return `<div class="exambox"><div>判定值 <b>${s.roll}%</b>：游戏里显示的成功率要<b>高于</b>它才能过。过不过种子都前进一步。${curP != null ? ` 按${shotLabel}当前技能和考试等级预估显示 <b>${curP}%</b>${skHint}${curP > s.roll ? "，当前能过" : "，当前过不了"}。` : ""}${n ? ` · ${floorBadgeOf(c.name, n, s.floor)}` : ""}</div>${minHint}
-        <div><label>游戏显示 <input type="number" min="0" max="100" step="0.01" data-f="chance" id="ch-${U.keyOf(c, s)}" value="${v.ch ?? ""}" aria-label="游戏显示的考试成功率">%</label> ${verdict}</div></div>`;
+        <div class="exam-chance-row"><label>游戏显示 <input type="number" min="0" max="100" step="0.01" data-f="chance-draft" id="ch-${U.keyOf(c, s)}" value="${v.ch ?? ""}" aria-label="游戏显示的考试成功率">%</label>
+          <button type="button" class="btn ghost" data-chance-save>✓ 确认保存</button>${v.ch != null ? `<button type="button" class="btn ghost" data-chance-clear>清除</button>` : ""} ${verdict}</div></div>`;
     }
 
     function routesBox(c, w, row) {
@@ -548,32 +571,71 @@
 
     function stateHtml(c, w) {
       const ci = w.ci, all = [...new Set([...c.owned, ...c.classChoices])];
-      return `<details class="more"><summary>更新等级、职业、技能</summary><div class="state">
-        <label>当前 Lv <input type="number" min="1" max="99" data-f="level" id="lv-${U.slug(c)}" value="${ci.level ?? ""}" style="width:64px"></label>
-        <div><h4>已有职业</h4><div class="ownd">${all.map(k => `<label><input type="checkbox" data-f="owned" value="${U.esc(k)}"${ci.owned.includes(k) ? " checked" : ""}>${U.esc(k)}</label>`).join("")}</div></div>
-        <div><h4>技能等级</h4><div class="skg">${SKILLS.map(k => `<label>${U.esc(k)}<select data-f="skill" data-k="${U.esc(k)}" id="sk-${U.slug(c)}-${U.esc(k)}"><option value="">—</option>${U.RANKS.map(r => `<option${ci.skills[k] === r ? " selected" : ""}>${r}</option>`).join("")}</select></label>`).join("")}</div></div>
+      const sl = U.slug(c);
+      return `<details class="more"><summary>更新等级、职业、技能</summary><div class="state" data-state-form="${U.esc(sl)}">
+        <label>当前 Lv <input type="number" min="1" max="99" data-sf="level" id="lv-${sl}" value="${ci.level ?? ""}" style="width:64px"></label>
+        <div><h4>已有职业</h4><div class="ownd">${all.map(k => `<label><input type="checkbox" data-sf="owned" value="${U.esc(k)}"${ci.owned.includes(k) ? " checked" : ""}>${U.esc(k)}</label>`).join("")}</div></div>
+        <div><h4>技能等级</h4><div class="skg">${SKILLS.map(k => `<label>${U.esc(k)}<select data-sf="skill" data-k="${U.esc(k)}" id="sk-${sl}-${U.esc(k)}"><option value="">—</option>${U.RANKS.map(r => `<option${ci.skills[k] === r ? " selected" : ""}>${r}</option>`).join("")}</select></label>`).join("")}</div></div>
+        <div class="state-confirm-bar" data-state-bar>
+          <span class="hint" data-state-hint>修改后需点击右侧确认键才会保存。</span>
+          <button type="button" class="btn pri" data-state-save="${U.esc(sl)}" disabled>✓ 确认保存改动</button>
+          <button type="button" class="btn ghost" data-state-cancel="${U.esc(sl)}" style="display:none">取消还原</button>
+        </div>
       </div></details>`;
     }
 
     // ---------- 1. 下一步 ----------
     function viewNext() {
+      const pc = state.pendingConfirm;
       const visibleChars = RL.sortCharsByTier(CH.filter(c => !focus || U.slug(c) === focus), RM.currentLord);
       const summaryRows = RL.summarizeNextActions(visibleChars, prog, info);
       const { immediate: immediateRows, direct: directRows } = RL.partitionNextActions(summaryRows);
+      const sumByName = new Map(summaryRows.map(r => [r.name, r]));
+
+      const renderDoneAction = (slug, key, label, scope, btnText) => {
+        if (!key) return `<span class="hint">全部完成</span>`;
+        const isConfirming = pc && pc.kind === "done-step" && pc.slug === slug && pc.key === key && pc.scope === scope;
+        if (isConfirming) {
+          return `<span class="confirm-inline"><span>确认完成「<b>${U.esc(label)}</b>」？</span><button type="button" class="btn pri" data-confirm-ok>✓ 确认完成</button><button type="button" class="btn ghost" data-confirm-cancel>取消</button></span>`;
+        }
+        return `<button type="button" class="btn pri next-done-btn" data-stage-done data-done-slug="${U.esc(slug)}" data-done-key="${U.esc(key)}" data-done-label="${U.esc(label)}" data-done-scope="${U.esc(scope)}">${U.esc(btnText || "✓ 做完此步")}</button>`;
+      };
 
       const alertRows = [];
       for (const c of visibleChars) {
         const w = walkOf(c), nx = w.rows.filter(r => !r.done);
         if (!nx.length) continue;
-        const a = `<a href="#next" data-go="${U.slug(c)}">${U.esc(U.shortName(c.name))}</a>`;
+        const sl = U.slug(c);
+        const a = `<a href="#next" data-go="${sl}">${U.esc(U.shortName(c.name))}</a>`;
         const first = nx[0], s = first.s;
+        const sr = sumByName.get(c.name);
+        const actLabel = (sr && sr.firstActionLabel) || (first.r.exam ? RL.stepName(s, first) : `Lv${first.frm}→${first.to}`);
         if (first.r.exam) {
           const n = RL.examName(s), v = verdictOf(c, s);
-          if (v.pass === false && n) alertRows.push(["bad", `${a}：考${clsLink(n)}会失败（游戏 ${v.ch}% ≤ 判定值 ${s.roll}%）。先把技能练上去再考。`]);
-          else alertRows.push(["warn", `${a}：先${n ? "考试（到 " + clsLink(n) + "）" : "跳过"}，做完再升级。先升级的话种子会错位。`]);
+          if (v.pass === false && n) {
+            alertRows.push(["bad", `${a}：考${clsLink(n)}会失败（游戏 ${v.ch}% ≤ 判定值 ${s.roll}%）。先把技能练上去再考。`]);
+          } else {
+            const doneUi = renderDoneAction(sl, s.key, `${U.shortName(c.name)} ${actLabel}`, "alert", "✓ 标记此步已完成");
+            alertRows.push(["warn", `${a}：先${n ? "考试（到 " + clsLink(n) + "）" : "跳过"}，做完再升级。先升级的话种子会错位。 ${doneUi}`]);
+          }
+        } else if (sr && sr.immediate && sr.immediate.kind === "switch") {
+          const doneUi = renderDoneAction(sl, s.key, `${U.shortName(c.name)} ${actLabel}`, "alert", "✓ 标记此步已完成");
+          alertRows.push(["warn", `${a}：先转职 ${clsLink(sr.immediate.fromCls)} → ${clsLink(sr.immediate.cls)}，再升 Lv${sr.immediate.lv}→${sr.immediate.to}。 ${doneUi}`]);
         }
         const miss = nx.find(r => r.missing);
-        if (miss) alertRows.push(["bad", `${a}：Lv${miss.frm}→${miss.to} 要用${clsLink(miss.choice)}，但前面没有考到它（或那场考试估计过不了）。`]);
+        if (miss) {
+          const hasManual = w.rows.some(r => r.choice !== RL.recOf(r.s));
+          const isResetting = pc && pc.kind === "reset-char" && pc.slug === sl && pc.scope === "alert";
+          const resetUi = hasManual
+            ? (isResetting
+                ? ` <span class="confirm-inline"><span>确认恢复 ${U.esc(U.shortName(c.name))} 为原规划？</span><button type="button" class="btn pri" data-confirm-ok>✓ 确认恢复</button><button type="button" class="btn ghost" data-confirm-cancel>取消</button></span>`
+                : ` <button type="button" class="btn ghost" data-stage-reset-char="${U.esc(sl)}" data-reset-scope="alert">↩ 恢复为最新规划</button>`)
+            : "";
+          const reasonHint = hasManual
+            ? "由当前浏览器本地手动修改跳过了前面考试（原规划本身正常，并非规划有误）。"
+            : "前面没有考到它（或那场考试实测成功率不足）。";
+          alertRows.push(["bad", `${a}：Lv${miss.frm}→${miss.to} 要用${clsLink(miss.choice)}，但${reasonHint}${resetUi}`]);
+        }
         for (const row of nx.slice(0, 4)) {
           if (!row.r.exam || !RL.examName(row.s)) continue;
           const v = verdictOf(c, row.s);
@@ -582,7 +644,7 @@
           }
         }
       }
-      if (!alertRows.length) alertRows.push(["ok", "最近几步没有要特别注意的。"]);
+      if (!alertRows.length) alertRows.push(["ok", "当前等级没有必须先停下处理或高风险的步骤，全员均可按表直接升级。"]);
 
       const fmtImmediate = im => {
         if (im.kind === "exam") return `<span class="sev warn">先考试</span> <b>Lv${im.lv} 考 ${clsLink(im.cls)}</b>${im.roll != null ? `<span class="next-sub">判定 ${im.roll}%${im.pct != null ? ` / ${fmtExamRate(im, false)}` : ""}</span>` : ""}`;
@@ -636,9 +698,17 @@
       const renderNextRows = (rows, groupKey) => rows.map(r => {
         const needStop = RL.isImmediateActionRow(r);
         const isLord = Boolean((r.char && r.char.isLord) || (RM.currentLord && r.name === RM.currentLord));
+        const sl = U.slug(r.char);
+        const actionUi = renderDoneAction(
+          sl,
+          r.firstStepKey,
+          `${U.shortName(r.name)} ${r.firstActionLabel || ""}`.trim(),
+          "overview-" + groupKey,
+          needStop ? "✓ 做完此步" : "✓ 升完此级"
+        );
         return `<tr class="${needStop ? "cur" : ""}" data-next-row="${U.esc(r.name)}" data-next-group="${U.esc(groupKey)}" data-tier="${U.esc(r.tier)}" data-strength="${U.esc(r.strengthTier)}">
           <td class="next-who">
-            <a href="#next" data-go="${U.slug(r.char)}"><b>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${U.esc(U.shortName(r.name))}</b></a>
+            <a href="#next" data-go="${sl}"><b>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${U.esc(U.shortName(r.name))}</b></a>
             <span class="next-badges">${renderPTierBadge(r.tier, r.priorityNote)}${renderStrengthBadge(r)}</span>
             ${r.role ? `<span class="next-sub">${U.esc(r.role)} · ${LL.renderEntityLink(reg, "char", r.name, { label: "图鉴", bilingual: false })}</span>` : `<span class="next-sub">${LL.renderEntityLink(reg, "char", r.name, { label: "角色图鉴", bilingual: false })}</span>`}
           </td>
@@ -646,6 +716,7 @@
           <td>${fmtImmediate(r.immediate)}</td>
           <td>${fmtNextStop(r)}</td>
           <td>${fmtTrain(r)}</td>
+          <td class="next-act-cell">${actionUi}</td>
         </tr>`;
       }).join("");
 
@@ -656,6 +727,7 @@
           <th>立刻要做</th>
           <th>何时停下当前职业升级（下一次转职 / 考试 / 跳过）</th>
           <th>下一次练习技能</th>
+          <th>完成记录</th>
         </tr>
         ${renderNextRows(rows, groupKey)}
       </table></div>`;
@@ -681,10 +753,11 @@
         ${directBlock}
       </section>`;
 
-      const alertsHtml = `<section class="alerts" aria-label="要注意"><h2>升级前先看</h2><ul>${alertRows.map(([k, t]) => `<li><span class="sev ${k}">${k === "bad" ? "会失败" : k === "warn" ? "注意" : "正常"}</span><span>${t}</span></li>`).join("")}</ul></section>`;
+      const alertsHtml = `<section class="alerts" id="sec-next-alerts" aria-label="升级前先看"><h2>升级前先看</h2><ul>${alertRows.map(([k, t]) => `<li><span class="sev ${k}">${k === "bad" ? "会失败" : k === "warn" ? "注意" : "正常"}</span><span>${t}</span></li>`).join("")}</ul></section>`;
 
       const cards = visibleChars.map(c => {
         const w = walkOf(c), leftRows = w.rows.filter(r => !r.done), nx = leftRows.slice(0, 3), rm = remainOf(c, w);
+        const sl = U.slug(c);
         const items = nx.map((row, i) => {
           const s = row.s, r = row.r, first = i === 0;
           const changed = row.choice !== RL.recOf(s) ? ` <span class="changed">已改（原来：${clsText(s.exam ? RL.stepName(s) : s.cls)}）</span>` : "";
@@ -702,16 +775,19 @@
               ${s.why && !/^已有职业里分最高/.test(s.why) ? `<div class="hint">${U.esc(s.why)}</div>` : ""}
               ${r.classes && r.classes.length > 1 ? `<div class="hint">加点相同的职业：${clsList(r.classes.filter(x => x !== row.choice), " ")}</div>` : ""}`;
           }
+          const cardDoneLabel = r.exam
+            ? `${U.shortName(c.name)} Lv${row.frm} ${RL.examName(s) ? "考 " + RL.examName(s) : "跳过"}`
+            : `${U.shortName(c.name)} Lv${row.frm}→${row.to}（${row.choice}）`;
           return `<li class="${r.exam ? "exam " : ""}${first ? "first" : ""}" data-key="${s.key}">
             <div class="when"><span>${first ? "现在做" : i === 1 ? "然后" : "再然后"}</span><span class="src">${src}</span></div>
             ${body}${routesBox(c, w, row)}
-            <div class="acts">${first ? `<button class="btn pri" type="button" data-do="done">✓ 做完了</button>` : ""}
+            <div class="acts">${first ? renderDoneAction(sl, s.key, cardDoneLabel, "card", "✓ 做完了") : ""}
               <details class="more"><summary>换个选择（这一步所有职业）</summary>${optsHtml(c, s, row, "n", w)}</details></div>
           </li>`;
         }).join("");
-        return `<article class="card" data-slug="${U.slug(c)}" id="${U.slug(c)}">${head(c, w, `还剩 ${leftRows.length} 步 → Lv${w.endLevel}`)}
+        return `<article class="card" data-slug="${sl}" id="${sl}">${head(c, w, `还剩 ${leftRows.length} 步 → Lv${w.endLevel}`)}
           ${nx.length ? `<ol class="next">${items}</ol>` : ""}${trainBox(c, w)}${nx.length ? "" : `<div class="empty">${c.steps.length ? "路线上的步骤都完成了。" : "还没有观星记录和种子，暂时没有路线。"}</div>`}
-          <div class="cfoot">${c.steps.length ? `<span>按现在的选择到 Lv${w.endLevel} 还会升 <b>${rm.lv}</b> 级、涨 <b>${rm.cnt}</b> 点，加权分 <b>${rm.sc}</b>。<a href="#plan" data-go="${U.slug(c)}">看完整路线</a></span>` : ""}${stateHtml(c, w)}</div>
+          <div class="cfoot">${c.steps.length ? `<span>按现在的选择到 Lv${w.endLevel} 还会升 <b>${rm.lv}</b> 级、涨 <b>${rm.cnt}</b> 点，加权分 <b>${rm.sc}</b>。<a href="#plan" data-go="${sl}">看完整路线</a></span>` : ""}${stateHtml(c, w)}</div>
         </article>`;
       }).join("");
       const nextPassSum = RL.summarizeExamPasses(visibleChars, prog, info, { classTierMap, permitGold: RM.permitGold, inventory: RM.examPassInventory });
@@ -724,13 +800,13 @@
         : `· 预算 ${nextPassSum.totalGold.toLocaleString()}G${nextPassSum.reservedAdv.length ? `｜另有 ${nextPassSum.reservedAdv.length} 人预留上级转职` : ""}`;
       const nextPassHtml = `<section class="alerts" id="sec-next-passes">
         <details class="more">
-          <summary><b>🎫 考试券总体需求统计</b>：共需 <b>${nextPassSum.total}</b> 张（${nextPassSum.tierList.filter(tb => tb.total > 0).map(tb => `${tb.label} ×${tb.total}`).join(" + ")}${nextPassSum.reservedAdv.length ? ` + 预留上级 ×${nextPassSum.reservedAdv.length}` : ""}）${nextPassGapTxt} —— 点击展开逐人/等级明细</summary>
+          <summary><b>🎫 考试券总体需求统计</b>：${nextPassSum.tierList.filter(tb => tb.total > 0).map(tb => `${tb.label} ×${tb.total}`).join(" + ")}${nextPassSum.reservedAdv.length ? ` + 预留上级 ×${nextPassSum.reservedAdv.length}` : ""}${nextPassGapTxt} —— 点击展开逐人/等级明细</summary>
           <div style="margin-top:8px">${renderExamPassesBox(nextPassSum, { title: "到目标级 · 考试券逐级明细", targetId: "next:exam-passes", targetLabel: "下一步 · 考试券总体需求统计", secId: "sec-next-passes-inner", hashNav: "#next" })}</div>
         </details>
       </section>`;
-      return `<p class="lede">按优先级（P0 → P1 → P2）将「当前等级需立刻操作」与「可直接升级」分表展示（两表互斥不重复）；下方展开每人最近 3 步详情。点击任意角色名或职业名均可直接跳转对应图鉴。</p>${overviewTableHtml}${nextPassHtml}${alertsHtml}<div class="grid">${cards}</div>` + notesBox([
-        "做完一步点「✓ 做完了」，等级、总览表和已完成状态会自动往后推。",
-        "考试步骤把游戏里显示的成功率填进来，页面会直接判断能不能过：<b>判定值</b>低于游戏显示的成功率才过（等于也算失败）。考试不管过不过都消耗一个种子。",
+      return `<p class="lede">顶部「升级前先看」与「当前等级需立刻操作」优先提醒必须先停下做的考试/转职，两张总览表严格互斥不重复；任何完成标记或数据修改均需点击确认键后才会生效。</p>${alertsHtml}${overviewTableHtml}${nextPassHtml}<div class="grid">${cards}</div>` + notesBox([
+        "做完一步点「✓ 做完此步 / ✓ 做完了」并点确认，等级、总览表和已完成状态会自动往后推。",
+        "考试步骤把游戏里显示的成功率填进来并点「确认保存」，页面会直接判断能不能过：<b>判定值</b>低于游戏显示的成功率才过（等于也算失败）。考试不管过不过都消耗一个种子。",
         N_PTS,
       ]);
     }
@@ -848,9 +924,17 @@
         </table></div>`;
 
         // 逐级列表
+        const pc = state.pendingConfirm;
+        const sl = U.slug(c);
         const nd = w.rows.filter(r => r.done).length;
         const nMod = w.rows.filter(r => r.choice !== RL.recOf(r.s)).length;
-        const fullList = `<div class="fullwrap"><div class="acts"><button type="button" class="btn ghost" data-expand-all>展开所有等级</button>${nd ? `<label class="showdone"><input type="checkbox" class="sd"> 显示已经走过的 ${nd} 步</label>` : ""}${nMod ? `<button type="button" class="btn ghost" data-reset-char-steps>↩ 撤销本角色全部 ${nMod} 处手动修改</button>` : ""}</div><ol class="full">${w.rows.map(row => {
+        const isResetAll = pc && pc.kind === "reset-char" && pc.slug === sl && pc.scope === "plan";
+        const resetAllHtml = nMod
+          ? (isResetAll
+              ? `<span class="confirm-inline"><span>确认撤销全部 ${nMod} 处手动修改？</span><button type="button" class="btn pri" data-confirm-ok>✓ 确认撤销</button><button type="button" class="btn ghost" data-confirm-cancel>取消</button></span>`
+              : `<button type="button" class="btn ghost" data-reset-char-steps>↩ 撤销本角色全部 ${nMod} 处手动修改</button>`)
+          : "";
+        const fullList = `<div class="fullwrap"><div class="acts"><button type="button" class="btn ghost" data-expand-all>展开所有等级</button>${nd ? `<label class="showdone"><input type="checkbox" class="sd"> 显示已经走过的 ${nd} 步</label>` : ""}${resetAllHtml}</div><ol class="full">${w.rows.map(row => {
           const s = row.s, r = row.r;
           const exCls = r.exam ? (r.examCls || "") : "";
           const isOrigExam = r.exam && s.exam && s.cls === exCls;
@@ -858,10 +942,21 @@
           const rateObj = isOrigExam ? s : customExamObj;
           const isMod = row.choice !== RL.recOf(s);
           const origName = s.exam ? (s.cls ? `考 ${s.cls}` : "跳过") : s.cls;
+          const isTogglingDone = pc && pc.kind === "toggle-done" && pc.slug === sl && pc.key === s.key;
+          const isResetStep = pc && pc.kind === "reset-step" && pc.slug === sl && pc.key === s.key;
+          const checkedVal = isTogglingDone ? pc.nextChecked : row.done;
+          const doneConfirmHtml = isTogglingDone
+            ? `<div class="confirm-inline" style="margin-top:4px"><span>待确认：${pc.nextChecked ? "标记此步为已完成" : "取消此步的已完成标记"}？</span><button type="button" class="btn pri" data-confirm-ok>✓ 确认</button><button type="button" class="btn ghost" data-confirm-cancel>取消</button></div>`
+            : "";
+          const resetStepHtml = isMod
+            ? (isResetStep
+                ? ` <span class="confirm-inline"><span>确认恢复原规划？</span><button type="button" class="btn pri" data-confirm-ok>✓ 确认恢复</button><button type="button" class="btn ghost" data-confirm-cancel>取消</button></span>`
+                : ` <button type="button" class="btn ghost step-reset-inline" data-reset-step>↩ 恢复</button>`)
+            : "";
           return `<li class="${row.done ? "done" : ""} ${r.exam ? "isx" : ""}" data-key="${s.key}">
-            <input type="checkbox" data-f="done" id="d-${U.keyOf(c, s)}"${row.done ? " checked" : ""} aria-label="已完成">
+            <input type="checkbox" data-f="done" id="d-${U.keyOf(c, s)}"${checkedVal ? " checked" : ""} aria-label="已完成">
             <label class="lvl" for="d-${U.keyOf(c, s)}">${r.exam ? `Lv${row.frm} ${exCls ? "考试" : "跳过"}` : `Lv${row.frm}→${row.to}`}</label>
-            <div class="body">${r.exam ? `${exCls ? "考试（到 " + clsLink(exCls) + "）" : (s.skipNone ? `跳过 <span class="changed">没有可用的初级考试</span>` : s.skipFail && s.skipFail.length ? `跳过（考 ${clsList(s.skipFail, " / ")}，会考不过，不拿职业）` : s.skipCls ? `跳过（只能考 ${clsLink(s.skipCls)}，会考过，用掉一个可跳过的职业，还剩 ${s.skipLeft} 个）` : "跳过")}<span class="hint">　判定值 ${s.roll}%${exCls && rateObj && rateObj.pct != null ? `｜${fmtExamRate(rateObj, false)}` : ""}${isOrigExam && s.skillSummary ? `｜当前：${U.esc(s.skillSummary)}` : ""}${isOrigExam && s.renown ? `｜要名声 Lv${s.renown}` : ""}</span>${exCls ? ` · ${floorBadgeOf(c.name, exCls, isOrigExam ? s.floor : null)}` : ""}${isOrigExam && s.minReqText ? ` <span class="changed">🎯 ${U.esc(s.minReqText)}</span>` : (isOrigExam && s.train ? (s.trainOk ? ` <span class="changed">🎯 Lv${s.trainLv} 考试前练好：${U.esc(s.train.join("、"))}</span>` : ` <span class="changed">技能差：${U.esc(s.train.join("、"))}（不练，按实际成功率）</span>`) : "")}${!exCls ? smHint(c, s) : ""}${isOrigExam && s.use ? `<span class="hint">　之后到 Lv${c.planTo} 用它升级：${fmtUsedLevels(s.use[0], s.use[3], s.use[4], !!(s.floor && s.floor.length))}${s.use[0] ? `（${U.esc(s.use[1])}，${U.sgn(s.use[2])} 分）` : ""}</span>` : ""}` : `<b>${clsText(RL.eqName(row))}</b>　${U.esc(r.gains.join(" ") || "—")}`}${isMod ? ` <span class="changed" title="原规划：${U.esc(origName)}">已改（原：${U.esc(origName)}）</span> <button type="button" class="btn ghost step-reset-inline" data-reset-step>↩ 恢复</button>` : ""}${row.missing ? ` <span class="changed">还没考到</span>` : ""}${row.fail ? ` <span class="changed">估计考不过</span>` : ""}
+            <div class="body">${r.exam ? `${exCls ? "考试（到 " + clsLink(exCls) + "）" : (s.skipNone ? `跳过 <span class="changed">没有可用的初级考试</span>` : s.skipFail && s.skipFail.length ? `跳过（考 ${clsList(s.skipFail, " / ")}，会考不过，不拿职业）` : s.skipCls ? `跳过（只能考 ${clsLink(s.skipCls)}，会考过，用掉一个可跳过的职业，还剩 ${s.skipLeft} 个）` : "跳过")}<span class="hint">　判定值 ${s.roll}%${exCls && rateObj && rateObj.pct != null ? `｜${fmtExamRate(rateObj, false)}` : ""}${isOrigExam && s.skillSummary ? `｜当前：${U.esc(s.skillSummary)}` : ""}${isOrigExam && s.renown ? `｜要名声 Lv${s.renown}` : ""}</span>${exCls ? ` · ${floorBadgeOf(c.name, exCls, isOrigExam ? s.floor : null)}` : ""}${isOrigExam && s.minReqText ? ` <span class="changed">🎯 ${U.esc(s.minReqText)}</span>` : (isOrigExam && s.train ? (s.trainOk ? ` <span class="changed">🎯 Lv${s.trainLv} 考试前练好：${U.esc(s.train.join("、"))}</span>` : ` <span class="changed">技能差：${U.esc(s.train.join("、"))}（不练，按实际成功率）</span>`) : "")}${!exCls ? smHint(c, s) : ""}${isOrigExam && s.use ? `<span class="hint">　之后到 Lv${c.planTo} 用它升级：${fmtUsedLevels(s.use[0], s.use[3], s.use[4], !!(s.floor && s.floor.length))}${s.use[0] ? `（${U.esc(s.use[1])}，${U.sgn(s.use[2])} 分）` : ""}</span>` : ""}` : `<b>${clsText(RL.eqName(row))}</b>　${U.esc(r.gains.join(" ") || "—")}`}${isMod ? ` <span class="changed" title="原规划：${U.esc(origName)}">已改（原：${U.esc(origName)}）</span>${resetStepHtml}` : ""}${row.missing ? ` <span class="changed">还没考到</span>` : ""}${row.fail ? ` <span class="changed">估计考不过</span>` : ""}${doneConfirmHtml}
               ${row.done ? "" : `<details class="more"><summary>选择</summary>${optsHtml(c, s, row, "f", w)}</details>`}</div>
             <span class="sc">${r.exam ? "—" : U.PW(r.cnt, r.score)}</span></li>`;
         }).join("")}</ol></div>`;
@@ -1272,6 +1367,8 @@
         </tr>`;
       }).join("");
 
+      const pcMine = state.pendingConfirm;
+      const isResettingAllPicks = pcMine && pcMine.kind === "rpick-reset";
       const propSumLbl = `全 ${PROPOSALS.length} 人方案对比总表`;
       const proposalSection = PROPOSALS.length ? `
         <section class="alerts" data-cmt-target="summary:proposals" data-cmt-label="${U.esc(propSumLbl)}">
@@ -1279,11 +1376,11 @@
             <h2>新路线方案选择与确认（主角优先 · 按 P0→P1→P2 与强度排序 · 已确认 ${sumAll.confirmed} / ${sumAll.total} 人 · 待你选择 ${sumAll.pending} 人）</h2>
             ${renderCommentBtn("summary:proposals", propSumLbl, "批注总表")}
           </div>
-          <p class="txt">每个候选方案均已展开<b>相对旧路线的 9 项具体能力差</b>、<b>转职保底</b>、金币/训练/精通差（职业精通不计入虚拟加权分，由你 case by case 拍板）与 S/L 提醒。你的每次点选与 Plan Mode 批注都会<b>自动保存在当前浏览器</b>。</p>
+          <p class="txt">每个候选方案均已展开<b>相对旧路线的 9 项具体能力差</b>（同终点等级、同乱数上限公平对比）、<b>转职保底</b>、金币/训练/精通差（职业精通不计入虚拟加权分，由你 case by case 拍板）与 S/L 提醒。点选方案后需点击<b>「✓ 确认保存选择」</b>才会写入浏览器本地存储。</p>
           ${RM.priorityLinkNote ? `<p class="hint" style="margin:2px 0 6px">${U.esc(RM.priorityLinkNote)}</p>` : ""}
           <div class="rp-toolbar">
             <button type="button" class="btn pri" data-rpick-copy>仅复制路线选择</button>
-            ${sumAll.userPicked ? `<button type="button" class="btn ghost" data-rpick-reset>重置全部网页选择</button>` : ""}
+            ${sumAll.userPicked ? (isResettingAllPicks ? `<span class="confirm-inline"><span>确认重置全部网页选择？</span><button type="button" class="btn pri" data-confirm-ok>✓ 确认重置</button><button type="button" class="btn ghost" data-confirm-cancel>取消</button></span>` : `<button type="button" class="btn ghost" data-rpick-reset>重置全部网页选择</button>`) : ""}
           </div>
           ${renderCommentThread("summary:proposals", propSumLbl)}
           <div class="scroll" style="margin-top:8px"><table>

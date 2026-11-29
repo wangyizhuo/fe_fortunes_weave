@@ -132,37 +132,72 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertGreater(r_io.best.breakdown.net_without_mastery, 206.4)
 
     def test_unlimited_classes_marginal_gains_and_zero_use_allowed(self):
-        # 艾丝梅拉尔达：取消天翼兵必考后，最优为 重装步兵 + 斗拳手（2 个职业），并清晰报告额外职业边际收益
+        # 艾丝梅拉尔达：在同终点等级 Lv33 与同乱数上限 16 口径下，最优为 天翼兵 + 重装步兵 + 跳过 2 次（不误推吃烂级多升 1 级的斗拳手）
         p_es, t_es = prepare_goal_first_planner("艾丝梅拉尔达")
-        r_es = plan_two_stage(p_es, t_es)
-        self.assertEqual(len(r_es.best.targets), 2)
-        self.assertIn("斗拳手", r_es.best.targets)
+        pol_es = DEFAULT_TIER_POLICIES[t_es]
+        r_es = plan_two_stage(p_es, t_es, target_level=33, max_seeds=16)
+        self.assertEqual(set(r_es.best.targets), {"天翼兵", "重装步兵"})
+        self.assertEqual(r_es.best.breakdown.end_level, 33)
+        self.assertEqual(r_es.best.breakdown.skips, 2)
+        self.assertEqual(r_es.best.breakdown.net_without_mastery, 211.0)
         by_cls = {m.cls: m for m in r_es.marginal_gains}
-        self.assertGreaterEqual(by_cls["斗拳手"].delta_objective, DEFAULT_TIER_POLICIES["P0"].min_marginal_gain)
+        self.assertGreaterEqual(by_cls["天翼兵"].delta_objective, pol_es.min_marginal_gain)
 
-        # 法毕欧：不强制考完必须用来升级（允许 0 级使用换更高升级分）
+        # 同终点等级 Lv33 下直接对比：斗拳手+重装步兵 净值严格低于 天翼兵+重装步兵+跳过2次
+        ev_cestus_lv33 = simulate_fixed_exams(
+            p_es, {0: "斗拳手", 11: "重装步兵"}, pol_es, ("斗拳手", "重装步兵"), target_level=33, max_seeds=16
+        )
+        self.assertIsNotNone(ev_cestus_lv33)
+        self.assertLess(ev_cestus_lv33.breakdown.net_without_mastery, r_es.best.breakdown.net_without_mastery)
+
+        # 法毕欧：不强制考完必须用来升级（允许 0 级使用换更高升级分，在固定窗口内仍保留此能力）
         p_fb, t_fb = prepare_goal_first_planner("法毕欧")
         r_fb = plan_two_stage(p_fb, t_fb)
         self.assertEqual(r_fb.best.exam_at, {15: "萨满巫师"})
         self.assertEqual(r_fb.best.breakdown.mastery_levels, 0)
         self.assertEqual(r_fb.best.breakdown.pure_stat_score, 183)
 
-    def test_mikhaila_sword_is_still_good_late(self):
+    def test_equal_level_and_seed_cap_prevents_bad_level_and_cherry_pick_bias(self):
+        from modules.route.choice_builder import build_route_proposals
+
+        props = build_route_proposals()
+        by_name = {pr["name"]: pr for pr in props}
+        self.assertEqual(len(props), 9)
+        for pr in props:
+            for opt in pr["options"]:
+                self.assertEqual(
+                    opt["endLevel"],
+                    opt["baselineEndLevel"],
+                    f"{pr['name']} {opt['id']} 终点等级不一致: Lv{opt['endLevel']} vs Lv{opt['baselineEndLevel']}",
+                )
+                self.assertLessEqual(
+                    opt["seedsUsed"],
+                    opt["baselineSeedsUsed"],
+                    f"{pr['name']} {opt['id']} 消耗乱数超上限: {opt['seedsUsed']} > {opt['baselineSeedsUsed']}",
+                )
+
+        # 艾丝梅拉尔达与米迦艾拉均不再因多吃 1 个差级或白嫖窗口外乱数而被误导
+        self.assertEqual(by_name["艾丝梅拉尔达"]["status"], "identical")
+        self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次")
+        self.assertEqual(by_name["米迦艾拉"]["status"], "identical")
+        self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
+
+    def test_mikhaila_archer_is_still_good_late(self):
         p, tier = prepare_goal_first_planner("米迦艾拉")
         pol = DEFAULT_TIER_POLICIES[tier]
         # 纯时机对比（关闭自动跳过）：严格满足区间不变性（post_carryover == 0）
-        e4_ns = simulate_fixed_exams(p, {4: "剑客"}, pol, ("剑客",), allow_skips=False)
-        e9_ns = simulate_fixed_exams(p, {9: "剑客"}, pol, ("剑客",), allow_skips=False)
-        d_ns = compare_timing_interval(p, "剑客", e4_ns, e9_ns, pol)
+        e4_ns = simulate_fixed_exams(p, {4: "弓箭手"}, pol, ("弓箭手",), allow_skips=False)
+        e9_ns = simulate_fixed_exams(p, {9: "弓箭手"}, pol, ("弓箭手",), allow_skips=False)
+        d_ns = compare_timing_interval(p, "弓箭手", e4_ns, e9_ns, pol)
         self.assertEqual(d_ns.post_carryover_pts, 0)
         self.assertEqual(d_ns.post_carryover_w, 0)
 
         # 含自动跳过：早考依然吃亏（GOOD_LATE）
-        ev_early = simulate_fixed_exams(p, {4: "剑客"}, pol, ("剑客",))
-        ev_late = simulate_fixed_exams(p, {9: "剑客"}, pol, ("剑客",))
+        ev_early = simulate_fixed_exams(p, {4: "弓箭手"}, pol, ("弓箭手",))
+        ev_late = simulate_fixed_exams(p, {9: "弓箭手"}, pol, ("弓箭手",))
         self.assertIsNotNone(ev_early)
         self.assertIsNotNone(ev_late)
-        d = compare_timing_interval(p, "剑客", ev_early, ev_late, pol)
+        d = compare_timing_interval(p, "弓箭手", ev_early, ev_late, pol)
         self.assertEqual(d.verdict, "GOOD_LATE")
         self.assertLessEqual(d.total_w, -3)
 

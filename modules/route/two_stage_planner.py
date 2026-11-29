@@ -113,9 +113,14 @@ def simulate_fixed_exams(
     targets: tuple[str, ...],
     allow_skips: bool = True,
     avoid_sl_warnings: bool = False,
+    target_level: int | None = None,
+    max_seeds: int | None = None,
 ) -> EvaluatedPlan | None:
     """无副作用确定性模拟：
     - 固定 exam_at={step: cls}，其余步按均衡+体格选最佳已有职业，满足本档跳过条件则纯跳过（或 skip_take）。
+    - 当指定 target_level 时，严格模拟至恰好达到同一终点等级（升满 target_level - p.level 级），
+      确保不同跳过次数的方案在**相同升级次数**下公平比较，杜绝「少跳过吃烂级多升 1 级却显得分更高」的偏差。
+    - 当同时指定 max_seeds 时，限制总消耗乱数不超过 max_seeds，杜绝 P0（金币折算 0 分）靠无限多考职业把好乱数从窗口外拉进来的「白嫖刷乱数」偏差。
     - 不强制考完必须用来升级（允许纯为转职保底、借技能或替纯跳过而考）。
     - 默认不因公式余量拒绝方案，而是收集 SLTestWarning；仅在求稳过备选（avoid_sl_warnings=True）时过滤。
     """
@@ -134,8 +139,23 @@ def simulate_fixed_exams(
     stat_w = 0
     phys_w = 0
     g_sum = [0] * 9
+    need_levels = max(0, target_level - p.level) if target_level is not None else None
+    if max_seeds is not None:
+        max_steps = max_seeds
+        if any(st >= max_steps for st in exam_at):
+            return None
+    elif need_levels is not None:
+        max_steps = max(p.n_seeds + 12, need_levels + len(exam_at) + 12)
+    else:
+        max_steps = p.n_seeds
+    exams_taken = 0
 
-    for step in range(p.n_seeds):
+    for step in range(max_steps):
+        if need_levels is not None and done >= need_levels:
+            if exams_taken >= len(exam_at):
+                break
+            if step not in exam_at:
+                return None
         lv = p.level + done
         seed = p.seed_at(step)
         keep = seed in no_skip_seeds
@@ -163,6 +183,7 @@ def simulate_fixed_exams(
             owned.append(cls)
             gold += pg.get(_TIER.get(cls, "中级"), 500)
             acts.append(("考试", cls))
+            exams_taken += 1
             continue
 
         # 选最佳已有职业（含均衡权重与体格加分）
@@ -216,6 +237,9 @@ def simulate_fixed_exams(
             cur_str += g[1]
         acts.append(("升级", best_c))
         done += 1
+
+    if need_levels is not None and (done < need_levels or exams_taken < len(exam_at)):
+        return None
 
     acts_t = tuple(acts)
     # 转职保底（Class Promotion Stat Floor，区别于单次升级保底）
@@ -362,12 +386,21 @@ def optimize_exam_timings(
     policy: TierPolicy,
     step_hints: dict[str, list[int]] | None = None,
     avoid_sl_warnings: bool = False,
+    target_level: int | None = None,
+    max_seeds: int | None = None,
 ) -> EvaluatedPlan | None:
     """Stage 2：固定职业集合 targets，全局搜索最优考试时机组合 (t_1, ..., t_m)。"""
     if not targets:
-        return simulate_fixed_exams(p, {}, policy, (), avoid_sl_warnings=avoid_sl_warnings)
+        return simulate_fixed_exams(
+            p, {}, policy, (), avoid_sl_warnings=avoid_sl_warnings, target_level=target_level, max_seeds=max_seeds
+        )
 
-    n = p.n_seeds
+    if max_seeds is not None:
+        n = max_seeds
+    elif target_level is not None:
+        n = max(p.n_seeds, max(0, target_level - p.level) + len(targets) + 4)
+    else:
+        n = p.n_seeds
     no_skip = set(getattr(p, "no_skip_seeds", ()) or ())
     all_steps: dict[str, list[int]] = {}
     for c in targets:
@@ -390,7 +423,15 @@ def optimize_exam_timings(
         c = targets[0]
         best: EvaluatedPlan | None = None
         for st in all_steps[c]:
-            ev = simulate_fixed_exams(p, {st: c}, policy, targets, avoid_sl_warnings=avoid_sl_warnings)
+            ev = simulate_fixed_exams(
+                p,
+                {st: c},
+                policy,
+                targets,
+                avoid_sl_warnings=avoid_sl_warnings,
+                target_level=target_level,
+                max_seeds=max_seeds,
+            )
             if ev is not None and (best is None or _rank_key(ev) > _rank_key(best)):
                 best = ev
         return best
@@ -416,6 +457,8 @@ def optimize_exam_timings(
             policy,
             targets,
             avoid_sl_warnings=avoid_sl_warnings,
+            target_level=target_level,
+            max_seeds=max_seeds,
         )
         if ev is not None and (best is None or _rank_key(ev) > _rank_key(best)):
             best = ev
@@ -432,7 +475,13 @@ def optimize_exam_timings(
                 if st in others or best.exam_at.get(st) == c:
                     continue
                 ev = simulate_fixed_exams(
-                    p, {**others, st: c}, policy, targets, avoid_sl_warnings=avoid_sl_warnings
+                    p,
+                    {**others, st: c},
+                    policy,
+                    targets,
+                    avoid_sl_warnings=avoid_sl_warnings,
+                    target_level=target_level,
+                    max_seeds=max_seeds,
                 )
                 if ev is not None and _rank_key(ev) > _rank_key(best):
                     best = ev
@@ -460,14 +509,33 @@ def _satisfies_mid(p: Planner, targets: tuple[str, ...]) -> bool:
 
 
 def _top_steps_for_class(
-    p: Planner, cls: str, policy: TierPolicy, avoid_sl_warnings: bool = False
+    p: Planner,
+    cls: str,
+    policy: TierPolicy,
+    avoid_sl_warnings: bool = False,
+    target_level: int | None = None,
+    max_seeds: int | None = None,
 ) -> list[int]:
     no_skip = set(getattr(p, "no_skip_seeds", ()) or ())
-    scored: list[tuple[tuple[float, float, int, int, int], int]] = []
-    for st in range(p.n_seeds):
+    if max_seeds is not None:
+        n = max_seeds
+    elif target_level is not None:
+        n = max(p.n_seeds, max(0, target_level - p.level) + 5)
+    else:
+        n = p.n_seeds
+    scored: list[tuple[tuple[float, float, int, int, int, int, int], int]] = []
+    for st in range(n):
         if p.seed_at(st) in no_skip:
             continue
-        ev = simulate_fixed_exams(p, {st: cls}, policy, (cls,), avoid_sl_warnings=avoid_sl_warnings)
+        ev = simulate_fixed_exams(
+            p,
+            {st: cls},
+            policy,
+            (cls,),
+            avoid_sl_warnings=avoid_sl_warnings,
+            target_level=target_level,
+            max_seeds=max_seeds,
+        )
         if ev is not None:
             scored.append((_rank_key(ev), st))
     scored.sort(key=lambda x: x[0], reverse=True)
@@ -478,11 +546,13 @@ def _search_best_class_set(
     p: Planner,
     policy: TierPolicy,
     avoid_sl_warnings: bool = False,
+    target_level: int | None = None,
+    max_seeds: int | None = None,
 ) -> tuple[EvaluatedPlan, list[EvaluatedPlan], dict[frozenset[str], EvaluatedPlan], dict[str, list[int]]]:
     """不限制初级/中级职业数量的 Stage 1 搜索：
       1. 评估 0 额外职业（仅必考）
       2. 全量评估所有 1 个额外职业
-      3. 对单职业 Top-6 两两组合评估 2 个额外职业（捕捉互补双职）
+      3. 对单职业 Top-6 候选两两组合评估 2 个额外职业（捕捉互补双职）
       4. 从当前最优集合继续贪心迭代尝试加第 3、4... 个职业，只要边际目标增量 >= min_marginal_gain 就继续扩展
       5. 反向边际检验：若去掉任意非必考职业只损失 < min_marginal_gain，则精简掉该不划算职业
     """
@@ -491,7 +561,9 @@ def _search_best_class_set(
 
     step_hints: dict[str, list[int]] = {}
     for c in req:
-        step_hints[c] = _top_steps_for_class(p, c, policy, avoid_sl_warnings=avoid_sl_warnings)
+        step_hints[c] = _top_steps_for_class(
+            p, c, policy, avoid_sl_warnings=avoid_sl_warnings, target_level=target_level, max_seeds=max_seeds
+        )
 
     by_set: dict[frozenset[str], EvaluatedPlan] = {}
 
@@ -499,7 +571,15 @@ def _search_best_class_set(
         key = frozenset(tg)
         if key in by_set:
             return by_set[key]
-        ev = optimize_exam_timings(p, tg, policy, step_hints, avoid_sl_warnings=avoid_sl_warnings)
+        ev = optimize_exam_timings(
+            p,
+            tg,
+            policy,
+            step_hints,
+            avoid_sl_warnings=avoid_sl_warnings,
+            target_level=target_level,
+            max_seeds=max_seeds,
+        )
         if ev is not None:
             by_set[key] = ev
         return ev
@@ -512,7 +592,9 @@ def _search_best_class_set(
 
     single_ranked: list[tuple[EvaluatedPlan, str]] = []
     for c in cands:
-        step_hints[c] = _top_steps_for_class(p, c, policy, avoid_sl_warnings=avoid_sl_warnings)
+        step_hints[c] = _top_steps_for_class(
+            p, c, policy, avoid_sl_warnings=avoid_sl_warnings, target_level=target_level, max_seeds=max_seeds
+        )
         tg = req + (c,)
         ev = eval_set(tg)
         if ev is not None:
@@ -582,8 +664,10 @@ def compute_marginal_gains(
     policy: TierPolicy,
     step_hints: dict[str, list[int]],
     by_set: dict[frozenset[str], EvaluatedPlan],
+    target_level: int | None = None,
+    max_seeds: int | None = None,
 ) -> list[ClassMarginalGain]:
-    """计算最终方案中每个目标职业的精确边际收益（含该职业最优 减 去掉该职业后的最优）。"""
+    """计算最终方案中每个目标职业的精确边际收益（含该职业最优 减 去掉该职业后的最优，同终点等级与同乱数上限口径）。"""
     req_set = set(p.required)
     out: list[ClassMarginalGain] = []
     bb = best.breakdown
@@ -592,7 +676,9 @@ def compute_marginal_gains(
         sub_key = frozenset(sub_tg)
         sub = by_set.get(sub_key)
         if sub is None:
-            sub = optimize_exam_timings(p, sub_tg, policy, step_hints)
+            sub = optimize_exam_timings(
+                p, sub_tg, policy, step_hints, target_level=target_level, max_seeds=max_seeds
+            )
         used_lv = sum(1 for a, c in best.actions if a == "升级" and c == cls)
         if sub is None:
             # 去掉该职业后无合法方案（罕见），记相对 0 基准
@@ -638,6 +724,8 @@ def plan_two_stage(
     tier: str,
     policies: dict[str, TierPolicy] | None = None,
     include_timing_matrix: bool = True,
+    target_level: int | None = None,
+    max_seeds: int | None = None,
 ) -> TwoStageResult:
     """运行完整的以终为始两阶段规划，返回：
       - best              : 含 S/L 风险提醒的全局最优方案
@@ -646,8 +734,12 @@ def plan_two_stage(
       - timing_candidates : 每场考试相对其他时机的区间 [t1, t2] 四项拆解
     """
     policy = (policies or DEFAULT_TIER_POLICIES)[tier]
-    best, evaluated, by_set, step_hints = _search_best_class_set(p, policy, avoid_sl_warnings=False)
-    marginals = compute_marginal_gains(p, best, policy, step_hints, by_set)
+    best, evaluated, by_set, step_hints = _search_best_class_set(
+        p, policy, avoid_sl_warnings=False, target_level=target_level, max_seeds=max_seeds
+    )
+    marginals = compute_marginal_gains(
+        p, best, policy, step_hints, by_set, target_level=target_level, max_seeds=max_seeds
+    )
 
     safe_fallback: EvaluatedPlan | None = None
     if best.sl_warnings:
@@ -659,7 +751,15 @@ def plan_two_stage(
             if fk in seen_tgs:
                 continue
             seen_tgs.add(fk)
-            sf = optimize_exam_timings(p, ev.targets, policy, step_hints, avoid_sl_warnings=True)
+            sf = optimize_exam_timings(
+                p,
+                ev.targets,
+                policy,
+                step_hints,
+                avoid_sl_warnings=True,
+                target_level=target_level,
+                max_seeds=max_seeds,
+            )
             if sf is not None:
                 safe_cands.append(sf)
         if safe_cands:
@@ -667,7 +767,9 @@ def plan_two_stage(
             safe_fallback = safe_cands[0]
         else:
             try:
-                safe_fallback, _, _, _ = _search_best_class_set(p, policy, avoid_sl_warnings=True)
+                safe_fallback, _, _, _ = _search_best_class_set(
+                    p, policy, avoid_sl_warnings=True, target_level=target_level, max_seeds=max_seeds
+                )
             except RuntimeError:
                 safe_fallback = None
 
@@ -676,10 +778,17 @@ def plan_two_stage(
         for st_best, cls in sorted(best.exam_at.items()):
             diffs: list[TimingIntervalDiff] = []
             base_others = {k: v for k, v in best.exam_at.items() if v != cls}
-            for st_alt in range(p.n_seeds):
+            for st_alt in range(max_seeds if max_seeds is not None else p.n_seeds):
                 if st_alt == st_best or st_alt in base_others:
                     continue
-                alt = simulate_fixed_exams(p, {**base_others, st_alt: cls}, policy, best.targets)
+                alt = simulate_fixed_exams(
+                    p,
+                    {**base_others, st_alt: cls},
+                    policy,
+                    best.targets,
+                    target_level=target_level,
+                    max_seeds=max_seeds,
+                )
                 if alt is None:
                     continue
                 d = compare_timing_interval(

@@ -332,7 +332,34 @@
         store.state.commentDraft.text = e.target.value;
         return;
       }
+      if (e.target.matches("[data-sf]")) {
+        const form = e.target.closest("[data-state-form]");
+        if (form) {
+          const saveBtn = form.querySelector("[data-state-save]");
+          const cancelBtn = form.querySelector("[data-state-cancel]");
+          const hint = form.querySelector("[data-state-hint]");
+          if (saveBtn) saveBtn.disabled = false;
+          if (cancelBtn) cancelBtn.style.display = "";
+          if (hint) { hint.textContent = "⚠️ 有未保存的改动，请点击确认键保存"; hint.className = "changed"; }
+        }
+        return;
+      }
       if (isComposing || e.isComposing) return;
+      if (e.target.matches("[data-rpick-note]")) {
+        const charName = e.target.dataset.rpickNote;
+        const prop = ((DATA.route && DATA.route.routeProposals) || []).find(p => p.name === charName);
+        const curPick = RL.resolveRoutePick(prop, store.state.routePicks);
+        const prev = (store.state.routePickDrafts && store.state.routePickDrafts[charName]) || {};
+        store.state.routePickDrafts = {
+          ...(store.state.routePickDrafts || {}),
+          [charName]: {
+            optionId: prev.optionId !== undefined ? prev.optionId : curPick.optionId,
+            note: e.target.value,
+          },
+        };
+        render();
+        return;
+      }
       applySearchInput(e.target);
     });
 
@@ -668,6 +695,72 @@
         return;
       }
 
+      // --- 通用内联确认执行 / 取消 ---
+      if (e.target.closest("[data-confirm-cancel]")) {
+        e.preventDefault();
+        store.state.pendingConfirm = null;
+        render();
+        return;
+      }
+      if (e.target.closest("[data-confirm-ok]")) {
+        e.preventDefault();
+        const pc = store.state.pendingConfirm;
+        store.state.pendingConfirm = null;
+        const chars = (DATA.route && DATA.route.chars) || [];
+        if (pc && pc.kind === "done-step") {
+          const c = chars.find(x => U.slug(x) === pc.slug);
+          if (c) {
+            const w = RL.walk(c, store.state.prog, store.state.info);
+            const row = w.rows.find(r => r.s.key === pc.key);
+            if (row) {
+              if (!row.r.exam) {
+                const ci = RL.charInfo(c, store.state.info);
+                ci.level = Math.max(ci.level || 0, row.to);
+                store.setCharInfo(c, ci);
+                store.setProg(c, row.s, p => { if (p.done === false) delete p.done; });
+              } else {
+                const n = RL.examName(row.s);
+                const v = RL.examVerdict(c, row.s, store.state.prog);
+                if (n && v.pass !== false) {
+                  const ci = RL.charInfo(c, store.state.info);
+                  if (!ci.owned.includes(n)) {
+                    ci.owned = [...ci.owned, n];
+                    store.setCharInfo(c, ci);
+                  }
+                }
+                store.setProg(c, row.s, p => { p.done = true; });
+              }
+            }
+          }
+        } else if (pc && pc.kind === "toggle-done") {
+          const c = chars.find(x => U.slug(x) === pc.slug);
+          const s = c && c.steps.find(x => x.key === pc.key);
+          if (c && s) store.setProg(c, s, p => { p.done = !!pc.nextChecked; });
+        } else if (pc && pc.kind === "reset-step") {
+          const c = chars.find(x => U.slug(x) === pc.slug);
+          const s = c && c.steps.find(x => x.key === pc.key);
+          if (c && s) store.setProg(c, s, p => { p.choice = undefined; });
+        } else if (pc && pc.kind === "reset-char") {
+          const c = chars.find(x => U.slug(x) === pc.slug);
+          if (c) {
+            for (const s of (c.steps || [])) {
+              store.setProg(c, s, p => { if (p.choice !== undefined) p.choice = undefined; });
+            }
+          }
+        } else if (pc && pc.kind === "rpick-clear") {
+          store.clearRoutePick(pc.charName);
+          if (store.state.routePickDrafts) delete store.state.routePickDrafts[pc.charName];
+        } else if (pc && pc.kind === "rpick-reset") {
+          store.resetAllRoutePicks();
+          store.state.routePickDrafts = {};
+          store.state.copyFeedback = "已重置全部网页选择";
+        } else if (pc && pc.kind === "explore-visit") {
+          store.setExploreVisited(pc.spotId, !!pc.nextChecked);
+        }
+        render();
+        return;
+      }
+
       // --- 路线规划交互 ---
       if (e.target.closest("[data-rpick-copy]")) {
         const txt = RL.formatRoutePicksExport((DATA.route && DATA.route.routeProposals) || [], store.state.routePicks);
@@ -685,15 +778,37 @@
         }
         return;
       }
+      const rpickSave = e.target.closest("[data-rpick-save]");
+      if (rpickSave) {
+        const charName = rpickSave.dataset.rpickSave;
+        const draft = (store.state.routePickDrafts || {})[charName];
+        const prop = ((DATA.route && DATA.route.routeProposals) || []).find(p => p.name === charName);
+        const curPick = RL.resolveRoutePick(prop, store.state.routePicks);
+        if (draft) {
+          const optId = draft.optionId !== undefined ? draft.optionId : (curPick.optionId || (prop && prop.defaultPick) || undefined);
+          const note = draft.note !== undefined ? draft.note.trim() : undefined;
+          store.setRoutePick(charName, optId, note);
+          delete store.state.routePickDrafts[charName];
+          store.state.copyFeedback = "";
+        }
+        render();
+        return;
+      }
+      const rpickCancel = e.target.closest("[data-rpick-cancel]");
+      if (rpickCancel) {
+        const charName = rpickCancel.dataset.rpickCancel;
+        if (store.state.routePickDrafts) delete store.state.routePickDrafts[charName];
+        render();
+        return;
+      }
       if (e.target.closest("[data-rpick-reset]")) {
-        store.resetAllRoutePicks();
-        store.state.copyFeedback = "已重置全部网页选择";
+        store.state.pendingConfirm = { kind: "rpick-reset" };
         render();
         return;
       }
       const rpickClr = e.target.closest("[data-rpick-clear]");
       if (rpickClr) {
-        store.clearRoutePick(rpickClr.dataset.rpickClear);
+        store.state.pendingConfirm = { kind: "rpick-clear", charName: rpickClr.dataset.rpickClear };
         render();
         return;
       }
@@ -729,25 +844,101 @@
       }
 
       const chars = (DATA.route && DATA.route.chars) || [];
+      const stgDone = e.target.closest("[data-stage-done]");
+      if (stgDone) {
+        e.preventDefault();
+        store.state.pendingConfirm = {
+          kind: "done-step",
+          slug: stgDone.dataset.doneSlug,
+          key: stgDone.dataset.doneKey,
+          label: stgDone.dataset.doneLabel || "",
+          scope: stgDone.dataset.doneScope || "overview",
+        };
+        render();
+        return;
+      }
+      const stgRstChar = e.target.closest("[data-stage-reset-char]");
+      if (stgRstChar) {
+        e.preventDefault();
+        store.state.pendingConfirm = {
+          kind: "reset-char",
+          slug: stgRstChar.dataset.stageResetChar,
+          scope: stgRstChar.dataset.resetScope || "alert",
+        };
+        render();
+        return;
+      }
       const rstStep = e.target.closest("[data-reset-step]");
       if (rstStep) {
         e.preventDefault();
-        const c = chars.find(x => U.slug(x) === rstStep.closest("[data-slug]").dataset.slug);
-        const s = c && c.steps.find(x => x.key === rstStep.closest("[data-key]").dataset.key);
-        if (c && s) {
-          store.setProg(c, s, p => { p.choice = undefined; });
-          render();
-        }
+        store.state.pendingConfirm = {
+          kind: "reset-step",
+          slug: rstStep.closest("[data-slug]").dataset.slug,
+          key: rstStep.closest("[data-key]").dataset.key,
+        };
+        render();
         return;
       }
       const rstChar = e.target.closest("[data-reset-char-steps]");
       if (rstChar) {
         e.preventDefault();
-        const c = chars.find(x => U.slug(x) === rstChar.closest("[data-slug]").dataset.slug);
-        if (c) {
-          for (const s of (c.steps || [])) {
-            store.setProg(c, s, p => { if (p.choice !== undefined) p.choice = undefined; });
-          }
+        store.state.pendingConfirm = {
+          kind: "reset-char",
+          slug: rstChar.closest("[data-slug]").dataset.slug,
+          scope: "plan",
+        };
+        render();
+        return;
+      }
+      const stateSave = e.target.closest("[data-state-save]");
+      if (stateSave) {
+        e.preventDefault();
+        const slug = stateSave.dataset.stateSave;
+        const form = stateSave.closest("[data-state-form]");
+        const c = chars.find(x => U.slug(x) === slug);
+        if (c && form) {
+          const ci = RL.charInfo(c, store.state.info);
+          const lvEl = form.querySelector('[data-sf="level"]');
+          const lvVal = lvEl ? parseInt(lvEl.value, 10) : NaN;
+          if (lvVal > 0) ci.level = lvVal;
+          ci.owned = [...form.querySelectorAll('[data-sf="owned"]:checked')].map(x => x.value);
+          const skills = { ...ci.skills };
+          form.querySelectorAll('[data-sf="skill"]').forEach(sel => {
+            if (sel.value) skills[sel.dataset.k] = sel.value;
+            else delete skills[sel.dataset.k];
+          });
+          ci.skills = skills;
+          store.setCharInfo(c, ci);
+          render();
+        }
+        return;
+      }
+      if (e.target.closest("[data-state-cancel]")) {
+        e.preventDefault();
+        render();
+        return;
+      }
+      const chSave = e.target.closest("[data-chance-save]");
+      if (chSave) {
+        e.preventDefault();
+        const box = chSave.closest(".exambox");
+        const inp = box && box.querySelector('input[data-f="chance-draft"]');
+        const c = chars.find(x => U.slug(x) === chSave.closest("[data-slug]").dataset.slug);
+        const s = c && c.steps.find(x => x.key === chSave.closest("[data-key]").dataset.key);
+        if (c && s && inp) {
+          const v = parseFloat(inp.value);
+          store.setProg(c, s, p => { p.chance = v >= 0 && v <= 100 ? v : undefined; });
+          render();
+        }
+        return;
+      }
+      const chClear = e.target.closest("[data-chance-clear]");
+      if (chClear) {
+        e.preventDefault();
+        const c = chars.find(x => U.slug(x) === chClear.closest("[data-slug]").dataset.slug);
+        const s = c && c.steps.find(x => x.key === chClear.closest("[data-key]").dataset.key);
+        if (c && s) {
+          store.setProg(c, s, p => { p.chance = undefined; });
           render();
         }
         return;
@@ -809,36 +1000,22 @@
         render();
         return;
       }
-      const doneBtn = e.target.closest("[data-do=done]");
-      if (doneBtn) {
-        const card = doneBtn.closest("[data-slug]");
-        const c = chars.find(x => U.slug(x) === card.dataset.slug);
-        const key = doneBtn.closest("[data-key]").dataset.key;
-        const w = RL.walk(c, store.state.prog, store.state.info);
-        const row = w.rows.find(r => r.s.key === key);
-        if (!row.r.exam) {
-          const ci = RL.charInfo(c, store.state.info);
-          ci.level = Math.max(ci.level || 0, row.to);
-          store.setCharInfo(c, ci);
-          store.setProg(c, row.s, p => { if (p.done === false) delete p.done; });
-        } else {
-          const n = RL.examName(row.s);
-          const v = RL.examVerdict(c, row.s, store.state.prog);
-          if (n && v.pass !== false) {
-            const ci = RL.charInfo(c, store.state.info);
-            if (!ci.owned.includes(n)) {
-              ci.owned = [...ci.owned, n];
-              store.setCharInfo(c, ci);
-            }
-          }
-          store.setProg(c, row.s, p => { p.done = true; });
-        }
-        render();
-      }
     });
 
     // 表单变更事件委托
     viewEl.addEventListener("change", e => {
+      if (e.target.matches("[data-sf]")) {
+        const form = e.target.closest("[data-state-form]");
+        if (form) {
+          const saveBtn = form.querySelector("[data-state-save]");
+          const cancelBtn = form.querySelector("[data-state-cancel]");
+          const hint = form.querySelector("[data-state-hint]");
+          if (saveBtn) saveBtn.disabled = false;
+          if (cancelBtn) cancelBtn.style.display = "";
+          if (hint) { hint.textContent = "⚠️ 有未保存的改动，请点击确认键保存"; hint.className = "changed"; }
+        }
+        return;
+      }
       if (e.target.matches("[data-sk-disc]")) {
         clearEntityFocusFor("skills");
         store.state.skillsDiscipline = e.target.value;
@@ -895,7 +1072,12 @@
         return;
       }
       if (e.target.matches("[data-exp-visit]")) {
-        store.setExploreVisited(e.target.dataset.expVisit, e.target.checked);
+        store.state.pendingConfirm = {
+          kind: "explore-visit",
+          spotId: e.target.dataset.expVisit,
+          nextChecked: e.target.checked,
+          scope: e.target.dataset.visitScope || "table",
+        };
         render();
         return;
       }
@@ -925,17 +1107,20 @@
         return;
       }
       if (e.target.matches("[data-rpick]")) {
-        store.setRoutePick(e.target.dataset.rpick, e.target.value, undefined);
+        const charName = e.target.dataset.rpick;
+        const prev = (store.state.routePickDrafts && store.state.routePickDrafts[charName]) || {};
+        store.state.routePickDrafts = {
+          ...(store.state.routePickDrafts || {}),
+          [charName]: {
+            optionId: e.target.value,
+            note: prev.note,
+          },
+        };
         store.state.copyFeedback = "";
         render();
         return;
       }
       if (e.target.matches("[data-rpick-note]")) {
-        const charName = e.target.dataset.rpickNote;
-        const prop = ((DATA.route && DATA.route.routeProposals) || []).find(p => p.name === charName);
-        const curPick = RL.resolveRoutePick(prop, store.state.routePicks);
-        store.setRoutePick(charName, curPick.optionId || (prop && prop.defaultPick) || undefined, e.target.value.trim());
-        render();
         return;
       }
       const rng = e.target.closest("input[data-long]");
@@ -945,7 +1130,7 @@
         return;
       }
       const t = e.target, f = t.dataset.f;
-      if (!f) return;
+      if (!f || f === "chance-draft") return;
       if (f === "pick") {
         const box = t.closest("[data-key]");
         const btn = box.querySelector("[data-apply]") || box.querySelector('[data-dec="ok"]');
@@ -964,27 +1149,20 @@
         }
         return;
       }
-      const chars = (DATA.route && DATA.route.chars) || [];
-      const card = t.closest("[data-slug]");
-      const c = chars.find(x => U.slug(x) === card.dataset.slug);
-      if (f === "done" || f === "choice" || f === "chance") {
-        const s = c.steps.find(x => x.key === t.closest("[data-key]").dataset.key);
-        if (f === "choice") store.setProg(c, s, p => { p.choice = t.value === RL.recOf(s) ? undefined : t.value; });
-        if (f === "chance") store.setProg(c, s, p => { const v = parseFloat(t.value); p.chance = v >= 0 && v <= 100 ? v : undefined; });
-        if (f === "done") store.setProg(c, s, p => { p.done = t.checked; });
-      } else {
-        const ci = RL.charInfo(c, store.state.info);
-        if (f === "level") { const v = parseInt(t.value, 10); if (!(v > 0)) return; ci.level = v; }
-        if (f === "owned") ci.owned = [...card.querySelectorAll('[data-f="owned"]:checked')].map(x => x.value);
-        if (f === "skill") {
-          ci.skills = { ...ci.skills };
-          if (t.value) ci.skills[t.dataset.k] = t.value;
-          else delete ci.skills[t.dataset.k];
+      if (f === "done") {
+        const card = t.closest("[data-slug]");
+        const keyEl = t.closest("[data-key]");
+        if (card && keyEl) {
+          store.state.pendingConfirm = {
+            kind: "toggle-done",
+            slug: card.dataset.slug,
+            key: keyEl.dataset.key,
+            nextChecked: t.checked,
+          };
+          render();
         }
-        store.setCharInfo(c, ci);
+        return;
       }
-      if (t.type === "number") t.blur();
-      render();
     });
 
     const syncBtn = document.getElementById("syncBtn");
@@ -1000,6 +1178,10 @@
       store.loadFocus((DATA.route && DATA.route.chars) || []);
       setViewFromHash();
       await store.initSync();
+      const shotKey = (DATA.route && DATA.route.rulesMeta && DATA.route.rulesMeta.shotKey) || "";
+      if (store.reconcileSnapshot((DATA.route && DATA.route.chars) || [], shotKey)) {
+        render();
+      }
     } catch (err) {
       setStatus("加载失败", "warn");
       document.getElementById("view").innerHTML = `<section class="alerts"><h2>数据加载失败</h2><p class="txt">${U.esc(err && err.message ? err.message : String(err))}</p></section>`;

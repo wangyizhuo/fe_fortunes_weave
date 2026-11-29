@@ -174,10 +174,14 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["伊欧"]["tier"], "P1")
         self.assertEqual(by_name["伊欧"]["strengthTier"], "B")
         self.assertEqual(by_name["迪托利希"]["strengthTier"], "S")
-        for confirmed in ("伊欧", "奇洛伊卡", "米迦艾拉", "杨界", "乌尔坦德"):
+        for confirmed in ("艾丝梅拉尔达", "米迦艾拉", "法毕欧", "奇洛伊卡", "伊欧", "杨界", "乌尔坦德"):
             self.assertEqual(by_name[confirmed]["defaultPick"], "new_best")
-        for pending in ("迪托利希", "努蒂奴", "法毕欧", "艾丝梅拉尔达"):
+        for pending in ("迪托利希", "努蒂奴"):
             self.assertIsNone(by_name[pending]["defaultPick"])
+        # 艾丝梅拉尔达与法毕欧在同终点等级 + 同乱数上限口径下与基准新旧一致，不再误推吃烂级多升 1 级的方案
+        self.assertEqual(by_name["艾丝梅拉尔达"]["status"], "identical")
+        self.assertEqual(by_name["法毕欧"]["status"], "identical")
+        self.assertEqual(by_name["米迦艾拉"]["status"], "identical")
         # 努蒂奴必须同时有 new_best (含 S/L 提醒 + 9项具体能力差) 与 safe_fallback
         nu_opts = {o["id"]: o for o in by_name["努蒂奴"]["options"]}
         self.assertIn("new_best", nu_opts)
@@ -185,14 +189,16 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(len(nu_opts["new_best"]["diffVsBaseline"]["statDiff"]), 9)
         self.assertIn("防+3", nu_opts["new_best"]["diffVsBaseline"]["statDiffText"])
         self.assertGreaterEqual(len(nu_opts["new_best"]["slWarnings"]), 1)
-        # 艾丝梅拉尔达 斗拳手按当前等级与技能计算真实预估率（8%），并按判定值 45.60% 反推最低要求（格斗术 E→D+，练 3 段 → 估 50%）
-        es_best = next(o for o in by_name["艾丝梅拉尔达"]["options"] if o["id"] == "new_best")
-        brawler_ex = next(e for e in es_best["exams"] if e["cls"] == "斗拳手")
-        self.assertEqual(brawler_ex["curPct"], 8)
-        self.assertEqual(brawler_ex["minTrainRanks"], 3)
-        self.assertEqual(brawler_ex["minPassPct"], 50)
-        self.assertIn("格斗术 E→D+", brawler_ex["minReqText"])
-        self.assertIn("格斗术 E（要求 C，差4段）", brawler_ex["skillSummary"])
+        # 直接校验 _exam_skill_details：艾丝梅拉尔达 斗拳手按当前等级与技能计算真实预估率（8%），并按判定值 45.60% 反推最低要求（格斗术 E→D+，练 3 段 → 估 50%）
+        from modules.route.choice_builder import _exam_skill_details
+        from modules.route.two_stage_planner import prepare_goal_first_planner
+        p_es, _ = prepare_goal_first_planner("艾丝梅拉尔达")
+        brawler_sk = _exam_skill_details(p_es, "斗拳手", 21, roll=45.60)
+        self.assertEqual(brawler_sk["curPct"], 8)
+        self.assertEqual(brawler_sk["minTrainRanks"], 3)
+        self.assertEqual(brawler_sk["minPassPct"], 50)
+        self.assertIn("格斗术 E→D+", brawler_sk["minReqText"])
+        self.assertIn("格斗术 E（要求 C，差4段）", brawler_sk["skillSummary"])
 
 
 class TestSkillsModule(unittest.TestCase):

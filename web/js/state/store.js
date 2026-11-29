@@ -20,8 +20,11 @@
     const CL = root.FE.commentsLogic;
     const state = {
       prog: {},
+      progShotKey: null,
       info: {},
       routePicks: {},
+      routePickDrafts: {},
+      pendingConfirm: null,
       planComments: [],
       commentMode: true,
       commentDrawerOpen: false,
@@ -82,6 +85,7 @@
           "route-state2",
           JSON.stringify({
             prog: state.prog,
+            progShotKey: state.progShotKey,
             info: state.info,
             routePicks: state.routePicks,
             planComments: state.planComments,
@@ -95,11 +99,28 @@
       try {
         const v = JSON.parse(localStorage.getItem("route-state2") || "{}");
         state.prog = v.prog || {};
+        state.progShotKey = typeof v.progShotKey === "string" ? v.progShotKey : null;
         state.info = v.info || {};
         state.routePicks = v.routePicks || {};
         state.planComments = Array.isArray(v.planComments) ? v.planComments : [];
         state.exploreVisited = (v.exploreVisited && typeof v.exploreVisited === "object") ? v.exploreVisited : {};
       } catch (_) {}
+    }
+
+    function reconcileSnapshot(chars, currentShotKey) {
+      if (!currentShotKey) return false;
+      const res = RL.sanitizeStaleProg(chars, state.prog, state.info, state.progShotKey, currentShotKey);
+      let updated = false;
+      if (res.changed) {
+        state.prog = res.prog;
+        updated = true;
+      }
+      if (state.progShotKey !== currentShotKey) {
+        state.progShotKey = currentShotKey;
+        updated = true;
+      }
+      if (updated && !state.db) saveLocal();
+      return res.changed;
     }
 
     function loadFocus(chars) {
@@ -316,7 +337,7 @@
     }
 
     return {
-      state, loadLocal, loadFocus, setFocus, setProg, setCharInfo,
+      state, loadLocal, reconcileSnapshot, loadFocus, setFocus, setProg, setCharInfo,
       setRoutePick, clearRoutePick, resetAllRoutePicks,
       addPlanComment, updatePlanComment, toggleResolvePlanComment, deletePlanComment, clearAllPlanComments,
       setExploreVisited,
