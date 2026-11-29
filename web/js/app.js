@@ -622,6 +622,13 @@
       }
 
       // --- 友好度 / 道具 / 职业图鉴筛选交互 ---
+      const affLord = e.target.closest("[data-aff-lord]");
+      if (affLord) {
+        store.state.affinityLord = affLord.dataset.affLord || "";
+        store.state.affinityRosterFilter = "important";
+        render();
+        return;
+      }
       const affRf = e.target.closest("[data-aff-rf]");
       if (affRf) {
         store.state.affinityRosterFilter = affRf.dataset.affRf;

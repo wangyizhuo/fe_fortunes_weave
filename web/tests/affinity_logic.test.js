@@ -78,3 +78,35 @@ test("filterRoster filters by status tab and search query", () => {
   assert.deepEqual(AL.filterRoster(SAMPLE_ROSTER, "all", "烤肉").map(x => x.name), ["哥莱亚斯"]);
 });
 
+test("selectLordRoute switches between four lord routes and falls back cleanly", () => {
+  const multi = {
+    lord: "迪托利希",
+    currentRenown: 6,
+    dishes: SAMPLE_AFFINITY.dishes,
+    weights: SAMPLE_AFFINITY.weights,
+    roster: SAMPLE_ROSTER,
+    routePlans: {
+      "迪托利希": { lord: "迪托利希", isCurrentSave: true, currentRenown: 6, dishes: SAMPLE_AFFINITY.dishes, weights: SAMPLE_AFFINITY.weights, roster: SAMPLE_ROSTER, goals: ["迪线规则"] },
+      "蕾达": { lord: "蕾达", isCurrentSave: false, currentRenown: null, dishes: [{ dish: "岩盐火腿", perfect: true, options: [{ who: ["蕾达", "米迦艾拉", "绯亚娜"], perfect: true, score: 7, sparkle: [1, 2, 2], pairs: [["蕾达", "米迦艾拉"], ["蕾达", "绯亚娜"]] }] }], weights: [{ lord: "蕾达", target: "米迦艾拉", score: 3, support: 3 }], roster: [{ name: "米迦艾拉", statusKey: "todo", isImportant: true }], goals: ["蕾达规则"], hatedDishes: ["玛达津"] },
+    },
+  };
+  const def = AL.selectLordRoute(multi, "");
+  assert.equal(def.lord, "迪托利希");
+  assert.equal(def.isCurrentSave, true);
+
+  const leda = AL.selectLordRoute(multi, "蕾达");
+  assert.equal(leda.lord, "蕾达");
+  assert.equal(leda.isCurrentSave, false);
+  assert.deepEqual(leda.hatedDishes, ["玛达津"]);
+  assert.equal(AL.summarizeAffinity(leda).perfectCount, 1);
+
+  // Unknown lord falls back to default lord
+  const fallback = AL.selectLordRoute(multi, "不存在的主角");
+  assert.equal(fallback.lord, "迪托利希");
+
+  // Legacy data without routePlans still works
+  const legacy = AL.selectLordRoute(SAMPLE_AFFINITY, "凯伊");
+  assert.equal(legacy.lord, "迪托利希");
+  assert.equal(legacy.dishes.length, 2);
+});
+

@@ -1,0 +1,1706 @@
+{
+  "schemaVersion": 1,
+  "source": "Google Sheet 万紫千红 四线招募表",
+  "characters": {
+    "凯伊": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "凯伊篇开始时加入"
+      },
+      "迪托利希": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "赛奥朵拉": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "蕾达": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      }
+    },
+    "媞雅拉": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "「与盗贼战斗」开始时加入"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清凯伊外传 + 3000G"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "清凯伊外传 + 3000G"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清凯伊外传 + 3000G"
+      }
+    },
+    "皮特鲁": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "「与盗贼战斗」开始时加入"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清支线「皮特鲁的请求」"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "清支线「皮特鲁的请求」"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "清支线「皮特鲁的请求」"
+      }
+    },
+    "乌尔坦德": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "第 6 章开始时加入"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 5,
+        "support": 3,
+        "difficulty": "易",
+        "condition": "清支线「乌尔坦德的请求」"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "清支线「乌尔坦德的请求」"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清支线「乌尔坦德的请求」"
+      }
+    },
+    "盖茨": {
+      "凯伊": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "清贝特兰外传；第 12 章正赛落败后才能挖"
+      },
+      "赛奥朵拉": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "蕾达": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      }
+    },
+    "杰斯塔": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "清支线「杰斯塔的请求」1–3"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "清支线「杰斯塔的请求」1–3"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清支线「杰斯塔的请求」1–3"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "清支线「杰斯塔的请求」1–3 ?"
+      }
+    },
+    "哥莱亚斯": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "巨大肉 ×3"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "巨大肉 ×3"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "巨大肉 ×3"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "巨大肉 ×3 ?"
+      }
+    },
+    "丹提": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "8000G"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 2,
+        "difficulty": "难",
+        "condition": "8000G"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "8000G"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "8000G ?"
+      }
+    },
+    "迪托利希": {
+      "凯伊": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "迪托利希篇开始时加入"
+      },
+      "赛奥朵拉": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "蕾达": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      }
+    },
+    "法毕欧": {
+      "凯伊": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "迪托利希篇开始时加入"
+      },
+      "赛奥朵拉": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清迪托利希外传，交给他满意的道具"
+      }
+    },
+    "艾丝梅拉尔达": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 2,
+        "difficulty": "中",
+        "condition": "清支线「艾丝梅拉尔达的请求」 ?"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "第 2 章「与海兽战斗」开始时加入"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清支线「艾丝梅拉尔达的请求」"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "清支线「艾丝梅拉尔达的请求」"
+      }
+    },
+    "米迦艾拉": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 5,
+        "support": 3,
+        "difficulty": "易",
+        "condition": "3000G"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "第 4 章事件战「与马吉迪战斗」后加入"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "3000G"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "3000G"
+      }
+    },
+    "迪雅各": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "清欧露赫露外传"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清欧露赫露外传"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 2,
+        "difficulty": "难",
+        "condition": "清欧露赫露外传"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清欧露赫露外传"
+      }
+    },
+    "罗蕾塔": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "铁剑 ×3"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "铁剑 ×3"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 5,
+        "support": 3,
+        "difficulty": "易",
+        "condition": "铁剑 ×3"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 5,
+        "support": 3,
+        "difficulty": "易",
+        "condition": "铁剑 ×3"
+      }
+    },
+    "西提司": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "清支线「西提司的请求」"
+      },
+      "迪托利希": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "清支线「西提司的请求」"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "清支线「西提司的请求」"
+      }
+    },
+    "妮涅": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "辉鱼 ×1"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "辉鱼 ×1"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "辉鱼 ×1"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "辉鱼 ×1"
+      }
+    },
+    "赛奥朵拉": {
+      "凯伊": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "迪托利希": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "赛奥朵拉篇开始时加入"
+      },
+      "蕾达": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      }
+    },
+    "波拿帕尔特": {
+      "凯伊": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "迪托利希": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "「马哈马杜祠之战」开始时加入"
+      },
+      "蕾达": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      }
+    },
+    "托比亚斯": {
+      "凯伊": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "迪托利希": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "「马哈马杜祠之战」开始时加入"
+      },
+      "蕾达": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      }
+    },
+    "莉利安": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 2,
+        "difficulty": "难",
+        "condition": "5000G"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 2,
+        "difficulty": "难",
+        "condition": "5000G"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "第 4 章开始时加入"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 2,
+        "difficulty": "中",
+        "condition": "5000G"
+      }
+    },
+    "莱桑达": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "铁枪 ×5"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "铁枪 ×5"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "第 4 章开始时加入"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "铁枪 ×5"
+      }
+    },
+    "乌修拉": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "清谭利穆恩外传，问题全答「是」"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "清谭利穆恩外传，问题全答「是」"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清谭利穆恩外传，问题全答「是」"
+      },
+      "蕾达": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募?"
+      }
+    },
+    "露露蒂雅": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清支线「露露蒂雅的请求」"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "清支线「露露蒂雅的请求」 ?"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "清支线「露露蒂雅的请求」"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "清支线「露露蒂雅的请求」 ?"
+      }
+    },
+    "希蒙": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "抛硬币选「反面」"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "抛硬币选「反面」"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "抛硬币选「反面」"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "抛硬币选「反面」 ?"
+      }
+    },
+    "绯亚娜": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "3000G"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "3000G"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "3000G"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 5,
+        "support": 3,
+        "difficulty": "易",
+        "condition": "3000G ?"
+      }
+    },
+    "蕾达": {
+      "凯伊": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "迪托利希": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "赛奥朵拉": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "蕾达篇开始时加入"
+      }
+    },
+    "巴卡尼亚": {
+      "凯伊": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清蕾达外传"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清蕾达外传"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "蕾达篇开始时加入"
+      }
+    },
+    "西洛可": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清支线「西洛可的请求」"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清支线「西洛可的请求」"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 5,
+        "support": 1,
+        "difficulty": "易",
+        "condition": "清支线「西洛可的请求」"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "蕾达篇开始时加入"
+      }
+    },
+    "奥琳琵娅": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清支线「奥琳琵娅的请求」1–3"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "清支线「奥琳琵娅的请求」1–3"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清支线「奥琳琵娅的请求」1–3"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "蕾达篇中途加入"
+      }
+    },
+    "穆": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "格鲁马奥萨 ×3"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "格鲁马奥萨 ×3"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "格鲁马奥萨 ×3"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "蕾达篇开始时加入"
+      }
+    },
+    "哪吒": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "沙虫肉 ×3"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "沙虫肉 ×3"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 2,
+        "difficulty": "中",
+        "condition": "沙虫肉 ×3"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "沙虫肉 ×3"
+      }
+    },
+    "沙兰": {
+      "凯伊": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "清阿纳托利亚外传"
+      },
+      "赛奥朵拉": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "清阿纳托利亚外传；问题依次答：知道了 → 萨拉米斯国 → 达·米纳 → 搁浅的巨船 ?"
+      }
+    },
+    "大刀": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "科沙鲁加 ×2"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "科沙鲁加 ×2"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 5,
+        "support": 2,
+        "difficulty": "易",
+        "condition": "科沙鲁加 ×2"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 5,
+        "support": 2,
+        "difficulty": "易",
+        "condition": "科沙鲁加 ×2 ?"
+      }
+    },
+    "哈尔温": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 5,
+        "support": 3,
+        "difficulty": "易",
+        "condition": "椰枣 ×10"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "椰枣 ×10"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "椰枣 ×10"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "椰枣 ×10 ?"
+      }
+    },
+    "古扎岚": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "挖角教学时加入（支援 1、名声 2）"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": ""
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": ""
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 3,
+        "support": 1,
+        "difficulty": "",
+        "condition": "很易"
+      }
+    },
+    "杨界": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 3,
+        "support": 2,
+        "difficulty": "",
+        "condition": "很易 三个问题：乾酪、满月之夜，第三题随意"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "第 4 章剧情加入（Game8：支援 1、名声 2）"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "三个问题：乾酪、满月之夜，第三题随意"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "三个问题：乾酪、满月之夜，第三题随意 ?"
+      }
+    },
+    "伊欧": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "4000G"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 3,
+        "support": 2,
+        "difficulty": "",
+        "condition": "很易 800G"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "4000G"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 1,
+        "difficulty": "中",
+        "condition": "1500G ?"
+      }
+    },
+    "佩佩": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 1,
+        "difficulty": "难",
+        "condition": "清贝特兰外传"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "清贝特兰外传"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 2,
+        "difficulty": "中",
+        "condition": "清贝特兰外传"
+      },
+      "蕾达": {
+        "recruitable": false,
+        "auto": false,
+        "renown": null,
+        "support": null,
+        "difficulty": "",
+        "condition": "不可招募?"
+      }
+    },
+    "诺克裘拉": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 4,
+        "support": 1,
+        "difficulty": "易",
+        "condition": ""
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 1,
+        "difficulty": "中",
+        "condition": ""
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 3,
+        "support": 1,
+        "difficulty": "",
+        "condition": "很易"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "?"
+      }
+    },
+    "索绯雅": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": ""
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": ""
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "挖角教学时加入（支援 1、名声 2）"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "?"
+      }
+    },
+    "卡塔妮雅": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": ""
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 1,
+        "difficulty": "难",
+        "condition": ""
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": ""
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": true,
+        "renown": null,
+        "support": null,
+        "difficulty": "自动加入",
+        "condition": "挖角教学时加入（名声 2）"
+      }
+    },
+    "努蒂奴": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 1,
+        "difficulty": "中",
+        "condition": "青铜斧 ×2"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 5,
+        "support": 2,
+        "difficulty": "易",
+        "condition": "青铜斧 ×2"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 5,
+        "support": 3,
+        "difficulty": "易",
+        "condition": "铁斧 ×3"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "铁斧 ×3 ?"
+      }
+    },
+    "札可捏": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "砍价砍到 10G"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "砍价砍到 10G"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 4,
+        "support": 1,
+        "difficulty": "易",
+        "condition": "砍价砍到 10G"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 5,
+        "support": 2,
+        "difficulty": "易",
+        "condition": "砍价砍到 10G ?"
+      }
+    },
+    "马吉迪": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 5,
+        "support": 2,
+        "difficulty": "易",
+        "condition": "问题全答「需要」"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "问题全答「需要」"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "问题全答「需要」"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "问题全答「需要」 ?"
+      }
+    },
+    "班迪兹": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": ""
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 2,
+        "difficulty": "中",
+        "condition": ""
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 1,
+        "difficulty": "难",
+        "condition": ""
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 3,
+        "difficulty": "中",
+        "condition": "?"
+      }
+    },
+    "易尼奥尼": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "6000G"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "6000G"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 1,
+        "difficulty": "难",
+        "condition": "4000G"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 1,
+        "difficulty": "中",
+        "condition": "3000G ?"
+      }
+    },
+    "嘉丝敏": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 1,
+        "difficulty": "难",
+        "condition": "2000G"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "5000G"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "5000G"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 4,
+        "support": 2,
+        "difficulty": "易",
+        "condition": "500G ?"
+      }
+    },
+    "亚历珊德拉": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 7,
+        "support": 2,
+        "difficulty": "中",
+        "condition": ""
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": ""
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 1,
+        "difficulty": "中",
+        "condition": ""
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "?"
+      }
+    },
+    "努佐": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 2,
+        "difficulty": "中",
+        "condition": "铁弓 ×3"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 1,
+        "difficulty": "难",
+        "condition": "铁弓 ×3 ?"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 6,
+        "support": 1,
+        "difficulty": "中",
+        "condition": "铁弓 ×3"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 9,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "铁弓 ×3 ?"
+      }
+    },
+    "奇洛伊卡": {
+      "凯伊": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 8,
+        "support": 3,
+        "difficulty": "难",
+        "condition": "圣水 ×8"
+      },
+      "迪托利希": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 4,
+        "support": 1,
+        "difficulty": "易",
+        "condition": "圣水 ×3"
+      },
+      "赛奥朵拉": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 10,
+        "support": 3,
+        "difficulty": "极难",
+        "condition": "圣水 ×8"
+      },
+      "蕾达": {
+        "recruitable": true,
+        "auto": false,
+        "renown": 4,
+        "support": 1,
+        "difficulty": "易",
+        "condition": "圣水 ×3"
+      }
+    }
+  }
+}

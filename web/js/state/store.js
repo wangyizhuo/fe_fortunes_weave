@@ -37,6 +37,7 @@
       affinityQuery: "",
       affinityOnlyPerfect: false,
       affinityRosterFilter: "important",
+      affinityLord: "",
       itemsCategory: "全部",
       itemsQuery: "",
       itemsTab: "all", // all | tiers | shops | barter | materials
