@@ -568,9 +568,41 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertEqual(direct_names, ["迪托利希", "法毕欧", "奇洛伊卡", "伊欧", "杨界", "努蒂奴", "乌尔坦德"])
         self.assertEqual(set(imm_names) & set(direct_names), set(), "同一角色绝不能同时出现在两个表格")
         self.assertEqual(next(r["tier"] for r in direct_rows if r["name"] == "伊欧"), "P1")
-        # 验证 #next 总览表的「做完此步」需先显式确认，取消时不改动数据
+        # 回归守卫：验证 #sec-next-overview 两张总览表在 1200px / 1024px 桌面宽下均零横向溢出、单元格零裁切、两表列宽对齐
+        def _check_next_tables_fit(tag: str):
+            fit = page.evaluate("""() => [...document.querySelectorAll('#sec-next-overview .scroll')].map((sc, i) => {
+                const tbl = sc.querySelector('table.next-tbl');
+                const cellOverflows = [...tbl.querySelectorAll('td, th')]
+                  .filter(td => td.scrollWidth > td.clientWidth + 2)
+                  .map(td => ({ txt: td.textContent.trim().slice(0, 20), sw: td.scrollWidth, cw: td.clientWidth }));
+                return {
+                  idx: i,
+                  key: tbl.dataset.nextTable,
+                  scClientW: sc.clientWidth,
+                  scScrollW: sc.scrollWidth,
+                  overflowPx: sc.scrollWidth - sc.clientWidth,
+                  cols: [...tbl.querySelectorAll('th')].map(th => Math.round(th.getBoundingClientRect().width)),
+                  cellOverflows,
+                };
+            })""")
+            self.assertEqual(len(fit), 2, f"[{tag}] 应存在 2 张下一步总览表")
+            for tb in fit:
+                self.assertLessEqual(tb["overflowPx"], 1, f"[{tag}] #{tb['key']} 表格横向溢出 {tb['overflowPx']}px: {tb}")
+                self.assertEqual(tb["cellOverflows"], [], f"[{tag}] #{tb['key']} 单元格溢出: {tb['cellOverflows']}")
+            for c_i, (w0, w1) in enumerate(zip(fit[0]["cols"], fit[1]["cols"])):
+                self.assertLessEqual(abs(w0 - w1), 2, f"[{tag}] 两表第 {c_i + 1} 列宽未对齐: {fit[0]['cols']} vs {fit[1]['cols']}")
+
+        _check_next_tables_fit("1200px")
+        page.set_viewport_size({"width": 1024, "height": 900})
+        page.wait_for_timeout(80)
+        _check_next_tables_fit("1024px")
+        page.set_viewport_size({"width": 1200, "height": 900})
+        page.wait_for_timeout(80)
+
+        # 验证 #next 总览表的「做完此步」需先显式确认，展开确认条时同样零溢出，取消时不改动数据
         page.locator('table[data-next-table="immediate"] button[data-stage-done]').first.click()
         page.wait_for_selector('#sec-next-overview button[data-confirm-ok]')
+        _check_next_tables_fit("1200px-confirm")
         self.assertEqual(page.locator('table[data-next-table="immediate"] tr[data-next-row]').count(), 2, "未点确认前不应自动完成")
         page.click('#sec-next-overview button[data-confirm-cancel]')
         page.wait_for_timeout(80)
