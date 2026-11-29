@@ -175,13 +175,74 @@
 <table><thead><tr><th>#</th><th>优先级</th><th>地点与方位</th><th>类型</th><th>核心产出</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
   }
 
+  /**
+   * 按地名（如「戈拉草原带」「帝都鞑古席翁」）匹配当前路线地图点位；
+   * preferMerchant=true 时优先匹配对应的「范达尔商会」点位，否则回落到同名/包含匹配。
+   */
+  function findSpotByPlace(spots, place, preferMerchant = true) {
+    const p = String(place || "").trim();
+    if (!p || !Array.isArray(spots) || !spots.length) return null;
+    if (preferMerchant) {
+      const mer = spots.find(
+        sp => sp && sp.type === "商会" && (sp.name === p || String(sp.name || "").startsWith(p + "（") || String(sp.name || "").includes(p))
+      );
+      if (mer) return mer;
+    }
+    const exact = spots.find(sp => sp && sp.name === p);
+    if (exact) return exact;
+    return spots.find(sp => sp && String(sp.name || "").includes(p)) || null;
+  }
+
+  const FETOP_CHAPTER_BY_ROUTE = {
+    cai: "カイ",
+    kai: "カイ",
+    dietrich: "ディートリヒ",
+    theodora: "セオドラ",
+    leda: "レダ",
+    salvation: "救世篇",
+  };
+
+  /**
+   * 构造指向 https://fireemblem.top/maps 的精确深链（自动携带主角篇章 chapter、名声通行等级 fame、点位 focus 或素材 material / 搜索 q）。
+   */
+  function buildFetopMapUrl(opts) {
+    const o = opts || {};
+    const chapter = FETOP_CHAPTER_BY_ROUTE[String(o.routeKey || "dietrich").toLowerCase()] || FETOP_CHAPTER_BY_ROUTE.dietrich;
+    const params = [];
+    const add = (k, v) => {
+      if (v != null && String(v).trim() !== "") {
+        params.push(`${encodeURIComponent(k)}=${encodeURIComponent(String(v).trim())}`);
+      }
+    };
+    add("chapter", chapter);
+    const fameNum = Number(o.fame);
+    if (Number.isInteger(fameNum) && fameNum >= 1 && fameNum <= 12) {
+      add("fame", fameNum);
+    }
+    const rawPin = String(o.spotId || "").trim();
+    const matJp = String(o.materialJp || "").trim();
+    const query = String(o.query || o.place || o.material || "").trim();
+    if (/^\d+$/.test(rawPin)) {
+      add("focus", `${chapter}|${rawPin}`);
+    } else if (matJp) {
+      add("material", matJp);
+    } else if (query) {
+      add("q", query);
+      add("scope", o.scope === "all" ? "all" : "current");
+    }
+    return `https://fireemblem.top/maps?${params.join("&")}`;
+  }
+
   return {
     TIER_META,
     TYPE_SHORT,
+    FETOP_CHAPTER_BY_ROUTE,
     filterExploreSpots,
     summarizeExplore,
     extractFwCollectItems,
     computeFitViewBox,
     buildStandaloneMapHtml,
+    findSpotByPlace,
+    buildFetopMapUrl,
   };
 });

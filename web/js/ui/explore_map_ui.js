@@ -1,4 +1,4 @@
-/* 探索规划地图交互（SVG 拖拽平移 / 滚轮缩放）与 Canvas PNG / 独立 HTML 导出控制器 */
+/* 探索规划地图交互（SVG 拖拽平移；缩放仅由缩放按钮控制）与 Canvas PNG / 独立 HTML 导出控制器 */
 (function (root) {
   const EL = root.FE.exploreLogic;
 
@@ -206,28 +206,6 @@
       dragState.wrap.classList.remove("dragging");
       dragState = null;
     });
-    viewEl.addEventListener("wheel", e => {
-      const wrap = e.target.closest("#expCanvasWrap");
-      if (!wrap) return;
-      const svg = wrap.querySelector("#expMapSvg");
-      if (!svg) return;
-      e.preventDefault();
-      const mw = Number(svg.dataset.mapW) || 3328;
-      const mh = Number(svg.dataset.mapH) || 2560;
-      const [vx, vy, vw, vh] = (svg.getAttribute("viewBox") || "210 230 2900 2100").split(/\s+/).map(Number);
-      const rect = svg.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const rx = (e.clientX - rect.left) / rect.width;
-      const ry = (e.clientY - rect.top) / rect.height;
-      const factor = e.deltaY > 0 ? 1.18 : 0.84;
-      const nw = Math.max(520, Math.min(mw, vw * factor));
-      const nh = Math.max(400, Math.min(mh, vh * factor));
-      const nx = Math.max(0, Math.min(mw - nw, vx + rx * (vw - nw)));
-      const ny = Math.max(0, Math.min(mh - nh, vy + ry * (vh - nh)));
-      const nextVb = [Math.round(nx), Math.round(ny), Math.round(nw), Math.round(nh)];
-      svg.setAttribute("viewBox", nextVb.join(" "));
-      store.state.exploreViewBox = nextVb;
-    }, { passive: false });
   }
 
   root.FE.ui.exploreMap = {
