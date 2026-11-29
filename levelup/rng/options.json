@@ -3293,38 +3293,40 @@
    "士兵",
    "平民"
   ],
-  "required": [],
+  "required": [
+   "弓箭手"
+  ],
   "trainAllowed": true,
   "options": [
    {
     "cls": "猎兵",
     "tier": "初级",
     "ok": true,
-    "lv": 29,
-    "roll": 17.87,
+    "lv": 33,
+    "roll": 52.82,
     "pct": 100,
     "pctNow": 100,
     "train": [],
     "ranks": 0,
-    "used": 2,
-    "usedStrict": 2,
+    "used": 0,
+    "usedStrict": 0,
     "usedTied": 0,
-    "used45": 2,
+    "used45": 0,
     "floor": [],
     "toT": {
      "g": [
       0,
       0,
       0,
-      1,
-      1,
+      0,
+      0,
       0,
       0,
       0,
       0
      ],
-     "total": 10,
-     "net": 10.0,
+     "total": 0,
+     "net": 0.0,
      "gold": 0,
      "train": 0,
      "floorW": 0,
@@ -3356,31 +3358,31 @@
     "cls": "剑客",
     "tier": "中级",
     "ok": true,
-    "lv": 29,
-    "roll": 17.87,
+    "lv": 33,
+    "roll": 52.82,
     "pct": 100,
     "pctNow": 100,
     "train": [],
     "ranks": 0,
-    "used": 4,
-    "usedStrict": 2,
-    "usedTied": 2,
-    "used45": 10,
+    "used": 0,
+    "usedStrict": 0,
+    "usedTied": 0,
+    "used45": 0,
     "floor": [],
     "toT": {
      "g": [
       0,
       0,
       0,
-      1,
-      1,
+      0,
+      0,
       0,
       0,
       0,
       0
      ],
-     "total": 10,
-     "net": 10.0,
+     "total": 0,
+     "net": 0.0,
      "gold": 200,
      "train": 0,
      "floorW": 0,
@@ -3399,69 +3401,11 @@
       0,
       0,
       0,
-      1,
-      0
-     ],
-     "total": 2,
-     "net": 2.0
-    },
-    "rec": true,
-    "ruleBlocked": false
-   },
-   {
-    "cls": "弓箭手",
-    "tier": "中级",
-    "ok": true,
-    "lv": 29,
-    "roll": 17.87,
-    "pct": 100,
-    "pctNow": 32,
-    "train": [
-     "箭术 D→C（2 段）"
-    ],
-    "ranks": 2,
-    "used": 4,
-    "usedStrict": 2,
-    "usedTied": 2,
-    "used45": 10,
-    "floor": [],
-    "toT": {
-     "g": [
-      0,
-      0,
-      0,
-      1,
-      1,
-      0,
-      0,
       0,
       0
      ],
-     "total": 10,
-     "net": 9.0,
-     "gold": 200,
-     "train": 2,
-     "floorW": 0,
-     "seeds": 16,
-     "endA": 34,
-     "endB": 34,
-     "seedDiff": [],
-     "seedDiffVsRoute": []
-    },
-    "after": {
-     "g": [
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      1,
-      0
-     ],
-     "total": 7,
-     "net": 7.0
+     "total": 0,
+     "net": 0.0
     },
     "rec": false,
     "ruleBlocked": false
@@ -3470,313 +3414,31 @@
     "cls": "恶棍",
     "tier": "中级",
     "ok": true,
-    "lv": 29,
-    "roll": 17.87,
+    "lv": 33,
+    "roll": 52.82,
     "pct": 100,
     "pctNow": 100,
     "train": [],
     "ranks": 0,
-    "used": 4,
-    "usedStrict": 2,
-    "usedTied": 2,
-    "used45": 10,
-    "floor": [],
-    "toT": {
-     "g": [
-      0,
-      0,
-      0,
-      1,
-      1,
-      0,
-      0,
-      0,
-      0
-     ],
-     "total": 10,
-     "net": 10.0,
-     "gold": 200,
-     "train": 0,
-     "floorW": 0,
-     "seeds": 16,
-     "endA": 34,
-     "endB": 34,
-     "seedDiff": [],
-     "seedDiffVsRoute": []
-    },
-    "after": {
-     "g": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0
-     ],
-     "total": 2,
-     "net": 2.0
-    },
-    "rec": false,
-    "ruleBlocked": false
-   },
-   {
-    "cls": "土匪",
-    "tier": "中级",
-    "ok": true,
-    "lv": 29,
-    "roll": 17.87,
-    "pct": 100,
-    "pctNow": 100,
-    "train": [],
-    "ranks": 0,
-    "used": 5,
-    "usedStrict": 2,
-    "usedTied": 3,
-    "used45": 11,
-    "floor": [],
-    "toT": {
-     "g": [
-      1,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "total": 8,
-     "net": 8.0,
-     "gold": 200,
-     "train": 0,
-     "floorW": 0,
-     "seeds": 16,
-     "endA": 34,
-     "endB": 34,
-     "seedDiff": [],
-     "seedDiffVsRoute": []
-    },
-    "after": {
-     "g": [
-      1,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      1
-     ],
-     "total": 9,
-     "net": 9.0
-    },
-    "rec": false,
-    "ruleBlocked": false
-   },
-   {
-    "cls": "斗拳手",
-    "tier": "中级",
-    "ok": true,
-    "lv": 29,
-    "roll": 17.87,
-    "pct": 100,
-    "pctNow": 50,
-    "train": [
-     "格斗术 D+→C（1 段）"
-    ],
-    "ranks": 1,
-    "used": 5,
-    "usedStrict": 2,
-    "usedTied": 3,
-    "used45": 12,
-    "floor": [],
-    "toT": {
-     "g": [
-      1,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     "total": 8,
-     "net": 7.5,
-     "gold": 200,
-     "train": 1,
-     "floorW": 0,
-     "seeds": 16,
-     "endA": 34,
-     "endB": 34,
-     "seedDiff": [],
-     "seedDiffVsRoute": []
-    },
-    "after": {
-     "g": [
-      1,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      1
-     ],
-     "total": 9,
-     "net": 9.0
-    },
-    "rec": false,
-    "ruleBlocked": false
-   },
-   {
-    "cls": "飞鸵兵",
-    "tier": "初级",
-    "ok": true,
-    "lv": 29,
-    "roll": 17.87,
-    "pct": 100,
-    "pctNow": 100,
-    "train": [],
-    "ranks": 0,
-    "used": 2,
-    "usedStrict": 2,
+    "used": 0,
+    "usedStrict": 0,
     "usedTied": 0,
-    "used45": 3,
+    "used45": 0,
     "floor": [],
     "toT": {
      "g": [
       0,
       0,
       0,
-      1,
       0,
       0,
       0,
-      1,
+      0,
+      0,
       0
      ],
-     "total": 7,
-     "net": 7.0,
-     "gold": 0,
-     "train": 0,
-     "floorW": 0,
-     "seeds": 16,
-     "endA": 34,
-     "endB": 34,
-     "seedDiff": [],
-     "seedDiffVsRoute": []
-    },
-    "after": {
-     "g": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0
-     ],
-     "total": 2,
-     "net": 2.0
-    },
-    "rec": false,
-    "ruleBlocked": false
-   },
-   {
-    "cls": "轻骑兵",
-    "tier": "中级",
-    "ok": true,
-    "lv": 29,
-    "roll": 17.87,
-    "pct": 100,
-    "pctNow": 100,
-    "train": [],
-    "ranks": 0,
-    "used": 5,
-    "usedStrict": 2,
-    "usedTied": 3,
-    "used45": 11,
-    "floor": [],
-    "toT": {
-     "g": [
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      1,
-      0
-     ],
-     "total": 7,
-     "net": 7.0,
-     "gold": 200,
-     "train": 0,
-     "floorW": 0,
-     "seeds": 16,
-     "endA": 34,
-     "endB": 34,
-     "seedDiff": [],
-     "seedDiffVsRoute": []
-    },
-    "after": {
-     "g": [
-      1,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      1,
-      1
-     ],
-     "total": 11,
-     "net": 11.0
-    },
-    "rec": false,
-    "ruleBlocked": false
-   },
-   {
-    "cls": "骑甲鸵兵",
-    "tier": "中级",
-    "ok": true,
-    "lv": 29,
-    "roll": 17.87,
-    "pct": 100,
-    "pctNow": 100,
-    "train": [],
-    "ranks": 0,
-    "used": 5,
-    "usedStrict": 2,
-    "usedTied": 3,
-    "used45": 11,
-    "floor": [],
-    "toT": {
-     "g": [
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      1,
-      0
-     ],
-     "total": 7,
-     "net": 7.0,
+     "total": 0,
+     "net": 0.0,
      "gold": 200,
      "train": 0,
      "floorW": 0,
@@ -3795,125 +3457,11 @@
       0,
       0,
       0,
-      1,
-      0
-     ],
-     "total": 2,
-     "net": 2.0
-    },
-    "rec": false,
-    "ruleBlocked": false
-   },
-   {
-    "cls": "战车兵",
-    "tier": "中级",
-    "ok": true,
-    "lv": 29,
-    "roll": 17.87,
-    "pct": 100,
-    "pctNow": 32,
-    "train": [
-     "箭术 D→C（2 段）"
-    ],
-    "ranks": 2,
-    "used": 3,
-    "usedStrict": 1,
-    "usedTied": 2,
-    "used45": 12,
-    "floor": [],
-    "toT": {
-     "g": [
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
       0,
       0
      ],
-     "total": 5,
-     "net": 4.0,
-     "gold": 200,
-     "train": 2,
-     "floorW": 0,
-     "seeds": 16,
-     "endA": 34,
-     "endB": 34,
-     "seedDiff": [],
-     "seedDiffVsRoute": []
-    },
-    "after": {
-     "g": [
-      3,
-      2,
-      -1,
-      1,
-      1,
-      1,
-      0,
-      2,
-      1
-     ],
-     "total": 41,
-     "net": 41.0
-    },
-    "rec": false,
-    "ruleBlocked": false
-   },
-   {
-    "cls": "天翼兵",
-    "tier": "中级",
-    "ok": true,
-    "lv": 29,
-    "roll": 17.87,
-    "pct": 100,
-    "pctNow": 100,
-    "train": [],
-    "ranks": 0,
-    "used": 5,
-    "usedStrict": 1,
-    "usedTied": 4,
-    "used45": 12,
-    "floor": [],
-    "toT": {
-     "g": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0
-     ],
-     "total": 2,
-     "net": 2.0,
-     "gold": 200,
-     "train": 0,
-     "floorW": 0,
-     "seeds": 16,
-     "endA": 34,
-     "endB": 34,
-     "seedDiff": [],
-     "seedDiffVsRoute": []
-    },
-    "after": {
-     "g": [
-      1,
-      0,
-      1,
-      0,
-      0,
-      1,
-      0,
-      1,
-      1
-     ],
-     "total": 12,
-     "net": 12.0
+     "total": 0,
+     "net": 0.0
     },
     "rec": false,
     "ruleBlocked": false
@@ -3922,16 +3470,16 @@
     "cls": "重装步兵",
     "tier": "中级",
     "ok": true,
-    "lv": 29,
-    "roll": 17.87,
+    "lv": 33,
+    "roll": 52.82,
     "pct": 100,
     "pctNow": 100,
     "train": [],
     "ranks": 0,
-    "used": 2,
+    "used": 0,
     "usedStrict": 0,
-    "usedTied": 2,
-    "used45": 9,
+    "usedTied": 0,
+    "used45": 1,
     "floor": [],
     "toT": {
      "g": [
@@ -3975,12 +3523,11 @@
     "ruleBlocked": false
    },
    {
-    "cls": "天翼兵",
+    "cls": "土匪",
     "tier": "中级",
     "ok": true,
-    "floorOnly": true,
-    "lv": 21,
-    "roll": 32.78,
+    "lv": 33,
+    "roll": 52.82,
     "pct": 100,
     "pctNow": 100,
     "train": [],
@@ -3989,83 +3536,390 @@
     "usedStrict": 0,
     "usedTied": 0,
     "used45": 0,
-    "floor": [
-     "魔防 9→10"
-    ],
+    "floor": [],
     "toT": {
      "g": [
-      -1,
-      -1,
       0,
       0,
-      -1,
-      -1,
-      1,
+      0,
+      0,
+      0,
+      0,
+      0,
       0,
       0
      ],
-     "total": -16,
-     "net": -16.0,
-     "gold": 500,
+     "total": 0,
+     "net": 0.0,
+     "gold": 200,
      "train": 0,
-     "floorW": 2,
+     "floorW": 0,
      "seeds": 16,
-     "endA": 33,
+     "endA": 34,
      "endB": 34,
-     "seedDiff": [
-      "第 2 个乱数（判定值 32.78%）：仅吃天翼兵转职保底在 Lv21 用来考天翼兵；不考基准在 Lv21 用来斗士升级（涨 HP、力、技、防，4 点 / 18 加权分）"
-     ],
-     "seedDiffVsRoute": [
-      "第 2 个乱数（判定值 32.78%）：仅吃天翼兵转职保底在 Lv21 用来考天翼兵；现在路线在 Lv21 用来斗士升级（涨 HP、力、技、防，4 点 / 18 加权分）"
-     ]
+     "seedDiff": [],
+     "seedDiffVsRoute": []
     },
-    "after": null,
+    "after": {
+     "g": [
+      0,
+      -1,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      0,
+      0
+     ],
+     "total": -10,
+     "net": -10.0
+    },
+    "rec": false,
+    "ruleBlocked": false
+   },
+   {
+    "cls": "斗拳手",
+    "tier": "中级",
+    "ok": true,
+    "lv": 33,
+    "roll": 52.82,
+    "pct": 100,
+    "pctNow": 50,
+    "train": [
+     "格斗术 D+→C（1 段）"
+    ],
+    "ranks": 1,
+    "used": 0,
+    "usedStrict": 0,
+    "usedTied": 0,
+    "used45": 0,
+    "floor": [],
+    "toT": {
+     "g": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "net": 0.0,
+     "gold": 200,
+     "train": 0,
+     "floorW": 0,
+     "seeds": 16,
+     "endA": 34,
+     "endB": 34,
+     "seedDiff": [],
+     "seedDiffVsRoute": []
+    },
+    "after": {
+     "g": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "net": 0.0
+    },
+    "rec": false,
+    "ruleBlocked": false
+   },
+   {
+    "cls": "飞鸵兵",
+    "tier": "初级",
+    "ok": true,
+    "lv": 33,
+    "roll": 52.82,
+    "pct": 100,
+    "pctNow": 100,
+    "train": [],
+    "ranks": 0,
+    "used": 0,
+    "usedStrict": 0,
+    "usedTied": 0,
+    "used45": 0,
+    "floor": [],
+    "toT": {
+     "g": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "net": 0.0,
+     "gold": 0,
+     "train": 0,
+     "floorW": 0,
+     "seeds": 16,
+     "endA": 34,
+     "endB": 34,
+     "seedDiff": [],
+     "seedDiffVsRoute": []
+    },
+    "after": {
+     "g": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "net": 0.0
+    },
+    "rec": false,
+    "ruleBlocked": false
+   },
+   {
+    "cls": "轻骑兵",
+    "tier": "中级",
+    "ok": true,
+    "lv": 33,
+    "roll": 52.82,
+    "pct": 100,
+    "pctNow": 100,
+    "train": [],
+    "ranks": 0,
+    "used": 0,
+    "usedStrict": 0,
+    "usedTied": 0,
+    "used45": 0,
+    "floor": [],
+    "toT": {
+     "g": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "net": 0.0,
+     "gold": 200,
+     "train": 0,
+     "floorW": 0,
+     "seeds": 16,
+     "endA": 34,
+     "endB": 34,
+     "seedDiff": [],
+     "seedDiffVsRoute": []
+    },
+    "after": {
+     "g": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "net": 0.0
+    },
+    "rec": false,
+    "ruleBlocked": false
+   },
+   {
+    "cls": "战车兵",
+    "tier": "中级",
+    "ok": true,
+    "lv": 33,
+    "roll": 52.82,
+    "pct": 100,
+    "pctNow": 32,
+    "train": [
+     "箭术 D→C（2 段）"
+    ],
+    "ranks": 2,
+    "used": 0,
+    "usedStrict": 0,
+    "usedTied": 0,
+    "used45": 3,
+    "floor": [],
+    "toT": {
+     "g": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "net": 0.0,
+     "gold": 200,
+     "train": 0,
+     "floorW": 0,
+     "seeds": 16,
+     "endA": 34,
+     "endB": 34,
+     "seedDiff": [],
+     "seedDiffVsRoute": []
+    },
+    "after": {
+     "g": [
+      3,
+      1,
+      -1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1
+     ],
+     "total": 24,
+     "net": 23.0
+    },
+    "rec": false,
+    "ruleBlocked": false
+   },
+   {
+    "cls": "骑甲鸵兵",
+    "tier": "中级",
+    "ok": true,
+    "lv": 33,
+    "roll": 52.82,
+    "pct": 100,
+    "pctNow": 100,
+    "train": [],
+    "ranks": 0,
+    "used": 0,
+    "usedStrict": 0,
+    "usedTied": 0,
+    "used45": 0,
+    "floor": [],
+    "toT": {
+     "g": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "net": 0.0,
+     "gold": 200,
+     "train": 0,
+     "floorW": 0,
+     "seeds": 16,
+     "endA": 34,
+     "endB": 34,
+     "seedDiff": [],
+     "seedDiffVsRoute": []
+    },
+    "after": {
+     "g": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "net": 0.0
+    },
+    "rec": false,
+    "ruleBlocked": false
+   },
+   {
+    "cls": "天翼兵",
+    "tier": "中级",
+    "ok": true,
+    "lv": 33,
+    "roll": 52.82,
+    "pct": 100,
+    "pctNow": 100,
+    "train": [],
+    "ranks": 0,
+    "used": 0,
+    "usedStrict": 0,
+    "usedTied": 0,
+    "used45": 1,
+    "floor": [],
+    "toT": {
+     "g": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0,
+     "net": 0.0,
+     "gold": 200,
+     "train": 0,
+     "floorW": 0,
+     "seeds": 16,
+     "endA": 34,
+     "endB": 34,
+     "seedDiff": [],
+     "seedDiffVsRoute": []
+    },
+    "after": {
+     "g": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 1,
+     "net": 1.0
+    },
     "rec": false,
     "ruleBlocked": false
    }
   ],
-  "recommended": [
-   "剑客"
-  ],
-  "recRow": {
-   "toT": {
-    "g": [
-     0,
-     0,
-     0,
-     1,
-     1,
-     0,
-     0,
-     0,
-     0
-    ],
-    "total": 10,
-    "net": 10.0,
-    "gold": 200,
-    "train": 0,
-    "floorW": 0,
-    "seeds": 16,
-    "endA": 34,
-    "endB": 34,
-    "seedDiff": []
-   },
-   "after": {
-    "g": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     1,
-     0
-    ],
-    "total": 2,
-    "net": 2.0
-   }
-  },
+  "recommended": [],
   "skipMid": [
    {
     "target": 35,
@@ -4076,6 +3930,46 @@
       "lv": 33,
       "roll": 52.82,
       "opts": [
+       {
+        "cls": "剑客",
+        "pct": 100,
+        "pctNow": 100,
+        "ok": true,
+        "okNow": true,
+        "ranks": 0,
+        "train": [],
+        "ruleBlocked": false,
+        "d": {
+         "g": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ],
+         "pts": 0,
+         "total": 0,
+         "floorPts": 0,
+         "floorW": 0,
+         "gold": 0,
+         "seeds": 16,
+         "endA": 34,
+         "endB": 34
+        },
+        "used": 0,
+        "usedStrict": 0,
+        "usedTied": 0,
+        "floor": [],
+        "worth": false,
+        "inner": 0.0,
+        "acts": [
+         "考弓箭手@9"
+        ]
+       },
        {
         "cls": "恶棍",
         "pct": 100,
@@ -4113,7 +4007,7 @@
         "worth": false,
         "inner": 0.0,
         "acts": [
-         "考剑客@9"
+         "考弓箭手@9"
         ]
        },
        {
@@ -4153,7 +4047,7 @@
         "worth": false,
         "inner": 0.0,
         "acts": [
-         "考剑客@9"
+         "考弓箭手@9"
         ]
        },
        {
@@ -4193,7 +4087,7 @@
         "worth": false,
         "inner": 0.0,
         "acts": [
-         "考剑客@9"
+         "考弓箭手@9"
         ]
        },
        {
@@ -4233,7 +4127,7 @@
         "worth": false,
         "inner": 0.0,
         "acts": [
-         "考剑客@9"
+         "考弓箭手@9"
         ]
        },
        {
@@ -4273,7 +4167,7 @@
         "worth": false,
         "inner": 0.0,
         "acts": [
-         "考剑客@9"
+         "考弓箭手@9"
         ]
        },
        {
@@ -4313,7 +4207,7 @@
         "worth": false,
         "inner": 0.0,
         "acts": [
-         "考剑客@9"
+         "考弓箭手@9"
         ]
        },
        {
@@ -4355,49 +4249,7 @@
         "worth": false,
         "inner": -0.5,
         "acts": [
-         "考剑客@9"
-        ]
-       },
-       {
-        "cls": "弓箭手",
-        "pct": 100,
-        "pctNow": 32,
-        "ok": true,
-        "okNow": false,
-        "ranks": 2,
-        "train": [
-         "箭术 D→C（2 段）"
-        ],
-        "ruleBlocked": false,
-        "d": {
-         "g": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-         ],
-         "pts": 0,
-         "total": 0,
-         "floorPts": 0,
-         "floorW": 0,
-         "gold": 0,
-         "seeds": 16,
-         "endA": 34,
-         "endB": 34
-        },
-        "used": 0,
-        "usedStrict": 0,
-        "usedTied": 0,
-        "floor": [],
-        "worth": false,
-        "inner": -1.0,
-        "acts": [
-         "考剑客@9"
+         "考弓箭手@9"
         ]
        },
        {
@@ -4439,372 +4291,24 @@
         "worth": false,
         "inner": -1.0,
         "acts": [
-         "考剑客@9"
+         "考弓箭手@9"
         ]
        }
       ]
      }
     ],
     "baseExams": [
-     "剑客",
+     "弓箭手",
      "跳过"
     ]
    },
    {
     "target": 45,
     "seeds": 26,
-    "skips": [
-     {
-      "step": 17,
-      "lv": 35,
-      "roll": 90.21,
-      "opts": [
-       {
-        "cls": "重装步兵",
-        "pct": 100,
-        "pctNow": 100,
-        "ok": true,
-        "okNow": true,
-        "ranks": 0,
-        "train": [],
-        "ruleBlocked": false,
-        "d": {
-         "g": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-         ],
-         "pts": 0,
-         "total": 0,
-         "floorPts": 0,
-         "floorW": 0,
-         "gold": 0,
-         "seeds": 26,
-         "endA": 43,
-         "endB": 43
-        },
-        "used": 0,
-        "usedStrict": 0,
-        "usedTied": 0,
-        "floor": [],
-        "worth": false,
-        "inner": 0.0,
-        "acts": [
-         "考轻骑兵@9",
-         "考战车兵@14"
-        ]
-       },
-       {
-        "cls": "天翼兵",
-        "pct": 100,
-        "pctNow": 100,
-        "ok": true,
-        "okNow": true,
-        "ranks": 0,
-        "train": [],
-        "ruleBlocked": false,
-        "d": {
-         "g": [
-          0,
-          -1,
-          1,
-          0,
-          0,
-          -1,
-          0,
-          0,
-          0
-         ],
-         "pts": -1,
-         "total": -9,
-         "floorPts": 0,
-         "floorW": 0,
-         "gold": 500,
-         "seeds": 26,
-         "endA": 42,
-         "endB": 43
-        },
-        "used": 1,
-        "usedStrict": 1,
-        "usedTied": 0,
-        "floor": [],
-        "worth": false,
-        "inner": -9.0,
-        "acts": [
-         "考轻骑兵@9",
-         "考战车兵@14",
-         "跳过@25"
-        ]
-       },
-       {
-        "cls": "剑客",
-        "pct": 100,
-        "pctNow": 100,
-        "ok": true,
-        "okNow": true,
-        "ranks": 0,
-        "train": [],
-        "ruleBlocked": false,
-        "d": {
-         "g": [
-          0,
-          -1,
-          0,
-          0,
-          0,
-          -1,
-          0,
-          0,
-          0
-         ],
-         "pts": -2,
-         "total": -10,
-         "floorPts": 0,
-         "floorW": 0,
-         "gold": 300,
-         "seeds": 26,
-         "endA": 42,
-         "endB": 43
-        },
-        "used": 0,
-        "usedStrict": 0,
-        "usedTied": 0,
-        "floor": [],
-        "worth": false,
-        "inner": -10.0,
-        "acts": [
-         "考轻骑兵@9",
-         "考战车兵@14",
-         "跳过@25"
-        ]
-       },
-       {
-        "cls": "恶棍",
-        "pct": 100,
-        "pctNow": 100,
-        "ok": true,
-        "okNow": true,
-        "ranks": 0,
-        "train": [],
-        "ruleBlocked": false,
-        "d": {
-         "g": [
-          0,
-          -1,
-          0,
-          0,
-          0,
-          -1,
-          0,
-          0,
-          0
-         ],
-         "pts": -2,
-         "total": -10,
-         "floorPts": 0,
-         "floorW": 0,
-         "gold": 300,
-         "seeds": 26,
-         "endA": 42,
-         "endB": 43
-        },
-        "used": 0,
-        "usedStrict": 0,
-        "usedTied": 0,
-        "floor": [],
-        "worth": false,
-        "inner": -10.0,
-        "acts": [
-         "考轻骑兵@9",
-         "考战车兵@14",
-         "跳过@25"
-        ]
-       },
-       {
-        "cls": "土匪",
-        "pct": 100,
-        "pctNow": 100,
-        "ok": true,
-        "okNow": true,
-        "ranks": 0,
-        "train": [],
-        "ruleBlocked": false,
-        "d": {
-         "g": [
-          0,
-          -1,
-          0,
-          0,
-          0,
-          -1,
-          0,
-          0,
-          0
-         ],
-         "pts": -2,
-         "total": -10,
-         "floorPts": 0,
-         "floorW": 0,
-         "gold": 300,
-         "seeds": 26,
-         "endA": 42,
-         "endB": 43
-        },
-        "used": 0,
-        "usedStrict": 0,
-        "usedTied": 0,
-        "floor": [],
-        "worth": false,
-        "inner": -10.0,
-        "acts": [
-         "考轻骑兵@9",
-         "考战车兵@14",
-         "跳过@25"
-        ]
-       },
-       {
-        "cls": "骑甲鸵兵",
-        "pct": 100,
-        "pctNow": 100,
-        "ok": true,
-        "okNow": true,
-        "ranks": 0,
-        "train": [],
-        "ruleBlocked": false,
-        "d": {
-         "g": [
-          0,
-          -1,
-          0,
-          0,
-          0,
-          -1,
-          0,
-          0,
-          0
-         ],
-         "pts": -2,
-         "total": -10,
-         "floorPts": 0,
-         "floorW": 0,
-         "gold": 300,
-         "seeds": 26,
-         "endA": 42,
-         "endB": 43
-        },
-        "used": 0,
-        "usedStrict": 0,
-        "usedTied": 0,
-        "floor": [],
-        "worth": false,
-        "inner": -10.0,
-        "acts": [
-         "考轻骑兵@9",
-         "考战车兵@14",
-         "跳过@25"
-        ]
-       },
-       {
-        "cls": "斗拳手",
-        "pct": 100,
-        "pctNow": 50,
-        "ok": true,
-        "okNow": false,
-        "ranks": 1,
-        "train": [
-         "格斗术 D+→C（1 段）"
-        ],
-        "ruleBlocked": false,
-        "d": {
-         "g": [
-          0,
-          -1,
-          0,
-          0,
-          0,
-          -1,
-          0,
-          0,
-          0
-         ],
-         "pts": -2,
-         "total": -10,
-         "floorPts": 0,
-         "floorW": 0,
-         "gold": 300,
-         "seeds": 26,
-         "endA": 42,
-         "endB": 43
-        },
-        "used": 0,
-        "usedStrict": 0,
-        "usedTied": 0,
-        "floor": [],
-        "worth": false,
-        "inner": -10.5,
-        "acts": [
-         "考轻骑兵@9",
-         "考战车兵@14",
-         "跳过@25"
-        ]
-       },
-       {
-        "cls": "弓箭手",
-        "pct": 100,
-        "pctNow": 32,
-        "ok": true,
-        "okNow": false,
-        "ranks": 2,
-        "train": [
-         "箭术 D→C（2 段）"
-        ],
-        "ruleBlocked": false,
-        "d": {
-         "g": [
-          0,
-          -1,
-          0,
-          0,
-          0,
-          -1,
-          0,
-          0,
-          0
-         ],
-         "pts": -2,
-         "total": -10,
-         "floorPts": 0,
-         "floorW": 0,
-         "gold": 300,
-         "seeds": 26,
-         "endA": 42,
-         "endB": 43
-        },
-        "used": 0,
-        "usedStrict": 0,
-        "usedTied": 0,
-        "floor": [],
-        "worth": false,
-        "inner": -11.0,
-        "acts": [
-         "考轻骑兵@9",
-         "考战车兵@14",
-         "跳过@25"
-        ]
-       }
-      ]
-     }
-    ],
+    "skips": [],
     "baseExams": [
-     "轻骑兵",
-     "战车兵",
-     "跳过"
+     "弓箭手",
+     "重装步兵"
     ]
    }
   ]
@@ -5321,10 +4825,10 @@
     "pctNow": 18,
     "train": [],
     "ranks": 0,
-    "used": 7,
+    "used": 6,
     "usedStrict": 3,
-    "usedTied": 4,
-    "used45": 14,
+    "usedTied": 3,
+    "used45": 9,
     "floor": [],
     "toT": {
      "g": [
@@ -5339,8 +4843,8 @@
       0
      ],
      "total": -11,
-     "net": -30.2,
-     "gold": 800,
+     "net": -35.0,
+     "gold": 1000,
      "train": 0,
      "floorW": 0,
      "seeds": 16,
@@ -5348,12 +4852,12 @@
      "endB": 36,
      "seedDiff": [
       "第 8 个乱数（判定值 0.1%）：考重装步兵在 Lv27 用来考重装步兵；不考基准在 Lv27 用来诅咒师升级（涨 HP、力、魔、魔防，4 点 / 13 加权分）",
-      "第 15 个乱数（判定值 55.66%）：考重装步兵在 Lv33 用来跳过；不考基准在 Lv34 用来诅咒师升级（涨 魔防、幸，2 点 / 7 加权分）"
+      "第 15 个乱数（判定值 55.66%）：考重装步兵在 Lv33 用来考牧师；不考基准在 Lv34 用来诅咒师升级（涨 魔防、幸，2 点 / 7 加权分）"
      ],
      "seedDiffVsRoute": [
       "第 7 个乱数（判定值 36.85%）：考重装步兵在 Lv26 用来平民升级（涨 防、幸，2 点 / 7 加权分）；现在路线在 Lv26 用来考萨满巫师",
       "第 8 个乱数（判定值 0.1%）：考重装步兵在 Lv27 用来考重装步兵；现在路线在 Lv26 用来萨满巫师升级（涨 HP、力、魔、魔防，4 点 / 13 加权分）",
-      "第 15 个乱数（判定值 55.66%）：考重装步兵在 Lv33 用来跳过；现在路线在 Lv33 用来萨满巫师升级（涨 技、魔防、幸，3 点 / 12 加权分）"
+      "第 15 个乱数（判定值 55.66%）：考重装步兵在 Lv33 用来考牧师；现在路线在 Lv33 用来萨满巫师升级（涨 技、魔防、幸，3 点 / 12 加权分）"
      ]
     },
     "after": {
@@ -5361,15 +4865,15 @@
       1,
       0,
       0,
+      1,
       0,
+      2,
       0,
-      3,
-      0,
-      0,
+      2,
       0
      ],
-     "total": 11,
-     "net": 11.0
+     "total": 21,
+     "net": 21.0
     },
     "rec": false,
     "ruleBlocked": false
@@ -5384,10 +4888,10 @@
     "pctNow": 8,
     "train": [],
     "ranks": 0,
-    "used": 7,
+    "used": 6,
     "usedStrict": 3,
-    "usedTied": 4,
-    "used45": 14,
+    "usedTied": 3,
+    "used45": 9,
     "floor": [],
     "toT": {
      "g": [
@@ -5402,8 +4906,8 @@
       0
      ],
      "total": -11,
-     "net": -30.2,
-     "gold": 800,
+     "net": -35.0,
+     "gold": 1000,
      "train": 0,
      "floorW": 0,
      "seeds": 16,
@@ -5411,12 +4915,12 @@
      "endB": 36,
      "seedDiff": [
       "第 8 个乱数（判定值 0.1%）：考斗拳手在 Lv27 用来考斗拳手；不考基准在 Lv27 用来诅咒师升级（涨 HP、力、魔、魔防，4 点 / 13 加权分）",
-      "第 15 个乱数（判定值 55.66%）：考斗拳手在 Lv33 用来跳过；不考基准在 Lv34 用来诅咒师升级（涨 魔防、幸，2 点 / 7 加权分）"
+      "第 15 个乱数（判定值 55.66%）：考斗拳手在 Lv33 用来考牧师；不考基准在 Lv34 用来诅咒师升级（涨 魔防、幸，2 点 / 7 加权分）"
      ],
      "seedDiffVsRoute": [
       "第 7 个乱数（判定值 36.85%）：考斗拳手在 Lv26 用来平民升级（涨 防、幸，2 点 / 7 加权分）；现在路线在 Lv26 用来考萨满巫师",
       "第 8 个乱数（判定值 0.1%）：考斗拳手在 Lv27 用来考斗拳手；现在路线在 Lv26 用来萨满巫师升级（涨 HP、力、魔、魔防，4 点 / 13 加权分）",
-      "第 15 个乱数（判定值 55.66%）：考斗拳手在 Lv33 用来跳过；现在路线在 Lv33 用来萨满巫师升级（涨 技、魔防、幸，3 点 / 12 加权分）"
+      "第 15 个乱数（判定值 55.66%）：考斗拳手在 Lv33 用来考牧师；现在路线在 Lv33 用来萨满巫师升级（涨 技、魔防、幸，3 点 / 12 加权分）"
      ]
     },
     "after": {
@@ -5424,15 +4928,15 @@
       1,
       0,
       0,
-      1,
+      2,
       0,
       1,
       0,
-      0,
+      2,
       0
      ],
-     "total": 10,
-     "net": 10.0
+     "total": 23,
+     "net": 23.0
     },
     "rec": false,
     "ruleBlocked": false
@@ -5450,7 +4954,7 @@
     "used": 0,
     "usedStrict": 0,
     "usedTied": 0,
-    "used45": 4,
+    "used45": 2,
     "floor": [],
     "toT": {
      "g": [
@@ -5465,8 +4969,8 @@
       0
      ],
      "total": -14,
-     "net": -28.4,
-     "gold": 600,
+     "net": -33.2,
+     "gold": 800,
      "train": 0,
      "floorW": 0,
      "seeds": 16,
@@ -5474,26 +4978,26 @@
      "endB": 36,
      "seedDiff": [
       "第 7 个乱数（判定值 36.85%）：考飞鸵兵在 Lv26 用来考飞鸵兵；不考基准在 Lv26 用来平民升级（涨 防、幸，2 点 / 7 加权分）",
-      "第 15 个乱数（判定值 55.66%）：考飞鸵兵在 Lv33 用来跳过；不考基准在 Lv34 用来诅咒师升级（涨 魔防、幸，2 点 / 7 加权分）"
+      "第 15 个乱数（判定值 55.66%）：考飞鸵兵在 Lv33 用来考牧师；不考基准在 Lv34 用来诅咒师升级（涨 魔防、幸，2 点 / 7 加权分）"
      ],
      "seedDiffVsRoute": [
-      "第 15 个乱数（判定值 55.66%）：考飞鸵兵在 Lv33 用来跳过；现在路线在 Lv33 用来萨满巫师升级（涨 技、魔防、幸，3 点 / 12 加权分）"
+      "第 15 个乱数（判定值 55.66%）：考飞鸵兵在 Lv33 用来考牧师；现在路线在 Lv33 用来萨满巫师升级（涨 技、魔防、幸，3 点 / 12 加权分）"
      ]
     },
     "after": {
      "g": [
       1,
       0,
-      -1,
+      0,
       2,
       0,
       0,
       0,
-      1,
+      2,
       0
      ],
-     "total": 11,
-     "net": 11.0
+     "total": 20,
+     "net": 20.0
     },
     "rec": false,
     "ruleBlocked": false
@@ -5511,10 +5015,10 @@
      "剑术 E→C（4 段）（任选一项）"
     ],
     "ranks": 6,
-    "used": 8,
+    "used": 7,
     "usedStrict": 1,
-    "usedTied": 7,
-    "used45": 16,
+    "usedTied": 6,
+    "used45": 9,
     "floor": [],
     "toT": {
      "g": [
@@ -5529,8 +5033,8 @@
       0
      ],
      "total": -14,
-     "net": -45.2,
-     "gold": 800,
+     "net": -50.0,
+     "gold": 1000,
      "train": 6,
      "floorW": 0,
      "seeds": 16,
@@ -5538,28 +5042,28 @@
      "endB": 36,
      "seedDiff": [
       "第 2 个乱数（判定值 90.62%）：考轻骑兵在 Lv21 用来考轻骑兵；不考基准在 Lv21 用来诅咒师升级（涨 防、魔防、幸，3 点 / 10 加权分）",
-      "第 15 个乱数（判定值 55.66%）：考轻骑兵在 Lv33 用来跳过；不考基准在 Lv34 用来诅咒师升级（涨 魔防、幸，2 点 / 7 加权分）"
+      "第 15 个乱数（判定值 55.66%）：考轻骑兵在 Lv33 用来考牧师；不考基准在 Lv34 用来诅咒师升级（涨 魔防、幸，2 点 / 7 加权分）"
      ],
      "seedDiffVsRoute": [
       "第 2 个乱数（判定值 90.62%）：考轻骑兵在 Lv21 用来考轻骑兵；现在路线在 Lv21 用来诅咒师升级（涨 防、魔防、幸，3 点 / 10 加权分）",
       "第 7 个乱数（判定值 36.85%）：考轻骑兵在 Lv25 用来平民升级（涨 防、幸，2 点 / 7 加权分）；现在路线在 Lv26 用来考萨满巫师",
-      "第 15 个乱数（判定值 55.66%）：考轻骑兵在 Lv33 用来跳过；现在路线在 Lv33 用来萨满巫师升级（涨 技、魔防、幸，3 点 / 12 加权分）"
+      "第 15 个乱数（判定值 55.66%）：考轻骑兵在 Lv33 用来考牧师；现在路线在 Lv33 用来萨满巫师升级（涨 技、魔防、幸，3 点 / 12 加权分）"
      ]
     },
     "after": {
      "g": [
       1,
       0,
-      -2,
-      1,
       0,
       1,
       0,
       1,
+      0,
+      2,
       0
      ],
-     "total": 7,
-     "net": 7.0
+     "total": 21,
+     "net": 21.0
     },
     "rec": false,
     "ruleBlocked": true
@@ -5574,10 +5078,10 @@
     "pctNow": 8,
     "train": [],
     "ranks": 0,
-    "used": 7,
+    "used": 6,
     "usedStrict": 2,
-    "usedTied": 5,
-    "used45": 16,
+    "usedTied": 4,
+    "used45": 9,
     "floor": [],
     "toT": {
      "g": [
@@ -5592,8 +5096,8 @@
       0
      ],
      "total": -14,
-     "net": -33.2,
-     "gold": 800,
+     "net": -38.0,
+     "gold": 1000,
      "train": 0,
      "floorW": 0,
      "seeds": 16,
@@ -5601,28 +5105,28 @@
      "endB": 36,
      "seedDiff": [
       "第 8 个乱数（判定值 0.1%）：考骑甲鸵兵在 Lv27 用来考骑甲鸵兵；不考基准在 Lv27 用来诅咒师升级（涨 HP、力、魔、魔防，4 点 / 13 加权分）",
-      "第 15 个乱数（判定值 55.66%）：考骑甲鸵兵在 Lv33 用来跳过；不考基准在 Lv34 用来诅咒师升级（涨 魔防、幸，2 点 / 7 加权分）"
+      "第 15 个乱数（判定值 55.66%）：考骑甲鸵兵在 Lv33 用来考牧师；不考基准在 Lv34 用来诅咒师升级（涨 魔防、幸，2 点 / 7 加权分）"
      ],
      "seedDiffVsRoute": [
       "第 7 个乱数（判定值 36.85%）：考骑甲鸵兵在 Lv26 用来平民升级（涨 防、幸，2 点 / 7 加权分）；现在路线在 Lv26 用来考萨满巫师",
       "第 8 个乱数（判定值 0.1%）：考骑甲鸵兵在 Lv27 用来考骑甲鸵兵；现在路线在 Lv26 用来萨满巫师升级（涨 HP、力、魔、魔防，4 点 / 13 加权分）",
-      "第 15 个乱数（判定值 55.66%）：考骑甲鸵兵在 Lv33 用来跳过；现在路线在 Lv33 用来萨满巫师升级（涨 技、魔防、幸，3 点 / 12 加权分）"
+      "第 15 个乱数（判定值 55.66%）：考骑甲鸵兵在 Lv33 用来考牧师；现在路线在 Lv33 用来萨满巫师升级（涨 技、魔防、幸，3 点 / 12 加权分）"
      ]
     },
     "after": {
      "g": [
       1,
       0,
-      -2,
+      0,
       2,
       0,
       1,
       0,
-      1,
+      2,
       0
      ],
-     "total": 9,
-     "net": 9.0
+     "total": 23,
+     "net": 23.0
     },
     "rec": false,
     "ruleBlocked": false
@@ -5637,10 +5141,10 @@
     "pctNow": 32,
     "train": [],
     "ranks": 0,
-    "used": 6,
+    "used": 5,
     "usedStrict": 1,
-    "usedTied": 5,
-    "used45": 12,
+    "usedTied": 4,
+    "used45": 8,
     "floor": [],
     "toT": {
      "g": [
@@ -5655,8 +5159,8 @@
       0
      ],
      "total": -17,
-     "net": -36.2,
-     "gold": 800,
+     "net": -41.0,
+     "gold": 1000,
      "train": 0,
      "floorW": 0,
      "seeds": 16,
@@ -5664,12 +5168,12 @@
      "endB": 36,
      "seedDiff": [
       "第 8 个乱数（判定值 0.1%）：考土匪在 Lv27 用来考土匪；不考基准在 Lv27 用来诅咒师升级（涨 HP、力、魔、魔防，4 点 / 13 加权分）",
-      "第 15 个乱数（判定值 55.66%）：考土匪在 Lv33 用来跳过；不考基准在 Lv34 用来诅咒师升级（涨 魔防、幸，2 点 / 7 加权分）"
+      "第 15 个乱数（判定值 55.66%）：考土匪在 Lv33 用来考牧师；不考基准在 Lv34 用来诅咒师升级（涨 魔防、幸，2 点 / 7 加权分）"
      ],
      "seedDiffVsRoute": [
       "第 7 个乱数（判定值 36.85%）：考土匪在 Lv26 用来平民升级（涨 防、幸，2 点 / 7 加权分）；现在路线在 Lv26 用来考萨满巫师",
       "第 8 个乱数（判定值 0.1%）：考土匪在 Lv27 用来考土匪；现在路线在 Lv26 用来萨满巫师升级（涨 HP、力、魔、魔防，4 点 / 13 加权分）",
-      "第 15 个乱数（判定值 55.66%）：考土匪在 Lv33 用来跳过；现在路线在 Lv33 用来萨满巫师升级（涨 技、魔防、幸，3 点 / 12 加权分）"
+      "第 15 个乱数（判定值 55.66%）：考土匪在 Lv33 用来考牧师；现在路线在 Lv33 用来萨满巫师升级（涨 技、魔防、幸，3 点 / 12 加权分）"
      ]
     },
     "after": {
@@ -5677,15 +5181,15 @@
       1,
       1,
       0,
-      0,
+      1,
       0,
       1,
       0,
-      0,
+      2,
       0
      ],
-     "total": 11,
-     "net": 11.0
+     "total": 24,
+     "net": 24.0
     },
     "rec": false,
     "ruleBlocked": false

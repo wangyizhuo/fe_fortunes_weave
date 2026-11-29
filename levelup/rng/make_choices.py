@@ -50,12 +50,14 @@ def gtxt(g):
     return " ".join(ST[i] + (f"+{v}" if v > 0 else str(v)) for i, v in enumerate(g) if v) or "能力一样"
 
 
-def run(name, chance_override=None):
+def run(name, chance_override=None, drop_required=None):
     saved = copy.deepcopy(run_plans.EXAM_CHANCE)
     if chance_override is not None:
         run_plans.EXAM_CHANCE[name] = chance_override
     try:
         p = make_planner(name, TARGET[name])
+        if drop_required:
+            p.required = tuple(c for c in p.required if c != drop_required)
         if chance_override is not None:
             # make_planner 会把「要先练技能」的考试的成功率去掉（假定练够了）；这里要模拟「不练直接考」，所以直接覆盖
             p.exam_chance = dict(chance_override)
@@ -123,7 +125,7 @@ for name in ORDER:
         key = (name, e["cls"])
         if key in RISKY:
             ov = dict(EXAM_CHANCE.get(name, {})); ov[e["cls"]] = 0
-            pf, fp, fk = run(name, ov)
+            pf, fp, fk = run(name, ov, drop_required=e["cls"])
             best = fp[fk]
             loss = base.total - best.total
             dnet = round(pf.plan_net(best.raw_actions, best.total, best.gold) - p.plan_net(base.raw_actions, base.total, base.gold), 1)

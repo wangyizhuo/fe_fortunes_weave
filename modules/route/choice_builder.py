@@ -263,15 +263,14 @@ def _pack_option(
         seed_diff_list = exam_seed_summary(seed_diff(p, acts, base_acts), "此方案", "旧路线")
 
     if opt_id == "old_baseline":
-        scope_text = f"到 Lv{end_lv}（用 {seeds_used} 个乱数 · 当前路线基准）"
+        scope_text = f"同终点等级 Lv{end_lv}（共升 {end_lv - p.level} 级 · 用 {seeds_used} 乱数 · 跳 {skips} 次 · 当前基准）"
     elif seeds_used == base_seeds and not seed_diff_list:
-        scope_text = f"同 {seeds_used} 个乱数 · 到 Lv{end_lv}（与旧路线消耗相同乱数）"
+        scope_text = f"同到 Lv{end_lv}（同样升 {end_lv - p.level} 级 · 用 {seeds_used} 乱数，与旧路线消耗相同乱数）"
     elif seeds_used == base_seeds and end_lv == base_end_lv:
-        scope_text = f"同 {seeds_used} 个乱数 · 均到 Lv{end_lv}（考试/跳过乱数有区别：{len(seed_diff_list)} 处）"
-    elif seeds_used == base_seeds:
-        scope_text = f"同 {seeds_used} 个乱数 · 此方案到 Lv{end_lv} vs 旧路线到 Lv{base_end_lv}（乱数消耗有区别：{len(seed_diff_list)} 处）"
+        scope_text = f"同到 Lv{end_lv}（同样升 {end_lv - p.level} 级 · 同用 {seeds_used} 乱数，考试/跳过乱数差异 {len(seed_diff_list)} 处）"
     else:
-        scope_text = f"此方案用 {seeds_used} 个乱数到 Lv{end_lv} vs 旧路线用 {base_seeds} 个乱数到 Lv{base_end_lv}（乱数窗口有区别）"
+        base_skips = sum(1 for a, c in (base_acts or ()) if a == "考试" and c == "跳过")
+        scope_text = f"同到 Lv{end_lv}（同样升 {end_lv - p.level} 级）· 本方案用 {seeds_used} 乱数（跳 {skips} 次）vs 旧路线用 {base_seeds} 乱数（跳 {base_skips} 次）"
 
     return {
         "id": opt_id,
@@ -410,9 +409,16 @@ def build_route_proposals() -> list[dict[str, Any]]:
             "net": float(old_net),
         }
 
-        # 2) 新纯以终为始两阶段规划
+        # 2) 新纯以终为始两阶段规划（严格与基准对齐至同一终点等级 baseline_summary["endLevel"] 且总消耗乱数不超过 baseline_summary["seeds"]，
+        #    同时杜绝「少跳过多升 1 级虚增分数」与「P0 靠多考白嫖窗口外乱数」两类偏差）
         p_new, _ = prepare_goal_first_planner(name, target)
-        res = plan_two_stage(p_new, tier, include_timing_matrix=False)
+        res = plan_two_stage(
+            p_new,
+            tier,
+            include_timing_matrix=False,
+            target_level=baseline_summary["endLevel"],
+            max_seeds=baseline_summary["seeds"],
+        )
         best = res.best
         same_as_old = (
             [(i, c) for i, (a, c) in enumerate(best.actions) if a == "考试"]

@@ -311,6 +311,13 @@ class TestBrowserE2E(unittest.TestCase):
         )
         page.click('button[data-exp-preset="p0_gather"]')
         page.wait_for_timeout(80)
+        # 探索点位「已采」checkbox 需点确认键才生效，点取消不改动已采计数
+        page.locator('table.exp-tbl input[data-exp-visit]').first.click()
+        page.wait_for_selector('table.exp-tbl button[data-confirm-ok]')
+        self.assertIn("已采 0/", page.inner_text(".exp-ctrl"), "勾选已采但未点确认前不应自动写入")
+        page.click('table.exp-tbl button[data-confirm-cancel]')
+        page.wait_for_timeout(60)
+        self.assertEqual(page.locator('table.exp-tbl button[data-confirm-ok]').count(), 0)
 
         # 3) 职业图鉴：统一单表 + 左侧按阶段合并列 + 固有特技/精通分列 + 兵系/可用技能/优势属性筛选 + 阶段内排序 + 行内 💬 批注
         page.click('#domains a[data-domain="classes"]')
@@ -527,11 +534,24 @@ class TestBrowserE2E(unittest.TestCase):
             self.assertIn(top3, ss_txt)
         self.assertIn("展示 3 位角色", ss_txt)
 
-        # 5) 路线规划：验证顶部 #who 分列 P0/P1/P2 且当前主角首位，#next 分成「当前等级需立刻操作」与「可直接升级」两个严格互斥表格，且「先转职」与「先考试」颜色一致
+        # 5) 路线规划：验证顶部 #who 分列 P0/P1/P2 且当前主角首位，#next「升级前先看」置顶、分表严格互斥、先转职与先考试同色、完成操作需显式确认
         page.click('#domains a[data-domain="route"]')
         page.wait_for_selector('tr[data-next-row]')
         who_tiers = page.evaluate("""() => [...document.querySelectorAll('#who [data-who-tier]')].map(e => e.dataset.whoTier)""")
         self.assertEqual(who_tiers, ["P0", "P1", "P2"])
+        # 验证「升级前先看」(#sec-next-alerts) 位于全员下一步总览 (#sec-next-overview) 之前（最上面）
+        alerts_before_overview = page.evaluate("""() => {
+            const a = document.getElementById('sec-next-alerts');
+            const b = document.getElementById('sec-next-overview');
+            if (!a || !b) return false;
+            return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+        }""")
+        self.assertTrue(alerts_before_overview, "「升级前先看」应位于 #next 最上方（总览表之前）")
+        alerts_txt = page.inner_text("#sec-next-alerts")
+        self.assertNotIn("Wing Soldier", alerts_txt, "升级前先看职业引用处不应显示英文")
+        self.assertNotIn("Gladiator", alerts_txt, "升级前先看职业引用处不应显示英文")
+        self.assertIn("标记此步已完成", alerts_txt)
+
         imm_rows = page.evaluate(
             """() => [...document.querySelectorAll('table[data-next-table="immediate"] tr[data-next-row]')].map(tr => ({
                 name: tr.dataset.nextRow, tier: tr.dataset.tier, strength: tr.dataset.strength
@@ -548,6 +568,13 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertEqual(direct_names, ["迪托利希", "法毕欧", "奇洛伊卡", "伊欧", "杨界", "努蒂奴", "乌尔坦德"])
         self.assertEqual(set(imm_names) & set(direct_names), set(), "同一角色绝不能同时出现在两个表格")
         self.assertEqual(next(r["tier"] for r in direct_rows if r["name"] == "伊欧"), "P1")
+        # 验证 #next 总览表的「做完此步」需先显式确认，取消时不改动数据
+        page.locator('table[data-next-table="immediate"] button[data-stage-done]').first.click()
+        page.wait_for_selector('#sec-next-overview button[data-confirm-ok]')
+        self.assertEqual(page.locator('table[data-next-table="immediate"] tr[data-next-row]').count(), 2, "未点确认前不应自动完成")
+        page.click('#sec-next-overview button[data-confirm-cancel]')
+        page.wait_for_timeout(80)
+        self.assertEqual(page.locator('#sec-next-overview button[data-confirm-ok]').count(), 0)
         # 验证「先转职」徽章与「先考试」徽章样式类和计算颜色完全一致
         badge_styles = page.evaluate("""() => {
             const find = txt => [...document.querySelectorAll('#sec-next-overview .sev')].find(el => el.textContent.trim() === txt);
@@ -587,26 +614,30 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("恶棍（Lv26，判定 58.16%）", plan_txt)
         self.assertIn("防 +10（平均 5.8）", plan_txt)
         self.assertIn("弓箭手（Lv25", plan_txt)
+        self.assertIn("弓箭手（Lv29", plan_txt)
         self.assertIn("天翼兵（Lv21", plan_txt)
         self.assertIn("Lv34 留作上级转职停止", plan_txt)
         self.assertIn("严格更优", plan_txt)
         # 卡片标题应保留中英双语（迪托利希 Dietrich），而步骤引用区不出现冗余英文
         self.assertIn("迪托利希 Dietrich", plan_txt)
-        # 验证米迦艾拉改考单中级表：明确标注「相对原已有职业」与「含训练2段-1分」
+        # 验证米迦艾拉改考单中级表：替换 弓箭手，明确标注「相对原已有职业」
         altmid_mi = page.text_content("#sec-altmid-michaela") or ""
+        self.assertIn("替换 弓箭手", altmid_mi)
         self.assertIn("相对原已有职业", altmid_mi)
-        self.assertIn("含训练2段-1分", altmid_mi)
-        # 验证「考试券总体需求统计」模块渲染（总计张数、库存初8/中9/上1、缺口1张500G、初级/中级分类、逐人及多少级后）
+        # 验证「考试券总体需求统计」模块渲染（不再显示总计需要张数，库存初8/中9/上1、中级需10缺1张500G、逐人及多少级后）
         passes_txt = page.inner_text("#sec-plan-passes")
         self.assertIn("考试券总体需求统计", passes_txt)
+        self.assertNotIn("规划总计需要", passes_txt)
         self.assertIn("初级考试券", passes_txt)
         self.assertIn("中级考试券", passes_txt)
+        self.assertIn("需 10 · 现有 9", passes_txt)
+        self.assertIn("缺 1（500G）", passes_txt)
         self.assertIn("Lv26 后", passes_txt)
         self.assertIn("预留上级考试券", passes_txt)
         self.assertIn("初 8 / 中 9 / 上 1", passes_txt)
         self.assertIn("1 张 · 500G", passes_txt)
 
-        # 聚焦迪托利希：验证 Lv35+ 出现上级职业考试选项（侍道 / 勇士 / 游侠）及「含上级职业」提示
+        # 聚焦迪托利希：验证 Lv35+ 出现上级职业考试选项（侍道 / 勇士 / 游侠）及「含上级职业」提示 + 勾选步骤 checkbox 需显式确认
         page.click('#who button[data-who="dietrich"]')
         page.wait_for_timeout(150)
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
@@ -614,8 +645,18 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("含上级职业", dt_txt)
         self.assertIn("上级 考试（到 侍道）", dt_txt)
         self.assertNotIn("侍道 Shido", dt_txt, "步骤选项引用处不应展示英文")
+        first_undone_chk = page.locator('ol.full > li:not(.done) input[data-f="done"]').first
+        first_undone_chk.click()
+        page.wait_for_selector('ol.full button[data-confirm-ok]')
+        self.assertEqual(
+            page.locator('ol.full > li.done input[data-f="done"]').count(),
+            page.evaluate("""() => document.querySelectorAll('ol.full > li.done').length"""),
+        )
+        page.click('ol.full button[data-confirm-cancel]')
+        page.wait_for_timeout(80)
+        self.assertEqual(page.locator('ol.full button[data-confirm-ok]').count(), 0)
 
-        # 聚焦杨界验证「改考其他单中级对比（替 萨满巫师 -> 牧师）」、折叠式考试选择器、以及两步显式确认的提前考联动试改
+        # 聚焦杨界验证「改考其他单中级对比（替 萨满巫师 -> 牧师）」、折叠式考试选择器、以及两步显式确认的提前考联动试改与确认撤销
         page.click('#who button[data-who="yokai"]')
         page.wait_for_timeout(150)
         self.assertGreater(page.locator("details.exam-pick-fold").count(), 0)
@@ -626,7 +667,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("考试（到 牧师）", yk_txt)
         self.assertIn("想换本步更高的未考职业？", yk_txt)
         self.assertIn("改用 牧师", yk_txt)
-        # 点选联动试改：第一步仅展开显式预览确认框，不静默改写；第二步点击确认后生效，再点撤销全部恢复
+        # 点选联动试改：第一步仅展开显式预览确认框，不静默改写；第二步点击确认后生效，再点撤销也需要显式确认
         stage_btn = page.locator('button[data-early-exam-stage][data-early-exam-cls="牧师"]').first
         stage_btn.click()
         page.wait_for_timeout(80)
@@ -636,16 +677,21 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(100)
         self.assertGreater(page.locator("button[data-reset-char-steps]").count(), 0)
         page.locator("button[data-reset-char-steps]").first.click()
+        page.wait_for_selector(".fullwrap button[data-confirm-ok]")
+        page.click(".fullwrap button[data-confirm-ok]")
         page.wait_for_timeout(100)
         self.assertEqual(page.locator("button[data-reset-char-steps]").count(), 0)
 
-        # 聚焦艾丝梅拉尔达：方案卡显示到多少等级/对比口径/乱数消耗差异；「展开所有等级」不勾已完成、不展开考试步骤与「改为考试」折叠；同分步无无用提前考按钮
+        # 聚焦艾丝梅拉尔达：同终点等级 + 同乱数上限下与基准新旧一致（不再出现误导性的斗拳手方案框）；「展开所有等级」不勾已完成、不展开考试步骤与「改为考试」折叠；同分步无无用提前考按钮
+        page.click('#who button[data-who="dietrich"]')
+        page.wait_for_timeout(120)
+        dt_dec_txt = page.inner_text("#sec-decision-dietrich")
+        self.assertIn("同到 Lv37", dt_dec_txt)
+        self.assertIn("对比口径", dt_dec_txt)
+        self.assertIn("乱数消耗", dt_dec_txt)
         page.click('#who button[data-who="esmeralda"]')
         page.wait_for_timeout(150)
-        es_card_txt = page.inner_text("#sec-decision-esmeralda")
-        self.assertIn("到 Lv", es_card_txt)
-        self.assertIn("对比口径", es_card_txt)
-        self.assertIn("乱数消耗", es_card_txt)
+        self.assertEqual(page.locator("#sec-decision-esmeralda").count(), 0, "艾丝梅拉尔达已新旧一致，不应再出现误导性斗拳手方案框")
         page.click('button[data-expand-all]')
         page.wait_for_timeout(100)
         sd_el = page.query_selector('.fullwrap input.sd')
@@ -708,7 +754,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotIn("7.5 分", yk_opts_txt)
         self.assertIn("加权 8 分", yk_opts_txt)
 
-        # 6) 我的决定（#mine）：验证角色排序同序、新路线方案选择、展开 9 项具体能力差、技能等级预估、Plan Mode 内联批注与持久化
+        # 6) 我的决定（#mine）：验证角色排序同序、新路线方案选择需显式点击确认键、展开 9 项具体能力差、Plan Mode 内联批注与持久化
         page.click('#who button[data-who=""]')
         page.click('#routeTabs a[data-v="mine"]')
         page.wait_for_selector('input[data-rpick="努蒂奴"]')
@@ -720,11 +766,15 @@ class TestBrowserE2E(unittest.TestCase):
         mine_txt = page.inner_text("#view")
         self.assertIn("新路线方案选择与确认", mine_txt)
         self.assertIn("防+3", mine_txt)
-        self.assertIn("当前预估 8%", mine_txt)
-        self.assertIn("格斗术 E→D+", mine_txt)
+        self.assertIn("新旧一致：Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次", mine_txt)
+        self.assertIn("新旧一致：Lv29 考弓箭手 + 跳过 1 次", mine_txt)
         self.assertIn("需提前 NS Online S/L 实测", mine_txt)
         self.assertIn("Plan Mode 批注：已开启", mine_txt)
+        # 点选单选框仅暂存草稿，不会立即保存，点击「✓ 确认保存选择」后才生效并持久化
         page.click('input[data-rpick="努蒂奴"][value="safe_fallback"]')
+        page.wait_for_selector('button[data-rpick-save="努蒂奴"]')
+        self.assertNotIn("你已选择：Lv18 考重装步兵", page.inner_text("#view"), "仅点选单选框未点确认键前不应直接保存")
+        page.click('button[data-rpick-save="努蒂奴"]')
         page.wait_for_timeout(100)
         self.assertIn("你已选择：Lv18 考重装步兵", page.inner_text("#view"))
 
@@ -754,6 +804,17 @@ class TestBrowserE2E(unittest.TestCase):
         page.click("button[data-pm-drawer]")
         page.wait_for_timeout(80)
         self.assertIn("法毕欧（P1）", page.inner_text(".pm-drawer"))
+
+        # 模拟旧快照遗留 localStorage（无 progShotKey 且杨界第 7 步被覆盖为诅咒师）-> 刷新后自动清理，不再误报「前面没有考到它」
+        page.evaluate("""() => {
+            const cur = JSON.parse(localStorage.getItem("route-state2") || "{}");
+            delete cur.progShotKey;
+            cur.prog = { ...(cur.prog || {}), "yokai:7": { choice: "诅咒师" } };
+            localStorage.setItem("route-state2", JSON.stringify(cur));
+        }""")
+        page = self._goto_safe(ctx, page, f"{self.base_url}#next", on_err)
+        page.wait_for_selector("#sec-next-alerts")
+        self.assertNotIn("前面没有考到它", page.inner_text("#sec-next-alerts"), "旧快照错位覆盖应被自动清理")
 
         # 可选截图导出（供视觉验收）
         shot_dir = os.environ.get("FE_E2E_SCREENSHOT_DIR")

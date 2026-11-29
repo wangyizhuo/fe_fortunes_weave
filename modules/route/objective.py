@@ -40,8 +40,8 @@ DEFAULT_TIER_POLICIES: dict[str, TierPolicy] = {
         mastery_pts_per_lv=0.0,    # 精通由用户 case by case 决定，不计入虚拟加权分
         sl_warn_margin=5.0,        # 公式估值离判定值不到 5% 时提醒提前 S/L 实测
         skip_cap=8.0,
-        skip_pct=0.35,
-        skip_or=False,             # 必须同时低于 8 分且低于均分 35% 才纯跳过，彻底避免误跳过 5 点/10 分种子
+        skip_pct=0.0,
+        skip_or=False,             # P0 严格按绝对阈值 ≤8 分才纯跳过：既绝不误跳过 10 分种子（如迪托利希），也不会漏跳 8 分差种子（如米迦艾拉）
     ),
     "P1": TierPolicy(
         tier="P1",

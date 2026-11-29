@@ -404,6 +404,13 @@ test("summarizeExamPasses and summarizeL45ExamPasses count passes by tier, chara
   assert.equal(l45.byTier["上级"].total, 2);
   assert.equal(l45.totalGold, 7300);
 
+  // Stale localStorage prog choice replacing an exam step must not reduce canonical planned pass demand
+  const progStale = { [U.keyOf(chars[0], chars[0].steps[1])]: { choice: "剑客" } };
+  const sStale = RL.summarizeExamPasses(chars, progStale, {}, { classTierMap, inventory: { "初级": 8, "中级": 1, "上级": 1 } });
+  assert.equal(sStale.total, 3);
+  assert.equal(sStale.byTier["中级"].total, 2);
+  assert.equal(sStale.byTier["中级"].shortageWithReserved, 1);
+
   // Inventory shortage / surplus calculation (e.g., 初8 / 中1 / 上1)
   const sInv = RL.summarizeExamPasses(chars, {}, {}, { classTierMap, inventory: { "初级": 8, "中级": 1, "上级": 1 } });
   assert.equal(sInv.hasInventory, true);
@@ -436,4 +443,45 @@ test("partitionNextActions splits immediate-action vs direct-level rows with str
     assert.equal(immSet.has(r.name), false, `${r.name} must not appear in both tables`);
   }
 });
+
+test("sanitizeStaleProg prunes legacy broken overrides and cross-snapshot step overrides", () => {
+  const c = {
+    name: "杨界",
+    slug: "yokai",
+    level: 25,
+    planFrom: 25,
+    curClass: "诅咒师",
+    owned: ["诅咒师", "平民"],
+    steps: [
+      { key: "6", src: "plan", frm: 25, exam: false, cls: "诅咒师", opts: [{ classes: ["诅咒师"], owned: [true], gains: ["魔"], cnt: 1, score: 5 }] },
+      { key: "7", src: "plan", frm: 26, exam: true, cls: "萨满巫师", roll: 36.85, pct: 100, opts: [{ classes: ["诅咒师", "萨满巫师"], owned: [true, false], gains: ["魔"], cnt: 1, score: 5 }] },
+      { key: "8", src: "plan", frm: 26, exam: false, cls: "萨满巫师", opts: [{ classes: ["萨满巫师"], owned: [false], gains: ["魔", "技"], cnt: 2, score: 10 }] },
+    ],
+  };
+  const key7 = U.keyOf(c, c.steps[1]);
+  const brokenLegacyProg = { [key7]: { choice: "诅咒师" } };
+
+  // Legacy broken override (no savedShotKey) causing missing class gets pruned automatically
+  const resLegacy = RL.sanitizeStaleProg([c], brokenLegacyProg, {}, null, "shot_1125");
+  assert.equal(resLegacy.changed, true);
+  assert.deepEqual(resLegacy.prunedKeys, [key7]);
+  assert.deepEqual(resLegacy.prog, {});
+  assert.equal(RL.walk(c, resLegacy.prog, {}).rows.some(r => r.missing), false);
+
+  // Cross-snapshot upgrade clears old relative step keys
+  const resCross = RL.sanitizeStaleProg([c], { [key7]: { done: true } }, {}, "shot_1124", "shot_1125");
+  assert.equal(resCross.changed, true);
+  assert.deepEqual(resCross.prog, {});
+
+  // Same snapshot preserves user's intentional edits
+  const resSame = RL.sanitizeStaleProg([c], brokenLegacyProg, {}, "shot_1125", "shot_1125");
+  assert.equal(resSame.changed, false);
+  assert.equal(resSame.prog[key7].choice, "诅咒师");
+
+  // summarizeNextActions exposes firstStepKey and firstActionLabel
+  const rows = RL.summarizeNextActions([c], {}, {});
+  assert.equal(rows[0].firstStepKey, "6");
+  assert.match(rows[0].firstActionLabel, /Lv25→26/);
+});
+
 

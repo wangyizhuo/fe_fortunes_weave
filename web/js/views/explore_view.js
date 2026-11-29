@@ -120,7 +120,7 @@
     </g>`;
   }
 
-  function renderSelectedCard(sp, visited) {
+  function renderSelectedCard(sp, visited, pendingConfirm) {
     if (!sp) {
       return `<div class="exp-detail empty">👆 点击地图上任意彩色标记（或下方清单/置换表任意地点），即可查看完整产出素材、优先级理由、最近驿站，并一键跳转 <code>fire-emblem-fw.site</code> 交互大地图定位。</div>`;
     }
@@ -139,6 +139,8 @@
         ${exHtml}${linkHtml}
       </div>`;
     }).join("");
+    const isPending = pendingConfirm && pendingConfirm.kind === "explore-visit" && pendingConfirm.spotId === sp.id && pendingConfirm.scope === "detail";
+    const checkedVal = isPending ? pendingConfirm.nextChecked : visited;
 
     return `<div class="exp-detail active">
       <div class="exp-det-head">
@@ -148,7 +150,8 @@
         <h3>${U.esc(sp.name)}</h3>
         <span class="hint">${U.esc(sp.region || "")}${sp.nearestStation ? ` · 最近驿站：<b>${U.esc(sp.nearestStation)}</b>` : ""}${sp.lv ? ` · 推荐 Lv${sp.lv}` : ""}</span>
         <span class="r">
-          <label class="chk"><input type="checkbox" data-exp-visit="${U.esc(sp.id)}"${visited ? " checked" : ""}> 已采集</label>
+          <label class="chk"><input type="checkbox" data-exp-visit="${U.esc(sp.id)}" data-visit-scope="detail"${checkedVal ? " checked" : ""}> 已采集</label>
+          ${isPending ? `<span class="confirm-inline"><button type="button" class="btn pri" data-confirm-ok>✓ 确认</button><button type="button" class="btn ghost" data-confirm-cancel>取消</button></span>` : ""}
           <a class="btn pri" href="${U.esc(sp.fwMapUrl)}" target="_blank" rel="noopener" title="在 fire-emblem-fw.site 交互地图定位该点位">交互地图定位 ↗</a>
           <button type="button" class="btn ghost" data-exp-focus="${U.esc(sp.id)}">地图居中</button>
         </span>
@@ -452,7 +455,14 @@
         <td><span class="cat-pill">${U.esc(sp.type)}</span></td>
         <td><div class="exp-chips">${chips}${moreCnt}</div></td>
         <td style="white-space:nowrap">
-          <label class="chk"><input type="checkbox" data-exp-visit="${U.esc(sp.id)}"${vis ? " checked" : ""}> 已采</label>
+          ${(() => {
+            const pc = state.pendingConfirm;
+            const isPend = pc && pc.kind === "explore-visit" && pc.spotId === sp.id && pc.scope === "table";
+            const chkVal = isPend ? pc.nextChecked : vis;
+            return `<label class="chk"><input type="checkbox" data-exp-visit="${U.esc(sp.id)}" data-visit-scope="table"${chkVal ? " checked" : ""}> 已采</label>${
+              isPend ? `<div class="confirm-inline" style="margin-top:3px"><button type="button" class="btn pri" data-confirm-ok>✓ 确认</button><button type="button" class="btn ghost" data-confirm-cancel>取消</button></div>` : ""
+            }`;
+          })()}
         </td>
         <td style="white-space:nowrap">
           <button type="button" class="btn ghost" data-exp-focus="${U.esc(sp.id)}">本站定位</button>
@@ -527,7 +537,7 @@
             <g class="exp-pins">${pinsSvg}</g>
           </svg>
         </div>
-        ${renderSelectedCard(selectedSpot, !!(selectedSpot && visitedMap[selectedSpot.id]))}
+        ${renderSelectedCard(selectedSpot, !!(selectedSpot && visitedMap[selectedSpot.id]), state.pendingConfirm)}
       </section>
 
       <section class="card" style="margin-top:12px" data-cmt-target="explore:spots:${U.esc(routeKey)}" data-cmt-label="探索规划 · ${U.esc(routeObj.name)}优先级清单">
