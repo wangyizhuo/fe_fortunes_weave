@@ -673,6 +673,10 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .ch-sk-rk { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
 .ch-sk-ok { font-style: normal; font-size: 11px; color: var(--good); font-weight: 800; }
 .cls-sk-link { cursor: pointer; }
+.exp-place-btn { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--accent-ink); font-size: 12px; font-weight: 600; cursor: pointer; vertical-align: baseline; white-space: nowrap; transition: background .12s, border-color .12s; }
+.exp-place-btn:hover { background: var(--tint); border-color: var(--accent); }
+.exp-ext-mini { display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); border-radius: 4px; background: var(--bg); color: var(--accent-ink); font-size: 11px; font-weight: 600; text-decoration: none !important; white-space: nowrap; vertical-align: baseline; transition: background .12s, border-color .12s; }
+.exp-ext-mini:hover { background: var(--tint); border-color: var(--accent); }
 
 /* 全站双语英文副名（角色 / 职业 / 技能统一淡色次级排版） */
 .ent-en { font-size: 0.8em; font-weight: 400; color: var(--muted); font-family: var(--sans); letter-spacing: 0; }

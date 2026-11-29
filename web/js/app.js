@@ -316,7 +316,7 @@
       getCurrentView: () => store.state.view,
     });
 
-    // 绑定探索地图拖拽平移与滚轮缩放
+    // 绑定探索地图拖拽平移（缩放仅通过缩放按钮控制，不拦截页面上下滚动）
     EM.bindExploreMapInteraction(viewEl, store);
 
     // 中文 IME 拼音输入保护：组合期间不重绘 DOM，选词上屏后再触发搜索
@@ -505,6 +505,12 @@
           store.state.exploreTypes = [...tpSet];
           if (store.state.exploreOnlyBarterLack && !sp.hasBarterShortage) {
             store.state.exploreOnlyBarterLack = false;
+          }
+          if (store.state.exploreHideVisited && store.state.exploreVisited && store.state.exploreVisited[sp.id]) {
+            store.state.exploreHideVisited = false;
+          }
+          if (store.state.exploreQuery && !EL.filterExploreSpots([sp], { query: store.state.exploreQuery }).length) {
+            store.state.exploreQuery = "";
           }
           store.state.exploreSelectedId = sid;
           const mw = DATA.explore.mapWidth || 3328;

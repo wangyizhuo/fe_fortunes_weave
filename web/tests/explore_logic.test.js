@@ -134,3 +134,29 @@ test("computeFitViewBox and buildStandaloneMapHtml produce valid bounds and HTML
   assert.ok(html.includes("亚特拉山顶"));
   assert.ok(html.includes("布隆提斯湖"));
 });
+
+test("findSpotByPlace prefers merchant spot for barter places and falls back to normal spot", () => {
+  const spots = [
+    { id: "8023", name: "戈拉草原带", type: "蔬菜" },
+    { id: "dietrich-mer-戈拉草原带", name: "戈拉草原带（范达尔商会）", type: "商会" },
+    { id: "dietrich-mer-帝都鞑古席翁", name: "帝都鞑古席翁（范达尔商会）", type: "商会" },
+    { id: "9999", name: "微风之丘", type: "蔬菜" },
+  ];
+  assert.equal(EL.findSpotByPlace(spots, "戈拉草原带", true).id, "dietrich-mer-戈拉草原带");
+  assert.equal(EL.findSpotByPlace(spots, "戈拉草原带", false).id, "8023");
+  assert.equal(EL.findSpotByPlace(spots, "帝都鞑古席翁", true).id, "dietrich-mer-帝都鞑古席翁");
+  assert.equal(EL.findSpotByPlace(spots, "微风之丘", true).id, "9999");
+  assert.equal(EL.findSpotByPlace(spots, "不存在的地方", true), null);
+});
+
+test("buildFetopMapUrl generates chapter, fame, focus pin, material JP, and search query links", () => {
+  const pinUrl = EL.buildFetopMapUrl({ routeKey: "dietrich", fame: 6, spotId: "8026" });
+  assert.equal(
+    pinUrl,
+    "https://fireemblem.top/maps?chapter=%E3%83%87%E3%82%A3%E3%83%BC%E3%83%88%E3%83%AA%E3%83%92&fame=6&focus=%E3%83%87%E3%82%A3%E3%83%BC%E3%83%88%E3%83%AA%E3%83%92%7C8026"
+  );
+  const matUrl = EL.buildFetopMapUrl({ routeKey: "dietrich", fame: 6, material: "尤那魅", materialJp: "ユナメイ" });
+  assert.match(matUrl, /^https:\/\/fireemblem\.top\/maps\?chapter=.*&fame=6&material=%E3%83%A6%E3%83%8A%E3%83%A1%E3%82%A4$/);
+  const qUrl = EL.buildFetopMapUrl({ routeKey: "cai", fame: 4, material: "槟迦舍" });
+  assert.match(qUrl, /chapter=%E3%82%AB%E3%82%A4&fame=4&q=%E6%A7%9F%E8%BF%A6%E8%88%8D&scope=current$/);
+});

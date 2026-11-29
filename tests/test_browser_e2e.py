@@ -115,6 +115,9 @@ class TestBrowserE2E(unittest.TestCase):
             failed_reqs = []
 
             def _bind(pg):
+                page_errors.clear()
+                console_errors.clear()
+                failed_reqs.clear()
                 pg.on("pageerror", lambda err: page_errors.append(str(err)))
                 pg.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
                 pg.on(
@@ -190,7 +193,10 @@ class TestBrowserE2E(unittest.TestCase):
         page.on("pageerror", lambda err: page_errors.append(str(err)))
 
         # 1) 友好度培养：四大主角、待挖角名册与迪线已满足筛选 + 菜单搜索
-        on_err = lambda pg: pg.on("pageerror", lambda err: page_errors.append(str(err)))
+        def on_err(pg):
+            page_errors.clear()
+            pg.on("pageerror", lambda err: page_errors.append(str(err)))
+
         page = self._goto_safe(ctx, page, f"{self.base_url}#meal", on_err)
         page.wait_for_selector("#affQuery")
         meal_txt = page.inner_text("#view")
@@ -262,6 +268,36 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('button[data-exp-preset="dungeons"]')
         page.wait_for_timeout(100)
         self.assertIn("迦连堡垒残迹", page.inner_text("#view"))
+        # 点击缺口表中的可点击地点按钮（如「戈拉草原带」）-> 自动跳转选中并居中对应商会点位
+        place_btn = page.locator('button.exp-place-btn[data-exp-focus="dietrich-mer-戈拉草原带"]').first
+        place_btn.click()
+        page.wait_for_timeout(100)
+        self.assertIn("戈拉草原带（范达尔商会）", page.inner_text(".exp-detail"))
+        # 地图滚轮不再拦截缩放（viewBox 不变），仅「＋ 放大 / － 缩小」按钮可缩放
+        vb_before = page.locator("#expMapSvg").get_attribute("viewBox")
+        wheel_prevented = page.evaluate("""() => {
+          const el = document.getElementById("expCanvasWrap");
+          const ev = new WheelEvent("wheel", { deltaY: -120, bubbles: true, cancelable: true });
+          el.dispatchEvent(ev);
+          return ev.defaultPrevented;
+        }""")
+        self.assertFalse(wheel_prevented, "地图滚轮事件不应被 preventDefault 拦截")
+        self.assertEqual(page.locator("#expMapSvg").get_attribute("viewBox"), vb_before, "滚轮上下滚动不应改变地图缩放")
+        page.click('button[data-exp-zoom="in"]')
+        page.wait_for_timeout(80)
+        vb_after_zoom = page.locator("#expMapSvg").get_attribute("viewBox")
+        self.assertNotEqual(vb_after_zoom, vb_before, "点击放大按钮应正常缩放地图")
+        # 优先使用 fireemblem.top/maps 自带素材与路线规划超链接（含 chapter + fame + focus/material 参数）
+        self.assertGreaterEqual(
+            page.locator('a[href^="https://fireemblem.top/maps?chapter="]').count(),
+            10,
+            "探索页应生成多处 fireemblem.top/maps 深度超链接",
+        )
+        self.assertGreaterEqual(
+            page.locator('a[href^="https://fireemblem.top/maps?"][href*="material="]').count(),
+            4,
+            "缺口材料表应生成 fireemblem.top/maps 素材路线规划直达链接",
+        )
         page.click('button[data-exp-preset="p0_gather"]')
         page.wait_for_timeout(80)
 

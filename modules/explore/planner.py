@@ -537,6 +537,7 @@ def build_explore_plan(
 
                 spots.append({
                     "id": str(p.get("id") or f"{rkey}-{pname}"),
+                    "fetopPinId": str(p.get("id") or ""),
                     "route": rkey,
                     "name": pname,
                     "type": ptype,
@@ -573,6 +574,7 @@ def build_explore_plan(
                 highlights = [it["name"] for it in item_objs if it["tier"] == best_tier][:3]
                 spots.append({
                     "id": str(p.get("id") or f"{rkey}-dg-{pname}"),
+                    "fetopPinId": str(p.get("id") or ""),
                     "route": rkey,
                     "name": pname,
                     "type": "迷宫",
@@ -615,6 +617,7 @@ def build_explore_plan(
                 best_tier = m_items[0]["tier"]
                 spots.append({
                     "id": f"{rkey}-mer-{pname}",
+                    "fetopPinId": str(p.get("id") or ""),
                     "route": rkey,
                     "name": f"{pname}（范达尔商会）",
                     "placeName": pname,
@@ -672,11 +675,21 @@ def build_explore_plan(
 
     default_route = cfg.get("defaultRoute", "dietrich")
     default_sum = routes_out[default_route]["summary"] if default_route in routes_out else {}
+    current_renown = None
+    route_cfg_path = ROOT / "config" / "route_config.json"
+    if route_cfg_path.exists():
+        try:
+            with open(route_cfg_path, encoding="utf-8") as rf:
+                current_renown = json.load(rf).get("renown")
+        except Exception:
+            current_renown = None
 
     return {
         "module": "explore",
         "schemaVersion": cfg.get("schemaVersion", 2),
         "defaultRoute": default_route,
+        "currentRenown": current_renown,
+        "materialJpNames": cfg.get("materialJpNames") or {},
         "routeOrder": [r for r in route_order if r in routes_out],
         "mapImage": "./assets/world_map.jpg",
         "mapWidth": ref.get("mapWidth", 3328),
