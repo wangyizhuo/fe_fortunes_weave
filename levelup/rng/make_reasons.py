@@ -47,6 +47,9 @@ def exam_why(p, c, mids_in_route):
     fb = (getattr(p, "first_bad_info", None) or {}).get(c)
     if fb and fb["how"] == "你指定":
         return f"你指定在第 {fb['step'] + 1} 个乱数考"
+    ov = (getattr(p, "exam_at_override", None) or {}).get(c)
+    if ov is not None:
+        return f"你指定在第 {ov} 个乱数考"
     if fb and fb["how"] == "第一个不好的乱数":
         gains = "、".join(fb.get("gains") or []) or "无"
         cls_txt = f"用{fb['best_cls']}升级" if fb.get("best_cls") else "这一级最好升级"

@@ -201,7 +201,13 @@ def simulate_fixed_exams(
         best_c = max(owned, key=val)
 
         want_skip = False
-        if allow_skips and not keep:
+        can_skip = allow_skips and not keep
+        if can_skip and need_levels is not None and max_seeds is not None:
+            rem_levels = max(0, need_levels - done)
+            rem_exams = max(0, len(exam_at) - exams_taken)
+            if (max_steps - step - 1) < (rem_levels + rem_exams):
+                can_skip = False
+        if can_skip:
             s_skip = max(
                 p.result(step, lv, c)[0] + (p.str_gain_bonus(cur_str, p.result(step, lv, c)[1]) if cur_str is not None else 0)
                 for c in owned

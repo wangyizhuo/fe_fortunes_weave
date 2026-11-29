@@ -632,7 +632,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("当前等级可直接升级", next_txt)
         self.assertIn("何时停下当前职业升级", next_txt)
         self.assertNotIn("下一次跳过", next_txt)
-        self.assertIn("用 剑客 升级到 Lv26 停下", next_txt)
+        self.assertIn("用 剑客 升级到 Lv31 停下", next_txt)
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
         self.assertIn("现有 初8/中9/上1", next_txt)
         self.assertIn("中级×1", next_txt)
@@ -643,19 +643,20 @@ class TestBrowserE2E(unittest.TestCase):
         plan_txt = page.inner_text("#view")
         self.assertNotIn("11-05 截图", plan_txt)
         self.assertNotIn("11-11 起不再要求", plan_txt)
-        self.assertIn("恶棍（Lv26，判定 58.16%）", plan_txt)
-        self.assertIn("防 +10（平均 5.8）", plan_txt)
+        self.assertIn("恶棍（Lv31，判定 81.24%）", plan_txt)
+        self.assertIn("防 +9（平均 5.8）", plan_txt)
         self.assertIn("弓箭手（Lv25", plan_txt)
         self.assertIn("弓箭手（Lv29", plan_txt)
         self.assertIn("天翼兵（Lv21", plan_txt)
         self.assertIn("Lv34 留作上级转职停止", plan_txt)
-        self.assertIn("严格更优", plan_txt)
+        self.assertIn("已确认 9/9 人 · 全部已确认", plan_txt)
         # 卡片标题应保留中英双语（迪托利希 Dietrich），而步骤引用区不出现冗余英文
         self.assertIn("迪托利希 Dietrich", plan_txt)
-        # 验证米迦艾拉改考单中级表：替换 弓箭手，明确标注「相对原已有职业」
+        # 验证米迦艾拉改考单中级表：替换 弓箭手，明确标注「相对原已有职业」与「严格更优」口径
         altmid_mi = page.text_content("#sec-altmid-michaela") or ""
         self.assertIn("替换 弓箭手", altmid_mi)
         self.assertIn("相对原已有职业", altmid_mi)
+        self.assertIn("严格更优", altmid_mi)
         # 验证「考试券总体需求统计」模块渲染（不再显示总计需要张数，库存初8/中9/上1、中级需10缺1张500G、逐人及多少级后）
         passes_txt = page.inner_text("#sec-plan-passes")
         self.assertIn("考试券总体需求统计", passes_txt)
@@ -664,7 +665,9 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("中级考试券", passes_txt)
         self.assertIn("需 10 · 现有 9", passes_txt)
         self.assertIn("缺 1（500G）", passes_txt)
-        self.assertIn("Lv26 后", passes_txt)
+        self.assertIn("Lv31 后", passes_txt)
+        self.assertIn("Lv21 后", passes_txt)
+        self.assertIn("Lv16 后", passes_txt)
         self.assertIn("预留上级考试券", passes_txt)
         self.assertIn("初 8 / 中 9 / 上 1", passes_txt)
         self.assertIn("1 张 · 500G", passes_txt)
@@ -688,24 +691,24 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(80)
         self.assertEqual(page.locator('ol.full button[data-confirm-ok]').count(), 0)
 
-        # 聚焦杨界验证「改考其他单中级对比（替 萨满巫师 -> 牧师）」、折叠式考试选择器、以及两步显式确认的提前考联动试改与确认撤销
+        # 聚焦杨界验证「改考其他单中级对比（替换 牧师 -> 萨满巫师）」、折叠式考试选择器、以及两步显式确认的提前考联动试改与确认撤销
         page.click('#who button[data-who="yokai"]')
         page.wait_for_timeout(150)
         self.assertGreater(page.locator("details.exam-pick-fold").count(), 0)
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         yk_txt = page.inner_text("#view")
-        self.assertIn("改考其他单中级对比（替换 萨满巫师", yk_txt)
-        self.assertIn("Lv26 考试", yk_txt)
-        self.assertIn("考试（到 牧师）", yk_txt)
+        self.assertIn("改考其他单中级对比（替换 牧师", yk_txt)
+        self.assertIn("Lv21 考试", yk_txt)
+        self.assertIn("考试（到 萨满巫师）", yk_txt)
         self.assertIn("想换本步更高的未考职业？", yk_txt)
-        self.assertIn("改用 牧师", yk_txt)
+        self.assertIn("改用 萨满巫师", yk_txt)
         # 点选联动试改：第一步仅展开显式预览确认框，不静默改写；第二步点击确认后生效，再点撤销也需要显式确认
-        stage_btn = page.locator('button[data-early-exam-stage][data-early-exam-cls="牧师"]').first
+        stage_btn = page.locator('button[data-early-exam-stage][data-early-exam-cls="萨满巫师"]').first
         stage_btn.click()
         page.wait_for_timeout(80)
         self.assertIn("请确认以下 2 步联动修改", page.inner_text("#view"))
         self.assertEqual(page.locator("button[data-reset-char-steps]").count(), 0, "点击预览前不应静默修改步骤")
-        page.locator('button[data-early-exam-apply][data-early-exam-cls="牧师"]').first.click()
+        page.locator('button[data-early-exam-apply][data-early-exam-cls="萨满巫师"]').first.click()
         page.wait_for_timeout(100)
         self.assertGreater(page.locator("button[data-reset-char-steps]").count(), 0)
         page.locator("button[data-reset-char-steps]").first.click()
@@ -714,13 +717,10 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(100)
         self.assertEqual(page.locator("button[data-reset-char-steps]").count(), 0)
 
-        # 聚焦艾丝梅拉尔达：同终点等级 + 同乱数上限下与基准新旧一致（不再出现误导性的斗拳手方案框）；「展开所有等级」不勾已完成、不展开考试步骤与「改为考试」折叠；同分步无无用提前考按钮
-        page.click('#who button[data-who="dietrich"]')
+        # 全员 9/9 路线均已新旧一致，#plan 不应再残留待决方案对比框
+        page.click('#who button[data-who=""]')
         page.wait_for_timeout(120)
-        dt_dec_txt = page.inner_text("#sec-decision-dietrich")
-        self.assertIn("同到 Lv37", dt_dec_txt)
-        self.assertIn("对比口径", dt_dec_txt)
-        self.assertIn("乱数消耗", dt_dec_txt)
+        self.assertEqual(page.locator('[id^="sec-decision-"]').count(), 0, "全员 9/9 已新旧一致，不应再出现待决方案框")
         page.click('#who button[data-who="esmeralda"]')
         page.wait_for_timeout(150)
         self.assertEqual(page.locator("#sec-decision-esmeralda").count(), 0, "艾丝梅拉尔达已新旧一致，不应再出现误导性斗拳手方案框")
@@ -787,12 +787,13 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(120)
         yk_opts_txt = page.inner_text("#view")
         self.assertNotIn("7.5 分", yk_opts_txt)
-        self.assertIn("加权 8 分", yk_opts_txt)
+        self.assertIn("Lv21 牧师 中级", yk_opts_txt)
+        self.assertIn("10 加权分", yk_opts_txt)
 
-        # 6) 我的决定（#mine）：验证角色排序同序、新路线方案选择需显式点击确认键、展开 9 项具体能力差、Plan Mode 内联批注与持久化
+        # 6) 我的决定（#mine）：验证全员 9/9 新旧一致排序同序、备注改动需显式点击确认键、Plan Mode 内联批注与持久化
         page.click('#who button[data-who=""]')
         page.click('#routeTabs a[data-v="mine"]')
-        page.wait_for_selector('input[data-rpick="努蒂奴"]')
+        page.wait_for_selector('article[data-rp-char="努蒂奴"]')
         mine_chars = page.evaluate("""() => [...document.querySelectorAll('article[data-rp-char]')].map(el => el.dataset.rpChar)""")
         self.assertEqual(
             mine_chars,
@@ -800,18 +801,20 @@ class TestBrowserE2E(unittest.TestCase):
         )
         mine_txt = page.inner_text("#view")
         self.assertIn("新路线方案选择与确认", mine_txt)
-        self.assertIn("防+3", mine_txt)
+        self.assertIn("已确认 9 / 9 人", mine_txt)
+        self.assertIn("新旧一致：Lv31 考恶棍", mine_txt)
         self.assertIn("新旧一致：Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次", mine_txt)
         self.assertIn("新旧一致：Lv29 考弓箭手 + 跳过 1 次", mine_txt)
-        self.assertIn("需提前 NS Online S/L 实测", mine_txt)
+        self.assertIn("新旧一致：Lv21 考牧师", mine_txt)
+        self.assertIn("新旧一致：Lv16 考重装步兵", mine_txt)
         self.assertIn("Plan Mode 批注：已开启", mine_txt)
-        # 点选单选框仅暂存草稿，不会立即保存，点击「✓ 确认保存选择」后才生效并持久化
-        page.click('input[data-rpick="努蒂奴"][value="safe_fallback"]')
+        # 修改备注草稿未点确认键前不会立即持久化，点击「✓ 确认保存选择」后才写入 localStorage
+        page.fill('input[data-rpick-note="努蒂奴"]', "实机 S/L 8% 已通过")
         page.wait_for_selector('button[data-rpick-save="努蒂奴"]')
-        self.assertNotIn("你已选择：Lv18 考重装步兵", page.inner_text("#view"), "仅点选单选框未点确认键前不应直接保存")
+        stored_before = page.evaluate("""() => (JSON.parse(localStorage.getItem("route-state2") || "{}").routeNotes || {})["努蒂奴"] || "" """)
+        self.assertEqual(stored_before, "", "未点击确认保存前不应直接写入备注")
         page.click('button[data-rpick-save="努蒂奴"]')
         page.wait_for_timeout(100)
-        self.assertIn("你已选择：Lv18 考重装步兵", page.inner_text("#view"))
 
         # Plan Mode 内联批注：打开法毕欧卡片批注、验证定位与版本号显示、输入并保存、刷新确认持久化
         page.click('button[data-cmt-open="char:法毕欧"]')
@@ -824,15 +827,14 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("#mine", saved_txt)
         self.assertIn("待处理 1", saved_txt)
 
-        # 重新打开页面确认方案选择 + Plan Mode 批注均已保存在浏览器 localStorage
+        # 重新打开页面确认备注确认保存 + Plan Mode 批注均已保存在浏览器 localStorage
         page2 = ctx.new_page()
         page.close()
         page = page2
         on_err(page)
         page = self._goto_safe(ctx, page, f"{self.base_url}#mine", on_err)
-        page.wait_for_selector('input[data-rpick="努蒂奴"]')
-        self.assertTrue(page.is_checked('input[data-rpick="努蒂奴"][value="safe_fallback"]'))
-        self.assertIn("你已选择：Lv18 考重装步兵", page.inner_text("#view"))
+        page.wait_for_selector('input[data-rpick-note="努蒂奴"]')
+        self.assertEqual(page.input_value('input[data-rpick-note="努蒂奴"]'), "实机 S/L 8% 已通过")
         self.assertIn("法毕欧我要萨满精通", page.inner_text("#view"))
 
         # 展开批注清单抽屉验证展示与解决
@@ -840,11 +842,11 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(80)
         self.assertIn("法毕欧（P1）", page.inner_text(".pm-drawer"))
 
-        # 模拟旧快照遗留 localStorage（无 progShotKey 且杨界第 7 步被覆盖为诅咒师）-> 刷新后自动清理，不再误报「前面没有考到它」
+        # 模拟旧快照遗留 localStorage（无 progShotKey 且杨界第 2 步考试被覆盖为诅咒师）-> 刷新后自动清理，不再误报「前面没有考到它」
         page.evaluate("""() => {
             const cur = JSON.parse(localStorage.getItem("route-state2") || "{}");
             delete cur.progShotKey;
-            cur.prog = { ...(cur.prog || {}), "yokai:7": { choice: "诅咒师" } };
+            cur.prog = { ...(cur.prog || {}), "yokai:2": { choice: "诅咒师" } };
             localStorage.setItem("route-state2", JSON.stringify(cur));
         }""")
         page = self._goto_safe(ctx, page, f"{self.base_url}#next", on_err)
