@@ -92,12 +92,12 @@
     const shortName = sp.name.replace(/（(?:范|旺)达尔商会）/g, "·商会");
     const labelText = `${shortName}${hiText}`;
     const showThisLabel = showLabels && (isSel || (!visited && (isP0 || (isP1 && sp.score >= 70))));
-    const boxW = Math.min(265, Math.max(96, labelText.length * 16 + 20));
+    const boxW = Math.min(370, Math.max(96, labelText.length * 18 + 28));
     // 右半图把标签放到左边避免裁切
     const flipLeft = sp.x > 2550;
     const lx = flipLeft ? -(r + 10 + boxW) : (r + 10);
     const labelSvg = showThisLabel
-      ? `<g class="exp-lbl" pointer-events="none">
+      ? `<g class="exp-lbl">
           <rect x="${lx}" y="-19" width="${boxW}" height="36" rx="8" fill="rgba(15,23,42,0.90)" stroke="${isSel ? "#facc15" : fill}" stroke-width="${isSel ? 3.5 : 2.2}"/>
           <text x="${lx + 11}" y="6" fill="#ffffff" font-size="18" font-weight="700">${U.esc(labelText)}</text>
         </g>`
@@ -161,15 +161,7 @@
     </div>`;
   }
 
-  function renderBarterBoard(bs, query, allSpots, state, linkCtx) {
-    if (!bs || !bs.entries || !bs.entries.length) return "";
-    const lc = linkCtx || {};
-    const matJpMap = lc.materialJpNames || {};
-    const mats = bs.materials || [];
-    const lackMats = mats.filter(m => m.hasShortage);
-    const curQ = String(query || "").trim();
-
-    // 按采集素材名索引当前路线的地图点位，用于「一键定位到地图」交叉验证
+  function buildSpotsByMat(allSpots) {
     const spotsByMat = new Map();
     for (const sp of allSpots || []) {
       if (sp.type === "商会" || sp.type === "迷宫") continue;
@@ -179,27 +171,81 @@
         spotsByMat.get(it.name).push(sp);
       }
     }
+    return spotsByMat;
+  }
+
+  function renderPlaceJumpHtml(allSpots, place) {
+    const sp = EL.findSpotByPlace(allSpots, place, true);
+    if (!sp) return `<span class="hint">${U.esc(place || "—")}</span>`;
+    const extUrl = sp.fwMapUrl || fwPlaceUrl(place);
+    return `<button type="button" class="exp-place-btn" data-exp-focus="${U.esc(sp.id)}" title="点击在本站地图居中并选中「${U.esc(sp.name)}」">📍 ${U.esc(place)}</button> <a class="exp-ext-mini" href="${U.esc(extUrl)}" target="_blank" rel="noopener" title="在 fire-emblem-fw.site 交互地图定位「${U.esc(place)}」">外图↗</a>`;
+  }
+
+  function renderQuickActionStrip(bs, query, allSpots, routeKey) {
+    if (!bs || !bs.entries || !bs.entries.length) return "";
+    const spotsByMat = buildSpotsByMat(allSpots);
+    const mats = bs.materials || [];
+    const lackMats = mats.filter(m => m.hasShortage);
+    const curQ = String(query || "").trim();
+
+    const readyNow = (bs.entries || []).filter(e => e.canExchangeNow && !e.done && (e.priority === "P0" || e.priority === "P1"));
+    const readyHtml = readyNow.length
+      ? `<div class="exp-ready-bar" data-exp-ready-bar>
+          <span class="exp-ready-tag">✅ 现可直接兑换（材料已够）</span>
+          <div class="exp-ready-list">${readyNow.map(e => {
+            const costStr = (e.cost || []).map(c => `${c.mat} ${c.have}/${c.qty}`).join(" + ");
+            return `<span class="exp-ready-item"><span class="exp-tier t-${U.esc(e.priority)}">${U.esc(e.priority)}</span> <b>${U.esc(e.item)}</b>（${U.esc(costStr)}）@ ${renderPlaceJumpHtml(allSpots, e.place)}</span>`;
+          }).join("")}</div>
+        </div>`
+      : "";
 
     const matBtns = lackMats.map(m => {
       const isP0 = m.shortageTier === "P0";
       const lackN = isP0 ? m.lackP0 : m.lackP01;
       const on = curQ === m.material;
       const cls = isP0 ? "t-P0" : "t-P1";
+      const cnt = (spotsByMat.get(m.material) || []).length;
       return `<button type="button" class="pill${on ? " on" : ""}" data-exp-mat="${U.esc(m.material)}" title="${U.esc(m.reason)}">
-        <span class="exp-tier ${cls}">${U.esc(m.shortageTier)}</span> ${U.esc(m.material)} <b>缺${lackN}</b><small style="opacity:.8">（${m.dietrichSpots.length}处）</small>
+        <span class="exp-tier ${cls}">${U.esc(m.shortageTier)}</span> ${U.esc(m.material)} <b>缺${lackN}</b><small style="opacity:.8">（${cnt}处）</small>
       </button>`;
     }).join("");
+
+    const routeHint = routeKey !== "dietrich"
+      ? `<span class="cat-pill" style="margin-left:6px">以下库存缺口按当前迪线存档参考</span>`
+      : "";
+
+    return `<section class="alerts" style="margin-top:10px">
+      ${readyHtml}
+      <div class="sk-filter-row" style="margin-top:${readyHtml ? "8px" : "0"}">
+        <span class="sk-flbl">缺口直达</span>
+        <div class="pills">
+          ${matBtns}
+          ${curQ ? `<button type="button" class="btn ghost" data-exp-mat="">清除素材聚焦</button>` : ""}
+          ${routeHint}
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function renderBarterBoard(bs, query, allSpots, state, routeKey) {
+    if (!bs || !bs.entries || !bs.entries.length) return "";
+    const mats = bs.materials || [];
+    const curQ = String(query || "").trim();
+    const spotsByMat = buildSpotsByMat(allSpots);
 
     // 采集材料缺口交叉验证总表：展示所有 P0/P1 涉及的采集材料（含 P0 缺口、P1 缺口与 P0 库存已够项，方便核对）
     const activeMats = mats.filter(m => m.hasShortage || m.needP0 > 0);
     const matGapRows = activeMats.map(m => {
       const isP0Lack = m.lackP0 > 0;
       const isP1Lack = !isP0Lack && m.lackP01 > 0;
+      const readyUses = (m.uses || []).filter(u => (bs.entries || []).some(e => !e.done && e.canExchangeNow && e.item === u.item && e.place === u.place));
       const badge = isP0Lack
         ? `<span class="exp-tier t-P0">P0 缺 ${m.lackP0}</span>`
         : isP1Lack
           ? `<span class="exp-tier t-P1">P1 缺 ${m.lackP01}</span>`
-          : `<span class="tag ok">✓ P0 已够</span>`;
+          : readyUses.length
+            ? `<span class="tag ok">✅ 可直接换</span>`
+            : `<span class="tag ok">✓ P0 已够</span>`;
 
       const creditHtml = m.credit > 0
         ? `<br><small class="ok">+${m.credit} 可换（${U.esc(m.creditNote || "商会直换")}）</small>`
@@ -210,27 +256,21 @@
         m.needAll > m.needP01 ? `<small class="hint">（含P2共${m.needAll}）</small>` : "",
       ].filter(Boolean).join(" · ");
 
-      const renderPlaceBtn = place => {
-        const sp = EL.findSpotByPlace(allSpots, place, true);
-        if (!sp) return `<span class="hint">${U.esc(place || "—")}</span>`;
-        return `<button type="button" class="exp-place-btn" data-exp-focus="${U.esc(sp.id)}" title="点击在本站地图居中并选中「${U.esc(sp.name)}」">📍 ${U.esc(place)}</button> <a class="exp-ext-mini" href="${U.esc(fwPlaceUrl(place))}" target="_blank" rel="noopener" title="在 fire-emblem-fw.site 交互地图定位「${U.esc(place)}」">外图↗</a>`;
-      };
-
       const usesHtml = (m.uses || []).map(u => {
         const pBadge = `<span class="exp-tier t-${U.esc(u.priority)}">${U.esc(u.priority)}</span>`;
         const wBadge = u.weaponTier ? ` <span class="ctier ctier-${U.esc(u.weaponTier)}">${U.esc(u.weaponTier)}</span>` : "";
-        return `<div class="exp-use-line">${pBadge}${wBadge} <b>${U.esc(u.item)}</b> ×${u.qty} <span class="hint">@</span> ${renderPlaceBtn(u.place)}</div>`;
+        return `<div class="exp-use-line">${pBadge}${wBadge} <b>${U.esc(u.item)}</b> ×${u.qty} <span class="hint">@</span> ${renderPlaceJumpHtml(allSpots, u.place)}</div>`;
       }).join("") || `<span class="hint">—</span>`;
 
       const spotHits = spotsByMat.get(m.material) || [];
       const spotBtns = spotHits.slice(0, 6).map(sp =>
-        `<button type="button" class="exp-spot-chip${curQ === m.material ? " on" : ""}" data-exp-focus="${U.esc(sp.id)}" title="点击在下方地图居中并选中「${U.esc(sp.name)}」">📍 #${sp.rank} ${U.esc(sp.name)}</button>`
+        `<button type="button" class="exp-spot-chip${curQ === m.material ? " on" : ""}" data-exp-focus="${U.esc(sp.id)}" title="点击在上方地图居中并选中「${U.esc(sp.name)}」">📍 #${sp.rank} ${U.esc(sp.name)}</button>`
       ).join("");
       const moreSpots = spotHits.length > 6
         ? ` <button type="button" class="exp-spot-chip" data-exp-mat="${U.esc(m.material)}">地图筛全 ${spotHits.length} 处…</button>`
         : "";
       const buyHtml = m.buyNote ? `<div class="hint" style="margin-top:3px">💡 ${U.esc(m.buyNote)}</div>` : "";
-      const noSpotHint = !spotHits.length ? `<span class="hint">${m.buyNote ? "直接商会/商人获取" : "当前路线地图暂无采集点"}</span>` : "";
+      const noSpotHint = !spotHits.length ? `<span class="hint">${m.buyNote ? "直接商会/商人获取" : "非本线采集点（外图搜素材将切其他主角线）"}</span>` : "";
 
       return `<tr class="${isP0Lack ? "exp-gap-p0" : isP1Lack ? "exp-gap-p1" : ""}">
         <td>${badge}</td>
@@ -251,22 +291,23 @@
     const changedText = changedList.map(e =>
       `<b>${U.esc(e.item)}</b>（${U.esc(e.changeReason)}）`
     ).join(" · ");
-
-    const renderEntryPlaceBtn = place => {
-      const sp = EL.findSpotByPlace(allSpots, place, true);
-      if (!sp) return U.esc(place || "—");
-      return `<button type="button" class="exp-place-btn" data-exp-focus="${U.esc(sp.id)}" title="点击在本站地图居中并选中「${U.esc(sp.name)}」">📍 ${U.esc(place)}</button> <a class="exp-ext-mini" href="${U.esc(fwPlaceUrl(place))}" target="_blank" rel="noopener" title="在 fire-emblem-fw.site 交互地图定位「${U.esc(place)}」">外图↗</a>`;
-    };
+    const doneItems = (bs.entries || []).filter(e => e.done).map(e => e.item);
+    const metP0Mats = mats.filter(m => !m.hasShortage && m.needP0 > 0).map(m => m.material);
+    const dynamicRuleLine = [
+      changedText ? `🔄 <b>优先级调整：</b>${changedText}` : "",
+      doneItems.length ? `已换完的 <b>${U.esc(doneItems.join(" / "))}</b>` : "",
+      metP0Mats.length ? `P0 库存已够的 <b>${U.esc(metP0Mats.join(" / "))}</b> 自动移出地图红标` : "",
+    ].filter(Boolean).join("；");
 
     const rows = (bs.entries || []).map(e => {
       const pCls = e.done ? "" : `t-${U.esc(e.priority)}`;
       const wBadge = e.weaponTier ? `<span class="ctier ctier-${U.esc(e.weaponTier)}">${U.esc(e.weaponTier)}</span> ` : "";
-      const chgBadge = e.changed ? `<span class="cat-pill" style="background:#fef3c7;color:#92400e">${U.esc(e.origPriority)}→${U.esc(e.priority)}</span>` : "";
+      const chgBadge = e.changed ? `<span class="cat-pill exp-chg-pill">${U.esc(e.origPriority)}→${U.esc(e.priority)}</span>` : "";
       const costStr = (e.cost || []).map(c => `${c.mat}×${c.qty}（有${c.have}）`).join("；");
       return `<tr class="${e.done ? "exp-row vis" : ""}">
         <td>${e.done ? `<span class="cat-pill">已换</span>` : `<span class="exp-tier ${pCls}">${U.esc(e.priority)}</span>`} ${chgBadge}</td>
         <td>${wBadge}<b>${U.esc(e.item)}</b> <span class="hint">${U.esc(e.type)}</span></td>
-        <td>${renderEntryPlaceBtn(e.place)}</td>
+        <td>${renderPlaceJumpHtml(allSpots, e.place)}</td>
         <td>${U.esc(costStr)}</td>
         <td><b>${U.esc(e.lackText)}</b></td>
         <td class="hint">${U.esc(e.note)}</td>
@@ -276,28 +317,21 @@
     const cnt = bs.counts || {};
     const PM = root.FE.ui && root.FE.ui.planMode;
     const cmtBtn = PM ? PM.renderCommentBtn(state, "explore:barter", "探索规划 · 范达尔商会置换表", { compact: true }) : "";
-    return `<section class="card" style="margin-top:10px" data-cmt-target="explore:barter" data-cmt-label="探索规划 · 范达尔商会置换表">
+    return `<section class="card" style="margin-top:12px" data-cmt-target="explore:barter" data-cmt-label="探索规划 · 范达尔商会置换表">
       <div class="ch"><div class="ct">
-        <h3>📦 采集材料缺口交叉验证 &amp; 范达尔商会置换表（${U.esc(bs.snapshotDate || "")} 库存）</h3>
+        <h3>📦 采集材料缺口交叉验证 &amp; 范达尔商会置换表（${U.esc(bs.snapshotDate || "")} 库存${routeKey !== "dietrich" ? " · 迪线存档" : ""}）</h3>
         <span class="r">
           <span class="exp-tier t-P0">P0×${cnt.P0 || 0}</span>
           <span class="exp-tier t-P1">P1×${cnt.P1 || 0}</span>
           <span class="exp-tier t-P2">P2×${cnt.P2 || 0}</span>
           <span class="cat-pill">已换 ${cnt.done || 0}</span>
-          ${bs.sheetUrl ? `<a class="btn ghost" href="${U.esc(bs.sheetUrl)}" target="_blank" rel="noopener">原 Google Sheet ↗</a>` : ""}
+          ${bs.sheetUrl ? `<a class="btn ghost" href="${U.esc(bs.sheetUrl)}" target="_blank" rel="noopener" title="个人 Google Sheet（需本人账号权限）">原表（私有）↗</a>` : ""}
           ${cmtBtn}
         </span>
       </div></div>
       <div class="sec">
-        ${changedText ? `<p class="hint" style="margin:0 0 8px">🔄 <b>优先级调整：</b>${changedText}；已换完的 <b>巨人戒指 / 必圣宝珠</b> 素材（辉光鱼/赤金拜/红烁）及 P0 库存已够的 <b>太阳果 / 金鳟 / 铁枪用津吉</b> 自动移出地图红标。</p>` : ""}
-        <div class="sk-filter-row" style="margin-top:0">
-          <span class="sk-flbl">缺口直达</span>
-          <div class="pills">
-            ${matBtns}
-            ${curQ ? `<button type="button" class="btn ghost" data-exp-mat="">清除素材聚焦</button>` : ""}
-          </div>
-        </div>
-        <div class="scroll" style="margin-top:10px">
+        ${dynamicRuleLine ? `<p class="hint" style="margin:0 0 8px">${dynamicRuleLine}。</p>` : ""}
+        <div class="scroll">
           <table class="exp-tbl exp-gap-tbl">
             <thead>
               <tr>
@@ -479,8 +513,20 @@
       ? `<div class="exp-toast">${U.esc(state.exploreFeedback)}</div>`
       : "";
 
+    const emptySpotMsg = (() => {
+      const qTrim = String(query || "").trim();
+      const matchedDone = qTrim && data.barterSummary && (data.barterSummary.entries || []).find(e => e.done && e.item.includes(qTrim));
+      if (matchedDone) {
+        return `<p class="txt">「<b>${U.esc(matchedDone.item)}</b>」已在 <b>${U.esc(matchedDone.place)}范达尔商会</b> 换完（库存 0）；如需更多，请前往 <a href="#items">道具 / 商店页（#items）</a> 搜索「${U.esc(matchedDone.item)}」查看全服城镇武器屋最低价直购。</p>`;
+      }
+      if (qTrim) {
+        return `<p class="hint">当前地图筛选未命中「${U.esc(qTrim)}」；可勾选更多优先级/点位类型，或去 <a href="#items">道具 / 商店页（#items）</a> 检索城镇商店与以物易物。</p>`;
+      }
+      return `<p class="hint">当前筛选条件没有命中点位，请勾选更多优先级或点位类型。</p>`;
+    })();
+
     return `
-      <p class="lede">在本站高清大地图上叠加<b>P0 必抢孤品 → P1 强力兑换/矿 → P2 常规食材</b>标记（仅按钮＋/－缩放，滚轮正常滚页），点击置换表任意地点可在本站居中定位，并附带可用的 <code>fire-emblem-fw.site</code> 素材/地点直达链接（当前名声 Lv${U.esc(data.currentRenown || "?")}），支持勾选已采集与导出离线高清标记图。</p>
+      <p class="lede">在本站高清大地图上叠加<b>P0 必抢孤品 → P1 强力兑换/矿 → P2 常规食材</b>标记（仅按钮＋/－缩放，滚轮正常滚页），点击地图标记或置换表任意地点可在本站居中定位，外链采用 <code>fire-emblem-fw.site</code> 路线锁定点位（<code>#&lt;route&gt;:&lt;id&gt;</code>）与素材检索（<code>#q:</code>），支持勾选已采集与导出离线高清标记图（当前名声 Lv${U.esc(data.currentRenown || "?")}）。</p>
 
       <section class="alerts exp-ctrl">
         <div class="sk-filter-row"><span class="sk-flbl">主角路线</span><div class="pills">${routeBtns}</div></div>
@@ -488,7 +534,7 @@
         <div class="sk-filter-row"><span class="sk-flbl">优先级</span><div class="skill-cbs">${tierChecks}</div></div>
         <div class="sk-filter-row"><span class="sk-flbl">点位类型</span><div class="skill-cbs">${typeChecks}</div></div>
         <div class="toolbar" style="margin:6px 0 0">
-          <input type="search" id="expSearch" data-exp-q value="${U.esc(query)}" placeholder="搜地名、素材（尤那魅 / 挪亚果 / 恩黎艾特 / 青津吉 / 亚尔玛梅托 / 奥利哈钢）或目标（雷电剑 / 伏力萨 / 屠马弓 / 指南书）…">
+          <input type="search" id="expSearch" data-exp-q value="${U.esc(query)}" placeholder="搜地名、素材（尤那魅 / 挪亚果 / 恩黎艾特 / 亚尔玛梅托 / 奥利哈钢）或目标（雷电剑 / 伏力萨 / 屠马弓 / 指南书）…">
           <label class="chk"><input type="checkbox" data-exp-opt="onlyBarterLack"${onlyBarterLack ? " checked" : ""}> 只看商会实测缺口</label>
           <label class="chk"><input type="checkbox" data-exp-opt="labels"${showLabels ? " checked" : ""}> 常驻醒目标签</label>
           <label class="chk"><input type="checkbox" data-exp-opt="stations"${showStations ? " checked" : ""}> 驿站路标</label>
@@ -506,7 +552,7 @@
         ${feedback}
       </section>
 
-      ${renderBarterBoard(data.barterSummary, query, allSpots, state)}
+      ${renderQuickActionStrip(data.barterSummary, query, allSpots, routeKey)}
 
       <section class="exp-stage">
         <div class="exp-hud">
@@ -540,6 +586,8 @@
         ${renderSelectedCard(selectedSpot, !!(selectedSpot && visitedMap[selectedSpot.id]), state.pendingConfirm)}
       </section>
 
+      ${renderBarterBoard(data.barterSummary, query, allSpots, state, routeKey)}
+
       <section class="card" style="margin-top:12px" data-cmt-target="explore:spots:${U.esc(routeKey)}" data-cmt-label="探索规划 · ${U.esc(routeObj.name)}优先级清单">
         <div class="ch"><div class="ct">
           <h3>${U.esc(routeObj.name)} · 按采集优先级排序清单（共 ${filtered.length} 处）</h3>
@@ -549,7 +597,7 @@
           ${filtered.length ? `<div class="scroll"><table class="exp-tbl">
             <thead><tr><th>#</th><th>优先级</th><th>地点与最近驿站</th><th>类型</th><th>核心产出与兑换用途</th><th>进度</th><th>定位</th></tr></thead>
             <tbody>${tableRows}</tbody>
-          </table></div>` : `<p class="hint">当前筛选条件没有命中点位，请勾选更多优先级或点位类型。</p>`}
+          </table></div>` : emptySpotMsg}
         </div>
       </section>
 

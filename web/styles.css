@@ -461,7 +461,10 @@ th.grp { text-align: center; border-bottom: 1px solid var(--line); } td.cur, th.
 .ctier-A, .pill.ctier-A.on { background: #fef0d5; color: #a15206; border-color: #f3c476; }
 .ctier-B, .pill.ctier-B.on { background: #e0f2fe; color: #075985; border-color: #93c5fd; }
 .ctier-C, .pill.ctier-C.on { background: #eceef1; color: #475569; border-color: #cbd5e1; }
-.ctier-D, .pill.ctier-D.on { background: #f3f4f6; color: #94a3b8; border-color: #d1d5db; }
+.ctier-D, .pill.ctier-D.on { background: #f3f4f6; color: #475569; border-color: #cbd5e1; }
+@media (prefers-color-scheme: dark) {
+  .ctier-D, .pill.ctier-D.on { background: #334155; color: #e2e8f0; border-color: #475569; }
+}
 
 /* 下一步总览表（按 P0→P1→P2 排序，立刻操作 / 可直接升级分表互斥展示，固定列宽对齐并彻底防溢出） */
 .next-grp-title { margin: 12px 0 6px; padding: 5px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
@@ -551,8 +554,8 @@ a.sk-char-link:hover { border-color: var(--accent-ink); background: var(--tint);
 .exp-hud-legend .dot.dg { background: #7c3aed; border-radius: 2px; transform: rotate(45deg); }
 .exp-hud-legend .dot.mer { background: #b45309; border-radius: 3px; }
 .exp-hud-legend .dot.stn { background: #0f766e; border-radius: 3px; }
-.exp-canvas-wrap { position: relative; background: #0b1b33; cursor: grab; overflow: hidden; user-select: none; touch-action: none; }
-.exp-canvas-wrap.dragging { cursor: grabbing; }
+.exp-canvas-wrap { position: relative; background: #0b1b33; cursor: grab; overflow: hidden; user-select: none; touch-action: pan-y; }
+.exp-canvas-wrap.dragging { cursor: grabbing; touch-action: none; }
 .exp-svg { display: block; width: 100%; height: auto; max-height: 76vh; }
 .exp-pin { cursor: pointer; }
 .exp-pin:hover { filter: brightness(1.12); }
@@ -570,9 +573,13 @@ a.sk-char-link:hover { border-color: var(--accent-ink); background: var(--tint);
 .exp-tier { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 4px; }
 .exp-items-list { display: grid; gap: 5px; margin-top: 8px; }
 .exp-item-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 13px; padding: 4px 8px; border-radius: 6px; background: var(--bg); }
+.exp-item-row .exp-ext-mini { margin-left: auto; }
 .exp-ex { font-size: 12px; color: var(--good); font-weight: 600; }
-.exp-ext-mini { font-size: 11.5px; color: var(--accent-ink); text-decoration: none; margin-left: auto; }
-.exp-ext-mini:hover { text-decoration: underline; }
+.exp-ready-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--good) 45%, var(--line)); background: var(--good-bg); }
+.exp-ready-tag { font-size: 12.5px; font-weight: 800; color: var(--good); white-space: nowrap; }
+.exp-ready-list { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 13px; }
+.exp-ready-item { display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.exp-chg-pill { background: #fef3c7; color: #92400e; }
 .exp-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
 .exp-tbl th, .exp-tbl td { padding: 7px 9px; border-top: 1px solid var(--line); vertical-align: top; text-align: left; }
 .exp-tbl td { white-space: normal; }
@@ -588,6 +595,13 @@ a.sk-char-link:hover { border-color: var(--accent-ink); background: var(--tint);
 .skill-cb.exp-cb-P0.on { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
 .skill-cb.exp-cb-P1.on { border-color: #ea580c; background: #ffedd5; color: #9a3412; }
 .skill-cb.exp-cb-P2.on { border-color: #2563eb; background: #dbeafe; color: #1e40af; }
+.skill-cb.exp-cb-P0.on small, .skill-cb.exp-cb-P1.on small, .skill-cb.exp-cb-P2.on small { color: inherit; opacity: .9; }
+@media (prefers-color-scheme: dark) {
+  .skill-cb.exp-cb-P0.on { background: rgba(220, 38, 38, .26); border-color: #f87171; color: #fecaca; }
+  .skill-cb.exp-cb-P1.on { background: rgba(234, 88, 12, .26); border-color: #fb923c; color: #fed7aa; }
+  .skill-cb.exp-cb-P2.on { background: rgba(37, 99, 235, .28); border-color: #60a5fa; color: #bfdbfe; }
+  .exp-chg-pill { background: rgba(245, 158, 11, .24); color: #fde68a; }
+}
 
 /* 探索规划：采集材料缺口交叉验证总表 */
 .exp-gap-tbl th { font-size: 12px; color: var(--muted); background: var(--bg); }
@@ -748,7 +762,7 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 
 /* 全站双语英文副名（角色 / 职业 / 技能统一淡色次级排版） */
 .ent-en { font-size: 0.8em; font-weight: 400; color: var(--muted); font-family: var(--sans); letter-spacing: 0; }
-.who button[aria-pressed="true"] .ent-en { color: rgba(255, 255, 255, .82); }
+.who button[aria-pressed="true"] .ent-en { color: color-mix(in srgb, var(--accent-ink) 80%, transparent); }
 .cls-name .ent-en { display: inline-block; font-size: 11px; line-height: 1.2; margin-top: 1px; }
 
 /* 行内紧凑批注按钮 */
@@ -776,6 +790,22 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .seed-best-line { margin-top: 3px; line-height: 1.5; }
 .seed-best { display: inline; overflow-wrap: anywhere; word-break: break-word; }
 
+/* 职业图鉴（升职数据）：骑兵 / 战车坐骑与亲密度选项栏及双倍奖励标识 */
+.cls-mount-bar { margin: 6px 0 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line)); background: var(--tint); display: flex; flex-direction: column; gap: 6px; }
+.cls-mount-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cls-mount-field { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.cls-mount-field select { padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 12.5px; }
+.cls-mount-meta { font-size: 12.5px; line-height: 1.5; color: var(--ink); }
+.cls-chariot-hi { color: var(--accent-ink); }
+.cls-mount-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+.cls-chariot-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+.cls-mb-cell { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.cls-mb-sup { font-size: 10px; font-weight: 700; color: var(--accent-ink); margin-left: 1px; }
+@media (prefers-color-scheme: dark) {
+  .cls-mount-badge { background: #0c4a6e; color: #e0f2fe; border-color: #38bdf8; }
+  .cls-chariot-badge { background: #78350f; color: #fef3c7; border-color: #f59e0b; }
+}
+
 /* 窄屏（手机 ≤640px）响应式优化：压缩顶栏占高，职业表仅固定职业名列以免遮挡右侧数值 */
 @media (max-width: 640px) {
   .domains a small, .tabs a small { display: none; }
@@ -784,7 +814,7 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
   .pm-tip { display: none; }
   .next-tbl { table-layout: auto; min-width: 680px; }
   .cls-tier-th, .cls-tier-cell { position: static !important; left: auto !important; }
-  .cls-name, .cls-sticky-th { left: 0 !important; min-width: 5.5em; max-width: 118px; }
-  .cls-name b { font-size: 12.5px; }
+  .cls-name, .cls-sticky-th { left: 0 !important; min-width: 4.8em; max-width: 98px; }
+  .cls-name b { font-size: 12px; }
   .cmt-float-composer { right: 8px; left: 8px; bottom: 8px; width: auto; }
 }

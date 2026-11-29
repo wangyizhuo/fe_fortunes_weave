@@ -88,11 +88,84 @@ def compute_class_stat_profiles(raw_list: list[dict[str, Any]]) -> dict[str, dic
     return profiles
 
 
+DEFAULT_GROWTH_DATA_PATH = ROOT / "levelup" / "rng" / "growth_data.json"
+DEFAULT_ROUTE_CONFIG_PATH = ROOT / "config" / "route_config.json"
+
+MOUNT_TYPE_ORDER: tuple[str, ...] = ("马", "欧鲁尼乌斯", "飞马", "巴乌", "战象")
+
+
+def _load_mount_catalog(
+    growth_path: Path = DEFAULT_GROWTH_DATA_PATH,
+    route_cfg_path: Path = DEFAULT_ROUTE_CONFIG_PATH,
+) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    """从 growth_data.json 与 config/route_config.json 读取职业坐骑倍率、全部坐骑亲密度表与当前默认坐骑。"""
+    class_mount_map: dict[str, dict[str, Any]] = {}
+    mounts_list: list[dict[str, Any]] = []
+    default_sel: dict[str, Any] = {"mountId": "", "bondLevel": 4, "owner": "", "mountName": ""}
+
+    if growth_path.exists():
+        gd = json.loads(growth_path.read_text(encoding="utf-8"))
+        for cname, cinfo in (gd.get("classes") or {}).items():
+            mtype = str(cinfo.get("mount") or "")
+            mx = int(cinfo.get("mountX") or (1 if mtype else 0)) if mtype else 0
+            class_mount_map[cname] = {"mountType": mtype, "mountMultiplier": mx}
+
+        type_rank = {t: i for i, t in enumerate(MOUNT_TYPE_ORDER)}
+        for mid, minfo in (gd.get("mounts") or {}).items():
+            stages_raw = minfo.get("growthStages") or []
+            # 跳过全 0 的默认基础坐骑（无加成，前端已有「不计坐骑（裸职业）」选项）
+            if not any(any(v != 0 for v in st) for st in stages_raw):
+                continue
+            stages_dict = [
+                {STAT_KEYS[i]: int(st[i]) for i in range(len(STAT_KEYS))}
+                for st in stages_raw
+            ]
+            mounts_list.append({
+                "id": mid,
+                "name": minfo.get("name") or mid,
+                "type": minfo.get("type") or "",
+                "growthStages": stages_dict,
+                "growthStagesVec": [[int(v) for v in st] for st in stages_raw],
+            })
+        mounts_list.sort(key=lambda x: (type_rank.get(x["type"], 99), 0 if "ロシナン" in x["id"] else 1, x["name"]))
+
+    if route_cfg_path.exists():
+        rcfg = json.loads(route_cfg_path.read_text(encoding="utf-8"))
+        shot_key = rcfg.get("shotKey") or "shot_1125"
+        mount_cfg = rcfg.get("mount") or {}
+        cur_stats_path = ROOT / "levelup" / "rng" / "current_stats.json"
+        cur_stats = json.loads(cur_stats_path.read_text(encoding="utf-8")) if cur_stats_path.exists() else {}
+        for owner, mobj in mount_cfg.items():
+            mid = mobj.get("id") or ""
+            th = sorted(mobj.get("levelThresholds") or [], key=lambda r: int(r.get("minLevel", 0)), reverse=True)
+            owner_rec = cur_stats.get(owner) or {}
+            owner_shot = owner_rec.get(shot_key) or {}
+            owner_lv = int(owner_shot.get("level") or owner_rec.get("level_shot") or 0)
+            bond = int(mobj.get("defaultLevel", 0))
+            for row in th:
+                if owner_lv >= int(row.get("minLevel", 0)):
+                    bond = int(row.get("mountLevel", bond))
+                    break
+            if bond <= 0 and th:
+                bond = int(th[-1].get("mountLevel", 4))
+            m_match = next((m for m in mounts_list if m["id"] == mid), None)
+            default_sel = {
+                "mountId": mid,
+                "bondLevel": bond,
+                "owner": owner,
+                "mountName": m_match["name"] if m_match else mid,
+            }
+            break
+
+    return class_mount_map, mounts_list, default_sel
+
+
 def load_classes_catalog(classes_path: str | Path = DEFAULT_CLASSES_PATH) -> dict[str, Any]:
-    """加载并规范化全职业数据，按阶级顺序排列并补充精通 EXP、技能分布与优势/劣势属性。"""
+    """加载并规范化全职业数据，按阶级顺序排列并补充精通 EXP、技能分布、优势/劣势属性与坐骑倍率。"""
     with open(classes_path, encoding="utf-8") as f:
         raw_list: list[dict[str, Any]] = json.load(f)
 
+    class_mount_map, mounts_list, default_mount_sel = _load_mount_catalog()
     profiles = compute_class_stat_profiles(raw_list)
 
     tier_rank = {t: i for i, t in enumerate(TIER_ORDER)}
@@ -121,6 +194,8 @@ def load_classes_catalog(classes_path: str | Path = DEFAULT_CLASSES_PATH) -> dic
         if mastery_exp is None:
             mastery_exp = TIER_MASTERY_EXP.get(tier)
 
+        m_info = class_mount_map.get(raw["name"]) or {"mountType": "", "mountMultiplier": 0}
+
         normalized.append({
             "id": raw.get("id") or "",
             "name": raw["name"],
@@ -131,6 +206,8 @@ def load_classes_catalog(classes_path: str | Path = DEFAULT_CLASSES_PATH) -> dic
             "family": raw.get("family"),
             "unitType": raw.get("unitType"),
             "move": raw.get("move"),
+            "mountType": m_info["mountType"],
+            "mountMultiplier": m_info["mountMultiplier"],
             "usableSkills": usable,
             "advantageStats": prof["advantageStats"],
             "disadvantageStats": prof["disadvantageStats"],
@@ -156,21 +233,24 @@ def load_classes_catalog(classes_path: str | Path = DEFAULT_CLASSES_PATH) -> dic
     ]
 
     return {
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "module": "classes",
         "sources": [
             {"name": "fire-emblem-fw.site 职业一览", "url": "https://fire-emblem-fw.site/classes.html"},
-            {"name": "fireemblem.top 兵种图鉴", "url": "https://fireemblem.top/archive/classes"},
         ],
         "tierOrder": list(TIER_ORDER),
         "tiers": tiers_meta,
         "skillGroups": SKILL_GROUPS,
         "statLabels": list(STAT_LABELS),
         "advantageAlgorithm": ADVANTAGE_ALGORITHM,
+        "mounts": mounts_list,
+        "mountTypeOrder": list(MOUNT_TYPE_ORDER),
+        "defaultMountSelection": default_mount_sel,
         "summary": {
             "classCount": len(normalized),
             "tierCount": len(tiers_meta),
             "skillCount": len(ALL_SKILLS),
+            "mountCount": len(mounts_list),
             "tierCounts": tier_counts,
             "skillCounts": skill_counts,
             "advantageCounts": advantage_counts,

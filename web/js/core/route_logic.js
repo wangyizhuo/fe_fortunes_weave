@@ -344,18 +344,21 @@
     const ownedSet = new Set(ownedBefore || []);
     let ownedBest = null;
     let allBest = null;
+    const groups = [];
     for (const g of step.opts) {
       if (!g || !Array.isArray(g.classes) || !g.classes.length) continue;
+      const ownCls = g.classes.filter((cls, i) => ownedSet.has(cls) || (!ownedSet.size && Array.isArray(g.owned) && g.owned[i]));
       const item = {
         classes: [...g.classes],
+        ownedClasses: ownCls,
         gains: [...(g.gains || [])],
         cnt: g.cnt || 0,
         score: g.score || 0,
       };
+      groups.push(item);
       if (!allBest || item.score > allBest.score || (item.score === allBest.score && item.cnt > allBest.cnt)) {
         allBest = item;
       }
-      const ownCls = g.classes.filter((cls, i) => ownedSet.has(cls) || (!ownedSet.size && Array.isArray(g.owned) && g.owned[i]));
       if (ownCls.length) {
         const ownItem = {
           classes: ownCls,
@@ -368,6 +371,7 @@
         }
       }
     }
+    groups.sort((a, b) => (b.score - a.score) || (b.cnt - a.cnt));
     const best = ownedBest || allBest;
     if (!best) return null;
     const hasHigherUnowned = !!(
@@ -380,6 +384,7 @@
       allBest: allBest || null,
       best,
       hasHigherUnowned,
+      groups,
     };
   }
 
@@ -590,9 +595,12 @@
     const idxA = nonHpOrder[0];
     const idxB = nonHpOrder[1];
 
+    const reqList = Array.isArray(optObj.required) ? optObj.required : [];
+    const baseLabel = optObj.baselineLabel || (reqList.length ? `仅考必考（${reqList.join("+")}）基准` : "不考新职业（基准）");
+
     const cands = [
       {
-        cls: "不考新职业（基准）",
+        cls: baseLabel,
         baseCls: null,
         isBaseline: true,
         floorOnly: false,

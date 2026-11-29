@@ -198,11 +198,13 @@ def _build_barter_summary(
                 score = 58
             first_u = next((u for u in uses if u["priority"] == "P1"), uses[0])
             tag = f"缺{lack_p01}·{(first_u['weaponTier'] or 'P1')}{first_u['item']}"
-            extra = (
-                "（P0 封魔盾 10/10 已够，P1 达·米纳盾缺 10）" if m == "姬金鱼草"
-                else "（P0 铁枪 6/6 已够，P1 达·米纳盾缺 10）" if m == "津吉"
-                else ""
-            )
+            p0_uses = [u for u in uses if u["priority"] == "P0"]
+            p1_uses = [u for u in uses if u["priority"] == "P1"]
+            extra = ""
+            if p0_uses and p1_uses and have >= need_p0:
+                p0_names = "/".join(u["item"] for u in p0_uses)
+                p1_names = "/".join(u["item"] for u in p1_uses)
+                extra = f"（P0 {p0_names} {need_p0}/{need_p0} 已够，P1 {p1_names} 缺 {lack_p01}）"
             reason = f"实测库存 {have}，P0+P1 需 {need_p01}（还缺 {lack_p01}）→ {use_label}{extra}"
         elif need_p01 > 0:
             # 已有库存已够 P0/P1！不再占地图 P0/P1 红橙大标
@@ -506,7 +508,12 @@ def build_explore_plan(
             py = float(p.get("y", 0))
             st_info = _nearest_station(px, py, stations)
             region = _compass_region(px, py, cx, cy)
-            fw_url = f"https://fire-emblem-fw.site/map.html#n:{quote(pname)}"
+            pin_id = str(p.get("id") or "").strip()
+            fw_url = (
+                f"https://fire-emblem-fw.site/map.html#{rkey}:{pin_id}"
+                if pin_id
+                else f"https://fire-emblem-fw.site/map.html#n:{quote(pname)}"
+            )
 
             if ptype in ("矿石", "道具", "鱼", "蔬菜"):
                 raw_items = [canon(i) for i in (p.get("items") or []) if str(i).strip()]
@@ -537,7 +544,7 @@ def build_explore_plan(
 
                 spots.append({
                     "id": str(p.get("id") or f"{rkey}-{pname}"),
-                    "fetopPinId": str(p.get("id") or ""),
+                    "fetopPinId": pin_id,
                     "route": rkey,
                     "name": pname,
                     "type": ptype,
@@ -574,7 +581,7 @@ def build_explore_plan(
                 highlights = [it["name"] for it in item_objs if it["tier"] == best_tier][:3]
                 spots.append({
                     "id": str(p.get("id") or f"{rkey}-dg-{pname}"),
-                    "fetopPinId": str(p.get("id") or ""),
+                    "fetopPinId": pin_id,
                     "route": rkey,
                     "name": pname,
                     "type": "迷宫",
@@ -602,14 +609,20 @@ def build_explore_plan(
                     rew = st["reward"]
                     cost_txt = " + ".join(f"{c['mat']}×{c['qty']}" for c in st["cost"])
                     tier = st.get("priority", "P2")
-                    score = 94 if tier == "P0" else (74 if tier == "P1" else 30)
                     wt = st.get("weaponTier", "")
                     lack_t = st.get("lackText", "")
+                    ready_now = bool(st.get("canExchangeNow"))
+                    if tier == "P0":
+                        score = 99 if wt == "SS" else (98 if ready_now else (96 if wt == "S" else 94))
+                    elif tier == "P1":
+                        score = 78 if ready_now else (76 if wt == "A" else 74)
+                    else:
+                        score = 30
                     m_items.append({
                         "name": rew,
                         "tier": tier,
                         "score": score,
-                        "tag": f"武器榜{wt}级" if wt else "范达尔兑换",
+                        "tag": f"武器榜{wt}级" if wt else ("现可兑换" if ready_now else "范达尔兑换"),
                         "reason": f"需 {cost_txt}" + (f"（{lack_t}）" if lack_t else ""),
                         "cost": st["cost"],
                     })
@@ -617,7 +630,7 @@ def build_explore_plan(
                 best_tier = m_items[0]["tier"]
                 spots.append({
                     "id": f"{rkey}-mer-{pname}",
-                    "fetopPinId": str(p.get("id") or ""),
+                    "fetopPinId": pin_id,
                     "route": rkey,
                     "name": f"{pname}（范达尔商会）",
                     "placeName": pname,

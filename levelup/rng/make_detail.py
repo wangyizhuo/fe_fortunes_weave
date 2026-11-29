@@ -161,34 +161,73 @@ def build(name):
         if f["kind"] == "升级":
             total_g = [a + b for a, b in zip(total_g, f["g"])]
 
-    # ---------- 考试收益 ----------
+    # ---------- 考试收益（严格同等乱数 + 含转职保底 + 明确对照路线与未升级乱数完整排列） ----------
+    from compare import seed_diff, exam_seed_detail
+    base_acts = tuple(getattr(plan, "raw_actions", None) or [(r.action, r.cls) for r in plan.rows])
+    S_base = len(base_acts)
+    base_fl = p.floor_lifts(base_acts)
+    base_fl_g = [0] * 9
+    for lifts in base_fl.values():
+        for i, x, v in lifts:
+            base_fl_g[i] += v - x
+    base_tot_g = [a + b for a, b in zip(total_g, base_fl_g)]
+    base_fl_w = p.floor_value(base_acts)
+    base_w_all = plan.total + base_fl_w
+    base_gold = getattr(plan, "gold", 0) or 0
+    base_net = p.plan_net(base_acts, plan.total, base_gold)
+    base_end_lv = p.level + sum(1 for a, _ in base_acts if a == "升级")
+
     exams = []
     for f in fut:
         if f["kind"] != "考试":
             continue
         q = make_planner(name, _TARGETS[name])
+        q.seed_budget = S_base
         if not f["cls"]:
             q.no_skip_steps = {f["step"] - 1}   # 跳过的价值：这一步不跳、照常升级
         if f["cls"]:
             q.exam_options = tuple(c for c in q.exam_options if c != f["cls"])
             q.required = tuple(c for c in q.required if c != f["cls"])
             q.prefer = {c: v for c, v in (q.prefer or {}).items() if c != f["cls"]}
-        alt = q.best_plan(max(plan.exams - 1, 0))
-        if alt is None:   # 去掉这场后满足不了「至少一个中级」：按不要求中级比较这场考试的价值
-            q.require_mid = False
+        try:
             alt = q.best_plan(max(plan.exams - 1, 0))
+            if alt is None:   # 去掉这场后满足不了「至少一个中级」：按不要求中级比较这场考试的价值
+                q.require_mid = False
+                alt = q.best_plan(max(plan.exams - 1, 0))
+        finally:
+            q.seed_budget = None
+        alt_acts = tuple(getattr(alt, "raw_actions", None) or [(r.action, r.cls) for r in alt.rows])
         ag = [0] * 9
         for r in alt.rows:
             if r.action == "升级":
                 ag = [a + b for a, b in zip(ag, r.gains)]
-        diff = [a - b for a, b in zip(total_g, ag)]
-        exams.append(dict(step=f["step"], cls=f["cls"] or "跳过", roll=f["roll"], diff=diff,
-                          pts=sum(diff[1:]), pts_hp=diff[0], wdiff=plan.total - alt.total,
-                          alt_exams=[r.cls for r in alt.rows if r.action == "考试"],
+        alt_fl = q.floor_lifts(alt_acts)
+        alt_fl_g = [0] * 9
+        for lifts in alt_fl.values():
+            for i, x, v in lifts:
+                alt_fl_g[i] += v - x
+        alt_tot_g = [a + b for a, b in zip(ag, alt_fl_g)]
+        alt_fl_w = q.floor_value(alt_acts)
+        alt_w_all = alt.total + alt_fl_w
+        alt_gold = getattr(alt, "gold", 0) or 0
+        alt_net = q.plan_net(alt_acts, alt.total, alt_gold)
+        alt_end_lv = q.level + sum(1 for a, _ in alt_acts if a == "升级")
+        diff = [a - b for a, b in zip(base_tot_g, alt_tot_g)]
+        sd = seed_diff(p, base_acts, alt_acts)
+        cls_lbl = f["cls"] or "跳过"
+        alt_exams = [r.cls for r in alt.rows if r.action == "考试"]
+        alt_lbl = "改走(" + "+".join(alt_exams) + ")" if alt_exams else "不考新职业"
+        det = exam_seed_detail(sd, f"现路线({cls_lbl})", alt_lbl)
+        exams.append(dict(step=f["step"], cls=cls_lbl, roll=f["roll"], diff=diff,
+                          pts=sum(diff), pts_no_hp=sum(diff[1:]), pts_hp=diff[0],
+                          wdiff=base_w_all - alt_w_all, floorW=base_fl_w - alt_fl_w,
+                          seeds=S_base, endBase=base_end_lv, endAlt=alt_end_lv,
+                          alt_exams=alt_exams, alt_label=alt_lbl,
                           req=f["cls"] in REQUIRED.get(name, []),
-                          # 11-11：净值差 = 加权分差 − 多花的手形金币 ÷ 每分金币
-                          dgold=(getattr(plan, "gold", 0) or 0) - (getattr(alt, "gold", 0) or 0),
-                          net=round(plan.total - alt.total - __import__("planner").gold_cost((getattr(plan, "gold", 0) or 0) - (getattr(alt, "gold", 0) or 0), q.gold_per_pt), 1)))
+                          dgold=base_gold - alt_gold,
+                          net=round(base_net - alt_net, 1),
+                          seedDiff=[it["line"] for it in det["items"]],
+                          seedDiffDetail=det))
 
     return dict(
         name=name, weights=W,

@@ -268,15 +268,26 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("采集 / 钓鱼材料反查表", mat_txt)
         self.assertIn("斩马刀", mat_txt)
         self.assertIn("Zanbato", mat_txt)
+        # 搜「铁枪」应自动按最低价排序并置顶吉玛港 600G，同时在以物易物表标记已换
+        page.click('button[data-item-tab="all"]')
+        page.fill("#itemQuery", "铁枪")
+        page.wait_for_timeout(100)
+        iron_txt = page.inner_text("#view")
+        self.assertIn("最低价速查", iron_txt)
+        self.assertIn("吉玛港 600G", iron_txt)
+        self.assertIn("已换", iron_txt)
+        page.fill("#itemQuery", "")
+        page.wait_for_timeout(60)
 
-        # 2.5) 探索规划：采集材料缺口交叉验证表 + 铁枪 P0 + 高显眼世界地图标记 + 缺口直达定位
+        # 2.5) 探索规划：现可直接兑换行动条 + 采集材料缺口交叉验证表 + 高显眼世界地图标记 + 路线锁定外链
         page.click('#domains a[data-domain="explore"]')
         page.wait_for_selector("#expMapSvg")
         self.assertGreater(page.locator("#expMapSvg .exp-pin").count(), 15)
         exp_txt = page.inner_text("#view")
         self.assertIn("亚特拉山顶", exp_txt)
         self.assertIn("采集材料缺口交叉验证", exp_txt)
-        self.assertIn("铁枪", exp_txt)
+        self.assertIn("现可直接兑换", exp_txt)
+        self.assertIn("祝胜宝珠", exp_txt)
         self.assertIn("下载高清标记地图 PNG", exp_txt)
         self.assertIn("范达尔商会", exp_txt)
         self.assertNotIn("旺达尔商会", exp_txt)
@@ -292,6 +303,11 @@ class TestBrowserE2E(unittest.TestCase):
         bp0_txt = page.inner_text("#view")
         self.assertIn("观日岭", bp0_txt)
         self.assertIn("阳光花园", bp0_txt)
+        # 在「仅看商会 P0 缺口」模式下点击缺口点位清单里的「本站定位」，不应破坏 onlyBarterLack 筛选
+        bp0_count_before = page.locator("#expMapSvg .exp-pin").count()
+        page.locator('tr[data-exp-row] button[data-exp-focus]').first.click()
+        page.wait_for_timeout(80)
+        self.assertEqual(page.locator("#expMapSvg .exp-pin").count(), bp0_count_before, "定位缺口点位不应破坏 onlyBarterLack 筛选")
         page.click('button[data-exp-preset="dungeons"]')
         page.wait_for_timeout(100)
         self.assertIn("迦连堡垒残迹", page.inner_text("#view"))
@@ -314,11 +330,11 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(80)
         vb_after_zoom = page.locator("#expMapSvg").get_attribute("viewBox")
         self.assertNotEqual(vb_after_zoom, vb_before, "点击放大按钮应正常缩放地图")
-        # 外部地图深链应指向可用的 fire-emblem-fw.site (#q: 素材 / #n: 地点)，不再生成失效的 fireemblem.top?chapter=... 查询链接
+        # 外部地图深链应指向可用的 fire-emblem-fw.site (#q: 素材 / #dietrich:<id> 路线锁定点位)，且零失效 fireemblem.top 链接
         self.assertEqual(
-            page.locator('a[href^="https://fireemblem.top/zh-CN/maps?"]').count(),
+            page.locator('a[href^="https://fireemblem.top"]').count(),
             0,
-            "不应生成无效的 fireemblem.top?chapter=... 深链",
+            "不应生成不可达的 fireemblem.top 链接",
         )
         self.assertGreaterEqual(
             page.locator('a[href^="https://fire-emblem-fw.site/map.html#q:"]').count(),
@@ -326,9 +342,9 @@ class TestBrowserE2E(unittest.TestCase):
             "缺口材料表应生成 fire-emblem-fw.site 素材检索直达链接",
         )
         self.assertGreaterEqual(
-            page.locator('a[href^="https://fire-emblem-fw.site/map.html#n:"]').count(),
+            page.locator('a[href^="https://fire-emblem-fw.site/map.html#dietrich:"]').count(),
             8,
-            "商会置换表与点位清单应生成 fire-emblem-fw.site 地点定位链接",
+            "商会置换表与点位清单应生成路线锁定的 fire-emblem-fw.site #<route>:<id> 定位链接",
         )
         page.click('button[data-exp-preset="p0_gather"]')
         page.wait_for_timeout(80)
@@ -340,7 +356,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(60)
         self.assertEqual(page.locator('table.exp-tbl button[data-confirm-ok]').count(), 0)
 
-        # 3) 职业图鉴：统一单表 + 左侧按阶段合并列 + 固有特技/精通分列 + 兵系/可用技能/优势属性筛选 + 阶段内排序 + 行内 💬 批注
+        # 3) 职业图鉴：统一单表 + 坐骑/亲密度双倍战车奖励 + 左侧按阶段合并列 + 固有特技/精通分列 + 兵系/可用技能/优势属性筛选 + 阶段内排序
         page.click('#domains a[data-domain="classes"]')
         page.wait_for_selector("#clsQuery")
         self.assertEqual(page.locator("section[data-cls-unified]").count(), 1)
@@ -348,6 +364,17 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertGreater(page.locator('button[data-cmt-open^="class:"]').count(), 50)
         cls_txt = page.inner_text("#view")
         self.assertNotIn("minStats", cls_txt)
+        self.assertIn("罗西南", cls_txt)
+        self.assertIn("战车兵 ×2 双倍坐骑奖励", cls_txt)
+        self.assertIn("坐骑×2 +50%", page.inner_text('tr[data-cls-name="战车兵"]'))
+        self.assertIn("0+5", page.inner_text('tr[data-cls-name="铁甲骑兵"]'))
+        # 切换为「不计坐骑」验证战车兵加成归零，再切回罗西南亲密 4
+        page.select_option('select[data-cls-mount]', "")
+        page.wait_for_timeout(80)
+        self.assertNotIn("坐骑×2", page.inner_text('tr[data-cls-name="战车兵"]'))
+        page.select_option('select[data-cls-mount]', "RID_ロシナン")
+        page.wait_for_timeout(80)
+        self.assertIn("坐骑×2 +50%", page.inner_text('tr[data-cls-name="战车兵"]'))
         for t in ("基础", "初级", "中级", "上级", "最上级", "神将"):
             self.assertIn(t, cls_txt)
         cls_hdrs = page.evaluate("""() => [...document.querySelectorAll('table.cls-tbl thead th')].map(th => th.textContent.trim())""")

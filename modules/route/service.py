@@ -158,6 +158,22 @@ def build_route_data() -> dict[str, Any]:
         owned = list(dict.fromkeys(R.OWNED.get(name, [])))
         adv_for_char = R.ADV_CLASSES.get(name, []) if R.TARGET.get(name, 0) >= 35 else []
         opts_pool = list(dict.fromkeys(owned + R.EXAM_OPTIONS.get(name, []) + adv_for_char))
+        mount_info = None
+        if name in R.MOUNT:
+            m_id, m_fn = R.MOUNT[name]
+            m_lv = m_fn(shot.get("level") or 1)
+            m_raw = (R.data.mounts or {}).get(m_id)
+            if m_raw and m_lv >= 1:
+                stages = m_raw.get("growthStages") or []
+                stage_vec = list(stages[min(m_lv, len(stages)) - 1]) if stages else [0] * 9
+                mount_info = {
+                    "id": m_id,
+                    "name": m_raw.get("name") or m_id,
+                    "type": m_raw.get("type") or "",
+                    "bondLevel": m_lv,
+                    "growthBonus": stage_vec,
+                    "chariotBonus": [v * 2 for v in stage_vec],
+                }
         c: dict[str, Any] = {
             "name": name,
             "enName": ct.get("enName", ""),
@@ -172,6 +188,7 @@ def build_route_data() -> dict[str, Any]:
             "classChoices": opts_pool,
             "weights": w,
             "required": R.REQUIRED.get(name, []),
+            "mount": mount_info,
             "strengthTier": ct["strengthTier"],
             "pserTier": ct["pserTier"],
             "role": ct["role"],
@@ -341,9 +358,17 @@ def build_route_data() -> dict[str, Any]:
                 else:
                     rec_lv, rec_rk = "不推荐", 1
 
+                from compare import seed_diff, exam_seed_detail
+                sd_v = seed_diff(p, new_acts, base_acts)
+                lbl_v = f"改考{cls_}替{replaces}" if replaces else f"多考{cls_}"
+                det_v = exam_seed_detail(sd_v, lbl_v, "现路线")
+
                 return {
                     "cls": cls_,
                     "replaces": replaces,
+                    "seeds": len(base_acts),
+                    "endBase": p.level + base_ups,
+                    "endNew": p.level + new_ups,
                     "total": new_total,
                     "gold": new_gold,
                     "dgold": new_gold - plan.gold,
@@ -362,6 +387,7 @@ def build_route_data() -> dict[str, Any]:
                     "levelsLost": levels_lost,
                     "examLoss": exam_loss_txt,
                     "examLossW": exam_loss_w,
+                    "seedDiffDetail": det_v,
                     "trainRanks": tr_ranks,
                     "trainSkills": tr_skills,
                     "trainText": tr_text,
@@ -371,37 +397,42 @@ def build_route_data() -> dict[str, Any]:
 
             mid_candidates = [x for x in p.exam_options if _TIER_RANK.get(_TIER.get(x, ""), 0) == 2 and x not in tg]
             mg = []
-            for cls in mid_candidates:
-                r = p.rule_run(tg + [cls], (cls,))
-                if r is None or not any(a == "升级" and x == cls for a, x in r[0]):
-                    continue
-                mg.append(_analyze_variant(cls, list(r[0]), r[2], r[3]))
-            mg.sort(key=lambda x: (-x["_recRk"], -x["dnetReal"], x["trainRanks"], -x["upDiffW"]))
-            for row_ in mg:
-                row_.pop("_recRk", None)
-            c["midGain"] = mg[:8]
-
-            # 替换当前单中级对比（例如杨界：只考牧师 vs 只考萨满巫师，不额外多考一场）
-            alt_mid = []
-            if len(tg) == 1 and _TIER_RANK.get(_TIER.get(tg[0], ""), 0) == 2:
-                base_mid = tg[0]
-                sv_ea = getattr(p, "exam_at", None)
-                try:
-                    for cls in mid_candidates:
-                        p.exam_at = {k_: cls for k_, v_ in (sv_ea or {}).items() if v_ == base_mid} or None
-                        r = p.rule_run([cls], (cls,))
-                        if r is None or ("考试", cls) not in r[0]:
-                            p.exam_at = None
-                            r = p.rule_run([cls], (cls,))
-                        if r is None or ("考试", cls) not in r[0]:
-                            continue
-                        alt_mid.append(_analyze_variant(cls, list(r[0]), r[2], r[3], replaces=base_mid))
-                finally:
-                    p.exam_at = sv_ea
-                alt_mid.sort(key=lambda x: (-x["dnetReal"], x["trainRanks"], -x["dsc"]))
-                for row_ in alt_mid:
+            sv_budget = getattr(p, "seed_budget", None)
+            p.seed_budget = len(base_acts)
+            try:
+                for cls in mid_candidates:
+                    r = p.rule_run(tg + [cls], (cls,))
+                    if r is None or not any(a == "升级" and x == cls for a, x in r[0]):
+                        continue
+                    mg.append(_analyze_variant(cls, list(r[0]), r[2], r[3]))
+                mg.sort(key=lambda x: (-x["_recRk"], -x["dnetReal"], x["trainRanks"], -x["upDiffW"]))
+                for row_ in mg:
                     row_.pop("_recRk", None)
-            c["altMid"] = alt_mid[:6]
+                c["midGain"] = mg[:8]
+
+                # 替换当前单中级对比（例如杨界：只考牧师 vs 只考萨满巫师，不额外多考一场）
+                alt_mid = []
+                if len(tg) == 1 and _TIER_RANK.get(_TIER.get(tg[0], ""), 0) == 2:
+                    base_mid = tg[0]
+                    sv_ea = getattr(p, "exam_at", None)
+                    try:
+                        for cls in mid_candidates:
+                            p.exam_at = {k_: cls for k_, v_ in (sv_ea or {}).items() if v_ == base_mid} or None
+                            r = p.rule_run([cls], (cls,))
+                            if r is None or ("考试", cls) not in r[0]:
+                                p.exam_at = None
+                                r = p.rule_run([cls], (cls,))
+                            if r is None or ("考试", cls) not in r[0]:
+                                continue
+                            alt_mid.append(_analyze_variant(cls, list(r[0]), r[2], r[3], replaces=base_mid))
+                    finally:
+                        p.exam_at = sv_ea
+                    alt_mid.sort(key=lambda x: (-x["dnetReal"], x["trainRanks"], -x["dsc"]))
+                    for row_ in alt_mid:
+                        row_.pop("_recRk", None)
+                c["altMid"] = alt_mid[:6]
+            finally:
+                p.seed_budget = sv_budget
 
             c["planGold"], c["planNet"], c["targets"], c["gpp"] = plan.gold, round(base_net, 1), tg, round(gpp, 1)
             c["examWarn"] = plan.exams > 4

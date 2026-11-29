@@ -70,6 +70,77 @@
     return sum;
   }
 
+  function resolveMountBonus(cls, mountObj, bondLevel) {
+    const zero = {};
+    for (let i = 0; i < STAT_KEYS.length; i++) zero[STAT_KEYS[i]] = 0;
+    const lv = Number(bondLevel || 0);
+    if (!cls || !mountObj || !lv || lv < 1) {
+      return { applied: false, multiplier: 0, bonus: zero, bonusTotal: 0, mountName: "", mountType: "", bondLevel: 0 };
+    }
+    const cType = cls.mountType || "";
+    const mult = Number(cls.mountMultiplier || 0);
+    if (!cType || mult <= 0 || mountObj.type !== cType) {
+      return { applied: false, multiplier: 0, bonus: zero, bonusTotal: 0, mountName: mountObj.name || "", mountType: mountObj.type || "", bondLevel: lv };
+    }
+    const stages = mountObj.growthStages || [];
+    if (!stages.length) {
+      return { applied: false, multiplier: 0, bonus: zero, bonusTotal: 0, mountName: mountObj.name || "", mountType: mountObj.type || "", bondLevel: lv };
+    }
+    const idx = Math.max(0, Math.min(stages.length - 1, lv - 1));
+    const st = stages[idx] || {};
+    const bonus = {};
+    let bonusTotal = 0;
+    for (let i = 0; i < STAT_KEYS.length; i++) {
+      const k = STAT_KEYS[i];
+      const v = Number(st[k] || 0) * mult;
+      bonus[k] = v;
+      bonusTotal += v;
+    }
+    return {
+      applied: true,
+      multiplier: mult,
+      bonus,
+      bonusTotal,
+      mountName: mountObj.name || mountObj.id || "",
+      mountType: mountObj.type || "",
+      bondLevel: idx + 1,
+    };
+  }
+
+  function applyMountBonusToClass(cls, mountObj, bondLevel) {
+    if (!cls) return cls;
+    const mb = resolveMountBonus(cls, mountObj, bondLevel);
+    const baseG = cls.growth || {};
+    const effG = {};
+    let effTotal = 0;
+    for (let i = 0; i < STAT_KEYS.length; i++) {
+      const k = STAT_KEYS[i];
+      const v = Number(baseG[k] || 0) + (mb.bonus[k] || 0);
+      effG[k] = v;
+      effTotal += v;
+    }
+    return {
+      ...cls,
+      effectiveGrowth: effG,
+      effectiveGrowthTotal: mb.applied ? effTotal : Number(cls.growthTotal || effTotal),
+      mountBonus: mb.bonus,
+      mountBonusTotal: mb.bonusTotal,
+      mountApplied: mb.applied,
+      mountAppliedMultiplier: mb.multiplier,
+      mountAppliedName: mb.mountName,
+      mountAppliedBond: mb.bondLevel,
+    };
+  }
+
+  function applyMountBonusToClasses(classes, mounts, selection) {
+    const list = classes || [];
+    const sel = selection || {};
+    const mid = sel.mountId || "";
+    const bond = Number(sel.bondLevel || 0);
+    const mountObj = mid ? (mounts || []).find(m => m && m.id === mid) || null : null;
+    return list.map(c => applyMountBonusToClass(c, mountObj, bond));
+  }
+
   function getSortValue(cls, sortKey) {
     if (!cls || !sortKey) return 0;
     const parts = String(sortKey).split(":");
@@ -80,8 +151,9 @@
       return Number((cls.minStats || {})[field] || 0);
     }
     if (kind === "growth") {
-      if (field === "total") return Number(cls.growthTotal || 0);
-      return Number((cls.growth || {})[field] || 0);
+      if (field === "total") return Number(cls.effectiveGrowthTotal != null ? cls.effectiveGrowthTotal : (cls.growthTotal || 0));
+      const gMap = cls.effectiveGrowth || cls.growth || {};
+      return Number(gMap[field] || 0);
     }
     return 0;
   }
@@ -112,8 +184,8 @@
       const va = getSortValue(a.item, sortKey);
       const vb = getSortValue(b.item, sortKey);
       if (va !== vb) return (va - vb) * dirMul;
-      const ta = isMin ? minStatsTotal(a.item.minStats) : Number(a.item.growthTotal || 0);
-      const tb = isMin ? minStatsTotal(b.item.minStats) : Number(b.item.growthTotal || 0);
+      const ta = isMin ? minStatsTotal(a.item.minStats) : Number(a.item.effectiveGrowthTotal != null ? a.item.effectiveGrowthTotal : (a.item.growthTotal || 0));
+      const tb = isMin ? minStatsTotal(b.item.minStats) : Number(b.item.effectiveGrowthTotal != null ? b.item.effectiveGrowthTotal : (b.item.growthTotal || 0));
       if (ta !== tb) return (ta - tb) * dirMul;
       return a.idx - b.idx;
     });
@@ -183,6 +255,9 @@
     STAT_LABELS,
     filterClasses,
     minStatsTotal,
+    resolveMountBonus,
+    applyMountBonusToClass,
+    applyMountBonusToClasses,
     getSortValue,
     nextSortState,
     sortLabelOf,

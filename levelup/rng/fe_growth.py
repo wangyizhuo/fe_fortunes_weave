@@ -174,8 +174,9 @@ class GrowthData:
         personal = self.characters[character]
         c = self.classes[cls]
         rate = [personal[i] + c["mod"][i] for i in range(9)]
-        if mount_id and c["mount"] and mount_level:
-            stage = self.mounts[mount_id]["growthStages"][mount_level - 1]
+        m_info = self.mounts.get(mount_id) if mount_id else None
+        if m_info and c["mount"] and mount_level and m_info.get("type") == c["mount"]:
+            stage = m_info["growthStages"][mount_level - 1]
             rate = [rate[i] + stage[i] * c["mountX"] for i in range(9)]
         for min_level, bonus in c["pathGrowth"]:      # 高等级的条目在前
             if level >= min_level:

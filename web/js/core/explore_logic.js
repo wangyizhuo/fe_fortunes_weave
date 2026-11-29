@@ -92,22 +92,30 @@
    * 提取当前筛选点位中的高优先素材列表，供外部地图（fire-emblem-fw.site）收集清单同步使用。
    */
   function extractFwCollectItems(spots, routeKey) {
-    const mats = [];
-    const seen = new Set();
+    const hiMats = [];
+    const fallbackMats = [];
+    const seenHi = new Set();
+    const seenAll = new Set();
     for (const sp of spots || []) {
       if (sp.type === "商会" || sp.type === "迷宫") continue;
       for (const it of sp.items || []) {
-        if (it.tier === "P0" || it.tier === "P1" || (spots || []).length <= 15) {
-          if (!seen.has(it.name)) {
-            seen.add(it.name);
-            mats.push(it.name);
+        if (!it || !it.name) continue;
+        if (it.tier === "P0" || it.tier === "P1") {
+          if (!seenHi.has(it.name)) {
+            seenHi.add(it.name);
+            hiMats.push(it.name);
           }
+        }
+        if (!seenAll.has(it.name)) {
+          seenAll.add(it.name);
+          fallbackMats.push(it.name);
         }
       }
     }
+    const items = hiMats.length ? hiMats : fallbackMats;
     return {
       routeKey: routeKey || "dietrich",
-      items: mats.slice(0, 30),
+      items: items.slice(0, 30),
     };
   }
 
@@ -154,12 +162,25 @@
     const pinSvg = spots.map(sp => {
       const tm = TIER_META[sp.priority] || TIER_META.P2;
       const r = sp.priority === "P0" ? 26 : (sp.priority === "P1" ? 20 : 15);
-      const label = `#${sp.rank} ${sp.name}` + (sp.highlights && sp.highlights[0] ? ` · ${sp.highlights[0]}` : "");
+      const shortName = String(sp.name || "").replace(/（(?:范|旺)达尔商会）/g, "·商会");
+      const label = `#${sp.rank} ${shortName}` + (sp.highlights && sp.highlights[0] ? ` · ${sp.highlights[0]}` : "");
+      let shape;
+      if (sp.type === "迷宫") {
+        const d = r + 3;
+        shape = `<polygon points="0,${-d} ${d},0 0,${d} ${-d},0" fill="${tm.color}" stroke="#fff" stroke-width="4"/>`;
+      } else if (sp.type === "商会") {
+        shape = `<rect x="${-r}" y="${-r}" width="${r * 2}" height="${r * 2}" rx="7" fill="#b45309" stroke="#fef08a" stroke-width="4"/>`;
+      } else {
+        shape = `<circle r="${r}" fill="${tm.color}" stroke="#fff" stroke-width="4"/>`;
+      }
+      const boxW = Math.min(380, Math.max(110, label.length * 17 + 26));
+      const flipLeft = sp.x > 2550;
+      const lx = flipLeft ? -(r + 8 + boxW) : (r + 8);
       return `<g transform="translate(${sp.x},${sp.y})">
         <circle r="${r + 10}" fill="${tm.halo}"/>
-        <circle r="${r}" fill="${tm.color}" stroke="#fff" stroke-width="4"/>
+        ${shape}
         <text y="${Math.round(r * 0.35)}" text-anchor="middle" fill="#fff" font-size="${sp.priority === "P0" ? 18 : 14}" font-weight="800">${sp.rank}</text>
-        ${sp.priority !== "P2" ? `<rect x="${r + 8}" y="-16" width="${Math.min(280, label.length * 14 + 18)}" height="30" rx="6" fill="rgba(15,23,42,0.86)" stroke="${tm.color}" stroke-width="2"/><text x="${r + 16}" y="5" fill="#fff" font-size="16" font-weight="700">${escHtml(label)}</text>` : ""}
+        ${sp.priority !== "P2" ? `<rect x="${lx}" y="-16" width="${boxW}" height="32" rx="6" fill="rgba(15,23,42,0.88)" stroke="${tm.color}" stroke-width="2"/><text x="${lx + 10}" y="5" fill="#fff" font-size="16" font-weight="700">${escHtml(label)}</text>` : ""}
       </g>`;
     }).join("");
 

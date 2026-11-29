@@ -1160,6 +1160,14 @@
       "lvDrop": 34,
       "floorW": 0,
       "seedDiff": [],
+      "seedDiffDetail": {
+       "seeds": 16,
+       "endA": 34,
+       "endB": 34,
+       "levelDiff": 0,
+       "headline": "",
+       "items": []
+      },
       "dropExams": [],
       "dropSkips": 2
      },
@@ -2297,7 +2305,15 @@
      "seeds": 16,
      "endA": 34,
      "endB": 34,
-     "seedDiff": []
+     "seedDiff": [],
+     "seedDiffDetail": {
+      "seeds": 16,
+      "endA": 34,
+      "endB": 34,
+      "levelDiff": 0,
+      "headline": "",
+      "items": []
+     }
     },
     "lv": 33,
     "roll": 52.82,
@@ -2329,7 +2345,15 @@
      "seeds": 16,
      "endA": 34,
      "endB": 34,
-     "seedDiff": []
+     "seedDiff": [],
+     "seedDiffDetail": {
+      "seeds": 16,
+      "endA": 34,
+      "endB": 34,
+      "levelDiff": 0,
+      "headline": "",
+      "items": []
+     }
     },
     "lv": 33,
     "roll": 52.82,
@@ -2361,7 +2385,15 @@
      "seeds": 16,
      "endA": 34,
      "endB": 34,
-     "seedDiff": []
+     "seedDiff": [],
+     "seedDiffDetail": {
+      "seeds": 16,
+      "endA": 34,
+      "endB": 34,
+      "levelDiff": 0,
+      "headline": "",
+      "items": []
+     }
     },
     "lv": 33,
     "roll": 52.82,
@@ -2393,7 +2425,15 @@
      "seeds": 16,
      "endA": 34,
      "endB": 34,
-     "seedDiff": []
+     "seedDiff": [],
+     "seedDiffDetail": {
+      "seeds": 16,
+      "endA": 34,
+      "endB": 34,
+      "levelDiff": 0,
+      "headline": "",
+      "items": []
+     }
     },
     "lv": 33,
     "roll": 52.82,
@@ -2425,7 +2465,15 @@
      "seeds": 16,
      "endA": 34,
      "endB": 34,
-     "seedDiff": []
+     "seedDiff": [],
+     "seedDiffDetail": {
+      "seeds": 16,
+      "endA": 34,
+      "endB": 34,
+      "levelDiff": 0,
+      "headline": "",
+      "items": []
+     }
     },
     "lv": 33,
     "roll": 52.82,
@@ -2459,7 +2507,15 @@
      "seeds": 16,
      "endA": 34,
      "endB": 34,
-     "seedDiff": []
+     "seedDiff": [],
+     "seedDiffDetail": {
+      "seeds": 16,
+      "endA": 34,
+      "endB": 34,
+      "levelDiff": 0,
+      "headline": "",
+      "items": []
+     }
     },
     "lv": 33,
     "roll": 52.82,
@@ -2491,7 +2547,15 @@
      "seeds": 16,
      "endA": 34,
      "endB": 34,
-     "seedDiff": []
+     "seedDiff": [],
+     "seedDiffDetail": {
+      "seeds": 16,
+      "endA": 34,
+      "endB": 34,
+      "levelDiff": 0,
+      "headline": "",
+      "items": []
+     }
     },
     "lv": 33,
     "roll": 52.82,
@@ -2525,7 +2589,15 @@
      "seeds": 16,
      "endA": 34,
      "endB": 34,
-     "seedDiff": []
+     "seedDiff": [],
+     "seedDiffDetail": {
+      "seeds": 16,
+      "endA": 34,
+      "endB": 34,
+      "levelDiff": 0,
+      "headline": "",
+      "items": []
+     }
     },
     "lv": 33,
     "roll": 52.82,
@@ -2557,7 +2629,15 @@
      "seeds": 16,
      "endA": 34,
      "endB": 34,
-     "seedDiff": []
+     "seedDiff": [],
+     "seedDiffDetail": {
+      "seeds": 16,
+      "endA": 34,
+      "endB": 34,
+      "levelDiff": 0,
+      "headline": "",
+      "items": []
+     }
     },
     "lv": 33,
     "roll": 52.82,

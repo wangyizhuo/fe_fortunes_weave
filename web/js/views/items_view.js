@@ -96,8 +96,34 @@
         : `<details class="more"${wtFilter !== "全部" ? " open" : ""}><summary>展开全部 ${ratedRes.length} 件最强武器评级详情（城镇商店 / 以物易物 / 材料反查已同步内联标注 SS / S / A / B 徽章）</summary><div class="scroll" style="margin-top:8px"><table class="wt-tbl"><tr><th>评级 / 优先级</th><th>武器名</th><th>类型</th><th>强化数值</th><th>特效 / 战技</th><th>评级理由</th><th>商店 / 商会获取</th></tr>${wtRows}</table></div></details>`}
     </section>` : "";
 
+    // 搜索命中多处商店商品时：按最低价排序城镇并顶部展示最低价速查条（例如搜「铁枪」直接置顶吉玛港 600G×3）
+    const qTrim = String(q || "").trim();
+    const sortedShopTowns = qTrim
+      ? [...shopRes.towns].sort((a, b) => {
+          const minA = Math.min(...a.items.map(it => (it.price != null ? it.price : Infinity)));
+          const minB = Math.min(...b.items.map(it => (it.price != null ? it.price : Infinity)));
+          return minA - minB;
+        })
+      : shopRes.towns;
+
+    const cheapestBarHtml = (() => {
+      if (!qTrim || (tab !== "all" && tab !== "shops")) return "";
+      const priced = [];
+      for (const t of sortedShopTowns) {
+        for (const it of t.items) {
+          if (it.price != null) priced.push({ town: t.cn, cn: it.cn, price: it.price, stock: it.stock });
+        }
+      }
+      if (priced.length < 2) return "";
+      priced.sort((a, b) => a.price - b.price);
+      const top5 = priced.slice(0, 5).map(p =>
+        `<b>${U.esc(p.town)}</b> ${p.price.toLocaleString()}G${p.stock ? `（库存 ${U.esc(p.stock)}）` : ""}`
+      ).join(" · ");
+      return `<section class="alerts" style="margin-bottom:10px"><p class="txt" style="margin:0">💰 <b>最低价速查（按价格从低到高排序，共 ${priced.length} 条）</b>：${top5}${priced.length > 5 ? ` …等 ${priced.length} 处` : ""}</p></section>`;
+    })();
+
     const shopHtml = (tab === "all" || tab === "shops") ? (
-      shopRes.towns.length ? shopRes.towns.map(t => `<details class="char" open data-cmt-target="items:shop:${U.esc(t.cn)}" data-cmt-label="商店 · ${U.esc(t.cn)}">
+      sortedShopTowns.length ? cheapestBarHtml + sortedShopTowns.map(t => `<details class="char" open data-cmt-target="items:shop:${U.esc(t.cn)}" data-cmt-label="商店 · ${U.esc(t.cn)}">
         <summary><h3>${IL.highlightMatch(t.cn, q)}</h3><span>${t.en ? U.esc(t.en) + " · " : ""}${t.items.length} 件 ${cmtBtn(`items:shop:${t.cn}`, `商店 · ${t.cn}`)}</span></summary>
         <div class="sec"><div class="scroll"><table>
           <tr><th>类别</th><th>评级</th><th>物品</th><th class="n">价格</th><th class="n">库存</th><th>备注 / 评级简评</th><th>来源</th></tr>
@@ -118,12 +144,12 @@
       <div class="ct" style="align-items:center"><h2>范达尔商会 · 以物易物（${barterRes.length} 件）</h2><span class="r">${cmtBtn("items:barter", "道具 · 范达尔商会以物易物")}</span></div>
       ${barterRes.length ? `<div class="scroll"><table>
         <tr><th>类别</th><th>评级</th><th>物品</th><th>需要采集/钓鱼材料</th><th>地点</th><th>备注 / 评级简评</th></tr>
-        ${barterRes.map(x => `<tr${x.weaponTier === "SS" || x.weaponTier === "S" ? ' class="cur"' : ""}>
-          <td><span class="cat-pill">${U.esc(x.type)}</span></td>
+        ${barterRes.map(x => `<tr class="${x.done ? "exp-row vis" : (x.weaponTier === "SS" || x.weaponTier === "S" ? "cur" : "")}">
+          <td><span class="cat-pill">${U.esc(x.type)}</span>${x.done ? ` <span class="cat-pill">已换</span>` : ""}</td>
           <td>${x.weaponTier ? renderWeaponTierBadge(x.weaponTier, x.weaponReason, x.weaponForge) : `<span class="hint">—</span>`}</td>
           <td><b>${IL.highlightMatch(x.cn, q)}</b>${x.en ? ` <span class="ent-en">${IL.highlightMatch(x.en, q)}</span>` : ""}</td>
           <td>${IL.highlightMatch(x.cost, q)}</td>
-          <td class="hint">${U.esc(x.location || "帝都达格席翁 · 范达尔商会")}</td>
+          <td class="hint">${U.esc(x.location || "帝都鞑古席翁 · 范达尔商会")}</td>
           <td class="note">${IL.highlightMatch(x.note, q)}${x.weaponReason ? `${x.note ? " · " : ""}<span class="hint">【${U.esc(x.weaponTier)}评】${U.esc(x.weaponReason)}</span>` : ""}</td>
         </tr>`).join("")}
       </table></div>` : `<p class="txt">没有匹配的以物易物装备。</p>`}
