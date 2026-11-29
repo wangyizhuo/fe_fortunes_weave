@@ -292,16 +292,21 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(80)
         vb_after_zoom = page.locator("#expMapSvg").get_attribute("viewBox")
         self.assertNotEqual(vb_after_zoom, vb_before, "点击放大按钮应正常缩放地图")
-        # 优先使用 fireemblem.top/zh-CN/maps 自带素材与路线规划超链接（含 chapter + fame + focus/material 参数）
-        self.assertGreaterEqual(
-            page.locator('a[href^="https://fireemblem.top/zh-CN/maps?chapter="]').count(),
-            10,
-            "探索页应生成多处 fireemblem.top/zh-CN/maps 深度超链接",
+        # 外部地图深链应指向可用的 fire-emblem-fw.site (#q: 素材 / #n: 地点)，不再生成失效的 fireemblem.top?chapter=... 查询链接
+        self.assertEqual(
+            page.locator('a[href^="https://fireemblem.top/zh-CN/maps?"]').count(),
+            0,
+            "不应生成无效的 fireemblem.top?chapter=... 深链",
         )
         self.assertGreaterEqual(
-            page.locator('a[href^="https://fireemblem.top/zh-CN/maps?"][href*="material="]').count(),
+            page.locator('a[href^="https://fire-emblem-fw.site/map.html#q:"]').count(),
             4,
-            "缺口材料表应生成 fireemblem.top/zh-CN/maps 素材路线规划直达链接",
+            "缺口材料表应生成 fire-emblem-fw.site 素材检索直达链接",
+        )
+        self.assertGreaterEqual(
+            page.locator('a[href^="https://fire-emblem-fw.site/map.html#n:"]').count(),
+            8,
+            "商会置换表与点位清单应生成 fire-emblem-fw.site 地点定位链接",
         )
         page.click('button[data-exp-preset="p0_gather"]')
         page.wait_for_timeout(80)
@@ -521,26 +526,55 @@ class TestBrowserE2E(unittest.TestCase):
             self.assertIn(top3, ss_txt)
         self.assertIn("展示 3 位角色", ss_txt)
 
-        # 5) 路线规划：验证顶部 #who 分列 P0/P1/P2 且当前主角首位，#next 总览表同序
+        # 5) 路线规划：验证顶部 #who 分列 P0/P1/P2 且当前主角首位，#next 分成「当前等级需立刻操作」与「可直接升级」两个严格互斥表格，且「先转职」与「先考试」颜色一致
         page.click('#domains a[data-domain="route"]')
         page.wait_for_selector('tr[data-next-row]')
         who_tiers = page.evaluate("""() => [...document.querySelectorAll('#who [data-who-tier]')].map(e => e.dataset.whoTier)""")
         self.assertEqual(who_tiers, ["P0", "P1", "P2"])
-        next_rows = page.evaluate(
-            """() => [...document.querySelectorAll('tr[data-next-row]')].map(tr => ({
+        imm_rows = page.evaluate(
+            """() => [...document.querySelectorAll('table[data-next-table="immediate"] tr[data-next-row]')].map(tr => ({
                 name: tr.dataset.nextRow, tier: tr.dataset.tier, strength: tr.dataset.strength
             }))"""
         )
-        self.assertEqual(
-            [r["name"] for r in next_rows],
-            ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "法毕欧", "奇洛伊卡", "伊欧", "杨界", "努蒂奴", "乌尔坦德"],
+        direct_rows = page.evaluate(
+            """() => [...document.querySelectorAll('table[data-next-table="direct"] tr[data-next-row]')].map(tr => ({
+                name: tr.dataset.nextRow, tier: tr.dataset.tier, strength: tr.dataset.strength
+            }))"""
         )
-        self.assertEqual(next(r["tier"] for r in next_rows if r["name"] == "伊欧"), "P1")
+        imm_names = [r["name"] for r in imm_rows]
+        direct_names = [r["name"] for r in direct_rows]
+        self.assertEqual(imm_names, ["艾丝梅拉尔达", "米迦艾拉"])
+        self.assertEqual(direct_names, ["迪托利希", "法毕欧", "奇洛伊卡", "伊欧", "杨界", "努蒂奴", "乌尔坦德"])
+        self.assertEqual(set(imm_names) & set(direct_names), set(), "同一角色绝不能同时出现在两个表格")
+        self.assertEqual(next(r["tier"] for r in direct_rows if r["name"] == "伊欧"), "P1")
+        # 验证「先转职」徽章与「先考试」徽章样式类和计算颜色完全一致
+        badge_styles = page.evaluate("""() => {
+            const find = txt => [...document.querySelectorAll('#sec-next-overview .sev')].find(el => el.textContent.trim() === txt);
+            const ex = find('先考试');
+            const sw = find('先转职');
+            if (!ex || !sw) return null;
+            const csEx = getComputedStyle(ex);
+            const csSw = getComputedStyle(sw);
+            return {
+                exClass: ex.className, swClass: sw.className,
+                exColor: csEx.color, swColor: csSw.color,
+                exBg: csEx.backgroundColor, swBg: csSw.backgroundColor,
+            };
+        }""")
+        self.assertIsNotNone(badge_styles, "应在 #sec-next-overview 中同时找到「先考试」与「先转职」徽章")
+        self.assertEqual(badge_styles["swClass"], badge_styles["exClass"])
+        self.assertEqual(badge_styles["swColor"], badge_styles["exColor"])
+        self.assertEqual(badge_styles["swBg"], badge_styles["exBg"])
+
         next_txt = page.inner_text("#view")
         self.assertIn("全员下一步总览（主角优先 · 按 P 级 → 强度 → 名字排序", next_txt)
+        self.assertIn("当前等级需立刻操作", next_txt)
+        self.assertIn("当前等级可直接升级", next_txt)
         self.assertIn("何时停下当前职业升级", next_txt)
         self.assertNotIn("下一次跳过", next_txt)
         self.assertIn("用 剑客 Myrmidon 升级到 Lv26 停下", next_txt)
+        self.assertIn("现有 初8/中9/上1", next_txt)
+        self.assertIn("中级×1", next_txt)
 
         page.wait_for_selector('#who button[data-who="esmeralda"]')
         page.click('#routeTabs a[data-v="plan"]')
@@ -554,13 +588,15 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("天翼兵 Wing Soldier（Lv21", plan_txt)
         self.assertIn("Lv34 留作上级转职停止", plan_txt)
         self.assertIn("严格更优", plan_txt)
-        # 验证「考试券总体需求统计」模块渲染（总计张数、初级/中级分类、逐人及多少级后）
+        # 验证「考试券总体需求统计」模块渲染（总计张数、库存初8/中9/上1、缺口1张500G、初级/中级分类、逐人及多少级后）
         passes_txt = page.inner_text("#sec-plan-passes")
         self.assertIn("考试券总体需求统计", passes_txt)
         self.assertIn("初级考试券", passes_txt)
         self.assertIn("中级考试券", passes_txt)
         self.assertIn("Lv26 后", passes_txt)
         self.assertIn("预留上级考试券", passes_txt)
+        self.assertIn("初 8 / 中 9 / 上 1", passes_txt)
+        self.assertIn("1 张 · 500G", passes_txt)
 
         # 聚焦迪托利希：验证 Lv35+ 出现上级职业考试选项（侍道 / 勇士 / 游侠）及「含上级职业」提示
         page.click('#who button[data-who="dietrich"]')

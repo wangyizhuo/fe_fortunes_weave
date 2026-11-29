@@ -443,7 +443,10 @@ th.grp { text-align: center; border-bottom: 1px solid var(--line); } td.cur, th.
 .ctier-C, .pill.ctier-C.on { background: #eceef1; color: #475569; border-color: #cbd5e1; }
 .ctier-D, .pill.ctier-D.on { background: #f3f4f6; color: #94a3b8; border-color: #d1d5db; }
 
-/* 下一步总览表（按 P0→P1→P2 排序） */
+/* 下一步总览表（按 P0→P1→P2 排序，立刻操作 / 可直接升级分表互斥展示） */
+.next-grp-title { margin: 12px 0 6px; padding: 5px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.next-grp-title.warn { background: var(--exam-bg); color: var(--exam); border-left: 3px solid var(--exam); }
+.next-grp-title.ok { background: var(--good-bg); color: var(--good); border-left: 3px solid var(--good); }
 .next-tbl td { vertical-align: top; }
 .next-who { white-space: nowrap; }
 .next-badges { display: inline-flex; gap: 4px; align-items: center; margin-left: 4px; }

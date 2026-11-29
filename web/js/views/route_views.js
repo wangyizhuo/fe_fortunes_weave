@@ -63,11 +63,33 @@
       const targetLabel = o.targetLabel || title;
       const hashNav = o.hashNav || "#plan";
       const showDoneCol = o.showDoneCol !== false;
-      const tierPills = (passSum.tierList || []).map(tb =>
-        `<div><small>${U.esc(tb.label)}（${tb.unitGold}G）</small><b>${tb.total} 张${tb.done ? ` <small class="hint">剩 ${tb.remaining}</small>` : ""}</b></div>`
-      ).join("");
+      const hasInv = !!passSum.hasInventory;
+      const tierPills = (passSum.tierList || []).map(tb => {
+        if (hasInv) {
+          const needTxt = tb.reserved > 0
+            ? (tb.remaining > 0 ? `需 ${tb.remaining}+预留 ${tb.reserved}` : `预留 ${tb.reserved}`)
+            : `需 ${tb.remaining}`;
+          const gapHtml = tb.shortageWithReserved > 0
+            ? `<small class="bad">缺 ${tb.shortageWithReserved}（${tb.buyGoldWithReserved.toLocaleString()}G）</small>`
+            : tb.surplus > 0
+              ? `<small class="ok">富余 ${tb.surplus}</small>`
+              : `<small class="ok">已够</small>`;
+          return `<div><small>${U.esc(tb.label)}（${tb.unitGold}G）</small><b>${needTxt} · 现有 ${tb.owned} ${gapHtml}</b></div>`;
+        }
+        return `<div><small>${U.esc(tb.label)}（${tb.unitGold}G）</small><b>${tb.total} 张${tb.done ? ` <small class="hint">剩 ${tb.remaining}</small>` : ""}</b></div>`;
+      }).join("");
+      const buyTile = hasInv
+        ? `<div class="${passSum.totalShortageWithReserved > 0 ? "hi" : ""}"><small>扣除库存后还需补买</small><b>${
+            passSum.totalShortageWithReserved > 0
+              ? `<span class="bad">${passSum.totalShortageWithReserved} 张 · ${passSum.totalBuyGoldWithReserved.toLocaleString()}G</span>`
+              : `<span class="ok">0 张（库存已够）</span>`
+          }</b></div>`
+        : `<div><small>手形总预算</small><b>${passSum.totalGold.toLocaleString()}G</b></div>`;
+      const headSummary = hasInv
+        ? `共需 <b>${passSum.total}</b> 张${passSum.done ? `（剩 <b>${passSum.remaining}</b> 张）` : ""}${passSum.reservedAdv.length ? ` + 预留上级 <b>${passSum.reservedAdv.length}</b> 张` : ""} ｜ 现有库存 <b>初 ${passSum.inventory["初级"]} / 中 ${passSum.inventory["中级"]} / 上 ${passSum.inventory["上级"]}</b> ｜ 还需补买 <b>${passSum.totalShortageWithReserved}</b> 张（<b>${passSum.totalBuyGoldWithReserved.toLocaleString()}G</b>）`
+        : `共 <b>${passSum.total}</b> 张${passSum.done ? ` · 还需 <b>${passSum.remaining}</b> 张` : ""} · 预算 <b>${passSum.totalGold.toLocaleString()}G</b>${passSum.done ? ` / 剩 ${passSum.remainingGold.toLocaleString()}G` : ""}`;
       const reservedNote = (passSum.reservedAdv || []).length
-        ? `<p class="hint" style="margin:6px 0 0">🛑 <b>预留上级考试券（3000G）：</b>${passSum.reservedAdv.map(r => `${chLink(r.name, true)}（<b>Lv${r.lv} 后</b>，${U.esc(r.reason)}）`).join("、")}。</p>`
+        ? `<p class="hint" style="margin:6px 0 0">🛑 <b>预留上级考试券（3000G）：</b>${passSum.reservedAdv.map(r => `${chLink(r.name, true)}（<b>Lv${r.lv} 后</b>，${U.esc(r.reason)}）`).join("、")}${hasInv ? `（现有上级库存 ${passSum.inventory["上级"]} 张，${passSum.byTier["上级"].shortageWithReserved > 0 ? `还缺 ${passSum.byTier["上级"].shortageWithReserved} 张` : "已备齐"}）` : ""}。</p>`
         : "";
       const rowsHtml = (passSum.entries || []).map(e => {
         const pCls = e.pTier === "P0" ? "r1" : e.pTier === "P1" ? "r2" : "r3";
@@ -92,14 +114,14 @@
       }).join(" ｜ ");
       return `<section class="alerts" id="${U.esc(o.secId || "sec-exam-passes")}" data-cmt-target="${U.esc(targetId)}" data-cmt-label="${U.esc(targetLabel)}">
         <div class="pm-sec-head">
-          <h2>${U.esc(title)}（共 <b>${passSum.total}</b> 张${passSum.done ? ` · 还需 <b>${passSum.remaining}</b> 张` : ""} · 预算 <b>${passSum.totalGold.toLocaleString()}G</b>${passSum.done ? ` / 剩 ${passSum.remainingGold.toLocaleString()}G` : ""}）</h2>
+          <h2>${U.esc(title)}（${headSummary}）</h2>
           ${renderCommentBtn(targetId, targetLabel, "批注考试券")}
         </div>
         ${renderCommentThread(targetId, targetLabel)}
         <div class="lvsum" style="margin:6px 0 8px">
-          <div class="hi"><small>总计需要考试券</small><b>${passSum.total} 张${passSum.done ? `（剩 ${passSum.remaining}）` : ""}</b></div>
+          <div class="hi"><small>规划总计需要</small><b>${passSum.total} 张${passSum.done ? `（剩 ${passSum.remaining}）` : ""}</b></div>
           ${tierPills}
-          <div><small>手形总预算</small><b>${passSum.totalGold.toLocaleString()}G</b></div>
+          ${buyTile}
         </div>
         ${passSum.entries.length ? `<div class="scroll"><table class="ovt">
           <tr><th class="n">多少级后</th><th>角色</th><th>考试券类型</th><th>考什么职业 / 用途</th><th class="n">费用</th>${showDoneCol ? "<th>状态</th>" : ""}</tr>
@@ -537,8 +559,9 @@
     function viewNext() {
       const visibleChars = RL.sortCharsByTier(CH.filter(c => !focus || U.slug(c) === focus), RM.currentLord);
       const summaryRows = RL.summarizeNextActions(visibleChars, prog, info);
+      const { immediate: immediateRows, direct: directRows } = RL.partitionNextActions(summaryRows);
 
-      const stop = [], go = [], alertRows = [];
+      const alertRows = [];
       for (const c of visibleChars) {
         const w = walkOf(c), nx = w.rows.filter(r => !r.done);
         if (!nx.length) continue;
@@ -546,15 +569,8 @@
         const first = nx[0], s = first.s;
         if (first.r.exam) {
           const n = RL.examName(s), v = verdictOf(c, s);
-          stop.push([n ? "exam" : "skip", a, n ? `先考<b>${clsLink(n)}</b>（判定值 ${s.roll}%${s.pct != null ? `，${fmtExamRate(s, false)}` : ""}）` : `先<b>跳过</b>一级（用任意一场初级考试，判定值 ${s.roll}%，过不过都行）`]);
           if (v.pass === false && n) alertRows.push(["bad", `${a}：考${clsLink(n)}会失败（游戏 ${v.ch}% ≤ 判定值 ${s.roll}%）。先把技能练上去再考。`]);
           else alertRows.push(["warn", `${a}：先${n ? "考试（到 " + clsLink(n) + "）" : "跳过"}，做完再升级。先升级的话种子会错位。`]);
-        } else if (first.missing) {
-          stop.push(["miss", a, `要用<b>${clsLink(first.choice)}</b>，但还没考到，先考`]);
-        } else if (w.cur && first.choice !== w.cur) {
-          stop.push(["cls", a, `先转职 ${clsLink(w.cur)} → <b>${clsLink(first.choice)}</b>，再升 Lv${first.frm}→${first.to}`]);
-        } else {
-          go.push(`${a} 用${clsText(RL.eqName(first))}升 Lv${first.frm}→${first.to}`);
         }
         const miss = nx.find(r => r.missing);
         if (miss) alertRows.push(["bad", `${a}：Lv${miss.frm}→${miss.to} 要用${clsLink(miss.choice)}，但前面没有考到它（或那场考试估计过不了）。`]);
@@ -571,7 +587,7 @@
       const fmtImmediate = im => {
         if (im.kind === "exam") return `<span class="sev warn">先考试</span> <b>Lv${im.lv} 考 ${clsLink(im.cls)}</b>${im.roll != null ? `<span class="next-sub">判定 ${im.roll}%${im.pct != null ? ` / ${fmtExamRate(im, false)}` : ""}</span>` : ""}`;
         if (im.kind === "skip") return `<span class="sev warn">先跳过</span> <b>Lv${im.lv} 跳过</b>${im.roll != null ? `<span class="next-sub">任意初级考试（判定 ${im.roll}%）</span>` : ""}`;
-        if (im.kind === "switch") return `<span class="sev ok">先转职</span> <b>${clsLink(im.fromCls)} → ${clsLink(im.cls)}</b><span class="next-sub">转完升 Lv${im.lv}→${im.to}</span>`;
+        if (im.kind === "switch") return `<span class="sev warn">先转职</span> <b>${clsLink(im.fromCls)} → ${clsLink(im.cls)}</b><span class="next-sub">转完升 Lv${im.lv}→${im.to}</span>`;
         if (im.kind === "missing") return `<span class="sev bad">缺职业</span> <b>需先考 ${clsLink(im.cls)}</b><span class="next-sub">用于 Lv${im.lv}→${im.to}</span>`;
         if (im.kind === "level") return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>（${clsLink(im.cls)}）`;
         return `<span class="hint">全部完成</span>`;
@@ -617,6 +633,43 @@
         return `<b>Lv${t.lv} 考${clsLink(t.cls)}前</b>：${U.esc(t.train.join("、"))}<span class="next-sub">共 ${t.ranks} 段${more}</span>`;
       };
 
+      const renderNextRows = (rows, groupKey) => rows.map(r => {
+        const needStop = RL.isImmediateActionRow(r);
+        const isLord = Boolean((r.char && r.char.isLord) || (RM.currentLord && r.name === RM.currentLord));
+        return `<tr class="${needStop ? "cur" : ""}" data-next-row="${U.esc(r.name)}" data-next-group="${U.esc(groupKey)}" data-tier="${U.esc(r.tier)}" data-strength="${U.esc(r.strengthTier)}">
+          <td class="next-who">
+            <a href="#next" data-go="${U.slug(r.char)}"><b>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${LL.formatBilingualHtml(reg, "char", r.name, { label: U.shortName(r.name) })}</b></a>
+            <span class="next-badges">${renderPTierBadge(r.tier, r.priorityNote)}${renderStrengthBadge(r)}</span>
+            ${r.role ? `<span class="next-sub">${U.esc(r.role)} · ${LL.renderEntityLink(reg, "char", r.name, { label: "图鉴", bilingual: false })}</span>` : `<span class="next-sub">${LL.renderEntityLink(reg, "char", r.name, { label: "角色图鉴", bilingual: false })}</span>`}
+          </td>
+          <td class="next-who"><b>Lv${r.curLv ?? "?"}</b> ${r.curClass ? clsLink(r.curClass) : "—"}<span class="next-sub">规划终点 Lv${r.endLevel ?? "?"}${r.char && r.char.stopAdv ? ` · 🛑 Lv${r.char.stopAdv.lv} 留作上级转职` : ""}</span></td>
+          <td>${fmtImmediate(r.immediate)}</td>
+          <td>${fmtNextStop(r)}</td>
+          <td>${fmtTrain(r)}</td>
+        </tr>`;
+      }).join("");
+
+      const renderNextTable = (rows, groupKey) => `<div class="scroll"><table class="next-tbl" data-next-table="${U.esc(groupKey)}">
+        <tr>
+          <th>角色（P 级 · 强度）</th>
+          <th>现在 Lv / 职业</th>
+          <th>立刻要做</th>
+          <th>何时停下当前职业升级（下一次转职 / 考试 / 跳过）</th>
+          <th>下一次练习技能</th>
+        </tr>
+        ${renderNextRows(rows, groupKey)}
+      </table></div>`;
+
+      const immediateBlock = `<h3 class="next-grp-title warn">⚠️ 当前等级需立刻操作（共 ${immediateRows.length} 人 · 先考试 / 先转职 / 先跳过）</h3>${
+        immediateRows.length
+          ? renderNextTable(immediateRows, "immediate")
+          : `<p class="hint" style="margin:4px 0 10px">✅ 当前等级没有需要立刻停下操作的角色，全员均可直接升级。</p>`
+      }`;
+
+      const directBlock = directRows.length
+        ? `<h3 class="next-grp-title ok">✅ 当前等级可直接升级（共 ${directRows.length} 人）</h3>${renderNextTable(directRows, "direct")}`
+        : "";
+
       const overviewTableHtml = `<section class="alerts" id="sec-next-overview" data-cmt-target="summary:next-overview" data-cmt-label="全员下一步总览（主角优先 · 按 P → 强度 → 名字）">
         <div class="pm-sec-head">
           <h2>全员下一步总览（主角优先 · 按 P 级 → 强度 → 名字排序 · 共 ${summaryRows.length} 人）</h2>
@@ -624,34 +677,10 @@
         </div>
         ${RM.priorityLinkNote ? `<p class="hint" style="margin:4px 0 8px">${U.esc(RM.priorityLinkNote)}（完整全角色 SS~D 评级见 <a href="#chars" class="ent-link">「角色图鉴」</a>）</p>` : ""}
         ${renderCommentThread("summary:next-overview", "全员下一步总览（主角优先 · 按 P → 强度 → 名字）")}
-        <div class="scroll"><table class="next-tbl">
-          <tr>
-            <th>角色（P 级 · 强度）</th>
-            <th>现在 Lv / 职业</th>
-            <th>立刻要做</th>
-            <th>何时停下当前职业升级（下一次转职 / 考试 / 跳过）</th>
-            <th>下一次练习技能</th>
-          </tr>
-          ${summaryRows.map(r => {
-            const needStop = ["exam", "skip", "switch", "missing"].includes(r.immediate.kind);
-            const isLord = Boolean((r.char && r.char.isLord) || (RM.currentLord && r.name === RM.currentLord));
-            return `<tr class="${needStop ? "cur" : ""}" data-next-row="${U.esc(r.name)}" data-tier="${U.esc(r.tier)}" data-strength="${U.esc(r.strengthTier)}">
-              <td class="next-who">
-                <a href="#next" data-go="${U.slug(r.char)}"><b>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${LL.formatBilingualHtml(reg, "char", r.name, { label: U.shortName(r.name) })}</b></a>
-                <span class="next-badges">${renderPTierBadge(r.tier, r.priorityNote)}${renderStrengthBadge(r)}</span>
-                ${r.role ? `<span class="next-sub">${U.esc(r.role)} · ${LL.renderEntityLink(reg, "char", r.name, { label: "图鉴", bilingual: false })}</span>` : `<span class="next-sub">${LL.renderEntityLink(reg, "char", r.name, { label: "角色图鉴", bilingual: false })}</span>`}
-              </td>
-              <td class="next-who"><b>Lv${r.curLv ?? "?"}</b> ${r.curClass ? clsLink(r.curClass) : "—"}<span class="next-sub">规划终点 Lv${r.endLevel ?? "?"}${r.char && r.char.stopAdv ? ` · 🛑 Lv${r.char.stopAdv.lv} 留作上级转职` : ""}</span></td>
-              <td>${fmtImmediate(r.immediate)}</td>
-              <td>${fmtNextStop(r)}</td>
-              <td>${fmtTrain(r)}</td>
-            </tr>`;
-          }).join("")}
-        </table></div>
+        ${immediateBlock}
+        ${directBlock}
       </section>`;
 
-      const tag = { exam: ["warn", "考试"], skip: ["warn", "跳过"], miss: ["bad", "缺职业"], cls: ["ok", "转职"] };
-      const gateHtml = `<section class="alerts"><h2>暂时不能直接升级</h2><ul>${stop.length ? stop.map(([k, a, t]) => `<li><span class="sev ${tag[k][0]}">${tag[k][1]}</span><span>${a}：${t}</span></li>`).join("") : `<li><span class="sev ok">无</span><span>所有人都可以直接升级</span></li>`}</ul>${go.length ? `<p class="txt" style="font-size:13px"><span class="lab">可以直接升级</span>${go.join("；")}</p>` : ""}</section>`;
       const alertsHtml = `<section class="alerts" aria-label="要注意"><h2>升级前先看</h2><ul>${alertRows.map(([k, t]) => `<li><span class="sev ${k}">${k === "bad" ? "会失败" : k === "warn" ? "注意" : "正常"}</span><span>${t}</span></li>`).join("")}</ul></section>`;
 
       const cards = visibleChars.map(c => {
@@ -685,14 +714,21 @@
           <div class="cfoot">${c.steps.length ? `<span>按现在的选择到 Lv${w.endLevel} 还会升 <b>${rm.lv}</b> 级、涨 <b>${rm.cnt}</b> 点，加权分 <b>${rm.sc}</b>。<a href="#plan" data-go="${U.slug(c)}">看完整路线</a></span>` : ""}${stateHtml(c, w)}</div>
         </article>`;
       }).join("");
-      const nextPassSum = RL.summarizeExamPasses(visibleChars, prog, info, { classTierMap, permitGold: RM.permitGold });
+      const nextPassSum = RL.summarizeExamPasses(visibleChars, prog, info, { classTierMap, permitGold: RM.permitGold, inventory: RM.examPassInventory });
+      const nextPassGapTxt = nextPassSum.hasInventory
+        ? `｜现有 初${nextPassSum.inventory["初级"]}/中${nextPassSum.inventory["中级"]}/上${nextPassSum.inventory["上级"]}｜${
+            nextPassSum.totalShortageWithReserved > 0
+              ? `还需补买 <b>${nextPassSum.tierList.filter(tb => tb.shortageWithReserved > 0).map(tb => `${tb.tier}×${tb.shortageWithReserved}`).join(" + ")}</b>（<b>${nextPassSum.totalBuyGoldWithReserved.toLocaleString()}G</b>）`
+              : `<b class="ok">库存已够（0G）</b>`
+          }`
+        : `· 预算 ${nextPassSum.totalGold.toLocaleString()}G${nextPassSum.reservedAdv.length ? `｜另有 ${nextPassSum.reservedAdv.length} 人预留上级转职` : ""}`;
       const nextPassHtml = `<section class="alerts" id="sec-next-passes">
         <details class="more">
-          <summary><b>🎫 考试券总体需求统计</b>：共 <b>${nextPassSum.total}</b> 张（还需 <b>${nextPassSum.remaining}</b> 张 · ${nextPassSum.tierList.map(tb => `${tb.label} ×${tb.total}`).join(" + ")} · 预算 ${nextPassSum.totalGold.toLocaleString()}G${nextPassSum.reservedAdv.length ? `｜另有 ${nextPassSum.reservedAdv.length} 人预留上级转职` : ""}）—— 点击展开逐人/等级明细</summary>
+          <summary><b>🎫 考试券总体需求统计</b>：共需 <b>${nextPassSum.total}</b> 张（${nextPassSum.tierList.filter(tb => tb.total > 0).map(tb => `${tb.label} ×${tb.total}`).join(" + ")}${nextPassSum.reservedAdv.length ? ` + 预留上级 ×${nextPassSum.reservedAdv.length}` : ""}）${nextPassGapTxt} —— 点击展开逐人/等级明细</summary>
           <div style="margin-top:8px">${renderExamPassesBox(nextPassSum, { title: "到目标级 · 考试券逐级明细", targetId: "next:exam-passes", targetLabel: "下一步 · 考试券总体需求统计", secId: "sec-next-passes-inner", hashNav: "#next" })}</div>
         </details>
       </section>`;
-      return `<p class="lede">按优先级（P0 → P1 → P2）总览全员当前 Lv 与下一个跳过 / 转职 / 练习技能步骤；下方展开每人最近 3 步详情。点击任意角色名或职业名均可直接跳转对应图鉴。</p>${overviewTableHtml}${nextPassHtml}${gateHtml}${alertsHtml}<div class="grid">${cards}</div>` + notesBox([
+      return `<p class="lede">按优先级（P0 → P1 → P2）将「当前等级需立刻操作」与「可直接升级」分表展示（两表互斥不重复）；下方展开每人最近 3 步详情。点击任意角色名或职业名均可直接跳转对应图鉴。</p>${overviewTableHtml}${nextPassHtml}${alertsHtml}<div class="grid">${cards}</div>` + notesBox([
         "做完一步点「✓ 做完了」，等级、总览表和已完成状态会自动往后推。",
         "考试步骤把游戏里显示的成功率填进来，页面会直接判断能不能过：<b>判定值</b>低于游戏显示的成功率才过（等于也算失败）。考试不管过不过都消耗一个种子。",
         N_PTS,
@@ -745,7 +781,7 @@
         return `<tr><td><a href="#plan" data-go="${U.slug(c)}">${isLord ? "★ " : ""}${U.esc(U.shortName(c.name))}</a>${c.tier ? ` <span class="rec ${c.tier === "P0" ? "r1" : c.tier === "P1" ? "r2" : "r3"}">${c.tier}</span>` : ""} ${renderStrengthBadge(c)}</td><td class="n">Lv${c.planFrom}→${c.planTo}${c.stopAdv ? ` <small class="hint">🛑</small>` : ""}</td><td class="n"><b>${a.ws}</b></td><td class="n">${ap}</td><td class="n ${dv >= 3 ? "up" : dv <= -3 ? "dn" : ""}">${U.sgn(dv)}</td><td class="note">${exs.length ? exs.join("、") : "不转新职业"}${skips ? `；跳过 ${skips} 次` : ""}${c.stopAdv ? `；Lv${c.stopAdv.lv} 留作上级转职停止` : ""}</td></tr>`;
       }).join("");
       const ovBox = `<section class="alerts" id="sec-plan-ov" data-cmt-target="plan:overview" data-cmt-label="到目标级 · 路线一览"><div class="pm-sec-head"><h2>路线一览（到目标级）</h2>${renderCommentBtn("plan:overview", "到目标级 · 路线一览", "批注一览")}</div>${renderCommentThread("plan:overview", "到目标级 · 路线一览")}<div class="scroll"><table class="ovt"><tr><th>角色</th><th class="n">等级</th><th class="n">加权分</th><th class="n">点数</th><th class="n">比平均</th><th>要考的职业</th></tr>${ovRows}</table></div></section>`;
-      const planPassSum = RL.summarizeExamPasses(sortedVisible, prog, info, { classTierMap, permitGold: RM.permitGold });
+      const planPassSum = RL.summarizeExamPasses(sortedVisible, prog, info, { classTierMap, permitGold: RM.permitGold, inventory: RM.examPassInventory });
       const planPassBox = renderExamPassesBox(planPassSum, {
         title: "🎫 到目标级 · 考试券总体需求统计",
         targetId: "plan:exam-passes",
@@ -1008,7 +1044,7 @@
           <div class="sec"><h4>Lv45 时比现在多</h4><p class="txt">${U.esc(L.add.map((v, i) => (v ? ST[i] + "+" + v : "")).filter(Boolean).join(" "))}</p></div>
         </article>`;
       }).join("");
-      const l45PassSum = RL.summarizeL45ExamPasses(list, { classTierMap, permitGold: RM.permitGold });
+      const l45PassSum = RL.summarizeL45ExamPasses(list, { classTierMap, permitGold: RM.permitGold, inventory: RM.examPassInventory });
       const l45PassBox = renderExamPassesBox(l45PassSum, {
         title: "🎫 到 Lv45 · 考试券总体需求统计（含上级考试券）",
         targetId: "l45:exam-passes",

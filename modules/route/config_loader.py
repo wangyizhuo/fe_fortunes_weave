@@ -29,6 +29,7 @@ class RouteConfig:
     p0: set[str]
     p2: set[str]
     permit_gold: dict[str, int]
+    exam_pass_inventory: dict[str, int]
     gold_per_pt: dict[str, float]
     skip_rule: dict[str, dict[str, Any]]
     train_allowed: dict[str, bool]
@@ -129,6 +130,7 @@ def load_route_config(path: str | Path = DEFAULT_ROUTE_CONFIG) -> RouteConfig:
         p0=set(raw["tiers"]["P0"]),
         p2=set(raw["tiers"]["P2"]),
         permit_gold=dict(raw["permitGold"]),
+        exam_pass_inventory={k: int(v) for k, v in raw.get("examPassInventory", {}).items()},
         gold_per_pt=dict(raw["goldPerPt"]),
         skip_rule={k: dict(v) for k, v in raw["skipRule"].items()},
         train_allowed=dict(raw["trainAllowed"]),

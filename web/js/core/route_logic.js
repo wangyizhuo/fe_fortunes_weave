@@ -725,7 +725,7 @@
     return FALLBACK_CLASS_TIER[cls] || "中级";
   }
 
-  function _finalizeExamPassSummary(entries, reservedAdv, permitGold) {
+  function _finalizeExamPassSummary(entries, reservedAdv, permitGold, inventory) {
     const pg = { ...DEFAULT_PERMIT_GOLD, ...(permitGold || {}) };
     entries.sort((a, b) =>
       (a.lv - b.lv) ||
@@ -734,9 +734,17 @@
       (PASS_TIER_ORDER.indexOf(a.passTier) - PASS_TIER_ORDER.indexOf(b.passTier)) ||
       String(a.name).localeCompare(String(b.name), "zh-Hans-CN")
     );
+    const hasInventory = !!(inventory && typeof inventory === "object" && Object.keys(inventory).length > 0);
+    const inv = {};
+    for (const t of PASS_TIER_ORDER) inv[t] = hasInventory ? Math.max(0, Number(inventory[t]) || 0) : 0;
+
     const byTier = {};
     for (const t of PASS_TIER_ORDER) {
-      byTier[t] = { tier: t, label: PASS_LABELS[t], unitGold: pg[t] || 500, total: 0, remaining: 0, done: 0, gold: 0, remainingGold: 0 };
+      byTier[t] = {
+        tier: t, label: PASS_LABELS[t], unitGold: pg[t] || 500,
+        total: 0, remaining: 0, done: 0, reserved: 0, gold: 0, remainingGold: 0,
+        owned: inv[t], shortage: 0, shortageWithReserved: 0, surplus: 0, buyGold: 0, buyGoldWithReserved: 0,
+      };
     }
     const byCharMap = new Map();
     let total = 0, remaining = 0, done = 0, totalGold = 0, remainingGold = 0;
@@ -750,7 +758,9 @@
         remainingGold += e.gold;
       }
       const tb = byTier[e.passTier] || (byTier[e.passTier] = {
-        tier: e.passTier, label: e.passLabel, unitGold: e.gold, total: 0, remaining: 0, done: 0, gold: 0, remainingGold: 0,
+        tier: e.passTier, label: e.passLabel, unitGold: e.gold,
+        total: 0, remaining: 0, done: 0, reserved: 0, gold: 0, remainingGold: 0,
+        owned: 0, shortage: 0, shortageWithReserved: 0, surplus: 0, buyGold: 0, buyGoldWithReserved: 0,
       });
       tb.total += 1;
       tb.gold += e.gold;
@@ -768,6 +778,27 @@
       cb.gold += e.gold;
       cb.items.push(e);
     }
+    const resList = reservedAdv || [];
+    if (byTier["上级"]) byTier["上级"].reserved = resList.length;
+
+    let ownedTotal = 0, totalShortage = 0, totalShortageWithReserved = 0, totalBuyGold = 0, totalBuyGoldWithReserved = 0;
+    for (const t of PASS_TIER_ORDER) {
+      const tb = byTier[t];
+      if (!tb) continue;
+      if (hasInventory) {
+        ownedTotal += tb.owned;
+        tb.shortage = Math.max(0, tb.remaining - tb.owned);
+        tb.shortageWithReserved = Math.max(0, tb.remaining + tb.reserved - tb.owned);
+        tb.surplus = Math.max(0, tb.owned - (tb.remaining + tb.reserved));
+        tb.buyGold = tb.shortage * tb.unitGold;
+        tb.buyGoldWithReserved = tb.shortageWithReserved * tb.unitGold;
+        totalShortage += tb.shortage;
+        totalShortageWithReserved += tb.shortageWithReserved;
+        totalBuyGold += tb.buyGold;
+        totalBuyGoldWithReserved += tb.buyGoldWithReserved;
+      }
+    }
+
     const byChar = [...byCharMap.values()].sort((a, b) =>
       (tierOrderOf(a.pTier) - tierOrderOf(b.pTier)) ||
       (a.items[0].lv - b.items[0].lv) ||
@@ -779,11 +810,18 @@
       done,
       totalGold,
       remainingGold,
+      hasInventory,
+      inventory: hasInventory ? inv : null,
+      ownedTotal,
+      totalShortage,
+      totalShortageWithReserved,
+      totalBuyGold,
+      totalBuyGoldWithReserved,
       byTier,
-      tierList: PASS_TIER_ORDER.map(t => byTier[t]).filter(x => x && x.total > 0),
+      tierList: PASS_TIER_ORDER.map(t => byTier[t]).filter(x => x && (x.total > 0 || x.reserved > 0 || (hasInventory && x.owned > 0))),
       byChar,
       entries,
-      reservedAdv: reservedAdv || [],
+      reservedAdv: resList,
     };
   }
 
@@ -834,7 +872,7 @@
         });
       }
     }
-    return _finalizeExamPassSummary(entries, reservedAdv, pg);
+    return _finalizeExamPassSummary(entries, reservedAdv, pg, o.inventory);
   }
 
   /**
@@ -870,14 +908,41 @@
         });
       }
     }
-    return _finalizeExamPassSummary(entries, [], pg);
+    return _finalizeExamPassSummary(entries, [], pg, o.inventory);
+  }
+
+  const IMMEDIATE_ACTION_KINDS = new Set(["exam", "skip", "switch", "missing"]);
+
+  /**
+   * 判断角色在当前等级是否需要立刻停下操作（先考试 / 先跳过 / 先转职 / 缺职业）。
+   */
+  function isImmediateActionRow(row) {
+    return !!(row && row.immediate && IMMEDIATE_ACTION_KINDS.has(row.immediate.kind));
+  }
+
+  /**
+   * 将全员下一步汇总按「当前等级需立刻操作」与「当前等级可直接升级」拆分为两个严格互斥的列表，
+   * 保留原有排序（主角优先 → P 级 → 强度 → 名字）并保证同一角色绝不同时出现在两个表中。
+   */
+  function partitionNextActions(summaryRows) {
+    const immediate = [];
+    const direct = [];
+    const seen = new Set();
+    for (const r of summaryRows || []) {
+      if (!r || !r.name || seen.has(r.name)) continue;
+      seen.add(r.name);
+      if (isImmediateActionRow(r)) immediate.push(r);
+      else direct.push(r);
+    }
+    return { immediate, direct };
   }
 
   return {
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, eqName,
     examVerdict, walk, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
     resolveRoutePick, summarizeRoutePicks, formatRoutePicksExport,
-    tierOrderOf, sortCharsByTier, groupCharsByTier, summarizeNextActions, summarizeOptionHighlights, diffOptionGains,
+    tierOrderOf, sortCharsByTier, groupCharsByTier, summarizeNextActions, isImmediateActionRow, partitionNextActions,
+    summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses,
   };
