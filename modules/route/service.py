@@ -118,6 +118,7 @@ def build_rules_meta(cfg: Any, tiers_data: dict[str, Any] | None = None) -> dict
         "tiers": {"P0": p0_list, "P1": p1_list, "P2": p2_list},
         "skipRule": cfg.skip_rule,
         "permitGold": cfg.permit_gold,
+        "examPassInventory": cfg.exam_pass_inventory,
         "trainAllowed": cfg.train_allowed,
         "trainCase": cfg.train_case,
         "requireMidRule": True,

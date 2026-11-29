@@ -403,4 +403,37 @@ test("summarizeExamPasses and summarizeL45ExamPasses count passes by tier, chara
   assert.equal(l45.byTier["中级"].total, 2);
   assert.equal(l45.byTier["上级"].total, 2);
   assert.equal(l45.totalGold, 7300);
+
+  // Inventory shortage / surplus calculation (e.g., 初8 / 中1 / 上1)
+  const sInv = RL.summarizeExamPasses(chars, {}, {}, { classTierMap, inventory: { "初级": 8, "中级": 1, "上级": 1 } });
+  assert.equal(sInv.hasInventory, true);
+  assert.equal(sInv.byTier["初级"].shortageWithReserved, 0);
+  assert.equal(sInv.byTier["初级"].surplus, 7);
+  assert.equal(sInv.byTier["中级"].shortageWithReserved, 1);
+  assert.equal(sInv.byTier["中级"].buyGoldWithReserved, 500);
+  assert.equal(sInv.byTier["上级"].reserved, 1);
+  assert.equal(sInv.byTier["上级"].shortageWithReserved, 0);
+  assert.equal(sInv.totalShortageWithReserved, 1);
+  assert.equal(sInv.totalBuyGoldWithReserved, 500);
 });
+
+test("partitionNextActions splits immediate-action vs direct-level rows with strict disjointness", () => {
+  const sample = [
+    { name: "迪托利希", tier: "P0", immediate: { kind: "level" } },
+    { name: "艾丝梅拉尔达", tier: "P0", immediate: { kind: "exam" } },
+    { name: "米迦艾拉", tier: "P0", immediate: { kind: "switch" } },
+    { name: "法毕欧", tier: "P1", immediate: { kind: "skip" } },
+    { name: "奇洛伊卡", tier: "P1", immediate: { kind: "missing" } },
+    { name: "伊欧", tier: "P1", immediate: { kind: "done" } },
+    // Intentional duplicate name should be deduplicated and never appear in both tables
+    { name: "艾丝梅拉尔达", tier: "P0", immediate: { kind: "level" } },
+  ];
+  const { immediate, direct } = RL.partitionNextActions(sample);
+  assert.deepEqual(immediate.map(r => r.name), ["艾丝梅拉尔达", "米迦艾拉", "法毕欧", "奇洛伊卡"]);
+  assert.deepEqual(direct.map(r => r.name), ["迪托利希", "伊欧"]);
+  const immSet = new Set(immediate.map(r => r.name));
+  for (const r of direct) {
+    assert.equal(immSet.has(r.name), false, `${r.name} must not appear in both tables`);
+  }
+});
+
