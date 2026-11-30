@@ -70,7 +70,7 @@ class TestAffinityModule(unittest.TestCase):
         by_name = {x["name"]: x for x in d["roster"]}
         self.assertGreaterEqual(len(by_name), 40)
         # 迪线已满足友好度（待招）角色
-        for met_name in ("哥莱亚斯", "班迪兹", "杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉"):
+        for met_name in ("班迪兹", "杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉"):
             self.assertIn(met_name, by_name)
             self.assertTrue(by_name[met_name]["dietAffinityMet"], f"{met_name} 应标记为迪线友好度已满足")
             self.assertEqual(by_name[met_name]["statusKey"], "met")
@@ -78,8 +78,9 @@ class TestAffinityModule(unittest.TestCase):
         for todo_name in ("希蒙", "穆", "丹提"):
             self.assertEqual(by_name[todo_name]["statusKey"], "todo")
             self.assertFalse(by_name[todo_name]["dietAffinityMet"])
-        # 已入队角色
+        # 已入队角色（含新招募的哥莱亚斯）
         self.assertEqual(by_name["迪托利希"]["statusKey"], "recruited")
+        self.assertEqual(by_name["哥莱亚斯"]["statusKey"], "recruited")
 
 
 
@@ -212,7 +213,7 @@ class TestClassesModule(unittest.TestCase):
                 self.assertEqual(p["status"], "identical", f"{p['name']} 应已新旧一致")
                 self.assertEqual(p["defaultPick"], "new_best", f"{p['name']} 应默认确认 new_best")
         self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "Lv31 考恶棍")
-        self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次")
+        self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "Lv25 考重装步兵")
         self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "不考新职业")
@@ -239,7 +240,7 @@ class TestSkillsModule(unittest.TestCase):
         d = build_skills_data()
         self.assertGreater(d["summary"]["skillCount"], 500)
         self.assertEqual(d["summary"]["charCount"], 63)
-        self.assertEqual(d["summary"]["recruitedCount"], 9)
+        self.assertEqual(d["summary"]["recruitedCount"], 10)
         by_name = {s["name"]: s for s in d["skills"]}
         self.assertEqual(by_name["传送"]["rating"], "S")
         self.assertEqual(by_name["体格+"]["rating"], "S")
@@ -318,12 +319,13 @@ class TestExploreModule(unittest.TestCase):
         self.assertEqual(by_entry[("雷电剑", "帝都鞑古席翁")]["weaponTier"], "SS")
         self.assertEqual(by_entry[("伏力萨", "帝都鞑古席翁")]["priority"], "P0")
         self.assertEqual(by_entry[("伏力萨", "帝都鞑古席翁")]["weaponTier"], "S")
-        self.assertEqual(by_entry[("屠马弓", "帝都鞑古席翁")]["priority"], "P0")
         self.assertEqual(by_entry[("屠马弓", "帝都鞑古席翁")]["weaponTier"], "S")
+        self.assertTrue(by_entry[("屠马弓", "帝都鞑古席翁")]["done"])
+        self.assertEqual(by_entry[("屠马弓", "帝都鞑古席翁")]["priority"], "—")
         self.assertEqual(by_entry[("达·米纳手甲", "佐托湖")]["priority"], "P1")
         self.assertEqual(by_entry[("达·米纳手甲", "佐托湖")]["weaponTier"], "A")
-        self.assertFalse(by_entry[("铁枪", "帝都鞑古席翁")]["done"])
-        self.assertEqual(by_entry[("铁枪", "帝都鞑古席翁")]["priority"], "P0")
+        self.assertTrue(by_entry[("铁枪", "帝都鞑古席翁")]["done"])
+        self.assertEqual(by_entry[("铁枪", "帝都鞑古席翁")]["priority"], "—")
         self.assertTrue(by_entry[("达·米纳斧", "海都阿雷库托")]["done"])
         self.assertEqual(by_entry[("达·米纳斧", "海都阿雷库托")]["priority"], "—")
         self.assertTrue(by_entry[("祝胜宝珠", "戈拉草原带")]["done"])
@@ -341,11 +343,12 @@ class TestExploreModule(unittest.TestCase):
         self.assertEqual(by_name["亚特拉山顶"]["priority"], "P0")
         self.assertIn("奥利哈钢", by_name["亚特拉山顶"]["highlights"])
         self.assertEqual(by_name["帝都鞑古席翁（范达尔商会）"]["highlights"][0], "雷电剑")
-        # P0 真实缺口素材采集点：尤那魅(SS雷电剑)、挪亚果(S伏力萨+封魔盾)、恩黎艾特(S屠马弓)
+        # P0 真实缺口素材采集点：尤那魅(SS雷电剑)、挪亚果(S伏力萨+封魔盾)
         self.assertEqual(by_name["达玛先海岬"]["priority"], "P0")
         self.assertTrue(by_name["达玛先海岬"]["hasBarterLack"])
         self.assertEqual(by_name["观日岭"]["priority"], "P0")
-        self.assertEqual(by_name["阳光花园"]["priority"], "P0")
+        # 屠马弓已换完，阳光花园(恩黎艾特)自动降为 P2 不再干扰地图 P0
+        self.assertEqual(by_name["阳光花园"]["priority"], "P2")
         # 迷宫宝箱 S 级武器猎兽弓同步升为 P0
         self.assertEqual(by_name["迦连堡垒残迹"]["priority"], "P0")
         # 巨人戒指已换完，布隆提斯湖(辉光鱼)自动降为 P2 不再干扰地图 P0

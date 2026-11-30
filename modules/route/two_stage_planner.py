@@ -317,9 +317,9 @@ def compare_timing_interval(
     interval_g = [0] * 9
     post_g = [0] * 9
 
-    for k in range(p.n_seeds):
-        ge = we[k][3] or (0,) * 9
-        gl = wl[k][3] or (0,) * 9
+    for k in range(max(len(we), len(wl))):
+        ge = (we[k][3] or (0,) * 9) if k < len(we) else (0,) * 9
+        gl = (wl[k][3] or (0,) * 9) if k < len(wl) else (0,) * 9
         dg = [a - b for a, b in zip(ge, gl)]
         if k == t1 or k == t2:
             swap_g = [a + b for a, b in zip(swap_g, dg)]

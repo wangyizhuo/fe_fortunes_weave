@@ -449,10 +449,27 @@ def build_route_proposals() -> list[dict[str, Any]]:
             max_seeds=baseline_summary["seeds"],
         )
         best = res.best
+        def _exam_lv_sig(acts_seq):
+            sig, cur_l = [], lv
+            for a_i, c_i in acts_seq:
+                if a_i == "升级":
+                    cur_l += 1
+                elif a_i == "考试" and c_i != "跳过":
+                    sig.append((cur_l, c_i))
+            return sig
+
+        old_skips = sum(1 for a, c in old_acts if a == "跳过" or c == "跳过")
         same_as_old = (
-            [(i, c) for i, (a, c) in enumerate(best.actions) if a == "考试"]
-            == [(i, c) for i, (a, c) in enumerate(old_acts) if a == "考试"]
+            _exam_lv_sig(best.actions) == _exam_lv_sig(old_acts)
             and list(best.breakdown.stat_vector) == old_tot_g
+            and best.breakdown.skips == old_skips
+            and best.breakdown.gold == baseline_summary["gold"]
+            and best.breakdown.train_ranks == baseline_summary["trainRanks"]
+            and (
+                [(i, c) for i, (a, c) in enumerate(best.actions) if a == "考试" and c != "跳过"]
+                == [(i, c) for i, (a, c) in enumerate(old_acts) if a == "考试" and c != "跳过"]
+                or not best.sl_warnings
+            )
         )
 
         from compare import comparison_fields

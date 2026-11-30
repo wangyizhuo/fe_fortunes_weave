@@ -143,8 +143,9 @@ class TestRouteDataIntegrity(unittest.TestCase):
         by_name = {c["name"]: c for c in self.route_data["chars"]}
         for name in R.ORDER:
             self.assertEqual(by_name[name]["owned"], R.OWNED[name], f"{name} 网页 owned 与 config/route_config.json 不一致")
-        # 11-25 重开章节回归防线
-        self.assertNotIn("天翼兵", by_name["艾丝梅拉尔达"]["owned"])
+        # 11-30 实机快照：艾丝梅拉尔达已考过天翼兵、尚未考重装步兵；伊欧尚未考战车兵
+        self.assertIn("天翼兵", by_name["艾丝梅拉尔达"]["owned"])
+        self.assertNotIn("重装步兵", by_name["艾丝梅拉尔达"]["owned"])
         self.assertNotIn("战车兵", by_name["伊欧"]["owned"])
 
     def test_rules_meta_reflects_live_config(self):

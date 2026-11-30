@@ -220,7 +220,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('button[data-aff-rf="met"]')
         page.wait_for_timeout(100)
         met_txt = page.inner_text("#view")
-        for met_name in ("哥莱亚斯", "班迪兹", "杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉"):
+        for met_name in ("班迪兹", "杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉"):
             self.assertIn(met_name, met_txt)
         page.click('button[data-aff-rf="todo"]')
         page.wait_for_timeout(100)
@@ -313,7 +313,8 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(100)
         bp0_txt = page.inner_text("#view")
         self.assertIn("观日岭", bp0_txt)
-        self.assertIn("阳光花园", bp0_txt)
+        self.assertIn("达玛先海岬", bp0_txt)
+        self.assertNotIn("阳光花园", bp0_txt)
         # 在「仅看商会 P0 缺口」模式下点击缺口点位清单里的「本站定位」，不应破坏 onlyBarterLack 筛选
         bp0_count_before = page.locator("#expMapSvg .exp-pin").count()
         page.locator('tr[data-exp-row] button[data-exp-focus]').first.click()
@@ -619,12 +620,12 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('#domains a[data-domain="chars"]')
         page.wait_for_selector("#charSearch")
         ch_txt = page.inner_text("#view")
-        self.assertIn("迪线已招（9）", ch_txt)
+        self.assertIn("迪线已招（10）", ch_txt)
         self.assertIn("迪线可招（46）", ch_txt)
         self.assertIn("凯伊线（", ch_txt)
         self.assertIn("赛奥朵拉线（", ch_txt)
         self.assertIn("蕾达线（", ch_txt)
-        self.assertIn("全强度（9）", ch_txt)
+        self.assertIn("全强度（10）", ch_txt)
         self.assertIn("S（3）", ch_txt)
         self.assertTrue(page.locator('button[data-ch-tier="SS"]').is_disabled(), "0 人档位按钮应 disabled")
         self.assertIn("迪托利希", ch_txt)
@@ -683,7 +684,6 @@ class TestBrowserE2E(unittest.TestCase):
         alerts_txt = page.inner_text("#sec-next-alerts")
         self.assertNotIn("Wing Soldier", alerts_txt, "升级前先看职业引用处不应显示英文")
         self.assertNotIn("Gladiator", alerts_txt, "升级前先看职业引用处不应显示英文")
-        self.assertIn("标记此步已完成", alerts_txt)
 
         imm_rows = page.evaluate(
             """() => [...document.querySelectorAll('table[data-next-table="immediate"] tr[data-next-row]')].map(tr => ({
@@ -697,11 +697,11 @@ class TestBrowserE2E(unittest.TestCase):
         )
         imm_names = [r["name"] for r in imm_rows]
         direct_names = [r["name"] for r in direct_rows]
-        self.assertEqual(imm_names, ["艾丝梅拉尔达", "米迦艾拉"])
-        self.assertEqual(direct_names, ["迪托利希", "伊欧", "法毕欧", "奇洛伊卡", "杨界", "努蒂奴", "乌尔坦德"])
+        self.assertEqual(imm_names, [])
+        self.assertEqual(direct_names, ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "伊欧", "法毕欧", "奇洛伊卡", "杨界", "努蒂奴", "乌尔坦德"])
         self.assertEqual(set(imm_names) & set(direct_names), set(), "同一角色绝不能同时出现在两个表格")
         self.assertEqual(next(r["tier"] for r in direct_rows if r["name"] == "伊欧"), "P0")
-        # 验证「立刻要做」列在升级步骤（含先转职后升级与可直接升级）均展示升级数值
+        # 验证「立刻要做」列在升级步骤均展示升级数值
         next_gains = page.evaluate("""() => {
             const out = {};
             document.querySelectorAll('#sec-next-overview tr[data-next-row]').forEach(tr => {
@@ -710,11 +710,11 @@ class TestBrowserE2E(unittest.TestCase):
             });
             return out;
         }""")
-        self.assertIn("米迦艾拉", next_gains, "先转职后升级的米迦艾拉应在「立刻要做」展示升级数值")
-        self.assertIn("HP 力 速 技 魔防 幸", next_gains["米迦艾拉"])
+        self.assertIn("米迦艾拉", next_gains, "米迦艾拉应在「立刻要做」展示升级数值")
+        self.assertIn("HP 力 技 防", next_gains["米迦艾拉"])
         self.assertIn("伊欧", next_gains, "可直接升级的伊欧应在「立刻要做」展示升级数值")
         self.assertIn("速 技 魔防", next_gains["伊欧"])
-        self.assertEqual(len(next_gains), 8, "除艾丝梅拉尔达先考试外，其余 8 位升级角色均应展示升级数值")
+        self.assertEqual(len(next_gains), 9, "当前 9 位可直接升级角色均应展示升级数值")
         # 回归守卫 1：验证路线规划职业阶级色标图例、升级与考试职业均着区分色，且每个阶级徽章满足 WCAG AA >= 4.5:1 对比度
         tier_audit = page.evaluate("""() => {
             const parseRgb = s => {
@@ -757,7 +757,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotEqual(tier_audit["byTier"]["初级"]["bg"], tier_audit["byTier"]["中级"]["bg"])
         self.assertNotEqual(tier_audit["byTier"]["基础"]["bg"], tier_audit["byTier"]["中级"]["bg"])
 
-        # 回归守卫 2：验证 #sec-next-overview 两张总览表在 1200px / 1024px 桌面宽下均零横向溢出、单元格零裁切、两表列宽对齐
+        # 回归守卫 2：验证 #sec-next-overview 总览表在 1200px / 1024px 桌面宽下均零横向溢出、单元格零裁切
+        expected_tbl_count = (1 if imm_names else 0) + (1 if direct_names else 0)
         def _check_next_tables_fit(tag: str):
             fit = page.evaluate("""() => [...document.querySelectorAll('#sec-next-overview .scroll')].map((sc, i) => {
                 const tbl = sc.querySelector('table.next-tbl');
@@ -774,12 +775,13 @@ class TestBrowserE2E(unittest.TestCase):
                   cellOverflows,
                 };
             })""")
-            self.assertEqual(len(fit), 2, f"[{tag}] 应存在 2 张下一步总览表")
+            self.assertEqual(len(fit), expected_tbl_count, f"[{tag}] 应存在 {expected_tbl_count} 张下一步总览表")
             for tb in fit:
                 self.assertLessEqual(tb["overflowPx"], 1, f"[{tag}] #{tb['key']} 表格横向溢出 {tb['overflowPx']}px: {tb}")
                 self.assertEqual(tb["cellOverflows"], [], f"[{tag}] #{tb['key']} 单元格溢出: {tb['cellOverflows']}")
-            for c_i, (w0, w1) in enumerate(zip(fit[0]["cols"], fit[1]["cols"])):
-                self.assertLessEqual(abs(w0 - w1), 2, f"[{tag}] 两表第 {c_i + 1} 列宽未对齐: {fit[0]['cols']} vs {fit[1]['cols']}")
+            if len(fit) == 2:
+                for c_i, (w0, w1) in enumerate(zip(fit[0]["cols"], fit[1]["cols"])):
+                    self.assertLessEqual(abs(w0 - w1), 2, f"[{tag}] 两表第 {c_i + 1} 列宽未对齐: {fit[0]['cols']} vs {fit[1]['cols']}")
 
         _check_next_tables_fit("1200px")
         page.set_viewport_size({"width": 1024, "height": 900})
@@ -788,32 +790,14 @@ class TestBrowserE2E(unittest.TestCase):
         page.set_viewport_size({"width": 1200, "height": 900})
         page.wait_for_timeout(80)
 
-        # 验证 #next 总览表的「做完此步」需先显式确认，展开确认条时同样零溢出，取消时不改动数据
-        page.locator('table[data-next-table="immediate"] button[data-stage-done]').first.click()
+        # 验证 #next 总览表的完成按钮需先显式确认，展开确认条时同样零溢出，取消时不改动数据
+        page.locator('#sec-next-overview button[data-stage-done]').first.click()
         page.wait_for_selector('#sec-next-overview button[data-confirm-ok]')
         _check_next_tables_fit("1200px-confirm")
-        self.assertEqual(page.locator('table[data-next-table="immediate"] tr[data-next-row]').count(), len(imm_names), "未点确认前不应自动完成")
+        self.assertEqual(page.locator('#sec-next-overview tr[data-next-row]').count(), 9, "未点确认前不应自动完成")
         page.click('#sec-next-overview button[data-confirm-cancel]')
         page.wait_for_timeout(80)
         self.assertEqual(page.locator('#sec-next-overview button[data-confirm-ok]').count(), 0)
-        # 验证「先转职」徽章与「先考试」徽章样式类和计算颜色完全一致
-        badge_styles = page.evaluate("""() => {
-            const find = txt => [...document.querySelectorAll('#sec-next-overview .sev')].find(el => el.textContent.trim() === txt);
-            const ex = find('先考试');
-            const sw = find('先转职');
-            if (!ex || !sw) return null;
-            const csEx = getComputedStyle(ex);
-            const csSw = getComputedStyle(sw);
-            return {
-                exClass: ex.className, swClass: sw.className,
-                exColor: csEx.color, swColor: csSw.color,
-                exBg: csEx.backgroundColor, swBg: csSw.backgroundColor,
-            };
-        }""")
-        self.assertIsNotNone(badge_styles, "应在 #sec-next-overview 中同时找到「先考试」与「先转职」徽章")
-        self.assertEqual(badge_styles["swClass"], badge_styles["exClass"])
-        self.assertEqual(badge_styles["swColor"], badge_styles["exColor"])
-        self.assertEqual(badge_styles["swBg"], badge_styles["exBg"])
 
         next_txt = page.inner_text("#view")
         self.assertIn("全员下一步总览（主角优先 · 按 P 级 → 强度 → 名字排序", next_txt)
@@ -822,11 +806,11 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("何时停下当前职业升级", next_txt)
         self.assertNotIn("下一次跳过", next_txt)
         self.assertIn("用 剑客 升级到 Lv31 停下", next_txt)
+        self.assertIn("转职 斗士 → 平民 ，然后 Lv22→23", " ".join(next_txt.split()))
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
-        self.assertIn("现有 初8/中7/上1", next_txt)
+        self.assertIn("现有 初8/中6/上1", next_txt)
         self.assertIn("Lv21 平民", next_txt)
         self.assertIn("中级×3", next_txt)
-        self.assertIn("本乱数若升级", next_txt)
         self.assertIn("消耗乱数若升级", next_txt)
 
         page.wait_for_selector('#who button[data-who="esmeralda"]')
@@ -836,10 +820,10 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotIn("11-05 截图", plan_txt)
         self.assertNotIn("11-11 起不再要求", plan_txt)
         self.assertIn("恶棍（Lv31，判定 81.24%）", plan_txt)
-        self.assertIn("防 +9（平均 5.8）", plan_txt)
+        self.assertIn("防 +12（平均 6.5）", plan_txt)
         self.assertIn("弓箭手（Lv25", plan_txt)
         self.assertIn("弓箭手（Lv29", plan_txt)
-        self.assertIn("天翼兵（Lv21", plan_txt)
+        self.assertIn("重装步兵（Lv30", plan_txt)
         self.assertIn("战车兵（Lv25", plan_txt)
         self.assertIn("Lv34 留作上级转职停止", plan_txt)
         self.assertIn("已确认 9/9 人", plan_txt)
@@ -850,20 +834,20 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("替换 弓箭手", altmid_mi)
         self.assertIn("相对原已有职业", altmid_mi)
         self.assertIn("严格更优", altmid_mi)
-        # 验证「考试券总体需求统计」模块渲染（库存初8/中8/上1、中级需11缺3张1,500G、逐人及多少级后、以及每场考试消耗乱数的原最佳升级数值）
+        # 验证「考试券总体需求统计」模块渲染（库存初8/中6/上1、中级需9缺3张1,500G）
         passes_txt = page.inner_text("#sec-plan-passes")
         self.assertIn("考试券总体需求统计", passes_txt)
         self.assertNotIn("规划总计需要", passes_txt)
         self.assertIn("初级考试券", passes_txt)
         self.assertIn("中级考试券", passes_txt)
-        self.assertIn("需 10 · 现有 7", passes_txt)
+        self.assertIn("需 9 · 现有 6", passes_txt)
         self.assertIn("缺 3（1,500G）", passes_txt)
         self.assertIn("消耗乱数若升级（当前最佳）", passes_txt)
         self.assertIn("防 魔防 幸", passes_txt)
         self.assertIn("Lv31 后", passes_txt)
-        self.assertIn("Lv21 后", passes_txt)
+        self.assertIn("Lv30 后", passes_txt)
         self.assertIn("预留上级考试券", passes_txt)
-        self.assertIn("初 8 / 中 7 / 上 1", passes_txt)
+        self.assertIn("初 8 / 中 6 / 上 1", passes_txt)
         self.assertIn("3 张 · 1,500G", passes_txt)
 
         # 验证 #l45 视图展示伊欧上级目标「铁甲骑兵」并着「上级」紫色色标（满足 WCAG >= 4.5:1）
@@ -975,13 +959,13 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("当前选择", page.inner_text("#view"))
         # 验证艾丝梅拉尔达 Lv28->29（所有职业同分）不存在无用的提前考按钮
         self.assertEqual(
-            page.locator('ol.full li[data-key="9"] details.early-exam-fold').count(),
+            page.locator('ol.full li[data-key="8"] details.early-exam-fold').count(),
             0,
             "全职业同分的等级不应出现无用的提前考按钮",
         )
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         es_txt = page.inner_text("#view")
-        self.assertIn("考试（到 天翼兵）（新职业", es_txt)
+        self.assertIn("已有 飞鸵兵、斗士、士兵、天翼兵、平民", es_txt)
         self.assertIn("考试（到 重装步兵）（新职业", es_txt)
         # 验证角色路线卡内嵌当前角色快照（等级 + 特技 + 9 项能力 + 角色成长率 + 12 项技能熟练度）及斗拳手标注当前不练 8%
         snap_txt = page.inner_text('[data-char-snapshot="艾丝梅拉尔达"]')
@@ -1035,7 +1019,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("新路线方案选择与确认", mine_txt)
         self.assertIn("已确认 9 / 9 人", mine_txt)
         self.assertIn("新旧一致：Lv31 考恶棍", mine_txt)
-        self.assertIn("新旧一致：Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次", mine_txt)
+        self.assertIn("新旧一致：Lv30 考重装步兵 + 跳过 2 次", mine_txt)
         self.assertIn("新旧一致：Lv29 考弓箭手 + 跳过 1 次", mine_txt)
         self.assertIn("新旧一致：Lv25 考重装步兵", mine_txt)
         self.assertIn("新旧一致：不考新职业", mine_txt)
