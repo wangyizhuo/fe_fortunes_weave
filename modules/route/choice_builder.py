@@ -40,6 +40,15 @@ def _load_confirmed_new_best() -> set[str]:
     return set()
 
 
+def _load_confirmed_baseline() -> set[str]:
+    import json
+    cfg_path = ROOT / "config" / "route_config.json"
+    if cfg_path.exists():
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+        return set(data.get("confirmedBaseline") or [])
+    return set()
+
+
 def _fmt_stat_diff(vec: list[int] | tuple[int, ...]) -> str:
     parts = [f"{STATS[i]}{v:+d}" for i, v in enumerate(vec) if v]
     return "、".join(parts) if parts else "9 项能力完全相同"
@@ -448,6 +457,7 @@ def build_route_proposals() -> list[dict[str, Any]]:
 
         from compare import comparison_fields
         confirmed_set = _load_confirmed_new_best()
+        confirmed_baseline_set = _load_confirmed_baseline()
         marginals_packed = []
         for m in res.marginal_gains:
             ub = p_new.class_usage_breakdown(best.actions, m.cls)
@@ -502,22 +512,42 @@ def build_route_proposals() -> list[dict[str, Any]]:
             status = "identical"
         else:
             is_confirmed = name in confirmed_set
+            is_confirmed_base = name in confirmed_baseline_set
             best_tag = (
                 "新最优（已确认默认）"
                 if is_confirmed
                 else ("新最优（⚠️ 需提前 S/L 实测）" if best.sl_warnings else "新最优（纯以终为始）")
             )
-            options.append(
-                _pack_evaluated(
-                    "new_best",
-                    best_tag,
-                    p_new,
-                    best,
-                    baseline_summary,
-                    marginals=marginals_packed,
-                    summary_note="按统一目标函数 J(π) 算出的全局最优路线。",
-                )
+            base_opt = _pack_option(
+                opt_id="old_baseline",
+                tag="当前执行路线（已拍板确认）" if is_confirmed_base else "保留旧路线",
+                p=p_old,
+                acts=old_acts,
+                stat_vec=old_tot_g,
+                stat_w=float(old_plan.total),
+                promo_floor_w=float(old_fl_w),
+                gold=old_gold,
+                train_ranks=old_tr,
+                mastery_levels=old_mastery,
+                net=float(old_net),
+                objective=float(old_obj),
+                baseline_summary=baseline_summary,
+                summary_note="已拍板确认并写入主规划器的执行路线。" if is_confirmed_base else "当前页面正在执行的旧规划器基准路线。",
             )
+            new_opt = _pack_evaluated(
+                "new_best",
+                best_tag,
+                p_new,
+                best,
+                baseline_summary,
+                marginals=marginals_packed,
+                summary_note="按统一目标函数 J(π) 算出的全局最优路线。",
+            )
+            if is_confirmed_base:
+                options.append(base_opt)
+                options.append(new_opt)
+            else:
+                options.append(new_opt)
             if res.safe_fallback is not None and res.safe_fallback.exam_at != best.exam_at:
                 options.append(
                     _pack_evaluated(
@@ -529,26 +559,17 @@ def build_route_proposals() -> list[dict[str, Any]]:
                         summary_note="若提前 S/L 实测不通过并校准公式后，自动切换的稳过次优路线。",
                     )
                 )
-            options.append(
-                _pack_option(
-                    opt_id="old_baseline",
-                    tag="保留旧路线",
-                    p=p_old,
-                    acts=old_acts,
-                    stat_vec=old_tot_g,
-                    stat_w=float(old_plan.total),
-                    promo_floor_w=float(old_fl_w),
-                    gold=old_gold,
-                    train_ranks=old_tr,
-                    mastery_levels=old_mastery,
-                    net=float(old_net),
-                    objective=float(old_obj),
-                    baseline_summary=baseline_summary,
-                    summary_note="当前页面正在执行的旧规划器基准路线。",
-                )
-            )
-            default_pick = "new_best" if is_confirmed else None
-            status = "confirmed_default" if is_confirmed else "pending"
+            if not is_confirmed_base:
+                options.append(base_opt)
+            if is_confirmed_base:
+                default_pick = "old_baseline"
+                status = "confirmed_default"
+            elif is_confirmed:
+                default_pick = "new_best"
+                status = "confirmed_default"
+            else:
+                default_pick = None
+                status = "pending"
 
         proposals.append({
             "name": name,

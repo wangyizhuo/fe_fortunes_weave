@@ -1289,6 +1289,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "剑客",
+          "levelPts": 4,
+          "levelW": 11,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 14 颗乱数（Lv35 考 Lv35 未升级·考恶棍，判定值 88.94%；现在在 Lv35 用恶棍升级涨 HP、速、防、魅，4 点 / 11 加权分）｜当前已有最佳 剑客/斗士/士兵（4 点 / 11 加权分｜HP、速、防、魅）"
         }
        ],
@@ -1481,6 +1489,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "士兵",
+          "levelPts": 4,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 15 颗乱数（Lv36 考 Lv36 未升级·考恶棍，判定值 93.21%；现在在 Lv36 用士兵升级涨 速、防、魔防、幸，4 点 / 13 加权分）｜当前已有最佳 士兵（4 点 / 13 加权分｜速、防、魔防、幸）"
         }
        ],
@@ -1677,6 +1693,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 5,
+          "levelW": 15,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 10 颗乱数（Lv31 考 Lv31 未升级·考恶棍，判定值 53.66%；现在在 Lv31 用斗士升级涨 HP、力、技、幸、魅，5 点 / 15 加权分）｜当前已有最佳 斗士（5 点 / 15 加权分｜HP、力、技、幸、魅）"
         }
        ],
@@ -1874,6 +1898,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "剑客",
+          "levelPts": 5,
+          "levelW": 16,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 6 颗乱数（Lv28 考 Lv28 未升级·考恶棍，判定值 20.26%；现在在 Lv28 用剑客升级涨 HP、力、技、魔防、魅，5 点 / 16 加权分）｜当前已有最佳 剑客/斗士/士兵（5 点 / 16 加权分｜HP、力、技、魔防、魅）"
         }
        ],
@@ -2069,6 +2101,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "剑客",
+          "levelPts": 5,
+          "levelW": 18,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 7 颗乱数（Lv29 考 Lv29 未升级·考恶棍，判定值 69.05%；现在在 Lv29 用剑客升级涨 速、技、防、魔防、幸，5 点 / 18 加权分）｜当前已有最佳 剑客（5 点 / 18 加权分｜速、技、防、魔防、幸）"
         }
        ],
@@ -2276,6 +2316,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "剑客",
+          "levelPts": 6,
+          "levelW": 18,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv27 考 Lv27 未升级·考恶棍，判定值 99.36%；现在在 Lv27 用剑客升级涨 HP、魔、速、技、防、幸，6 点 / 18 加权分）｜当前已有最佳 剑客/士兵（6 点 / 18 加权分｜HP、魔、速、技、防、幸）"
         }
        ],
@@ -2499,6 +2547,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "剑客",
+          "levelPts": 7,
+          "levelW": 20,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 8 颗乱数（Lv30 考 Lv30 未升级·考恶棍，判定值 36.31%；现在在 Lv30 用剑客升级涨 力、魔、速、防、魔防、幸、魅，7 点 / 20 加权分）｜当前已有最佳 剑客/斗士/士兵（7 点 / 20 加权分｜力、魔、速、防、魔防、幸、魅）；全职业上限 土匪/斗拳手（7 点 / 21 加权分｜HP、力、速、防、魔防、幸、魅）"
         }
        ],
@@ -2715,6 +2771,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "剑客",
+          "levelPts": 6,
+          "levelW": 21,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 1 颗乱数（Lv23 考 Lv23 未升级·考恶棍，判定值 32.11%；现在在 Lv23 用剑客升级涨 力、速、技、防、幸、魅，6 点 / 21 加权分）｜当前已有最佳 剑客（6 点 / 21 加权分｜力、速、技、防、幸、魅）；全职业上限 恶棍/飞鸵兵（7 点 / 24 加权分｜力、速、技、防、魔防、幸、魅）"
         }
        ],
@@ -2916,6 +2980,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "剑客",
+          "levelPts": 6,
+          "levelW": 21,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 12 颗乱数（Lv33 考 Lv33 未升级·考恶棍，判定值 23.63%；现在在 Lv33 用恶棍升级涨 HP、力、速、技、防、魅，6 点 / 21 加权分）｜当前已有最佳 剑客/斗士/士兵（6 点 / 21 加权分｜HP、力、速、技、防、魅）"
         }
        ],
@@ -3121,6 +3193,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "剑客",
+          "levelPts": 7,
+          "levelW": 21,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 2 颗乱数（Lv24 考 Lv24 未升级·考恶棍，判定值 32.74%；现在在 Lv24 用剑客升级涨 HP、力、速、防、魔防、幸、魅，7 点 / 21 加权分）｜当前已有最佳 剑客/斗士/士兵（7 点 / 21 加权分｜HP、力、速、防、魔防、幸、魅）"
         }
        ],
@@ -3333,6 +3413,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "剑客",
+          "levelPts": 7,
+          "levelW": 22,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 11 颗乱数（Lv32 考 Lv32 未升级·考恶棍，判定值 15.49%；现在在 Lv32 用恶棍升级涨 HP、力、魔、速、技、防、魅，7 点 / 22 加权分）｜当前已有最佳 剑客（7 点 / 22 加权分｜HP、力、魔、速、技、防、魅）"
         }
        ],
@@ -3571,6 +3659,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 8,
+          "levelW": 24,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 13 颗乱数（Lv34 考 Lv34 未升级·考恶棍，判定值 53.42%；现在在 Lv34 用斗士升级涨 HP、力、魔、速、技、魔防、幸、魅，8 点 / 24 加权分）｜当前已有最佳 斗士（8 点 / 24 加权分｜HP、力、魔、速、技、魔防、幸、魅）"
         }
        ],
@@ -3726,6 +3822,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "剑客",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 14 颗乱数（考弓箭手 Lv35 未升级·考弓箭手，判定值 88.94%；现在路线在 Lv35 用恶棍升级涨 HP、速、防、魅，4 点 / 11 加权分）｜当前已有最佳 剑客/斗士/士兵（4 点 / 11 加权分｜HP、速、防、魅）"
       }
      ],
@@ -3884,6 +3988,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "剑客",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 14 颗乱数（考土匪 Lv35 未升级·考土匪，判定值 88.94%；现在路线在 Lv35 用恶棍升级涨 HP、速、防、魅，4 点 / 11 加权分）｜当前已有最佳 剑客/斗士/士兵（4 点 / 11 加权分｜HP、速、防、魅）"
       }
      ],
@@ -4040,6 +4152,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "剑客",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 14 颗乱数（考斗拳手 Lv35 未升级·考斗拳手，判定值 88.94%；现在路线在 Lv35 用恶棍升级涨 HP、速、防、魅，4 点 / 11 加权分）｜当前已有最佳 剑客/斗士/士兵（4 点 / 11 加权分｜HP、速、防、魅）"
       }
      ],
@@ -4198,6 +4318,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "剑客",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 14 颗乱数（考轻骑兵 Lv35 未升级·考轻骑兵，判定值 88.94%；现在路线在 Lv35 用恶棍升级涨 HP、速、防、魅，4 点 / 11 加权分）｜当前已有最佳 剑客/斗士/士兵（4 点 / 11 加权分｜HP、速、防、魅）"
       }
      ],
@@ -4356,6 +4484,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "剑客",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 14 颗乱数（考战车兵 Lv35 未升级·考战车兵，判定值 88.94%；现在路线在 Lv35 用恶棍升级涨 HP、速、防、魅，4 点 / 11 加权分）｜当前已有最佳 剑客/斗士/士兵（4 点 / 11 加权分｜HP、速、防、魅）"
       }
      ],
@@ -4515,6 +4651,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "剑客",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 14 颗乱数（考骑甲鸵兵 Lv35 未升级·考骑甲鸵兵，判定值 88.94%；现在路线在 Lv35 用恶棍升级涨 HP、速、防、魅，4 点 / 11 加权分）｜当前已有最佳 剑客/斗士/士兵（4 点 / 11 加权分｜HP、速、防、魅）"
       }
      ],

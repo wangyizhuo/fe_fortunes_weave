@@ -10,17 +10,29 @@ from planner import STATS
 
 
 def _walk(p, acts):
-    """每个乱数：(动作, 职业, 当时等级, 加点, 当时已有职业列表)；考试/跳过的加点为 None。"""
+    """每个乱数：(动作, 职业, 当时等级, 加点, 当时已有职业列表, 步前裸属性)；考试/跳过的加点为 None。"""
     out, lv = [], p.level
     owned = list(p.owned)
+    raw0 = getattr(p, "raw_stats", None)
+    raw = list(raw0) if raw0 else None
+    floors = getattr(p, "floors", None) or {}
     for k, (a, c) in enumerate(acts):
+        raw_snap = tuple(raw) if raw is not None else None
         if a == "升级":
-            out.append((a, c, lv, tuple(p.result(k, lv, c)[1]), tuple(owned)))
+            g = tuple(p.result(k, lv, c)[1])
+            out.append((a, c, lv, g, tuple(owned), raw_snap))
+            if raw is not None:
+                raw = [x + y for x, y in zip(raw, g)]
             lv += 1
         else:
-            out.append((a, c, lv, None, tuple(owned)))
+            out.append((a, c, lv, None, tuple(owned), raw_snap))
             if c and c != "跳过" and c not in owned:
                 owned.append(c)
+                if raw is not None and c in floors:
+                    f = floors[c]
+                    for i in range(9):
+                        if f[i] > raw[i]:
+                            raw[i] = f[i]
     return out
 
 
@@ -88,19 +100,51 @@ def seed_diff(p, acts_a, acts_b):
     exam_seeds, class_seeds = [], []
     tot_lv = [0] * 9
     for k in range(n):
-        x = wa[k] if k < len(wa) else ("无", None, end_a, None, wa[-1][4] if wa else tuple(p.owned))
-        y = wb[k] if k < len(wb) else ("无", None, end_b, None, wb[-1][4] if wb else tuple(p.owned))
+        x = wa[k] if k < len(wa) else ("无", None, end_a, None, wa[-1][4] if wa else tuple(p.owned), wa[-1][5] if wa else None)
+        y = wb[k] if k < len(wb) else ("无", None, end_b, None, wb[-1][4] if wb else tuple(p.owned), wb[-1][5] if wb else None)
         ga, gb = x[3] or (0,) * 9, y[3] or (0,) * 9
         d = [i - j for i, j in zip(ga, gb)]
         tot_lv = [a + b for a, b in zip(tot_lv, d)]
         if (x[3] is None) != (y[3] is None):
             non_lv = x[2] if x[3] is None else y[2]
             non_owned = x[4] if x[3] is None else y[4]
+            non_raw = x[5] if x[3] is None else y[5]
             sinfo = seed_class_groups(p, k, non_lv, non_owned)
+            pf_raw = (
+                p.promo_floor_vs_level(k, non_lv, non_raw, non_owned)
+                if (non_raw is not None and hasattr(p, "promo_floor_vs_level"))
+                else None
+            )
+            pf_compact = (
+                {
+                    "levelCls": pf_raw["levelCls"],
+                    "levelPts": pf_raw["levelPts"],
+                    "levelW": pf_raw["levelW"],
+                    "hasHigher": pf_raw["hasHigher"],
+                    "hasPassableHigher": pf_raw["hasPassableHigher"],
+                    "candidates": [
+                        {
+                            "cls": c_["cls"],
+                            "tier": c_["tier"],
+                            "floorStats": c_["floorStats"],
+                            "floorPts": c_["floorPts"],
+                            "floorW": c_["floorW"],
+                            "diffPts": c_["diffPts"],
+                            "diffW": c_["diffW"],
+                            "higherThanLevel": c_["higherThanLevel"],
+                            "canPass": c_["canPass"],
+                            "pct": c_["pct"],
+                        }
+                        for c_ in pf_raw["candidates"]
+                    ],
+                }
+                if pf_raw is not None
+                else None
+            )
             exam_seeds.append({"step": k, "a": x[1] if x[3] is None else f"{x[1]}升级", "b": y[1] if y[3] is None else f"{y[1]}升级",
                                "lvA": x[2], "lvB": y[2], "roll": sinfo["roll"],
                                "lost": [STATS[i] for i, v in enumerate(gb if x[3] is None else ga) if v],
-                               "seedInfo": sinfo, **_pw(p, d)})
+                               "seedInfo": sinfo, "promoFloorVsLevel": pf_compact, **_pw(p, d)})
         elif x[3] is not None and d != [0] * 9:
             class_seeds.append({"step": k, "a": x[1], "b": y[1], "lvA": x[2], "lvB": y[2],
                                 "gA": [STATS[i] for i, v in enumerate(ga) if v], "gB": [STATS[i] for i, v in enumerate(gb) if v], **_pw(p, d)})
@@ -201,6 +245,7 @@ def exam_seed_detail(d, label_a="路线A", label_b="路线B"):
             "bestOwned": bo,
             "bestAll": ba,
             "groups": sinfo.get("groups") or [],
+            "promoFloorVsLevel": r.get("promoFloorVsLevel"),
             "line": line,
         })
     return {

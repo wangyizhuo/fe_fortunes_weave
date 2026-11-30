@@ -518,5 +518,23 @@
   "scope": "全部",
   "rule": "严格禁止在同等乱数但升级次数不同（如 15 级 vs 16 级）时只比能力差就判输赢，也禁止用级均拉平替用户做决定。代码内所有路线比较返回结构（compare.py / make_options.py / make_reasons.py / make_detail.py / service.py / choice_builder.py）除能力差外，必须同时包含 levelDiff（等级差）与 extraSeeds（额外消耗的乱数、对应等级/判定值、该乱数对应的能力值及完整职业可能排列），并在网站 #plan / #opts / #mine 显式展示；由 checks.py U12 自动守卫，沉淀为 AGENTS.md 铁律 7 与 fe-route-comparison skill",
   "where": "levelup/rng/compare.py#exam_seed_detail"
+ },
+ {
+  "date": "2026-11-29",
+  "scope": "杨界",
+  "rule": "拍板采用方案 2：保留第 2 颗 Lv21 考牧师，并特批练技能（重装术 E→E+、斧术 D→D+ 练 2 段估 50% 或练满 3 段估 100%）在第 7 颗 Lv25（判定 36.85%）考重装步兵；保留第 8 颗 0.10% 乱数用于升级（牧师/诅咒师涨 HP、力、魔、魔防 4 点/13 分），后续第 9/12/13 颗重装升级多拿力+1、防+2",
+  "where": "run_plans.TRAIN_CASE"
+ },
+ {
+  "date": "2026-11-29",
+  "scope": "伊欧",
+  "rule": "拍板采用双考·最高分方案：保留第 1 颗 Lv23→24 轻骑兵升级（速 技 魔防 15 分），改为第 3 颗（Lv25，判定 67.22%）考战车兵 + 第 6 颗（Lv27，判定 97.44%）考恶棍，后续仍沿铁甲骑兵推进",
+  "where": "run_plans.EXAM_AT_OVERRIDE"
+ },
+ {
+  "date": "2026-11-29",
+  "scope": "全部",
+  "rule": "将「本步转职拿职业保底 vs 本步留作升级」的直接数值比较正式接入规划器（Planner.promo_floor_vs_level / two_stage_planner 保底高于升级候选步强制保留 / compare.py extraSeeds 透传 / #plan 逐级与比较明细展示），防止高保底职业或低判定值黄金步被剪枝遗漏",
+  "where": "levelup/rng/planner.py#promo_floor_vs_level"
  }
 ]

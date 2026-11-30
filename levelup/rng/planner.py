@@ -532,6 +532,121 @@ class Planner:
         """保底补上的点按权重算分（计入净值，不计入「加权分」）。"""
         return sum(self.weights[i] * (v - a) for lifts in self.floor_lifts(acts).values() for i, a, v in lifts)
 
+    def promo_floor_vs_level(
+        self,
+        step,
+        lv,
+        raw_stats,
+        owned,
+        *,
+        level_cls=None,
+        candidates=None,
+    ):
+        """量化对比同一颗乱数（step, lv）上「转职拿职业保底」与「本步留作升级」的数值差。
+
+        返回字典包含：
+          - levelCls / levelGains / levelPts / levelW：本步不转职直接升级（取已有最佳职业）的收益
+          - candidates：所有能吃到转职保底（floorPts > 0）的未有可考职业列表，每项含
+            cls, tier, floorGains, floorStats, floorPts, floorW, diffW(floorW-levelW),
+            diffPts(floorPts-levelPts), higherThanLevel(floorW > levelW),
+            canPass, pct, trainRanks, gold
+          - bestPromo：保底加权最高的候选职业（无则 None）
+          - hasHigher：是否存在任何可考职业仅靠转职保底就高于本步升级
+        """
+        raw = list(raw_stats) if raw_stats else None
+        floors = getattr(self, "floors", None) or {}
+        owned_set = set(owned or self.owned)
+        owned_list = list(owned or self.owned)
+        if level_cls and level_cls in owned_set:
+            lv_cls = level_cls
+        elif owned_list:
+            lv_cls = max(
+                owned_list,
+                key=lambda c: (self.result(step, lv, c)[0], sum(self.result(step, lv, c)[1])),
+            )
+        else:
+            lv_cls = None
+        if lv_cls is not None:
+            lv_w, lv_g = self.result(step, lv, lv_cls)
+            lv_g = list(lv_g)
+            lv_pts = sum(lv_g)
+        else:
+            lv_w, lv_g, lv_pts = 0, [0] * 9, 0
+
+        roll = round(self.exam_value(step), 2)
+        cands_out = []
+        if raw and floors:
+            pool = list(candidates) if candidates is not None else list(self.exam_options)
+            pg = getattr(self, "permit_gold", {"初级": 300, "中级": 500, "上级": 3000})
+            tr_map = getattr(self, "exam_train_ranks", None) or {}
+            for cls in pool:
+                if cls in owned_set:
+                    continue
+                fl = floors.get(cls)
+                if not fl:
+                    continue
+                fl_g = [max(0, fl[i] - raw[i]) for i in range(9)]
+                fl_pts = sum(fl_g)
+                if fl_pts <= 0:
+                    continue
+                fl_w = sum(self.weights[i] * fl_g[i] for i in range(9))
+                tier = _TIER.get(cls, "中级")
+                pct = self.exam_pct(cls, lv)
+                cands_out.append({
+                    "cls": cls,
+                    "tier": tier,
+                    "floorGains": fl_g,
+                    "floorStats": [f"{STATS[i]}+{fl_g[i]}" for i in range(9) if fl_g[i]],
+                    "floorPts": fl_pts,
+                    "floorW": fl_w,
+                    "diffPts": fl_pts - lv_pts,
+                    "diffW": fl_w - lv_w,
+                    "higherThanLevel": fl_w > lv_w,
+                    "canPass": bool(self.exam_ok(step, cls, lv)),
+                    "pct": round(float(pct), 1) if pct is not None else None,
+                    "trainRanks": int(tr_map.get(cls, 0)),
+                    "gold": int(pg.get(tier, 500)),
+                })
+            cands_out.sort(key=lambda x: (-x["floorW"], -x["floorPts"], -int(x["canPass"]), x["cls"]))
+
+        return {
+            "step": step + 1,
+            "level": lv,
+            "roll": roll,
+            "levelCls": lv_cls,
+            "levelGains": lv_g,
+            "levelStats": [STATS[i] for i in range(9) if lv_g[i]],
+            "levelPts": lv_pts,
+            "levelW": lv_w,
+            "candidates": cands_out,
+            "bestPromo": cands_out[0] if cands_out else None,
+            "hasHigher": any(x["higherThanLevel"] for x in cands_out),
+            "hasPassableHigher": any(x["higherThanLevel"] and x["canPass"] for x in cands_out),
+        }
+
+    def promo_floor_opportunities(self, acts):
+        """沿行动序列逐级推进裸属性与已有职业，返回每一步的 promo_floor_vs_level 比较列表。"""
+        raw = getattr(self, "raw_stats", None)
+        floors = getattr(self, "floors", None) or {}
+        if not raw or not floors:
+            return []
+        st, owned, done, out = list(raw), list(self.owned), 0, []
+        for step, (a, c) in enumerate(acts):
+            lv = self.level + done
+            lv_cls = c if a == "升级" else None
+            out.append(self.promo_floor_vs_level(step, lv, st, owned, level_cls=lv_cls))
+            if a == "升级":
+                st = [x + y for x, y in zip(st, self.result(step, lv, c)[1])]
+                done += 1
+            elif c not in (None, "跳过") and c not in owned and self.exam_ok(step, c, lv):
+                owned.append(c)
+                f = floors.get(c)
+                if f:
+                    for i in range(9):
+                        if f[i] > st[i]:
+                            st[i] = f[i]
+        return out
+
     def plan_net(self, acts, total, gold):
         """净值 = 加权分 + 转职保底分 − 手形金币扣分（P0 为 0） − 训练段数 × 每段扣分。"""
         gpp = getattr(self, "gold_per_pt", 62.5)

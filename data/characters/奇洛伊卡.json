@@ -1330,6 +1330,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 2,
+          "levelW": 6,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 13 颗乱数（Lv26 考 Lv26 未升级·考弓箭手，判定值 3.81%；现在在 Lv26 用弓箭手升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士/平民（2 点 / 6 加权分｜HP、力）；全职业上限 恶棍/剑客（3 点 / 11 加权分｜HP、力、速）"
         }
        ],
@@ -1531,6 +1539,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 2,
+          "levelW": 7,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 6 颗乱数（Lv20 考 Lv20 未升级·考弓箭手，判定值 82.65%；现在在 Lv20 用平民升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士（2 点 / 7 加权分｜HP、技）；全职业上限 弓箭手/士兵/重装步兵（3 点 / 9 加权分｜HP、技、防）"
         }
        ],
@@ -1743,6 +1759,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 3,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 7 颗乱数（Lv21 考 Lv21 未升级·考弓箭手，判定值 43.7%；现在在 Lv21 用斗士升级涨 HP、力、幸，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜HP、力、幸）；全职业上限 士兵/重装步兵/斗拳手（4 点 / 10 加权分｜HP、力、防、幸）"
         }
        ],
@@ -1945,6 +1969,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 4,
+          "levelW": 14,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 10 颗乱数（Lv24 考 Lv24 未升级·考弓箭手，判定值 55.97%；现在在 Lv24 用猎兵升级涨 HP、速、技、幸，4 点 / 14 加权分）｜当前已有最佳 猎兵/斗士/平民（4 点 / 14 加权分｜HP、速、技、幸）"
         }
        ],
@@ -2190,6 +2222,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 5,
+          "levelW": 16,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 8 颗乱数（Lv22 考 Lv22 未升级·考弓箭手，判定值 88.26%；现在在 Lv22 用猎兵升级涨 HP、速、技、防、魔防，5 点 / 16 加权分）｜当前已有最佳 猎兵（5 点 / 16 加权分｜HP、速、技、防、魔防）；全职业上限 轻骑兵（6 点 / 17 加权分｜HP、速、技、防、魔防、魅）"
         }
        ],
@@ -2414,6 +2454,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 5,
+          "levelW": 16,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 9 颗乱数（Lv23 考 Lv23 未升级·考弓箭手，判定值 48.11%；现在在 Lv23 用猎兵升级涨 HP、速、技、防、幸，5 点 / 16 加权分）｜当前已有最佳 猎兵（5 点 / 16 加权分｜HP、速、技、防、幸）；全职业上限 重装步兵/斗拳手（6 点 / 20 加权分｜HP、力、速、技、防、幸）"
         }
        ],
@@ -2626,6 +2674,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 4,
+          "levelW": 14,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 14 颗乱数（Lv27 考 Lv27 未升级·考弓箭手，判定值 81.91%；现在在 Lv27 用弓箭手升级涨 HP、速、技、防、幸，5 点 / 16 加权分）｜当前已有最佳 猎兵/斗士/平民（4 点 / 14 加权分｜HP、速、技、幸）；全职业上限 轻骑兵/战车兵（6 点 / 17 加权分｜HP、速、技、防、幸、魅）"
         }
        ],
@@ -2816,6 +2872,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 3,
+          "levelW": 11,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 18 颗乱数（Lv31 考 Lv31 未升级·考弓箭手，判定值 17.27%；现在在 Lv31 用弓箭手升级涨 HP、力、技，3 点 / 11 加权分）｜当前已有最佳 猎兵/斗士/平民（3 点 / 11 加权分｜HP、力、技）"
         }
        ],
@@ -3018,6 +3082,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 4,
+          "levelW": 16,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 15 颗乱数（Lv28 考 Lv28 未升级·考弓箭手，判定值 10.28%；现在在 Lv28 用弓箭手升级涨 力、速、技、幸，4 点 / 16 加权分）｜当前已有最佳 猎兵/斗士/平民（4 点 / 16 加权分｜力、速、技、幸）"
         }
        ],
@@ -3263,6 +3335,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 4,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 16 颗乱数（Lv29 考 Lv29 未升级·考弓箭手，判定值 44.33%；现在在 Lv29 用弓箭手升级涨 HP、速、技、防、幸，5 点 / 16 加权分）｜当前已有最佳 斗士（4 点 / 13 加权分｜HP、力、速、防）；全职业上限 战车兵（6 点 / 20 加权分｜HP、力、速、技、防、幸）"
         }
        ],
@@ -3457,6 +3537,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 4,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 17 颗乱数（Lv30 考 Lv30 未升级·考弓箭手，判定值 36.55%；现在在 Lv30 用弓箭手升级涨 HP、力、速、幸，4 点 / 13 加权分）｜当前已有最佳 猎兵/斗士/平民（4 点 / 13 加权分｜HP、力、速、幸）"
         }
        ],
@@ -3647,6 +3735,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 20 颗乱数（Lv33 考 Lv33 未升级·考弓箭手，判定值 69.54%；现在在 Lv33 用弓箭手升级涨 HP、技、防，3 点 / 9 加权分）｜当前已有最佳 猎兵/斗士/平民（3 点 / 9 加权分｜HP、技、防）"
         }
        ],
@@ -3837,6 +3933,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 21 颗乱数（Lv34 考 Lv34 未升级·考弓箭手，判定值 87.2%；现在在 Lv34 用弓箭手升级涨 速、防、幸，3 点 / 9 加权分）｜当前已有最佳 猎兵/斗士/平民（3 点 / 9 加权分｜速、防、幸）"
         }
        ],
@@ -4046,6 +4150,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 5,
+          "levelW": 14,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 3 颗乱数（Lv17 考 Lv17 未升级·考弓箭手，判定值 3.04%；现在在 Lv17 用猎兵升级涨 HP、力、速、魔防、魅，5 点 / 14 加权分）｜当前已有最佳 猎兵/斗士/平民（5 点 / 14 加权分｜HP、力、速、魔防、魅）"
         },
         {
@@ -4151,6 +4263,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 2,
+          "levelW": 6,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 13 颗乱数（Lv17 考 Lv25 未升级·跳过，判定值 3.81%；现在在 Lv26 用弓箭手升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士/平民（2 点 / 6 加权分｜HP、力）；全职业上限 恶棍/剑客（3 点 / 11 加权分｜HP、力、速）"
         }
        ],
@@ -4347,6 +4467,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 4,
+          "levelW": 12,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 12 颗乱数（Lv25 考 Lv25 未升级·考弓箭手，判定值 44.91%；现在在 Lv25 用斗士升级涨 HP、力、速、魅，4 点 / 12 加权分）｜当前已有最佳 斗士（4 点 / 12 加权分｜HP、力、速、魅）"
         },
         {
@@ -4452,6 +4580,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 2,
+          "levelW": 6,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 13 颗乱数（Lv25 考 Lv25 未升级·跳过，判定值 3.81%；现在在 Lv26 用弓箭手升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士/平民（2 点 / 6 加权分｜HP、力）；全职业上限 恶棍/剑客（3 点 / 11 加权分｜HP、力、速）"
         }
        ],
@@ -4678,6 +4814,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "猎兵",
+          "levelPts": 5,
+          "levelW": 14,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 19 颗乱数（Lv32 考 Lv32 未升级·考弓箭手，判定值 27.64%；现在在 Lv32 用弓箭手升级涨 HP、力、速、技、防、魅，6 点 / 19 加权分）｜当前已有最佳 猎兵/斗士/平民（5 点 / 14 加权分｜HP、力、速、防、魅）；全职业上限 弓箭手（6 点 / 19 加权分｜HP、力、速、技、防、魅）"
         }
        ],
@@ -4840,6 +4984,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 7,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考战车兵 Lv20 未升级·考弓箭手，判定值 82.65%；现在路线在 Lv20 用平民升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士（2 点 / 7 加权分｜HP、技）；全职业上限 弓箭手/士兵/重装步兵（3 点 / 9 加权分｜HP、技、防）"
       },
       {
@@ -4945,6 +5097,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 6,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 13 颗乱数（考战车兵 Lv25 未升级·考战车兵，判定值 3.81%；现在路线在 Lv26 用弓箭手升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士/平民（2 点 / 6 加权分｜HP、力）；全职业上限 恶棍/剑客（3 点 / 11 加权分｜HP、力、速）"
       }
      ],
@@ -5109,6 +5269,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 7,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考剑客 Lv20 未升级·考弓箭手，判定值 82.65%；现在路线在 Lv20 用平民升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士（2 点 / 7 加权分｜HP、技）；全职业上限 弓箭手/士兵/重装步兵（3 点 / 9 加权分｜HP、技、防）"
       },
       {
@@ -5239,6 +5407,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "斗士",
+        "levelPts": 3,
+        "levelW": 8,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 7 颗乱数（考剑客 Lv20 未升级·考剑客，判定值 43.7%；现在路线在 Lv21 用斗士升级涨 HP、力、幸，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜HP、力、幸）；全职业上限 士兵/重装步兵/斗拳手（4 点 / 10 加权分｜HP、力、防、幸）"
       }
      ],
@@ -5403,6 +5579,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 7,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考恶棍 Lv20 未升级·考弓箭手，判定值 82.65%；现在路线在 Lv20 用平民升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士（2 点 / 7 加权分｜HP、技）；全职业上限 弓箭手/士兵/重装步兵（3 点 / 9 加权分｜HP、技、防）"
       },
       {
@@ -5533,6 +5717,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "斗士",
+        "levelPts": 3,
+        "levelW": 8,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 7 颗乱数（考恶棍 Lv20 未升级·考恶棍，判定值 43.7%；现在路线在 Lv21 用斗士升级涨 HP、力、幸，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜HP、力、幸）；全职业上限 士兵/重装步兵/斗拳手（4 点 / 10 加权分｜HP、力、防、幸）"
       }
      ],
@@ -5697,6 +5889,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 7,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考轻骑兵 Lv20 未升级·考弓箭手，判定值 82.65%；现在路线在 Lv20 用平民升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士（2 点 / 7 加权分｜HP、技）；全职业上限 弓箭手/士兵/重装步兵（3 点 / 9 加权分｜HP、技、防）"
       },
       {
@@ -5802,6 +6002,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 6,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 13 颗乱数（考轻骑兵 Lv25 未升级·考轻骑兵，判定值 3.81%；现在路线在 Lv26 用弓箭手升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士/平民（2 点 / 6 加权分｜HP、力）；全职业上限 恶棍/剑客（3 点 / 11 加权分｜HP、力、速）"
       }
      ],
@@ -5966,6 +6174,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 7,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考斗拳手 Lv20 未升级·考弓箭手，判定值 82.65%；现在路线在 Lv20 用平民升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士（2 点 / 7 加权分｜HP、技）；全职业上限 弓箭手/士兵/重装步兵（3 点 / 9 加权分｜HP、技、防）"
       },
       {
@@ -6071,6 +6287,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 6,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 13 颗乱数（考斗拳手 Lv25 未升级·考斗拳手，判定值 3.81%；现在路线在 Lv26 用弓箭手升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士/平民（2 点 / 6 加权分｜HP、力）；全职业上限 恶棍/剑客（3 点 / 11 加权分｜HP、力、速）"
       }
      ],
@@ -6235,6 +6459,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 7,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考重装步兵 Lv20 未升级·考弓箭手，判定值 82.65%；现在路线在 Lv20 用平民升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士（2 点 / 7 加权分｜HP、技）；全职业上限 弓箭手/士兵/重装步兵（3 点 / 9 加权分｜HP、技、防）"
       },
       {
@@ -6365,6 +6597,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "斗士",
+        "levelPts": 3,
+        "levelW": 8,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 7 颗乱数（考重装步兵 Lv20 未升级·考重装步兵，判定值 43.7%；现在路线在 Lv21 用斗士升级涨 HP、力、幸，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜HP、力、幸）；全职业上限 士兵/重装步兵/斗拳手（4 点 / 10 加权分｜HP、力、防、幸）"
       },
       {
@@ -6471,6 +6711,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 6,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 13 颗乱数（考重装步兵 Lv24 未升级·跳过，判定值 3.81%；现在路线在 Lv26 用弓箭手升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士/平民（2 点 / 6 加权分｜HP、力）；全职业上限 恶棍/剑客（3 点 / 11 加权分｜HP、力、速）"
       }
      ],
@@ -6639,6 +6887,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 7,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考土匪 Lv20 未升级·考弓箭手，判定值 82.65%；现在路线在 Lv20 用平民升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士（2 点 / 7 加权分｜HP、技）；全职业上限 弓箭手/士兵/重装步兵（3 点 / 9 加权分｜HP、技、防）"
       },
       {
@@ -6769,6 +7025,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "斗士",
+        "levelPts": 3,
+        "levelW": 8,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 7 颗乱数（考土匪 Lv20 未升级·考土匪，判定值 43.7%；现在路线在 Lv21 用斗士升级涨 HP、力、幸，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜HP、力、幸）；全职业上限 士兵/重装步兵/斗拳手（4 点 / 10 加权分｜HP、力、防、幸）"
       },
       {
@@ -6875,6 +7139,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 6,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 13 颗乱数（考土匪 Lv24 未升级·跳过，判定值 3.81%；现在路线在 Lv26 用弓箭手升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士/平民（2 点 / 6 加权分｜HP、力）；全职业上限 恶棍/剑客（3 点 / 11 加权分｜HP、力、速）"
       }
      ],
@@ -7040,6 +7312,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 7,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考骑甲鸵兵 Lv20 未升级·考弓箭手，判定值 82.65%；现在路线在 Lv20 用平民升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士（2 点 / 7 加权分｜HP、技）；全职业上限 弓箭手/士兵/重装步兵（3 点 / 9 加权分｜HP、技、防）"
       },
       {
@@ -7170,6 +7450,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "斗士",
+        "levelPts": 3,
+        "levelW": 8,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 7 颗乱数（考骑甲鸵兵 Lv20 未升级·考骑甲鸵兵，判定值 43.7%；现在路线在 Lv21 用斗士升级涨 HP、力、幸，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜HP、力、幸）；全职业上限 士兵/重装步兵/斗拳手（4 点 / 10 加权分｜HP、力、防、幸）"
       },
       {
@@ -7276,6 +7564,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "猎兵",
+        "levelPts": 2,
+        "levelW": 6,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 13 颗乱数（考骑甲鸵兵 Lv24 未升级·跳过，判定值 3.81%；现在路线在 Lv26 用弓箭手升级涨 HP、力，2 点 / 6 加权分）｜当前已有最佳 猎兵/斗士/平民（2 点 / 6 加权分｜HP、力）；全职业上限 恶棍/剑客（3 点 / 11 加权分｜HP、力、速）"
       }
      ],

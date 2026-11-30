@@ -317,8 +317,10 @@
       getCurrentView: () => store.state.view,
     });
 
-    // 绑定探索地图拖拽平移（缩放仅通过缩放按钮控制，不拦截页面上下滚动）
-    EM.bindExploreMapInteraction(viewEl, store);
+    // 绑定探索地图拖拽平移、仅缩放地图（捏合 / Ctrl+滚轮 / 双击）与点位 Hover 详情卡
+    EM.bindExploreMapInteraction(viewEl, store, {
+      getExploreData: () => DATA.explore,
+    });
 
     // 中文 IME 拼音输入保护：组合期间不重绘 DOM，选词上屏后再触发搜索
     viewEl.addEventListener("compositionstart", () => { isComposing = true; });

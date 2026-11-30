@@ -196,9 +196,43 @@ class TestRouteDataIntegrity(unittest.TestCase):
         self.assertNotEqual(cf["levelDiff"], 0)
         self.assertTrue(cf["extraSeeds"])
         for es in cf["extraSeeds"]:
-            for k in ("step", "roll", "nonLevelLv", "nonLevelAction", "levelClass", "levelStats", "levelPts", "levelW", "bestOwned", "bestAll", "groups"):
+            for k in ("step", "roll", "nonLevelLv", "nonLevelAction", "levelClass", "levelStats", "levelPts", "levelW", "bestOwned", "bestAll", "groups", "promoFloorVsLevel"):
                 self.assertIn(k, es, f"extraSeeds 缺少字段 {k}")
             self.assertTrue(es["groups"], "extraSeeds 缺少完整职业可能排列 groups")
+
+    def test_promo_floor_vs_level_detects_higher_floor_and_guides_planner(self):
+        from modules.route.two_stage_planner import _promo_floor_higher_steps
+
+        # 1) 杨界第 8 颗乱数（0-based step=7, roll 0.10%, Lv25）：当前裸属性已全面超标全部初级/中级保底线
+        p = R.make_planner("杨界", R.TARGET["杨界"])
+        pl = p.rule_plan()
+        opps = p.promo_floor_opportunities(pl.raw_actions)
+        self.assertGreaterEqual(len(opps), 8)
+        step8 = opps[7]
+        self.assertAlmostEqual(step8["roll"], 0.10, delta=0.02)
+        self.assertEqual(step8["levelPts"], 4)
+        self.assertEqual(step8["levelW"], 13)
+        self.assertEqual(step8["candidates"], [])
+        self.assertFalse(step8["hasHigher"])
+
+        # 2) 构造低裸防场景（裸防 2 vs 重装步兵下限 10 → 保底防+8 = 24分 > 第 8 颗升级 13分）
+        low_raw = list(p.raw_stats)
+        low_raw[5] = 2  # 防=2
+        res_low = p.promo_floor_vs_level(7, 25, low_raw, ["诅咒师", "平民", "牧师"], candidates=["重装步兵"])
+        self.assertTrue(res_low["hasHigher"])
+        self.assertEqual(len(res_low["candidates"]), 1)
+        cand = res_low["candidates"][0]
+        self.assertEqual(cand["cls"], "重装步兵")
+        self.assertEqual(cand["floorPts"], 8)
+        self.assertEqual(cand["floorW"], 8 * p.weights[5])
+        self.assertEqual(cand["diffW"], cand["floorW"] - res_low["levelW"])
+        self.assertTrue(cand["higherThanLevel"])
+
+        # 3) 验证 two_stage_planner 的 _promo_floor_higher_steps 会命中该黄金保底步
+        p_sim = R.make_planner("杨界", R.TARGET["杨界"])
+        p_sim.raw_stats = list(low_raw)
+        hits = _promo_floor_higher_steps(p_sim, "重装步兵", 10, set())
+        self.assertIn(7, hits)
 
 
 if __name__ == "__main__":

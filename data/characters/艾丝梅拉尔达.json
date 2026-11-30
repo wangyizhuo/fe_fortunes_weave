@@ -1303,6 +1303,14 @@
           ]
          }
         ],
+        "promoFloorVsLevel": {
+         "levelCls": "飞鸵兵",
+         "levelPts": 3,
+         "levelW": 9,
+         "hasHigher": false,
+         "hasPassableHigher": false,
+         "candidates": []
+        },
         "line": "第 5 颗乱数（不考天翼兵 Lv24 未升级·跳过，判定值 96.19%；考天翼兵在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
        }
       ],
@@ -1496,6 +1504,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv24 考 Lv24 未升级·考天翼兵，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         }
        ],
@@ -1690,6 +1706,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv31 考 Lv24 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         },
         {
@@ -1808,6 +1832,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "士兵",
+          "levelPts": 4,
+          "levelW": 11,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 16 颗乱数（Lv31 考 Lv31 未升级·考天翼兵，判定值 78.76%；现在在 Lv32 用重装步兵升级涨 技、防、幸、魅，4 点 / 11 加权分）｜当前已有最佳 士兵/重装步兵（4 点 / 11 加权分｜技、防、幸、魅）"
         }
        ],
@@ -2002,6 +2034,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv30 考 Lv24 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         },
         {
@@ -2114,6 +2154,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 3,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 14 颗乱数（Lv30 考 Lv30 未升级·考天翼兵，判定值 0.36%；现在在 Lv31 用重装步兵升级涨 力、技、防，3 点 / 13 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 13 加权分｜力、技、防）"
         }
        ],
@@ -2308,6 +2356,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv25 考 Lv24 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         },
         {
@@ -2424,6 +2480,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 4,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 7 颗乱数（Lv25 考 Lv25 未升级·考天翼兵，判定值 82.2%；现在在 Lv26 用天翼兵升级涨 HP、技、防、幸，4 点 / 13 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（4 点 / 13 加权分｜HP、技、防、幸）"
         }
        ],
@@ -2618,6 +2682,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv26 考 Lv24 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         },
         {
@@ -2734,6 +2806,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 4,
+          "levelW": 14,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 8 颗乱数（Lv26 考 Lv26 未升级·考天翼兵，判定值 52.15%；现在在 Lv27 用天翼兵升级涨 力、速、魔防、魅，4 点 / 14 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（4 点 / 14 加权分｜力、速、魔防、魅）"
         }
        ],
@@ -2943,6 +3023,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "重装步兵",
+          "levelPts": 5,
+          "levelW": 16,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 4 颗乱数（Lv23 考 Lv23 未升级·考天翼兵，判定值 20.07%；现在在 Lv23 用天翼兵升级涨 HP、力、魔、魔防、幸，5 点 / 14 加权分）｜当前已有最佳 重装步兵（5 点 / 16 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -3052,6 +3140,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "天翼兵",
+          "levelPts": 4,
+          "levelW": 10,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv23 考 Lv23 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         }
        ],
@@ -3261,6 +3357,29 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 6,
+          "levelW": 20,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "天翼兵",
+            "tier": "中级",
+            "floorStats": [
+             "魔防+1"
+            ],
+            "floorPts": 1,
+            "floorW": 3,
+            "diffPts": -5,
+            "diffW": -17,
+            "higherThanLevel": false,
+            "canPass": true,
+            "pct": 100.0
+           }
+          ]
+         },
          "line": "第 2 颗乱数（Lv21 考 Lv21 未升级·考天翼兵，判定值 44.0%；现在在 Lv21 用天翼兵升级涨 HP、力、魔、速、防、魔防、魅，7 点 / 21 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（6 点 / 20 加权分｜HP、力、速、防、魔防、魅）；全职业上限 天翼兵（7 点 / 21 加权分｜HP、力、魔、速、防、魔防、魅）"
         },
         {
@@ -3370,6 +3489,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "天翼兵",
+          "levelPts": 4,
+          "levelW": 10,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv21 考 Lv23 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         }
        ],
@@ -3572,6 +3699,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 5,
+          "levelW": 17,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 3 颗乱数（Lv22 考 Lv22 未升级·考天翼兵，判定值 1.93%；现在在 Lv22 用天翼兵升级涨 力、技、防、魔防、魅，5 点 / 17 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（5 点 / 17 加权分｜力、技、防、魔防、魅）"
         },
         {
@@ -3681,6 +3816,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "天翼兵",
+          "levelPts": 4,
+          "levelW": 10,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv22 考 Lv23 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         }
        ],
@@ -3875,6 +4018,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv28 考 Lv24 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         },
         {
@@ -3995,6 +4146,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 5,
+          "levelW": 19,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 10 颗乱数（Lv28 考 Lv28 未升级·考天翼兵，判定值 38.73%；现在在 Lv29 用天翼兵升级涨 HP、力、速、防、魔防，5 点 / 19 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（5 点 / 19 加权分｜HP、力、速、防、魔防）"
         }
        ],
@@ -4189,6 +4348,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv24 考 Lv24 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         },
         {
@@ -4332,6 +4499,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 5,
+          "levelW": 20,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 6 颗乱数（Lv24 考 Lv24 未升级·考天翼兵，判定值 44.76%；现在在 Lv25 用飞鸵兵升级涨 HP、力、速、技、幸，5 点 / 20 加权分）｜当前已有最佳 飞鸵兵（5 点 / 20 加权分｜HP、力、速、技、幸）；全职业上限 斗拳手/骑甲鸵兵（6 点 / 23 加权分｜HP、力、速、技、防、幸）"
         }
        ],
@@ -4526,6 +4701,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv27 考 Lv24 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         },
         {
@@ -4650,6 +4833,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 6,
+          "levelW": 24,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 9 颗乱数（Lv27 考 Lv27 未升级·考天翼兵，判定值 46.19%；现在在 Lv28 用天翼兵升级涨 HP、力、速、技、防、魔防，6 点 / 24 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（6 点 / 24 加权分｜HP、力、速、技、防、魔防）"
         }
        ],
@@ -4844,6 +5035,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv29 考 Lv24 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         },
         {
@@ -4983,6 +5182,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "重装步兵",
+          "levelPts": 7,
+          "levelW": 26,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 13 颗乱数（Lv29 考 Lv29 未升级·考天翼兵，判定值 1.68%；现在在 Lv30 用重装步兵升级涨 HP、力、速、技、防、魔防、幸，7 点 / 26 加权分）｜当前已有最佳 重装步兵（7 点 / 26 加权分｜HP、力、速、技、防、魔防、幸）"
         }
        ],
@@ -5229,6 +5436,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "天翼兵",
+          "levelPts": 4,
+          "levelW": 10,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv24 考 Lv24 未升级·考重装步兵，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         }
        ],
@@ -5427,6 +5642,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 4,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 7 颗乱数（Lv26 考 Lv26 未升级·考重装步兵，判定值 82.2%；现在在 Lv26 用天翼兵升级涨 HP、技、防、幸，4 点 / 13 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（4 点 / 13 加权分｜HP、技、防、幸）"
         }
        ],
@@ -5627,6 +5850,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "士兵",
+          "levelPts": 4,
+          "levelW": 11,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 16 颗乱数（Lv32 考 Lv32 未升级·考重装步兵，判定值 78.76%；现在在 Lv32 用重装步兵升级涨 技、防、幸、魅，4 点 / 11 加权分）｜当前已有最佳 士兵/天翼兵（4 点 / 11 加权分｜技、防、幸、魅）"
         }
        ],
@@ -5825,6 +6056,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 4,
+          "levelW": 14,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 8 颗乱数（Lv27 考 Lv27 未升级·考重装步兵，判定值 52.15%；现在在 Lv27 用天翼兵升级涨 力、速、魔防、魅，4 点 / 14 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（4 点 / 14 加权分｜力、速、魔防、魅）"
         }
        ],
@@ -6019,6 +6258,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 3,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 14 颗乱数（Lv31 考 Lv31 未升级·考重装步兵，判定值 0.36%；现在在 Lv31 用重装步兵升级涨 力、技、防，3 点 / 13 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 13 加权分｜力、技、防）"
         }
        ],
@@ -6221,6 +6468,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 5,
+          "levelW": 19,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 10 颗乱数（Lv29 考 Lv29 未升级·考重装步兵，判定值 38.73%；现在在 Lv29 用天翼兵升级涨 HP、力、速、防、魔防，5 点 / 19 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（5 点 / 19 加权分｜HP、力、速、防、魔防）"
         }
        ],
@@ -6446,6 +6701,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 5,
+          "levelW": 20,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 6 颗乱数（Lv25 考 Lv25 未升级·考重装步兵，判定值 44.76%；现在在 Lv25 用飞鸵兵升级涨 HP、力、速、技、幸，5 点 / 20 加权分）｜当前已有最佳 飞鸵兵（5 点 / 20 加权分｜HP、力、速、技、幸）；全职业上限 斗拳手/骑甲鸵兵（6 点 / 23 加权分｜HP、力、速、技、防、幸）"
         }
        ],
@@ -6652,6 +6915,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 6,
+          "levelW": 24,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 9 颗乱数（Lv28 考 Lv28 未升级·考重装步兵，判定值 46.19%；现在在 Lv28 用天翼兵升级涨 HP、力、速、技、防、魔防，6 点 / 24 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（6 点 / 24 加权分｜HP、力、速、技、防、魔防）"
         }
        ],
@@ -6861,6 +7132,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "天翼兵",
+          "levelPts": 5,
+          "levelW": 14,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 4 颗乱数（Lv23 考 Lv23 未升级·考重装步兵，判定值 20.07%；现在在 Lv23 用天翼兵升级涨 HP、力、魔、魔防、幸，5 点 / 14 加权分）｜当前已有最佳 天翼兵（5 点 / 14 加权分｜HP、力、魔、魔防、幸）；全职业上限 重装步兵（5 点 / 16 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -6970,6 +7249,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "天翼兵",
+          "levelPts": 4,
+          "levelW": 10,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv23 考 Lv23 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         }
        ],
@@ -7172,6 +7459,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "飞鸵兵",
+          "levelPts": 5,
+          "levelW": 17,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 3 颗乱数（Lv22 考 Lv22 未升级·考重装步兵，判定值 1.93%；现在在 Lv22 用天翼兵升级涨 力、技、防、魔防、魅，5 点 / 17 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（5 点 / 17 加权分｜力、技、防、魔防、魅）"
         },
         {
@@ -7281,6 +7576,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "天翼兵",
+          "levelPts": 4,
+          "levelW": 10,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv22 考 Lv23 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         }
        ],
@@ -7502,6 +7805,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "天翼兵",
+          "levelPts": 7,
+          "levelW": 24,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 13 颗乱数（Lv30 考 Lv30 未升级·考重装步兵，判定值 1.68%；现在在 Lv30 用重装步兵升级涨 HP、力、速、技、防、魔防、幸，7 点 / 26 加权分）｜当前已有最佳 天翼兵（7 点 / 24 加权分｜HP、力、速、技、魔防、幸、魅）；全职业上限 重装步兵（7 点 / 26 加权分｜HP、力、速、技、防、魔防、幸）"
         }
        ],
@@ -7708,6 +8019,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "天翼兵",
+          "levelPts": 7,
+          "levelW": 21,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 2 颗乱数（Lv21 考 Lv21 未升级·考重装步兵，判定值 44.0%；现在在 Lv21 用天翼兵升级涨 HP、力、魔、速、防、魔防、魅，7 点 / 21 加权分）｜当前已有最佳 天翼兵（7 点 / 21 加权分｜HP、力、魔、速、防、魔防、魅）"
         },
         {
@@ -7817,6 +8136,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "天翼兵",
+          "levelPts": 4,
+          "levelW": 10,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv21 考 Lv23 未升级·跳过，判定值 96.19%；现在在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
         }
        ],
@@ -7972,6 +8299,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "飞鸵兵",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（考斗拳手 Lv24 未升级·考斗拳手，判定值 96.19%；现在路线在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
       }
      ],
@@ -8130,6 +8465,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "飞鸵兵",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（考骑甲鸵兵 Lv24 未升级·考骑甲鸵兵，判定值 96.19%；现在路线在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
       }
      ],
@@ -8286,6 +8629,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "飞鸵兵",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（考剑客 Lv24 未升级·考剑客，判定值 96.19%；现在路线在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
       }
      ],
@@ -8444,6 +8795,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "飞鸵兵",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（考弓箭手 Lv24 未升级·考弓箭手，判定值 96.19%；现在路线在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
       }
      ],
@@ -8602,6 +8961,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "飞鸵兵",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（考恶棍 Lv24 未升级·考恶棍，判定值 96.19%；现在路线在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
       }
      ],
@@ -8760,6 +9127,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "飞鸵兵",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（考土匪 Lv24 未升级·考土匪，判定值 96.19%；现在路线在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
       }
      ],
@@ -8916,6 +9291,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "飞鸵兵",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（考轻骑兵 Lv24 未升级·考轻骑兵，判定值 96.19%；现在路线在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
       }
      ],
@@ -9072,6 +9455,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "飞鸵兵",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（考战车兵 Lv24 未升级·考战车兵，判定值 96.19%；现在路线在 Lv24 用天翼兵升级涨 魔、技、防、魅，4 点 / 10 加权分）｜当前已有最佳 飞鸵兵/斗士/士兵（3 点 / 9 加权分｜技、防、魅）；全职业上限 天翼兵（4 点 / 10 加权分｜魔、技、防、魅）"
       }
      ],

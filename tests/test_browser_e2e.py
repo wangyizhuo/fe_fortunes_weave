@@ -330,6 +330,43 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(80)
         vb_after_zoom = page.locator("#expMapSvg").get_attribute("viewBox")
         self.assertNotEqual(vb_after_zoom, vb_before, "点击放大按钮应正常缩放地图")
+        # 触控板捏合 / Ctrl+滚轮在地图内：必须 preventDefault 阻止整页缩放，并仅缩放地图 viewBox
+        ctrl_zoom = page.evaluate("""() => {
+          const el = document.getElementById("expCanvasWrap");
+          const svg = document.getElementById("expMapSvg");
+          const r = svg.getBoundingClientRect();
+          const before = svg.getAttribute("viewBox");
+          const ev = new WheelEvent("wheel", {
+            deltaY: -30, ctrlKey: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2,
+            bubbles: true, cancelable: true,
+          });
+          el.dispatchEvent(ev);
+          return { prevented: ev.defaultPrevented, before, after: svg.getAttribute("viewBox") };
+        }""")
+        self.assertTrue(ctrl_zoom["prevented"], "地图内 Ctrl+滚轮/捏合必须阻止整页缩放")
+        self.assertNotEqual(ctrl_zoom["after"], ctrl_zoom["before"], "地图内 Ctrl+滚轮/捏合应仅缩放地图 viewBox")
+        # 鼠标悬停地图数字标记（如 #1 / #36）展开悬浮详情卡片，数据与下方表格一致
+        hover_res = page.evaluate("""() => {
+          const pin = document.querySelector('#expMapSvg g[data-exp-pin]');
+          if (!pin) return { ok: false };
+          pin.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+          const card = document.getElementById("expPinHoverCard");
+          return {
+            ok: !!card && !card.hidden,
+            pinId: pin.dataset.expPin,
+            cardText: card ? card.innerText : "",
+          };
+        }""")
+        self.assertTrue(hover_res["ok"], "悬停地图标记应展开悬浮详情卡片 #expPinHoverCard")
+        self.assertIn("#", hover_res["cardText"])
+        self.assertIn("交互地图定位", hover_res["cardText"])
+        # 移出标记后悬浮卡片自动收起
+        page.evaluate("""() => {
+          const pin = document.querySelector('#expMapSvg g[data-exp-pin]');
+          if (pin) pin.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }));
+        }""")
+        page.wait_for_timeout(200)
+        self.assertTrue(page.evaluate("() => document.getElementById('expPinHoverCard')?.hidden === true"))
         # 外部地图深链应指向可用的 fire-emblem-fw.site (#q: 素材 / #dietrich:<id> 路线锁定点位)，且零失效 fireemblem.top 链接
         self.assertEqual(
             page.locator('a[href^="https://fireemblem.top"]').count(),
@@ -612,10 +649,10 @@ class TestBrowserE2E(unittest.TestCase):
         )
         imm_names = [r["name"] for r in imm_rows]
         direct_names = [r["name"] for r in direct_rows]
-        self.assertEqual(imm_names, ["艾丝梅拉尔达", "米迦艾拉", "伊欧"])
-        self.assertEqual(direct_names, ["迪托利希", "法毕欧", "奇洛伊卡", "杨界", "努蒂奴", "乌尔坦德"])
+        self.assertEqual(imm_names, ["艾丝梅拉尔达", "米迦艾拉"])
+        self.assertEqual(direct_names, ["迪托利希", "伊欧", "法毕欧", "奇洛伊卡", "杨界", "努蒂奴", "乌尔坦德"])
         self.assertEqual(set(imm_names) & set(direct_names), set(), "同一角色绝不能同时出现在两个表格")
-        self.assertEqual(next(r["tier"] for r in imm_rows if r["name"] == "伊欧"), "P0")
+        self.assertEqual(next(r["tier"] for r in direct_rows if r["name"] == "伊欧"), "P0")
         # 回归守卫 1：验证路线规划职业阶级色标图例、升级与考试职业均着区分色，且每个阶级徽章满足 WCAG AA >= 4.5:1 对比度
         tier_audit = page.evaluate("""() => {
             const parseRgb = s => {
@@ -693,7 +730,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.locator('table[data-next-table="immediate"] button[data-stage-done]').first.click()
         page.wait_for_selector('#sec-next-overview button[data-confirm-ok]')
         _check_next_tables_fit("1200px-confirm")
-        self.assertEqual(page.locator('table[data-next-table="immediate"] tr[data-next-row]').count(), 3, "未点确认前不应自动完成")
+        self.assertEqual(page.locator('table[data-next-table="immediate"] tr[data-next-row]').count(), len(imm_names), "未点确认前不应自动完成")
         page.click('#sec-next-overview button[data-confirm-cancel]')
         page.wait_for_timeout(80)
         self.assertEqual(page.locator('#sec-next-overview button[data-confirm-ok]').count(), 0)
@@ -725,7 +762,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("用 剑客 升级到 Lv31 停下", next_txt)
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
         self.assertIn("现有 初8/中8/上1", next_txt)
-        self.assertIn("中级×2", next_txt)
+        self.assertIn("中级×3", next_txt)
         self.assertIn("本乱数若升级", next_txt)
         self.assertIn("消耗乱数若升级", next_txt)
 
@@ -740,9 +777,9 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("弓箭手（Lv25", plan_txt)
         self.assertIn("弓箭手（Lv29", plan_txt)
         self.assertIn("天翼兵（Lv21", plan_txt)
-        self.assertIn("战车兵（Lv29", plan_txt)
+        self.assertIn("战车兵（Lv25", plan_txt)
         self.assertIn("Lv34 留作上级转职停止", plan_txt)
-        self.assertIn("已确认 8/9 人", plan_txt)
+        self.assertIn("已确认 9/9 人", plan_txt)
         # 卡片标题应保留中英双语（迪托利希 Dietrich），而步骤引用区不出现冗余英文
         self.assertIn("迪托利希 Dietrich", plan_txt)
         # 验证米迦艾拉改考单中级表：替换 弓箭手，明确标注「相对原已有职业」与「严格更优」口径
@@ -750,22 +787,21 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("替换 弓箭手", altmid_mi)
         self.assertIn("相对原已有职业", altmid_mi)
         self.assertIn("严格更优", altmid_mi)
-        # 验证「考试券总体需求统计」模块渲染（库存初8/中8/上1、中级需10缺2张1,000G、逐人及多少级后、以及每场考试消耗乱数的原最佳升级数值）
+        # 验证「考试券总体需求统计」模块渲染（库存初8/中8/上1、中级需11缺3张1,500G、逐人及多少级后、以及每场考试消耗乱数的原最佳升级数值）
         passes_txt = page.inner_text("#sec-plan-passes")
         self.assertIn("考试券总体需求统计", passes_txt)
         self.assertNotIn("规划总计需要", passes_txt)
         self.assertIn("初级考试券", passes_txt)
         self.assertIn("中级考试券", passes_txt)
-        self.assertIn("需 10 · 现有 8", passes_txt)
-        self.assertIn("缺 2（1,000G）", passes_txt)
+        self.assertIn("需 11 · 现有 8", passes_txt)
+        self.assertIn("缺 3（1,500G）", passes_txt)
         self.assertIn("消耗乱数若升级（当前最佳）", passes_txt)
-        self.assertIn("速 技 魔防", passes_txt)
         self.assertIn("防 魔防 幸", passes_txt)
         self.assertIn("Lv31 后", passes_txt)
         self.assertIn("Lv21 后", passes_txt)
         self.assertIn("预留上级考试券", passes_txt)
         self.assertIn("初 8 / 中 8 / 上 1", passes_txt)
-        self.assertIn("2 张 · 1,000G", passes_txt)
+        self.assertIn("3 张 · 1,500G", passes_txt)
 
         # 验证 #l45 视图展示伊欧上级目标「铁甲骑兵」并着「上级」紫色色标（满足 WCAG >= 4.5:1）
         page.click('#routeTabs a[data-v="l45"]')
@@ -814,14 +850,28 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(80)
         self.assertEqual(page.locator('ol.full button[data-confirm-ok]').count(), 0)
 
-        # 聚焦杨界验证「改考其他单中级对比（替换 牧师 -> 萨满巫师）」、折叠式考试选择器、以及两步显式确认的提前考联动试改与确认撤销
+        # 聚焦法毕欧验证「改考其他单中级对比（替换 萨满巫师）」
+        page.click('#who button[data-who="fabio"]')
+        page.wait_for_timeout(120)
+        page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
+        self.assertIn("改考其他单中级对比（替换 萨满巫师", page.inner_text("#view"))
+
+        # 聚焦努蒂奴验证：跨阶级多个已有职业成长完全相同时全部列出（如 重装步兵 / 飞鸵兵 / 平民）
+        page.click('#who button[data-who="nutino"]')
+        page.wait_for_timeout(120)
+        page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
+        self.assertIn("重装步兵 / 飞鸵兵 / 平民", page.inner_text("#sec-steps-nutino"))
+
+        # 聚焦杨界验证牧师+重装步兵新路线、折叠式考试选择器、以及两步显式确认的提前考联动试改与确认撤销
         page.click('#who button[data-who="yokai"]')
         page.wait_for_timeout(150)
         self.assertGreater(page.locator("details.exam-pick-fold").count(), 0)
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         yk_txt = page.inner_text("#view")
-        self.assertIn("改考其他单中级对比（替换 牧师", yk_txt)
         self.assertIn("Lv21 考试", yk_txt)
+        self.assertIn("Lv25 考试", yk_txt)
+        self.assertIn("重装步兵", yk_txt)
+        self.assertIn("当前裸属性已超全部可考初级/中级保底线", yk_txt)
         self.assertIn("考试（到 萨满巫师）", yk_txt)
         self.assertIn("想换本步更高的未考职业？", yk_txt)
         self.assertIn("改用 萨满巫师", yk_txt)
@@ -921,13 +971,13 @@ class TestBrowserE2E(unittest.TestCase):
         )
         mine_txt = page.inner_text("#view")
         self.assertIn("新路线方案选择与确认", mine_txt)
-        self.assertIn("已确认 8 / 9 人", mine_txt)
+        self.assertIn("已确认 9 / 9 人", mine_txt)
         self.assertIn("新旧一致：Lv31 考恶棍", mine_txt)
         self.assertIn("新旧一致：Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次", mine_txt)
         self.assertIn("新旧一致：Lv29 考弓箭手 + 跳过 1 次", mine_txt)
-        self.assertIn("新旧一致：Lv21 考牧师", mine_txt)
+        self.assertIn("新旧一致：Lv21 考牧师 + Lv25 考重装步兵", mine_txt)
         self.assertIn("新旧一致：不考新职业", mine_txt)
-        self.assertIn("Lv23 考恶棍 + Lv29 考战车兵", mine_txt)
+        self.assertIn("Lv25 考战车兵 + Lv27 考恶棍 + 跳过 1 次", mine_txt)
         self.assertIn("Plan Mode 批注：已开启", mine_txt)
         # 修改备注草稿未点确认键前不会立即持久化，点击「✓ 确认保存选择」后才写入 localStorage
         page.fill('input[data-rpick-note="努蒂奴"]', "实机 S/L 8% 已通过")

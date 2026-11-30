@@ -73,6 +73,27 @@
       return `<span class="tag warn" data-level-diff="${levelDiff}">⚠️ 等级差 ${U.sgn(levelDiff)} 级${U.esc(lvSpan)}</span>`;
     }
 
+    function renderPromoFloorVsLevelHtml(pf, roll) {
+      if (!pf) return "";
+      const cands = pf.candidates || [];
+      if (!cands.length) {
+        if (roll != null && roll < 5) {
+          return `<div class="hint" data-promo-floor-vs-level="zero">转职保底对比（判定值 ${U.esc(String(roll))}%）：当前裸属性已超全部可考初级/中级保底线（保底 +0，低于本步升级 ${pf.levelPts}点/${pf.levelW}分）</div>`;
+        }
+        return "";
+      }
+      const topHtml = cands.slice(0, 3).map(c_ => {
+        const stTxt = U.esc((c_.floorStats || []).join(" "));
+        const diffTxt = `${U.sgn(c_.diffW)}分`;
+        const hiTag = c_.higherThanLevel ? ` <span class="tag ok">⚡高于升级</span>` : "";
+        const passTxt = c_.canPass ? "可过" : (c_.pct != null ? `估${c_.pct}%` : "未达标");
+        return `${clsLink(c_.cls)} 保底 <b>${stTxt}</b>（${c_.floorPts}点/${c_.floorW}分，vs升级 ${diffTxt}，${U.esc(passTxt)}）${hiTag}`;
+      }).join("；");
+      const moreTxt = cands.length > 3 ? ` 等 ${cands.length} 个` : "";
+      const lead = pf.hasHigher ? `⚡ <b>转职保底 vs 升级</b>` : `转职保底 vs 升级`;
+      return `<div class="hint" data-promo-floor-vs-level="${pf.hasHigher ? "higher" : "lower"}">${lead}（本步升级 ${pf.levelPts}点/${pf.levelW}分）：${topHtml}${moreTxt}</div>`;
+    }
+
     function renderSeedDiffDetailHtml(det, fallbackList, compact, extraSeedsArg) {
       const items = (extraSeedsArg && extraSeedsArg.length)
         ? extraSeedsArg
@@ -83,9 +104,12 @@
         const hl = det && det.headline
           ? `<div class="hint" style="margin-top:3px">${badge}<b>${U.esc(det.headline)}</b></div>`
           : (badge ? `<div class="hint" style="margin-top:3px">${badge}</div>` : "");
-        const itemHtml = items.map(it =>
-          `<div style="margin-top:2px" data-extra-seed="${it.step}">• ${U.esc(it.line)}${renderSeedGroupsHtml(it.groups, `第 ${it.step} 颗乱数（Lv${it.nonLevelLv} · ${it.roll}%）完整职业排列（${(it.groups || []).length} 组）`)}</div>`
-        ).join("");
+        const itemHtml = items.map(it => {
+          const pfHtml = it.promoFloorVsLevel && (it.promoFloorVsLevel.candidates || []).length
+            ? renderPromoFloorVsLevelHtml(it.promoFloorVsLevel, it.roll)
+            : "";
+          return `<div style="margin-top:2px" data-extra-seed="${it.step}">• ${U.esc(it.line)}${pfHtml}${renderSeedGroupsHtml(it.groups, `第 ${it.step} 颗乱数（Lv${it.nonLevelLv} · ${it.roll}%）完整职业排列（${(it.groups || []).length} 组）`)}</div>`;
+        }).join("");
         // 铁律 7：升级数不同（levelDiff !== 0）时，额外消耗乱数与对应能力值必须直接显式展示，严禁折起隐藏；仅完整职业排列可折叠。
         if (compact && lvDiff === 0) {
           return `${hl}${itemHtml ? `<details class="more" style="margin-top:3px"><summary style="font-size:11px">🎲 乱数消耗置换详情与职业排列（${items.length} 处）</summary><div class="hint" style="font-size:11px;margin-top:2px">${itemHtml}</div></details>` : ""}`;
@@ -1070,10 +1094,13 @@
           const rowSeedBestHtml = rowSeedBest
             ? `<div class="hint seed-best-line">消耗乱数若升级（当前最佳）：${fmtSeedBestInline(c.name, rowSeedBest)}</div>`
             : "";
+          const rowPromoFloorHtml = s.promoFloorVsLevel
+            ? renderPromoFloorVsLevelHtml(s.promoFloorVsLevel, s.roll)
+            : "";
           return `<li class="${row.done ? "done" : ""} ${r.exam ? "isx" : ""}" data-key="${s.key}">
             <input type="checkbox" data-f="done" id="d-${U.keyOf(c, s)}"${checkedVal ? " checked" : ""} aria-label="已完成">
             <label class="lvl" for="d-${U.keyOf(c, s)}">${r.exam ? `Lv${row.frm} ${exCls ? "考试" : "跳过"}` : `Lv${row.frm}→${row.to}`}</label>
-            <div class="body">${r.exam ? `${exCls ? "考试（到 " + clsLink(exCls) + "）" : (s.skipNone ? `跳过 <span class="changed">没有可用的初级考试</span>` : s.skipFail && s.skipFail.length ? `跳过（考 ${clsList(s.skipFail, " / ")}，会考不过，不拿职业）` : s.skipCls ? `跳过（只能考 ${clsLink(s.skipCls)}，会考过，用掉一个可跳过的职业，还剩 ${s.skipLeft} 个）` : "跳过")}<span class="hint">　判定值 ${s.roll}%${exCls && rateObj && rateObj.pct != null ? `｜${fmtExamRate(rateObj, false)}` : ""}${isOrigExam && s.skillSummary ? `｜当前：${U.esc(s.skillSummary)}` : ""}${isOrigExam && s.renown ? `｜要名声 Lv${s.renown}` : ""}</span>${exCls ? ` · ${floorBadgeOf(c.name, exCls, isOrigExam ? s.floor : null)}` : ""}${isOrigExam && s.minReqText ? ` <span class="changed">🎯 ${U.esc(s.minReqText)}</span>` : (isOrigExam && s.train ? (s.trainOk ? ` <span class="changed">🎯 Lv${s.trainLv} 考试前练好：${U.esc(s.train.join("、"))}</span>` : ` <span class="changed">技能差：${U.esc(s.train.join("、"))}（不练，按实际成功率）</span>`) : "")}${rowSeedBestHtml}${!exCls ? smHint(c, s) : ""}${isOrigExam && s.use ? `<span class="hint">　之后到 Lv${c.planTo} 用它升级：${fmtUsedLevels(s.use[0], s.use[3], s.use[4], !!(s.floor && s.floor.length))}${s.use[0] ? `（${U.esc(s.use[1])}，${U.sgn(s.use[2])} 分）` : ""}</span>` : ""}` : `<b>${clsText(RL.eqName(row))}</b>　${U.esc(r.gains.join(" ") || "—")}`}${isMod ? ` <span class="changed" title="原规划：${U.esc(origName)}">已改（原：${U.esc(origName)}）</span>${resetStepHtml}` : ""}${row.missing ? ` <span class="changed">还没考到</span>` : ""}${row.fail ? ` <span class="changed">估计考不过</span>` : ""}${doneConfirmHtml}
+            <div class="body">${r.exam ? `${exCls ? "考试（到 " + clsLink(exCls) + "）" : (s.skipNone ? `跳过 <span class="changed">没有可用的初级考试</span>` : s.skipFail && s.skipFail.length ? `跳过（考 ${clsList(s.skipFail, " / ")}，会考不过，不拿职业）` : s.skipCls ? `跳过（只能考 ${clsLink(s.skipCls)}，会考过，用掉一个可跳过的职业，还剩 ${s.skipLeft} 个）` : "跳过")}<span class="hint">　判定值 ${s.roll}%${exCls && rateObj && rateObj.pct != null ? `｜${fmtExamRate(rateObj, false)}` : ""}${isOrigExam && s.skillSummary ? `｜当前：${U.esc(s.skillSummary)}` : ""}${isOrigExam && s.renown ? `｜要名声 Lv${s.renown}` : ""}</span>${exCls ? ` · ${floorBadgeOf(c.name, exCls, isOrigExam ? s.floor : null)}` : ""}${isOrigExam && s.minReqText ? ` <span class="changed">🎯 ${U.esc(s.minReqText)}</span>` : (isOrigExam && s.train ? (s.trainOk ? ` <span class="changed">🎯 Lv${s.trainLv} 考试前练好：${U.esc(s.train.join("、"))}</span>` : ` <span class="changed">技能差：${U.esc(s.train.join("、"))}（不练，按实际成功率）</span>`) : "")}${rowSeedBestHtml}${!exCls ? smHint(c, s) : ""}${isOrigExam && s.use ? `<span class="hint">　之后到 Lv${c.planTo} 用它升级：${fmtUsedLevels(s.use[0], s.use[3], s.use[4], !!(s.floor && s.floor.length))}${s.use[0] ? `（${U.esc(s.use[1])}，${U.sgn(s.use[2])} 分）` : ""}</span>` : ""}` : `<b>${clsText(RL.eqName(row))}</b>　${U.esc(r.gains.join(" ") || "—")}`}${isMod ? ` <span class="changed" title="原规划：${U.esc(origName)}">已改（原：${U.esc(origName)}）</span>${resetStepHtml}` : ""}${row.missing ? ` <span class="changed">还没考到</span>` : ""}${row.fail ? ` <span class="changed">估计考不过</span>` : ""}${rowPromoFloorHtml}${doneConfirmHtml}
               ${row.done ? "" : `<details class="more"><summary>选择</summary>${optsHtml(c, s, row, "f", w)}</details>`}</div>
             <span class="sc">${r.exam ? "—" : U.PW(r.cnt, r.score)}</span></li>`;
         }).join("")}</ol></div>`;
