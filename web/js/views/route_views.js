@@ -797,7 +797,7 @@
           return `<span class="cat-pill">跳过</span><b>Lv${st.lv} 跳过</b>${st.roll != null ? ` <small class="hint">判定${st.roll}%（任意初级考试）</small>` : ""}${sb}`;
         }
         if (st.kind === "switch") {
-          return `<span class="cat-pill">转职</span><b>Lv${st.lv}→${st.to}</b> ${clsLink(st.fromCls)}→<b>${clsLink(st.toCls)}</b>`;
+          return `<span class="cat-pill">转职</span>${clsLink(st.fromCls)} → <b>${clsLink(st.toCls)}</b>，然后 <b>Lv${st.lv}→${st.to}</b>`;
         }
         if (st.kind === "missing") {
           return `<span class="sev bad">缺职业</span> <b>Lv${st.lv} 需先考 ${clsLink(st.cls)}</b>`;
