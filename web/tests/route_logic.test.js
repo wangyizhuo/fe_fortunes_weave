@@ -229,15 +229,21 @@ test("summarizeNextActions sorts by P0→P1→P2 and extracts next exam, switch,
   assert.equal(rows[0].nextTrain.cls, "恶棍");
   assert.equal(rows[0].nextSkip, null);
 
-  // 伊欧: immediate class switch 轻骑兵 -> 剑客
+  // 伊欧: immediate class switch 轻骑兵 -> 剑客（含升级数值）
   assert.equal(rows[1].immediate.kind, "switch");
+  assert.deepEqual(rows[1].immediate.gains, ["速"]);
+  assert.equal(rows[1].immediate.cnt, 1);
+  assert.equal(rows[1].immediate.score, 5);
   assert.equal(rows[1].nextStop.kind, "switch");
   assert.equal(rows[1].nextStop.stepsAway, 0);
   assert.equal(rows[1].nextSwitch.fromCls, "轻骑兵");
   assert.equal(rows[1].nextSwitch.toCls, "剑客");
 
-  // 努蒂奴: immediate level up, nextSkip 1 step away -> nextStop is skip at Lv17 (1 step away)
+  // 努蒂奴: immediate level up（含升级数值）, nextSkip 1 step away -> nextStop is skip at Lv17 (1 step away)
   assert.equal(rows[2].immediate.kind, "level");
+  assert.deepEqual(rows[2].immediate.gains, ["力"]);
+  assert.equal(rows[2].immediate.cnt, 1);
+  assert.equal(rows[2].immediate.score, 5);
   assert.equal(rows[2].nextStop.kind, "skip");
   assert.equal(rows[2].nextStop.lv, 17);
   assert.equal(rows[2].nextStop.stepsAway, 1);

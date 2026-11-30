@@ -774,11 +774,14 @@
         const sb = im.seedBest && im.seedBest.best
           ? `<span class="next-sub">若升级：${fmtSeedBestInline(charName, im.seedBest)}</span>`
           : "";
+        const lvGainHtml = Array.isArray(im.gains) && im.gains.length
+          ? `<span class="next-sub" data-next-gains>升级数值：<b>${U.esc(im.gains.join(" "))}</b>（${U.PW(im.cnt, im.score)}）</span>`
+          : "";
         if (im.kind === "exam") return `<span class="sev warn">先考试</span> <b>Lv${im.lv} 考 ${clsLink(im.cls)}</b>${im.roll != null ? `<span class="next-sub">判定 ${im.roll}%${im.pct != null ? ` / ${fmtExamRate(im, false)}` : ""}</span>` : ""}${sb}`;
         if (im.kind === "skip") return `<span class="sev warn">先跳过</span> <b>Lv${im.lv} 跳过</b>${im.roll != null ? `<span class="next-sub">任意初级考试（判定 ${im.roll}%）</span>` : ""}${sb}`;
-        if (im.kind === "switch") return `<span class="sev warn">先转职</span> <b>${clsLink(im.fromCls)} → ${clsLink(im.cls)}</b><span class="next-sub">转完升 Lv${im.lv}→${im.to}</span>`;
-        if (im.kind === "missing") return `<span class="sev bad">缺职业</span> <b>需先考 ${clsLink(im.cls)}</b><span class="next-sub">用于 Lv${im.lv}→${im.to}</span>`;
-        if (im.kind === "level") return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>（${clsText(im.cls)}）`;
+        if (im.kind === "switch") return `<span class="sev warn">先转职</span> <b>${clsLink(im.fromCls)} → ${clsLink(im.cls)}</b><span class="next-sub">转完升 Lv${im.lv}→${im.to}</span>${lvGainHtml}`;
+        if (im.kind === "missing") return `<span class="sev bad">缺职业</span> <b>需先考 ${clsLink(im.cls)}</b><span class="next-sub">用于 Lv${im.lv}→${im.to}</span>${lvGainHtml}`;
+        if (im.kind === "level") return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>（${clsText(im.cls)}）${lvGainHtml}`;
         return `<span class="hint">全部完成</span>`;
       };
 

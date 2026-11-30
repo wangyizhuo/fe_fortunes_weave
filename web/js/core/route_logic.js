@@ -426,6 +426,7 @@
             seedBest: examSeedOpportunityCost(s, first.ownedBefore),
           };
         } else if (first.missing) {
+          const lvGains = Array.isArray(first.r.gains) ? [...first.r.gains] : [];
           immediate = {
             kind: "missing",
             lv: first.frm,
@@ -434,8 +435,12 @@
             fromCls: curClass,
             roll: null,
             pct: null,
+            gains: lvGains,
+            cnt: first.r.cnt ?? lvGains.length,
+            score: first.r.score ?? 0,
           };
         } else if (curClass && first.choice && first.choice !== curClass) {
+          const lvGains = Array.isArray(first.r.gains) ? [...first.r.gains] : [];
           immediate = {
             kind: "switch",
             lv: first.frm,
@@ -444,8 +449,12 @@
             fromCls: curClass,
             roll: null,
             pct: null,
+            gains: lvGains,
+            cnt: first.r.cnt ?? lvGains.length,
+            score: first.r.score ?? 0,
           };
         } else {
+          const lvGains = Array.isArray(first.r.gains) ? [...first.r.gains] : [];
           immediate = {
             kind: "level",
             lv: first.frm,
@@ -454,6 +463,9 @@
             fromCls: curClass,
             roll: null,
             pct: null,
+            gains: lvGains,
+            cnt: first.r.cnt ?? lvGains.length,
+            score: first.r.score ?? 0,
           };
         }
       }
