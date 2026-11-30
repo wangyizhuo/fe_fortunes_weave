@@ -203,22 +203,22 @@ class TestRouteDataIntegrity(unittest.TestCase):
     def test_promo_floor_vs_level_detects_higher_floor_and_guides_planner(self):
         from modules.route.two_stage_planner import _promo_floor_higher_steps
 
-        # 1) 杨界第 8 颗乱数（0-based step=7, roll 0.10%, Lv25）：当前裸属性已全面超标全部初级/中级保底线
+        # 1) 杨界 0.10% 乱数（推进 Lv21 平民后为第 6 颗，0-based step=5, roll 0.10%, Lv25）：当前裸属性已全面超标全部初级/中级保底线
         p = R.make_planner("杨界", R.TARGET["杨界"])
         pl = p.rule_plan()
         opps = p.promo_floor_opportunities(pl.raw_actions)
-        self.assertGreaterEqual(len(opps), 8)
-        step8 = opps[7]
-        self.assertAlmostEqual(step8["roll"], 0.10, delta=0.02)
-        self.assertEqual(step8["levelPts"], 4)
-        self.assertEqual(step8["levelW"], 13)
-        self.assertEqual(step8["candidates"], [])
-        self.assertFalse(step8["hasHigher"])
+        self.assertGreaterEqual(len(opps), 6)
+        step6 = opps[5]
+        self.assertAlmostEqual(step6["roll"], 0.10, delta=0.02)
+        self.assertEqual(step6["levelPts"], 4)
+        self.assertEqual(step6["levelW"], 13)
+        self.assertEqual(step6["candidates"], [])
+        self.assertFalse(step6["hasHigher"])
 
-        # 2) 构造低裸防场景（裸防 2 vs 重装步兵下限 10 → 保底防+8 = 24分 > 第 8 颗升级 13分）
+        # 2) 构造低裸防场景（裸防 2 vs 重装步兵下限 10 → 保底防+8 = 24分 > 第 6 颗升级 13分）
         low_raw = list(p.raw_stats)
         low_raw[5] = 2  # 防=2
-        res_low = p.promo_floor_vs_level(7, 25, low_raw, ["诅咒师", "平民", "牧师"], candidates=["重装步兵"])
+        res_low = p.promo_floor_vs_level(5, 25, low_raw, ["诅咒师", "平民", "牧师"], candidates=["重装步兵"])
         self.assertTrue(res_low["hasHigher"])
         self.assertEqual(len(res_low["candidates"]), 1)
         cand = res_low["candidates"][0]

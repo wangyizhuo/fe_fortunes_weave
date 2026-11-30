@@ -124,9 +124,18 @@ class Planner:
         return set(self.required) | set(getattr(self, "skip_take", ()) or ())
 
     def seed_at(self, step):
-        while len(self.seeds) <= step:
-            self.seeds.append(next_seed(self.seeds[-1]))
-        return self.seeds[step]
+        seeds = self.seeds
+        while len(seeds) <= step:
+            seeds.append(next_seed(seeds[-1]))
+        return seeds[step]
+
+    def _exam_roll_at(self, step):
+        rolls = self.__dict__.get("_exam_rolls")
+        if rolls is None:
+            rolls = self._exam_rolls = []
+        while len(rolls) <= step:
+            rolls.append(exam_roll(self.seed_at(len(rolls))))
+        return rolls[step]
 
     @lru_cache(maxsize=None)
     def result(self, step, level, cls):
@@ -136,7 +145,7 @@ class Planner:
 
     def exam_value(self, step):
         """第 step 步考试的判定值（%）。"""
-        return exam_roll(self.seed_at(step)) / 10_000
+        return self._exam_roll_at(step) / 10_000
 
     # 没填游戏成功率的考试：判定值 ≥ UNKNOWN_CAP% 时保守按「过不了」算（要游戏显示接近 100% 才过），
     # 除非这个职业在 confident 里（技能、等级都够，预测 100%）。
@@ -171,7 +180,7 @@ class Planner:
 
     def exam_ok(self, step, cls, level=None):
         pct = self.exam_pct(cls, self.level if level is None else level)
-        roll = exam_roll(self.seed_at(step))
+        roll = self._exam_roll_at(step)
         if pct is None:
             return roll < self.UNKNOWN_CAP * 10_000
         return roll < pct * 10_000
@@ -309,24 +318,48 @@ class Planner:
 
     def _future15(self, step, lv, owned, w, cur_str):
         """跳过条件②用的「未来 15 级」每级最好分（含均衡权重和体格加分）。
-        同一组（步、等级、已有职业、权重、力量）在一次规划里会被反复算上万次，所以记下来（性能，11-26）。"""
-        key = (step, lv, owned, w, cur_str, self.str_bonus, self.min_stats)
+        同一组（步、等级、已有职业、权重、力量 mod 5）在一次规划里会被反复算上万次，所以记下来。"""
+        str_bonus = self.str_bonus
+        str_mod = (cur_str % 5) if (cur_str is not None and str_bonus) else None
+        w_self = tuple(self.weights)
+        use_raw_sc = (w == w_self)
+        key = (step, lv, owned, w, str_mod, str_bonus, self.min_stats)
         memo = self.__dict__.setdefault("_fut_memo", {})
         hit = memo.get(key)
         if hit is not None:
             return hit
-        fut, fs = [], cur_str
+        fut = []
+        fs = str_mod
+        res = self.result
         for j in range(step + 1, step + 16):
-            gs = [self.result(j, lv, x)[1] for x in owned]
-            vals = [sum(a * b for a, b in zip(g, w)) + (self.str_gain_bonus(fs, g) if fs is not None else 0) for g in gs]
-            k = max(range(len(vals)), key=vals.__getitem__)   # 和 max(owned, key=...) 一样取第一个最大
-            fut.append(vals[k])
-            if fs is not None:
-                fs += gs[k][1]
+            best_v = -1e18
+            best_g1 = 0
+            if use_raw_sc:
+                for x in owned:
+                    sc, g = res(j, lv, x)
+                    g1 = g[1]
+                    v = sc + (str_bonus if (fs is not None and g1 and fs + g1 >= 5) else 0)
+                    if v > best_v:
+                        best_v = v
+                        best_g1 = g1
+            else:
+                w0, w1, w2, w3, w4, w5, w6, w7, w8 = w
+                for x in owned:
+                    g = res(j, lv, x)[1]
+                    g1 = g[1]
+                    v = (g[0] * w0 + g1 * w1 + g[2] * w2 + g[3] * w3 + g[4] * w4 + g[5] * w5 + g[6] * w6 + g[7] * w7 + g[8] * w8)
+                    if fs is not None and g1 and fs + g1 >= 5:
+                        v += str_bonus
+                    if v > best_v:
+                        best_v = v
+                        best_g1 = g1
+            fut.append(best_v)
+            if fs is not None and best_g1:
+                fs = (fs + best_g1) % 5
         memo[key] = fut
         return fut
 
-    def _sim(self, targets, t_class=None, no_level=()):
+    def _sim(self, targets, t_class=None, no_level=(), need_notes=True, _ok_cache=None, _block_info=None):
         tc = dict(t_class or {})
         no_lv = set(no_level or ())
         gpp = getattr(self, "gold_per_pt", 62.5)
@@ -337,132 +370,222 @@ class Planner:
         owned, pend = list(self.owned), [c for c in targets]
         stats = list(self.stats) if self.stats else None
         cur_str = self.str_start
-        acts, notes, step, done, gold = [], {}, 0, 0, 0
+        str_bonus = self.str_bonus
+        acts, notes, step, done, gold, total = [], {}, 0, 0, 0, 0
         timing.COUNTERS["模拟次数 _sim"] += 1
-        reasons = notes["why"] = {}   # 每一步为什么这样走（检查和页面用）：step -> {s, avg15, c1, c2, want_skip, pick}
+        reasons = (notes.setdefault("why", {})) if need_notes else None
         budget = getattr(self, "seed_budget", None)   # 11-17 Yizhuo：按用掉的乱数个数比，不按等级
+        limit = self.n_seeds if budget is None else budget
         ea = getattr(self, "exam_at", None) or {}
+        ea_vals = set(ea.values()) if ea else ()
         rule = getattr(self, "skip_rule", None)
-        nss = getattr(self, "no_skip_seeds", ()) or ()
+        nss = set(getattr(self, "no_skip_seeds", ()) or ())
         skip_take = tuple(getattr(self, "skip_take", ()) or ())
-        while step < (self.n_seeds if budget is None else budget):
+        tie = self._tie_terms()
+        res = self.result
+        seed_at = self.seed_at
+        w_self = tuple(self.weights)
+        w_float = tuple(float(x) for x in w_self)
+        ok_cache = _ok_cache if _ok_cache is not None else {}
+        exam_ok_fn = self.exam_ok
+        bw_fn = self._balanced_weights_tuple
+
+        def exam_ok_cached(st, cls, lv_):
+            k = (st, cls, lv_)
+            v = ok_cache.get(k)
+            if v is None:
+                v = ok_cache[k] = exam_ok_fn(st, cls, lv_)
+            return v
+
+        pg_basic = pg["初级"]
+        rule_cap = (rule["cap"] + 1e-6) if rule else 0.0
+        rule_pct_mul = (1.0 - rule["pct"]) if rule else 0.0
+        rule_or = rule["or"] if rule else False
+        default_thr_cache = {}
+
+        while step < limit:
             lv = self.level + done
             if step < len(forced):
                 a, c = forced[step]
+                chosen_sc_g = None
             else:
-                lv_pool = [x for x in owned if x not in no_lv] or owned
-                w, why = self.balanced_weights(stats) if stats else ([float(x) for x in self.weights], "")
-                tie = self._tie_terms()
+                lv_pool = [x for x in owned if x not in no_lv] or owned if no_lv else owned
+                if stats is not None:
+                    w, why = bw_fn(tuple(stats))
+                else:
+                    w, why = w_float, ""
                 w0, w1, w2, w3, w4, w5, w6, w7, w8 = w
-                res = self.result
-                def val(c):
-                    g = res(step, lv, c)[1]
-                    return (g[0] * w0 + g[1] * w1 + g[2] * w2 + g[3] * w3 + g[4] * w4 + g[5] * w5 + g[6] * w6 + g[7] * w7 + g[8] * w8) \
-                        + (self.str_gain_bonus(cur_str, g) if cur_str is not None else 0) + tie(c)
-                best = max(lv_pool, key=val)
-                passable = [c for c in pend if c not in ea.values() and self.exam_ok(step, c, lv)]
-                # 11-27 Yizhuo：跳过与考试时机判定改用纯原始整数加权分（含体格加分，不含均衡小数微调）；均衡仅用于选已有职业
-                def raw_val(c):
-                    sc, g = res(step, lv, c)
-                    return sc + (self.str_gain_bonus(cur_str, g) if cur_str is not None else 0)
-                raw_best_cls = max(lv_pool, key=lambda c: (raw_val(c), tie(c)))
-                s_skip = raw_val(raw_best_cls)
-                g_skip = res(step, lv, raw_best_cls)[1]
-                gains_skip = [STATS[i] for i, v in enumerate(g_skip) if v]
-                fut = None
-                # 11-09 Yizhuo：跳过条件 = ①这一级 ≤ 绝对分数线 ②比未来 15 级平均低 ≥ 百分比；P0 满足其一，P1/P2 都满足
+                has_str = cur_str is not None and str_bonus
+                str_mod = (cur_str % 5) if has_str else 0
+
+                # 单遍扫描 lv_pool 同时求出均衡最优 best 与原始分最优 raw_best_cls
+                best = None
+                best_v = -1e18
+                raw_best_cls = None
+                raw_best_s = -1e18
+                raw_best_tie = -1e18
+                raw_best_g = None
+                best_sc_g = None
+                raw_sc_map = {} if (why and need_notes) else None
+
+                for x in lv_pool:
+                    sc, g = res(step, lv, x)
+                    g1 = g[1]
+                    sb = str_bonus if (has_str and g1 and str_mod + g1 >= 5) else 0
+                    tx = tie(x)
+                    rv = sc + sb
+                    if rv > raw_best_s or (rv == raw_best_s and tx > raw_best_tie):
+                        raw_best_s = rv
+                        raw_best_tie = tx
+                        raw_best_cls = x
+                        raw_best_g = g
+                    if why:
+                        bv = (g[0] * w0 + g1 * w1 + g[2] * w2 + g[3] * w3 + g[4] * w4 + g[5] * w5 + g[6] * w6 + g[7] * w7 + g[8] * w8) + sb + tx
+                        if raw_sc_map is not None:
+                            raw_sc_map[x] = (rv, g)
+                    else:
+                        bv = rv + tx
+                    if bv > best_v:
+                        best_v = bv
+                        best = x
+                        best_sc_g = (sc, g, sb)
+
+                s_skip = raw_best_s
                 if rule:
-                    fut = self._future15(step, lv, tuple(lv_pool), tuple(self.weights), cur_str)
+                    fut = self._future15(step, lv, tuple(lv_pool), w_self, cur_str)
                     avg15 = sum(fut) / len(fut)
-                    c1 = s_skip <= rule["cap"] + 1e-6
-                    c2 = s_skip <= avg15 * (1 - rule["pct"]) + 1e-6
-                    want_skip = (c1 or c2) if rule["or"] else (c1 and c2)
-                    reasons[step] = {
-                        "s": int(s_skip), "raw_s": int(s_skip), "best_cls": raw_best_cls,
-                        "gains": gains_skip, "bal_why": "",
-                        "avg15": round(avg15, 2), "c1": c1, "c2": c2,
-                    }
+                    c1 = s_skip <= rule_cap
+                    c2 = s_skip <= avg15 * rule_pct_mul + 1e-6
+                    want_skip = (c1 or c2) if rule_or else (c1 and c2)
                 else:
                     avg15 = None
+                    c1 = c2 = False
                     want_skip = s_skip < t_skip
-                    reasons[step] = {
-                        "s": int(s_skip), "raw_s": int(s_skip), "best_cls": raw_best_cls,
-                        "gains": gains_skip, "bal_why": "",
-                    }
-                keep = self.seed_at(step) in nss   # Yizhuo 指定保留的级：不跳也不考
+
+                keep = bool(nss) and (seed_at(step) in nss)   # Yizhuo 指定保留的级：不跳也不考
                 if keep:
                     want_skip = False
                 pick = None
-                for c in ([] if keep else passable):   # 按 targets 的顺序（必转在前）
-                    thr = tc.get(c, gold_cost(pg.get(_TIER.get(c, "中级"), 500), gpp))
-                    if want_skip or s_skip < thr:
-                        pick = c
-                        break
+                if not keep and pend:
+                    for x in pend:
+                        if ea_vals and x in ea_vals:
+                            continue
+                        if not exam_ok_cached(step, x, lv):
+                            continue
+                        thr = tc.get(x)
+                        if thr is None:
+                            thr = default_thr_cache.get(x)
+                            if thr is None:
+                                thr = default_thr_cache[x] = gold_cost(pg.get(_TIER.get(x, "中级"), 500), gpp)
+                        if want_skip or s_skip < thr:
+                            pick = x
+                            break
+                        elif _block_info is not None:
+                            prev_min = _block_info.get(x)
+                            if prev_min is None or s_skip < prev_min:
+                                _block_info[x] = s_skip
+
                 # 11-17：指定在这一步考（挑了用哪个种子考，见 _retime）
-                if step in ea and not keep and ea[step] not in owned and self.exam_ok(step, ea[step], lv):   # 指定保留的种子不考
-                    pick = ea[step]
-                    pend = pend if pick in pend else pend + [pick]
-                reasons[step].update(want_skip=want_skip, keep=keep, pick=pick)
+                if ea and step in ea and not keep:
+                    ea_cls = ea[step]
+                    if ea_cls not in owned and exam_ok_cached(step, ea_cls, lv):
+                        pick = ea_cls
+                        if pick not in pend:
+                            pend = pend + [pick]
+
+                if need_notes:
+                    gains_skip = [STATS[i] for i, v in enumerate(raw_best_g) if v]
+                    r_entry = {
+                        "s": int(s_skip), "raw_s": int(s_skip), "best_cls": raw_best_cls,
+                        "gains": gains_skip, "bal_why": "",
+                        "want_skip": want_skip, "keep": keep, "pick": pick,
+                    }
+                    if rule:
+                        r_entry["avg15"] = round(avg15, 2)
+                        r_entry["c1"] = c1
+                        r_entry["c2"] = c2
+                    reasons[step] = r_entry
+
                 if pick is not None:
                     a, c = "考试", pick
+                    chosen_sc_g = None
                 elif want_skip and step not in no_skip:
                     a, c = "考试", "跳过"
+                    chosen_sc_g = None
                     # 11-25 Yizhuo：伊欧要跳过时用「考战车兵」来跳，保证拿到这个职业（skip_take，能考过才用）
                     for x in skip_take:
-                        if x not in owned and self.exam_ok(step, x, lv):
+                        if x not in owned and exam_ok_cached(step, x, lv):
                             c = x
                             break
                 else:
                     a, c = "升级", best
-                    raw_best = why and max(lv_pool, key=lambda x: (self.result(step, lv, x)[0] + (self.str_gain_bonus(cur_str, self.result(step, lv, x)[1]) if cur_str is not None else 0), x == best))
-                    if why and raw_best != best:
-                        g0, g1 = self.result(step, lv, raw_best)[1], self.result(step, lv, best)[1]
-                        more = [STATS[i] for i in range(9) if g1[i] > g0[i]]
-                        less = [STATS[i] for i in range(9) if g1[i] < g0[i]]
-                        notes[step] = f"均衡：{why}，所以用{best}换{raw_best}（多 {' '.join(more) or '—'}、少 {' '.join(less) or '—'}）"
+                    chosen_sc_g = best_sc_g
+                    if need_notes and why:
+                        raw_best = max(lv_pool, key=lambda x: (raw_sc_map[x][0], x == best))
+                        if raw_best != best:
+                            g0, g1 = raw_sc_map[raw_best][1], best_sc_g[1]
+                            more = [STATS[i] for i in range(9) if g1[i] > g0[i]]
+                            less = [STATS[i] for i in range(9) if g1[i] < g0[i]]
+                            notes[step] = f"均衡：{why}，所以用{best}换{raw_best}（多 {' '.join(more) or '—'}、少 {' '.join(less) or '—'}）"
             if a == "考试":
-                if c != "跳过" and c is not None and self.exam_ok(step, c, lv):
+                if c != "跳过" and c is not None and exam_ok_cached(step, c, lv):
                     owned.append(c)
                     if c in pend:
                         pend.remove(c)
                     gold += pg.get(_TIER.get(c, "中级"), 500)
                 else:
-                    gold += pg["初级"]
+                    gold += pg_basic
                 acts.append(("考试", c if c else "跳过"))
             else:
-                g = self.result(step, lv, c)[1]
-                if stats:
-                    stats = [x + y for x, y in zip(stats, g)]
+                if chosen_sc_g is not None:
+                    sc, g, sb = chosen_sc_g
+                else:
+                    sc, g = res(step, lv, c)
+                    sb = str_bonus if (cur_str is not None and str_bonus and g[1] and (cur_str % 5) + g[1] >= 5) else 0
+                total += sc + sb
+                if stats is not None:
+                    stats = [stats[0] + g[0], stats[1] + g[1], stats[2] + g[2], stats[3] + g[3],
+                             stats[4] + g[4], stats[5] + g[5], stats[6] + g[6], stats[7] + g[7], stats[8] + g[8]]
                 if cur_str is not None:
                     cur_str += g[1]
                 acts.append(("升级", c))
                 done += 1
             step += 1
-        total = 0
-        cs = self.str_start
-        st2 = 0
-        for i, (a, c) in enumerate(acts):
-            if a == "升级":
-                sc, g = self.result(i, self.level + st2, c)
-                total += sc + (self.str_gain_bonus(cs, g) if cs is not None else 0)
-                if cs is not None:
-                    cs += g[1]
-                st2 += 1
         return tuple(acts), notes, total, gold, pend
 
-    def rule_run(self, targets, must=(), no_level=()):
+    def rule_run(self, targets, must=(), no_level=(), need_notes=True):
         """按规则走一遍（targets = 要转的职业，按优先顺序）；must 里的职业一定要转到（放宽转职分门槛直到转到）。
         返回 (动作, 均衡说明, 加权分, 手形金币, 没转到的) 或 None。"""
         gpp = getattr(self, "gold_per_pt", 62.5)
         must = set(self.required) | set(must)
         tc = {}
+        ok_cache = {}
+        tgt_list = list(targets)
         for _ in range(40):
-            acts, notes, total, gold, pend = self._sim(list(targets), tc, no_level=no_level)
+            block_info = {}
+            acts, notes, total, gold, pend = self._sim(
+                tgt_list, tc, no_level=no_level, need_notes=False, _ok_cache=ok_cache, _block_info=block_info
+            )
             miss = [c for c in pend if c in must]
             if not miss:
+                if need_notes:
+                    acts, notes, total, gold, pend = self._sim(
+                        tgt_list, tc, no_level=no_level, need_notes=True, _ok_cache=ok_cache
+                    )
                 return acts, notes, total, gold, pend
-            for c in miss:
-                tc[c] = tc.get(c, gold_cost(self.permit_gold.get(_TIER.get(c, "中级"), 500), gpp)) + 2
+            # 如果任一 miss 职业在整个窗口内没有任何「能过但被分数门槛挡住」的步，再怎么放宽 tc 也不可能考到，立即返回 None
+            if any(c not in block_info for c in miss):
+                return None
+            # 仅剩 1 个 miss 职业时，可直接按 +2 步长跳到刚好越过其最低被挡分数，结果与逐次 +2 完全一致
+            if len(miss) == 1:
+                c = miss[0]
+                cur_t = tc.get(c, gold_cost(self.permit_gold.get(_TIER.get(c, "中级"), 500), gpp))
+                need_s = block_info[c]
+                steps_needed = max(1, int((need_s - cur_t) // 2) + 1)
+                tc[c] = cur_t + 2 * steps_needed
+            else:
+                for c in miss:
+                    tc[c] = tc.get(c, gold_cost(self.permit_gold.get(_TIER.get(c, "中级"), 500), gpp)) + 2
         return None
 
     # 11-11 Yizhuo：考前练技能也有成本。每练 1 段（E→E+、E+→D…）扣 0.5 加权分（Yizhuo 定：米迦考弓箭手，分界 0.9）
@@ -790,7 +913,16 @@ class Planner:
                 r = self.window_value(x.targets, self.window)
                 return r[3] if r else float("-inf")
             req = list(dict.fromkeys(self.required))
-            cands = [c for c in self.exam_options if c not in req]
+            S = len(pl.raw_actions)
+            # 预筛候选：若某职业在窗口内所有可能等级下都无法通过任何一颗乱数，必不可能满足 must=tuple(tg)
+            lv_hi = self.level + S
+            def _can_ever_pass(cls):
+                for st in range(S):
+                    for lv_ in range(self.level, lv_hi):
+                        if self.exam_ok(st, cls, lv_):
+                            return True
+                return False
+            cands = [c for c in self.exam_options if c not in req and _can_ever_pass(c)]
             mine = own(pl)
             best = None
             for k in (1, 2):
@@ -798,7 +930,6 @@ class Planner:
                     pool = req + list(combo)
                     orders = list(itertools.permutations(pool)) if len(pool) <= 3 else [req + list(o) for o in itertools.permutations(combo)]
                     for order in orders:
-                        S = len(pl.raw_actions)
                         tg = list(order)
                         q = self.window_value(tg, S, must=tuple(tg))   # 必须真的考进组合里的职业
                         if q is None or q[3] <= mine + self.PAIR_TOL + 1e-9:
@@ -832,7 +963,7 @@ class Planner:
         self.seed_budget = S or self.n_seeds
         self.exam_at = {k: v for k, v in (se or {}).items() if v in targets}   # 选定的考试时机只对还在的职业有效
         try:
-            r = self.rule_run(list(targets), tuple(must))
+            r = self.rule_run(list(targets), tuple(must), need_notes=False)
         finally:
             self.seed_budget, self.exam_at = sv, se
         if r is None:
@@ -1118,13 +1249,18 @@ class Planner:
                 if c in pool and self.exam_ok(r.step, c, lv):
                     pool.remove(c)
 
-    def balanced_weights(self, stats):
-        """按当前能力算出调整后的权重和说明。只看能力和权重设置，所以同样的输入记下来（性能，11-26）。"""
-        key = (tuple(stats) if stats else None, tuple(self.weights), self.balance_gap, self.balance_step)
+    def _balanced_weights_tuple(self, stats_tuple):
+        key = (stats_tuple, tuple(self.weights), self.balance_gap, self.balance_step)
         memo = self.__dict__.setdefault("_bw_memo", {})
         hit = memo.get(key)
         if hit is None:
-            hit = memo[key] = self._balanced_weights(stats)
+            w, why = self._balanced_weights(stats_tuple)
+            hit = memo[key] = (tuple(w), why)
+        return hit
+
+    def balanced_weights(self, stats):
+        """按当前能力算出调整后的权重和说明。只看能力和权重设置，所以同样的输入记下来（性能，11-26）。"""
+        hit = self._balanced_weights_tuple(tuple(stats) if stats else None)
         return list(hit[0]), hit[1]
 
     def _balanced_weights(self, stats):

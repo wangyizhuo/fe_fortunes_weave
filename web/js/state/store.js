@@ -89,6 +89,7 @@
           JSON.stringify({
             prog: state.prog,
             progShotKey: state.progShotKey,
+            charSigs: state.charSigs,
             info: state.info,
             routePicks: state.routePicks,
             planComments: state.planComments,
@@ -103,6 +104,7 @@
         const v = JSON.parse(localStorage.getItem("route-state2") || "{}");
         state.prog = v.prog || {};
         state.progShotKey = typeof v.progShotKey === "string" ? v.progShotKey : null;
+        state.charSigs = (v.charSigs && typeof v.charSigs === "object") ? v.charSigs : null;
         state.info = v.info || {};
         state.routePicks = v.routePicks || {};
         state.planComments = Array.isArray(v.planComments) ? v.planComments : [];
@@ -112,10 +114,16 @@
 
     function reconcileSnapshot(chars, currentShotKey) {
       if (!currentShotKey) return false;
-      const res = RL.sanitizeStaleProg(chars, state.prog, state.info, state.progShotKey, currentShotKey);
+      const res = RL.sanitizeStaleProg(chars, state.prog, state.info, state.progShotKey, currentShotKey, state.charSigs);
       let updated = false;
       if (res.changed) {
         state.prog = res.prog;
+        if (res.info) state.info = res.info;
+        updated = true;
+      }
+      const nextSigsJson = JSON.stringify(res.charSigs || {});
+      if (JSON.stringify(state.charSigs || {}) !== nextSigsJson) {
+        state.charSigs = res.charSigs || {};
         updated = true;
       }
       if (state.progShotKey !== currentShotKey) {

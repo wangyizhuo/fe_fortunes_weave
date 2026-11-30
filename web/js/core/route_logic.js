@@ -290,7 +290,53 @@
     };
   }
 
-  function formatRoutePicksExport(proposals, routePicks) {
+  function getChangedRoutePicks(proposals, routePicks) {
+    const sum = summarizeRoutePicks(proposals, routePicks);
+    const changed = [];
+    for (const entry of sum.rows) {
+      const { proposal: pr, resolved: r } = entry;
+      const defaultId = pr && pr.defaultPick ? pr.defaultPick : null;
+      const noteText = r && r.note ? String(r.note).trim() : "";
+      const isPending = !r.option;
+      const isDifferentPick = r.source === "user" && r.optionId !== defaultId;
+      const hasNote = noteText.length > 0;
+      if (isPending || isDifferentPick || hasNote) {
+        changed.push({
+          proposal: pr,
+          resolved: r,
+          defaultId,
+          isPending,
+          isDifferentPick,
+          hasNote,
+        });
+      }
+    }
+    return { summary: sum, changed };
+  }
+
+  function formatRoutePicksExport(proposals, routePicks, opts) {
+    const o = opts || {};
+    if (o.changedOnly) {
+      const { changed } = getChangedRoutePicks(proposals, routePicks);
+      if (!changed.length) return "";
+      const lines = [`# 路线方案变更（共 ${changed.length} 项与站内已确认方案不同）`];
+      for (const item of changed) {
+        const { proposal: pr, resolved: r, defaultId, isPending, isDifferentPick } = item;
+        if (isPending) {
+          lines.push(`- ${pr.name} [${pr.tier}]：待选择`);
+          continue;
+        }
+        const d = r.option.diffVsBaseline || {};
+        const tag = isDifferentPick
+          ? (defaultId ? `网页改选：${defaultId} → ${r.option.id}` : "网页已选")
+          : "备注";
+        const note = r.note ? `｜备注：${r.note}` : "";
+        lines.push(
+          `- ${pr.name} [${pr.tier}]（${tag}）：${r.option.title} [${r.option.id}]｜净值 ${r.option.net}（Δ${d.net >= 0 ? "+" : ""}${d.net ?? 0}）｜能力差：${d.statDiffText || "无"}${note}`
+        );
+      }
+      return lines.join("\n");
+    }
     const sum = summarizeRoutePicks(proposals, routePicks);
     const lines = [`# 我的路线方案选择（已确认 ${sum.confirmed}/${sum.total}，待选 ${sum.pending}）`];
     for (const { proposal: pr, resolved: r } of sum.rows) {
@@ -1055,29 +1101,72 @@
     return { immediate, direct };
   }
 
+  function charSnapshotSig(c) {
+    if (!c) return "";
+    const firstPlan = (c.steps || []).find(s => s && s.src === "plan");
+    return `${c.level ?? ""}|${c.curClass || ""}|${(c.owned || []).join(",")}|${firstPlan ? (firstPlan.roll ?? "") : ""}`;
+  }
+
   /**
    * 清理跨快照或旧版浏览器本地存储残留的错位步骤覆盖：
    *  - 若 savedShotKey 与 currentShotKey 不同（快照已更新，步骤序号 1,2,... 已整体偏移），清空旧快照的逐级覆盖（prog）。
+   *  - 若某角色服务端快照签名 charSnapshotSig 发生变化（如单角色实机推进到新等级/职业），自动清理该角色旧的 info 与 prog，防止浏览器残留旧等级覆盖新快照。
    *  - 若 savedShotKey 缺失（历史遗留本地存储）且某角色干净规划无缺职业，但旧 prog[key].choice 覆盖导致出现 missing（如杨界第 7 步），
    *    自动剥离该角色失效的 choice 覆盖，防止跨快照残留误报「前面没有考到它」。
    *  - 纯函数，不修改输入对象。
    */
-  function sanitizeStaleProg(chars, prog, infoMap, savedShotKey, currentShotKey) {
+  function sanitizeStaleProg(chars, prog, infoMap, savedShotKey, currentShotKey, savedCharSigs) {
     const src = prog && typeof prog === "object" ? prog : {};
-    const keys = Object.keys(src);
-    if (!keys.length) return { prog: {}, prunedKeys: [], changed: false };
-    if (savedShotKey && currentShotKey && savedShotKey !== currentShotKey) {
-      return { prog: {}, prunedKeys: keys, changed: true };
+    const srcInfo = infoMap && typeof infoMap === "object" ? infoMap : {};
+    const charSigs = {};
+    for (const c of chars || []) {
+      charSigs[U.slug(c)] = charSnapshotSig(c);
     }
+    const keys = Object.keys(src);
+    const nextInfo = {};
+    for (const k of Object.keys(srcInfo)) nextInfo[k] = { ...srcInfo[k] };
+    let infoChanged = false;
+
+    if (savedShotKey && currentShotKey && savedShotKey !== currentShotKey) {
+      return { prog: {}, info: {}, charSigs, prunedKeys: keys, changed: keys.length > 0 || Object.keys(srcInfo).length > 0 };
+    }
+
     const next = {};
     for (const k of keys) next[k] = { ...src[k] };
     const prunedKeys = [];
+
+    // 单角色快照推进校验（同 shotKey 下单人更新等级/职业/种子偏移）
+    const prevSigs = savedCharSigs && typeof savedCharSigs === "object" ? savedCharSigs : null;
+    for (const c of chars || []) {
+      const sl = U.slug(c);
+      const sigChanged = Boolean(prevSigs && prevSigs[sl] && prevSigs[sl] !== charSigs[sl]);
+      // 兼容首次升级无 savedCharSigs 时：若旧 exam 步骤的 done:true 落到了新快照的非 exam 升级步上，说明该角色步骤已偏移
+      const shiftedLegacyExam = !prevSigs && Boolean(savedShotKey) && (c.steps || []).some(s => {
+        if (!s || s.src !== "plan" || s.exam) return false;
+        const k = U.keyOf(c, s);
+        return next[k] && next[k].done === true;
+      });
+      if (sigChanged || shiftedLegacyExam) {
+        if (nextInfo[sl]) {
+          delete nextInfo[sl];
+          infoChanged = true;
+        }
+        for (const s of c.steps || []) {
+          const k = U.keyOf(c, s);
+          if (next[k]) {
+            delete next[k];
+            prunedKeys.push(k);
+          }
+        }
+      }
+    }
+
     if (!savedShotKey) {
       for (const c of chars || []) {
-        const wCur = walk(c, next, infoMap);
+        const wCur = walk(c, next, nextInfo);
         const curHasMissing = wCur.rows.some(r => !r.done && r.missing);
         if (!curHasMissing) continue;
-        const wClean = walk(c, {}, infoMap);
+        const wClean = walk(c, {}, nextInfo);
         const cleanHasMissing = wClean.rows.some(r => !r.done && r.missing);
         if (cleanHasMissing) continue;
         for (const s of c.steps || []) {
@@ -1090,16 +1179,16 @@
         }
       }
     }
-    return { prog: next, prunedKeys, changed: prunedKeys.length > 0 };
+    return { prog: next, info: nextInfo, charSigs, prunedKeys, changed: prunedKeys.length > 0 || infoChanged };
   }
 
   return {
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, eqName,
     examVerdict, walk, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
-    resolveRoutePick, summarizeRoutePicks, formatRoutePicksExport,
+    resolveRoutePick, summarizeRoutePicks, getChangedRoutePicks, formatRoutePicksExport,
     tierOrderOf, sortCharsByTier, groupCharsByTier, examSeedOpportunityCost, summarizeNextActions, isImmediateActionRow, partitionNextActions,
     summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
-    summarizeExamPasses, summarizeL45ExamPasses, sanitizeStaleProg,
+    summarizeExamPasses, summarizeL45ExamPasses, charSnapshotSig, sanitizeStaleProg,
   };
 });

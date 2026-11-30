@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -20,14 +22,56 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Classify changed files (data-only vs web-only vs full)
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="origin/${{ github.base_ref }}"
+          else
+            BASE="${{ github.event.before }}"
+            if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+              BASE="HEAD~1"
+            fi
+          fi
+          python3 scripts/classify_changes.py --base "$BASE" --head HEAD --github-output
+
+      - name: Restore cached module data for incremental builds
+        if: steps.changes.outputs.category == 'data-only' || steps.changes.outputs.category == 'data-and-web'
+        uses: actions/cache@v4
+        with:
+          path: out/data
+          key: ci-data-v1-${{ hashFiles('config/**', 'levelup/rng/**', 'meals/**', 'dietrich/**', 'modules/**') }}
+          restore-keys: |
+            ci-data-v1-
+
       - name: Run frontend pure core unit tests (Node.js)
+        if: steps.changes.outputs.run_js_tests == 'true'
         run: node --test web/tests/*.test.js
 
-      - name: Build decoupled module data & static web
-        run: python3 build_site.py
+      - name: Build affected modules / static web
+        if: steps.changes.outputs.category != 'docs-only'
+        run: |
+          CAT="${{ steps.changes.outputs.category }}"
+          MODS="${{ steps.changes.outputs.modules }}"
+          if [ "$CAT" = "web-only" ]; then
+            python3 build_site.py --web-only
+          elif [ "$CAT" = "data-only" ]; then
+            python3 build_site.py --data-only --only "$MODS"
+          elif [ "$CAT" = "data-and-web" ]; then
+            python3 build_site.py --only "$MODS"
+          else
+            python3 build_site.py
+          fi
 
-      - name: Run Python module, two-stage planner & logic integrity tests
-        run: python3 -m unittest tests.test_modules tests.test_logic_integrity tests.test_two_stage_planner -v
+      - name: Run targeted Python unit tests
+        if: steps.changes.outputs.run_unit_tests != ''
+        run: python3 -m unittest ${{ steps.changes.outputs.run_unit_tests }} -v
 
-      - name: Run all 38 automated checks (D / P / U / E / A / G)
-        run: python3 levelup/rng/checks.py
+      - name: Run automated checks (full for route/code, lightweight for data/web)
+        if: steps.changes.outputs.category != 'docs-only'
+        run: |
+          if [ "${{ steps.changes.outputs.run_route_checks }}" = "true" ]; then
+            python3 levelup/rng/checks.py
+          elif [ -n "${{ steps.changes.outputs.checks_args }}" ]; then
+            python3 levelup/rng/checks.py ${{ steps.changes.outputs.checks_args }}
+          fi

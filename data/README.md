@@ -10,7 +10,7 @@
 | [法毕欧](characters/法毕欧.md) | P1 | Lv20 | 诅咒师 | 175 | 298 |
 | [艾丝梅拉尔达](characters/艾丝梅拉尔达.md) | P0 | Lv21 | 飞鸵兵 | 208 | 381 |
 | [米迦艾拉](characters/米迦艾拉.md) | P0 | Lv20 | 士兵 | 261 | 388 |
-| [杨界](characters/杨界.md) | P1 | Lv20 | 诅咒师 | 215 | 397 |
+| [杨界](characters/杨界.md) | P1 | Lv21 | 平民 | 226 | 389 |
 | [伊欧](characters/伊欧.md) | P0 | Lv23 | 轻骑兵 | 214 | 305 |
 | [奇洛伊卡](characters/奇洛伊卡.md) | P1 | Lv15 | 猎兵 | 259 | 388 |
 | [努蒂奴](characters/努蒂奴.md) | P2 | Lv16 | 重装步兵 | 270 | 385 |

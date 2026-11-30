@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -28,12 +30,33 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run tests and build static Pages bundle
+      - name: Classify changed files
+        id: changes
         run: |
-          node --test web/tests/*.test.js
-          python3 build_site.py
-          python3 -m unittest tests.test_modules tests.test_logic_integrity tests.test_two_stage_planner -v
-          python3 levelup/rng/checks.py
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python3 scripts/classify_changes.py --files build_site.py --github-output
+          else
+            BASE="${{ github.event.before }}"
+            if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+              BASE="HEAD~1"
+            fi
+            python3 scripts/classify_changes.py --base "$BASE" --head HEAD --github-output
+          fi
+
+      - name: Restore cached module data for incremental Pages build
+        uses: actions/cache@v4
+        with:
+          path: out/data
+          key: pages-data-v1-${{ hashFiles('config/**', 'levelup/rng/**', 'meals/**', 'dietrich/**', 'modules/**') }}
+          restore-keys: |
+            pages-data-v1-
+
+      - name: Build static Pages bundle incrementally
+        run: |
+          if [ "${{ steps.changes.outputs.run_js_tests }}" = "true" ]; then
+            node --test web/tests/*.test.js
+          fi
+          python3 build_site.py --incremental
           touch out/.nojekyll
 
       - uses: actions/configure-pages@v5

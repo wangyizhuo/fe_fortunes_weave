@@ -832,12 +832,15 @@
         const needStop = RL.isImmediateActionRow(r);
         const isLord = Boolean((r.char && r.char.isLord) || (RM.currentLord && r.name === RM.currentLord));
         const sl = U.slug(r.char);
+        const doneBtnText = r.immediate && r.immediate.kind === "switch" && r.immediate.to != null
+          ? `✓ 换职升 Lv${r.immediate.to}`
+          : (needStop ? "✓ 做完此步" : "✓ 升完此级");
         const actionUi = renderDoneAction(
           sl,
           r.firstStepKey,
           `${U.shortName(r.name)} ${r.firstActionLabel || ""}`.trim(),
           "overview-" + groupKey,
-          needStop ? "✓ 做完此步" : "✓ 升完此级"
+          doneBtnText
         );
         return `<tr class="${needStop ? "cur" : ""}" data-next-row="${U.esc(r.name)}" data-next-group="${U.esc(groupKey)}" data-tier="${U.esc(r.tier)}" data-strength="${U.esc(r.strengthTier)}">
           <td class="next-who">

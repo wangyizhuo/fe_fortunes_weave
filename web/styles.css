@@ -554,7 +554,7 @@ a.sk-char-link:hover { border-color: var(--accent-ink); background: var(--tint);
 .exp-hud-legend .dot.dg { background: #7c3aed; border-radius: 2px; transform: rotate(45deg); }
 .exp-hud-legend .dot.mer { background: #b45309; border-radius: 3px; }
 .exp-hud-legend .dot.stn { background: #0f766e; border-radius: 3px; }
-.exp-canvas-wrap { position: relative; background: #0b1b33; cursor: grab; overflow: hidden; user-select: none; touch-action: pan-y; }
+.exp-canvas-wrap { position: relative; background: #0b1b33; cursor: grab; overflow: hidden; user-select: none; touch-action: pan-x pan-y; }
 .exp-canvas-wrap.dragging { cursor: grabbing; touch-action: none; }
 .exp-svg { display: block; width: 100%; height: auto; max-height: 76vh; }
 .exp-pin { cursor: pointer; }
@@ -832,7 +832,7 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .exph-items { display: flex; flex-direction: column; gap: 5px; padding-top: 6px; border-top: 1px dashed var(--line); }
 .exph-item { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12px; }
 .exph-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 11px; color: var(--muted); }
-.exp-canvas-wrap { overscroll-behavior: contain; }
+.exp-canvas-wrap { overscroll-behavior: auto; }
 .exp-pin { cursor: pointer; outline: none; }
 .exp-pin:focus-visible circle:first-child { stroke: #facc15; stroke-width: 4; }
 

@@ -58,25 +58,33 @@
 
 ---
 
-## 4. 提交 / 发布前必须全部通过的验证清单
+## 4. 按变更类型分层的构建与验证清单（区分纯数据记录 vs 纯前端 vs 路线/代码改动）
 
-每次修改后，**必须**在仓库根目录按顺序运行并确认全部通过：
+仓库提供 `scripts/classify_changes.py` 与 `build_site.py --incremental / --only`，**严禁为了记录单条纯数据（如材料库存、吃饭状态、商店价格）触发全量路线重算**：
+
+| 变更类型 | 典型文件 | 本地构建与验证（极速） | GitHub CI / Pages |
+|---|---|---|---|
+| **① 纯非路线数据记录** | `config/explore_config.json`、`config/items_config.json`、`meals/meal_config.json` | `python3 build_site.py --data-only --only <mod>`（或 `--incremental`，<1s）+ `python3 -m unittest tests.test_modules` | 仅增量重建受影响 JSON + 模块单测，跳过路线规划器 |
+| **② 纯前端修改** | `web/**` | `node --test web/tests/*.test.js` + `python3 build_site.py --web-only` + `python3 levelup/rng/checks.py A1 A2 A3` | 仅跑 JS 单测 + `--web-only` 部署 |
+| **③ 路线数据 / 算法 / 核心代码改动** | `config/route_config.json`、`levelup/rng/**`、`modules/**`、`build_site.py`、`tests/**` | 按下方完整 4 步全量验证 | 跑全套单测 + 全量构建 + 39 项 checks |
+
+涉及路线快照、规划规则或核心代码改动时，按顺序运行完整验证并确认全部通过：
 
 ```bash
 # 1. 前端纯逻辑单元测试（Node.js 内置 test runner，零外部依赖）
 node --test web/tests/*.test.js
 
-# 2. Python 三大模块单元测试 + 全链路逻辑完整性 + 真实 Chromium 浏览器 E2E 校验
-python3 -m unittest discover -s tests -v
-
-# 3. 完整重建数据与网页（改了规则/数据需先重跑 levelup/rng/build.sh；只改前端只需 --web-only）
+# 2. 完整重建数据与网页（改了路线快照/规则需先重跑 bash levelup/rng/build.sh；只改前端只需 --web-only；单改某模块只需 --incremental）
 python3 build_site.py
+
+# 3. Python 模块单元测试 + 全链路逻辑完整性 + 真实 Chromium 浏览器 E2E 校验
+python3 -m unittest discover -s tests -v
 
 # 4. 全部自动检查（D 数据 / P 规划 / U 页面 / E 公式 / A 架构守卫 / G 快照）
 python3 levelup/rng/checks.py
 ```
 
-若有意修改了规划规则导致 `G1` 快照变化：
+若有意修改了规划规则或推进了角色实机快照导致 `G1` 快照变化：
 1. 必须先核对 `checks.py` 输出的逐角色收益/成本 diff（按同样多的乱数窗口比较，点数/加权分/金币/训练分开报告）。
 2. 在 `levelup/rng/decisions.json` 追加记录（包含 `date`、`scope`、`rule`、`where`）。
 3. 确认无误后执行 `python3 levelup/rng/checks.py --update-golden` 并重跑 `python3 levelup/rng/export_data.py`。

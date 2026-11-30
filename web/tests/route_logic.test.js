@@ -578,5 +578,68 @@ test("examSeedOpportunityCost computes best currently-owned level-up on exam/ski
   assert.deepEqual(nextSum[0].nextExam.seedBest.best.gains, ["速", "技", "魔防"]);
 });
 
+test("sanitizeStaleProg clears stale per-character info/prog when character snapshot advances", () => {
+  const yangNew = {
+    name: "杨界",
+    slug: "yokai",
+    level: 21,
+    planFrom: 21,
+    curClass: "平民",
+    owned: ["诅咒师", "牧师", "平民"],
+    steps: [
+      { key: "1", src: "plan", frm: 21, exam: false, cls: "平民", roll: 56.33, opts: [{ classes: ["平民"], owned: [true], gains: ["HP"], cnt: 1, score: 2 }] },
+      { key: "2", src: "plan", frm: 22, exam: false, cls: "牧师", roll: 92.64, opts: [{ classes: ["牧师"], owned: [true], gains: ["魔"], cnt: 1, score: 5 }] },
+    ],
+  };
+  const oldInfo = { yokai: { level: 22, owned: ["诅咒师", "平民", "牧师"] }, other: { level: 24, owned: ["剑客"] } };
+  const oldProg = { "yokai-2": { done: true } };
+
+  const resShift = RL.sanitizeStaleProg([yangNew], oldProg, oldInfo, "shot_1125", "shot_1125", null);
+  assert.equal(resShift.changed, true);
+  assert.equal(resShift.info.yokai, undefined);
+  assert.deepEqual(resShift.info.other, { level: 24, owned: ["剑客"] });
+  assert.equal(resShift.prog["yokai-2"], undefined);
+
+  const resSig = RL.sanitizeStaleProg([yangNew], { "yokai-1": { choice: "诅咒师" } }, oldInfo, "shot_1125", "shot_1125", { yokai: "20|诅咒师|诅咒师,平民|15.26" });
+  assert.equal(resSig.changed, true);
+  assert.equal(resSig.info.yokai, undefined);
+  assert.equal(resSig.prog["yokai-1"], undefined);
+});
+
+test("formatRoutePicksExport({ changedOnly: true }) omits unchanged confirmed picks and exports only diffs", () => {
+  const proposals = [
+    {
+      name: "迪托利希",
+      tier: "P0",
+      status: "confirmed",
+      defaultPick: "new_best",
+      options: [
+        { id: "new_best", title: "Lv31 考恶棍", net: 247, diffVsBaseline: { net: 0, statDiffText: "9 项能力完全相同" } },
+      ],
+    },
+    {
+      name: "伊欧",
+      tier: "P0",
+      status: "confirmed",
+      defaultPick: "old_baseline",
+      options: [
+        { id: "old_baseline", title: "战车+恶棍", net: 214, diffVsBaseline: { net: 0, statDiffText: "9 项能力完全相同" } },
+        { id: "new_best", title: "仅战车", net: 218, diffVsBaseline: { net: 4, statDiffText: "速+1" } },
+      ],
+    },
+  ];
+  assert.equal(
+    RL.formatRoutePicksExport(proposals, { 迪托利希: { optionId: "new_best" } }, { changedOnly: true }),
+    ""
+  );
+  const diffTxt = RL.formatRoutePicksExport(
+    proposals,
+    { 迪托利希: { optionId: "new_best" }, 伊欧: { optionId: "new_best" } },
+    { changedOnly: true }
+  );
+  assert.doesNotMatch(diffTxt, /迪托利希/);
+  assert.match(diffTxt, /伊欧 \[P0\]（网页改选：old_baseline → new_best）/);
+});
+
 
 

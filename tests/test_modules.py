@@ -214,7 +214,7 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "Lv31 考恶棍")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
-        self.assertEqual(by_name["杨界"]["options"][0]["title"], "Lv21 考牧师 + Lv25 考重装步兵")
+        self.assertEqual(by_name["杨界"]["options"][0]["title"], "Lv25 考重装步兵")
         self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "不考新职业")
         self.assertEqual(len(by_name["努蒂奴"]["options"][0]["diffVsBaseline"]["statDiff"]), 9)
         # 直接校验 _exam_skill_details：艾丝梅拉尔达 斗拳手（8% -> 练 3 段 50%）与 努蒂奴 Lv16 已练满技能（斧 C + 重装 E+ -> 8%）
@@ -346,6 +346,32 @@ class TestExploreModule(unittest.TestCase):
         self.assertEqual(by_name["布隆提斯湖"]["priority"], "P2")
         self.assertTrue(by_name["亚特拉山顶"]["nearestStation"])
         self.assertTrue(by_name["亚特拉山顶"]["fwMapUrl"].startswith("https://fire-emblem-fw.site/map.html#dietrich:"))
+
+
+class TestIncrementalBuildAndClassifier(unittest.TestCase):
+    def test_classify_changes_distinguishes_data_web_and_full(self):
+        from scripts.classify_changes import classify_paths
+
+        r_data = classify_paths(["config/explore_config.json"])
+        self.assertEqual(r_data["category"], "data-only")
+        self.assertEqual(r_data["modules"], ["explore"])
+        self.assertFalse(r_data["run_route_checks"])
+        self.assertFalse(r_data["run_js_tests"])
+
+        r_web = classify_paths(["web/styles.css", "web/js/ui/explore_map_ui.js"])
+        self.assertEqual(r_web["category"], "web-only")
+        self.assertTrue(r_web["run_js_tests"])
+        self.assertFalse(r_web["run_route_checks"])
+
+        r_route = classify_paths(["config/route_config.json"])
+        self.assertEqual(r_route["category"], "full")
+        self.assertTrue(r_route["run_route_checks"])
+
+        r_code = classify_paths(["modules/explore/service.py"])
+        self.assertEqual(r_code["category"], "full")
+
+        r_docs = classify_paths(["AGENTS.md", "README.md"])
+        self.assertEqual(r_docs["category"], "docs-only")
 
 
 if __name__ == "__main__":

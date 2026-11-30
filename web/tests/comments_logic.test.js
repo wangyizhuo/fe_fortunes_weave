@@ -64,18 +64,42 @@ test("formatPlanReviewExport formats grouped quotes, locators, version, and rout
   assert.match(mdNoPicks, /批注：提前 S\/L 测 Lv16 重装/);
   assert.doesNotMatch(mdNoPicks, /二、当前路线方案选择汇总/);
 
-  // 当用户在网页做过选择或备注时，才附带「二、当前路线方案选择汇总」
-  const mdWithPicks = CL.formatPlanReviewExport({
+  // 当用户网页选择与站内已确认 defaultPick 完全一致且无备注时，不应导出无用的路线汇总
+  const proposalsConfirmed = [
+    {
+      name: "努蒂奴",
+      tier: "P2",
+      status: "confirmed",
+      defaultPick: "new_best",
+      options: [
+        { id: "new_best", title: "不考新职业", net: 270, diffVsBaseline: { net: 0, statDiffText: "9 项能力完全相同" } },
+        { id: "old_baseline", title: "旧基准", net: 265, diffVsBaseline: { net: -5, statDiffText: "防-1" } },
+      ],
+    },
+  ];
+  const RL = require("../js/core/route_logic.js");
+  const mdSamePick = CL.formatPlanReviewExport({
     comments,
-    proposals: [{ name: "努蒂奴" }],
+    proposals: proposalsConfirmed,
     routePicks: { 努蒂奴: { optionId: "new_best" } },
-    formatRoutePicksExport: () => "- 努蒂奴：Lv16 重装步兵",
+    formatRoutePicksExport: RL.formatRoutePicksExport,
     meta: { version: "b09bf2a", builtAt: "2026-11-27 02:10 UTC", shotKey: "shot_11_24", viewHash: "#plan" },
   });
-  assert.match(mdWithPicks, /二、当前路线方案选择汇总/);
-  assert.match(mdWithPicks, /- 努蒂奴：Lv16 重装步兵/);
-  assert.match(mdNoPicks, /^# 万紫千红 · 全站 Plan Mode 批注导出/m);
-  assert.match(mdWithPicks, /^# 万紫千红 · 全站 Plan Mode 批注与路线选择导出/m);
+  assert.doesNotMatch(mdSamePick, /二、/);
+  assert.match(mdSamePick, /^# 万紫千红 · 全站 Plan Mode 批注导出/m);
+
+  // 当用户在网页改选了与站内已确认方案不同的选项或写了备注时，仅导出变更项
+  const mdChangedPick = CL.formatPlanReviewExport({
+    comments,
+    proposals: proposalsConfirmed,
+    routePicks: { 努蒂奴: { optionId: "old_baseline", note: "保留旧版" } },
+    formatRoutePicksExport: RL.formatRoutePicksExport,
+    meta: { version: "b09bf2a", builtAt: "2026-11-27 02:10 UTC", shotKey: "shot_11_24", viewHash: "#plan" },
+  });
+  assert.match(mdChangedPick, /## 二、路线方案变更（仅列与站内已确认方案不同项）/);
+  assert.match(mdChangedPick, /努蒂奴 \[P2\]（网页改选：new_best → old_baseline）/);
+  assert.match(mdChangedPick, /备注：保留旧版/);
+  assert.match(mdChangedPick, /^# 万紫千红 · 全站 Plan Mode 批注与路线变更导出/m);
 });
 
 test("defaultCommentTarget and isInlineCommentTarget distinguish route vs non-route views", () => {
