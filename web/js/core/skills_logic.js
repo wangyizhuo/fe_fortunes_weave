@@ -73,8 +73,77 @@
     });
   }
 
+  const GROWTH_KEYS = ["hp", "str", "mag", "spd", "dex", "def", "res", "lck", "cha"];
+  const GROWTH_LABELS = {
+    hp: "HP", str: "力", mag: "魔", spd: "速", dex: "技", def: "防", res: "魔防", lck: "幸", cha: "魅",
+  };
+  const RECRUIT_ROUTES = ["凯伊", "迪托利希", "赛奥朵拉", "蕾达"];
+  const RECRUIT_ROUTE_SHORT = { "凯伊": "凯", "迪托利希": "迪", "赛奥朵拉": "赛", "蕾达": "蕾" };
+  const GROUP_TO_ROUTE = {
+    kai: "凯伊",
+    dietrich: "迪托利希",
+    theodora: "赛奥朵拉",
+    leda: "蕾达",
+  };
+
+  function isRecruitableOnRoute(ch, routeName) {
+    if (!ch || !routeName) return false;
+    const rr = ch.recruitRoutes && ch.recruitRoutes[routeName];
+    if (rr) return Boolean(rr.recruitable);
+    if (routeName === "迪托利希") return Boolean(ch.dietrichRoute);
+    return false;
+  }
+
+  function formatGrowthEntries(growth) {
+    const g = growth && typeof growth === "object" ? growth : {};
+    return GROWTH_KEYS.map(key => {
+      const val = Number(g[key] || 0);
+      return {
+        key,
+        label: GROWTH_LABELS[key],
+        val,
+        hi: val >= 45,
+        lo: val <= 20,
+      };
+    });
+  }
+
+  function formatRouteRecruitShort(entry) {
+    if (!entry) return { badge: "—", detail: "", tone: "no" };
+    if (!entry.recruitable) {
+      return { badge: "不可", detail: entry.condition || "不可招募", tone: "no" };
+    }
+    if (entry.auto) {
+      return { badge: "自动", detail: entry.condition || "剧情自动加入", tone: "auto" };
+    }
+    let diff = entry.difficulty || "";
+    const condRaw = String(entry.condition || "").trim();
+    if (!diff && condRaw.startsWith("很易")) diff = "很易";
+    const parts = [];
+    if (diff) parts.push(diff);
+    if (entry.renown != null) parts.push(`名${entry.renown}`);
+    if (entry.support != null) parts.push(`支${entry.support}`);
+    const detailParts = [];
+    if (diff) detailParts.push(diff);
+    if (entry.renown != null) detailParts.push(`名声${entry.renown}`);
+    if (entry.support != null) detailParts.push(`支援${entry.support}`);
+    const condClean = diff === "很易" && condRaw.startsWith("很易") ? condRaw.replace(/^很易\s*/, "") : condRaw;
+    if (condClean) detailParts.push(condClean);
+    const tone =
+      diff === "易" || diff === "很易" ? "easy"
+        : diff === "中" ? "mid"
+          : diff === "难" ? "hard"
+            : diff === "极难" ? "vhard"
+              : "mid";
+    return {
+      badge: parts.join("·") || "可招",
+      detail: detailParts.join(" · "),
+      tone,
+    };
+  }
+
   /**
-   * 筛选角色技能速览列表（recruited: 已招 9 人 | dietrich: 迪线角色 | all: 全部 63 人，并可按 SS~D 强度筛选）。
+   * 筛选角色图鉴列表（recruited: 迪线已招 | dietrich/kai/theodora/leda: 各主角线可招 | all: 全部 63 人，并可按 SS~D 强度与关键字筛选）。
    */
   function filterSkillChars(characters, opts) {
     const o = opts || {};
@@ -84,12 +153,23 @@
 
     return (characters || []).filter(ch => {
       if (group === "recruited" && !ch.recruited) return false;
-      if (group === "dietrich" && !ch.dietrichRoute) return false;
+      if (GROUP_TO_ROUTE[group]) {
+        if (!isRecruitableOnRoute(ch, GROUP_TO_ROUTE[group])) return false;
+      }
       if (strengthTier !== "全部" && ch.strengthTier !== strengthTier) return false;
       if (q) {
         const matNames = [];
         for (const list of Object.values(ch.matrix || {})) {
           for (const it of list || []) matNames.push(it.name);
+        }
+        const recTexts = [];
+        if (q.length >= 2) {
+          if (ch.recruitRoutes) {
+            for (const info of Object.values(ch.recruitRoutes)) {
+              if (info && info.condition) recTexts.push(`${info.difficulty || ""} ${info.condition}`);
+            }
+          }
+          if (ch.recruitNote) recTexts.push(ch.recruitNote);
         }
         const hay = [
           ch.name,
@@ -103,6 +183,7 @@
           ...(ch.lvSkills || []).map(x => x.name),
           ...(ch.bloodMarks || []).map(x => x.name),
           ...matNames,
+          ...recTexts,
         ].join(" ").toLowerCase();
         if (!hay.includes(q)) return false;
       }
@@ -237,6 +318,14 @@
     STRENGTH_TIERS,
     RANK_BUCKETS,
     SKILL_TIER_SUB,
+    GROWTH_KEYS,
+    GROWTH_LABELS,
+    RECRUIT_ROUTES,
+    RECRUIT_ROUTE_SHORT,
+    GROUP_TO_ROUTE,
+    isRecruitableOnRoute,
+    formatGrowthEntries,
+    formatRouteRecruitShort,
     filterSkills,
     filterSkillChars,
     summarizeSkills,

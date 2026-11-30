@@ -132,14 +132,60 @@ test("filterSkills filters by unitTypes checkboxes without confusing Effective-v
 
 test("filterSkillChars filters by group, strengthTier, and skill keyword", () => {
   const chars = [
-    { name: "迪托利希", enName: "Dietrich", recruited: true, dietrichRoute: true, strengthTier: "S", pserTier: "T0", role: "必杀战神主角", matrix: { 剑术: [{ name: "秘传·落燕+" }] } },
-    { name: "凯伊", enName: "Cai", recruited: false, dietrichRoute: false, strengthTier: "S", pserTier: "T0", role: "高机动双刀主", matrix: { 白魔术: [{ name: "传送" }] } },
+    {
+      name: "迪托利希", enName: "Dietrich", recruited: true, dietrichRoute: true, strengthTier: "S", pserTier: "T0", role: "必杀战神主角",
+      recruitRoutes: {
+        凯伊: { recruitable: false, auto: false, condition: "不可招募" },
+        迪托利希: { recruitable: true, auto: true, difficulty: "自动加入", condition: "迪托利希篇开始时加入" },
+        赛奥朵拉: { recruitable: false, auto: false, condition: "不可招募" },
+        蕾达: { recruitable: false, auto: false, condition: "不可招募" },
+      },
+      matrix: { 剑术: [{ name: "秘传·落燕+" }] },
+    },
+    {
+      name: "凯伊", enName: "Cai", recruited: false, dietrichRoute: false, strengthTier: "S", pserTier: "T0", role: "高机动双刀主",
+      recruitRoutes: {
+        凯伊: { recruitable: true, auto: true, difficulty: "自动加入", condition: "凯伊篇开始时加入" },
+        迪托利希: { recruitable: false, auto: false, condition: "不可招募" },
+        赛奥朵拉: { recruitable: false, auto: false, condition: "不可招募" },
+        蕾达: { recruitable: false, auto: false, condition: "不可招募" },
+      },
+      matrix: { 白魔术: [{ name: "传送" }] },
+    },
+    {
+      name: "米迦艾拉", enName: "Mikaela", recruited: true, dietrichRoute: true, strengthTier: "A", pserTier: "T1", role: "物理前排",
+      recruitRoutes: {
+        凯伊: { recruitable: true, auto: false, renown: 5, support: 3, difficulty: "易", condition: "3000G" },
+        迪托利希: { recruitable: true, auto: true, difficulty: "自动加入", condition: "第 4 章事件战「与马吉迪战斗」后加入" },
+        赛奥朵拉: { recruitable: true, auto: false, renown: 8, support: 3, difficulty: "难", condition: "3000G" },
+        蕾达: { recruitable: true, auto: false, renown: 6, support: 3, difficulty: "中", condition: "3000G" },
+      },
+      matrix: {},
+    },
     { name: "蕾达", enName: "Leda", recruited: false, dietrichRoute: false, strengthTier: "SS", pserTier: "T0", role: "圣焰跳舞再动", matrix: {} },
   ];
-  assert.equal(SL.filterSkillChars(chars, { group: "recruited" }).length, 1);
+  assert.equal(SL.filterSkillChars(chars, { group: "recruited" }).length, 2);
+  assert.equal(SL.filterSkillChars(chars, { group: "kai" }).map(c => c.name).join(","), "凯伊,米迦艾拉");
+  assert.equal(SL.filterSkillChars(chars, { group: "theodora" }).map(c => c.name).join(","), "米迦艾拉");
   assert.equal(SL.filterSkillChars(chars, { group: "all", query: "传送" }).map(c => c.name).join(","), "凯伊");
+  assert.equal(SL.filterSkillChars(chars, { group: "all", query: "3000G" }).map(c => c.name).join(","), "米迦艾拉");
+  // 单字搜「迪」不因招募说明误命中米迦艾拉
+  assert.equal(SL.filterSkillChars(chars, { group: "recruited", query: "迪" }).map(c => c.name).join(","), "迪托利希");
   assert.equal(SL.filterSkillChars(chars, { group: "all", strengthTier: "SS" }).map(c => c.name).join(","), "蕾达");
   assert.equal(SL.filterSkillChars(chars, { group: "all", strengthTier: "S" }).length, 2);
+});
+
+test("formatGrowthEntries and formatRouteRecruitShort handle growth thresholds and four-route difficulty tones", () => {
+  const g = SL.formatGrowthEntries({ hp: 55, str: 45, mag: 20, spd: 35, dex: 35, def: 45, res: 25, lck: 35, cha: 15 });
+  assert.equal(g.length, 9);
+  assert.equal(g[0].label, "HP");
+  assert.equal(g[0].hi, true);
+  assert.equal(g[2].lo, true);
+  assert.equal(SL.formatRouteRecruitShort({ recruitable: false }).tone, "no");
+  assert.equal(SL.formatRouteRecruitShort({ recruitable: true, auto: true, condition: "开局加入" }).tone, "auto");
+  assert.equal(SL.formatRouteRecruitShort({ recruitable: true, auto: false, renown: 3, support: 2, difficulty: "", condition: "很易 800G" }).tone, "easy");
+  assert.equal(SL.formatRouteRecruitShort({ recruitable: true, auto: false, renown: 3, support: 2, difficulty: "", condition: "很易 800G" }).badge, "很易·名3·支2");
+  assert.equal(SL.formatRouteRecruitShort({ recruitable: true, auto: false, renown: 10, support: 3, difficulty: "极难", condition: "8000G" }).tone, "vhard");
 });
 
 test("summarizeSkills counts ratings, scopes, and unitTypes accurately", () => {

@@ -80,6 +80,10 @@ def _parse_lv_skills_fallback(raw: list[str]) -> list[tuple[str, str]]:
     return out
 
 
+RECRUIT_ROUTES = ["凯伊", "迪托利希", "赛奥朵拉", "蕾达"]
+GROWTH_KEYS = ["hp", "str", "mag", "spd", "dex", "def", "res", "lck", "cha"]
+
+
 def _dietrich_route_names() -> set[str]:
     path = ROOT / "meals" / "diet_tab.json"
     if not path.exists():
@@ -99,6 +103,12 @@ def build_skills_catalog() -> dict[str, Any]:
     ref_path = ROOT / "config" / "community_skills_ref.json"
     ref_data: dict[str, Any] = _load_json(ref_path) if ref_path.exists() else {"skills": {}, "charEnMap": {}}
     meal_cfg: dict[str, Any] = _load_json(ROOT / "meals" / "meal_config.json")
+    four_routes_path = ROOT / "meals" / "four_routes_recruit.json"
+    four_routes_raw: dict[str, Any] = (
+        _load_json(four_routes_path) if four_routes_path.exists() else {"characters": {}, "source": ""}
+    )
+    four_routes_map: dict[str, dict[str, Any]] = four_routes_raw.get("characters") or {}
+    four_routes_source: str = four_routes_raw.get("source") or ""
 
     recruited_list: list[str] = list(meal_cfg.get("recruited") or [])
     recruited_set = set(recruited_list)
@@ -394,15 +404,31 @@ def build_skills_catalog() -> dict[str, Any]:
                 ref_eff = (ref_skills.get(nm) or {}).get("effect", "")
                 lv_list.append({"name": nm, "cond": cond, "effect": ref_eff})
 
+        raw_g = c.get("growth") or {}
+        growth_obj = {k: int(raw_g.get(k) or 0) for k in GROWTH_KEYS}
+        growth_tot = int(c.get("growthTotal") or sum(growth_obj.values()))
+        fr_entry = four_routes_map.get(ch_name)
+        recruit_routes = (
+            {rt: fr_entry[rt] for rt in RECRUIT_ROUTES if rt in fr_entry}
+            if isinstance(fr_entry, dict) and fr_entry
+            else None
+        )
+        recruit_note = str(c.get("scout") or c.get("recruit") or "").strip()
+        story_join = dict(c.get("storyJoin") or {})
+
         characters_list.append({
             "name": ch_name,
             "enName": char_en_map.get(ch_name, ""),
             "faction": c.get("faction") or "",
             "startClass": c.get("startClass") or "",
-            "growthTotal": c.get("growthTotal") or 0,
+            "growth": growth_obj,
+            "growthTotal": growth_tot,
             "skillsGood": list(c.get("skillsGood") or []),
             "recruited": is_rec,
             "dietrichRoute": in_diet,
+            "recruitRoutes": recruit_routes,
+            "recruitNote": recruit_note,
+            "storyJoin": story_join,
             "strengthTier": ct["strengthTier"],
             "pserTier": ct["pserTier"],
             "role": ct["role"],
@@ -462,6 +488,8 @@ def build_skills_catalog() -> dict[str, Any]:
         "characterTierScale": tiers_data.get("scale", []),
         "characterTierSource": tiers_data.get("source", ""),
         "priorityLinkNote": tiers_data.get("priorityLinkNote", ""),
+        "recruitRouteKeys": RECRUIT_ROUTES,
+        "recruitSource": four_routes_source,
         "categories": CATEGORY_ORDER,
         "disciplines": DISCIPLINES,
         "unitTypes": UNIT_TYPE_ORDER,

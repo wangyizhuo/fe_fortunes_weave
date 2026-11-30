@@ -723,6 +723,50 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .ch-l-sk { min-width: 14em; }
 .ch-l-act { white-space: nowrap; }
 .ch-open-btn { font-size: 12px; padding: 3px 8px; margin-right: 4px; }
+.ch-l-role-mini { font-size: 11.5px; margin-top: 3px; white-space: normal; }
+.ch-l-growth { min-width: 15.5em; }
+.ch-l-recruit { min-width: 14.5em; max-width: 22em; }
+.ch-l-pssk { min-width: 14em; max-width: 24em; }
+.ch-l-ps-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+
+.ch-g-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.ch-g-pill, .ch-g-tot { display: flex; align-items: baseline; justify-content: space-between; gap: 2px; padding: 2px 4px; border-radius: 4px; font-family: var(--mono); font-size: 11px; line-height: 1.25; border: 1px solid var(--line); background: var(--bg); color: var(--ink); white-space: nowrap; }
+.ch-g-pill i { font-style: normal; font-family: var(--sans); font-size: 10px; color: var(--muted); }
+.ch-g-pill b { font-weight: 700; }
+.ch-g-pill.is-hi { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+.ch-g-pill.is-hi i { color: #047857; }
+.ch-g-pill.is-lo { opacity: .62; }
+.ch-g-tot { background: color-mix(in srgb, var(--tint) 55%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); color: var(--accent-ink); font-family: var(--sans); }
+.ch-g-tot b { font-family: var(--mono); }
+
+.ch-rc-wrap { display: flex; flex-direction: column; gap: 4px; }
+.ch-rc-pills { display: flex; flex-wrap: wrap; gap: 3px; }
+.ch-rc-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 5px; font-size: 11px; line-height: 1.4; border: 1px solid var(--line); background: var(--bg); color: var(--ink); white-space: nowrap; }
+.ch-rc-chip i { font-style: normal; font-weight: 700; opacity: .82; }
+.ch-rc-chip b { font-weight: 700; }
+.ch-rc-chip.is-act { outline: 1.5px solid var(--accent); outline-offset: 0; }
+.ch-rc-chip.tone-auto { background: #dcfce7; border-color: #86efac; color: #166534; }
+.ch-rc-chip.tone-easy { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+.ch-rc-chip.tone-mid { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+.ch-rc-chip.tone-hard { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+.ch-rc-chip.tone-vhard { background: #fff1f2; border-color: #fda4af; color: #9f1239; }
+.ch-rc-chip.tone-no { background: var(--bg); border-color: color-mix(in srgb, var(--line) 80%, transparent); color: var(--muted); opacity: .7; }
+.ch-rc-chip.tone-special { background: #f5f3ff; border-color: #c4b5fd; color: #5b21b6; }
+.ch-rc-cond { font-size: 11.5px; line-height: 1.4; white-space: normal; }
+
+.ch-sub-box { margin: 8px 0; padding: 9px 11px; border-radius: 8px; background: color-mix(in srgb, var(--bg) 55%, var(--panel)); border: 1px solid var(--line); }
+.ch-sub-hd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.ch-g-tbl, .ch-rc-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--panel); }
+.ch-g-tbl th, .ch-rc-tbl th { padding: 5px 8px; background: var(--bg); border-bottom: 1.5px solid var(--line); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.ch-g-tbl th, .ch-g-tbl td { text-align: center; font-family: var(--mono); }
+.ch-g-tbl td, .ch-rc-tbl td { padding: 6px 8px; border-top: 1px solid var(--line); }
+.ch-g-tbl td.is-hi { background: #ecfdf5; color: #065f46; font-weight: 800; }
+.ch-g-tbl td.is-lo { color: var(--muted); }
+.ch-g-tbl td.is-tot { background: color-mix(in srgb, var(--tint) 50%, var(--panel)); color: var(--accent-ink); }
+.ch-rc-tbl th { text-align: left; }
+.ch-rc-tbl th.n, .ch-rc-tbl td.n { text-align: right; font-family: var(--mono); white-space: nowrap; }
+.ch-rc-tbl tr.is-diet-row td { background: color-mix(in srgb, var(--tint) 38%, transparent); }
+.ch-rc-rt { white-space: nowrap; }
 
 .ch-hi-box { margin: 8px 0 4px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--tint) 42%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); display: grid; gap: 6px; }
 .ch-hi-lab { font-size: 12px; font-weight: 700; color: var(--accent-ink); }
