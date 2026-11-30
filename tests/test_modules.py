@@ -324,9 +324,13 @@ class TestExploreModule(unittest.TestCase):
         self.assertEqual(by_entry[("达·米纳手甲", "佐托湖")]["weaponTier"], "A")
         self.assertTrue(by_entry[("铁枪", "帝都鞑古席翁")]["done"])
         self.assertEqual(by_entry[("铁枪", "帝都鞑古席翁")]["priority"], "—")
-        self.assertTrue(by_entry[("祝胜宝珠", "戈拉草原带")]["canExchangeNow"])
+        self.assertTrue(by_entry[("祝胜宝珠", "戈拉草原带")]["done"])
         self.assertEqual(by_entry[("青津吉（材料）", "桑塔纳桥")]["priority"], "P2")
         self.assertTrue(by_entry[("巨人戒指", "海都阿雷库托")]["done"])
+        # 通用不变量：未换完且所有材料 lack==0 时 canExchangeNow 必须为 True，否则为 False
+        for e in bs["entries"]:
+            expected_now = (not e["done"]) and all(c["lack"] == 0 for c in e["cost"])
+            self.assertEqual(e["canExchangeNow"], expected_now, f"{e['item']}({e['place']}) canExchangeNow 判定不一致")
 
         dt = d["routes"]["dietrich"]
         self.assertGreater(dt["summary"]["totalSpots"], 150)
