@@ -34,14 +34,24 @@
       chars = SL.filterSkillChars(allChars, { query, group, strengthTier: ctier });
     }
 
+    const routeKeys = skillsData.recruitRouteKeys || SL.RECRUIT_ROUTES || ["凯伊", "迪托利希", "赛奥朵拉", "蕾达"];
+    const routeShort = SL.RECRUIT_ROUTE_SHORT || { "凯伊": "凯", "迪托利希": "迪", "赛奥朵拉": "赛", "蕾达": "蕾" };
+    const activeRouteName = (SL.GROUP_TO_ROUTE && SL.GROUP_TO_ROUTE[group]) || (group === "recruited" ? "迪托利希" : "");
+
     const recCnt = allChars.filter(c => c.recruited).length;
-    const dietCnt = allChars.filter(c => c.dietrichRoute).length;
+    const dietCnt = allChars.filter(c => SL.isRecruitableOnRoute(c, "迪托利希")).length;
+    const kaiCnt = allChars.filter(c => SL.isRecruitableOnRoute(c, "凯伊")).length;
+    const theoCnt = allChars.filter(c => SL.isRecruitableOnRoute(c, "赛奥朵拉")).length;
+    const ledaCnt = allChars.filter(c => SL.isRecruitableOnRoute(c, "蕾达")).length;
     const allCnt = allChars.length;
 
     const PM = root.FE.ui && root.FE.ui.planMode;
     const grpBtns = [
       ["recruited", `迪线已招（${recCnt}）`],
-      ["dietrich", `迪线可入队（${dietCnt}，含已招 ${recCnt}）`],
+      ["dietrich", `迪线可招（${dietCnt}）`],
+      ["kai", `凯伊线（${kaiCnt}）`],
+      ["theodora", `赛奥朵拉线（${theoCnt}）`],
+      ["leda", `蕾达线（${ledaCnt}）`],
       ["all", `全角色（${allCnt}）`],
     ].map(([k, label]) => `<button type="button" class="pill${!focusName && group === k ? " on" : ""}" data-ch-grp="${k}">${U.esc(label)}</button>`).join("");
 
@@ -58,6 +68,125 @@
     ).join("");
 
     const discs = skillsData.disciplines || [];
+
+    const renderGrowthInline = ch => {
+      const entries = SL.formatGrowthEntries(ch.growth);
+      const hasAny = entries.some(e => e.val > 0);
+      if (!hasAny) return `<span class="hint">—</span>`;
+      const cells = entries.map(e =>
+        `<span class="ch-g-pill${e.hi ? " is-hi" : (e.lo ? " is-lo" : "")}" title="${U.esc(e.label)}成长率 ${e.val}%"><i>${U.esc(e.label)}</i><b>${e.val}</b></span>`
+      ).join("");
+      return `<div class="ch-g-grid" data-ch-growth="${U.esc(ch.name)}">${cells}<span class="ch-g-tot" title="9 项个人成长率合计">合 <b>${ch.growthTotal || 0}%</b></span></div>`;
+    };
+
+    const renderGrowthDetailBox = ch => {
+      const entries = SL.formatGrowthEntries(ch.growth);
+      if (!entries.some(e => e.val > 0)) return "";
+      return `<div class="ch-sub-box" data-ch-growth-detail="${U.esc(ch.name)}">
+        <div class="ch-sub-hd"><span>📈 个人成长率（%）</span><small class="hint">合计 <b>${ch.growthTotal || 0}%</b> · 高成长（≥45%）加粗高亮</small></div>
+        <div class="scroll"><table class="ch-g-tbl">
+          <thead><tr>${entries.map(e => `<th>${U.esc(e.label)}</th>`).join("")}<th>合计</th></tr></thead>
+          <tbody><tr>${entries.map(e => `<td class="${e.hi ? "is-hi" : (e.lo ? "is-lo" : "")}">${e.val}%</td>`).join("")}<td class="is-tot"><b>${ch.growthTotal || 0}%</b></td></tr></tbody>
+        </table></div>
+      </div>`;
+    };
+
+    const extractCommonCondition = ch => {
+      if (!ch.recruitRoutes) return "";
+      const conds = [];
+      for (const rk of routeKeys) {
+        const e = ch.recruitRoutes[rk];
+        if (e && e.recruitable && !e.auto && e.condition) {
+          if (!conds.includes(e.condition)) conds.push(e.condition);
+        }
+      }
+      if (conds.length) return conds[0];
+      for (const rk of routeKeys) {
+        const e = ch.recruitRoutes[rk];
+        if (e && e.auto && e.condition) return `${rk}线自动：${e.condition}`;
+      }
+      return "";
+    };
+
+    const renderRecruitInline = ch => {
+      if (ch.recruitRoutes) {
+        const pills = routeKeys.map(rk => {
+          const entry = ch.recruitRoutes[rk];
+          const fmt = SL.formatRouteRecruitShort(entry);
+          const isAct = activeRouteName === rk;
+          const title = `${rk}篇：${fmt.detail || fmt.badge}`;
+          return `<span class="ch-rc-chip tone-${fmt.tone}${isAct ? " is-act" : ""}" title="${U.esc(title)}"><i>${U.esc(routeShort[rk] || rk[0])}</i><b>${U.esc(fmt.badge)}</b></span>`;
+        }).join("");
+        let condLine = "";
+        if (activeRouteName && ch.recruitRoutes[activeRouteName]) {
+          const curE = ch.recruitRoutes[activeRouteName];
+          const fmt = SL.formatRouteRecruitShort(curE);
+          condLine = curE.recruitable
+            ? `${routeShort[activeRouteName]}线：${curE.condition || fmt.detail}`
+            : `${routeShort[activeRouteName]}线不可招募`;
+        } else {
+          condLine = extractCommonCondition(ch);
+        }
+        return `<div class="ch-rc-wrap" data-ch-recruit="${U.esc(ch.name)}">
+          <div class="ch-rc-pills">${pills}</div>
+          ${condLine ? `<div class="hint ch-rc-cond">${U.esc(condLine)}</div>` : ""}
+        </div>`;
+      }
+      const sj = ch.storyJoin && Object.keys(ch.storyJoin).length
+        ? Object.entries(ch.storyJoin).map(([k, v]) => `${k}·${v}`).join(" / ")
+        : "第2/3部·隐藏";
+      return `<div class="ch-rc-wrap" data-ch-recruit="${U.esc(ch.name)}">
+        <span class="ch-rc-chip tone-special"><b>${U.esc(sj)}</b></span>
+        ${ch.recruitNote ? `<div class="hint ch-rc-cond">${U.esc(ch.recruitNote)}</div>` : ""}
+      </div>`;
+    };
+
+    const renderRecruitDetailBox = (ch, ros) => {
+      const favLine = ros && (ros.favoriteDishes || []).length
+        ? `<div class="hint" style="margin-top:6px">🍽️ <b>最爱的菜：</b>${U.esc(ros.favoriteDishes.join("、"))}${ros.easiestRoute ? ` · 最易招募线：${U.esc(ros.easiestRoute)}` : ""}</div>`
+        : "";
+      if (ch.recruitRoutes) {
+        const trs = routeKeys.map(rk => {
+          const entry = ch.recruitRoutes[rk];
+          const fmt = SL.formatRouteRecruitShort(entry);
+          const isDiet = rk === "迪托利希";
+          const statusLbl = !entry || !entry.recruitable
+            ? "不可招募"
+            : (entry.auto ? "自动加入" : (entry.difficulty || "可招募"));
+          const renTxt = entry && entry.renown != null ? `Lv${entry.renown}` : "—";
+          const supTxt = entry && entry.support != null ? `支援 ${entry.support}` : "—";
+          const condTxt = (entry && entry.condition) || (entry && entry.recruitable ? "—" : "不可招募");
+          return `<tr class="${isDiet ? "is-diet-row" : ""}">
+            <td class="ch-rc-rt"><b>${U.esc(rk)}篇</b>${isDiet ? ` <span class="ch-good-tag">当前主线</span>` : ""}</td>
+            <td><span class="ch-rc-chip tone-${fmt.tone}"><b>${U.esc(statusLbl)}</b></span></td>
+            <td class="n">${U.esc(renTxt)}</td>
+            <td class="n">${U.esc(supTxt)}</td>
+            <td>${U.esc(condTxt)}</td>
+          </tr>`;
+        }).join("");
+        return `<div class="ch-sub-box" data-ch-recruit-detail="${U.esc(ch.name)}">
+          <div class="ch-sub-hd"><span>🧭 不同主角线招募条件</span><small class="hint">${U.esc(skillsData.recruitSource || "四线招募表")}</small></div>
+          <div class="scroll"><table class="ch-rc-tbl">
+            <thead><tr><th>路线</th><th>难度 / 状态</th><th class="n">名声</th><th class="n">支援</th><th>具体招募条件</th></tr></thead>
+            <tbody>${trs}</tbody>
+          </table></div>
+          ${ch.recruitNote ? `<div class="hint" style="margin-top:6px">补充说明：${U.esc(ch.recruitNote)}</div>` : ""}
+          ${favLine}
+        </div>`;
+      }
+      if (ch.recruitNote || (ch.storyJoin && Object.keys(ch.storyJoin).length)) {
+        const sj = ch.storyJoin && Object.keys(ch.storyJoin).length
+          ? Object.entries(ch.storyJoin).map(([k, v]) => `${k}：${v}`).join("；")
+          : "";
+        return `<div class="ch-sub-box" data-ch-recruit-detail="${U.esc(ch.name)}">
+          <div class="ch-sub-hd"><span>🧭 招募 / 剧情加入条件</span><small class="hint">第 2 / 3 部或隐藏角色</small></div>
+          ${sj ? `<div class="sk-ch-line"><b>加入阶段：</b><span>${U.esc(sj)}</span></div>` : ""}
+          ${ch.recruitNote ? `<div class="sk-ch-line"><b>加入条件：</b><span>${U.esc(ch.recruitNote)}</span></div>` : ""}
+          ${favLine}
+        </div>`;
+      }
+      return "";
+    };
 
     const renderSkillChip = (it, curRank, compact = false) => {
       const unlocked = curRank ? SL.isRankUnlocked(curRank, it.rank) : false;
@@ -175,17 +304,8 @@
           }</div>`
         : "";
 
-      const affBits = [];
-      if (ros) {
-        if (ros.dietTier) affBits.push(`迪线：${ros.dietTier}`);
-        if (ros.dietRenown != null) affBits.push(`声望 Lv${ros.dietRenown}`);
-        if (ros.dietSupport != null) affBits.push(`支援 ${ros.dietSupport}`);
-        if (ros.easiestRoute) affBits.push(`最易路线：${ros.easiestRoute}`);
-        if ((ros.favoriteDishes || []).length) affBits.push(`最爱的菜：${ros.favoriteDishes.join("、")}`);
-      }
-      const affHtml = affBits.length
-        ? `<div class="sk-ch-line"><b>招募与喜好：</b><span class="hint">${U.esc(affBits.join(" · "))}</span></div>`
-        : "";
+      const growthBoxHtml = renderGrowthDetailBox(ch);
+      const recruitBoxHtml = renderRecruitDetailBox(ch, ros);
 
       const prioTag = ch.dietrichPriority
         ? `<span class="rec ${ch.dietrichPriority === "P0" ? "r1" : ch.dietrichPriority === "P1" ? "r2" : "r3"}" title="${U.esc(ch.priorityNote || "")}">迪线 ${U.esc(ch.dietrichPriority)}</span>`
@@ -222,7 +342,9 @@
           ${ch.tierSummary ? `<p class="sk-review" style="margin:0 0 6px"><b>综合评价（${U.esc(ch.strengthTier)} / ${U.esc(ch.pserTier)}）：</b>${U.esc(ch.tierSummary)}</p>` : ""}
           ${ch.priorityNote ? `<p class="hint" style="margin:0 0 6px">📌 迪线优先级说明：${U.esc(ch.priorityNote)}</p>` : ""}
           ${ch.note ? `<p class="hint" style="margin:0 0 8px">技能要点：${U.esc(ch.note)}</p>` : ""}
-          ${ownedHtml}${affHtml}${psHtml}${lvHtml}${bmHtml}
+          ${growthBoxHtml}
+          ${recruitBoxHtml}
+          ${ownedHtml}${psHtml}${lvHtml}${bmHtml}
           ${hiHtml}
           <div style="margin-top:8px">${matTableHtml}</div>
         </div>
@@ -232,7 +354,7 @@
     // 详情页模式（点击任意角色名或外部深链 #chars/<角色名>）
     if (focusName) {
       const focusBanner = `<div class="ent-focus-bar">
-        <span>🎯 当前定位角色：<b>${LL.formatBilingualHtml(reg, "char", focusName)}</b>（鼠标悬停任意技能可查看评级、效果与简评；点击可跳技能图鉴）</span>
+        <span>🎯 当前定位角色：<b>${LL.formatBilingualHtml(reg, "char", focusName)}</b>（含 9 项个人成长率、四线招募条件与 12 学科 6 档技能表；悬停技能看详情）</span>
         <span class="ent-focus-acts">
           <a class="btn pri" href="#chars" data-ch-showall>← 返回角色强度列表</a>
           <button type="button" class="btn ghost" data-ent-back>← 返回上一页</button>
@@ -244,7 +366,7 @@
       `;
     }
 
-    // 列表总览模式：按强度（SS → S → A → B → C → D）分档的简洁一览表，点击任意角色进入详情页
+    // 列表总览模式：按强度（SS → S → A → B → C → D）分档的一览表，含个人成长率与四线招募条件
     const byTier = new Map(TIER_ORDER.map(t => [t, []]));
     for (const ch of chars) {
       const t = byTier.has(ch.strengthTier) ? ch.strengthTier : "D";
@@ -283,17 +405,16 @@
             <a href="${U.esc(detailHref)}" class="ch-detail-link" data-ent-kind="char" data-ent-name="${U.esc(ch.name)}"><b>${U.esc(ch.name)}</b>${ch.enName ? ` <span class="ent-en">${U.esc(ch.enName)}</span>` : ""}</a>
             ${ch.pserTier ? `<small class="hint">${U.esc(ch.pserTier)}</small>` : ""}
             <div class="ch-l-sub">${prioBadge} ${statusBadge}</div>
+            <div class="hint ch-l-role-mini"><b>${U.esc(ch.role || "—")}</b> · ${ch.startClass ? LL.renderEntityLink(reg, "class", ch.startClass) : "—"}</div>
           </td>
-          <td class="ch-l-role">
-            <div><b>${U.esc(ch.role || "—")}</b></div>
-            <div class="hint">${ch.startClass ? LL.renderEntityLink(reg, "class", ch.startClass) : "—"}${ch.growthTotal ? ` · 成长 ${ch.growthTotal}%` : ""}</div>
-          </td>
-          <td class="ch-l-ps">${psChip}${ch.personalSkill && ch.personalSkill.text ? `<div class="hint ch-l-pdesc">${U.esc(ch.personalSkill.text)}</div>` : ""}</td>
-          <td class="ch-l-sk">
-            <div class="ch-hi-list">${topSkills.join("")}${extraCnt > 0 ? `<span class="hint">+${extraCnt}</span>` : (!topSkills.length ? `<span class="hint">—</span>` : "")}</div>
+          <td class="ch-l-growth">${renderGrowthInline(ch)}</td>
+          <td class="ch-l-recruit">${renderRecruitInline(ch)}</td>
+          <td class="ch-l-pssk">
+            <div class="ch-l-ps-row">${psChip}${ch.personalSkill && ch.personalSkill.text ? ` <span class="hint ch-l-pdesc">${U.esc(ch.personalSkill.text)}</span>` : ""}</div>
+            ${topSkills.length ? `<div class="ch-hi-list" style="margin-top:4px">${topSkills.join("")}${extraCnt > 0 ? `<span class="hint">+${extraCnt}</span>` : ""}</div>` : ""}
           </td>
           <td class="ch-l-act">
-            <a class="btn ghost ch-open-btn" href="${U.esc(detailHref)}" data-ent-kind="char" data-ent-name="${U.esc(ch.name)}">详情与技能表 →</a>
+            <a class="btn ghost ch-open-btn" href="${U.esc(detailHref)}" data-ent-kind="char" data-ent-name="${U.esc(ch.name)}">详情 →</a>
             ${routeSlug ? `<a class="btn ghost ch-open-btn" href="#plan" data-go="${U.esc(routeSlug)}">路线 →</a>` : ""}
             ${rowCmt}
           </td>
@@ -303,20 +424,20 @@
       return `<section class="alerts ch-tier-sec" data-ch-tier-sec="${U.esc(t)}">
         <div class="ch-tier-hd">
           <span class="ctier ctier-${U.esc(t)}">${U.esc(t)} 档</span>
-          <span class="hint">共 <b>${list.length}</b> 位角色 · 点击任意角色名或「详情与技能表」查看完整 12 学科 6 档技能表</span>
+          <span class="hint">共 <b>${list.length}</b> 位角色 · 点击任意角色名或「详情」查看完整四线招募表与 12 学科 6 档技能表</span>
         </div>
         <div class="scroll"><table class="ch-list-tbl">
-          <thead><tr><th>角色（强度 / 状态）</th><th>定位 / 初始职业</th><th>个人特技</th><th>核心 S / A 技能（悬停看详情）</th><th>操作</th></tr></thead>
+          <thead><tr><th>角色（强度 / 定位）</th><th>个人成长率（%）</th><th>不同线招募条件（凯/迪/赛/蕾）</th><th>个人特技 & 核心 S / A 技能</th><th>操作</th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div>
       </section>`;
     }).join("");
 
     return `
-      <p class="lede">角色图鉴：按主角线分组（<b>迪线已招 / 迪线可入队 / 全角色</b>）与综合强度（<b>SS~D</b>）简洁一览，下方强度人数与当前分组严格联动。点击任意角色进入<b>角色详情页</b>查看清晰排版的 6 档技能习得表，鼠标悬停任意技能可看评级、效果与简评。</p>
+      <p class="lede">角色图鉴：支持按<b>四条主角线</b>（迪线已招 / 迪线可招 / 凯伊线 / 赛奥朵拉线 / 蕾达线 / 全角色）与综合强度（<b>SS~D</b>）联动筛选，直接展示 <b>9 项个人成长率</b> 与 <b>各线招募条件</b>（悬停色标看该线完整条件，点击角色进入完整详情页）。</p>
       <div class="toolbar">
         <div class="pills">${grpBtns}</div>
-        <input type="search" id="charSearch" data-ch-q value="${U.esc(query)}" placeholder="搜角色名、定位、强度（SS~D）、初始职业或任意技能名（如 传送 / 体格+）…">
+        <input type="search" id="charSearch" data-ch-q value="${U.esc(query)}" placeholder="搜角色名、定位、强度、初始职业、技能名或招募条件（如 铁枪 / 3000G / 外传 / 自动）…">
         ${query.trim() || ctier !== "全部" ? `<a class="btn ghost" href="#chars" data-ch-clear>清空筛选</a>` : ""}
         <span class="meta">展示 <b>${chars.length}</b> 位角色</span>
       </div>

@@ -288,6 +288,20 @@ class TestSkillsModule(unittest.TestCase):
         for s in d["skills"]:
             chars_seen = [cs["char"] for cs in (s.get("charSources") or [])]
             self.assertEqual(len(chars_seen), len(set(chars_seen)), f"技能 {s['name']} 存在重复角色来源")
+        # 全 63 位角色均含 9 项个人成长率，50 位四线角色含完整 4 条主角线招募条件，其余 13 位含后篇/隐藏加入说明
+        self.assertEqual(d["recruitRouteKeys"], ["凯伊", "迪托利希", "赛奥朵拉", "蕾达"])
+        g_keys = {"hp", "str", "mag", "spd", "dex", "def", "res", "lck", "cha"}
+        for ch in d["characters"]:
+            self.assertEqual(set((ch.get("growth") or {}).keys()), g_keys, f"{ch['name']} 缺少 9 项成长率")
+            self.assertGreater(ch["growthTotal"], 0, f"{ch['name']} 成长合计应 > 0")
+            if ch.get("recruitRoutes"):
+                self.assertEqual(set(ch["recruitRoutes"].keys()), {"凯伊", "迪托利希", "赛奥朵拉", "蕾达"})
+            else:
+                self.assertTrue((ch.get("recruitNote") or "").strip(), f"{ch['name']} 既无四线招募表也无后篇加入说明")
+        self.assertEqual(sum(1 for ch in d["characters"] if ch.get("recruitRoutes")), 50)
+        self.assertEqual(c_by_name["迪托利希"]["growth"]["spd"], 50)
+        self.assertEqual(c_by_name["乌尔坦德"]["recruitRoutes"]["迪托利希"]["renown"], 5)
+        self.assertIn("乌尔坦德的请求", c_by_name["乌尔坦德"]["recruitRoutes"]["迪托利希"]["condition"])
 
 
 class TestExploreModule(unittest.TestCase):
