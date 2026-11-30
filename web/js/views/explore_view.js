@@ -109,8 +109,7 @@
       ? `<g transform="translate(${r - 4},${-r + 2})"><circle r="11" fill="#0f172a" stroke="#fff" stroke-width="2"/><text y="4" text-anchor="middle" fill="#fde047" font-size="12" font-weight="800">${U.esc(typeTag)}</text></g>`
       : "";
 
-    return `<g class="exp-pin${isSel ? " sel" : ""}${visited ? " vis" : ""}" data-exp-pin="${U.esc(sp.id)}" transform="translate(${sp.x},${sp.y})" opacity="${op}">
-      <title>#${sp.rank} [${sp.priority}·${sp.type}] ${U.esc(sp.name)}：${U.esc((sp.highlights || []).join(" / "))}</title>
+    return `<g class="exp-pin${isSel ? " sel" : ""}${visited ? " vis" : ""}" data-exp-pin="${U.esc(sp.id)}" tabindex="0" role="button" aria-label="#${sp.rank} ${U.esc(sp.name)}" transform="translate(${sp.x},${sp.y})" opacity="${op}">
       <circle r="${r + 11}" fill="${halo}"/>
       ${pulse}
       ${shape}
@@ -526,7 +525,7 @@
     })();
 
     return `
-      <p class="lede">在本站高清大地图上叠加<b>P0 必抢孤品 → P1 强力兑换/矿 → P2 常规食材</b>标记（仅按钮＋/－缩放，滚轮正常滚页），点击地图标记或置换表任意地点可在本站居中定位，外链采用 <code>fire-emblem-fw.site</code> 路线锁定点位（<code>#&lt;route&gt;:&lt;id&gt;</code>）与素材检索（<code>#q:</code>），支持勾选已采集与导出离线高清标记图（当前名声 Lv${U.esc(data.currentRenown || "?")}）。</p>
+      <p class="lede">在本站高清大地图上叠加<b>P0 必抢孤品 → P1 强力兑换/矿 → P2 常规食材</b>标记（在地图内双指捏合 / Ctrl+滚轮 / 双击 / ＋－按钮<b>仅缩放地图、不缩放整页</b>，普通滚轮正常滚页）；<b>鼠标悬停地图数字标记即可直接展开与下方表格一致的详情卡片</b>，点击可固定到下方并支持外链 <code>fire-emblem-fw.site</code> 路线锁定点位（<code>#&lt;route&gt;:&lt;id&gt;</code>）与离线导出（当前名声 Lv${U.esc(data.currentRenown || "?")}）。</p>
 
       <section class="alerts exp-ctrl">
         <div class="sk-filter-row"><span class="sk-flbl">主角路线</span><div class="pills">${routeBtns}</div></div>

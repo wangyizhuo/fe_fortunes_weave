@@ -1305,6 +1305,101 @@
           ]
          }
         ],
+        "promoFloorVsLevel": {
+         "levelCls": "诅咒师",
+         "levelPts": 2,
+         "levelW": 8,
+         "hasHigher": false,
+         "hasPassableHigher": false,
+         "candidates": [
+          {
+           "cls": "轻骑兵",
+           "tier": "中级",
+           "floorStats": [
+            "力+2",
+            "防+1"
+           ],
+           "floorPts": 3,
+           "floorW": 4,
+           "diffPts": 1,
+           "diffW": -4,
+           "higherThanLevel": false,
+           "canPass": false,
+           "pct": 0.0
+          },
+          {
+           "cls": "重装步兵",
+           "tier": "中级",
+           "floorStats": [
+            "力+2",
+            "防+1"
+           ],
+           "floorPts": 3,
+           "floorW": 4,
+           "diffPts": 1,
+           "diffW": -4,
+           "higherThanLevel": false,
+           "canPass": false,
+           "pct": 2.0
+          },
+          {
+           "cls": "剑客",
+           "tier": "中级",
+           "floorStats": [
+            "力+2"
+           ],
+           "floorPts": 2,
+           "floorW": 2,
+           "diffPts": 0,
+           "diffW": -6,
+           "higherThanLevel": false,
+           "canPass": false,
+           "pct": 8.0
+          },
+          {
+           "cls": "土匪",
+           "tier": "中级",
+           "floorStats": [
+            "力+2"
+           ],
+           "floorPts": 2,
+           "floorW": 2,
+           "diffPts": 0,
+           "diffW": -6,
+           "higherThanLevel": false,
+           "canPass": false,
+           "pct": 8.0
+          },
+          {
+           "cls": "战车兵",
+           "tier": "中级",
+           "floorStats": [
+            "力+2"
+           ],
+           "floorPts": 2,
+           "floorW": 2,
+           "diffPts": 0,
+           "diffW": -6,
+           "higherThanLevel": false,
+           "canPass": false,
+           "pct": 0.0
+          },
+          {
+           "cls": "斗拳手",
+           "tier": "中级",
+           "floorStats": [
+            "力+2"
+           ],
+           "floorPts": 2,
+           "floorW": 2,
+           "diffPts": 0,
+           "diffW": -6,
+           "higherThanLevel": false,
+           "canPass": false,
+           "pct": 8.0
+          }
+         ]
+        },
         "line": "第 3 颗乱数（考萨满巫师 Lv22 未升级·考萨满巫师，判定值 78.11%；不考萨满巫师在 Lv22 用诅咒师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
        }
       ],
@@ -1498,6 +1593,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv26 考在 Lv22 用诅咒师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         },
         {
@@ -1617,6 +1807,99 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -2,
+            "diffW": -7,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -2,
+            "diffW": -7,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -2,
+            "diffW": -7,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -2,
+            "diffW": -7,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -2,
+            "diffW": -7,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -2,
+            "diffW": -7,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           }
+          ]
+         },
          "line": "第 7 颗乱数（Lv26 考 Lv26 未升级·考萨满巫师，判定值 90.88%；现在在 Lv25 用萨满巫师升级涨 HP、技、魅，3 点 / 8 加权分）｜当前已有最佳 诅咒师（3 点 / 8 加权分｜HP、技、魅）；全职业上限 重装步兵（4 点 / 10 加权分｜HP、技、防、魅）"
         }
        ],
@@ -1811,6 +2094,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv29 考在 Lv22 用诅咒师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         },
         {
@@ -1935,6 +2313,99 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "平民",
+          "levelPts": 4,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -8,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -8,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -8,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -8,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -8,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -8,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           }
+          ]
+         },
          "line": "第 10 颗乱数（Lv29 考 Lv29 未升级·考萨满巫师，判定值 19.25%；现在在 Lv28 用平民升级涨 力、技、魔防、魅，4 点 / 9 加权分）｜当前已有最佳 平民（4 点 / 9 加权分｜力、技、魔防、魅）；全职业上限 重装步兵（5 点 / 11 加权分｜力、技、防、魔防、魅）"
         }
        ],
@@ -2129,6 +2600,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv34 考在 Lv22 用诅咒师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         },
         {
@@ -2247,6 +2813,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 4,
+          "levelW": 10,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 15 颗乱数（Lv34 考 Lv34 未升级·考萨满巫师，判定值 30.96%；现在在 Lv33 用萨满巫师升级涨 技、防、魔防、魅，4 点 / 10 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 10 加权分｜技、防、魔防、魅）；全职业上限 斗士/重装步兵/土匪（5 点 / 11 加权分｜力、技、防、魔防、魅）"
         }
        ],
@@ -2457,6 +3031,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 4,
+          "levelW": 11,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": -1,
+            "diffW": -7,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": -1,
+            "diffW": -7,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -2,
+            "diffW": -9,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -2,
+            "diffW": -9,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -2,
+            "diffW": -9,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -2,
+            "diffW": -9,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 2 颗乱数（Lv21 考 Lv21 未升级·考萨满巫师，判定值 61.03%；现在在 Lv21 用诅咒师升级涨 HP、技、幸、魅，4 点 / 11 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 11 加权分｜HP、技、幸、魅）；全职业上限 牧师（5 点 / 13 加权分｜HP、技、魔防、幸、魅）"
         },
         {
@@ -2569,6 +3238,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv21 考在 Lv21 用萨满巫师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         }
        ],
@@ -2763,6 +3527,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv25 考在 Lv22 用诅咒师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         },
         {
@@ -2920,6 +3779,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 5,
+          "levelW": 11,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1",
+             "防+1"
+            ],
+            "floorPts": 2,
+            "floorW": 3,
+            "diffPts": -3,
+            "diffW": -8,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1",
+             "防+1"
+            ],
+            "floorPts": 2,
+            "floorW": 3,
+            "diffPts": -3,
+            "diffW": -8,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -4,
+            "diffW": -10,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -4,
+            "diffW": -10,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -4,
+            "diffW": -10,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -4,
+            "diffW": -10,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 6 颗乱数（Lv25 考 Lv25 未升级·考萨满巫师，判定值 36.55%；现在在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
         }
        ],
@@ -3114,6 +4068,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv31 考在 Lv22 用诅咒师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         },
         {
@@ -3265,6 +4314,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "平民",
+          "levelPts": 5,
+          "levelW": 11,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 12 颗乱数（Lv31 考 Lv31 未升级·考萨满巫师，判定值 2.51%；现在在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
         }
        ],
@@ -3459,6 +4516,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv28 考在 Lv22 用诅咒师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         },
         {
@@ -3574,6 +4726,99 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 4,
+          "levelW": 12,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -11,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -11,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -11,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -11,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -11,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -11,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           }
+          ]
+         },
          "line": "第 9 颗乱数（Lv28 考 Lv28 未升级·考萨满巫师，判定值 93.9%；现在在 Lv27 用萨满巫师升级涨 HP、魔、技、魅，4 点 / 12 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 12 加权分｜HP、魔、技、魅）；全职业上限 牧师（5 点 / 14 加权分｜HP、魔、技、魔防、魅）"
         }
        ],
@@ -3768,6 +5013,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv32 考在 Lv22 用诅咒师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         },
         {
@@ -3886,6 +5226,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 5,
+          "levelW": 12,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 13 颗乱数（Lv32 考 Lv32 未升级·考萨满巫师，判定值 77.32%；现在在 Lv31 用萨满巫师升级涨 魔、防、魔防、幸、魅，5 点 / 12 加权分）｜当前已有最佳 诅咒师（5 点 / 12 加权分｜魔、防、魔防、幸、魅）"
         }
        ],
@@ -4092,6 +5440,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 4,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": -1,
+            "diffW": -9,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": -1,
+            "diffW": -9,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -2,
+            "diffW": -11,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -2,
+            "diffW": -11,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -2,
+            "diffW": -11,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -2,
+            "diffW": -11,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 1 颗乱数（Lv20 考 Lv20 未升级·考萨满巫师，判定值 92.19%；现在在 Lv20 用诅咒师升级涨 HP、魔、技、魔防，4 点 / 13 加权分）｜当前已有最佳 诅咒师（4 点 / 13 加权分｜HP、魔、技、魔防）"
         },
         {
@@ -4204,6 +5647,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv20 考在 Lv21 用萨满巫师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         }
        ],
@@ -4398,6 +5936,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv27 考在 Lv22 用诅咒师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         },
         {
@@ -4520,6 +6153,99 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 4,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+1"
+            ],
+            "floorPts": 1,
+            "floorW": 1,
+            "diffPts": -3,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           }
+          ]
+         },
          "line": "第 8 颗乱数（Lv27 考 Lv27 未升级·考萨满巫师，判定值 88.31%；现在在 Lv26 用诅咒师升级涨 HP、魔、速、防，4 点 / 13 加权分）｜当前已有最佳 诅咒师（4 点 / 13 加权分｜HP、魔、速、防）"
         }
        ],
@@ -4714,6 +6440,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv23 考在 Lv22 用诅咒师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         },
         {
@@ -4829,6 +6650,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 4,
+          "levelW": 14,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": -1,
+            "diffW": -10,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": -1,
+            "diffW": -10,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -2,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -2,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -2,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -2,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 4 颗乱数（Lv23 考 Lv23 未升级·考萨满巫师，判定值 45.08%；现在在 Lv22 用萨满巫师升级涨 HP、魔、技、幸，4 点 / 14 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 14 加权分｜HP、魔、技、幸）；全职业上限 重装步兵（5 点 / 16 加权分｜HP、魔、技、防、幸）"
         }
        ],
@@ -5023,6 +6939,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv24 考在 Lv22 用诅咒师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         },
         {
@@ -5143,6 +7154,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 5,
+          "levelW": 14,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": -2,
+            "diffW": -10,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": -2,
+            "diffW": -10,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -3,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -3,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -3,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": -3,
+            "diffW": -12,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 5 颗乱数（Lv24 考 Lv24 未升级·考萨满巫师，判定值 16.47%；现在在 Lv23 用萨满巫师升级涨 力、速、技、魔防、魅，5 点 / 14 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 14 加权分｜力、速、技、魔防、魅）；全职业上限 重装步兵（6 点 / 16 加权分｜力、速、技、防、魔防、魅）"
         }
        ],
@@ -5337,6 +7443,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv30 考在 Lv22 用诅咒师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         },
         {
@@ -5464,6 +7665,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 4,
+          "levelW": 16,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 11 颗乱数（Lv30 考 Lv30 未升级·考萨满巫师，判定值 58.2%；现在在 Lv29 用萨满巫师升级涨 魔、速、技、防，4 点 / 16 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 16 加权分｜魔、速、技、防）；全职业上限 斗士/士兵/猎兵（5 点 / 18 加权分｜HP、魔、速、技、防）"
         }
        ],
@@ -5658,6 +7867,101 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 2,
+          "levelW": 8,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "轻骑兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "重装步兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2",
+             "防+1"
+            ],
+            "floorPts": 3,
+            "floorW": 4,
+            "diffPts": 1,
+            "diffW": -4,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 2.0
+           },
+           {
+            "cls": "剑客",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "土匪",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           },
+           {
+            "cls": "战车兵",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 0.0
+           },
+           {
+            "cls": "斗拳手",
+            "tier": "中级",
+            "floorStats": [
+             "力+2"
+            ],
+            "floorPts": 2,
+            "floorW": 2,
+            "diffPts": 0,
+            "diffW": -6,
+            "higherThanLevel": false,
+            "canPass": false,
+            "pct": 8.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（现在 Lv22 未升级·考萨满巫师，判定值 78.11%；Lv33 考在 Lv22 用诅咒师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
         },
         {
@@ -5787,6 +8091,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 7,
+          "levelW": 18,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 14 颗乱数（Lv33 考 Lv33 未升级·考萨满巫师，判定值 7.83%；现在在 Lv32 用萨满巫师升级涨 HP、力、魔、技、魔防、幸、魅，7 点 / 18 加权分）｜当前已有最佳 诅咒师（7 点 / 18 加权分｜HP、力、魔、技、魔防、幸、魅）"
         }
        ],
@@ -5961,6 +8273,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         }
+        ]
+       },
        "line": "第 2 颗乱数（考重装步兵 Lv21 未升级·考萨满巫师，判定值 61.03%；现在路线在 Lv21 用诅咒师升级涨 HP、技、幸、魅，4 点 / 11 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 11 加权分｜HP、技、幸、魅）；全职业上限 牧师（5 点 / 13 加权分｜HP、技、魔防、幸、魅）"
       }
      ],
@@ -6139,6 +8546,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         }
+        ]
+       },
        "line": "第 2 颗乱数（考轻骑兵 Lv21 未升级·考萨满巫师，判定值 61.03%；现在路线在 Lv21 用诅咒师升级涨 HP、技、幸、魅，4 点 / 11 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 11 加权分｜HP、技、幸、魅）；全职业上限 牧师（5 点 / 13 加权分｜HP、技、魔防、幸、魅）"
       }
      ],
@@ -6316,6 +8818,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         }
+        ]
+       },
        "line": "第 2 颗乱数（考战车兵 Lv21 未升级·考萨满巫师，判定值 61.03%；现在路线在 Lv21 用诅咒师升级涨 HP、技、幸、魅，4 点 / 11 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 11 加权分｜HP、技、幸、魅）；全职业上限 牧师（5 点 / 13 加权分｜HP、技、魔防、幸、魅）"
       }
      ],
@@ -6491,6 +9088,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         }
+        ]
+       },
        "line": "第 2 颗乱数（考骑甲鸵兵 Lv21 未升级·考萨满巫师，判定值 61.03%；现在路线在 Lv21 用诅咒师升级涨 HP、技、幸、魅，4 点 / 11 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 11 加权分｜HP、技、幸、魅）；全职业上限 牧师（5 点 / 13 加权分｜HP、技、魔防、幸、魅）"
       }
      ],
@@ -6666,6 +9358,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 2.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         }
+        ]
+       },
        "line": "第 2 颗乱数（考牧师 Lv21 未升级·考萨满巫师，判定值 61.03%；现在路线在 Lv21 用诅咒师升级涨 HP、技、幸、魅，4 点 / 11 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 11 加权分｜HP、技、幸、魅）；全职业上限 牧师（5 点 / 13 加权分｜HP、技、魔防、幸、魅）"
       }
      ],
@@ -6838,6 +9625,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 2.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         }
+        ]
+       },
        "line": "第 2 颗乱数（考土匪 Lv21 未升级·考萨满巫师，判定值 61.03%；现在路线在 Lv21 用诅咒师升级涨 HP、技、幸、魅，4 点 / 11 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 11 加权分｜HP、技、幸、魅）；全职业上限 牧师（5 点 / 13 加权分｜HP、技、魔防、幸、魅）"
       },
       {
@@ -6950,6 +9832,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 2,
+        "levelW": 8,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": 1,
+          "diffW": -4,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": 1,
+          "diffW": -4,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 2.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         }
+        ]
+       },
        "line": "第 3 颗乱数（现在路线 Lv22 未升级·考萨满巫师，判定值 78.11%；考土匪在 Lv21 用萨满巫师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
       },
       {
@@ -7101,6 +10078,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "平民",
+        "levelPts": 5,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 12 颗乱数（考土匪 Lv30 未升级·考土匪，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
       }
      ],
@@ -7275,6 +10260,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 2.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         }
+        ]
+       },
        "line": "第 2 颗乱数（考斗拳手 Lv21 未升级·考萨满巫师，判定值 61.03%；现在路线在 Lv21 用诅咒师升级涨 HP、技、幸、魅，4 点 / 11 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 11 加权分｜HP、技、幸、魅）；全职业上限 牧师（5 点 / 13 加权分｜HP、技、魔防、幸、魅）"
       },
       {
@@ -7387,6 +10467,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 2,
+        "levelW": 8,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": 1,
+          "diffW": -4,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": 1,
+          "diffW": -4,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 2.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         }
+        ]
+       },
        "line": "第 3 颗乱数（现在路线 Lv22 未升级·考萨满巫师，判定值 78.11%；考斗拳手在 Lv21 用萨满巫师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
       },
       {
@@ -7538,6 +10713,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "平民",
+        "levelPts": 5,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 12 颗乱数（考斗拳手 Lv30 未升级·考斗拳手，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
       }
      ],
@@ -7712,6 +10895,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 2.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         }
+        ]
+       },
        "line": "第 2 颗乱数（考剑客 Lv21 未升级·考萨满巫师，判定值 61.03%；现在路线在 Lv21 用诅咒师升级涨 HP、技、幸、魅，4 点 / 11 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 11 加权分｜HP、技、幸、魅）；全职业上限 牧师（5 点 / 13 加权分｜HP、技、魔防、幸、魅）"
       },
       {
@@ -7824,6 +11102,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 2,
+        "levelW": 8,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": 1,
+          "diffW": -4,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": 1,
+          "diffW": -4,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 2.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         }
+        ]
+       },
        "line": "第 3 颗乱数（现在路线 Lv22 未升级·考萨满巫师，判定值 78.11%；考剑客在 Lv21 用萨满巫师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
       },
       {
@@ -7975,6 +11348,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "平民",
+        "levelPts": 5,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 12 颗乱数（考剑客 Lv30 未升级·考剑客，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
       }
      ],
@@ -8149,6 +11530,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 2.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         }
+        ]
+       },
        "line": "第 2 颗乱数（考弓箭手 Lv21 未升级·考萨满巫师，判定值 61.03%；现在路线在 Lv21 用诅咒师升级涨 HP、技、幸、魅，4 点 / 11 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 11 加权分｜HP、技、幸、魅）；全职业上限 牧师（5 点 / 13 加权分｜HP、技、魔防、幸、魅）"
       },
       {
@@ -8261,6 +11737,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 2,
+        "levelW": 8,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": 1,
+          "diffW": -4,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": 1,
+          "diffW": -4,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 2.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         }
+        ]
+       },
        "line": "第 3 颗乱数（现在路线 Lv22 未升级·考萨满巫师，判定值 78.11%；考弓箭手在 Lv21 用萨满巫师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
       },
       {
@@ -8412,6 +11983,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "平民",
+        "levelPts": 5,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 12 颗乱数（考弓箭手 Lv30 未升级·考弓箭手，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
       }
      ],
@@ -8586,6 +12165,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 4,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": -1,
+          "diffW": -7,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 2.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -9,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         }
+        ]
+       },
        "line": "第 2 颗乱数（考恶棍 Lv21 未升级·考萨满巫师，判定值 61.03%；现在路线在 Lv21 用诅咒师升级涨 HP、技、幸、魅，4 点 / 11 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 11 加权分｜HP、技、幸、魅）；全职业上限 牧师（5 点 / 13 加权分｜HP、技、魔防、幸、魅）"
       },
       {
@@ -8698,6 +12372,101 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 2,
+        "levelW": 8,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "轻骑兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": 1,
+          "diffW": -4,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "重装步兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2",
+           "防+1"
+          ],
+          "floorPts": 3,
+          "floorW": 4,
+          "diffPts": 1,
+          "diffW": -4,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 2.0
+         },
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "土匪",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         },
+         {
+          "cls": "战车兵",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 0.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "力+2"
+          ],
+          "floorPts": 2,
+          "floorW": 2,
+          "diffPts": 0,
+          "diffW": -6,
+          "higherThanLevel": false,
+          "canPass": false,
+          "pct": 8.0
+         }
+        ]
+       },
        "line": "第 3 颗乱数（现在路线 Lv22 未升级·考萨满巫师，判定值 78.11%；考恶棍在 Lv21 用萨满巫师升级涨 技、幸，2 点 / 8 加权分）｜当前已有最佳 诅咒师/平民（2 点 / 8 加权分｜技、幸）；全职业上限 士兵/弓箭手/重装步兵（3 点 / 10 加权分｜技、防、幸）"
       },
       {
@@ -8849,6 +12618,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "平民",
+        "levelPts": 5,
+        "levelW": 11,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 12 颗乱数（考恶棍 Lv30 未升级·考恶棍，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
       }
      ],

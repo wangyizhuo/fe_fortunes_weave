@@ -779,6 +779,19 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .skh-rev b { color: var(--ink); }
 .skh-foot { margin-top: 6px; font-size: 11px; color: var(--accent-ink); text-align: right; font-weight: 600; }
 
+/* 探索地图点位 Hover 悬浮详情卡片（与下方清单表数据一致） */
+.exp-hover-card { position: fixed; z-index: 10025; width: 370px; max-width: calc(100vw - 24px); max-height: min(68vh, 420px); overflow-y: auto; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--accent); background: var(--panel); color: var(--ink); box-shadow: 0 12px 30px rgba(0, 0, 0, .22); font-size: 12.5px; line-height: 1.5; pointer-events: auto; }
+.exph-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
+.exph-name { font-size: 14px; color: var(--ink); }
+.exph-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+.exph-desc { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.exph-items { display: flex; flex-direction: column; gap: 5px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.exph-item { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12px; }
+.exph-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 11px; color: var(--muted); }
+.exp-canvas-wrap { overscroll-behavior: contain; }
+.exp-pin { cursor: pointer; outline: none; }
+.exp-pin:focus-visible circle:first-child { stroke: #facc15; stroke-width: 4; }
+
 /* 行内显式确认条（所有数据改动均需确认键生效） */
 .confirm-inline { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--tint); font-size: 12px; vertical-align: middle; }
 .confirm-inline .btn { padding: 3px 8px; font-size: 12px; }

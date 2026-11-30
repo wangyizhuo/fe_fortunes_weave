@@ -1261,6 +1261,14 @@
           ]
          }
         ],
+        "promoFloorVsLevel": {
+         "levelCls": "诅咒师",
+         "levelPts": 3,
+         "levelW": 9,
+         "hasHigher": false,
+         "hasPassableHigher": false,
+         "candidates": []
+        },
         "line": "第 5 颗乱数（考牧师 Lv19 未升级·考牧师，判定值 45.18%；不考牧师在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
        }
       ],
@@ -1480,6 +1488,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv20 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -1617,6 +1633,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 5,
+          "levelW": 12,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 6 颗乱数（Lv20 考 Lv20 未升级·考牧师，判定值 6.15%；现在在 Lv19 用牧师升级涨 HP、力、魔、技、幸、魅，6 点 / 15 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 12 加权分｜HP、力、魔、技、魅）；全职业上限 萨满巫师/牧师（6 点 / 15 加权分｜HP、力、魔、技、幸、魅）"
         }
        ],
@@ -1837,6 +1861,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv21 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -1980,6 +2012,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 4,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 7 颗乱数（Lv21 考 Lv21 未升级·考牧师，判定值 70.66%；现在在 Lv20 用诅咒师升级涨 HP、魔、防、魔防，4 点 / 13 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 13 加权分｜HP、魔、防、魔防）；全职业上限 猎兵/剑客/弓箭手（5 点 / 16 加权分｜HP、魔、技、防、魔防）"
         }
        ],
@@ -2200,6 +2240,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv22 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -2350,6 +2398,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 11,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 8 颗乱数（Lv22 考 Lv22 未升级·考牧师，判定值 64.07%；现在在 Lv21 用牧师升级涨 HP、魔、魔防、幸，4 点 / 14 加权分）｜当前已有最佳 诅咒师（3 点 / 11 加权分｜HP、魔、魔防）；全职业上限 恶棍/飞鸵兵/天翼兵（5 点 / 16 加权分｜HP、魔、防、魔防、幸）"
         }
        ],
@@ -2587,6 +2643,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 6,
+          "levelW": 17,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 4 颗乱数（Lv18 考 Lv18 未升级·考牧师，判定值 30.83%；现在在 Lv18 用诅咒师升级涨 力、魔、速、技、防、幸，6 点 / 17 加权分）｜当前已有最佳 诅咒师/平民（6 点 / 17 加权分｜力、魔、速、技、防、幸）；全职业上限 牧师（7 点 / 21 加权分｜力、魔、速、技、防、魔防、幸）"
         },
         {
@@ -2725,6 +2789,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv18 考在 Lv18 用牧师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         }
        ],
@@ -2945,6 +3017,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv23 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -3092,6 +3172,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 9 颗乱数（Lv23 考 Lv23 未升级·考牧师，判定值 76.04%；现在在 Lv22 用牧师升级涨 魔、技、魔防、幸、魅，5 点 / 16 加权分）｜当前已有最佳 诅咒师（3 点 / 9 加权分｜魔、技、魅）；全职业上限 牧师（5 点 / 16 加权分｜魔、技、魔防、幸、魅）"
         }
        ],
@@ -3312,6 +3400,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv35 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -3437,6 +3533,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 6,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 21 颗乱数（Lv35 考 Lv35 未升级·考牧师，判定值 30.74%；现在在 Lv34 用牧师升级涨 HP、力、幸，3 点 / 6 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 6 加权分｜HP、力、幸）；全职业上限 战车兵（5 点 / 11 加权分｜HP、力、技、防、幸）"
         }
        ],
@@ -3657,6 +3761,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv27 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -3785,6 +3897,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 4,
+          "levelW": 12,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 13 颗乱数（Lv27 考 Lv27 未升级·考牧师，判定值 78.02%；现在在 Lv26 用牧师升级涨 HP、技、魔防、幸，4 点 / 12 加权分）｜当前已有最佳 诅咒师（4 点 / 12 加权分｜HP、技、魔防、幸）"
         }
        ],
@@ -4005,6 +4125,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv25 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -4144,6 +4272,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 4,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 11 颗乱数（Lv25 考 Lv25 未升级·考牧师，判定值 88.67%；现在在 Lv24 用牧师升级涨 魔、速、魔防、魅，4 点 / 13 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 13 加权分｜魔、速、魔防、魅）；全职业上限 士兵（5 点 / 15 加权分｜魔、速、防、魔防、魅）"
         }
        ],
@@ -4364,6 +4500,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv30 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -4477,6 +4621,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 4,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 16 颗乱数（Lv30 考 Lv30 未升级·考牧师，判定值 55.85%；现在在 Lv29 用诅咒师升级涨 HP、魔、防、魔防，4 点 / 13 加权分）｜当前已有最佳 诅咒师（4 点 / 13 加权分｜HP、魔、防、魔防）"
         }
        ],
@@ -4697,6 +4849,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv34 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -4823,6 +4983,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "平民",
+          "levelPts": 4,
+          "levelW": 10,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 20 颗乱数（Lv34 考 Lv34 未升级·考牧师，判定值 56.71%；现在在 Lv33 用平民升级涨 技、防、魔防、魅，4 点 / 10 加权分）｜当前已有最佳 平民（4 点 / 10 加权分｜技、防、魔防、魅）"
         }
        ],
@@ -5043,6 +5211,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv26 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -5179,6 +5355,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "平民",
+          "levelPts": 6,
+          "levelW": 17,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 12 颗乱数（Lv26 考 Lv26 未升级·考牧师，判定值 77.39%；现在在 Lv25 用平民升级涨 HP、魔、防、魔防、幸、魅，6 点 / 17 加权分）｜当前已有最佳 平民（6 点 / 17 加权分｜HP、魔、防、魔防、幸、魅）"
         }
        ],
@@ -5399,6 +5583,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv24 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -5533,6 +5725,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 6,
+          "levelW": 18,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 10 颗乱数（Lv24 考 Lv24 未升级·考牧师，判定值 17.66%；现在在 Lv23 用牧师升级涨 HP、力、魔、技、魔防、幸，6 点 / 18 加权分）｜当前已有最佳 诅咒师/平民（6 点 / 18 加权分｜HP、力、魔、技、魔防、幸）；全职业上限 士兵/弓箭手/重装步兵（7 点 / 20 加权分｜HP、力、魔、技、防、魔防、幸）"
         }
        ],
@@ -5753,6 +5953,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv28 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -5913,6 +6121,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 5,
+          "levelW": 17,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 14 颗乱数（Lv28 考 Lv28 未升级·考牧师，判定值 97.82%；现在在 Lv27 用牧师升级涨 HP、魔、技、魔防、幸、魅，6 点 / 18 加权分）｜当前已有最佳 诅咒师（5 点 / 17 加权分｜HP、魔、技、魔防、幸）；全职业上限 天翼兵/牧师（6 点 / 18 加权分｜HP、魔、技、魔防、幸、魅）"
         }
        ],
@@ -6133,6 +6349,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv29 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -6253,6 +6477,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 5,
+          "levelW": 17,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 15 颗乱数（Lv29 考 Lv29 未升级·考牧师，判定值 35.1%；现在在 Lv28 用牧师升级涨 HP、魔、技、魔防、幸，5 点 / 17 加权分）｜当前已有最佳 诅咒师（5 点 / 17 加权分｜HP、魔、技、魔防、幸）"
         }
        ],
@@ -6473,6 +6705,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv32 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -6617,6 +6857,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 4,
+          "levelW": 14,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 18 颗乱数（Lv32 考 Lv32 未升级·考牧师，判定值 84.66%；现在在 Lv31 用牧师升级涨 魔、速、技、幸，4 点 / 14 加权分）｜当前已有最佳 诅咒师/平民（4 点 / 14 加权分｜魔、速、技、幸）；全职业上限 土匪/斗拳手（6 点 / 18 加权分｜HP、魔、速、技、防、幸）"
         }
        ],
@@ -6837,6 +7085,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv31 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -6973,6 +7229,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 5,
+          "levelW": 15,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 17 颗乱数（Lv31 考 Lv31 未升级·考牧师，判定值 46.77%；现在在 Lv30 用牧师升级涨 HP、魔、技、魔防、幸、魅，6 点 / 18 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 15 加权分｜HP、魔、技、魔防、魅）；全职业上限 牧师（6 点 / 18 加权分｜HP、魔、技、魔防、幸、魅）"
         }
        ],
@@ -7193,6 +7457,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 3,
+          "levelW": 9,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（现在 Lv19 未升级·考牧师，判定值 45.18%；Lv33 考在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
         },
         {
@@ -7323,6 +7595,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "诅咒师",
+          "levelPts": 6,
+          "levelW": 18,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 19 颗乱数（Lv33 考 Lv33 未升级·考牧师，判定值 85.87%；现在在 Lv32 用牧师升级涨 HP、魔、技、魔防、幸、魅，6 点 / 18 加权分）｜当前已有最佳 诅咒师/平民（6 点 / 18 加权分｜HP、魔、技、魔防、幸、魅）；全职业上限 士兵/重装步兵/斗拳手（7 点 / 20 加权分｜HP、魔、技、防、魔防、幸、魅）"
         }
        ],
@@ -7504,6 +7784,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（现在路线 Lv19 未升级·考牧师，判定值 45.18%；考斗拳手在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
       },
       {
@@ -7641,6 +7929,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 5,
+        "levelW": 12,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考斗拳手 Lv20 未升级·考斗拳手，判定值 6.15%；现在路线在 Lv19 用牧师升级涨 HP、力、魔、技、幸、魅，6 点 / 15 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 12 加权分｜HP、力、魔、技、魅）；全职业上限 萨满巫师/牧师（6 点 / 15 加权分｜HP、力、魔、技、幸、魅）"
       }
      ],
@@ -7824,6 +8120,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（现在路线 Lv19 未升级·考牧师，判定值 45.18%；考重装步兵在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
       },
       {
@@ -7961,6 +8265,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 5,
+        "levelW": 12,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考重装步兵 Lv20 未升级·考重装步兵，判定值 6.15%；现在路线在 Lv19 用牧师升级涨 HP、力、魔、技、幸、魅，6 点 / 15 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 12 加权分｜HP、力、魔、技、魅）；全职业上限 萨满巫师/牧师（6 点 / 15 加权分｜HP、力、魔、技、幸、魅）"
       }
      ],
@@ -8144,6 +8456,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（现在路线 Lv19 未升级·考牧师，判定值 45.18%；考土匪在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
       },
       {
@@ -8281,6 +8601,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 5,
+        "levelW": 12,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考土匪 Lv20 未升级·考土匪，判定值 6.15%；现在路线在 Lv19 用牧师升级涨 HP、力、魔、技、幸、魅，6 点 / 15 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 12 加权分｜HP、力、魔、技、魅）；全职业上限 萨满巫师/牧师（6 点 / 15 加权分｜HP、力、魔、技、幸、魅）"
       }
      ],
@@ -8508,6 +8836,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（现在路线 Lv19 未升级·考牧师，判定值 45.18%；考天翼兵在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
       },
       {
@@ -8645,6 +8981,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 5,
+        "levelW": 12,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考天翼兵 Lv20 未升级·考天翼兵，判定值 6.15%；现在路线在 Lv19 用牧师升级涨 HP、力、魔、技、幸、魅，6 点 / 15 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 12 加权分｜HP、力、魔、技、魅）；全职业上限 萨满巫师/牧师（6 点 / 15 加权分｜HP、力、魔、技、幸、魅）"
       }
      ],
@@ -8828,6 +9172,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（现在路线 Lv19 未升级·考牧师，判定值 45.18%；考弓箭手在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
       },
       {
@@ -8965,6 +9317,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 5,
+        "levelW": 12,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考弓箭手 Lv20 未升级·考弓箭手，判定值 6.15%；现在路线在 Lv19 用牧师升级涨 HP、力、魔、技、幸、魅，6 点 / 15 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 12 加权分｜HP、力、魔、技、魅）；全职业上限 萨满巫师/牧师（6 点 / 15 加权分｜HP、力、魔、技、幸、魅）"
       }
      ],
@@ -9148,6 +9508,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（现在路线 Lv19 未升级·考牧师，判定值 45.18%；考恶棍在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
       },
       {
@@ -9285,6 +9653,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 5,
+        "levelW": 12,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考恶棍 Lv20 未升级·考恶棍，判定值 6.15%；现在路线在 Lv19 用牧师升级涨 HP、力、魔、技、幸、魅，6 点 / 15 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 12 加权分｜HP、力、魔、技、魅）；全职业上限 萨满巫师/牧师（6 点 / 15 加权分｜HP、力、魔、技、幸、魅）"
       }
      ],
@@ -9468,6 +9844,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（现在路线 Lv19 未升级·考牧师，判定值 45.18%；考骑甲鸵兵在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
       },
       {
@@ -9605,6 +9989,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 5,
+        "levelW": 12,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考骑甲鸵兵 Lv20 未升级·考骑甲鸵兵，判定值 6.15%；现在路线在 Lv19 用牧师升级涨 HP、力、魔、技、幸、魅，6 点 / 15 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 12 加权分｜HP、力、魔、技、魅）；全职业上限 萨满巫师/牧师（6 点 / 15 加权分｜HP、力、魔、技、幸、魅）"
       }
      ],
@@ -9788,6 +10180,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（现在路线 Lv19 未升级·考牧师，判定值 45.18%；考萨满巫师在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
       },
       {
@@ -9925,6 +10325,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 5,
+        "levelW": 12,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考萨满巫师 Lv20 未升级·考萨满巫师，判定值 6.15%；现在路线在 Lv19 用牧师升级涨 HP、力、魔、技、幸、魅，6 点 / 15 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 12 加权分｜HP、力、魔、技、魅）；全职业上限 萨满巫师/牧师（6 点 / 15 加权分｜HP、力、魔、技、幸、魅）"
       }
      ],
@@ -10108,6 +10516,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（现在路线 Lv19 未升级·考牧师，判定值 45.18%；考轻骑兵在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
       },
       {
@@ -10245,6 +10661,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 5,
+        "levelW": 12,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考轻骑兵 Lv20 未升级·考轻骑兵，判定值 6.15%；现在路线在 Lv19 用牧师升级涨 HP、力、魔、技、幸、魅，6 点 / 15 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 12 加权分｜HP、力、魔、技、魅）；全职业上限 萨满巫师/牧师（6 点 / 15 加权分｜HP、力、魔、技、幸、魅）"
       }
      ],
@@ -10428,6 +10852,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 3,
+        "levelW": 9,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 5 颗乱数（现在路线 Lv19 未升级·考牧师，判定值 45.18%；考剑客在 Lv19 用诅咒师升级涨 防、魔防、幸，3 点 / 9 加权分）｜当前已有最佳 诅咒师/平民（3 点 / 9 加权分｜防、魔防、幸）；全职业上限 土匪/斗拳手（5 点 / 12 加权分｜HP、力、防、魔防、幸）"
       },
       {
@@ -10565,6 +10997,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 5,
+        "levelW": 12,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考剑客 Lv20 未升级·考剑客，判定值 6.15%；现在路线在 Lv19 用牧师升级涨 HP、力、魔、技、幸、魅，6 点 / 15 加权分）｜当前已有最佳 诅咒师/平民（5 点 / 12 加权分｜HP、力、魔、技、魅）；全职业上限 萨满巫师/牧师（6 点 / 15 加权分｜HP、力、魔、技、幸、魅）"
       }
      ],

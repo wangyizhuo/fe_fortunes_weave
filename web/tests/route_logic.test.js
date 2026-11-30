@@ -38,6 +38,21 @@ test("walk tracks exam acquisition, level progression, and done states", () => {
   assert.equal(w.rows[0].fail, false);
   assert.equal(w.rows[1].missing, undefined);
   assert.equal(RL.eqName(w.rows[1]), "恶棍 / 剑客");
+  // 跨阶级（中级+初级+基础）所有成长相同的已有职业都应完整列出（如努蒂奴 重装步兵 / 飞鸵兵 / 平民）
+  const crossTierRow = {
+    choice: "重装步兵",
+    ownedBefore: ["重装步兵", "飞鸵兵", "平民"],
+    s: { cls: "重装步兵", eq: ["重装步兵", "飞鸵兵", "平民"] },
+    r: { exam: false, classes: ["重装步兵", "飞鸵兵", "平民", "斗士"], owned: [true, true, true, false] },
+  };
+  assert.equal(RL.eqName(crossTierRow), "重装步兵 / 飞鸵兵 / 平民");
+  const manualPickRow = {
+    choice: "飞鸵兵",
+    ownedBefore: ["重装步兵", "飞鸵兵", "平民"],
+    s: { cls: "重装步兵", eq: ["重装步兵"] },
+    r: { exam: false, classes: ["重装步兵", "飞鸵兵", "平民", "斗士"], owned: [true, true, true, false] },
+  };
+  assert.equal(RL.eqName(manualPickRow), "飞鸵兵 / 重装步兵 / 平民");
 });
 
 test("walk flags missing class when exam fails via user-entered low chance", () => {

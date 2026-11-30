@@ -160,3 +160,17 @@ test("buildFetopMapUrl generates chapter, fame, focus pin, material JP, and sear
   const qUrl = EL.buildFetopMapUrl({ routeKey: "cai", fame: 4, material: "槟迦舍" });
   assert.match(qUrl, /chapter=%E3%82%AB%E3%82%A4&fame=4&q=%E6%A7%9F%E8%BF%A6%E8%88%8D&scope=current$/);
 });
+
+test("zoomViewBoxAtPoint zooms around cursor focus and clamps within map bounds", () => {
+  const start = [200, 200, 2000, 1500];
+  // 以画布中心 (0.5, 0.5) 放大一倍 (factor=0.5) -> 焦点 (1200, 950) 保持不变
+  const zin = EL.zoomViewBoxAtPoint(start, 0.5, 0.5, 0.5, 3328, 2560);
+  assert.deepEqual(zin, [700, 575, 1000, 750]);
+  // 极端放大钳制到最小宽度 520
+  const zmin = EL.zoomViewBoxAtPoint(start, 0.05, 0.5, 0.5, 3328, 2560);
+  assert.ok(zmin[2] >= 520 && zmin[3] >= 400);
+  // 极端缩小钳制到整张地图尺寸且起点不小于 0
+  const zmax = EL.zoomViewBoxAtPoint(start, 10, 0.2, 0.8, 3328, 2560);
+  assert.ok(zmax[0] >= 0 && zmax[1] >= 0);
+  assert.ok(zmax[0] + zmax[2] <= 3328 && zmax[1] + zmax[3] <= 2560);
+});

@@ -46,8 +46,18 @@
   }
 
   function eqName(row) {
+    if (!row || (row.r && row.r.exam)) return row ? row.choice : "";
     if (row.choice === row.s.cls && row.s.eq && row.s.eq.length > 1) {
       return [row.s.cls, ...row.s.eq.filter(k => k !== row.s.cls)].join(" / ");
+    }
+    if (row.r && Array.isArray(row.r.classes) && row.r.classes.length > 1) {
+      const ownedSet = new Set(row.ownedBefore || []);
+      const eqOwned = row.r.classes.filter((k, i) =>
+        k === row.choice || ownedSet.has(k) || (row.r.owned && row.r.owned[i])
+      );
+      if (eqOwned.length > 1) {
+        return [row.choice, ...eqOwned.filter(k => k !== row.choice)].join(" / ");
+      }
     }
     return row.choice;
   }

@@ -1209,6 +1209,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "重装步兵",
+        "levelPts": 3,
+        "levelW": 6,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考土匪 Lv21 未升级·考土匪，判定值 71.63%；现在路线在 Lv21 用重装步兵升级涨 防、幸、魅，3 点 / 6 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（3 点 / 6 加权分｜防、幸、魅）"
       }
      ],
@@ -1363,6 +1371,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "重装步兵",
+        "levelPts": 3,
+        "levelW": 6,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 6 颗乱数（考骑甲鸵兵 Lv21 未升级·考骑甲鸵兵，判定值 71.63%；现在路线在 Lv21 用重装步兵升级涨 防、幸、魅，3 点 / 6 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（3 点 / 6 加权分｜防、幸、魅）"
       }
      ],
@@ -1521,6 +1537,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "重装步兵",
+        "levelPts": 4,
+        "levelW": 14,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 8 颗乱数（考剑客 Lv23 未升级·考剑客，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],
@@ -1679,6 +1703,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "重装步兵",
+        "levelPts": 4,
+        "levelW": 14,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 8 颗乱数（考弓箭手 Lv23 未升级·考弓箭手，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],
@@ -1837,6 +1869,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "重装步兵",
+        "levelPts": 4,
+        "levelW": 14,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 8 颗乱数（考恶棍 Lv23 未升级·考恶棍，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],
@@ -1995,6 +2035,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "重装步兵",
+        "levelPts": 4,
+        "levelW": 14,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 8 颗乱数（考斗拳手 Lv23 未升级·考斗拳手，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],
@@ -2153,6 +2201,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "重装步兵",
+        "levelPts": 4,
+        "levelW": 14,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 8 颗乱数（考轻骑兵 Lv23 未升级·考轻骑兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],
@@ -2311,6 +2367,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "重装步兵",
+        "levelPts": 4,
+        "levelW": 14,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 8 颗乱数（考战车兵 Lv23 未升级·考战车兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],
@@ -2469,6 +2533,14 @@
          ]
         }
        ],
+       "promoFloorVsLevel": {
+        "levelCls": "重装步兵",
+        "levelPts": 4,
+        "levelW": 14,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
        "line": "第 8 颗乱数（考天翼兵 Lv23 未升级·考天翼兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],

@@ -143,6 +143,36 @@
   }
 
   /**
+   * 围绕画布内相对焦点 (relX, relY ∈ [0, 1]) 缩放 SVG viewBox，严格钳制在底图尺寸与最小视野内。
+   * factor < 1 为放大（zoom in），factor > 1 为缩小（zoom out）。
+   */
+  function zoomViewBoxAtPoint(curBox, factor, relX, relY, mapW, mapH, minW = 520, minH = 400) {
+    const mw = mapW || 3328;
+    const mh = mapH || 2560;
+    const vb = Array.isArray(curBox) && curBox.length === 4 ? curBox : [210, 230, 2900, 2100];
+    const [vx, vy, vw, vh] = vb;
+    const rx = Math.max(0, Math.min(1, Number.isFinite(relX) ? relX : 0.5));
+    const ry = Math.max(0, Math.min(1, Number.isFinite(relY) ? relY : 0.5));
+    const aspect = vw > 0 && vh > 0 ? vw / vh : mw / mh;
+    const safeFactor = Number.isFinite(factor) && factor > 0 ? factor : 1;
+    let nw = Math.max(minW, Math.min(mw, vw * safeFactor));
+    let nh = Math.max(minH, Math.min(mh, nw / aspect));
+    if (nh > mh) {
+      nh = mh;
+      nw = Math.min(mw, nh * aspect);
+    }
+    if (nw > mw) {
+      nw = mw;
+      nh = Math.min(mh, nw / aspect);
+    }
+    const focusX = vx + rx * vw;
+    const focusY = vy + ry * vh;
+    const nx = Math.max(0, Math.min(mw - nw, focusX - rx * nw));
+    const ny = Math.max(0, Math.min(mh - nh, focusY - ry * nh));
+    return [Math.round(nx), Math.round(ny), Math.round(nw), Math.round(nh)];
+  }
+
+  /**
    * 生成独立可离线打开的标记地图 HTML 文档（带高显眼 SVG 标号、图例与清单）。
    */
   function buildStandaloneMapHtml(opts) {
@@ -262,6 +292,7 @@
     summarizeExplore,
     extractFwCollectItems,
     computeFitViewBox,
+    zoomViewBoxAtPoint,
     buildStandaloneMapHtml,
     findSpotByPlace,
     buildFetopMapUrl,

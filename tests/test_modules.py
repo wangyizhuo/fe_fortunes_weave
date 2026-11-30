@@ -200,22 +200,21 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["伊欧"]["tier"], "P0")
         self.assertEqual(by_name["伊欧"]["strengthTier"], "B")
         self.assertEqual(by_name["迪托利希"]["strengthTier"], "S")
-        # 其余 8 人新旧完全一致；伊欧当前执行 Lv23 考恶棍 + Lv29 考战车兵（多 1 速），对比两阶段 Lv25 考战车兵（净值 +2，速-1 防+1 魔防+1 幸-1）
+        # 其余 8 人新旧完全一致；伊欧已拍板确认 Lv25 考战车兵 + Lv27 考恶棍 + 跳过 1 次（defaultPick=old_baseline）
         for p in props:
             if p["name"] == "伊欧":
-                self.assertEqual(p["status"], "pending")
-                self.assertIsNone(p["defaultPick"])
+                self.assertEqual(p["status"], "confirmed_default")
+                self.assertEqual(p["defaultPick"], "old_baseline")
                 io_opts = {o["id"]: o for o in p["options"]}
-                self.assertEqual(io_opts["old_baseline"]["title"], "Lv23 考恶棍 + Lv29 考战车兵")
-                self.assertEqual(io_opts["new_best"]["title"], "Lv23 考恶棍 + Lv25 考战车兵")
-                self.assertIn("速-1", io_opts["new_best"]["diffVsBaseline"]["statDiffText"])
+                self.assertEqual(io_opts["old_baseline"]["title"], "Lv25 考战车兵 + Lv27 考恶棍 + 跳过 1 次")
+                self.assertEqual(io_opts["new_best"]["title"], "Lv23 考恶棍 + Lv28 考战车兵 + 跳过 1 次")
             else:
                 self.assertEqual(p["status"], "identical", f"{p['name']} 应已新旧一致")
                 self.assertEqual(p["defaultPick"], "new_best", f"{p['name']} 应默认确认 new_best")
         self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "Lv31 考恶棍")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
-        self.assertEqual(by_name["杨界"]["options"][0]["title"], "Lv21 考牧师")
+        self.assertEqual(by_name["杨界"]["options"][0]["title"], "Lv21 考牧师 + Lv25 考重装步兵")
         self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "不考新职业")
         self.assertEqual(len(by_name["努蒂奴"]["options"][0]["diffVsBaseline"]["statDiff"]), 9)
         # 直接校验 _exam_skill_details：艾丝梅拉尔达 斗拳手（8% -> 练 3 段 50%）与 努蒂奴 Lv16 已练满技能（斧 C + 重装 E+ -> 8%）

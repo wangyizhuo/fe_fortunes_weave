@@ -1357,6 +1357,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 4,
+          "levelW": 16,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 5 颗乱数（Lv24 考 Lv24 未升级·考弓箭手，判定值 11.61%；现在在 Lv24 用斗士升级涨 力、速、防、魅，4 点 / 16 加权分）｜当前已有最佳 斗士/士兵/平民（4 点 / 16 加权分｜力、速、防、魅）；全职业上限 土匪/斗拳手（5 点 / 19 加权分｜HP、力、速、防、魅）"
         }
        ],
@@ -1553,6 +1561,29 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 4,
+          "levelW": 18,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "天翼兵",
+            "tier": "中级",
+            "floorStats": [
+             "魔防+1"
+            ],
+            "floorPts": 1,
+            "floorW": 2,
+            "diffPts": -3,
+            "diffW": -16,
+            "higherThanLevel": false,
+            "canPass": true,
+            "pct": 100.0
+           }
+          ]
+         },
          "line": "第 2 颗乱数（Lv21 考 Lv21 未升级·考弓箭手，判定值 32.78%；现在在 Lv21 用斗士升级涨 HP、力、技、防，4 点 / 18 加权分）｜当前已有最佳 斗士/士兵/平民（4 点 / 18 加权分｜HP、力、技、防）"
         }
        ],
@@ -1756,6 +1787,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 4,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 9 颗乱数（Lv28 考 Lv28 未升级·考弓箭手，判定值 35.42%；现在在 Lv28 用斗士升级涨 力、魔、速、魔防，4 点 / 13 加权分）｜当前已有最佳 斗士/平民（4 点 / 13 加权分｜力、魔、速、魔防）"
         }
        ],
@@ -1958,6 +1997,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 4,
+          "levelW": 14,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 6 颗乱数（Lv25 考 Lv25 未升级·考弓箭手，判定值 34.11%；现在在 Lv25 用斗士升级涨 HP、力、魔、防，4 点 / 14 加权分）｜当前已有最佳 斗士/士兵/平民（4 点 / 14 加权分｜HP、力、魔、防）；全职业上限 弓箭手/剑客/猎兵（5 点 / 19 加权分｜HP、力、魔、速、防）"
         }
        ],
@@ -2169,6 +2216,29 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "士兵",
+          "levelPts": 5,
+          "levelW": 20,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "天翼兵",
+            "tier": "中级",
+            "floorStats": [
+             "魔防+1"
+            ],
+            "floorPts": 1,
+            "floorW": 2,
+            "diffPts": -4,
+            "diffW": -18,
+            "higherThanLevel": false,
+            "canPass": true,
+            "pct": 100.0
+           }
+          ]
+         },
          "line": "第 4 颗乱数（Lv23 考 Lv23 未升级·考弓箭手，判定值 10.7%；现在在 Lv23 用士兵升级涨 HP、力、技、防、魔防，5 点 / 20 加权分）｜当前已有最佳 士兵（5 点 / 20 加权分｜HP、力、技、防、魔防）"
         }
        ],
@@ -2369,6 +2439,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 3,
+          "levelW": 11,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 11 颗乱数（Lv29 考 Lv29 未升级·考弓箭手，判定值 34.57%；现在在 Lv29 用弓箭手升级涨 力、速、技、魅，4 点 / 16 加权分）｜当前已有最佳 斗士/士兵/平民（3 点 / 11 加权分｜力、技、魅）；全职业上限 弓箭手/剑客/猎兵（4 点 / 16 加权分｜力、速、技、魅）"
         }
        ],
@@ -2614,6 +2692,29 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 6,
+          "levelW": 22,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "天翼兵",
+            "tier": "中级",
+            "floorStats": [
+             "魔防+2"
+            ],
+            "floorPts": 2,
+            "floorW": 4,
+            "diffPts": -4,
+            "diffW": -18,
+            "higherThanLevel": false,
+            "canPass": true,
+            "pct": 100.0
+           }
+          ]
+         },
          "line": "第 1 颗乱数（Lv20 考 Lv20 未升级·考弓箭手，判定值 54.53%；现在在 Lv20 用斗士升级涨 HP、力、速、技、魔防、幸，6 点 / 22 加权分）｜当前已有最佳 士兵（6 点 / 22 加权分｜HP、速、技、防、魔防、幸）；全职业上限 重装步兵/土匪/斗拳手（7 点 / 27 加权分｜HP、力、速、技、防、魔防、幸）"
         }
        ],
@@ -2810,6 +2911,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 4,
+          "levelW": 18,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 7 颗乱数（Lv26 考 Lv26 未升级·考弓箭手，判定值 39.93%；现在在 Lv26 用斗士升级涨 HP、力、技、防，4 点 / 18 加权分）｜当前已有最佳 斗士/士兵/平民（4 点 / 18 加权分｜HP、力、技、防）"
         }
        ],
@@ -3036,6 +3145,29 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "平民",
+          "levelPts": 6,
+          "levelW": 24,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": [
+           {
+            "cls": "天翼兵",
+            "tier": "中级",
+            "floorStats": [
+             "魔防+1"
+            ],
+            "floorPts": 1,
+            "floorW": 2,
+            "diffPts": -5,
+            "diffW": -22,
+            "higherThanLevel": false,
+            "canPass": true,
+            "pct": 100.0
+           }
+          ]
+         },
          "line": "第 3 颗乱数（Lv22 考 Lv22 未升级·考弓箭手，判定值 48.51%；现在在 Lv22 用平民升级涨 HP、力、速、技、防、魅，6 点 / 24 加权分）｜当前已有最佳 平民（6 点 / 24 加权分｜HP、力、速、技、防、魅）"
         }
        ],
@@ -3243,6 +3375,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 4,
+          "levelW": 13,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 14 颗乱数（Lv32 考 Lv32 未升级·考弓箭手，判定值 69.31%；现在在 Lv32 用弓箭手升级涨 速、防、魔防、魅，4 点 / 13 加权分）｜当前已有最佳 斗士/平民（4 点 / 13 加权分｜速、防、魔防、魅）；全职业上限 土匪/斗拳手（5 点 / 16 加权分｜HP、速、防、魔防、魅）"
         }
        ],
@@ -3453,6 +3593,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "士兵",
+          "levelPts": 6,
+          "levelW": 24,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 8 颗乱数（Lv27 考 Lv27 未升级·考弓箭手，判定值 10.91%；现在在 Lv27 用士兵升级涨 HP、力、速、技、防、魅，6 点 / 24 加权分）｜当前已有最佳 士兵（6 点 / 24 加权分｜HP、力、速、技、防、魅）"
         }
        ],
@@ -3659,6 +3807,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 4,
+          "levelW": 15,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 16 颗乱数（Lv33 考 Lv33 未升级·考弓箭手，判定值 85.82%；现在在 Lv33 用弓箭手升级涨 HP、速、防、魔防，4 点 / 15 加权分）｜当前已有最佳 斗士/士兵/平民（4 点 / 15 加权分｜HP、速、防、魔防）"
         }
        ],
@@ -3865,6 +4021,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 5,
+          "levelW": 16,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 12 颗乱数（Lv30 考 Lv30 未升级·考弓箭手，判定值 28.46%；现在在 Lv30 用弓箭手升级涨 HP、力、魔、技、防、幸，6 点 / 21 加权分）｜当前已有最佳 斗士/士兵/平民（5 点 / 16 加权分｜HP、力、魔、防、幸）；全职业上限 弓箭手/剑客/猎兵（6 点 / 21 加权分｜HP、力、魔、技、防、幸）"
         }
        ],
@@ -4091,6 +4255,14 @@
            ]
           }
          ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 5,
+          "levelW": 18,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
          "line": "第 13 颗乱数（Lv31 考 Lv31 未升级·考弓箭手，判定值 70.59%；现在在 Lv31 用斗士升级涨 力、速、防、魔防、魅，5 点 / 18 加权分）｜当前已有最佳 斗士/士兵/平民（5 点 / 18 加权分｜力、速、防、魔防、魅）；全职业上限 飞鸵兵/轻骑兵/骑甲鸵兵（6 点 / 20 加权分｜力、速、防、魔防、幸、魅）"
         }
        ],

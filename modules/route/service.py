@@ -548,6 +548,8 @@ def build_route_data() -> dict[str, Any]:
             c["str0"] = p.str_start
 
             have = list(R.OWNED[name])
+            raw_cur = list(p.raw_stats) if getattr(p, "raw_stats", None) else None
+            floors_map = getattr(p, "floors", None) or {}
             lv = p.level
             for r in plan.rows:
                 exam = r.action != "升级"
@@ -565,6 +567,34 @@ def build_route_data() -> dict[str, Any]:
                     else None
                 )
                 routes = step_routes(name, p, r.step, lv, have_before)
+                pf_step = None
+                if raw_cur is not None and hasattr(p, "promo_floor_vs_level"):
+                    pf_raw = p.promo_floor_vs_level(
+                        r.step, lv, raw_cur, have_before, level_cls=(None if exam else r.cls)
+                    )
+                    if pf_raw["candidates"] or exam or roll_v < 5.0:
+                        pf_step = {
+                            "levelCls": pf_raw["levelCls"],
+                            "levelPts": pf_raw["levelPts"],
+                            "levelW": pf_raw["levelW"],
+                            "hasHigher": pf_raw["hasHigher"],
+                            "hasPassableHigher": pf_raw["hasPassableHigher"],
+                            "candidates": [
+                                {
+                                    "cls": x["cls"],
+                                    "tier": x["tier"],
+                                    "floorStats": x["floorStats"],
+                                    "floorPts": x["floorPts"],
+                                    "floorW": x["floorW"],
+                                    "diffPts": x["diffPts"],
+                                    "diffW": x["diffW"],
+                                    "higherThanLevel": x["higherThanLevel"],
+                                    "canPass": x["canPass"],
+                                    "pct": x["pct"],
+                                }
+                                for x in pf_raw["candidates"]
+                            ],
+                        }
                 c["steps"].append({
                     "routes": routes,
                     "key": str(r.step + 1),
@@ -594,24 +624,34 @@ def build_route_data() -> dict[str, Any]:
                     "trainLv": lv if exam else None,
                     "skillSummary": sk_det["skillSummary"] if sk_det else None,
                     "floor": [f"{a} {x}→{v}" for a, x, v in (r.floor or [])] if exam else None,
+                    "promoFloorVsLevel": pf_step,
                     "skipCls": r.skip_class if exam else None,
                     "skipFail": r.skip_fail if exam else None,
                     "skipLeft": r.skip_left if exam else None,
                     "skipNone": bool(r.skip_none) if exam else False,
                     "renown": (getattr(p, "renown_req", {}) or {}).get(r.cls) if exam else None,
                     "eq": (
-                        [
-                            k_
-                            for k_ in have_before
-                            if _TIER.get(k_) == _TIER.get(r.cls)
-                            and list(level_up(p.seed_at(r.step), R.data.growth(name, k_, lv), 2).gains) == list(r.gains)
-                        ]
+                        sorted(
+                            [
+                                k_
+                                for k_ in have_before
+                                if list(level_up(p.seed_at(r.step), R.data.growth(name, k_, lv), 2).gains) == list(r.gains)
+                            ],
+                            key=lambda k_: (0 if k_ == r.cls else 1, -_TIER_RANK.get(_TIER.get(k_, ""), 0)),
+                        )
                         if not exam
                         else None
                     ),
                 })
                 if not exam:
+                    if raw_cur is not None:
+                        raw_cur = [a + b for a, b in zip(raw_cur, r.gains)]
                     lv += 1
+                elif raw_cur is not None and r.cls in floors_map:
+                    fl_vec = floors_map[r.cls]
+                    for i in range(9):
+                        if fl_vec[i] > raw_cur[i]:
+                            raw_cur[i] = fl_vec[i]
 
             used = {r.cls for r in plan.rows if r.action == "升级"}
             c["trainPlan"] = [

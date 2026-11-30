@@ -514,6 +514,35 @@ def _satisfies_mid(p: Planner, targets: tuple[str, ...]) -> bool:
     return any(_TIER_RANK.get(_TIER.get(c, ""), 0) >= 2 for c in targets)
 
 
+def _promo_floor_higher_steps(
+    p: Planner,
+    cls: str,
+    n: int,
+    no_skip: set[int],
+) -> list[int]:
+    """扫描窗口前 n 步：找出所有「本步转职拿 cls 的职业保底 > 本步已有最佳职业升级」且能考过的步数。"""
+    raw = getattr(p, "raw_stats", None)
+    floors = getattr(p, "floors", None) or {}
+    if not raw or cls not in floors or cls in set(p.owned):
+        return []
+    st = list(raw)
+    owned = list(p.owned)
+    lv = p.level
+    hits: list[tuple[float, int]] = []
+    for step in range(n):
+        if p.seed_at(step) not in no_skip:
+            chk = p.promo_floor_vs_level(step, lv, st, owned, candidates=[cls])
+            if chk["hasPassableHigher"] and chk["bestPromo"]:
+                hits.append((chk["bestPromo"]["diffW"], step))
+        # 按已有最佳职业推进裸属性估计，供后续步保底比对
+        best_c = max(owned, key=lambda c: (p.result(step, lv, c)[0], sum(p.result(step, lv, c)[1])))
+        _, g = p.result(step, lv, best_c)
+        st = [a + b for a, b in zip(st, g)]
+        lv += 1
+    hits.sort(key=lambda x: (-x[0], x[1]))
+    return [step for _, step in hits]
+
+
 def _top_steps_for_class(
     p: Planner,
     cls: str,
@@ -545,7 +574,22 @@ def _top_steps_for_class(
         if ev is not None:
             scored.append((_rank_key(ev), st))
     scored.sort(key=lambda x: x[0], reverse=True)
-    return [st for _, st in scored]
+    ranked_steps = [st for _, st in scored]
+    # 保证所有「转职保底 > 本步升级」的黄金步数不会被多职业 Top-K 网格搜索剪枝掉
+    promo_steps = _promo_floor_higher_steps(p, cls, n, no_skip)
+    if promo_steps:
+        seen = set(ranked_steps[:4])
+        merged = list(ranked_steps[:4])
+        for st in promo_steps:
+            if st in ranked_steps and st not in seen:
+                merged.append(st)
+                seen.add(st)
+        for st in ranked_steps[4:]:
+            if st not in seen:
+                merged.append(st)
+                seen.add(st)
+        return merged
+    return ranked_steps
 
 
 def _search_best_class_set(
@@ -557,8 +601,8 @@ def _search_best_class_set(
 ) -> tuple[EvaluatedPlan, list[EvaluatedPlan], dict[frozenset[str], EvaluatedPlan], dict[str, list[int]]]:
     """不限制初级/中级职业数量的 Stage 1 搜索：
       1. 评估 0 额外职业（仅必考）
-      2. 全量评估所有 1 个额外职业
-      3. 对单职业 Top-6 候选两两组合评估 2 个额外职业（捕捉互补双职）
+      2. 全量评估所有 1 个额外职业（同时检查每职业在窗口内是否存在「转职保底 > 本步升级」）
+      3. 对单职业 Top-6 候选（并强制保留所有存在「转职保底 > 本步升级」的职业）两两组合评估 2 个额外职业
       4. 从当前最优集合继续贪心迭代尝试加第 3、4... 个职业，只要边际目标增量 >= min_marginal_gain 就继续扩展
       5. 反向边际检验：若去掉任意非必考职业只损失 < min_marginal_gain，则精简掉该不划算职业
     """
@@ -596,11 +640,16 @@ def _search_best_class_set(
         if ev0 is not None:
             evaluated.append(ev0)
 
+    no_skip = set(getattr(p, "no_skip_seeds", ()) or ())
+    n_scan = max_seeds if max_seeds is not None else p.n_seeds
+    promo_higher_cands: list[str] = []
     single_ranked: list[tuple[EvaluatedPlan, str]] = []
     for c in cands:
         step_hints[c] = _top_steps_for_class(
             p, c, policy, avoid_sl_warnings=avoid_sl_warnings, target_level=target_level, max_seeds=max_seeds
         )
+        if _promo_floor_higher_steps(p, c, n_scan, no_skip):
+            promo_higher_cands.append(c)
         tg = req + (c,)
         ev = eval_set(tg)
         if ev is not None:
@@ -609,8 +658,8 @@ def _search_best_class_set(
                 evaluated.append(ev)
     single_ranked.sort(key=lambda x: _rank_key(x[0]), reverse=True)
 
-    # 2 额外职业：对单职业 Top-6 候选两两组合
-    top_cands = [c for _, c in single_ranked[:6]]
+    # 2 额外职业：对单职业 Top-6 候选 + 所有存在「转职保底 > 本步升级」的职业两两组合
+    top_cands = list(dict.fromkeys([c for _, c in single_ranked[:6]] + promo_higher_cands))
     for c1, c2 in itertools.combinations(top_cands, 2):
         tg = req + (c1, c2)
         if not _satisfies_mid(p, tg):
