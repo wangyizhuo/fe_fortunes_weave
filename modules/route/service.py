@@ -229,14 +229,17 @@ def build_route_data() -> dict[str, Any]:
             lv_shot = shot.get("level")
             if lv_shot is not None and R._cut(name) is not None:
                 for st in c["steps"]:
-                    if st["src"] == "record" and not st["exam"] and st["frm"] is not None and st["frm"] >= lv_shot:
-                        st.update(
-                            exam=True,
-                            cls="",
-                            hidden=True,
-                            autoDone=True,
-                            note="按截图为准：这个乱数在截图前已经用掉，但等级没涨（当时是考试或跳过），算已完成",
-                        )
+                    if st["src"] == "record" and st["frm"] is not None and st["frm"] >= lv_shot:
+                        if not st["exam"]:
+                            st.update(
+                                exam=True,
+                                cls="",
+                                hidden=True,
+                                autoDone=True,
+                                note="按截图为准：这个乱数在截图前已经用掉，但等级没涨（当时是考试或跳过），算已完成",
+                            )
+                        else:
+                            st["autoDone"] = True
             for st in c["steps"]:
                 if st["key"] in cfg.hidden_done.get(name, []):
                     st["autoDone"] = True

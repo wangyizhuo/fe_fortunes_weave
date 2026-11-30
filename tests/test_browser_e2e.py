@@ -54,23 +54,34 @@ class TestBrowserE2E(unittest.TestCase):
         cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
         cls.thread.start()
         cls.pw = sync_playwright().start()
+        cls._launch_browser()
+
+    @classmethod
+    def _launch_browser(cls):
+        args = ["--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage", "--disable-setuid-sandbox"]
+        try:
+            cls.browser = cls.pw.chromium.launch(channel="chromium", args=args)
+        except Exception:
+            cls.browser = cls.pw.chromium.launch(args=args)
 
     @classmethod
     def tearDownClass(cls):
+        if getattr(cls, "browser", None):
+            try:
+                cls.browser.close()
+            except Exception:
+                pass
         cls.pw.stop()
         cls.httpd.shutdown()
         cls.httpd.server_close()
 
     def setUp(self):
-        args = ["--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage", "--disable-setuid-sandbox"]
-        try:
-            self.browser = self.pw.chromium.launch(channel="chromium", args=args)
-        except Exception:
-            self.browser = self.pw.chromium.launch(args=args)
+        if not getattr(self.__class__, "browser", None) or not self.__class__.browser.is_connected():
+            self.__class__._launch_browser()
+        self.browser = self.__class__.browser
 
     def tearDown(self):
-        if getattr(self, "browser", None):
-            self.browser.close()
+        pass
 
     def _new_ctx_page(self, width: int, height: int):
         ctx = self.browser.new_context(viewport={"width": width, "height": height})
@@ -80,12 +91,12 @@ class TestBrowserE2E(unittest.TestCase):
 
     def _goto_safe(self, ctx, page, url: str, on_new_page=None):
         """在容器环境中若 Chromium 渲染进程偶发崩溃，重建标签页重试导航（不吞 JS/断言错误）。"""
-        for attempt in range(3):
+        for attempt in range(5):
             try:
                 page.goto(url, wait_until="domcontentloaded")
                 return page
             except Exception as exc:
-                if "Page crashed" not in str(exc) or attempt == 2:
+                if "Page crashed" not in str(exc) or attempt == 4:
                     raise
                 try:
                     page.close()
@@ -326,6 +337,26 @@ class TestBrowserE2E(unittest.TestCase):
         }""")
         self.assertFalse(wheel_prevented, "地图滚轮事件不应被 preventDefault 拦截")
         self.assertEqual(page.locator("#expMapSvg").get_attribute("viewBox"), vb_before, "滚轮上下滚动不应改变地图缩放")
+        # 真实鼠标滚轮在地图上方上下滚动：必须正常滚动整页（scrollY 增减），且绝不缩放地图 viewBox
+        page.evaluate("document.getElementById('expMapSvg').scrollIntoView({ block: 'center', behavior: 'instant' })")
+        page.wait_for_timeout(120)
+        box = page.locator("#expMapSvg").bounding_box()
+        self.assertIsNotNone(box)
+        mx = box["x"] + box["width"] / 2
+        my = max(80, min(700, box["y"] + box["height"] / 2))
+        page.mouse.move(mx, my)
+        sy0 = page.evaluate("window.scrollY")
+        page.mouse.wheel(0, 320)
+        page.wait_for_timeout(200)
+        sy_down = page.evaluate("window.scrollY")
+        self.assertGreater(sy_down, sy0 + 50, f"在地图上向下滚轮必须正常向下滚动页面（{sy0} -> {sy_down}）")
+        page.mouse.wheel(0, -240)
+        page.wait_for_timeout(200)
+        sy_up = page.evaluate("window.scrollY")
+        self.assertLess(sy_up, sy_down - 50, f"在地图上向上滚轮必须正常向上滚动页面（{sy_down} -> {sy_up}）")
+        self.assertEqual(page.locator("#expMapSvg").get_attribute("viewBox"), vb_before, "真实滚轮上下滚页不应触发地图缩放")
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(60)
         page.click('button[data-exp-zoom="in"]')
         page.wait_for_timeout(80)
         vb_after_zoom = page.locator("#expMapSvg").get_attribute("viewBox")
@@ -792,7 +823,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotIn("下一次跳过", next_txt)
         self.assertIn("用 剑客 升级到 Lv31 停下", next_txt)
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
-        self.assertIn("现有 初8/中8/上1", next_txt)
+        self.assertIn("现有 初8/中7/上1", next_txt)
+        self.assertIn("Lv21 平民", next_txt)
         self.assertIn("中级×3", next_txt)
         self.assertIn("本乱数若升级", next_txt)
         self.assertIn("消耗乱数若升级", next_txt)
@@ -824,14 +856,14 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotIn("规划总计需要", passes_txt)
         self.assertIn("初级考试券", passes_txt)
         self.assertIn("中级考试券", passes_txt)
-        self.assertIn("需 11 · 现有 8", passes_txt)
+        self.assertIn("需 10 · 现有 7", passes_txt)
         self.assertIn("缺 3（1,500G）", passes_txt)
         self.assertIn("消耗乱数若升级（当前最佳）", passes_txt)
         self.assertIn("防 魔防 幸", passes_txt)
         self.assertIn("Lv31 后", passes_txt)
         self.assertIn("Lv21 后", passes_txt)
         self.assertIn("预留上级考试券", passes_txt)
-        self.assertIn("初 8 / 中 8 / 上 1", passes_txt)
+        self.assertIn("初 8 / 中 7 / 上 1", passes_txt)
         self.assertIn("3 张 · 1,500G", passes_txt)
 
         # 验证 #l45 视图展示伊欧上级目标「铁甲骑兵」并着「上级」紫色色标（满足 WCAG >= 4.5:1）
@@ -899,7 +931,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertGreater(page.locator("details.exam-pick-fold").count(), 0)
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         yk_txt = page.inner_text("#view")
-        self.assertIn("Lv21 考试", yk_txt)
+        self.assertIn("Lv21→22", yk_txt)
         self.assertIn("Lv25 考试", yk_txt)
         self.assertIn("重装步兵", yk_txt)
         self.assertIn("当前裸属性已超全部可考初级/中级保底线", yk_txt)
@@ -988,8 +1020,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(120)
         yk_opts_txt = page.inner_text("#view")
         self.assertNotIn("7.5 分", yk_opts_txt)
-        self.assertIn("Lv21 牧师 中级", yk_opts_txt)
-        self.assertIn("10 加权分", yk_opts_txt)
+        self.assertIn("Lv25 重装步兵 中级", yk_opts_txt)
 
         # 6) 我的决定（#mine）：验证全员 9/9 新旧一致排序同序、备注改动需显式点击确认键、Plan Mode 内联批注与持久化
         page.click('#who button[data-who=""]')
@@ -1006,7 +1037,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("新旧一致：Lv31 考恶棍", mine_txt)
         self.assertIn("新旧一致：Lv21 考天翼兵 + Lv30 考重装步兵 + 跳过 2 次", mine_txt)
         self.assertIn("新旧一致：Lv29 考弓箭手 + 跳过 1 次", mine_txt)
-        self.assertIn("新旧一致：Lv21 考牧师 + Lv25 考重装步兵", mine_txt)
+        self.assertIn("新旧一致：Lv25 考重装步兵", mine_txt)
         self.assertIn("新旧一致：不考新职业", mine_txt)
         self.assertIn("Lv25 考战车兵 + Lv27 考恶棍 + 跳过 1 次", mine_txt)
         self.assertIn("Plan Mode 批注：已开启", mine_txt)

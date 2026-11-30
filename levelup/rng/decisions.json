@@ -536,5 +536,11 @@
   "scope": "全部",
   "rule": "将「本步转职拿职业保底 vs 本步留作升级」的直接数值比较正式接入规划器（Planner.promo_floor_vs_level / two_stage_planner 保底高于升级候选步强制保留 / compare.py extraSeeds 透传 / #plan 逐级与比较明细展示），防止高保底职业或低判定值黄金步被剪枝遗漏",
   "where": "levelup/rng/planner.py#promo_floor_vs_level"
+ },
+ {
+  "date": "2026-11-29",
+  "scope": "杨界、全局构建与导出",
+  "rule": "① 推进杨界实机快照至 Lv21 平民（已完成 Lv20→21 诅咒师升级与 Lv21 考牧师，seed_index 7→9，中级考试票证 8→7，重装步兵覆盖步 7→5），名声同步为 Lv5，材料库记录洛卡×9、夏露密鲁×1；② Plan Mode 批注导出仅在路线选择与站内已确认方案有差异/备注/待选时才附带变更项，不再冗余列出一致方案；③ 修复探索地图 overscroll-behavior 导致的滚轮上下滚页失效；④ 优化 planner.py 核心热路径（提速约 20×）并升级 build_site.py（--incremental/--only）与路径感知 CI，区分纯数据记录与代码/路线构建",
+  "where": "build_site.py#build_data"
  }
 ]

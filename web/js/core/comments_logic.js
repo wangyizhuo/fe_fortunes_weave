@@ -124,16 +124,37 @@
     const comments = (o.comments || []).filter(c => o.includeResolved || !c.resolved);
     const meta = o.meta || {};
     const picksMap = o.routePicks || {};
-    const hasUserPicks = Object.values(picksMap).some(
-      v => v && (v.optionId || (v.note && String(v.note).trim()))
+    const proposals = o.proposals || [];
+    const propByName = new Map(proposals.map(p => [p && p.name, p]));
+    const hasChangedUserPicks = Object.entries(picksMap).some(([name, v]) => {
+      if (!v) return false;
+      if (v.note && String(v.note).trim()) return true;
+      if (!v.optionId) return false;
+      const pr = propByName.get(name);
+      if (pr && pr.defaultPick && v.optionId === pr.defaultPick) return false;
+      return true;
+    });
+    const hasPendingProposal = proposals.some(
+      pr => pr && !pr.defaultPick && pr.status !== "identical"
     );
-    const includePicksSection =
+    let picksExportText = "";
+    if (
       typeof o.formatRoutePicksExport === "function"
-      && (o.proposals || []).length > 0
-      && (o.includePicks === true || hasUserPicks);
+      && proposals.length > 0
+      && (o.includePicks === true || hasChangedUserPicks || hasPendingProposal)
+    ) {
+      picksExportText = String(
+        o.formatRoutePicksExport(
+          proposals,
+          picksMap,
+          o.includePicks === true ? {} : { changedOnly: true }
+        ) || ""
+      ).trim();
+    }
+    const includePicksSection = picksExportText.length > 0;
     const lines = [
       includePicksSection
-        ? "# 万紫千红 · 全站 Plan Mode 批注与路线选择导出"
+        ? "# 万紫千红 · 全站 Plan Mode 批注与路线变更导出"
         : "# 万紫千红 · 全站 Plan Mode 批注导出",
     ];
     const metaParts = [];
@@ -176,8 +197,12 @@
 
     if (includePicksSection) {
       lines.push("");
-      lines.push("## 二、当前路线方案选择汇总");
-      lines.push(o.formatRoutePicksExport(o.proposals, picksMap));
+      lines.push(
+        o.includePicks === true
+          ? "## 二、当前路线方案选择汇总"
+          : "## 二、路线方案变更（仅列与站内已确认方案不同项）"
+      );
+      lines.push(picksExportText);
     }
 
     return lines.join("\n");

@@ -1,13 +1,16 @@
-"""统一网站构建入口：彻底分离「数据生成」与「网页静态资源部署」。
+"""统一网站构建入口：彻底分离「数据生成」与「网页静态资源部署」，并支持按模块增量构建。
 
 用法：
-    python3 build_site.py              # 同时生成三大模块数据 + 部署前端静态资源
-    python3 build_site.py --data-only  # 只重算业务数据（out/data/*.json + out/page_data.json）
-    python3 build_site.py --web-only   # 只部署前端静态网页（web/ -> out/，不跑规划算法，耗时 <0.1s）
+    python3 build_site.py                      # 全量生成全部模块数据 + 部署前端静态资源
+    python3 build_site.py --incremental        # 仅重算输入文件有变化的模块（其余复用 out/data/*.json 缓存）
+    python3 build_site.py --data-only          # 只重算业务数据（out/data/*.json + out/page_data.json）
+    python3 build_site.py --only explore       # 只重算指定模块（可逗号分隔，如 explore,items），未指定模块自动复用缓存
+    python3 build_site.py --web-only           # 只部署前端静态网页（web/ -> out/，不跑规划算法，耗时 <0.1s）
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -16,7 +19,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
@@ -31,6 +34,54 @@ from modules.skills.service import build_skills_data  # noqa: E402
 
 WEB_SRC = ROOT / "web"
 DEFAULT_OUT = Path(os.environ.get("FE_OUT_DIR") or (ROOT / "out"))
+ALL_DATA_MODULES = ("affinity", "items", "explore", "classes", "skills", "route")
+
+MODULE_BUILDERS: dict[str, Callable[[], dict[str, Any]]] = {
+    "affinity": build_affinity_data,
+    "items": build_items_data,
+    "explore": build_explore_data,
+    "classes": build_classes_data,
+    "skills": build_skills_data,
+    "route": build_route_data,
+}
+
+# 每个数据模块的精确输入依赖（文件或目录），用于 --incremental SHA-256 增量判断
+MODULE_INPUT_PATHS: dict[str, tuple[str, ...]] = {
+    "affinity": ("meals", "modules/affinity"),
+    "items": ("config/items_config.json", "config/weapon_tier_ref.json", "dietrich/shops-src", "modules/items"),
+    "explore": (
+        "config/explore_config.json",
+        "config/explore_map_ref.json",
+        "config/weapon_tier_ref.json",
+        "config/route_config.json",
+        "modules/explore",
+    ),
+    "classes": (
+        "levelup/rng/fw_classes.json",
+        "levelup/rng/fw_skills.json",
+        "levelup/rng/fw_weapons.json",
+        "levelup/rng/fw_mounts.json",
+        "config/route_config.json",
+        "levelup/rng/current_stats.json",
+        "modules/classes",
+    ),
+    "skills": (
+        "levelup/rng/fw_skills.json",
+        "levelup/rng/fw_classes.json",
+        "levelup/rng/fw_characters.json",
+        "levelup/rng/growth_data.json",
+        "meals/four_routes_recruit.json",
+        "config/route_config.json",
+        "levelup/rng/current_stats.json",
+        "modules/skills",
+    ),
+    "route": (
+        "config/route_config.json",
+        "levelup/rng",
+        "levelup/观星凹点模拟备份-导入.json",
+        "modules/route",
+    ),
+}
 
 
 def _git_short_version() -> str:
@@ -52,18 +103,94 @@ def _write_json(path: Path, payload: Any) -> None:
         json.dump(payload, f, ensure_ascii=False)
 
 
-def build_data(out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
-    """数据层构建：按功能模块独立输出 JSON 数据文件（不接触任何 HTML 模板）。"""
+def _iter_input_files(rel_paths: tuple[str, ...]) -> list[Path]:
+    files: list[Path] = []
+    for rel in rel_paths:
+        p = ROOT / rel
+        if p.is_file():
+            files.append(p)
+        elif p.is_dir():
+            for child in sorted(p.rglob("*")):
+                if child.is_file() and "__pycache__" not in child.parts and child.suffix != ".pyc":
+                    files.append(child)
+    return files
+
+
+def module_fingerprint(mod: str) -> str:
+    """计算单个模块全部输入文件内容的 SHA-256 指纹，用于 --incremental 精准跳过未改动模块。"""
+    h = hashlib.sha256()
+    for p in _iter_input_files(MODULE_INPUT_PATHS[mod]):
+        rel = str(p.relative_to(ROOT))
+        h.update(rel.encode("utf-8"))
+        h.update(b"\0")
+        h.update(p.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def _load_cache_meta(cache_path: Path) -> dict[str, str]:
+    if not cache_path.exists():
+        return {}
+    try:
+        data = json.loads(cache_path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def build_data(
+    out_dir: Path = DEFAULT_OUT,
+    only_modules: list[str] | None = None,
+    incremental: bool = False,
+) -> dict[str, Any]:
+    """数据层构建：按功能模块独立输出 JSON 数据文件（不接触任何 HTML 模板）。
+
+    支持两种增量模式：
+      - only_modules=['explore']：强制只重算指定模块，其余若 out/data/<mod>.json 已存在则直接复用；
+      - incremental=True：比对每个模块的输入文件 SHA-256，仅重算有变更或缺失缓存的模块。
+    """
     t0 = time.perf_counter()
     data_dir = out_dir / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
+    cache_path = data_dir / ".build_cache.json"
+    prev_fps = _load_cache_meta(cache_path)
+    cur_fps = {m: module_fingerprint(m) for m in ALL_DATA_MODULES}
 
-    affinity = build_affinity_data()
-    items = build_items_data()
-    explore = build_explore_data()
-    classes = build_classes_data()
-    skills = build_skills_data()
-    route = build_route_data()
+    only_set = set(only_modules) if only_modules else None
+    payloads: dict[str, dict[str, Any]] = {}
+    rebuilt: list[str] = []
+    reused: list[str] = []
+
+    for mod in ALL_DATA_MODULES:
+        mod_file = data_dir / f"{mod}.json"
+        should_rebuild = True
+        if only_set is not None:
+            should_rebuild = (mod in only_set) or (not mod_file.exists())
+        elif incremental:
+            should_rebuild = (not mod_file.exists()) or (prev_fps.get(mod) != cur_fps[mod])
+
+        if should_rebuild:
+            payloads[mod] = MODULE_BUILDERS[mod]()
+            _write_json(mod_file, payloads[mod])
+            rebuilt.append(mod)
+        else:
+            payloads[mod] = json.loads(mod_file.read_text(encoding="utf-8"))
+            reused.append(mod)
+
+    affinity = payloads["affinity"]
+    items = payloads["items"]
+    explore = payloads["explore"]
+    classes = payloads["classes"]
+    skills = payloads["skills"]
+    route = payloads["route"]
+
+    # 更新已重算模块的指纹缓存（未重算但已存在的模块保留原有或当前指纹）
+    new_fps = dict(prev_fps)
+    for mod in rebuilt:
+        new_fps[mod] = cur_fps[mod]
+    for mod in reused:
+        new_fps.setdefault(mod, cur_fps[mod])
+    _write_json(cache_path, new_fps)
 
     manifest = {
         "schemaVersion": 2,
@@ -104,12 +231,6 @@ def build_data(out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
     }
 
     _write_json(data_dir / "manifest.json", manifest)
-    _write_json(data_dir / "affinity.json", affinity)
-    _write_json(data_dir / "items.json", items)
-    _write_json(data_dir / "explore.json", explore)
-    _write_json(data_dir / "classes.json", classes)
-    _write_json(data_dir / "skills.json", skills)
-    _write_json(data_dir / "route.json", route)
 
     # file:// 离线打开回退用的纯数据脚本（仍在 out/data/ 下，不注入 HTML）
     bundle_payload = {
@@ -146,8 +267,9 @@ def build_data(out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
     _write_json(out_dir / "page_data.json", compat_page_data)
 
     dt = time.perf_counter() - t0
+    mode_tag = f"rebuilt=[{','.join(rebuilt)}]" + (f" cached=[{','.join(reused)}]" if reused else "")
     print(
-        f"[data] ok ({dt:.2f}s) -> {data_dir} | "
+        f"[data] ok ({dt:.2f}s) {mode_tag} -> {data_dir} | "
         f"affinity:{len(affinity['dishes'])} dishes, "
         f"items:{items['summary']['townCount']} towns/{items['summary']['barterCount']} barter/{items['summary']['materialCount']} materials, "
         f"explore:{explore['summary']['totalSpots']} spots ({explore['summary']['routeCount']} routes), "
@@ -198,9 +320,11 @@ def build_web(out_dir: Path = DEFAULT_OUT) -> list[str]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="构建万紫千红模块化网站（数据与网页生成逻辑分离）")
+    ap = argparse.ArgumentParser(description="构建万紫千红模块化网站（数据与网页生成逻辑分离，支持按模块增量构建）")
     ap.add_argument("--data-only", action="store_true", help="只重新生成 out/data/*.json 与 page_data.json")
     ap.add_argument("--web-only", action="store_true", help="只部署前端静态文件 web/ -> out/")
+    ap.add_argument("--incremental", action="store_true", help="按输入文件 SHA-256 仅重算变更的模块，未变更模块复用缓存")
+    ap.add_argument("--only", default="", help="只重算指定数据模块（逗号分隔：affinity,items,explore,classes,skills,route）")
     ap.add_argument("--out", default=str(DEFAULT_OUT), help="输出目录（默认 out/）")
     args = ap.parse_args()
 
@@ -208,8 +332,15 @@ def main() -> None:
     if args.data_only and args.web_only:
         ap.error("--data-only 和 --web-only 不能同时使用")
 
+    only_modules: list[str] | None = None
+    if args.only.strip():
+        only_modules = [m.strip() for m in args.only.split(",") if m.strip()]
+        invalid = [m for m in only_modules if m not in ALL_DATA_MODULES]
+        if invalid:
+            ap.error(f"未知模块：{invalid}，可选：{list(ALL_DATA_MODULES)}")
+
     if not args.web_only:
-        build_data(out_dir)
+        build_data(out_dir, only_modules=only_modules, incremental=args.incremental)
     if not args.data_only:
         build_web(out_dir)
 
