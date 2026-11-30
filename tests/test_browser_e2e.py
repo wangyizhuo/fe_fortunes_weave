@@ -653,6 +653,20 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertEqual(direct_names, ["迪托利希", "伊欧", "法毕欧", "奇洛伊卡", "杨界", "努蒂奴", "乌尔坦德"])
         self.assertEqual(set(imm_names) & set(direct_names), set(), "同一角色绝不能同时出现在两个表格")
         self.assertEqual(next(r["tier"] for r in direct_rows if r["name"] == "伊欧"), "P0")
+        # 验证「立刻要做」列在升级步骤（含先转职后升级与可直接升级）均展示升级数值
+        next_gains = page.evaluate("""() => {
+            const out = {};
+            document.querySelectorAll('#sec-next-overview tr[data-next-row]').forEach(tr => {
+                const g = tr.querySelector('[data-next-gains]');
+                if (g) out[tr.dataset.nextRow] = g.textContent.trim();
+            });
+            return out;
+        }""")
+        self.assertIn("米迦艾拉", next_gains, "先转职后升级的米迦艾拉应在「立刻要做」展示升级数值")
+        self.assertIn("HP 力 速 技 魔防 幸", next_gains["米迦艾拉"])
+        self.assertIn("伊欧", next_gains, "可直接升级的伊欧应在「立刻要做」展示升级数值")
+        self.assertIn("速 技 魔防", next_gains["伊欧"])
+        self.assertEqual(len(next_gains), 8, "除艾丝梅拉尔达先考试外，其余 8 位升级角色均应展示升级数值")
         # 回归守卫 1：验证路线规划职业阶级色标图例、升级与考试职业均着区分色，且每个阶级徽章满足 WCAG AA >= 4.5:1 对比度
         tier_audit = page.evaluate("""() => {
             const parseRgb = s => {
