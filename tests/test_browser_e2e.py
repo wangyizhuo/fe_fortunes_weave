@@ -902,8 +902,35 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("转职与考试数据一览", page.inner_text("#sec-steps-dietrich"))
         self.assertIn("剩余升级合计", page.inner_text("#sec-steps-dietrich"))
         self.assertIn("终点 Lv37", page.inner_text("#sec-steps-dietrich"))
+        # 验证「▸ 其他职业 / 转职」位于职业列左侧，且点击单行（升级步 / Lv31 考试步）与一键展开后 16 列列宽零重排（0px 变化）
+        pos_and_widths_before = page.evaluate("""() => {
+          const tbl = document.querySelector('#sec-steps-dietrich table.plan-matrix');
+          const ths = [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')];
+          const tr = tbl.querySelector('tbody.step-grp:not(.done) tr.step-main');
+          const tog = tr.querySelector('[data-step-toggle]').getBoundingClientRect();
+          const cls = tr.querySelector('td.c-cls').getBoundingClientRect();
+          return {
+            widths: ths.map(th => Math.round(th.getBoundingClientRect().width * 10) / 10),
+            togLeft: tog.left,
+            clsLeft: cls.left,
+          };
+        }""")
+        self.assertEqual(len(pos_and_widths_before["widths"]), 16)
+        self.assertLess(pos_and_widths_before["togLeft"], pos_and_widths_before["clsLeft"], "展开按钮应位于职业列左侧")
+        page.locator("#sec-steps-dietrich tbody.step-grp.isx [data-step-toggle]").first.click()
+        page.wait_for_timeout(80)
+        widths_after_exam = page.evaluate("""() => {
+          const tbl = document.querySelector('#sec-steps-dietrich table.plan-matrix');
+          return [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
+        }""")
+        self.assertEqual(widths_after_exam, pos_and_widths_before["widths"], f"点击考试行展开后 table.plan-matrix 不得重排: {widths_after_exam} vs {pos_and_widths_before['widths']}")
         page.click('button[data-expand-all]')
         page.wait_for_timeout(100)
+        widths_after_all = page.evaluate("""() => {
+          const tbl = document.querySelector('#sec-steps-dietrich table.plan-matrix');
+          return [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
+        }""")
+        self.assertEqual(widths_after_all, pos_and_widths_before["widths"], f"展开所有等级后 table.plan-matrix 不得重排: {widths_after_all} vs {pos_and_widths_before['widths']}")
         # 验证展开其他职业后：已有与要先考试分处不同行、已有在前、且每行内职业按阶级降序排列
         alt_split_chk = page.evaluate("""() => {
           const order = { "神将": 6, "最上级": 5, "上级": 4, "中级": 3, "初级": 2, "基础": 1 };
@@ -978,11 +1005,40 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(80)
         self.assertEqual(page.locator('table.plan-matrix button[data-confirm-ok]').count(), 0)
 
-        # 聚焦法毕欧并切到「🎯 考试值不值与改考对比」验证「改考其他单中级对比（替换 萨满巫师）」
+        # 切到「📈 推荐路线与能力」验证 #sec-stats-dietrich（含上级）与 #sec-stats-esmeralda（<Lv35 不含上级）三行成长率
+        page.click('.plan-sec-bar button[data-plan-sec="route"]')
+        page.wait_for_timeout(120)
+        dt_stats_txt = page.inner_text("#sec-stats-dietrich")
+        self.assertIn("角色本身成长", dt_stats_txt)
+        self.assertIn("415%", dt_stats_txt)
+        self.assertIn("单项最高（已有+已规划）", dt_stats_txt)
+        self.assertIn("单项最高（理论上限）", dt_stats_txt)
+        self.assertIn("≤Lv37 含上级", dt_stats_txt)
+        self.assertIn("勇士", dt_stats_txt)
+        self.assertIn("狙击手", dt_stats_txt)
+        page.click('#who button[data-who="esmeralda"]')
+        page.wait_for_timeout(120)
+        es_stats_txt = page.inner_text("#sec-stats-esmeralda")
+        self.assertIn("≤Lv34 不含上级", es_stats_txt)
+        self.assertIn("土匪", es_stats_txt)
+        self.assertNotIn("狙击手", es_stats_txt, "终点 Lv34 不应计入 Lv35 上级职业狙击手")
+
+        # 聚焦法毕欧并切到「🎯 考试值不值与改考对比」验证「改考其他单中级对比（替换 萨满巫师）」及展开乱数详情零重排
         page.click('#who button[data-who="fabio"]')
         page.click('.plan-sec-bar button[data-plan-sec="exam"]')
         page.wait_for_timeout(120)
         self.assertIn("改考其他单中级对比（替换 萨满巫师", page.inner_text("#view"))
+        var_reflow_chk = page.evaluate("""() => {
+          const tbl = document.querySelector('#sec-altmid-fabio table.plan-var-tbl');
+          if (!tbl) return null;
+          const measure = () => [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
+          const before = measure();
+          tbl.querySelectorAll('details').forEach(d => { d.open = true; });
+          const after = measure();
+          return { before, after };
+        }""")
+        self.assertIsNotNone(var_reflow_chk)
+        self.assertEqual(var_reflow_chk["after"], var_reflow_chk["before"], f"展开改考对比表乱数详情后不得重排: {var_reflow_chk}")
 
         # 切回「📋 逐级路线和所有选择（可以改）」聚焦努蒂奴验证：跨阶级多个已有职业成长完全相同时全部列出（如 重装步兵 / 飞鸵兵 / 平民）
         page.click('.plan-sec-bar button[data-plan-sec="steps"]')
@@ -1110,6 +1166,18 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('#who button[data-who="michaela"]')
         page.click('#routeTabs a[data-v="opts"]')
         page.wait_for_timeout(150)
+        opts_reflow_chk = page.evaluate("""() => {
+          document.querySelectorAll('#view details.char').forEach(d => { d.open = true; });
+          const tbl = document.querySelector('#view table.opts-tbl');
+          if (!tbl) return null;
+          const measure = () => [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
+          const before = measure();
+          tbl.querySelectorAll('details').forEach(d => { d.open = true; });
+          const after = measure();
+          return { before, after };
+        }""")
+        self.assertIsNotNone(opts_reflow_chk)
+        self.assertEqual(opts_reflow_chk["after"], opts_reflow_chk["before"], f"#opts 主表展开内部详情后不得重排: {opts_reflow_chk}")
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         opts_txt = page.inner_text("#view")
         self.assertNotIn("→45 额外影响", opts_txt)

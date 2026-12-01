@@ -880,6 +880,90 @@ test("sortClassesByTier and buildStepMatrixData altRows separate owned vs need r
 
   // passExams 也按阶级从高到低排序（上级 侍道 -> 中级 恶棍 -> 初级 斗士，已有的斗士会被过滤掉）
   assert.deepEqual(s0.passExams.map(e => e.cls), ["侍道", "恶棍"]);
+  // 未考行自动附带本步可考摘要 passInfo（重装步兵本步不在 passExams 中故为 null；侍道/恶棍命中高成功率项）
+  assert.equal(s0.altRows[1].passInfo, null);
+  assert.ok(s0.altRows[2].passInfo);
+  assert.equal(s0.altRows[2].passInfo.cls, "恶棍");
+  assert.equal(s0.altRows[2].passInfo.pct, 95);
+  assert.equal(s0.altRows[2].passInfo.count, 2);
+});
+
+test("computeCharGrowthSummary computes personal, plannedMax, and level/sex/route-gated theoreticalMax", () => {
+  const classesList = [
+    { name: "平民", tier: "基础", growth: { hp: 0, str: 0, mag: 0, spd: 0, dex: 0, def: 0, res: 0, lck: 0, cha: 0 } },
+    { name: "斗士", tier: "初级", growth: { hp: 10, str: 10, mag: 0, spd: 0, dex: 0, def: 0, res: 0, lck: 0, cha: 0 } },
+    { name: "士兵", tier: "初级", growth: { hp: 10, str: 0, mag: 0, spd: 0, dex: 5, def: 10, res: 0, lck: 0, cha: 0 } },
+    { name: "剑客", tier: "中级", growth: { hp: 10, str: 5, mag: 0, spd: 15, dex: 10, def: 0, res: 0, lck: 5, cha: 5 } },
+    { name: "恶棍", tier: "中级", growth: { hp: 10, str: 5, mag: 0, spd: 10, dex: 10, def: 0, res: 5, lck: 5, cha: 5 } },
+    { name: "土匪", tier: "中级", growth: { hp: 20, str: 15, mag: 0, spd: 0, dex: 0, def: 0, res: 0, lck: 0, cha: 0 } },
+    { name: "天翼兵", tier: "中级", limit: "女性", growth: { hp: 10, str: 0, mag: 0, spd: 15, dex: 0, def: 0, res: 15, lck: 10, cha: 5 } },
+    { name: "侍道", tier: "上级", growth: { hp: 15, str: 10, mag: 0, spd: 15, dex: 15, def: 0, res: 0, lck: 5, cha: 5 } },
+    { name: "勇士", tier: "上级", growth: { hp: 20, str: 20, mag: 0, spd: 5, dex: 5, def: 5, res: 0, lck: 0, cha: 0 } },
+    { name: "狙击手", tier: "上级", growth: { hp: 10, str: 10, mag: 0, spd: 5, dex: 20, def: 0, res: 0, lck: 10, cha: 5 } },
+    { name: "铁甲骑兵", tier: "上级", unlock: "赛奥朵拉篇", growth: { hp: 30, str: 30, mag: 0, spd: 0, dex: 0, def: 30, res: 0, lck: 0, cha: 0 } },
+    { name: "刀剑将领", tier: "最上级", unlock: "救世篇", growth: { hp: 25, str: 25, mag: 0, spd: 25, dex: 25, def: 15, res: 10, lck: 10, cha: 10 } },
+  ];
+
+  // 1) 男性 Lv37（>= Lv35 计入迪线可解锁上级，排除女性限定天翼兵、他线铁甲骑兵与救世篇刀剑将领）
+  const dietrich = {
+    name: "迪托利希",
+    level: 24,
+    planTo: 37,
+    owned: ["剑客", "斗士", "士兵", "平民"],
+    classChoices: ["恶棍", "土匪"],
+    growth: [50, 45, 30, 50, 60, 40, 30, 50, 60],
+    weights: [2, 5, 1, 5, 5, 3, 3, 2, 1],
+    route: [["exam", "恶棍", 81.24]],
+  };
+  const gsD = RL.computeCharGrowthSummary(dietrich, { endLevel: 37, ci: { owned: dietrich.owned }, rows: [{ r: { exam: true, examCls: "恶棍" } }] }, classesList);
+  assert.equal(gsD.personalTotal, 415);
+  assert.equal(gsD.includesAdv, true);
+  assert.equal(gsD.isFemale, false);
+  assert.equal(gsD.scopeShort, "≤Lv37 含上级");
+  assert.deepEqual(gsD.plannedPool, ["剑客", "斗士", "士兵", "平民", "恶棍"]);
+  // 力：已有+已规划最高 55%(斗士)，理论上限 65%(勇士，排除他线铁甲骑兵与最上级刀剑将领)
+  assert.equal(gsD.plannedMax[1].val, 55);
+  assert.equal(gsD.plannedMax[1].topClass, "斗士");
+  assert.equal(gsD.plannedMax[1].atCap, false);
+  assert.equal(gsD.theoreticalMax[1].val, 65);
+  assert.equal(gsD.theoreticalMax[1].topClass, "勇士");
+  assert.equal(gsD.theoreticalMax[1].gap, 10);
+  // 速：剑客与侍道均为 65%，理论上限同分优先已有职业剑客
+  assert.equal(gsD.plannedMax[3].val, 65);
+  assert.equal(gsD.plannedMax[3].atCap, true);
+  assert.equal(gsD.theoreticalMax[3].val, 65);
+  assert.equal(gsD.theoreticalMax[3].topClass, "剑客");
+  assert.equal(gsD.theoreticalMax[3].gap, 0);
+  // 魔防：排除女性限定天翼兵(+15%)，已有恶棍(+5%)即达理论上限 35%
+  assert.equal(gsD.theoreticalMax[6].val, 35);
+  assert.equal(gsD.theoreticalMax[6].topClass, "恶棍");
+
+  // 若用户在网页中把恶棍考试改为升级（w.rows 无考试），plannedPool 应动态移除恶棍
+  const gsDNoExam = RL.computeCharGrowthSummary(dietrich, { endLevel: 37, ci: { owned: dietrich.owned }, rows: [{ r: { exam: false } }] }, classesList);
+  assert.deepEqual(gsDNoExam.plannedPool, ["剑客", "斗士", "士兵", "平民"]);
+  assert.equal(gsDNoExam.plannedMax[6].val, 30);
+
+  // 2) 女性 Lv34（< Lv35 不含上级，包含女性限定天翼兵）
+  const esme = {
+    name: "艾丝梅拉尔达",
+    level: 21,
+    planTo: 34,
+    owned: ["士兵", "平民"],
+    classChoices: ["天翼兵", "土匪"],
+    growth: [50, 55, 20, 35, 35, 50, 25, 35, 25],
+    weights: [2, 5, 1, 5, 5, 3, 3, 2, 1],
+    route: [],
+  };
+  const gsE = RL.computeCharGrowthSummary(esme, { endLevel: 34, ci: { owned: esme.owned }, rows: [] }, classesList);
+  assert.equal(gsE.includesAdv, false);
+  assert.equal(gsE.isFemale, true);
+  assert.equal(gsE.scopeShort, "≤Lv34 不含上级");
+  // 力：不含上级勇士(+20%)，最高为中级土匪(+15% -> 70%)
+  assert.equal(gsE.theoreticalMax[1].val, 70);
+  assert.equal(gsE.theoreticalMax[1].topClass, "土匪");
+  // 魔防：女性可考中级天翼兵(+15% -> 40%)
+  assert.equal(gsE.theoreticalMax[6].val, 40);
+  assert.equal(gsE.theoreticalMax[6].topClass, "天翼兵");
 });
 
 

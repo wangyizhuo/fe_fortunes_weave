@@ -1438,6 +1438,23 @@
           const rb = CLASS_TIER_ORDER[b.tier || (classTierMap && classTierMap[b.cls])] || 0;
           return (rb - ra) || ((b.pct ?? -1) - (a.pct ?? -1));
         });
+      const passExamByName = new Map(passExams.map(e => [e.cls, e]));
+      for (const nr of needRows) {
+        const hit = nr.classes.map(cn => passExamByName.get(cn)).filter(Boolean);
+        if (hit.length) {
+          hit.sort((a, b) => ((b.curPct ?? b.pct ?? -1) - (a.curPct ?? a.pct ?? -1)));
+          const best = hit[0];
+          nr.passInfo = {
+            cls: best.cls,
+            pct: best.pct ?? null,
+            curPct: best.curPct ?? null,
+            train: Array.isArray(best.train) ? best.train : [],
+            count: hit.length,
+          };
+        } else {
+          nr.passInfo = null;
+        }
+      }
 
       const failTargets = ((s.routes && s.routes.exams) || [])
         .filter(e => e && e.pass === false && targetSet.has(e.cls) && !ownedNow.has(e.cls))
@@ -1530,6 +1547,133 @@
     return { baseRow, stepRows, examSummary, remain: remainSum, endRow };
   }
 
+  const TIER_MIN_LEVEL = {
+    "基础": 1,
+    "初级": 10,
+    "中级": 20,
+    "上级": 35,
+    "最上级": 45,
+    "神将": 99,
+  };
+  const GROWTH_STAT_KEYS = ["hp", "str", "mag", "spd", "dex", "def", "res", "lck", "cha"];
+
+  /**
+   * 计算 #sec-stats-<slug>「能力到 LvXX」表格中的三行成长率参考：
+   *  1) personal: 角色本身 9 维成长率（%）及合计 / 期望加权分
+   *  2) plannedMax: 已有 + 当前路线已规划转职职业池中的各单项最高成长率
+   *  3) theoreticalMax: 考虑职业要求（等级门控：中级 Lv20 / 上级 Lv35 / 最上级 Lv45；女性限定；迪线第1部可解锁口径）下的理论单项最高成长率
+   */
+  function computeCharGrowthSummary(c, w, classesList = [], options = {}) {
+    if (!c || !Array.isArray(c.growth) || c.growth.length !== GROWTH_STAT_KEYS.length) return null;
+    const personal = c.growth.map(v => Number(v) || 0);
+    const wt = c.weights || Array(GROWTH_STAT_KEYS.length).fill(0);
+    const byName = new Map((classesList || []).filter(cl => cl && cl.name).map(cl => [cl.name, cl]));
+    const endLevel = (options.endLevel != null ? options.endLevel : (w && w.endLevel != null ? w.endLevel : (c.planTo ?? c.level ?? 1)));
+
+    // 已有职业 + 当前推演路线中的已规划考试职业（含用户在网页中手动修改的考试步）
+    const ownedBase = (w && w.ci && Array.isArray(w.ci.owned)) ? w.ci.owned : (c.owned || []);
+    const plannedExams = [];
+    if (w && Array.isArray(w.rows)) {
+      for (const row of w.rows) {
+        if (row && row.r && row.r.exam && row.r.examCls) plannedExams.push(row.r.examCls);
+      }
+    } else if (Array.isArray(c.route)) {
+      for (const x of c.route) {
+        if (x && x[0] === "exam" && x[1]) plannedExams.push(x[1]);
+      }
+    }
+    const plannedPool = [...new Set([...ownedBase, ...plannedExams])].filter(n => byName.has(n));
+    const plannedSet = new Set(plannedPool);
+
+    // 性别判定（直接复用 route.json 的天翼兵资格数据，零硬编码角色名单）
+    const isFemale = options.sex
+      ? options.sex === "女"
+      : ((c.owned || []).includes("天翼兵") || (c.classChoices || []).includes("天翼兵"));
+    const part1Dietrich = options.part1Dietrich !== false;
+
+    const isUnlockable = cl => {
+      if (plannedSet.has(cl.name)) return true;
+      const u = String(cl.unlock || "").trim();
+      if (!u) return true;
+      if (!part1Dietrich) return true;
+      return u.includes("迪托利希篇") || u.includes("战技强化") || u.includes("白发鬼");
+    };
+
+    const theoSet = new Set(plannedPool);
+    for (const cl of classesList || []) {
+      if (!cl || !cl.name || !cl.growth) continue;
+      const t = cl.tier || "";
+      if (t === "基础" && cl.name !== "平民" && !plannedSet.has(cl.name)) continue;
+      const minLv = TIER_MIN_LEVEL[t] ?? 99;
+      if (endLevel < minLv) continue;
+      if (cl.limit === "女性" && !isFemale) continue;
+      if (!isUnlockable(cl)) continue;
+      theoSet.add(cl.name);
+    }
+    const theoreticalPool = [...theoSet];
+
+    const calcMax = (pool, preferLowerTier) => GROWTH_STAT_KEYS.map((sk, i) => {
+      let best = personal[i];
+      let cands = [];
+      for (const cn of pool) {
+        const cl = byName.get(cn);
+        const bonus = (cl && cl.growth && Number(cl.growth[sk])) || 0;
+        const val = personal[i] + bonus;
+        if (val > best) {
+          best = val;
+          cands = [cn];
+        } else if (val === best) {
+          cands.push(cn);
+        }
+      }
+      // 优先展示已在「已有+已规划」池中的职业；理论上限同分时优先低阶级（更易达标），已有池同分时优先高阶级
+      cands.sort((a, b) => {
+        const inA = plannedSet.has(a) ? 1 : 0;
+        const inB = plannedSet.has(b) ? 1 : 0;
+        if (inA !== inB) return inB - inA;
+        const ra = CLASS_TIER_ORDER[(byName.get(a) || {}).tier] || 0;
+        const rb = CLASS_TIER_ORDER[(byName.get(b) || {}).tier] || 0;
+        return preferLowerTier ? (ra - rb) : (rb - ra);
+      });
+      return {
+        val: best,
+        bonus: best - personal[i],
+        classes: cands,
+        topClass: cands[0] || "",
+      };
+    });
+
+    const plannedMax = calcMax(plannedPool, false);
+    const theoreticalMax = calcMax(theoreticalPool, true);
+    for (let i = 0; i < plannedMax.length; i++) {
+      plannedMax[i].atCap = plannedMax[i].val >= theoreticalMax[i].val;
+      theoreticalMax[i].gap = theoreticalMax[i].val - plannedMax[i].val;
+    }
+
+    const includesAdv = endLevel >= TIER_MIN_LEVEL["上级"];
+    const scopeShort = includesAdv
+      ? `≤Lv${endLevel} 含上级`
+      : (endLevel >= TIER_MIN_LEVEL["中级"] ? `≤Lv${endLevel} 不含上级` : `≤Lv${endLevel} 基础/初级`);
+    const scopeNote = includesAdv
+      ? `按终点 Lv${endLevel}（≥Lv35 计入迪线可解锁上级职业${isFemale ? "，含女性限定" : "，排除女性限定"}）`
+      : `按终点 Lv${endLevel}（未满 Lv35 不计上级职业，仅计初/中级${isFemale ? "，含女性限定" : "，排除女性限定"}）`;
+
+    return {
+      personal,
+      personalTotal: U.psum(personal),
+      personalExpectedW: Math.round(U.wsum(personal, wt) / 10) / 10,
+      plannedPool,
+      plannedMax,
+      theoreticalPool,
+      theoreticalMax,
+      endLevel,
+      includesAdv,
+      isFemale,
+      scopeShort,
+      scopeNote,
+    };
+  }
+
   return {
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, eqName,
     examVerdict, walk, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
@@ -1538,7 +1682,7 @@
     summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses, charSnapshotSig, sanitizeStaleProg,
-    CLASS_TIER_ORDER, sortClassesByTier,
-    parseFloorVec, buildStepMatrixData,
+    CLASS_TIER_ORDER, TIER_MIN_LEVEL, sortClassesByTier,
+    parseFloorVec, buildStepMatrixData, computeCharGrowthSummary,
   };
 });
