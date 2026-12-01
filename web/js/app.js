@@ -121,6 +121,26 @@
     };
   }
 
+  function syncPlanMatrixToolbar(fw) {
+    if (!fw) return;
+    const expBtn = fw.querySelector("[data-expand-all]");
+    if (expBtn) {
+      const lvSteps = [...fw.querySelectorAll("tbody.step-grp:not(.done):not(.isx)")];
+      const allOpen = lvSteps.length > 0 && lvSteps.every(tb => tb.classList.contains("is-open"));
+      expBtn.dataset.expanded = allOpen ? "1" : "0";
+      expBtn.textContent = allOpen ? "收起所有等级" : "展开所有等级";
+    }
+    const expExamBtn = fw.querySelector("[data-expand-exams]");
+    if (expExamBtn) {
+      const exSteps = [...fw.querySelectorAll("tbody.step-grp.isx:not(.done)")];
+      const allExOpen = exSteps.length > 0 && exSteps.every(tb => tb.classList.contains("is-open"));
+      expExamBtn.dataset.expanded = allExOpen ? "1" : "0";
+      expExamBtn.textContent = allExOpen
+        ? expExamBtn.textContent.replace(/^展开/, "收起")
+        : expExamBtn.textContent.replace(/^收起/, "展开");
+    }
+  }
+
   function render() {
     const a = document.activeElement;
     if (a && a.closest && a.closest("#view") && a.type === "number") {
@@ -176,6 +196,12 @@
     const openedSteps = [...document.querySelectorAll("#view tbody.step-grp.is-open")].map(
       tb => (tb.closest("[data-slug]")?.dataset.slug || "") + ":" + (tb.dataset.key || "")
     );
+    const openedExamFolds = [...document.querySelectorAll("#view tbody.step-grp details.exam-pick-fold[open]")].map(
+      d => (d.closest("[data-slug]")?.dataset.slug || "") + ":" + (d.closest("tbody.step-grp")?.dataset.key || "")
+    );
+    const checkedSdSlugs = [...document.querySelectorAll("#view .fullwrap input.sd:checked")].map(
+      inp => inp.closest("[data-slug]")?.dataset.slug || ""
+    ).filter(Boolean);
     const V = root.FE.views;
     const ef = store.state.entityFocus;
     const focusTarget = ef && ef.view === view ? ef.target : "";
@@ -207,6 +233,21 @@
       d.dataset.keep = (d.closest("[data-key]")?.dataset.key || "") + (d.closest("[data-slug]")?.dataset.slug || "") + i;
       if (opened.includes(d.dataset.keep)) d.open = true;
     });
+
+    // 恢复「显示已经走过的步」(.sd) 勾选态；若存在对已完成行的待确认切换，也强制保持显示以免确认框被隐藏
+    const sdSet = new Set(checkedSdSlugs);
+    const pcNow = store.state.pendingConfirm;
+    if (pcNow && pcNow.kind === "toggle-done" && pcNow.slug) {
+      const targetTb = document.querySelector(`#view [data-slug="${pcNow.slug}"] tbody.step-grp.done[data-key="${pcNow.key}"]`);
+      if (targetTb) sdSet.add(pcNow.slug);
+    }
+    if (sdSet.size) {
+      document.querySelectorAll("#view .fullwrap input.sd").forEach(inp => {
+        const sl = inp.closest("[data-slug]")?.dataset.slug || "";
+        if (sdSet.has(sl)) inp.checked = true;
+      });
+    }
+
     if (openedSteps.length) {
       const openedSet = new Set(openedSteps);
       document.querySelectorAll("#view tbody.step-grp").forEach(tb => {
@@ -221,6 +262,17 @@
         }
       });
     }
+    if (openedExamFolds.length) {
+      const efSet = new Set(openedExamFolds);
+      document.querySelectorAll("#view tbody.step-grp details.exam-pick-fold").forEach(d => {
+        const k = (d.closest("[data-slug]")?.dataset.slug || "") + ":" + (d.closest("tbody.step-grp")?.dataset.key || "");
+        if (efSet.has(k)) d.open = true;
+      });
+    }
+    // 根据恢复后的实际展开态同步工具栏「展开所有等级 / 展开全部转职数据」按钮文案与状态
+    document.querySelectorAll("#view .fullwrap").forEach(fw => {
+      syncPlanMatrixToolbar(fw);
+    });
 
     const foot = document.getElementById("foot");
     if (foot && DATA.route) {
@@ -849,9 +901,10 @@
       if (stepTog) {
         const tb = stepTog.closest("tbody.step-grp");
         if (tb) {
-          const open = !tb.classList.toggle("is-open") ? false : true;
+          const open = tb.classList.toggle("is-open");
           stepTog.setAttribute("aria-expanded", open ? "true" : "false");
           stepTog.textContent = stepTog.textContent.replace(/^[▸▾]/, open ? "▾" : "▸");
+          syncPlanMatrixToolbar(tb.closest(".fullwrap"));
         }
         return;
       }
@@ -868,10 +921,7 @@
           }
           tb.querySelectorAll("details.exam-pick-fold").forEach(d => { d.open = open; });
         });
-        expExamBtn.dataset.expanded = open ? "1" : "0";
-        expExamBtn.textContent = open
-          ? expExamBtn.textContent.replace(/^展开/, "收起")
-          : expExamBtn.textContent.replace(/^收起/, "展开");
+        syncPlanMatrixToolbar(w);
         return;
       }
       const expBtn = e.target.closest("[data-expand-all]");
@@ -888,8 +938,6 @@
             }
           });
           w.querySelectorAll("tbody.step-grp details.exam-pick-fold, tbody.step-grp details.early-exam-fold").forEach(d => { d.open = false; });
-          w.querySelectorAll("ol.full > li:not(.done):not(.isx) > .body > details.more").forEach(d => { d.open = true; });
-          w.querySelectorAll("ol.full details.exam-pick-fold, ol.full details.early-exam-fold").forEach(d => { d.open = false; });
         } else {
           w.querySelectorAll("tbody.step-grp:not(.done)").forEach(tb => {
             tb.classList.remove("is-open");
@@ -899,10 +947,9 @@
               tog.textContent = tog.textContent.replace(/^[▸▾]/, "▸");
             }
           });
-          w.querySelectorAll("tbody.step-grp:not(.done) details, ol.full > li:not(.done) details").forEach(d => { d.open = false; });
+          w.querySelectorAll("tbody.step-grp:not(.done) details").forEach(d => { d.open = false; });
         }
-        expBtn.dataset.expanded = open ? "1" : "0";
-        expBtn.textContent = open ? "收起所有等级" : "展开所有等级";
+        syncPlanMatrixToolbar(w);
         return;
       }
       const g = e.target.closest("[data-go]");

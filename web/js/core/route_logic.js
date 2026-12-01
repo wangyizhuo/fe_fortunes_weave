@@ -1218,9 +1218,26 @@
   function buildStepMatrixData(c, w, optionsMap = null, stats = U.DEFAULT_STATS) {
     const wt = c.weights || Array(stats.length).fill(0);
     const hasBare = Boolean(c.hist && c.hist.now && Array.isArray(c.hist.now.raw));
-    const baseVec = hasBare ? [...c.hist.now.raw] : (Array.isArray(c.stats) ? [...c.stats] : null);
+    const snapVec = hasBare ? [...c.hist.now.raw] : (Array.isArray(c.stats) ? [...c.stats] : null);
+
+    // 累加快照之后（src === "plan"）已勾选完成且为升级的步骤，确保 baseRow 与 endRow 在勾选已完成时严格守恒
+    const donePlanAdd = Array(stats.length).fill(0);
+    let donePlanLevels = 0;
+    for (const row of w.rows || []) {
+      if (row.done && row.s && row.s.src === "plan" && row.r && !row.r.exam) {
+        const gVec = U.statVec(row.r.gains, stats);
+        for (let i = 0; i < stats.length; i++) donePlanAdd[i] += gVec[i];
+        donePlanLevels += 1;
+      }
+    }
+    const baseVec = snapVec ? snapVec.map((v, i) => v + donePlanAdd[i]) : null;
+    const snapLv = c.level ?? null;
+    const baseLv = snapLv != null ? snapLv + donePlanLevels : w.ci.level;
     const baseRow = {
-      lv: w.ci.level,
+      lv: baseLv,
+      snapLv,
+      ciLv: w.ci.level,
+      donePlanLevels,
       cls: w.cur || c.curClass || "",
       vec: baseVec,
       pts: baseVec ? U.psum(baseVec) : null,
@@ -1229,9 +1246,18 @@
     };
 
     const optEntry = (optionsMap && optionsMap[c.name]) || null;
-    const floorLookup = clsName => {
+    const stepFloorLookup = (s, clsName, lv) => {
+      if (!clsName) return [];
+      if (s && s.exam && s.cls === clsName && Array.isArray(s.floor)) {
+        return s.floor;
+      }
+      if (s && s.promoFloorVsLevel && Array.isArray(s.promoFloorVsLevel.candidates)) {
+        const cand = s.promoFloorVsLevel.candidates.find(x => x && x.cls === clsName);
+        return (cand && Array.isArray(cand.floorStats)) ? cand.floorStats : [];
+      }
       if (!optEntry || !Array.isArray(optEntry.options)) return [];
-      const hit = optEntry.options.find(x => x && x.cls === clsName);
+      const exactLv = lv != null ? optEntry.options.find(x => x && x.cls === clsName && x.lv === lv) : null;
+      const hit = exactLv || optEntry.options.find(x => x && x.cls === clsName);
       return (hit && Array.isArray(hit.floor)) ? hit.floor : [];
     };
 
@@ -1239,6 +1265,7 @@
     let str = c.str0 ?? null;
     const stepRows = [];
     const examSummary = [];
+    const floorTotalVec = Array(stats.length).fill(0);
 
     for (const row of w.rows || []) {
       const s = row.s;
@@ -1251,19 +1278,25 @@
         : null;
       const rateObj = isOrigExam ? s : customExamObj;
 
-      const floorList = isExam && exCls
-        ? ((isOrigExam && Array.isArray(s.floor) && s.floor.length) ? s.floor : floorLookup(exCls))
-        : [];
+      const floorList = isExam && exCls ? stepFloorLookup(s, exCls, row.frm) : [];
       const floorVec = parseFloorVec(floorList, stats);
+      const floorPts = U.psum(floorVec);
+      const floorScore = U.wsum(floorVec, wt);
+      if (isExam && !row.done && floorPts > 0) {
+        for (let i = 0; i < stats.length; i++) floorTotalVec[i] += floorVec[i];
+      }
       const vec = isExam ? floorVec : U.statVec(r.gains, stats);
 
       let buildBonus = 0;
       if (!isExam && s.src === "plan" && str != null) {
         buildBonus = 3 * (Math.floor((str + vec[1]) / 5) - Math.floor(str / 5));
         str += vec[1];
+      } else if (isExam && s.src === "plan" && str != null && floorVec[1] > 0) {
+        str += floorVec[1];
       }
 
       const ownedNow = new Set(row.ownedBefore || []);
+      const isRecord = s.src === "record";
       const groups = (s.opts && s.opts.length)
         ? s.opts
         : (s.seenCls ? [{ classes: [s.seenCls], owned: [true], gains: s.gains || [], cnt: s.cnt || 0, score: s.score || 0 }] : []);
@@ -1273,13 +1306,14 @@
       const baseGVec = baseG ? U.statVec(baseG.gains, stats) : null;
 
       const altGroups = groups.map(g => {
-        const val = g.classes.includes(s.cls)
+        // s.exam === true 时 s.cls 是尚未考到的考试目标职业，改为升级时不得优先选到未拥有的 s.cls
+        const val = (!s.exam && g.classes.includes(s.cls))
           ? s.cls
           : (g.classes.find((x, i) => (g.owned && g.owned[i]) || ownedNow.has(x)) || g.classes[0]);
-        const have = s.src === "record"
-          ? [...g.classes]
+        const have = isRecord
+          ? []
           : g.classes.filter((x, i) => (g.owned && g.owned[i]) || ownedNow.has(x));
-        const need = s.src === "record"
+        const need = isRecord
           ? []
           : g.classes.filter((x, i) => !(g.owned && g.owned[i]) && !ownedNow.has(x));
         const isCurrent = !isExam && (row.choice === val || (!row.missing && r.classes && resultOf(s, val) === r));
@@ -1302,44 +1336,46 @@
       });
 
       const nonCurAlts = altGroups.filter(g => !g.isCurrent);
-      const bestOtherOwned = nonCurAlts
-        .filter(g => g.have.length > 0)
-        .sort((a, b) => (b.score - a.score) || (b.cnt - a.cnt))[0] || null;
-      const bestOtherUnowned = nonCurAlts
-        .filter(g => g.have.length === 0 && (g.dScore == null || g.dScore > 0 || (g.dScore === 0 && (g.dCnt || 0) > 0)))
-        .sort((a, b) => (b.score - a.score) || (b.cnt - a.cnt))[0] || null;
+      const bestOtherOwned = isRecord ? null : (
+        nonCurAlts
+          .filter(g => g.have.length > 0)
+          .sort((a, b) => (b.score - a.score) || (b.cnt - a.cnt))[0] || null
+      );
+      const bestOtherUnowned = isRecord ? null : (
+        nonCurAlts
+          .filter(g => g.have.length === 0 && (g.dScore == null || g.dScore > 0 || (g.dScore === 0 && (g.dCnt || 0) > 0)))
+          .sort((a, b) => (b.score - a.score) || (b.cnt - a.cnt))[0] || null
+      );
 
-      const oppRaw = examSeedOpportunityCost(s, row.ownedBefore);
+      const oppRaw = isRecord ? null : examSeedOpportunityCost(s, row.ownedBefore);
       const opp = oppRaw ? {
         ...oppRaw,
         best: oppRaw.best ? { ...oppRaw.best, vec: U.statVec(oppRaw.best.gains, stats) } : null,
         allBest: oppRaw.allBest ? { ...oppRaw.allBest, vec: U.statVec(oppRaw.allBest.gains, stats) } : null,
-        bestAll: oppRaw.allBest ? { ...oppRaw.allBest, vec: U.statVec(oppRaw.allBest.gains, stats) } : null,
       } : null;
 
       const passExams = passableExamChoices(s, row.ownedBefore).map(e => ({
         ...e,
-        floor: (s.exam && s.cls === e.cls && Array.isArray(s.floor) && s.floor.length)
-          ? s.floor
-          : floorLookup(e.cls),
+        floor: stepFloorLookup(s, e.cls, row.frm),
       }));
 
       const failTargets = ((s.routes && s.routes.exams) || [])
         .filter(e => e && e.pass === false && targetSet.has(e.cls) && !ownedNow.has(e.cls))
-        .map(e => ({ ...e, floor: floorLookup(e.cls) }));
+        .map(e => ({ ...e, floor: stepFloorLookup(s, e.cls, row.frm) }));
 
       const entry = {
         row,
         s,
         r,
+        isRecord,
         isExam,
         exCls,
         isOrigExam,
         rateObj,
         floorList,
         floorVec,
-        floorPts: U.psum(floorVec),
-        floorScore: U.wsum(floorVec, wt),
+        floorPts,
+        floorScore,
         vec,
         buildBonus,
         altGroups,
@@ -1352,36 +1388,52 @@
       stepRows.push(entry);
 
       if (isExam && !row.done) {
+        const trainArr = (isOrigExam && Array.isArray(s.train))
+          ? s.train
+          : (rateObj && Array.isArray(rateObj.train) ? rateObj.train : []);
+        const pct = rateObj && rateObj.pct != null ? rateObj.pct : null;
+        const curPct = rateObj && rateObj.curPct != null ? rateObj.curPct : null;
+        const rollVal = s.roll ?? (s.routes && s.routes.roll != null ? s.routes.roll : null);
+        const curPassesWithoutTrain = curPct != null && rollVal != null && curPct > rollVal;
+        const needsTrainToPass = !isOrigExam && trainArr.length > 0 && pct != null && (curPct == null || !curPassesWithoutTrain);
         examSummary.push({
           key: s.key,
           lv: row.frm,
           kind: exCls ? "考试" : "跳过",
           cls: exCls,
+          isOrigExam,
           tier: rateObj && rateObj.tier ? rateObj.tier : "",
-          roll: s.roll ?? null,
-          pct: rateObj && rateObj.pct != null ? rateObj.pct : null,
-          curPct: rateObj && rateObj.curPct != null ? rateObj.curPct : null,
-          train: (isOrigExam && Array.isArray(s.train)) ? s.train : (rateObj && Array.isArray(rateObj.train) ? rateObj.train : []),
-          trainOk: isOrigExam ? Boolean(s.trainOk) : false,
+          roll: rollVal,
+          pct,
+          curPct,
+          train: trainArr,
+          trainOk: isOrigExam ? Boolean(s.trainOk) : needsTrainToPass,
+          curPassesWithoutTrain,
           trainLv: isOrigExam ? s.trainLv : row.frm,
           minReqText: isOrigExam ? (s.minReqText || "") : "",
           renown: isOrigExam ? (s.renown ?? null) : null,
           floor: floorList,
           use: isOrigExam ? (s.use || null) : null,
           oppBest: opp && opp.best ? opp.best : null,
-          oppBestAll: opp && opp.allBest ? opp.allBest : null,
+          oppAllBest: opp && opp.allBest ? opp.allBest : null,
         });
       }
     }
 
     const rm = remain(c, w, stats);
+    const floorTotalPts = U.psum(floorTotalVec);
+    const floorTotalScore = U.wsum(floorTotalVec, wt);
     const remainSum = {
       vec: rm.add,
       cnt: rm.cnt,
       score: rm.sc,
+      statScore: rm.sc - rm.tg,
       tg: rm.tg,
       levels: rm.lv,
       avgPts: rm.lv ? Math.round((rm.cnt / rm.lv) * 10) / 10 : 0,
+      floorVec: floorTotalVec,
+      floorPts: floorTotalPts,
+      floorScore: floorTotalScore,
     };
     const endVec = baseVec ? baseVec.map((v, i) => v + rm.add[i]) : null;
     const endRow = endVec ? {

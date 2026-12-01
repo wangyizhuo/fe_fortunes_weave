@@ -16,7 +16,7 @@
 
 ---
 
-## 2. 七条不可违反的工程铁律
+## 2. 八条不可违反的工程铁律
 
 1. **数据与逻辑分离**：
    - 角色优先级、已有/必考/排除职业、特批训练、跳过条件、商店翻译、以物易物配置等**必须写在 `config/*.json` 或 `meals/meal_config.json`**，禁止把配置表硬编码回 `.py` 文件。
@@ -44,6 +44,10 @@
      - `levelDiff`（等级差 `endA - endB`，附 `endA` / `endB` / `seeds`）
      - `extraSeeds`（额外消耗/未升级的乱数数组，每项含 `step`、`roll`、`nonLevelLabel`、`nonLevelLv`、`nonLevelAction`、**该乱数对应的能力值** `levelClass`/`levelStats`/`levelPts`/`levelW`、少升级方当前已有最佳职业 `bestOwned`、全职业上限 `bestAll`、以及该乱数按成长分组的完整职业可能排列 `groups`）
    - 上述数据结构与页面显式展示由 `checks.py` **`U12`** 自动守卫，缺项即拦截失败。
+8. **外部链接实测与大地图深链铁律**：
+   - **所有外部链接写入代码或发给用户前必须实测可用**：任何外部 URL（包括 `https://fireemblem.top/`、`https://fire-emblem-fw.site/`、攻略 Wiki、视频链接等），在写入代码/文档或发给用户前**必须先用 `curl -s -o /dev/null -w "%{http_code}" -L` 实测确认返回 2xx/3xx**，严禁盲猜路径或语言前缀（例如 `fireemblem.top` 的简体中文互动地图规范路径为 **`https://fireemblem.top/maps`**，`/zh-CN/maps` 返回 404）。
+   - **核对 SPA 精确参数与点位 key**：构造 `fireemblem.top/maps` 深链时，必须对照实机接口 `https://fireemblem.top/api/world-map` 确认 `chapter`（`カイ` / `ディートリヒ` / `セオドラ` / `レダ` / `救世編`，注意是日文汉字 `編`）与点位 key `k`（如 `ディートリヒ|2036`、`ディートリヒ|custom-alecto-20261029`），禁止拿其他站的 pin ID 直接硬拼不验证。
+   - **大地图地点附带 `fireemblem.top/maps` 深链**：对话中提及任意城镇、港口、关隘、采集点、迷宫或驿站（如帕恩朵拉港都、王都美盖拉、海都阿雷库托等）时，自动附带基于用户当前主角篇章与名声等级的**实测可用** `https://fireemblem.top/maps?...` 地图深链；若当前主角地图无独立 pin，则给对应篇章 pin 或 `q=<地名>&scope=all` 检索深链并注明。
 
 ---
 

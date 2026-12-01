@@ -709,7 +709,7 @@ test("buildStepMatrixData builds 9-stat matrix rows, alt class diffs, exam floor
   assert.deepEqual(r1.floorVec, [0, 2, 0, 0, 0, 1, 0, 0, 0]);
   assert.equal(r1.floorPts, 3);
   assert.deepEqual(r1.opp.best.vec, [0, 0, 0, 0, 1, 0, 0, 1, 0]);
-  assert.deepEqual(r1.opp.bestAll.vec, [0, 0, 1, 0, 1, 0, 0, 1, 0]);
+  assert.deepEqual(r1.opp.allBest.vec, [0, 0, 1, 0, 1, 0, 0, 1, 0]);
   assert.equal(r1.failTargets.length, 1);
   assert.equal(r1.failTargets[0].cls, "萨满巫师");
 
@@ -717,8 +717,95 @@ test("buildStepMatrixData builds 9-stat matrix rows, alt class diffs, exam floor
   assert.equal(mx.examSummary[0].cls, "重装步兵");
   assert.equal(mx.remain.cnt, 3);
   assert.equal(mx.remain.score, 13);
+  assert.equal(mx.remain.statScore, 10);
+  assert.equal(mx.remain.tg, 3);
+  assert.equal(mx.baseRow.score + mx.remain.statScore, mx.endRow.score);
   assert.equal(mx.endRow.vec[1], 9);
 });
+
+test("buildStepMatrixData fixes P0 regressions: exam alt val, done conservation, step-level floor, and record steps", () => {
+  const c = {
+    name: "努蒂奴",
+    level: 19,
+    curClass: "飞鸵兵",
+    owned: ["飞鸵兵", "重装步兵", "士兵"],
+    str0: 14,
+    weights: [2, 3, 1, 4, 4, 4, 2, 2, 1],
+    stats: [35, 14, 7, 15, 13, 16, 9, 10, 8],
+    hist: { now: { raw: [34, 14, 7, 14, 13, 15, 9, 10, 8] } },
+    targets: ["天翼兵"],
+    steps: [
+      {
+        key: "r0", src: "record", exam: false, cls: "士兵", seenCls: "士兵", frm: 18,
+        gains: ["力", "防"], cnt: 2, score: 7,
+        opts: [
+          { classes: ["士兵"], owned: [true], gains: ["力", "防"], cnt: 2, score: 7 },
+          { classes: ["巨型重甲兵"], owned: [false], gains: ["HP", "力", "防"], cnt: 3, score: 9 },
+        ],
+      },
+      {
+        key: "1", src: "plan", exam: false, cls: "飞鸵兵", frm: 19,
+        gains: ["力", "速", "防"], cnt: 3, score: 11,
+        promoFloorVsLevel: {
+          candidates: [{ cls: "天翼兵", floorStats: ["魔防+1"], floorPts: 1, floorW: 2 }],
+        },
+        opts: [
+          { classes: ["飞鸵兵"], owned: [true], gains: ["力", "速", "防"], cnt: 3, score: 11 },
+        ],
+        routes: {
+          roll: 30,
+          exams: [{ cls: "天翼兵", tier: "中级", pct: 60, curPct: 35, train: ["枪术 D+→C"], pass: true }],
+        },
+      },
+      {
+        key: "2", src: "plan", exam: true, cls: "天翼兵", roll: 25, pct: 60, curPct: 35,
+        train: ["枪术 D+→C"], trainOk: true, trainLv: 20, floor: [],
+        promoFloorVsLevel: { candidates: [] },
+        opts: [
+          // 同时包含未拥有的考试目标职业「天翼兵」与已有职业「飞鸵兵」
+          { classes: ["天翼兵", "飞鸵兵", "士兵"], owned: [false, true, true], gains: ["速", "防"], cnt: 2, score: 8 },
+        ],
+        routes: {
+          roll: 25,
+          exams: [{ cls: "天翼兵", tier: "中级", pct: 60, curPct: 35, train: ["枪术 D+→C"], pass: true }],
+        },
+      },
+    ],
+  };
+
+  // 1) P0-5 历史记录步不把未拥有的「巨型重甲兵」当已有职业，也不生成 opp
+  // 2) P0-1 考试步（s.exam=true, s.cls="天翼兵"）的 altGroup.val 必须选已有职业「飞鸵兵」而不是未拥有的「天翼兵」
+  const optsMap = { 努蒂奴: { options: [{ cls: "天翼兵", lv: 23, floor: [] }, { cls: "天翼兵", lv: 19, floor: ["魔防 9→10"] }] } };
+  const w0 = RL.walk(c, {}, {});
+  const mx0 = RL.buildStepMatrixData(c, w0, optsMap);
+  assert.equal(mx0.stepRows[0].isRecord, true);
+  assert.equal(mx0.stepRows[0].bestOtherOwned, null);
+  assert.equal(mx0.stepRows[0].opp, null);
+  assert.equal(mx0.stepRows[2].altGroups[0].val, "飞鸵兵");
+  assert.deepEqual(mx0.stepRows[2].altGroups[0].have, ["飞鸵兵", "士兵"]);
+  assert.deepEqual(mx0.stepRows[2].altGroups[0].need, ["天翼兵"]);
+
+  // 3) P0-4 在 step 1（Lv19）手动改考天翼兵时，必须命中步级 promoFloorVsLevel 的「魔防+1」（不能命中 options[0] 的 lv:23 空保底）
+  const k1 = U.keyOf(c, c.steps[1]);
+  const progExam1 = { [k1]: { choice: "exam:天翼兵" } };
+  const wExam = RL.walk(c, progExam1, {});
+  const mxExam = RL.buildStepMatrixData(c, wExam, optsMap);
+  assert.deepEqual(mxExam.stepRows[1].floorList, ["魔防+1"]);
+  assert.equal(mxExam.stepRows[1].floorPts, 1);
+  assert.equal(mxExam.examSummary[0].curPassesWithoutTrain, true);
+
+  // 4) P0-3 勾选第 1 个规划步为 done 后，baseRow 自动累加该步裸能力，endRow 严格守恒（不凭空掉点）
+  const progDone = { [k1]: { done: true } };
+  const wDone = RL.walk(c, progDone, {});
+  const mxDone = RL.buildStepMatrixData(c, wDone, optsMap);
+  assert.equal(mxDone.baseRow.donePlanLevels, 1);
+  assert.equal(mxDone.baseRow.lv, 20);
+  assert.deepEqual(mxDone.endRow.vec, mx0.endRow.vec);
+  assert.equal(mxDone.endRow.pts, mx0.endRow.pts);
+  assert.equal(mxDone.endRow.score, mx0.endRow.score);
+  assert.equal(mxDone.baseRow.score + mxDone.remain.statScore, mxDone.endRow.score);
+});
+
 
 
 

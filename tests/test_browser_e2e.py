@@ -886,7 +886,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertGreater(page.locator("table.plan-matrix tr.step-base").count(), 0)
         self.assertGreater(page.locator("table.plan-matrix tr.step-opp").count(), 0, "考试行下方应常驻对齐的「↳ 若升级」9 维机会成本行")
         self.assertIn("转职与考试数据一览", page.inner_text("#sec-steps-dietrich"))
-        self.assertIn("剩余合计涨", page.inner_text("#sec-steps-dietrich"))
+        self.assertIn("剩余升级合计", page.inner_text("#sec-steps-dietrich"))
         self.assertIn("终点 Lv37", page.inner_text("#sec-steps-dietrich"))
         page.click('button[data-expand-all]')
         page.wait_for_timeout(100)
@@ -970,7 +970,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertEqual(expand_chk["openExamFolds"], 0, "展开所有等级不应展开内部「改为考试」折叠")
         self.assertEqual(expand_chk["openEarlyFolds"], 0, "展开所有等级不应展开内部「提前考」折叠")
         self.assertIn("当前选择", page.inner_text("#view"))
-        # 一键展开全部转职数据
+        # 一键展开全部转职数据，再一键收起所有等级时「展开全部转职数据」按钮必须同步恢复
         page.click('button[data-expand-exams]')
         page.wait_for_timeout(100)
         self.assertGreater(
@@ -978,12 +978,45 @@ class TestBrowserE2E(unittest.TestCase):
             0,
             "点击「展开全部转职数据」应展开考试/跳过步骤的转职面板",
         )
+        self.assertIn("收起全部转职数据", page.inner_text('button[data-expand-exams]'))
+        # 艾丝梅拉尔达 step 11（考重装步兵）改为升级时，不得选到未拥有的「重装步兵」
+        ex_radio_vals = page.evaluate("""() =>
+          [...document.querySelectorAll('table.plan-matrix tbody.step-grp[data-key="11"] tr.step-alt input[data-f="pick"]')]
+            .map(i => ({ val: i.value, need: i.dataset.need || "" }))
+        """)
+        self.assertTrue(ex_radio_vals, "考试步展开后应列出其他职业单选")
+        self.assertTrue(
+            all(x["val"] != "重装步兵" for x in ex_radio_vals if not x["need"]),
+            f"考试步改为已有职业升级不得选到未拥有的考试目标职业: {ex_radio_vals}",
+        )
+        # 一键收起所有等级后，转职按钮状态应同步回「展开」
+        page.click('button[data-expand-all]')
+        page.wait_for_timeout(80)
+        self.assertIn("展开全部转职数据", page.inner_text('button[data-expand-exams]'))
+        self.assertEqual(page.locator("table.plan-matrix tbody.step-grp.is-open:not(.done)").count(), 0)
+        # 勾选 .sd 显示已走步骤后，点击取消某历史步已完成时，.sd 必须保持勾选且确认框可见（P0-2）
+        if sd_el:
+            page.locator('.fullwrap input.sd').check()
+            page.wait_for_timeout(60)
+            first_done_chk = page.locator('table.plan-matrix tbody.step-grp.done input[data-f="done"]').first
+            first_done_chk.click()
+            page.wait_for_timeout(80)
+            self.assertTrue(page.locator('.fullwrap input.sd').is_checked(), "取消历史步已完成时 .sd 不得重置丢失")
+            self.assertTrue(
+                page.locator('table.plan-matrix tbody.step-grp.done button[data-confirm-ok]').first.is_visible(),
+                "取消已完成待确认按钮必须保持可见",
+            )
+            page.locator('table.plan-matrix tbody.step-grp.done button[data-confirm-cancel]').first.click()
+            page.wait_for_timeout(60)
+            page.locator('.fullwrap input.sd').uncheck()
         # 验证艾丝梅拉尔达 Lv28->29（所有职业同分）不存在无用的提前考按钮
         self.assertEqual(
             page.locator('table.plan-matrix tbody.step-grp[data-key="8"] details.early-exam-fold').count(),
             0,
             "全职业同分的等级不应出现无用的提前考按钮",
         )
+        page.click('button[data-expand-exams]')
+        page.wait_for_timeout(80)
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         es_txt = page.inner_text("#view")
         self.assertIn("已有 飞鸵兵、斗士、士兵、天翼兵、平民", es_txt)
