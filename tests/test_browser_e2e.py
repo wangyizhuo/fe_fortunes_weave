@@ -878,24 +878,35 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('#routeTabs a[data-v="plan"]')
         page.wait_for_timeout(120)
 
-        # 聚焦迪托利希：验证 Lv35+ 出现上级职业考试选项（侍道 / 勇士 / 游侠）及「含上级职业」提示 + 勾选步骤 checkbox 需显式确认
+        # 聚焦迪托利希：验证 9 维属性逐级矩阵表格、转职数据一览、上级考试选项（侍道）及勾选步骤 checkbox 显式确认
         page.click('#who button[data-who="dietrich"]')
         page.wait_for_timeout(150)
+        self.assertGreater(page.locator("table.plan-matrix").count(), 0)
+        self.assertGreater(page.locator("table.mx-sum-tbl").count(), 0)
+        self.assertGreater(page.locator("table.plan-matrix tr.step-base").count(), 0)
+        self.assertGreater(page.locator("table.plan-matrix tr.step-opp").count(), 0, "考试行下方应常驻对齐的「↳ 若升级」9 维机会成本行")
+        self.assertIn("转职与考试数据一览", page.inner_text("#sec-steps-dietrich"))
+        self.assertIn("剩余合计涨", page.inner_text("#sec-steps-dietrich"))
+        self.assertIn("终点 Lv37", page.inner_text("#sec-steps-dietrich"))
+        page.click('button[data-expand-all]')
+        page.wait_for_timeout(100)
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         dt_txt = page.inner_text("#view")
         self.assertIn("含上级职业", dt_txt)
         self.assertIn("上级 考试（到 侍道）", dt_txt)
         self.assertNotIn("侍道 Shido", dt_txt, "步骤选项引用处不应展示英文")
-        first_undone_chk = page.locator('ol.full > li:not(.done) input[data-f="done"]').first
+        self.assertGreater(page.locator("table.plan-matrix tbody.step-grp.is-open tr.step-alt").count(), 0)
+        self.assertGreater(page.locator("table.plan-matrix .mx-cell-up, table.plan-matrix .mx-cell-dn").count(), 0)
+        first_undone_chk = page.locator('table.plan-matrix tbody.step-grp:not(.done) input[data-f="done"]').first
         first_undone_chk.click()
-        page.wait_for_selector('ol.full button[data-confirm-ok]')
+        page.wait_for_selector('table.plan-matrix button[data-confirm-ok]')
         self.assertEqual(
-            page.locator('ol.full > li.done input[data-f="done"]').count(),
-            page.evaluate("""() => document.querySelectorAll('ol.full > li.done').length"""),
+            page.locator('table.plan-matrix tbody.step-grp.done input[data-f="done"]').count(),
+            page.evaluate("""() => document.querySelectorAll('table.plan-matrix tbody.step-grp.done').length"""),
         )
-        page.click('ol.full button[data-confirm-cancel]')
+        page.click('table.plan-matrix button[data-confirm-cancel]')
         page.wait_for_timeout(80)
-        self.assertEqual(page.locator('ol.full button[data-confirm-ok]').count(), 0)
+        self.assertEqual(page.locator('table.plan-matrix button[data-confirm-ok]').count(), 0)
 
         # 聚焦法毕欧验证「改考其他单中级对比（替换 萨满巫师）」
         page.click('#who button[data-who="fabio"]')
@@ -913,6 +924,8 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('#who button[data-who="yokai"]')
         page.wait_for_timeout(150)
         self.assertGreater(page.locator("details.exam-pick-fold").count(), 0)
+        page.click('button[data-expand-all]')
+        page.wait_for_timeout(100)
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         yk_txt = page.inner_text("#view")
         self.assertIn("Lv21→22", yk_txt)
@@ -937,7 +950,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(100)
         self.assertEqual(page.locator("button[data-reset-char-steps]").count(), 0)
 
-        # 其余 8 人新旧一致；伊欧提供 Lv29 战车兵（多 1 速）vs Lv25 战车兵（+2 分，速-1）对比
+        # 其余 8 人新旧一致；验证艾丝梅拉尔达一键展开所有等级与一键展开全部转职数据
         page.click('#who button[data-who="esmeralda"]')
         page.wait_for_timeout(150)
         self.assertEqual(page.locator("#sec-decision-esmeralda").count(), 0, "艾丝梅拉尔达已新旧一致，不应再出现误导性斗拳手方案框")
@@ -947,19 +960,27 @@ class TestBrowserE2E(unittest.TestCase):
         if sd_el:
             self.assertFalse(sd_el.is_checked(), "展开所有等级不应自动勾选显示已经走过的步骤")
         expand_chk = page.evaluate("""() => ({
-          openExamSteps: document.querySelectorAll('ol.full > li.isx:not(.done) > .body > details.more[open]').length,
-          openExamFolds: document.querySelectorAll('ol.full details.exam-pick-fold[open]').length,
-          openEarlyFolds: document.querySelectorAll('ol.full details.early-exam-fold[open]').length,
-          openLevelSteps: document.querySelectorAll('ol.full > li:not(.done):not(.isx) > .body > details.more[open]').length,
+          openExamSteps: document.querySelectorAll('table.plan-matrix tbody.step-grp.isx.is-open:not(.done)').length,
+          openExamFolds: document.querySelectorAll('table.plan-matrix tbody.step-grp details.exam-pick-fold[open]').length,
+          openEarlyFolds: document.querySelectorAll('table.plan-matrix tbody.step-grp details.early-exam-fold[open]').length,
+          openLevelSteps: document.querySelectorAll('table.plan-matrix tbody.step-grp.is-open:not(.done):not(.isx)').length,
         })""")
         self.assertGreater(expand_chk["openLevelSteps"], 0)
         self.assertEqual(expand_chk["openExamSteps"], 0, "展开所有等级不应展开考试/跳过步骤")
         self.assertEqual(expand_chk["openExamFolds"], 0, "展开所有等级不应展开内部「改为考试」折叠")
         self.assertEqual(expand_chk["openEarlyFolds"], 0, "展开所有等级不应展开内部「提前考」折叠")
         self.assertIn("当前选择", page.inner_text("#view"))
+        # 一键展开全部转职数据
+        page.click('button[data-expand-exams]')
+        page.wait_for_timeout(100)
+        self.assertGreater(
+            page.locator("table.plan-matrix tbody.step-grp.isx.is-open:not(.done)").count(),
+            0,
+            "点击「展开全部转职数据」应展开考试/跳过步骤的转职面板",
+        )
         # 验证艾丝梅拉尔达 Lv28->29（所有职业同分）不存在无用的提前考按钮
         self.assertEqual(
-            page.locator('ol.full li[data-key="8"] details.early-exam-fold').count(),
+            page.locator('table.plan-matrix tbody.step-grp[data-key="8"] details.early-exam-fold').count(),
             0,
             "全职业同分的等级不应出现无用的提前考按钮",
         )

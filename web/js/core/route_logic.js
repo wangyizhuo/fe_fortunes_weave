@@ -1182,6 +1182,219 @@
     return { prog: next, info: nextInfo, charSigs, prunedKeys, changed: prunedKeys.length > 0 || infoChanged };
   }
 
+  /**
+   * 将转职保底文案列表（如 ["力 8→10", "魔防 9→10"] 或 ["魔防+1"]）解析为 9 维属性增量数组。
+   */
+  function parseFloorVec(floorList, stats = U.DEFAULT_STATS) {
+    const v = Array(stats.length).fill(0);
+    for (const raw of floorList || []) {
+      const txt = String(raw || "").trim();
+      if (!txt) continue;
+      let m = txt.match(/^(HP|魔防|力|魔|速|技|防|幸|魅)\s*(\d+)\s*(?:→|->)\s*(\d+)/);
+      if (m) {
+        const idx = stats.indexOf(m[1]);
+        const d = Number(m[3]) - Number(m[2]);
+        if (idx >= 0 && d > 0) v[idx] += d;
+        continue;
+      }
+      m = txt.match(/^(HP|魔防|力|魔|速|技|防|幸|魅)\s*\+\s*(\d+)/);
+      if (m) {
+        const idx = stats.indexOf(m[1]);
+        const d = Number(m[2]);
+        if (idx >= 0 && d > 0) v[idx] += d;
+      }
+    }
+    return v;
+  }
+
+  /**
+   * 构建 #plan 9 维属性逐级矩阵表格（类似 #past「每一级」表格）的纯数据结构：
+   *  - baseRow：当前裸能力基线行（若无 hist.now.raw 则回退 c.stats）
+   *  - stepRows：每步的主行 9 维增量、体格阈值加分、全职业成长分组（含相对当前选择的 9 维 diffVec）、
+   *              考试/跳过乱数若升级的 9 维机会成本（opp），以及本步全部可考职业转职数据（passExams）
+   *  - examSummary：剩余（未完成）所有考试与跳过节点的转职数据汇总
+   *  - remain / endRow：剩余升级 9 维合计与终点预测能力
+   */
+  function buildStepMatrixData(c, w, optionsMap = null, stats = U.DEFAULT_STATS) {
+    const wt = c.weights || Array(stats.length).fill(0);
+    const hasBare = Boolean(c.hist && c.hist.now && Array.isArray(c.hist.now.raw));
+    const baseVec = hasBare ? [...c.hist.now.raw] : (Array.isArray(c.stats) ? [...c.stats] : null);
+    const baseRow = {
+      lv: w.ci.level,
+      cls: w.cur || c.curClass || "",
+      vec: baseVec,
+      pts: baseVec ? U.psum(baseVec) : null,
+      score: baseVec ? U.wsum(baseVec, wt) : null,
+      isBare: hasBare,
+    };
+
+    const optEntry = (optionsMap && optionsMap[c.name]) || null;
+    const floorLookup = clsName => {
+      if (!optEntry || !Array.isArray(optEntry.options)) return [];
+      const hit = optEntry.options.find(x => x && x.cls === clsName);
+      return (hit && Array.isArray(hit.floor)) ? hit.floor : [];
+    };
+
+    const targetSet = new Set(c.targets || []);
+    let str = c.str0 ?? null;
+    const stepRows = [];
+    const examSummary = [];
+
+    for (const row of w.rows || []) {
+      const s = row.s;
+      const r = row.r;
+      const isExam = Boolean(r && r.exam);
+      const exCls = isExam ? (r.examCls || "") : "";
+      const isOrigExam = Boolean(isExam && s.exam && s.cls === exCls);
+      const customExamObj = isExam && exCls && !isOrigExam
+        ? (((s.routes && s.routes.exams) || []).find(e => e.cls === exCls) || null)
+        : null;
+      const rateObj = isOrigExam ? s : customExamObj;
+
+      const floorList = isExam && exCls
+        ? ((isOrigExam && Array.isArray(s.floor) && s.floor.length) ? s.floor : floorLookup(exCls))
+        : [];
+      const floorVec = parseFloorVec(floorList, stats);
+      const vec = isExam ? floorVec : U.statVec(r.gains, stats);
+
+      let buildBonus = 0;
+      if (!isExam && s.src === "plan" && str != null) {
+        buildBonus = 3 * (Math.floor((str + vec[1]) / 5) - Math.floor(str / 5));
+        str += vec[1];
+      }
+
+      const ownedNow = new Set(row.ownedBefore || []);
+      const groups = (s.opts && s.opts.length)
+        ? s.opts
+        : (s.seenCls ? [{ classes: [s.seenCls], owned: [true], gains: s.gains || [], cnt: s.cnt || 0, score: s.score || 0 }] : []);
+      const baseG = !isExam
+        ? (groups.find(g => g.classes.includes(row.choice) || resultOf(s, row.choice) === g) || null)
+        : null;
+      const baseGVec = baseG ? U.statVec(baseG.gains, stats) : null;
+
+      const altGroups = groups.map(g => {
+        const val = g.classes.includes(s.cls)
+          ? s.cls
+          : (g.classes.find((x, i) => (g.owned && g.owned[i]) || ownedNow.has(x)) || g.classes[0]);
+        const have = s.src === "record"
+          ? [...g.classes]
+          : g.classes.filter((x, i) => (g.owned && g.owned[i]) || ownedNow.has(x));
+        const need = s.src === "record"
+          ? []
+          : g.classes.filter((x, i) => !(g.owned && g.owned[i]) && !ownedNow.has(x));
+        const isCurrent = !isExam && (row.choice === val || (!row.missing && r.classes && resultOf(s, val) === r));
+        const gVec = U.statVec(g.gains, stats);
+        const diffVec = baseGVec ? gVec.map((v, i) => v - baseGVec[i]) : null;
+        return {
+          val,
+          classes: [...g.classes],
+          have,
+          need,
+          isCurrent,
+          vec: gVec,
+          diffVec,
+          gains: g.gains || [],
+          cnt: g.cnt,
+          score: g.score,
+          dCnt: baseG ? g.cnt - baseG.cnt : null,
+          dScore: baseG ? g.score - baseG.score : null,
+        };
+      });
+
+      const nonCurAlts = altGroups.filter(g => !g.isCurrent);
+      const bestOtherOwned = nonCurAlts
+        .filter(g => g.have.length > 0)
+        .sort((a, b) => (b.score - a.score) || (b.cnt - a.cnt))[0] || null;
+      const bestOtherUnowned = nonCurAlts
+        .filter(g => g.have.length === 0 && (g.dScore == null || g.dScore > 0 || (g.dScore === 0 && (g.dCnt || 0) > 0)))
+        .sort((a, b) => (b.score - a.score) || (b.cnt - a.cnt))[0] || null;
+
+      const oppRaw = examSeedOpportunityCost(s, row.ownedBefore);
+      const opp = oppRaw ? {
+        ...oppRaw,
+        best: oppRaw.best ? { ...oppRaw.best, vec: U.statVec(oppRaw.best.gains, stats) } : null,
+        allBest: oppRaw.allBest ? { ...oppRaw.allBest, vec: U.statVec(oppRaw.allBest.gains, stats) } : null,
+        bestAll: oppRaw.allBest ? { ...oppRaw.allBest, vec: U.statVec(oppRaw.allBest.gains, stats) } : null,
+      } : null;
+
+      const passExams = passableExamChoices(s, row.ownedBefore).map(e => ({
+        ...e,
+        floor: (s.exam && s.cls === e.cls && Array.isArray(s.floor) && s.floor.length)
+          ? s.floor
+          : floorLookup(e.cls),
+      }));
+
+      const failTargets = ((s.routes && s.routes.exams) || [])
+        .filter(e => e && e.pass === false && targetSet.has(e.cls) && !ownedNow.has(e.cls))
+        .map(e => ({ ...e, floor: floorLookup(e.cls) }));
+
+      const entry = {
+        row,
+        s,
+        r,
+        isExam,
+        exCls,
+        isOrigExam,
+        rateObj,
+        floorList,
+        floorVec,
+        floorPts: U.psum(floorVec),
+        floorScore: U.wsum(floorVec, wt),
+        vec,
+        buildBonus,
+        altGroups,
+        bestOtherOwned,
+        bestOtherUnowned,
+        opp,
+        passExams,
+        failTargets,
+      };
+      stepRows.push(entry);
+
+      if (isExam && !row.done) {
+        examSummary.push({
+          key: s.key,
+          lv: row.frm,
+          kind: exCls ? "考试" : "跳过",
+          cls: exCls,
+          tier: rateObj && rateObj.tier ? rateObj.tier : "",
+          roll: s.roll ?? null,
+          pct: rateObj && rateObj.pct != null ? rateObj.pct : null,
+          curPct: rateObj && rateObj.curPct != null ? rateObj.curPct : null,
+          train: (isOrigExam && Array.isArray(s.train)) ? s.train : (rateObj && Array.isArray(rateObj.train) ? rateObj.train : []),
+          trainOk: isOrigExam ? Boolean(s.trainOk) : false,
+          trainLv: isOrigExam ? s.trainLv : row.frm,
+          minReqText: isOrigExam ? (s.minReqText || "") : "",
+          renown: isOrigExam ? (s.renown ?? null) : null,
+          floor: floorList,
+          use: isOrigExam ? (s.use || null) : null,
+          oppBest: opp && opp.best ? opp.best : null,
+          oppBestAll: opp && opp.allBest ? opp.allBest : null,
+        });
+      }
+    }
+
+    const rm = remain(c, w, stats);
+    const remainSum = {
+      vec: rm.add,
+      cnt: rm.cnt,
+      score: rm.sc,
+      tg: rm.tg,
+      levels: rm.lv,
+      avgPts: rm.lv ? Math.round((rm.cnt / rm.lv) * 10) / 10 : 0,
+    };
+    const endVec = baseVec ? baseVec.map((v, i) => v + rm.add[i]) : null;
+    const endRow = endVec ? {
+      lv: w.endLevel,
+      vec: endVec,
+      pts: U.psum(endVec),
+      score: U.wsum(endVec, wt),
+      isBare: hasBare,
+    } : null;
+
+    return { baseRow, stepRows, examSummary, remain: remainSum, endRow };
+  }
+
   return {
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, eqName,
     examVerdict, walk, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
@@ -1190,5 +1403,6 @@
     summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses, charSnapshotSig, sanitizeStaleProg,
+    parseFloorVec, buildStepMatrixData,
   };
 });

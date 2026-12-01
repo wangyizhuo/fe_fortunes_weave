@@ -173,6 +173,9 @@
     if (syncBtn) syncBtn.style.display = dom === "route" ? "" : "none";
 
     const opened = [...document.querySelectorAll("#view details[open][data-keep]")].map(d => d.dataset.keep);
+    const openedSteps = [...document.querySelectorAll("#view tbody.step-grp.is-open")].map(
+      tb => (tb.closest("[data-slug]")?.dataset.slug || "") + ":" + (tb.dataset.key || "")
+    );
     const V = root.FE.views;
     const ef = store.state.entityFocus;
     const focusTarget = ef && ef.view === view ? ef.target : "";
@@ -204,6 +207,20 @@
       d.dataset.keep = (d.closest("[data-key]")?.dataset.key || "") + (d.closest("[data-slug]")?.dataset.slug || "") + i;
       if (opened.includes(d.dataset.keep)) d.open = true;
     });
+    if (openedSteps.length) {
+      const openedSet = new Set(openedSteps);
+      document.querySelectorAll("#view tbody.step-grp").forEach(tb => {
+        const k = (tb.closest("[data-slug]")?.dataset.slug || "") + ":" + (tb.dataset.key || "");
+        if (openedSet.has(k)) {
+          tb.classList.add("is-open");
+          const tog = tb.querySelector("[data-step-toggle]");
+          if (tog) {
+            tog.setAttribute("aria-expanded", "true");
+            tog.textContent = tog.textContent.replace(/^▸/, "▾");
+          }
+        }
+      });
+    }
 
     const foot = document.getElementById("foot");
     if (foot && DATA.route) {
@@ -828,15 +845,61 @@
         render();
         return;
       }
+      const stepTog = e.target.closest("[data-step-toggle]");
+      if (stepTog) {
+        const tb = stepTog.closest("tbody.step-grp");
+        if (tb) {
+          const open = !tb.classList.toggle("is-open") ? false : true;
+          stepTog.setAttribute("aria-expanded", open ? "true" : "false");
+          stepTog.textContent = stepTog.textContent.replace(/^[▸▾]/, open ? "▾" : "▸");
+        }
+        return;
+      }
+      const expExamBtn = e.target.closest("[data-expand-exams]");
+      if (expExamBtn) {
+        const w = expExamBtn.closest(".fullwrap");
+        const open = expExamBtn.dataset.expanded !== "1";
+        w.querySelectorAll("tbody.step-grp.isx:not(.done)").forEach(tb => {
+          tb.classList.toggle("is-open", open);
+          const tog = tb.querySelector("[data-step-toggle]");
+          if (tog) {
+            tog.setAttribute("aria-expanded", open ? "true" : "false");
+            tog.textContent = tog.textContent.replace(/^[▸▾]/, open ? "▾" : "▸");
+          }
+          tb.querySelectorAll("details.exam-pick-fold").forEach(d => { d.open = open; });
+        });
+        expExamBtn.dataset.expanded = open ? "1" : "0";
+        expExamBtn.textContent = open
+          ? expExamBtn.textContent.replace(/^展开/, "收起")
+          : expExamBtn.textContent.replace(/^收起/, "展开");
+        return;
+      }
       const expBtn = e.target.closest("[data-expand-all]");
       if (expBtn) {
         const w = expBtn.closest(".fullwrap");
         const open = expBtn.dataset.expanded !== "1";
         if (open) {
+          w.querySelectorAll("tbody.step-grp:not(.done):not(.isx)").forEach(tb => {
+            tb.classList.add("is-open");
+            const tog = tb.querySelector("[data-step-toggle]");
+            if (tog) {
+              tog.setAttribute("aria-expanded", "true");
+              tog.textContent = tog.textContent.replace(/^[▸▾]/, "▾");
+            }
+          });
+          w.querySelectorAll("tbody.step-grp details.exam-pick-fold, tbody.step-grp details.early-exam-fold").forEach(d => { d.open = false; });
           w.querySelectorAll("ol.full > li:not(.done):not(.isx) > .body > details.more").forEach(d => { d.open = true; });
           w.querySelectorAll("ol.full details.exam-pick-fold, ol.full details.early-exam-fold").forEach(d => { d.open = false; });
         } else {
-          w.querySelectorAll("ol.full > li:not(.done) details").forEach(d => { d.open = false; });
+          w.querySelectorAll("tbody.step-grp:not(.done)").forEach(tb => {
+            tb.classList.remove("is-open");
+            const tog = tb.querySelector("[data-step-toggle]");
+            if (tog) {
+              tog.setAttribute("aria-expanded", "false");
+              tog.textContent = tog.textContent.replace(/^[▸▾]/, "▸");
+            }
+          });
+          w.querySelectorAll("tbody.step-grp:not(.done) details, ol.full > li:not(.done) details").forEach(d => { d.open = false; });
         }
         expBtn.dataset.expanded = open ? "1" : "0";
         expBtn.textContent = open ? "收起所有等级" : "展开所有等级";

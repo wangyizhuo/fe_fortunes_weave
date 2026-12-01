@@ -641,5 +641,84 @@ test("formatRoutePicksExport({ changedOnly: true }) omits unchanged confirmed pi
   assert.match(diffTxt, /伊欧 \[P0\]（网页改选：old_baseline → new_best）/);
 });
 
+test("parseFloorVec parses arrow and plus floor strings into 9-stat vectors", () => {
+  assert.deepEqual(RL.parseFloorVec(["力 8→10", "防 9→10"]), [0, 2, 0, 0, 0, 1, 0, 0, 0]);
+  assert.deepEqual(RL.parseFloorVec(["魔防 9->10", "HP+3"]), [3, 0, 0, 0, 0, 0, 1, 0, 0]);
+  assert.deepEqual(RL.parseFloorVec([]), [0, 0, 0, 0, 0, 0, 0, 0, 0]);
+});
+
+test("buildStepMatrixData builds 9-stat matrix rows, alt class diffs, exam floor and opportunity cost", () => {
+  const c = {
+    name: "法毕欧",
+    level: 20,
+    curClass: "诅咒师",
+    owned: ["诅咒师", "平民"],
+    str0: 9,
+    weights: [2, 1, 4, 5, 5, 2, 2, 3, 1],
+    stats: [33, 8, 29, 13, 18, 9, 19, 12, 10],
+    hist: { now: { raw: [33, 8, 26, 13, 18, 9, 17, 12, 10] } },
+    targets: ["萨满巫师"],
+    steps: [
+      {
+        key: "1", src: "plan", exam: false, cls: "诅咒师", frm: 20,
+        gains: ["力", "魔", "速"], cnt: 3, score: 10,
+        opts: [
+          { classes: ["诅咒师"], owned: [true], gains: ["力", "魔", "速"], cnt: 3, score: 10 },
+          { classes: ["平民"], owned: [true], gains: ["HP", "魔", "速"], cnt: 3, score: 11 },
+          { classes: ["萨满巫师"], owned: [false], gains: ["魔", "速", "技"], cnt: 3, score: 14 },
+        ],
+        routes: { roll: 40, exams: [{ cls: "重装步兵", tier: "中级", pct: 60, curPct: 45, train: ["斧术 E→C"], pass: true }] },
+      },
+      {
+        key: "2", src: "plan", exam: true, cls: "重装步兵", roll: 35, pct: 80, curPct: 50,
+        train: ["斧术 E→C"], trainOk: true, trainLv: 21, floor: ["力 8→10", "防 9→10"],
+        use: [2, "防+2", 4, 1, 1],
+        opts: [
+          { classes: ["诅咒师", "平民"], owned: [true, true], gains: ["技", "幸"], cnt: 2, score: 8 },
+          { classes: ["萨满巫师"], owned: [false], gains: ["魔", "技", "幸"], cnt: 3, score: 12 },
+        ],
+        routes: {
+          roll: 35,
+          exams: [
+            { cls: "重装步兵", tier: "中级", pct: 80, curPct: 50, train: ["斧术 E→C"], pass: true },
+            { cls: "萨满巫师", tier: "中级", pct: 30, curPct: 30, pass: false },
+          ],
+        },
+      },
+    ],
+  };
+  const w = RL.walk(c, {}, {});
+  const mx = RL.buildStepMatrixData(c, w, { 法毕欧: { options: [{ cls: "重装步兵", floor: ["力 8→10", "防 9→10"] }] } });
+
+  assert.equal(mx.baseRow.isBare, true);
+  assert.equal(mx.baseRow.vec[2], 26);
+  assert.equal(mx.stepRows.length, 2);
+
+  const r0 = mx.stepRows[0];
+  assert.deepEqual(r0.vec, [0, 1, 1, 1, 0, 0, 0, 0, 0]);
+  assert.equal(r0.buildBonus, 3);
+  assert.equal(r0.altGroups.length, 3);
+  const altCommoner = r0.altGroups.find(g => g.classes.includes("平民"));
+  assert.deepEqual(altCommoner.diffVec, [1, -1, 0, 0, 0, 0, 0, 0, 0]);
+  assert.equal(altCommoner.dScore, 1);
+  assert.equal(r0.bestOtherOwned.val, "平民");
+  assert.equal(r0.bestOtherUnowned.val, "萨满巫师");
+
+  const r1 = mx.stepRows[1];
+  assert.equal(r1.isExam, true);
+  assert.deepEqual(r1.floorVec, [0, 2, 0, 0, 0, 1, 0, 0, 0]);
+  assert.equal(r1.floorPts, 3);
+  assert.deepEqual(r1.opp.best.vec, [0, 0, 0, 0, 1, 0, 0, 1, 0]);
+  assert.deepEqual(r1.opp.bestAll.vec, [0, 0, 1, 0, 1, 0, 0, 1, 0]);
+  assert.equal(r1.failTargets.length, 1);
+  assert.equal(r1.failTargets[0].cls, "萨满巫师");
+
+  assert.equal(mx.examSummary.length, 1);
+  assert.equal(mx.examSummary[0].cls, "重装步兵");
+  assert.equal(mx.remain.cnt, 3);
+  assert.equal(mx.remain.score, 13);
+  assert.equal(mx.endRow.vec[1], 9);
+});
+
 
 
