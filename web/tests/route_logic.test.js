@@ -806,6 +806,83 @@ test("buildStepMatrixData fixes P0 regressions: exam alt val, done conservation,
   assert.equal(mxDone.baseRow.score + mxDone.remain.statScore, mxDone.endRow.score);
 });
 
+test("sortClassesByTier and buildStepMatrixData altRows separate owned vs need rows sorted by tier descending", () => {
+  const tierMap = {
+    平民: "基础",
+    斗士: "初级",
+    士兵: "初级",
+    剑客: "中级",
+    恶棍: "中级",
+    重装步兵: "中级",
+    侍道: "上级",
+    刀剑将领: "最上级",
+    刃辉神将: "神将",
+  };
+  assert.deepEqual(
+    RL.sortClassesByTier(["平民", "斗士", "侍道", "士兵", "剑客", "刃辉神将", "刀剑将领"], tierMap),
+    ["刃辉神将", "刀剑将领", "侍道", "剑客", "斗士", "士兵", "平民"]
+  );
+
+  const c = {
+    name: "迪托利希",
+    level: 24,
+    curClass: "剑客",
+    owned: ["剑客", "斗士", "士兵", "平民"],
+    str0: 25,
+    weights: [2, 5, 1, 5, 5, 3, 3, 2, 1],
+    stats: [36, 25, 17, 25, 25, 17, 7, 22, 26],
+    hist: { now: { raw: [36, 25, 17, 25, 25, 17, 7, 22, 26] } },
+    targets: ["恶棍"],
+    steps: [
+      {
+        key: "1", src: "plan", exam: false, cls: "剑客", frm: 24,
+        gains: ["力", "速", "技"], cnt: 3, score: 15,
+        opts: [
+          // 同一成长组同时混有不同阶级的已有职业与未考职业（故意乱序输入）
+          {
+            classes: ["平民", "斗士", "恶棍", "剑客", "士兵", "侍道"],
+            owned: [true, true, false, true, true, false],
+            gains: ["力", "速", "技"], cnt: 3, score: 15,
+          },
+          {
+            classes: ["重装步兵"],
+            owned: [false],
+            gains: ["力", "速", "技", "防"], cnt: 4, score: 18,
+          },
+        ],
+        routes: {
+          roll: 20,
+          exams: [
+            { cls: "斗士", tier: "初级", pct: 100, pass: true },
+            { cls: "恶棍", tier: "中级", pct: 95, pass: true },
+            { cls: "侍道", tier: "上级", pct: 60, pass: true },
+          ],
+        },
+      },
+    ],
+  };
+  const w = RL.walk(c, {}, {});
+  const mx = RL.buildStepMatrixData(c, w, null, undefined, tierMap);
+  const s0 = mx.stepRows[0];
+
+  // 已有行与要先考试行拆开，且已有行排在前面
+  assert.equal(s0.ownedAltCount, 1);
+  assert.equal(s0.needAltCount, 2);
+  assert.equal(s0.altRows.length, 3);
+  assert.equal(s0.altRows[0].kind, "owned");
+  assert.equal(s0.altRows[0].isCurrent, true);
+  assert.deepEqual(s0.altRows[0].classes, ["剑客", "斗士", "士兵", "平民"]);
+
+  assert.equal(s0.altRows[1].kind, "need");
+  assert.deepEqual(s0.altRows[1].classes, ["重装步兵"]); // score 18 在前
+  assert.equal(s0.altRows[2].kind, "need");
+  assert.deepEqual(s0.altRows[2].classes, ["侍道", "恶棍"]); // 上级 侍道 排在 中级 恶棍 前面
+
+  // passExams 也按阶级从高到低排序（上级 侍道 -> 中级 恶棍 -> 初级 斗士，已有的斗士会被过滤掉）
+  assert.deepEqual(s0.passExams.map(e => e.cls), ["侍道", "恶棍"]);
+});
+
+
 
 
 

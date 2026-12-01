@@ -952,9 +952,23 @@
         syncPlanMatrixToolbar(w);
         return;
       }
+      const planSecBtn = e.target.closest("[data-plan-sec]");
+      if (planSecBtn) {
+        store.state.planSection = planSecBtn.dataset.planSec || "steps";
+        if (planSecBtn.dataset.planSlug) store.setFocus(planSecBtn.dataset.planSlug);
+        render();
+        const bar = document.querySelector("#view .plan-sec-bar");
+        if (bar && bar.getBoundingClientRect().top < 0) {
+          bar.scrollIntoView({ behavior: "instant", block: "start" });
+        }
+        return;
+      }
       const g = e.target.closest("[data-go]");
       if (g) {
         store.setFocus(g.dataset.go);
+        if (store.state.view === "plan" && store.state.planSection === "overview") {
+          store.state.planSection = "steps";
+        }
         if (g.getAttribute("href") === "#" + store.state.view) {
           e.preventDefault();
           render();

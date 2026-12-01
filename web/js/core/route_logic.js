@@ -1207,15 +1207,41 @@
     return v;
   }
 
+  const CLASS_TIER_ORDER = {
+    "神将": 6,
+    "最上级": 5,
+    "上级": 4,
+    "中级": 3,
+    "初级": 2,
+    "基础": 1,
+  };
+
+  /**
+   * 按职业阶级从高到低排序（神将 > 最上级 > 上级 > 中级 > 初级 > 基础），同级保持原顺序。
+   */
+  function sortClassesByTier(classes, classTierMap = null) {
+    const arr = Array.isArray(classes) ? [...classes] : [];
+    if (!classTierMap || arr.length <= 1) return arr;
+    return arr
+      .map((name, idx) => ({
+        name,
+        idx,
+        rank: CLASS_TIER_ORDER[classTierMap[name]] || 0,
+      }))
+      .sort((a, b) => (b.rank - a.rank) || (a.idx - b.idx))
+      .map(x => x.name);
+  }
+
   /**
    * 构建 #plan 9 维属性逐级矩阵表格（类似 #past「每一级」表格）的纯数据结构：
    *  - baseRow：当前裸能力基线行（若无 hist.now.raw 则回退 c.stats）
    *  - stepRows：每步的主行 9 维增量、体格阈值加分、全职业成长分组（含相对当前选择的 9 维 diffVec）、
+   *              拆分「已有」与「要先考试」为独立行且按职业阶级排序的 altRows、
    *              考试/跳过乱数若升级的 9 维机会成本（opp），以及本步全部可考职业转职数据（passExams）
    *  - examSummary：剩余（未完成）所有考试与跳过节点的转职数据汇总
    *  - remain / endRow：剩余升级 9 维合计与终点预测能力
    */
-  function buildStepMatrixData(c, w, optionsMap = null, stats = U.DEFAULT_STATS) {
+  function buildStepMatrixData(c, w, optionsMap = null, stats = U.DEFAULT_STATS, classTierMap = null) {
     const wt = c.weights || Array(stats.length).fill(0);
     const hasBare = Boolean(c.hist && c.hist.now && Array.isArray(c.hist.now.raw));
     const snapVec = hasBare ? [...c.hist.now.raw] : (Array.isArray(c.stats) ? [...c.stats] : null);
@@ -1306,22 +1332,25 @@
       const baseGVec = baseG ? U.statVec(baseG.gains, stats) : null;
 
       const altGroups = groups.map(g => {
-        // s.exam === true 时 s.cls 是尚未考到的考试目标职业，改为升级时不得优先选到未拥有的 s.cls
-        const val = (!s.exam && g.classes.includes(s.cls))
-          ? s.cls
-          : (g.classes.find((x, i) => (g.owned && g.owned[i]) || ownedNow.has(x)) || g.classes[0]);
-        const have = isRecord
+        const haveRaw = isRecord
           ? []
           : g.classes.filter((x, i) => (g.owned && g.owned[i]) || ownedNow.has(x));
-        const need = isRecord
+        const needRaw = isRecord
           ? []
           : g.classes.filter((x, i) => !(g.owned && g.owned[i]) && !ownedNow.has(x));
+        const have = sortClassesByTier(haveRaw, classTierMap);
+        const need = sortClassesByTier(needRaw, classTierMap);
+        const sortedAll = sortClassesByTier(g.classes, classTierMap);
+        // s.exam === true 时 s.cls 是尚未考到的考试目标职业，改为升级时不得优先选到未拥有的 s.cls
+        const val = (!s.exam && have.includes(s.cls))
+          ? s.cls
+          : (have[0] || sortedAll[0] || g.classes[0]);
         const isCurrent = !isExam && (row.choice === val || (!row.missing && r.classes && resultOf(s, val) === r));
         const gVec = U.statVec(g.gains, stats);
         const diffVec = baseGVec ? gVec.map((v, i) => v - baseGVec[i]) : null;
         return {
           val,
-          classes: [...g.classes],
+          classes: sortedAll,
           have,
           need,
           isCurrent,
@@ -1335,6 +1364,51 @@
         };
       });
 
+      // 将「已有职业」与「要先考试职业」拆分为独立行，且各自内部职业已按阶级从高到低排序
+      const ownedRows = [];
+      const needRows = [];
+      if (!isRecord) {
+        for (const g of altGroups) {
+          if (g.have.length > 0) {
+            const valOwned = (!s.exam && g.have.includes(s.cls)) ? s.cls : g.have[0];
+            const isCurOwned = !isExam && !row.missing && (g.have.includes(row.choice) || (r.classes && resultOf(s, valOwned) === r));
+            ownedRows.push({
+              kind: "owned",
+              val: valOwned,
+              classes: g.have,
+              isCurrent: isCurOwned,
+              vec: g.vec,
+              diffVec: g.diffVec,
+              gains: g.gains,
+              cnt: g.cnt,
+              score: g.score,
+              dCnt: g.dCnt,
+              dScore: g.dScore,
+            });
+          }
+          if (g.need.length > 0) {
+            const valNeed = g.need[0];
+            const isCurNeed = !isExam && Boolean(row.missing) && g.need.includes(row.choice);
+            needRows.push({
+              kind: "need",
+              val: valNeed,
+              classes: g.need,
+              isCurrent: isCurNeed,
+              vec: g.vec,
+              diffVec: g.diffVec,
+              gains: g.gains,
+              cnt: g.cnt,
+              score: g.score,
+              dCnt: g.dCnt,
+              dScore: g.dScore,
+            });
+          }
+        }
+        ownedRows.sort((a, b) => (b.score - a.score) || (b.cnt - a.cnt) || (Number(b.isCurrent) - Number(a.isCurrent)));
+        needRows.sort((a, b) => (b.score - a.score) || (b.cnt - a.cnt) || (Number(b.isCurrent) - Number(a.isCurrent)));
+      }
+      const altRows = [...ownedRows, ...needRows];
+
       const nonCurAlts = altGroups.filter(g => !g.isCurrent);
       const bestOtherOwned = isRecord ? null : (
         nonCurAlts
@@ -1343,21 +1417,27 @@
       );
       const bestOtherUnowned = isRecord ? null : (
         nonCurAlts
-          .filter(g => g.have.length === 0 && (g.dScore == null || g.dScore > 0 || (g.dScore === 0 && (g.dCnt || 0) > 0)))
+          .filter(g => g.have.length === 0 && g.need.length > 0 && (g.dScore == null || g.dScore > 0 || (g.dScore === 0 && (g.dCnt || 0) > 0)))
           .sort((a, b) => (b.score - a.score) || (b.cnt - a.cnt))[0] || null
       );
 
       const oppRaw = isRecord ? null : examSeedOpportunityCost(s, row.ownedBefore);
       const opp = oppRaw ? {
         ...oppRaw,
-        best: oppRaw.best ? { ...oppRaw.best, vec: U.statVec(oppRaw.best.gains, stats) } : null,
-        allBest: oppRaw.allBest ? { ...oppRaw.allBest, vec: U.statVec(oppRaw.allBest.gains, stats) } : null,
+        best: oppRaw.best ? { ...oppRaw.best, classes: sortClassesByTier(oppRaw.best.classes, classTierMap), vec: U.statVec(oppRaw.best.gains, stats) } : null,
+        allBest: oppRaw.allBest ? { ...oppRaw.allBest, classes: sortClassesByTier(oppRaw.allBest.classes, classTierMap), vec: U.statVec(oppRaw.allBest.gains, stats) } : null,
       } : null;
 
-      const passExams = passableExamChoices(s, row.ownedBefore).map(e => ({
-        ...e,
-        floor: stepFloorLookup(s, e.cls, row.frm),
-      }));
+      const passExams = passableExamChoices(s, row.ownedBefore)
+        .map(e => ({
+          ...e,
+          floor: stepFloorLookup(s, e.cls, row.frm),
+        }))
+        .sort((a, b) => {
+          const ra = CLASS_TIER_ORDER[a.tier || (classTierMap && classTierMap[a.cls])] || 0;
+          const rb = CLASS_TIER_ORDER[b.tier || (classTierMap && classTierMap[b.cls])] || 0;
+          return (rb - ra) || ((b.pct ?? -1) - (a.pct ?? -1));
+        });
 
       const failTargets = ((s.routes && s.routes.exams) || [])
         .filter(e => e && e.pass === false && targetSet.has(e.cls) && !ownedNow.has(e.cls))
@@ -1379,6 +1459,9 @@
         vec,
         buildBonus,
         altGroups,
+        altRows,
+        ownedAltCount: ownedRows.length,
+        needAltCount: needRows.length,
         bestOtherOwned,
         bestOtherUnowned,
         opp,
@@ -1455,6 +1538,7 @@
     summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses, charSnapshotSig, sanitizeStaleProg,
+    CLASS_TIER_ORDER, sortClassesByTier,
     parseFloorVec, buildStepMatrixData,
   };
 });

@@ -32,6 +32,7 @@
       editingCommentId: null,
       focus: "",
       view: "next",
+      planSection: "steps", // steps | overview | route | exam | all
       entityFocus: null, // { view, target }
       longS: {},
       affinityQuery: "",

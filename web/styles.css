@@ -864,14 +864,47 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
   .cmt-float-composer { right: 8px; left: 8px; bottom: 8px; width: auto; }
 }
 
+/* #plan 顶部固定 Section 切换栏（点击直达各独立 Section，无需滚屏） */
+.plan-sec-bar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
+  height: 44px; padding: 0 10px;
+  background: color-mix(in srgb, var(--panel) 95%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+  overflow-x: auto; scrollbar-width: thin;
+}
+.plan-sec-bar .fchip { flex: 0 0 auto; white-space: nowrap; padding: 4px 12px; font-size: 13px; }
+.plan-sec-hint { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; flex: 0 0 auto; }
+.plan-card-compact-hd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.plan-card-compact-hd h3 { margin: 0; font-family: var(--serif); font-size: 18px; font-weight: 800; }
+.plan-card-compact-hd .lv { font-family: var(--mono); color: var(--accent-ink); font-size: 13px; }
+.plan-card-compact-hd .plan-hd-meta { font-size: 12.5px; color: var(--muted); }
+.plan-card-compact-hd .plan-hd-right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.plan-snap-fold { padding: 6px 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 45%, var(--panel)); }
+.plan-snap-fold > summary { cursor: pointer; font-size: 12.5px; color: var(--accent-ink); font-weight: 600; }
+
 /* #plan 逐级 9 维属性矩阵表格（参照 #past「每一级」表格，融合其他职业成长对比与转职数据） */
 .mx-exam-summary { margin: 4px 0 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--exam, #b45309) 32%, var(--line)); background: color-mix(in srgb, var(--exam-bg) 42%, var(--panel)); }
 .mx-subsec-hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; font-size: 13px; }
-.mx-sum-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.mx-sum-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
 .mx-sum-tbl th, .mx-sum-tbl td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: normal; line-height: 1.45; }
 .mx-sum-tbl th { color: var(--muted); font-weight: 600; white-space: nowrap; }
 .mx-sum-tbl td.mx-nowrap { white-space: nowrap; }
 .mx-sum-tbl tr.exam td { background: color-mix(in srgb, var(--exam-bg) 55%, var(--panel)); }
+
+/* 桌面端使用 overflow-x: clip 不破坏 viewport 级 sticky 表头；窄屏/手机端退化为容器内双轴滚动并保持 thead top:0 吸顶 */
+.mx-table-wrap { overflow-x: clip; }
+table.plan-sticky-tbl { border-collapse: separate; border-spacing: 0; }
+table.plan-sticky-tbl thead th {
+  position: sticky; top: 44px; z-index: 8;
+  background: var(--panel);
+  box-shadow: inset 0 -2px 0 var(--line), 0 2px 6px rgba(0, 0, 0, .05);
+}
+table.mx-sum-tbl.plan-sticky-tbl thead th {
+  background: color-mix(in srgb, var(--exam-bg) 42%, var(--panel));
+}
 
 .mx-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 2px 0 8px; font-size: 12px; color: var(--muted); }
 .mx-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
@@ -879,9 +912,9 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .mx-sw.dn { background: var(--bad-bg); border: 1px solid var(--bad); }
 .mx-sw.ex { background: var(--exam-bg); border: 1px solid color-mix(in srgb, var(--exam, #b45309) 50%, var(--line)); }
 
-table.plan-matrix { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.plan-matrix { width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
 table.plan-matrix th, table.plan-matrix td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-table.plan-matrix thead th { color: var(--muted); font-weight: 600; white-space: nowrap; border-bottom: 2px solid var(--line); }
+table.plan-matrix thead th { color: var(--muted); font-weight: 600; white-space: nowrap; }
 table.plan-matrix td.c-chk, table.plan-matrix th.c-chk { width: 28px; text-align: center; padding-left: 4px; padding-right: 4px; }
 table.plan-matrix td.c-chk input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 table.plan-matrix td.c-lv { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
@@ -902,7 +935,8 @@ table.plan-matrix tr.step-sub-hdr td { background: color-mix(in srgb, var(--bg) 
 .mx-subhdr-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 table.plan-matrix tr.step-alt td { background: color-mix(in srgb, var(--bg) 55%, var(--panel)); font-size: 12.5px; padding-top: 4px; padding-bottom: 4px; }
 table.plan-matrix tr.step-alt.is-cur td { background: color-mix(in srgb, var(--good-bg) 42%, var(--panel)); }
-table.plan-matrix tr.step-alt.is-need td { background: color-mix(in srgb, var(--bg) 82%, var(--panel)); }
+table.plan-matrix tr.step-alt.is-need td { background: color-mix(in srgb, var(--bg) 84%, var(--panel)); }
+table.plan-matrix tr.step-alt.is-need-first td { border-top: 2px dashed color-mix(in srgb, var(--exam) 45%, var(--line)); }
 table.plan-matrix tr.step-exam-row td { background: color-mix(in srgb, var(--bg) 70%, var(--panel)); padding: 8px 10px; border-bottom: 2px solid color-mix(in srgb, var(--accent) 28%, var(--line)); }
 
 .mx-rad-cell { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 2px; }
@@ -939,10 +973,17 @@ table.plan-matrix tr.step-exam-row td { background: color-mix(in srgb, var(--bg)
 .mx-exam-tbl tr.is-cur td { background: color-mix(in srgb, var(--exam-bg) 75%, var(--panel)); }
 .mx-apply-wrap { display: flex; align-items: center; gap: 8px; }
 
+@media (max-width: 1023px) {
+  .mx-table-wrap { overflow: auto; max-height: 75vh; }
+  table.plan-sticky-tbl thead th { top: 0; }
+}
+
 @media (max-width: 640px) {
+  .plan-sec-hint { display: none; }
   table.plan-matrix { font-size: 11.5px; }
   table.plan-matrix th, table.plan-matrix td { padding: 4px 4px; }
   table.plan-matrix th.c-lv, table.plan-matrix td.c-lv { position: sticky; left: 0; z-index: 2; background: var(--panel); box-shadow: 1px 0 0 var(--line); }
+  table.plan-matrix thead th.c-lv { z-index: 12; }
   table.plan-matrix tr.step-main.exam td.c-lv { background: color-mix(in srgb, var(--exam-bg) 70%, var(--panel)); }
   table.plan-matrix tr.step-base td.c-lv { background: color-mix(in srgb, var(--tint) 45%, var(--panel)); }
   table.plan-matrix td.c-cls { min-width: 96px; max-width: 150px; }
@@ -961,5 +1002,6 @@ table.plan-matrix tr.step-exam-row td { background: color-mix(in srgb, var(--bg)
 :root[data-theme="dark"] .mx-sk-tag { background: #374151; color: #e5e7eb; border-color: #6b7280; }
 :root[data-theme="dark"] .mx-sub-tag.opp { background: #431407; color: #fed7aa; border-color: #c2410c; }
 :root[data-theme="dark"] .mx-sub-tag.need { background: #78350f; color: #fde68a; }
+
 
 

@@ -816,6 +816,15 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_selector('#who button[data-who="esmeralda"]')
         page.click('#routeTabs a[data-v="plan"]')
         page.wait_for_timeout(150)
+        # 默认直接进入独立 Section「📋 逐级路线和所有选择（可以改）」，顶部固定 Section 栏可一键切换无需滚屏
+        self.assertEqual(
+            page.get_attribute('.plan-sec-bar button[data-plan-sec="steps"]', "aria-pressed"),
+            "true",
+            "#plan 默认应停在独立的「逐级路线和所有选择（可以改）」Section",
+        )
+        # 点击切到「🗺 路线一览 & 考试券」Section，验证总览表与考试券统计
+        page.click('.plan-sec-bar button[data-plan-sec="overview"]')
+        page.wait_for_timeout(120)
         plan_txt = page.inner_text("#view")
         self.assertNotIn("11-05 截图", plan_txt)
         self.assertNotIn("11-11 起不再要求", plan_txt)
@@ -827,13 +836,6 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("战车兵（Lv25", plan_txt)
         self.assertIn("Lv34 留作上级转职停止", plan_txt)
         self.assertIn("已确认 9/9 人", plan_txt)
-        # 卡片标题应保留中英双语（迪托利希 Dietrich），而步骤引用区不出现冗余英文
-        self.assertIn("迪托利希 Dietrich", plan_txt)
-        # 验证米迦艾拉改考单中级表：替换 弓箭手，明确标注「相对原已有职业」与「严格更优」口径
-        altmid_mi = page.text_content("#sec-altmid-michaela") or ""
-        self.assertIn("替换 弓箭手", altmid_mi)
-        self.assertIn("相对原已有职业", altmid_mi)
-        self.assertIn("严格更优", altmid_mi)
         # 验证「考试券总体需求统计」模块渲染（库存初8/中6/上1、中级需9缺3张1,500G）
         passes_txt = page.inner_text("#sec-plan-passes")
         self.assertIn("考试券总体需求统计", passes_txt)
@@ -849,6 +851,16 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("预留上级考试券", passes_txt)
         self.assertIn("初 8 / 中 6 / 上 1", passes_txt)
         self.assertIn("3 张 · 1,500G", passes_txt)
+
+        # 点击切到「🎯 考试值不值与改考对比」Section，验证卡片中英双语标题与米迦艾拉改考单中级表
+        page.click('.plan-sec-bar button[data-plan-sec="exam"]')
+        page.wait_for_timeout(120)
+        exam_sec_txt = page.inner_text("#view")
+        self.assertIn("迪托利希 Dietrich", exam_sec_txt)
+        altmid_mi = page.text_content("#sec-altmid-michaela") or ""
+        self.assertIn("替换 弓箭手", altmid_mi)
+        self.assertIn("相对原已有职业", altmid_mi)
+        self.assertIn("严格更优", altmid_mi)
 
         # 验证 #l45 视图展示伊欧上级目标「铁甲骑兵」并着「上级」紫色色标（满足 WCAG >= 4.5:1）
         page.click('#routeTabs a[data-v="l45"]')
@@ -877,8 +889,10 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotEqual(adv_badge["color"], tier_audit["byTier"]["中级"]["color"])
         page.click('#routeTabs a[data-v="plan"]')
         page.wait_for_timeout(120)
+        page.click('.plan-sec-bar button[data-plan-sec="steps"]')
+        page.wait_for_timeout(120)
 
-        # 聚焦迪托利希：验证 9 维属性逐级矩阵表格、转职数据一览、上级考试选项（侍道）及勾选步骤 checkbox 显式确认
+        # 聚焦迪托利希：验证 9 维属性逐级矩阵表格、转职数据一览、表头滚屏吸顶、已有/要先考试独立分行与阶级排序
         page.click('#who button[data-who="dietrich"]')
         page.wait_for_timeout(150)
         self.assertGreater(page.locator("table.plan-matrix").count(), 0)
@@ -890,6 +904,62 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("终点 Lv37", page.inner_text("#sec-steps-dietrich"))
         page.click('button[data-expand-all]')
         page.wait_for_timeout(100)
+        # 验证展开其他职业后：已有与要先考试分处不同行、已有在前、且每行内职业按阶级降序排列
+        alt_split_chk = page.evaluate("""() => {
+          const order = { "神将": 6, "最上级": 5, "上级": 4, "中级": 3, "初级": 2, "基础": 1 };
+          const groups = [...document.querySelectorAll('table.plan-matrix tbody.step-grp.is-open')];
+          let checkedSteps = 0, ownCount = 0, needCount = 0;
+          for (const tb of groups) {
+            const rows = [...tb.querySelectorAll('tr.step-alt')];
+            if (!rows.length) continue;
+            checkedSteps++;
+            let seenNeed = false;
+            for (const tr of rows) {
+              const kind = tr.dataset.altKind;
+              if (kind === "owned") {
+                ownCount++;
+                if (seenNeed) return { ok: false, reason: "owned row appeared after need row" };
+              } else if (kind === "need") {
+                needCount++;
+                seenNeed = true;
+              } else {
+                return { ok: false, reason: "missing data-alt-kind" };
+              }
+              const tiers = [...tr.querySelectorAll('td.c-cls a.ent-class[data-cls-tier]')].map(a => order[a.dataset.clsTier] || 0);
+              for (let i = 1; i < tiers.length; i++) {
+                if (tiers[i] > tiers[i - 1]) {
+                  return { ok: false, reason: `classes not sorted by tier desc: ${tiers}` };
+                }
+              }
+            }
+          }
+          return { ok: checkedSteps > 0 && ownCount > 0 && needCount > 0, checkedSteps, ownCount, needCount };
+        }""")
+        self.assertTrue(alt_split_chk["ok"], f"展开其他职业应区分已有/要先考试到不同行并按阶级排序: {alt_split_chk}")
+        # 验证滚屏向下穿过表头后，顶部 Section 栏与 table.plan-matrix 表头始终可见（sticky 吸顶不滚出视口）
+        sticky_chk = page.evaluate("""() => {
+          const th = document.querySelector('table.plan-matrix thead th');
+          const initY = th ? Math.round(th.getBoundingClientRect().top + window.scrollY) : 0;
+          window.scrollTo(0, initY + 400);
+          const bar = document.querySelector('.plan-sec-bar');
+          const barRect = bar ? bar.getBoundingClientRect() : null;
+          const thRect = th ? th.getBoundingClientRect() : null;
+          const scY = Math.round(window.scrollY);
+          window.scrollTo(0, 0);
+          return {
+            initY,
+            scY,
+            barTop: barRect ? Math.round(barRect.top) : null,
+            barBottom: barRect ? Math.round(barRect.bottom) : null,
+            thTop: thRect ? Math.round(thRect.top) : null,
+            thHeight: thRect ? Math.round(thRect.height) : null,
+          };
+        }""")
+        self.assertIsNotNone(sticky_chk["thTop"])
+        self.assertGreater(sticky_chk["scY"], sticky_chk["initY"], f"应已滚过表头初始位置: {sticky_chk}")
+        self.assertLessEqual(abs(sticky_chk["barTop"]), 2, f"滚屏后顶部 Section 栏应吸顶在 top=0: {sticky_chk}")
+        self.assertGreaterEqual(sticky_chk["thTop"], sticky_chk["barBottom"] - 3, f"滚屏后表头不得被顶部 Section 栏遮挡: {sticky_chk}")
+        self.assertLessEqual(sticky_chk["thTop"], sticky_chk["barBottom"] + 8, f"滚屏后表头应紧贴 Section 栏下方可见: {sticky_chk}")
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         dt_txt = page.inner_text("#view")
         self.assertIn("含上级职业", dt_txt)
@@ -908,16 +978,16 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(80)
         self.assertEqual(page.locator('table.plan-matrix button[data-confirm-ok]').count(), 0)
 
-        # 聚焦法毕欧验证「改考其他单中级对比（替换 萨满巫师）」
+        # 聚焦法毕欧并切到「🎯 考试值不值与改考对比」验证「改考其他单中级对比（替换 萨满巫师）」
         page.click('#who button[data-who="fabio"]')
+        page.click('.plan-sec-bar button[data-plan-sec="exam"]')
         page.wait_for_timeout(120)
-        page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         self.assertIn("改考其他单中级对比（替换 萨满巫师", page.inner_text("#view"))
 
-        # 聚焦努蒂奴验证：跨阶级多个已有职业成长完全相同时全部列出（如 重装步兵 / 飞鸵兵 / 平民）
+        # 切回「📋 逐级路线和所有选择（可以改）」聚焦努蒂奴验证：跨阶级多个已有职业成长完全相同时全部列出（如 重装步兵 / 飞鸵兵 / 平民）
+        page.click('.plan-sec-bar button[data-plan-sec="steps"]')
         page.click('#who button[data-who="nutino"]')
         page.wait_for_timeout(120)
-        page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         self.assertIn("重装步兵 / 飞鸵兵 / 平民", page.inner_text("#sec-steps-nutino"))
 
         # 聚焦杨界验证牧师+重装步兵新路线、折叠式考试选择器、以及两步显式确认的提前考联动试改与确认撤销
@@ -1018,10 +1088,15 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('button[data-expand-exams]')
         page.wait_for_timeout(80)
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
+        es_steps_txt = page.inner_text("#view")
+        self.assertIn("当前不练 8%", es_steps_txt)
+        self.assertIn("格斗术 E→C（4 段）", es_steps_txt)
+        # 点击切到「📈 推荐路线与能力」Section，验证艾丝梅拉尔达推荐路线与完整角色快照
+        page.click('.plan-sec-bar button[data-plan-sec="route"]')
+        page.wait_for_timeout(100)
         es_txt = page.inner_text("#view")
         self.assertIn("已有 飞鸵兵、斗士、士兵、天翼兵、平民", es_txt)
         self.assertIn("考试（到 重装步兵）（新职业", es_txt)
-        # 验证角色路线卡内嵌当前角色快照（等级 + 特技 + 9 项能力 + 角色成长率 + 12 项技能熟练度）及斗拳手标注当前不练 8%
         snap_txt = page.inner_text('[data-char-snapshot="艾丝梅拉尔达"]')
         self.assertIn("Lv21", snap_txt)
         self.assertIn("怪力", snap_txt)
@@ -1030,8 +1105,6 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("55%", snap_txt)
         self.assertIn("335%", snap_txt)
         self.assertIn("技能等级", snap_txt)
-        self.assertIn("当前不练 8%", es_txt)
-        self.assertIn("格斗术 E→C（4 段）", es_txt)
 
         # 验证 #opts（职业选择）：移除 Lv35->45 额外影响列 + 明确标注转职保底/无转职保底 + 红绿着色 + 改去该级变化 + 核心属性速览 + 严格更优/同分口径
         page.click('#who button[data-who="michaela"]')
@@ -1179,10 +1252,10 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertFalse(opts_res["hasOldVerdict"], "#opts 不应再出现旧版等级不同却武断标为更差的文案")
         self.assertFalse(opts_res["hasPerLevelAvg"], "#opts 不应出现级均拉平对比文案")
 
-        # 2) #plan：展开角色主卡片，确认考试收益/多转中级对比里等级差与额外消耗乱数直接可见
+        # 2) #plan：点击「🎯 考试值不值与改考对比」Section，确认考试收益/多转中级对比里等级差与额外消耗乱数直接可见
         page = self._goto_safe(ctx, page, f"{self.base_url}#plan", on_err)
-        page.wait_for_selector("details.cbody")
-        page.evaluate("() => document.querySelectorAll('details.cbody').forEach(d => d.open = true)")
+        page.wait_for_selector('.plan-sec-bar button[data-plan-sec="exam"]')
+        page.click('.plan-sec-bar button[data-plan-sec="exam"]')
         page.wait_for_timeout(120)
         plan_res = page.evaluate("""() => {
             const visibleBadges = [...document.querySelectorAll('#view [data-level-diff]')].filter(el => el.offsetParent !== null);
