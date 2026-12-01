@@ -24,3 +24,8 @@ description: 修改网页结构、CSS 样式、前端 JS 核心逻辑或网站�
    node --test web/tests/*.test.js
    python3 levelup/rng/checks.py U6 U7 A1 A2 A3
    ```
+
+## 外部链接实测守则
+- 任何写入前端代码或配置的外链（尤其是 `https://fireemblem.top/`、`https://fire-emblem-fw.site/`），提交前**必须使用 `curl -s -o /dev/null -w "%{http_code}" -L <url>` 实测确认 HTTP 2xx/3xx**，严禁盲猜路径或语言前缀。
+- `fireemblem.top` 互动地图规范路径为 **`https://fireemblem.top/maps?...`**（简体中文为根路径，`/zh-CN/maps` 返回 404）；`chapter` 取值必须与 `https://fireemblem.top/api/world-map` 一致（`カイ` / `ディートリヒ` / `セオドラ` / `レダ` / `救世編`），`focus` 须使用实机存在的点位 key（含 `custom-*` 自定义 key）。
+

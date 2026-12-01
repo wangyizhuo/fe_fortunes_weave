@@ -250,11 +250,12 @@
     dietrich: "ディートリヒ",
     theodora: "セオドラ",
     leda: "レダ",
-    salvation: "救世篇",
+    salvation: "救世編",
   };
 
   /**
    * 构造指向 https://fireemblem.top/maps 的精确深链（自动携带主角篇章 chapter、名声通行等级 fame、点位 focus 或素材 material / 搜索 q）。
+   * 实测规范：简体中文入口为 /maps（严禁加 /zh-CN/ 前缀，后者返回 404）。
    */
   function buildFetopMapUrl(opts) {
     const o = opts || {};
@@ -273,7 +274,7 @@
     const rawPin = String(o.spotId || "").trim();
     const matJp = String(o.materialJp || "").trim();
     const query = String(o.query || o.place || o.material || "").trim();
-    if (/^\d+$/.test(rawPin)) {
+    if (/^(?:\d+|custom-[\w-]+)$/.test(rawPin)) {
       add("focus", `${chapter}|${rawPin}`);
     } else if (matJp) {
       add("material", matJp);
@@ -281,7 +282,7 @@
       add("q", query);
       add("scope", o.scope === "all" ? "all" : "current");
     }
-    return `https://fireemblem.top/zh-CN/maps?${params.join("&")}`;
+    return `https://fireemblem.top/maps?${params.join("&")}`;
   }
 
   return {
