@@ -1171,8 +1171,9 @@
       const pc = state.pendingConfirm;
       const visibleChars = RL.sortCharsByTier(CH.filter(c => !focus || U.slug(c) === focus), RM.currentLord);
       const summaryRows = RL.summarizeNextActions(visibleChars, prog, info);
-      const { immediate: immediateRows, direct: directRows } = RL.partitionNextActions(summaryRows);
-      const sumByName = new Map(summaryRows.map(r => [r.name, r]));
+      const orderedRows = RL.sortNextActionsByUrgency(summaryRows, RM.currentLord);
+      const orderedChars = orderedRows.map(r => r.char);
+      const sumByName = new Map(orderedRows.map(r => [r.name, r]));
 
       const renderDoneAction = (slug, key, label, scope, btnText) => {
         if (!key) return `<span class="hint">全部完成</span>`;
@@ -1184,7 +1185,7 @@
       };
 
       const alertRows = [];
-      for (const c of visibleChars) {
+      for (const c of orderedChars) {
         const w = walkOf(c), nx = w.rows.filter(r => !r.done);
         if (!nx.length) continue;
         const sl = U.slug(c);
@@ -1229,6 +1230,29 @@
         }
       }
       if (!alertRows.length) alertRows.push(["ok", "当前等级没有必须先停下处理或高风险的步骤，全员均可按表直接升级。"]);
+
+      const fmtLevelsToAction = row => {
+        const d = row.levelsToAction;
+        if (d === 0) {
+          if (row.immediate && row.immediate.kind === "missing") {
+            return `<span class="sev bad next-urg-badge">立刻 · 缺职业</span><span class="next-sub">当前 Lv${row.curLv ?? "?"}</span>`;
+          }
+          return `<span class="sev warn next-urg-badge">立刻行动</span><span class="next-sub">0 级后 · Lv${row.curLv ?? "?"} 停下</span>`;
+        }
+        if (d != null && d === 1) {
+          return `<span class="sev warn next-urg-badge">1 级后</span><span class="next-sub">升到 Lv${row.nextStop.lv} 停下</span>`;
+        }
+        if (d != null && d <= 3) {
+          return `<span class="sev soon next-urg-badge">${d} 级后</span><span class="next-sub">升到 Lv${row.nextStop.lv} 停下</span>`;
+        }
+        if (d != null) {
+          return `<span class="sev ok next-urg-badge">${d} 级后</span><span class="next-sub">升到 Lv${row.nextStop.lv} 停下</span>`;
+        }
+        if (row.remainingCount > 0) {
+          return `<span class="sev ok next-urg-badge">全程直升</span><span class="next-sub">无需停下 → Lv${row.endLevel ?? "?"}</span>`;
+        }
+        return `<span class="hint next-urg-badge">全部完成</span><span class="next-sub">已到 Lv${row.endLevel ?? "?"}</span>`;
+      };
 
       const fmtImmediate = (im, charName) => {
         const sb = im.seedBest && im.seedBest.best
@@ -1278,7 +1302,7 @@
             : "";
           return `<div class="next-step-line"><span class="sev warn">立刻停下</span> <b>Lv${st.lv}</b> → ${actionHtml}</div>${folHtml}`;
         }
-        return `<div class="next-step-line"><span class="sev ok">直升 ${st.stepsAway} 级</span> <span>用 ${row.curClass ? clsLink(row.curClass) : "原职业"} 升级到 <b>Lv${st.lv}</b> 停下</span></div><div class="next-step-line">→ ${actionHtml}</div>`;
+        return `<div class="next-step-line">${actionHtml}</div><div class="next-sub">用 ${row.curClass ? clsLink(row.curClass) : "原职业"} 升级到 <b>Lv${st.lv}</b> 停下</div>`;
       };
 
       const fmtTrain = row => {
@@ -1288,8 +1312,10 @@
         return `<b>Lv${t.lv} 考${clsLink(t.cls)}前</b>：${U.esc(t.train.join("、"))}<span class="next-sub">共 ${t.ranks} 段${more}</span>`;
       };
 
-      const renderNextRows = (rows, groupKey) => rows.map(r => {
+      const renderNextRows = rows => rows.map(r => {
         const needStop = RL.isImmediateActionRow(r);
+        const isSoon1 = r.levelsToAction === 1;
+        const groupKey = needStop ? "immediate" : "direct";
         const isLord = Boolean((r.char && r.char.isLord) || (RM.currentLord && r.name === RM.currentLord));
         const sl = U.slug(r.char);
         const doneBtnText = r.immediate && r.immediate.kind === "switch" && r.immediate.to != null
@@ -1299,10 +1325,12 @@
           sl,
           r.firstStepKey,
           `${U.shortName(r.name)} ${r.firstActionLabel || ""}`.trim(),
-          "overview-" + groupKey,
+          "overview-all",
           doneBtnText
         );
-        return `<tr class="${needStop ? "cur" : ""}" data-next-row="${U.esc(r.name)}" data-next-group="${U.esc(groupKey)}" data-tier="${U.esc(r.tier)}" data-strength="${U.esc(r.strengthTier)}">
+        const trCls = needStop ? "cur" : (isSoon1 ? "next-soon-1" : "");
+        return `<tr class="${trCls}" data-next-row="${U.esc(r.name)}" data-next-group="${U.esc(groupKey)}" data-levels-to-action="${r.levelsToAction != null ? r.levelsToAction : ""}" data-cur-lv="${r.curLv != null ? r.curLv : ""}" data-tier="${U.esc(r.tier)}" data-strength="${U.esc(r.strengthTier)}">
+          <td class="next-urg-cell">${fmtLevelsToAction(r)}</td>
           <td class="next-who">
             <a href="#next" data-go="${sl}"><b>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${U.esc(U.shortName(r.name))}</b></a>
             <span class="next-badges">${renderPTierBadge(r.tier, r.priorityNote)}${renderStrengthBadge(r)}</span>
@@ -1316,42 +1344,54 @@
         </tr>`;
       }).join("");
 
-      const renderNextTable = (rows, groupKey) => `<div class="scroll"><table class="next-tbl" data-next-table="${U.esc(groupKey)}">
-        <tr>
-          <th>角色（P 级 · 强度）</th>
-          <th>现在 Lv / 职业</th>
-          <th>立刻要做</th>
-          <th>何时停下当前职业升级（下一次转职 / 考试 / 跳过）</th>
-          <th>下一次练习技能</th>
-          <th>完成记录</th>
-        </tr>
-        ${renderNextRows(rows, groupKey)}
+      const immediateCount = orderedRows.filter(r => r.levelsToAction === 0).length;
+      const soonCount = orderedRows.filter(r => r.levelsToAction != null && r.levelsToAction >= 1 && r.levelsToAction <= 2).length;
+      const laterCount = orderedRows.length - immediateCount - soonCount;
+
+      const unifiedTableHtml = `<div class="mx-table-wrap next-table-wrap"><table class="next-tbl" data-next-table="all">
+        <colgroup>
+          <col class="next-col-urg">
+          <col class="next-col-who">
+          <col class="next-col-cur">
+          <col class="next-col-imm">
+          <col class="next-col-stop">
+          <col class="next-col-trn">
+          <col class="next-col-act">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>距下次行动</th>
+            <th>角色（P 级 · 强度）</th>
+            <th>现在 Lv / 职业</th>
+            <th>立刻要做</th>
+            <th>下次行动（转职 / 考试 / 跳过）</th>
+            <th>下一次练习技能</th>
+            <th>完成记录</th>
+          </tr>
+        </thead>
+        <tbody>${renderNextRows(orderedRows)}</tbody>
       </table></div>`;
 
-      const immediateBlock = `<h3 class="next-grp-title warn">⚠️ 当前等级需立刻操作（共 ${immediateRows.length} 人 · 先考试 / 先转职 / 先跳过）</h3>${
-        immediateRows.length
-          ? renderNextTable(immediateRows, "immediate")
-          : `<p class="hint" style="margin:4px 0 10px">✅ 当前等级没有需要立刻停下操作的角色，全员均可直接升级。</p>`
-      }`;
-
-      const directBlock = directRows.length
-        ? `<h3 class="next-grp-title ok">✅ 当前等级可直接升级（共 ${directRows.length} 人）</h3>${renderNextTable(directRows, "direct")}`
-        : "";
-
-      const overviewTableHtml = `<section class="alerts" id="sec-next-overview" data-cmt-target="summary:next-overview" data-cmt-label="全员下一步总览（主角优先 · 按 P → 强度 → 名字）">
+      const overviewLabel = "全员下一步总览（按距下次行动等级 → 当前等级升序）";
+      const overviewTableHtml = `<section class="alerts" id="sec-next-overview" data-cmt-target="summary:next-overview" data-cmt-label="${overviewLabel}">
         <div class="pm-sec-head">
-          <h2>全员下一步总览（主角优先 · 按 P 级 → 强度 → 名字排序 · 共 ${summaryRows.length} 人）</h2>
-          ${renderCommentBtn("summary:next-overview", "全员下一步总览（主角优先 · 按 P → 强度 → 名字）", "批注总览")}
+          <h2>全员下一步总览（共 ${orderedRows.length} 人 · 按距下次行动等级升序 → 当前等级升序）</h2>
+          ${renderCommentBtn("summary:next-overview", overviewLabel, "批注总览")}
+        </div>
+        <div class="next-summary-bar">
+          <span><span class="sev warn">0 级立刻行动</span> <b>${immediateCount}</b> 人</span>
+          <span><span class="sev soon">1~2 级内行动</span> <b>${soonCount}</b> 人</span>
+          <span><span class="sev ok">3 级以上 / 无需停下</span> <b>${laterCount}</b> 人</span>
+          <span class="hint">排序规则：距下次行动等级越近越靠前；等级数相同则当前等级越低越靠前</span>
         </div>
         ${RM.priorityLinkNote ? `<p class="hint" style="margin:4px 0 8px">${U.esc(RM.priorityLinkNote)}（完整全角色 SS~D 评级见 <a href="#chars" class="ent-link">「角色图鉴」</a>）</p>` : ""}
-        ${renderCommentThread("summary:next-overview", "全员下一步总览（主角优先 · 按 P → 强度 → 名字）")}
-        ${immediateBlock}
-        ${directBlock}
+        ${renderCommentThread("summary:next-overview", overviewLabel)}
+        ${unifiedTableHtml}
       </section>`;
 
       const alertsHtml = `<section class="alerts" id="sec-next-alerts" aria-label="升级前先看"><h2>升级前先看</h2><ul>${alertRows.map(([k, t]) => `<li><span class="sev ${k}">${k === "bad" ? "会失败" : k === "warn" ? "注意" : "正常"}</span><span>${t}</span></li>`).join("")}</ul></section>`;
 
-      const cards = visibleChars.map(c => {
+      const cards = orderedChars.map(c => {
         const w = walkOf(c), leftRows = w.rows.filter(r => !r.done), nx = leftRows.slice(0, 3), rm = remainOf(c, w);
         const sl = U.slug(c);
         const items = nx.map((row, i) => {
@@ -1402,8 +1442,8 @@
           <div style="margin-top:8px">${renderExamPassesBox(nextPassSum, { title: "到目标级 · 考试券逐级明细", targetId: "next:exam-passes", targetLabel: "下一步 · 考试券总体需求统计", secId: "sec-next-passes-inner", hashNav: "#next" })}</div>
         </details>
       </section>`;
-      return `<p class="lede">顶部「升级前先看」与「当前等级需立刻操作」优先提醒必须先停下做的考试/转职，两张总览表严格互斥不重复；任何完成标记或数据修改均需点击确认键后才会生效。</p>${alertsHtml}${overviewTableHtml}${nextPassHtml}<div class="grid">${cards}</div>` + notesBox([
-        "做完一步点「✓ 做完此步 / ✓ 做完了」并点确认，等级、总览表和已完成状态会自动往后推。",
+      return `<p class="lede">顶部「升级前先看」优先提醒必须先停下处理或高风险的考试/转职；下方总览表将全员统一按「距下次行动还差几级（越近越靠前）→ 当前等级（越低越靠前）」排序；任何完成标记或数据修改均需点击确认键后才会生效。</p>${alertsHtml}${overviewTableHtml}${nextPassHtml}<div class="grid">${cards}</div>` + notesBox([
+        "做完一步点「✓ 做完此步 / ✓ 做完了」并点确认，等级、总览表排序和已完成状态会自动往后推。",
         "考试步骤把游戏里显示的成功率填进来并点「确认保存」，页面会直接判断能不能过：<b>判定值</b>低于游戏显示的成功率才过（等于也算失败）。考试不管过不过都消耗一个种子。",
         N_PTS,
       ]);

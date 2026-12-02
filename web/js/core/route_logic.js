@@ -627,6 +627,8 @@
         return "";
       })();
 
+      const levelsToAction = nextStop ? nextStop.stepsAway : null;
+
       return {
         char: c,
         name: c.name,
@@ -639,6 +641,7 @@
         curClass,
         endLevel: w.endLevel,
         remainingCount: nx.length,
+        levelsToAction,
         firstStepKey,
         firstActionLabel,
         immediate,
@@ -1099,6 +1102,57 @@
       else direct.push(r);
     }
     return { immediate, direct };
+  }
+
+  /**
+   * 按「距离下一次需要行动还差多少个等级（升序，越近越靠前）」→「当前等级（升序，等级越低越靠前）」
+   * 对全员下一步汇总统一排序（纯函数、不修改入参、按角色名去重）。
+   *  - 距离下次行动：0（立刻要考试/转职/跳过/缺职业）< 1 级后 < 2 级后 < ... < 全程直升无需停下 < 全部完成
+   *  - 距离与当前等级都相同时，按 主角优先 → P 级（P0→P1→P2）→ 强度 → 角色名 稳定决胜。
+   */
+  function sortNextActionsByUrgency(summaryRows, currentLord) {
+    const uniq = [];
+    const seen = new Set();
+    for (const r of summaryRows || []) {
+      if (!r || !r.name || seen.has(r.name)) continue;
+      seen.add(r.name);
+      uniq.push(r);
+    }
+    const urgencyOf = r => {
+      if (r.levelsToAction != null && Number.isFinite(Number(r.levelsToAction))) {
+        return Number(r.levelsToAction);
+      }
+      if (r.nextStop && r.nextStop.stepsAway != null && Number.isFinite(Number(r.nextStop.stepsAway))) {
+        return Number(r.nextStop.stepsAway);
+      }
+      return Infinity;
+    };
+    const doneRankOf = r => {
+      const done = (r.immediate && r.immediate.kind === "done") || r.remainingCount === 0;
+      return done ? 1 : 0;
+    };
+    const lvOf = r => (r.curLv != null && Number.isFinite(Number(r.curLv)) ? Number(r.curLv) : Infinity);
+    const lordRankOf = r => {
+      const isLord = Boolean((r.char && r.char.isLord) || (currentLord && r.name === currentLord));
+      return isLord ? 0 : 1;
+    };
+    return uniq.sort((a, b) => {
+      const ua = urgencyOf(a), ub = urgencyOf(b);
+      if (ua !== ub) return ua - ub;
+      if (!Number.isFinite(ua)) {
+        const da = doneRankOf(a), db = doneRankOf(b);
+        if (da !== db) return da - db;
+      }
+      const la = lvOf(a), lb = lvOf(b);
+      if (la !== lb) return la - lb;
+      const dl = lordRankOf(a) - lordRankOf(b);
+      if (dl !== 0) return dl;
+      const dp = tierOrderOf(a.tier) - tierOrderOf(b.tier);
+      if (dp !== 0) return dp;
+      const ds = strengthOrderOf(a.strengthTier) - strengthOrderOf(b.strengthTier);
+      if (ds !== 0) return ds;
+      return String(a.name || "").localeCompare(String(b.name || ""), "zh-CN");
+    });
   }
 
   function charSnapshotSig(c) {
@@ -1678,7 +1732,7 @@
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, eqName,
     examVerdict, walk, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
     resolveRoutePick, summarizeRoutePicks, getChangedRoutePicks, formatRoutePicksExport,
-    tierOrderOf, sortCharsByTier, groupCharsByTier, examSeedOpportunityCost, summarizeNextActions, isImmediateActionRow, partitionNextActions,
+    tierOrderOf, sortCharsByTier, groupCharsByTier, examSeedOpportunityCost, summarizeNextActions, isImmediateActionRow, partitionNextActions, sortNextActionsByUrgency,
     summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses, charSnapshotSig, sanitizeStaleProg,

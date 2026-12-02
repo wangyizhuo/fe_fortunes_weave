@@ -966,7 +966,75 @@ test("computeCharGrowthSummary computes personal, plannedMax, and level/sex/rout
   assert.equal(gsE.theoreticalMax[6].topClass, "天翼兵");
 });
 
+test("summarizeNextActions exposes levelsToAction and sortNextActionsByUrgency orders by nearest action then lower level", () => {
+  const sample = [
+    { name: "迪托利希", tier: "P0", strengthTier: "SS", curLv: 24, levelsToAction: 7, remainingCount: 14, immediate: { kind: "level" }, char: { isLord: true } },
+    { name: "伊欧", tier: "P0", strengthTier: "A", curLv: 23, levelsToAction: 2, remainingCount: 15, immediate: { kind: "level" } },
+    { name: "法毕欧", tier: "P1", strengthTier: "S", curLv: 20, levelsToAction: 2, remainingCount: 15, immediate: { kind: "level" } },
+    { name: "努蒂奴", tier: "P2", strengthTier: "B", curLv: 16, levelsToAction: 2, remainingCount: 20, immediate: { kind: "level" } },
+    { name: "杨界", tier: "P1", strengthTier: "S", curLv: 21, levelsToAction: 1, remainingCount: 16, immediate: { kind: "level" } },
+    { name: "米迦艾拉", tier: "P0", strengthTier: "SS", curLv: 21, levelsToAction: 1, remainingCount: 16, immediate: { kind: "level" } },
+    { name: "奇洛伊卡", tier: "P1", strengthTier: "S", curLv: 15, levelsToAction: 0, remainingCount: 21, immediate: { kind: "exam" } },
+    { name: "乌尔坦德", tier: "P2", strengthTier: "C", curLv: 19, levelsToAction: 0, remainingCount: 17, immediate: { kind: "switch" } },
+    { name: "艾丝梅拉尔达", tier: "P0", strengthTier: "S", curLv: 18, levelsToAction: null, remainingCount: 12, immediate: { kind: "level" } },
+    { name: "路人甲", tier: "P2", strengthTier: "C", curLv: 10, levelsToAction: null, remainingCount: 0, immediate: { kind: "done" } },
+    // Duplicate entry should be deduplicated
+    { name: "努蒂奴", tier: "P2", strengthTier: "B", curLv: 99, levelsToAction: 99, remainingCount: 1, immediate: { kind: "level" } },
+  ];
+  const snapshotBefore = sample.map(x => x.name);
+  const sorted = RL.sortNextActionsByUrgency(sample, "迪托利希");
+  // Pure function: does not mutate original array
+  assert.deepEqual(sample.map(x => x.name), snapshotBefore);
+  assert.deepEqual(sorted.map(r => r.name), [
+    // 0 级立刻行动：Lv15 奇洛伊卡 < Lv19 乌尔坦德
+    "奇洛伊卡",
+    "乌尔坦德",
+    // 1 级后：同为 Lv21，按 P0 米迦艾拉 > P1 杨界
+    "米迦艾拉",
+    "杨界",
+    // 2 级后：按当前等级升序 Lv16 努蒂奴 < Lv20 法毕欧 < Lv23 伊欧（即便 P 级不同也以等级低优先）
+    "努蒂奴",
+    "法毕欧",
+    "伊欧",
+    // 7 级后：迪托利希
+    "迪托利希",
+    // 无后续行动：全程直升未完成（艾丝梅拉尔达）排在全部完成（路人甲）之前
+    "艾丝梅拉尔达",
+    "路人甲",
+  ]);
 
-
-
-
+  // Verify summarizeNextActions populates levelsToAction directly from steps
+  const chars = [
+    {
+      name: "直行者",
+      tier: "P1",
+      level: 15,
+      planFrom: 15,
+      curClass: "士兵",
+      owned: ["士兵"],
+      steps: [
+        { key: "1", src: "plan", frm: 15, exam: false, cls: "士兵", opts: [{ classes: ["士兵"], owned: [true], gains: ["力"], cnt: 1, score: 5 }] },
+        { key: "2", src: "plan", frm: 16, exam: false, cls: "士兵", opts: [{ classes: ["士兵"], owned: [true], gains: ["速"], cnt: 1, score: 5 }] },
+      ],
+    },
+    {
+      name: "两级考",
+      tier: "P2",
+      level: 18,
+      planFrom: 18,
+      curClass: "斗士",
+      owned: ["斗士"],
+      steps: [
+        { key: "1", src: "plan", frm: 18, exam: false, cls: "斗士", opts: [{ classes: ["斗士"], owned: [true], gains: ["力"], cnt: 1, score: 5 }] },
+        { key: "2", src: "plan", frm: 19, exam: false, cls: "斗士", opts: [{ classes: ["斗士"], owned: [true], gains: ["速"], cnt: 1, score: 5 }] },
+        { key: "3", src: "plan", frm: 20, exam: true, cls: "恶棍", roll: 30, pct: 100, opts: [] },
+      ],
+    },
+  ];
+  const sum = RL.summarizeNextActions(chars, {}, {});
+  const byName = new Map(sum.map(r => [r.name, r]));
+  assert.equal(byName.get("直行者").levelsToAction, null);
+  assert.equal(byName.get("两级考").levelsToAction, 2);
+  const ord = RL.sortNextActionsByUrgency(sum);
+  assert.deepEqual(ord.map(r => r.name), ["两级考", "直行者"]);
+});

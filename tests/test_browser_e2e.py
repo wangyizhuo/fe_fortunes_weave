@@ -685,22 +685,33 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotIn("Wing Soldier", alerts_txt, "升级前先看职业引用处不应显示英文")
         self.assertNotIn("Gladiator", alerts_txt, "升级前先看职业引用处不应显示英文")
 
-        imm_rows = page.evaluate(
-            """() => [...document.querySelectorAll('table[data-next-table="immediate"] tr[data-next-row]')].map(tr => ({
-                name: tr.dataset.nextRow, tier: tr.dataset.tier, strength: tr.dataset.strength
+        next_rows = page.evaluate(
+            """() => [...document.querySelectorAll('table[data-next-table="all"] tbody tr[data-next-row]')].map(tr => ({
+                name: tr.dataset.nextRow,
+                group: tr.dataset.nextGroup,
+                tier: tr.dataset.tier,
+                strength: tr.dataset.strength,
+                levelsToAction: tr.dataset.levelsToAction === "" ? null : Number(tr.dataset.levelsToAction),
+                curLv: tr.dataset.curLv === "" ? null : Number(tr.dataset.curLv),
             }))"""
         )
-        direct_rows = page.evaluate(
-            """() => [...document.querySelectorAll('table[data-next-table="direct"] tr[data-next-row]')].map(tr => ({
-                name: tr.dataset.nextRow, tier: tr.dataset.tier, strength: tr.dataset.strength
-            }))"""
+        next_names = [r["name"] for r in next_rows]
+        self.assertEqual(
+            next_names,
+            ["米迦艾拉", "杨界", "努蒂奴", "法毕欧", "伊欧", "乌尔坦德", "艾丝梅拉尔达", "奇洛伊卡", "迪托利希"],
+            f"#next 应按距下次行动等级升序 → 当前等级升序排列，实际: {next_rows}",
         )
-        imm_names = [r["name"] for r in imm_rows]
-        direct_names = [r["name"] for r in direct_rows]
-        self.assertEqual(imm_names, [])
-        self.assertEqual(direct_names, ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "伊欧", "法毕欧", "奇洛伊卡", "杨界", "努蒂奴", "乌尔坦德"])
-        self.assertEqual(set(imm_names) & set(direct_names), set(), "同一角色绝不能同时出现在两个表格")
-        self.assertEqual(next(r["tier"] for r in direct_rows if r["name"] == "伊欧"), "P0")
+        # 验证单调性：距下次行动升序，相同时当前等级升序
+        for a, b in zip(next_rows, next_rows[1:]):
+            da = a["levelsToAction"] if a["levelsToAction"] is not None else 10**9
+            db = b["levelsToAction"] if b["levelsToAction"] is not None else 10**9
+            self.assertLessEqual(da, db, f"距下次行动未升序: {a} vs {b}")
+            if da == db:
+                self.assertLessEqual(a["curLv"], b["curLv"], f"同行动距离下当前等级未升序: {a} vs {b}")
+        self.assertEqual(next(r["tier"] for r in next_rows if r["name"] == "伊欧"), "P0")
+        # 验证下方角色卡片顺序与总览表一致
+        card_names = page.evaluate("""() => [...document.querySelectorAll('#view .grid article.card h3')].map(h => h.textContent.trim().replace(/^★\\s*/, "").split(/\\s+/)[0])""")
+        self.assertEqual(card_names, next_names, "下方角色卡片顺序应与总览表一致")
         # 验证「立刻要做」列在升级步骤均展示升级数值
         next_gains = page.evaluate("""() => {
             const out = {};
@@ -743,7 +754,9 @@ class TestBrowserE2E(unittest.TestCase):
                     };
                 }
             }
-            return { legend, byTier };
+            const soonEl = document.querySelector("#sec-next-overview .sev.soon");
+            const soonContrast = soonEl ? Math.round(contrast(getComputedStyle(soonEl).color, getComputedStyle(soonEl).backgroundColor) * 100) / 100 : null;
+            return { legend, byTier, soonContrast };
         }""")
         self.assertIn("职业阶级色标", tier_audit["legend"])
         for req_tier in ("基础", "初级", "中级"):
@@ -756,12 +769,14 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotEqual(tier_audit["byTier"]["初级"]["color"], tier_audit["byTier"]["中级"]["color"])
         self.assertNotEqual(tier_audit["byTier"]["初级"]["bg"], tier_audit["byTier"]["中级"]["bg"])
         self.assertNotEqual(tier_audit["byTier"]["基础"]["bg"], tier_audit["byTier"]["中级"]["bg"])
+        self.assertGreaterEqual(tier_audit["soonContrast"], 4.5, f".sev.soon 对比度不足 4.5:1: {tier_audit['soonContrast']}")
 
-        # 回归守卫 2：验证 #sec-next-overview 总览表在 1200px / 1024px 桌面宽下均零横向溢出、单元格零裁切
-        expected_tbl_count = (1 if imm_names else 0) + (1 if direct_names else 0)
+        # 回归守卫 2：验证 #sec-next-overview 统一单表在 1200px / 1024px 桌面宽下零横向溢出、单元格零裁切、表头吸顶
         def _check_next_tables_fit(tag: str):
-            fit = page.evaluate("""() => [...document.querySelectorAll('#sec-next-overview .scroll')].map((sc, i) => {
+            fit = page.evaluate("""() => [...document.querySelectorAll('#sec-next-overview .next-table-wrap')].map((sc, i) => {
                 const tbl = sc.querySelector('table.next-tbl');
+                const th0 = tbl.querySelector('thead th');
+                const thStyle = th0 ? getComputedStyle(th0) : null;
                 const cellOverflows = [...tbl.querySelectorAll('td, th')]
                   .filter(td => td.scrollWidth > td.clientWidth + 2)
                   .map(td => ({ txt: td.textContent.trim().slice(0, 20), sw: td.scrollWidth, cw: td.clientWidth }));
@@ -771,39 +786,43 @@ class TestBrowserE2E(unittest.TestCase):
                   scClientW: sc.clientWidth,
                   scScrollW: sc.scrollWidth,
                   overflowPx: sc.scrollWidth - sc.clientWidth,
-                  cols: [...tbl.querySelectorAll('th')].map(th => Math.round(th.getBoundingClientRect().width)),
+                  cols: [...tbl.querySelectorAll('thead th')].map(th => Math.round(th.getBoundingClientRect().width)),
+                  thPos: thStyle ? thStyle.position : "",
+                  thTop: thStyle ? thStyle.top : "",
                   cellOverflows,
                 };
             })""")
-            self.assertEqual(len(fit), expected_tbl_count, f"[{tag}] 应存在 {expected_tbl_count} 张下一步总览表")
-            for tb in fit:
-                self.assertLessEqual(tb["overflowPx"], 1, f"[{tag}] #{tb['key']} 表格横向溢出 {tb['overflowPx']}px: {tb}")
-                self.assertEqual(tb["cellOverflows"], [], f"[{tag}] #{tb['key']} 单元格溢出: {tb['cellOverflows']}")
-            if len(fit) == 2:
-                for c_i, (w0, w1) in enumerate(zip(fit[0]["cols"], fit[1]["cols"])):
-                    self.assertLessEqual(abs(w0 - w1), 2, f"[{tag}] 两表第 {c_i + 1} 列宽未对齐: {fit[0]['cols']} vs {fit[1]['cols']}")
+            self.assertEqual(len(fit), 1, f"[{tag}] 应存在 1 张统一单表")
+            tb = fit[0]
+            self.assertEqual(tb["key"], "all")
+            self.assertEqual(tb["thPos"], "sticky", f"[{tag}] #next 总览表表头应吸顶")
+            self.assertEqual(tb["thTop"], "0px", f"[{tag}] #next 总览表表头 top 应为 0px")
+            self.assertLessEqual(tb["overflowPx"], 1, f"[{tag}] #{tb['key']} 表格横向溢出 {tb['overflowPx']}px: {tb}")
+            self.assertEqual(tb["cellOverflows"], [], f"[{tag}] #{tb['key']} 单元格溢出: {tb['cellOverflows']}")
+            return tb["cols"]
 
-        _check_next_tables_fit("1200px")
+        cols_before_confirm = _check_next_tables_fit("1200px")
         page.set_viewport_size({"width": 1024, "height": 900})
         page.wait_for_timeout(80)
         _check_next_tables_fit("1024px")
         page.set_viewport_size({"width": 1200, "height": 900})
         page.wait_for_timeout(80)
 
-        # 验证 #next 总览表的完成按钮需先显式确认，展开确认条时同样零溢出，取消时不改动数据
+        # 验证 #next 总览表的完成按钮需先显式确认，展开确认条时同样零溢出且列宽零重排，取消时不改动数据
         page.locator('#sec-next-overview button[data-stage-done]').first.click()
         page.wait_for_selector('#sec-next-overview button[data-confirm-ok]')
-        _check_next_tables_fit("1200px-confirm")
+        cols_during_confirm = _check_next_tables_fit("1200px-confirm")
+        self.assertEqual(cols_before_confirm, cols_during_confirm, "展开确认条不应引起总览表列宽重排")
         self.assertEqual(page.locator('#sec-next-overview tr[data-next-row]').count(), 9, "未点确认前不应自动完成")
         page.click('#sec-next-overview button[data-confirm-cancel]')
         page.wait_for_timeout(80)
         self.assertEqual(page.locator('#sec-next-overview button[data-confirm-ok]').count(), 0)
 
         next_txt = page.inner_text("#view")
-        self.assertIn("全员下一步总览（主角优先 · 按 P 级 → 强度 → 名字排序", next_txt)
-        self.assertIn("当前等级需立刻操作", next_txt)
-        self.assertIn("当前等级可直接升级", next_txt)
-        self.assertIn("何时停下当前职业升级", next_txt)
+        self.assertIn("全员下一步总览（共 9 人 · 按距下次行动等级升序 → 当前等级升序）", next_txt)
+        self.assertIn("距下次行动", next_txt)
+        self.assertIn("1 级后", next_txt)
+        self.assertIn("下次行动（转职 / 考试 / 跳过）", next_txt)
         self.assertNotIn("下一次跳过", next_txt)
         self.assertIn("用 剑客 升级到 Lv31 停下", next_txt)
         self.assertIn("转职 斗士 → 平民 ，然后 Lv22→23", " ".join(next_txt.split()))
