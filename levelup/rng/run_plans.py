@@ -213,6 +213,17 @@ def records(name):
             if idx >= first:
                 seed, pos = next_seed(seed), pos + 1
             level += draw["ok"]
+        for j, ex in enumerate(EXTRA_AFTER.get(name, []), start=1):
+            if pos >= cut:
+                break
+            g = list(level_up(seed, data.growth(name, ex["cls"], level), 2).gains) if seed is not None else [0] * 9
+            out.append(dict(
+                idx=f"x{j}", seed=seed, ok=ex["ok"], cls=ex["cls"], frm=level,
+                to=level + 1 if ex["ok"] else None, gains=g, note=ex["note"], inferred=True,
+            ))
+            if seed is not None:
+                seed, pos = next_seed(seed), pos + 1
+            level += ex["ok"]
         return out
     for idx, draw in enumerate(_draws(name), start=1):
         for _ in range(demo.HIDDEN_STEPS.get(name, {}).get(idx, 0)):

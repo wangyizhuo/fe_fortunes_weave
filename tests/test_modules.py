@@ -201,7 +201,7 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["伊欧"]["tier"], "P0")
         self.assertEqual(by_name["伊欧"]["strengthTier"], "B")
         self.assertEqual(by_name["迪托利希"]["strengthTier"], "S")
-        # 其余 7 人新旧完全一致；伊欧（Lv25 战车兵 + Lv27 恶棍）与迪托利希（Lv27 考恶棍）已拍板确认 old_baseline
+        # 其余 8 人新旧完全一致；伊欧已拍板确认 Lv25 考战车兵 + Lv27 考恶棍 + 跳过 1 次（defaultPick=old_baseline）
         for p in props:
             if p["name"] == "伊欧":
                 self.assertEqual(p["status"], "confirmed_default")
@@ -209,14 +209,10 @@ class TestClassesModule(unittest.TestCase):
                 io_opts = {o["id"]: o for o in p["options"]}
                 self.assertEqual(io_opts["old_baseline"]["title"], "Lv25 考战车兵 + Lv27 考恶棍 + 跳过 1 次")
                 self.assertEqual(io_opts["new_best"]["title"], "Lv23 考恶棍 + Lv28 考战车兵 + 跳过 1 次")
-            elif p["name"] == "迪托利希":
-                self.assertEqual(p["status"], "confirmed_default")
-                self.assertEqual(p["defaultPick"], "old_baseline")
-                dt_opts = {o["id"]: o for o in p["options"]}
-                self.assertEqual(dt_opts["old_baseline"]["title"], "Lv27 考恶棍 + 跳过 1 次")
             else:
                 self.assertEqual(p["status"], "identical", f"{p['name']} 应已新旧一致")
                 self.assertEqual(p["defaultPick"], "new_best", f"{p['name']} 应默认确认 new_best")
+        self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "Lv31 考恶棍")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手")
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "Lv25 考重装步兵")
@@ -347,9 +343,9 @@ class TestExploreModule(unittest.TestCase):
         self.assertEqual(by_name["亚特拉山顶"]["priority"], "P0")
         self.assertIn("奥利哈钢", by_name["亚特拉山顶"]["highlights"])
         self.assertEqual(by_name["帝都鞑古席翁（范达尔商会）"]["highlights"][0], "雷电剑")
-        # P0 真实缺口素材采集点：尤那魅(SS雷电剑)仍在 P0；挪亚果 2/2 已凑齐伏力萨+封魔盾，观日岭自动降为 P2
-        self.assertEqual(by_name["达玛先海岬"]["priority"], "P0")
-        self.assertTrue(by_name["达玛先海岬"]["hasBarterLack"])
+        # 尤那魅 1/1（SS雷电剑）与挪亚果 2/2（S伏力萨+封魔盾）均已凑齐，达玛先海岬与观日岭均自动降为 P2
+        self.assertEqual(by_name["达玛先海岬"]["priority"], "P2")
+        self.assertFalse(by_name["达玛先海岬"]["hasBarterLack"])
         self.assertEqual(by_name["观日岭"]["priority"], "P2")
         # 屠马弓已换完，阳光花园(恩黎艾特)自动降为 P2 不再干扰地图 P0
         self.assertEqual(by_name["阳光花园"]["priority"], "P2")

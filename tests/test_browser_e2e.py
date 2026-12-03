@@ -293,11 +293,12 @@ class TestBrowserE2E(unittest.TestCase):
         # 2.5) 探索规划：现可直接兑换行动条 + 采集材料缺口交叉验证表 + 高显眼世界地图标记 + 路线锁定外链
         page.click('#domains a[data-domain="explore"]')
         page.wait_for_selector("#expMapSvg")
-        self.assertGreater(page.locator("#expMapSvg .exp-pin").count(), 15)
+        self.assertGreater(page.locator("#expMapSvg .exp-pin").count(), 10)
         exp_txt = page.inner_text("#view")
         self.assertIn("亚特拉山顶", exp_txt)
         self.assertIn("采集材料缺口交叉验证", exp_txt)
         self.assertIn("现可直接兑换", exp_txt)
+        self.assertIn("雷电剑", exp_txt)
         self.assertIn("祝胜宝珠", exp_txt)
         self.assertIn("下载高清标记地图 PNG", exp_txt)
         self.assertIn("范达尔商会", exp_txt)
@@ -309,17 +310,19 @@ class TestBrowserE2E(unittest.TestCase):
         exp_q_txt = page.inner_text("#view")
         self.assertIn("达玛先海岬", exp_q_txt)
         self.assertIn("流浪者古庭", exp_q_txt)
-        page.click('button[data-exp-preset="barter_p0"]')
+        # 2026-12-03 尤那魅 1/1 与挪亚果 2/2 已全齐，P0 商会素材缺口已清零；切到「全部商会缺口（P0+P1）」验证 P1 真实缺口与过滤保持
+        page.click('button[data-exp-preset="barter_p01"]')
         page.wait_for_timeout(100)
-        bp0_txt = page.inner_text("#view")
-        self.assertIn("观日岭", bp0_txt)
-        self.assertIn("达玛先海岬", bp0_txt)
-        self.assertNotIn("阳光花园", bp0_txt)
-        # 在「仅看商会 P0 缺口」模式下点击缺口点位清单里的「本站定位」，不应破坏 onlyBarterLack 筛选
-        bp0_count_before = page.locator("#expMapSvg .exp-pin").count()
+        bp01_txt = page.inner_text("#view")
+        self.assertIn("梅拉库岭", bp01_txt)
+        self.assertIn("笑面岩", bp01_txt)
+        self.assertNotIn("阳光花园", bp01_txt)
+        # 在「全部商会缺口（P0+P1）」模式下点击缺口点位清单里的「本站定位」，不应破坏 onlyBarterLack 筛选
+        bp01_count_before = page.locator("#expMapSvg .exp-pin").count()
+        self.assertGreater(bp01_count_before, 5)
         page.locator('tr[data-exp-row] button[data-exp-focus]').first.click()
         page.wait_for_timeout(80)
-        self.assertEqual(page.locator("#expMapSvg .exp-pin").count(), bp0_count_before, "定位缺口点位不应破坏 onlyBarterLack 筛选")
+        self.assertEqual(page.locator("#expMapSvg .exp-pin").count(), bp01_count_before, "定位缺口点位不应破坏 onlyBarterLack 筛选")
         page.click('button[data-exp-preset="dungeons"]')
         page.wait_for_timeout(100)
         self.assertIn("迦连堡垒残迹", page.inner_text("#view"))
@@ -698,7 +701,7 @@ class TestBrowserE2E(unittest.TestCase):
         next_names = [r["name"] for r in next_rows]
         self.assertEqual(
             next_names,
-            ["米迦艾拉", "努蒂奴", "法毕欧", "乌尔坦德", "伊欧", "杨界", "迪托利希", "奇洛伊卡", "艾丝梅拉尔达"],
+            ["米迦艾拉", "努蒂奴", "乌尔坦德", "法毕欧", "伊欧", "奇洛伊卡", "杨界", "迪托利希", "艾丝梅拉尔达"],
             f"#next 应按距下次行动等级升序 → 当前等级升序排列，实际: {next_rows}",
         )
         # 验证单调性：距下次行动升序，相同时当前等级升序
@@ -824,7 +827,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("1 级后", next_txt)
         self.assertIn("下次行动（转职 / 考试 / 跳过）", next_txt)
         self.assertNotIn("下一次跳过", next_txt)
-        self.assertIn("用 剑客 升级到 Lv27 停下", next_txt)
+        self.assertIn("用 剑客 升级到 Lv31 停下", next_txt)
         self.assertIn("转职 平民 → 斗士 转完升 Lv21→22", " ".join(next_txt.split()))
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
         self.assertIn("现有 初8/中6/上1", next_txt)
@@ -847,7 +850,7 @@ class TestBrowserE2E(unittest.TestCase):
         plan_txt = page.inner_text("#view")
         self.assertNotIn("11-05 截图", plan_txt)
         self.assertNotIn("11-11 起不再要求", plan_txt)
-        self.assertIn("恶棍（Lv27，判定 99.36%）", plan_txt)
+        self.assertIn("恶棍（Lv31，判定 81.24%）", plan_txt)
         self.assertIn("防 +12（平均 6.9）", plan_txt)
         self.assertIn("弓箭手（Lv25", plan_txt)
         self.assertIn("弓箭手（Lv29", plan_txt)
@@ -865,7 +868,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("缺 3（1,500G）", passes_txt)
         self.assertIn("消耗乱数若升级（当前最佳）", passes_txt)
         self.assertIn("防 魔防 幸", passes_txt)
-        self.assertIn("Lv27 后", passes_txt)
+        self.assertIn("Lv31 后", passes_txt)
         self.assertIn("Lv30 后", passes_txt)
         self.assertIn("预留上级考试券", passes_txt)
         self.assertIn("初 8 / 中 6 / 上 1", passes_txt)
@@ -920,8 +923,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertGreater(page.locator("table.plan-matrix tr.step-opp").count(), 0, "考试行下方应常驻对齐的「↳ 若升级」9 维机会成本行")
         self.assertIn("转职与考试数据一览", page.inner_text("#sec-steps-dietrich"))
         self.assertIn("剩余升级合计", page.inner_text("#sec-steps-dietrich"))
-        self.assertIn("终点 Lv36", page.inner_text("#sec-steps-dietrich"))
-        # 验证「▸ 其他职业 / 转职」位于职业列左侧，且点击单行（升级步 / Lv27 考试步）与一键展开后 16 列列宽零重排（0px 变化）
+        self.assertIn("终点 Lv37", page.inner_text("#sec-steps-dietrich"))
+        # 验证「▸ 其他职业 / 转职」位于职业列左侧，且点击单行（升级步 / Lv31 考试步）与一键展开后 16 列列宽零重排（0px 变化）
         pos_and_widths_before = page.evaluate("""() => {
           const tbl = document.querySelector('#sec-steps-dietrich table.plan-matrix');
           const ths = [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')];
@@ -1089,7 +1092,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("415%", dt_stats_txt)
         self.assertIn("单项最高（已有+已规划）", dt_stats_txt)
         self.assertIn("单项最高（理论上限）", dt_stats_txt)
-        self.assertIn("≤Lv36 含上级", dt_stats_txt)
+        self.assertIn("≤Lv37 含上级", dt_stats_txt)
         self.assertIn("勇士", dt_stats_txt)
         self.assertIn("狙击手", dt_stats_txt)
         page.click('#who button[data-who="esmeralda"]')
@@ -1289,7 +1292,7 @@ class TestBrowserE2E(unittest.TestCase):
         mine_txt = page.inner_text("#view")
         self.assertIn("新路线方案选择与确认", mine_txt)
         self.assertIn("已确认 9 / 9 人", mine_txt)
-        self.assertIn("Lv27 考恶棍 + 跳过 1 次", mine_txt)
+        self.assertIn("新旧一致：Lv31 考恶棍", mine_txt)
         self.assertIn("新旧一致：Lv30 考重装步兵 + 跳过 2 次", mine_txt)
         self.assertIn("新旧一致：Lv29 考弓箭手", mine_txt)
         self.assertIn("新旧一致：Lv25 考重装步兵", mine_txt)
