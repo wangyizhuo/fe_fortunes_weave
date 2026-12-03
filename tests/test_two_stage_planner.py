@@ -57,9 +57,9 @@ class TestObjectiveClassification(unittest.TestCase):
 
 class TestPurifiedGoalFirstPlanner(unittest.TestCase):
     def test_nutinu_lv16_armor_knight_needs_no_more_mid_exams(self):
-        # 努蒂奴已实机完成 Lv16 重装步兵转职（owned 含重装步兵、防保底已生效），后续到 Lv36 无需再考新职业
+        # 努蒂奴已实机完成 Lv16 重装步兵转职并升至 Lv17（owned 含重装步兵、防保底已生效），后续到 Lv36 无需再考新职业
         p, tier = prepare_goal_first_planner("努蒂奴")
-        self.assertEqual(p.level, 16)
+        self.assertEqual(p.level, 17)
         self.assertIn("重装步兵", p.owned)
         res = plan_two_stage(p, tier)
         self.assertEqual(res.best.exam_at, {})
@@ -69,9 +69,9 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
     def test_urtand_lv19_wins_with_sl_warning_and_safe_fallback(self):
         p, tier = prepare_goal_first_planner("乌尔坦德")
         pol = DEFAULT_TIER_POLICIES[tier]
-        # 2026-11-30 乌尔坦德已升至 Lv16（seed_index 1→2），原 Lv19 / Lv21 考位顺移为 step 3 / step 5
-        ev_lv19 = simulate_fixed_exams(p, {3: "牧师"}, pol, ("牧师",))
-        ev_lv21 = simulate_fixed_exams(p, {5: "牧师"}, pol, ("牧师",))
+        # 2026-12-02 乌尔坦德已升至 Lv17（seed_index 2→3），原 Lv19 / Lv21 考位顺移为 step 2 / step 4
+        ev_lv19 = simulate_fixed_exams(p, {2: "牧师"}, pol, ("牧师",))
+        ev_lv21 = simulate_fixed_exams(p, {4: "牧师"}, pol, ("牧师",))
         self.assertIsNotNone(ev_lv19)
         self.assertIsNotNone(ev_lv21)
         diff19 = compare_timing_interval(p, "牧师", ev_lv19, ev_lv21, pol)
@@ -79,12 +79,12 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertTrue(diff19.needs_sl_test)
 
         res = plan_two_stage(p, tier)
-        self.assertEqual(res.best.exam_at, {3: "牧师"})
-        self.assertEqual(res.best.breakdown.raw_points, 88)
+        self.assertEqual(res.best.exam_at, {2: "牧师"})
+        self.assertEqual(res.best.breakdown.raw_points, 85)
         self.assertEqual(len(res.best.sl_warnings), 1)
         self.assertIsNotNone(res.safe_fallback)
         self.assertEqual(res.safe_fallback.sl_warnings, ())
-        self.assertGreater(res.safe_fallback.breakdown.pure_stat_score, 255)
+        self.assertGreater(res.safe_fallback.breakdown.pure_stat_score, 245)
 
     def test_no_skip_seeds_removed_dietrich_and_io_work_cleanly(self):
         # 策略参数约束：精通不计入虚拟加权分，P2 提高额外职业边际门槛省金币与时间
@@ -124,12 +124,12 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(r_es.best.breakdown.skips, 2)
         self.assertEqual(r_es.best.breakdown.net_without_mastery, 221.0)
 
-        # 法毕欧：不强制考完必须用来升级（允许 0 级使用换更高升级分，在固定窗口内仍保留此能力）
+        # 法毕欧（2026-12-02 推进至 Lv21，seed_index 12→13）：不强制提前考完必须多级使用，保留窗口末尾最优解能力
         p_fb, t_fb = prepare_goal_first_planner("法毕欧")
         r_fb = plan_two_stage(p_fb, t_fb)
-        self.assertEqual(r_fb.best.exam_at, {15: "萨满巫师"})
-        self.assertEqual(r_fb.best.breakdown.mastery_levels, 0)
-        self.assertEqual(r_fb.best.breakdown.pure_stat_score, 183)
+        self.assertEqual(r_fb.best.exam_at, {14: "萨满巫师"})
+        self.assertEqual(r_fb.best.breakdown.mastery_levels, 1)
+        self.assertEqual(r_fb.best.breakdown.pure_stat_score, 192)
 
     def test_equal_level_and_seed_cap_prevents_bad_level_and_cherry_pick_bias(self):
         from modules.route.choice_builder import build_route_proposals
@@ -154,10 +154,10 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(by_name["艾丝梅拉尔达"]["status"], "identical")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["status"], "identical")
-        self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
+        self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手")
         self.assertEqual(by_name["杨界"]["status"], "identical")
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "Lv25 考重装步兵")
-        self.assertEqual(by_name["杨界"]["options"][0]["net"], 212.0)
+        self.assertEqual(by_name["杨界"]["options"][0]["net"], 203.0)
 
     def test_mikhaila_archer_is_still_good_late(self):
         p, tier = prepare_goal_first_planner("米迦艾拉")

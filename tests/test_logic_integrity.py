@@ -204,22 +204,22 @@ class TestRouteDataIntegrity(unittest.TestCase):
     def test_promo_floor_vs_level_detects_higher_floor_and_guides_planner(self):
         from modules.route.two_stage_planner import _promo_floor_higher_steps
 
-        # 1) 杨界 0.10% 乱数（推进 Lv21 平民后为第 6 颗，0-based step=5, roll 0.10%, Lv25）：当前裸属性已全面超标全部初级/中级保底线
+        # 1) 杨界 0.10% 乱数（推进 Lv22 牧师后为第 5 颗，0-based step=4, roll 0.10%, Lv25）：当前裸属性已全面超标全部初级/中级保底线
         p = R.make_planner("杨界", R.TARGET["杨界"])
         pl = p.rule_plan()
         opps = p.promo_floor_opportunities(pl.raw_actions)
-        self.assertGreaterEqual(len(opps), 6)
-        step6 = opps[5]
-        self.assertAlmostEqual(step6["roll"], 0.10, delta=0.02)
-        self.assertEqual(step6["levelPts"], 4)
-        self.assertEqual(step6["levelW"], 13)
-        self.assertEqual(step6["candidates"], [])
-        self.assertFalse(step6["hasHigher"])
+        gold_seed = next((o for o in opps if abs(o["roll"] - 0.10) <= 0.02), None)
+        self.assertIsNotNone(gold_seed, "应找到杨界 0.10% 黄金乱数")
+        gold_step0 = gold_seed["step"] - 1
+        self.assertEqual(gold_seed["levelPts"], 4)
+        self.assertEqual(gold_seed["levelW"], 13)
+        self.assertEqual(gold_seed["candidates"], [])
+        self.assertFalse(gold_seed["hasHigher"])
 
-        # 2) 构造低裸防场景（裸防 2 vs 重装步兵下限 10 → 保底防+8 = 24分 > 第 6 颗升级 13分）
+        # 2) 构造低裸防场景（裸防 2 vs 重装步兵下限 10 → 保底防+8 = 24分 > 该步升级 13分）
         low_raw = list(p.raw_stats)
         low_raw[5] = 2  # 防=2
-        res_low = p.promo_floor_vs_level(5, 25, low_raw, ["诅咒师", "平民", "牧师"], candidates=["重装步兵"])
+        res_low = p.promo_floor_vs_level(gold_step0, 25, low_raw, ["诅咒师", "平民", "牧师"], candidates=["重装步兵"])
         self.assertTrue(res_low["hasHigher"])
         self.assertEqual(len(res_low["candidates"]), 1)
         cand = res_low["candidates"][0]
@@ -233,7 +233,7 @@ class TestRouteDataIntegrity(unittest.TestCase):
         p_sim = R.make_planner("杨界", R.TARGET["杨界"])
         p_sim.raw_stats = list(low_raw)
         hits = _promo_floor_higher_steps(p_sim, "重装步兵", 10, set())
-        self.assertIn(7, hits)
+        self.assertIn(gold_step0, hits)
 
 
 if __name__ == "__main__":

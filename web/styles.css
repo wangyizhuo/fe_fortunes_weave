@@ -999,6 +999,11 @@ table.plan-matrix tr.step-exam-row td { background: color-mix(in srgb, var(--bg)
 .mx-exam-tbl th.mx-ex-rad-col, .mx-exam-tbl td.mx-ex-rad-col { width: 32px; text-align: center; padding-left: 4px; padding-right: 4px; }
 .mx-exam-tbl td.mx-ex-pick { white-space: normal; }
 .mx-exam-tbl tr.is-cur td { background: color-mix(in srgb, var(--exam-bg) 75%, var(--panel)); }
+.mx-exam-tbl tr.mx-ex-row, table.plan-matrix tr.step-alt { cursor: pointer; }
+.mx-exam-tbl tr.mx-ex-row:hover td, table.plan-matrix tr.step-alt:hover td { background: color-mix(in srgb, var(--tint) 55%, var(--panel)); }
+.mx-exam-tbl tr.is-picked td, table.plan-matrix tr.step-alt.is-picked td { background: color-mix(in srgb, var(--accent) 16%, var(--panel)) !important; }
+.mx-apply-bar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mx-exam-apply-bar { margin-top: 8px; }
 
 /* 全站含可展开 <details> 的对比表统一固定列宽，彻底杜绝点击展开导致重排 */
 table.plan-exam-tbl, table.plan-var-tbl, table.opts-tbl, table.opts-sm-tbl { width: 100%; table-layout: fixed; }

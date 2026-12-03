@@ -600,7 +600,8 @@
         } else {
           gainBody = U.esc(g.gains.join(" ") || "—");
         }
-        return `<label class="opt"><input type="radio" name="${name}" value="${U.esc(val)}" data-f="pick"${have.length ? "" : ' data-need="1"'}${on ? " checked" : ""}><span><span class="oc">${label}</span>　${gainBody}</span><span class="on">${numBody}</span></label>`;
+        const pickLbl = `用 ${val} 升级${have.length ? "" : `（要先考试到 ${val}）`}`;
+        return `<label class="opt"><input type="radio" name="${name}" value="${U.esc(val)}" data-f="pick" data-pick-label="${U.esc(pickLbl)}"${have.length ? "" : ' data-need="1"'}${on ? " checked" : ""}><span><span class="oc">${label}</span>　${gainBody}</span><span class="on">${numBody}</span></label>`;
       }).join("");
 
       const curExamCls = row.r.exam ? (row.r.examCls || "") : "";
@@ -614,7 +615,7 @@
         const val = (s.exam && s.cls === e.cls) ? "exam" : ("exam:" + e.cls);
         const checked = row.r.exam && curExamCls === e.cls;
         const tierBadge = e.tier === "上级" ? `<span class="tag warn">上级</span> ` : "";
-        return `<label class="opt"><input type="radio" name="${name}" value="${U.esc(val)}" data-f="pick"${checked ? " checked" : ""}><span><span class="oc">${tierBadge}考试（到 ${clsLink(e.cls)}）</span>　这一步不升级（判定值 ${s.roll ?? "—"}%${e.pct != null ? ` / ${fmtExamRate(e, false)}` : ""} · ${floorBadgeOf(c.name, e.cls, s.exam && s.cls === e.cls ? s.floor : null)}${stepSeedBestTxt}）</span><span class="on">${e.tier === "上级" ? "上级考" : "考试"}</span></label>`;
+        return `<label class="opt"><input type="radio" name="${name}" value="${U.esc(val)}" data-f="pick" data-pick-label="${U.esc(`考试（到 ${e.cls}）`)}"${checked ? " checked" : ""}><span><span class="oc">${tierBadge}考试（到 ${clsLink(e.cls)}）</span>　这一步不升级（判定值 ${s.roll ?? "—"}%${e.pct != null ? ` / ${fmtExamRate(e, false)}` : ""} · ${floorBadgeOf(c.name, e.cls, s.exam && s.cls === e.cls ? s.floor : null)}${stepSeedBestTxt}）</span><span class="on">${e.tier === "上级" ? "上级考" : "考试"}</span></label>`;
       }).join("");
       const advSuffix = hasAdvExam ? " · 含上级职业" : "";
       const examFold = passExams.length
@@ -622,7 +623,7 @@
         : "";
       const skipVal = (s.exam && s.cls) ? "exam:" : "exam";
       const skipChecked = row.r.exam && !curExamCls;
-      const skipOpt = `<label class="opt"><input type="radio" name="${name}" value="${U.esc(skipVal)}" data-f="pick"${skipChecked ? " checked" : ""}><span><span class="oc">跳过</span>　这一步不升级${s.roll != null ? `（判定值 ${s.roll}%${stepSeedBestTxt}）` : ""}</span><span class="on"></span></label>`;
+      const skipOpt = `<label class="opt"><input type="radio" name="${name}" value="${U.esc(skipVal)}" data-f="pick" data-pick-label="跳过"${skipChecked ? " checked" : ""}><span><span class="oc">跳过</span>　这一步不升级${s.roll != null ? `（判定值 ${s.roll}%${stepSeedBestTxt}）` : ""}</span><span class="on"></span></label>`;
 
       // 对规划目标职业在本步考不过的情况给出明确提示（如努蒂奴 Lv19 重装步兵 估 50% ≤ 判定 79.35%）
       const targetSet = new Set(c.targets || []);
@@ -646,7 +647,8 @@
         : "";
 
       const curVal = row.r.exam ? (curExamCls ? ((s.exam && s.cls === curExamCls) ? "exam" : ("exam:" + curExamCls)) : skipVal) : row.choice;
-      return `${modBarHtml}<div class="opts" role="radiogroup" aria-label="这一步的选择">${o}${skipOpt}${examFold}</div>${failHintHtml}${earlyHtml}<button type="button" class="btn pri" data-apply data-cur="${U.esc(curVal)}" data-lv="${s.exam ? "这一步" : `Lv${row.frm}→${row.to}`}" style="display:none">确认更改</button>`;
+      const applyLv = s.exam ? "这一步" : `Lv${row.frm}→${row.to}`;
+      return `${modBarHtml}<div class="opts" role="radiogroup" aria-label="这一步的选择">${o}${skipOpt}${examFold}</div>${failHintHtml}${earlyHtml}<div class="confirm-inline mx-apply-bar" data-apply-bar style="display:none"><button type="button" class="btn pri" data-apply data-cur="${U.esc(curVal)}" data-lv="${U.esc(applyLv)}">✓ 确认更改</button><button type="button" class="btn ghost" data-apply-cancel data-cur="${U.esc(curVal)}">取消</button></div>`;
     }
 
     function renderPlanStepMatrix(c, w, sl, pc, nMod, resetAllHtml) {
@@ -902,7 +904,7 @@
             : "";
 
           const subHdrHtml = `<tr class="step-sub step-sub-hdr">
-            <td colspan="16">${modBarHtml}<div class="mx-subhdr-line"><b>其他职业成长对比</b><span class="hint">判定值 ${s.roll ?? "—"}% · 「已有职业（${ownedAltCount}行）」在前、「要先考试（${needAltCount}行）」在后，各行职业按阶级从高到低排序 · 勾选单选后点底部「确认更改」。</span></div></td>
+            <td colspan="16">${modBarHtml}<div class="mx-subhdr-line"><b>其他职业成长对比</b><span class="hint">判定值 ${s.roll ?? "—"}% · 「已有职业（${ownedAltCount}行）」在前、「要先考试（${needAltCount}行）」在后，各行职业按阶级从高到低排序 · 点选任意选项后，点击出现的「✓ 确认」按钮才会生效。</span></div></td>
           </tr>`;
 
           let seenNeed = false;
@@ -961,8 +963,9 @@
             } else {
               diffSummary = `<span class="hint">${U.esc(absStr)}</span>`;
             }
+            const altPickLbl = `用 ${g.val} 升级${isNeed ? `（要先考试到 ${g.val}）` : ""}`;
             return `<tr class="step-sub step-alt${g.isCurrent ? " is-cur" : ""}${isNeed ? " is-need" : " is-own"}${isNeedFirst ? " is-need-first" : ""}" data-alt-kind="${g.kind}">
-              <td class="c-chk"><label class="mx-rad-cell"><input type="radio" name="${radioName}" value="${U.esc(g.val)}" data-f="pick"${isNeed ? ' data-need="1"' : ""}${g.isCurrent ? " checked" : ""} aria-label="改用 ${U.esc(g.val)} 升级"></label></td>
+              <td class="c-chk"><label class="mx-rad-cell"><input type="radio" name="${radioName}" value="${U.esc(g.val)}" data-f="pick" data-pick-label="${U.esc(altPickLbl)}"${isNeed ? ' data-need="1"' : ""}${g.isCurrent ? " checked" : ""} aria-label="改用 ${U.esc(g.val)} 升级"></label></td>
               <td class="c-lv">${stateTag}</td>
               <td class="c-exp">${deltaBadge}</td>
               <td class="c-cls">${clsLabel}</td>
@@ -973,7 +976,10 @@
             </tr>`;
           }).join("");
 
-          // 转职数据子面板（固定列宽防重排，顶部横排跳过 + 确认按钮提高横向空间利用）
+          const applyLvLabel = isExam ? `Lv${row.frm}（${exCls ? "考试" : "跳过"}）` : `Lv${row.frm}→${row.to}`;
+          const makeApplyBar = extraCls => `<div class="confirm-inline mx-apply-bar${extraCls ? " " + extraCls : ""}" data-apply-bar style="display:none"><button type="button" class="btn pri" data-apply data-cur="${U.esc(curVal)}" data-lv="${U.esc(applyLvLabel)}">✓ 确认更改</button><button type="button" class="btn ghost" data-apply-cancel data-cur="${U.esc(curVal)}">取消</button></div>`;
+
+          // 转职数据子面板（固定列宽防重排，整行可点选且下方自带显式确认/取消栏）
           const hasAdvExam = passExams.some(e => e.tier === "上级");
           const advSuffix = hasAdvExam ? " · 含上级职业" : "";
           const examTableRows = passExams.map(e => {
@@ -981,8 +987,8 @@
             const checked = isExam && curExamCls === e.cls;
             const tierBadge = e.tier === "上级" ? `<span class="tag warn">上级</span> ` : "";
             const trainTxt = e.train && e.train.length ? U.esc(e.train.join("、")) : `<span class="ok">0 训练已达标</span>`;
-            return `<tr${checked ? ' class="is-cur"' : ""}>
-              <td class="mx-ex-rad-col"><label class="mx-rad-cell"><input type="radio" name="${radioName}" value="${U.esc(val)}" data-f="pick"${checked ? " checked" : ""} aria-label="改考 ${U.esc(e.cls)}"></label></td>
+            return `<tr class="mx-ex-row${checked ? " is-cur" : ""}">
+              <td class="mx-ex-rad-col"><label class="mx-rad-cell"><input type="radio" name="${radioName}" value="${U.esc(val)}" data-f="pick" data-pick-label="${U.esc(`考试（到 ${e.cls}）`)}"${checked ? " checked" : ""} aria-label="改考 ${U.esc(e.cls)}"></label></td>
               <td class="mx-ex-pick">${tierBadge}考试（到 ${clsLink(e.cls)}）</td>
               <td>${e.tier ? `<span class="mx-tier-pill">${U.esc(e.tier)}</span>` : "—"}</td>
               <td class="n">${s.roll != null ? s.roll + "%" : "—"}</td>
@@ -1000,13 +1006,14 @@
                   <thead><tr><th class="mx-ex-rad-col">选</th><th>转职目标</th><th>阶级</th><th class="n">判定值</th><th>估计成功率</th><th>所需训练</th><th>转职保底</th></tr></thead>
                   <tbody>${examTableRows}</tbody>
                 </table></div>
+                ${makeApplyBar("mx-exam-apply-bar")}
               </details>`
             : "";
 
           const stepSeedBestTxt = opp && opp.best
             ? ` · 若升级最高 ${opp.best.cnt}点·${opp.best.score}分（${U.esc((opp.best.gains || []).join(" ") || "—")}）`
             : "";
-          const skipOpt = `<label class="opt mx-skip-opt"><input type="radio" name="${radioName}" value="${U.esc(skipVal)}" data-f="pick"${skipChecked ? " checked" : ""}><span><span class="oc">跳过</span>　这一步不升级${s.roll != null ? `（判定值 ${s.roll}%${stepSeedBestTxt}）` : ""}</span></label>`;
+          const skipOpt = `<label class="opt mx-skip-opt"><input type="radio" name="${radioName}" value="${U.esc(skipVal)}" data-f="pick" data-pick-label="跳过"${skipChecked ? " checked" : ""}><span><span class="oc">跳过</span>　这一步不升级${s.roll != null ? `（判定值 ${s.roll}%${stepSeedBestTxt}）` : ""}</span></label>`;
 
           const failHintHtml = failTargets.length
             ? `<div class="hint" style="margin-top:4px">本步考不过的目标职业：${failTargets.map(e => `<b>${clsLink(e.cls)}</b>（${fmtExamRate(e, false)} ≤ 判定 ${s.roll ?? "—"}% · ${floorBadgeOf(c.name, e.cls, e.floor)}）`).join("、")}</div>`
@@ -1025,11 +1032,10 @@
               }).join("")}</div><div class="early-exam-confirm" data-early-confirm-box style="display:none"></div></div></details>`
             : "";
 
-          const applyLvLabel = isExam ? `Lv${row.frm}（${exCls ? "考试" : "跳过"}）` : `Lv${row.frm}→${row.to}`;
           const panelRowHtml = `<tr class="step-sub step-exam-row">
             <td colspan="16">
               <div class="mx-panel-box">
-                <div class="mx-panel-top">${skipOpt}<button type="button" class="btn pri" data-apply data-cur="${U.esc(curVal)}" data-lv="${U.esc(applyLvLabel)}" style="display:none">确认更改</button></div>
+                <div class="mx-panel-top">${skipOpt}${makeApplyBar("mx-top-apply-bar")}</div>
                 ${examFold}
                 ${failHintHtml}
                 ${earlyHtml}

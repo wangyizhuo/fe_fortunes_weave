@@ -620,12 +620,12 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('#domains a[data-domain="chars"]')
         page.wait_for_selector("#charSearch")
         ch_txt = page.inner_text("#view")
-        self.assertIn("迪线已招（10）", ch_txt)
+        self.assertIn("迪线已招（11）", ch_txt)
         self.assertIn("迪线可招（46）", ch_txt)
         self.assertIn("凯伊线（", ch_txt)
         self.assertIn("赛奥朵拉线（", ch_txt)
         self.assertIn("蕾达线（", ch_txt)
-        self.assertIn("全强度（10）", ch_txt)
+        self.assertIn("全强度（11）", ch_txt)
         self.assertIn("S（3）", ch_txt)
         self.assertTrue(page.locator('button[data-ch-tier="SS"]').is_disabled(), "0 人档位按钮应 disabled")
         self.assertIn("迪托利希", ch_txt)
@@ -698,7 +698,7 @@ class TestBrowserE2E(unittest.TestCase):
         next_names = [r["name"] for r in next_rows]
         self.assertEqual(
             next_names,
-            ["米迦艾拉", "杨界", "努蒂奴", "法毕欧", "伊欧", "乌尔坦德", "艾丝梅拉尔达", "奇洛伊卡", "迪托利希"],
+            ["米迦艾拉", "努蒂奴", "法毕欧", "乌尔坦德", "伊欧", "杨界", "迪托利希", "奇洛伊卡", "艾丝梅拉尔达"],
             f"#next 应按距下次行动等级升序 → 当前等级升序排列，实际: {next_rows}",
         )
         # 验证单调性：距下次行动升序，相同时当前等级升序
@@ -824,8 +824,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("1 级后", next_txt)
         self.assertIn("下次行动（转职 / 考试 / 跳过）", next_txt)
         self.assertNotIn("下一次跳过", next_txt)
-        self.assertIn("用 剑客 升级到 Lv31 停下", next_txt)
-        self.assertIn("转职 斗士 → 平民 ，然后 Lv22→23", " ".join(next_txt.split()))
+        self.assertIn("用 剑客 升级到 Lv27 停下", next_txt)
+        self.assertIn("转职 平民 → 斗士 转完升 Lv21→22", " ".join(next_txt.split()))
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
         self.assertIn("现有 初8/中6/上1", next_txt)
         self.assertIn("Lv21 平民", next_txt)
@@ -847,8 +847,8 @@ class TestBrowserE2E(unittest.TestCase):
         plan_txt = page.inner_text("#view")
         self.assertNotIn("11-05 截图", plan_txt)
         self.assertNotIn("11-11 起不再要求", plan_txt)
-        self.assertIn("恶棍（Lv31，判定 81.24%）", plan_txt)
-        self.assertIn("防 +12（平均 6.5）", plan_txt)
+        self.assertIn("恶棍（Lv27，判定 99.36%）", plan_txt)
+        self.assertIn("防 +12（平均 6.9）", plan_txt)
         self.assertIn("弓箭手（Lv25", plan_txt)
         self.assertIn("弓箭手（Lv29", plan_txt)
         self.assertIn("重装步兵（Lv30", plan_txt)
@@ -865,7 +865,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("缺 3（1,500G）", passes_txt)
         self.assertIn("消耗乱数若升级（当前最佳）", passes_txt)
         self.assertIn("防 魔防 幸", passes_txt)
-        self.assertIn("Lv31 后", passes_txt)
+        self.assertIn("Lv27 后", passes_txt)
         self.assertIn("Lv30 后", passes_txt)
         self.assertIn("预留上级考试券", passes_txt)
         self.assertIn("初 8 / 中 6 / 上 1", passes_txt)
@@ -920,8 +920,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertGreater(page.locator("table.plan-matrix tr.step-opp").count(), 0, "考试行下方应常驻对齐的「↳ 若升级」9 维机会成本行")
         self.assertIn("转职与考试数据一览", page.inner_text("#sec-steps-dietrich"))
         self.assertIn("剩余升级合计", page.inner_text("#sec-steps-dietrich"))
-        self.assertIn("终点 Lv37", page.inner_text("#sec-steps-dietrich"))
-        # 验证「▸ 其他职业 / 转职」位于职业列左侧，且点击单行（升级步 / Lv31 考试步）与一键展开后 16 列列宽零重排（0px 变化）
+        self.assertIn("终点 Lv36", page.inner_text("#sec-steps-dietrich"))
+        # 验证「▸ 其他职业 / 转职」位于职业列左侧，且点击单行（升级步 / Lv27 考试步）与一键展开后 16 列列宽零重排（0px 变化）
         pos_and_widths_before = page.evaluate("""() => {
           const tbl = document.querySelector('#sec-steps-dietrich table.plan-matrix');
           const ths = [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')];
@@ -1024,6 +1024,63 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(80)
         self.assertEqual(page.locator('table.plan-matrix button[data-confirm-ok]').count(), 0)
 
+        # 验证 Plan Mode 批注修复：在逐级矩阵「改为考试」表格（table.mx-exam-tbl）整行点选任意非当前转职项，
+        # 必须无 JS 报错、无列宽重排、立即弹出顶部与表底双确认/取消栏，且支持取消与确认生效+撤销
+        exam_pick_res = page.evaluate("""() => {
+          const tbl = document.querySelector('table.plan-matrix');
+          const measure = () => [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
+          const before = measure();
+          const row = [...document.querySelectorAll('table.plan-matrix tbody.step-grp.is-open table.mx-exam-tbl tr.mx-ex-row:not(.is-cur)')][0];
+          if (!row) return null;
+          const tb = row.closest('tbody.step-grp');
+          const key = tb.dataset.key;
+          const rad = row.querySelector('input[data-f="pick"]');
+          const pickLabel = rad ? rad.dataset.pickLabel : "";
+          const pickTd = row.querySelector('td.mx-ex-pick');
+          pickTd.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+          const bars = [...tb.querySelectorAll('[data-apply-bar]')];
+          const visBars = bars.filter(b => b.style.display !== 'none');
+          const btnTexts = [...tb.querySelectorAll('[data-apply]')].map(b => b.textContent.trim());
+          const after = measure();
+          return {
+            key,
+            pickLabel,
+            radChecked: !!(rad && rad.checked),
+            rowPicked: row.classList.contains('is-picked'),
+            visBarCount: visBars.length,
+            btnTexts,
+            before,
+            after,
+          };
+        }""")
+        self.assertIsNotNone(exam_pick_res, "应找到可点选的非当前考试行 tr.mx-ex-row")
+        self.assertTrue(exam_pick_res["radChecked"], f"整行点击 tr.mx-ex-row 应勾选单选: {exam_pick_res}")
+        self.assertTrue(exam_pick_res["rowPicked"], f"选中考试行应高亮 .is-picked: {exam_pick_res}")
+        self.assertGreaterEqual(exam_pick_res["visBarCount"], 2, f"选中考试项后顶部与表底双确认栏均须可见: {exam_pick_res}")
+        self.assertTrue(
+            any("确认：" in t and exam_pick_res["pickLabel"] in t for t in exam_pick_res["btnTexts"]),
+            f"确认按钮文案应包含目标转职名称: {exam_pick_res}",
+        )
+        self.assertEqual(exam_pick_res["after"], exam_pick_res["before"], f"勾选考试项不得引起表格列宽重排: {exam_pick_res}")
+        # 点「取消」恢复原选中态并隐藏确认栏
+        page.locator(f'table.plan-matrix tbody.step-grp[data-key="{exam_pick_res["key"]}"] .mx-exam-apply-bar button[data-apply-cancel]').click()
+        page.wait_for_timeout(60)
+        cancel_vis = page.evaluate(f"""() =>
+          [...document.querySelectorAll('table.plan-matrix tbody.step-grp[data-key="{exam_pick_res["key"]}"] [data-apply-bar]')].filter(b => b.style.display !== 'none').length
+        """)
+        self.assertEqual(cancel_vis, 0, "点击取消后双确认栏均应隐藏")
+        # 再次点选并点击表底「确认更改」按钮，确认真实生效后撤销
+        page.locator(f'table.plan-matrix tbody.step-grp[data-key="{exam_pick_res["key"]}"] table.mx-exam-tbl tr.mx-ex-row:not(.is-cur) input[data-f="pick"]').first.check()
+        page.wait_for_timeout(60)
+        page.locator(f'table.plan-matrix tbody.step-grp[data-key="{exam_pick_res["key"]}"] .mx-exam-apply-bar button[data-apply]').click()
+        page.wait_for_timeout(120)
+        self.assertGreater(page.locator("button[data-reset-char-steps]").count(), 0, "点击考试确认按钮后应出现撤销修改按钮")
+        page.locator("button[data-reset-char-steps]").first.click()
+        page.wait_for_selector(".fullwrap button[data-confirm-ok]")
+        page.click(".fullwrap button[data-confirm-ok]")
+        page.wait_for_timeout(100)
+        self.assertEqual(page.locator("button[data-reset-char-steps]").count(), 0)
+
         # 切到「📈 推荐路线与能力」验证 #sec-stats-dietrich（含上级）与 #sec-stats-esmeralda（<Lv35 不含上级）三行成长率
         page.click('.plan-sec-bar button[data-plan-sec="route"]')
         page.wait_for_timeout(120)
@@ -1032,7 +1089,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("415%", dt_stats_txt)
         self.assertIn("单项最高（已有+已规划）", dt_stats_txt)
         self.assertIn("单项最高（理论上限）", dt_stats_txt)
-        self.assertIn("≤Lv37 含上级", dt_stats_txt)
+        self.assertIn("≤Lv36 含上级", dt_stats_txt)
         self.assertIn("勇士", dt_stats_txt)
         self.assertIn("狙击手", dt_stats_txt)
         page.click('#who button[data-who="esmeralda"]')
@@ -1073,7 +1130,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(100)
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         yk_txt = page.inner_text("#view")
-        self.assertIn("Lv21→22", yk_txt)
+        self.assertIn("Lv22→23", yk_txt)
         self.assertIn("Lv25 考试", yk_txt)
         self.assertIn("重装步兵", yk_txt)
         self.assertIn("当前裸属性已超全部可考初级/中级保底线", yk_txt)
@@ -1232,9 +1289,9 @@ class TestBrowserE2E(unittest.TestCase):
         mine_txt = page.inner_text("#view")
         self.assertIn("新路线方案选择与确认", mine_txt)
         self.assertIn("已确认 9 / 9 人", mine_txt)
-        self.assertIn("新旧一致：Lv31 考恶棍", mine_txt)
+        self.assertIn("Lv27 考恶棍 + 跳过 1 次", mine_txt)
         self.assertIn("新旧一致：Lv30 考重装步兵 + 跳过 2 次", mine_txt)
-        self.assertIn("新旧一致：Lv29 考弓箭手 + 跳过 1 次", mine_txt)
+        self.assertIn("新旧一致：Lv29 考弓箭手", mine_txt)
         self.assertIn("新旧一致：Lv25 考重装步兵", mine_txt)
         self.assertIn("新旧一致：不考新职业", mine_txt)
         self.assertIn("Lv25 考战车兵 + Lv27 考恶棍 + 跳过 1 次", mine_txt)

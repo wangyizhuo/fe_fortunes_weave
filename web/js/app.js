@@ -1085,6 +1085,32 @@
         render();
         return;
       }
+      const apCancel = e.target.closest("[data-apply-cancel]");
+      if (apCancel) {
+        e.preventDefault();
+        const box = apCancel.closest("[data-key]");
+        if (box) {
+          const curVal = apCancel.dataset.cur;
+          for (const inp of box.querySelectorAll('input[type="radio"][data-f="pick"]')) {
+            inp.checked = (curVal != null && inp.value === curVal);
+          }
+          for (const tr of box.querySelectorAll("tr.is-picked")) tr.classList.remove("is-picked");
+          for (const bar of box.querySelectorAll("[data-apply-bar]")) bar.style.display = "none";
+          for (const btn of box.querySelectorAll("[data-apply]")) {
+            if (!btn.closest("[data-apply-bar]")) btn.style.display = "none";
+          }
+        }
+        return;
+      }
+      const pickRow = e.target.closest("tr.mx-ex-row, tr.step-alt");
+      if (pickRow && !e.target.closest("a, button, input, label, summary")) {
+        const rad = pickRow.querySelector('input[type="radio"][data-f="pick"]');
+        if (rad && !rad.checked) {
+          rad.checked = true;
+          rad.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        return;
+      }
       const eeStage = e.target.closest("[data-early-exam-stage]");
       if (eeStage) {
         e.preventDefault();
@@ -1276,19 +1302,42 @@
       if (!f || f === "chance-draft") return;
       if (f === "pick") {
         const box = t.closest("[data-key]");
-        const btn = box.querySelector("[data-apply]") || box.querySelector('[data-dec="ok"]');
-        if (!btn) return;
+        if (!box) return;
+        const applyBtns = [...box.querySelectorAll("[data-apply]")];
+        const applyBars = [...box.querySelectorAll("[data-apply-bar]")];
+        const decBtn = !applyBtns.length ? box.querySelector('[data-dec="ok"]') : null;
+        if (!applyBtns.length && !decBtn) return;
         const lab = t.closest("label"), need = t.dataset.need === "1";
-        const what = RL.isExamChoice(t.value)
-          ? lab.querySelector(".oc").textContent.trim()
-          : `用 ${t.value} 升级${need ? `（要先考试到 ${t.value}）` : ""}`;
-        btn.dataset.val = t.value;
-        if (btn.dataset.apply !== undefined) {
-          if (t.value === btn.dataset.cur) { btn.style.display = "none"; return; }
-          btn.style.display = "";
-          btn.textContent = `确认：${btn.dataset.lv} 改成${what}`;
-        } else {
-          btn.textContent = `确认：${what}`;
+        const explicitLabel = t.dataset.pickLabel;
+        const ocEl = lab && lab.querySelector(".oc");
+        const what = explicitLabel
+          ? explicitLabel
+          : (RL.isExamChoice(t.value)
+              ? (ocEl ? ocEl.textContent.trim() : (RL.examChoiceCls(t.value) ? `考试（到 ${RL.examChoiceCls(t.value)}）` : "跳过"))
+              : `用 ${t.value} 升级${need ? `（要先考试到 ${t.value}）` : ""}`);
+        for (const tr of box.querySelectorAll("tr.is-picked")) tr.classList.remove("is-picked");
+        if (applyBtns.length) {
+          const curVal = applyBtns[0].dataset.cur;
+          const same = t.value === curVal;
+          for (const btn of applyBtns) {
+            btn.dataset.val = t.value;
+            if (same) {
+              if (!btn.closest("[data-apply-bar]")) btn.style.display = "none";
+            } else {
+              btn.style.display = "";
+              btn.textContent = `✓ 确认：${btn.dataset.lv} 改成${what}`;
+            }
+          }
+          for (const bar of applyBars) {
+            bar.style.display = same ? "none" : "";
+          }
+          if (!same) {
+            const pickedTr = t.closest("tr.mx-ex-row, tr.step-alt");
+            if (pickedTr) pickedTr.classList.add("is-picked");
+          }
+        } else if (decBtn) {
+          decBtn.dataset.val = t.value;
+          decBtn.textContent = `确认：${what}`;
         }
         return;
       }
