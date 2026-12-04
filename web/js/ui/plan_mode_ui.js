@@ -6,7 +6,7 @@
   root.FE = root.FE || {};
   root.FE.ui = root.FE.ui || {};
 
-  const ROUTE_VIEWS = ["next", "plan", "past", "l45", "long", "opts", "mine"];
+  const ROUTE_VIEWS = ["next", "plan", "past", "l45", "long", "opts", "mine", "stargaze"];
   const ROUTE_INLINE_PREFIXES = [
     "route:", "char:", "opt:", "summary:", "opts:", "past:", "l45:", "long:", "plan:", "rules:history",
   ];

@@ -18,6 +18,8 @@
   let pending = false;
   let isComposing = false;
   let pmController = null;
+  let offlineCtrl = null;
+  let sgCtrl = null;
 
   function setStatus(text, k) {
     const el = document.getElementById("status");
@@ -192,8 +194,8 @@
 
     const chars = (DATA.route && DATA.route.chars) || [];
     const whoEl = document.getElementById("who");
-    whoEl.hidden = dom !== "route";
-    if (dom === "route") {
+    whoEl.hidden = dom !== "route" || view === "stargaze";
+    if (dom === "route" && view !== "stargaze") {
       const lord = (DATA.route && DATA.route.rulesMeta && DATA.route.rulesMeta.currentLord) || "";
       const groups = RL.groupCharsByTier(chars, lord);
       const allBtn = `<button type="button" data-who="" aria-pressed="${store.state.focus === ""}">全部</button>`;
@@ -244,13 +246,19 @@
     else if (view === "classes") html = V.renderClassesView(DATA.classes, store.state, ctx);
     else if (view === "skills") html = V.renderSkillsView(DATA.skills, store.state, ctx);
     else if (view === "chars") html = V.renderCharsView(DATA.skills, store.state, ctx);
-    else html = V.renderRouteView(view, DATA.route, store.state, ctx);
+    else if (view === "stargaze") {
+      if (sgCtrl) sgCtrl.ensureInit();
+      html = V.renderStargazeView(DATA.route, store.state, sgCtrl ? sgCtrl.state : {});
+    } else html = V.renderRouteView(view, DATA.route, store.state, ctx);
 
     const viewEl = document.getElementById("view");
     viewEl.innerHTML =
       PM.renderGlobalPlanModeBar(view, store.state)
       + html
       + PM.renderFloatingComposer(view, store.state);
+
+    const inOfflinePanel = document.activeElement && document.activeElement.closest && document.activeElement.closest("#offlinePanel");
+    if (offlineCtrl && !inOfflinePanel) offlineCtrl.render();
 
     document.querySelectorAll("#view details.more").forEach((d, i) => {
       d.dataset.keep = (d.closest("[data-key]")?.dataset.key || "") + (d.closest("[data-slug]")?.dataset.slug || "") + i;
@@ -435,6 +443,16 @@
       getExploreData: () => DATA.explore,
     });
 
+    // 绑定离线观星算乱数与多核 Web Worker 求解控制器
+    if (root.FE && root.FE.ui && root.FE.ui.stargaze) {
+      sgCtrl = root.FE.ui.stargaze.createController({
+        getRouteData: () => DATA.route,
+        store,
+        onRender: () => render(),
+        openSyncPanel: focusSync => { if (offlineCtrl) offlineCtrl.openPanel(focusSync); },
+      });
+    }
+
     // 中文 IME 拼音输入保护：组合期间不重绘 DOM，选词上屏后再触发搜索
     viewEl.addEventListener("compositionstart", () => { isComposing = true; });
     viewEl.addEventListener("compositionend", e => {
@@ -447,6 +465,7 @@
         store.state.commentDraft.text = e.target.value;
         return;
       }
+      if (store.state.view === "stargaze" && sgCtrl && sgCtrl.handleInput(e)) return;
       if (e.target.matches("[data-sf]")) {
         const form = e.target.closest("[data-state-form]");
         if (form) {
@@ -481,6 +500,7 @@
     // 统一点击事件委托
     viewEl.addEventListener("click", e => {
       if (pmController && pmController.handleClick(e)) return;
+      if (store.state.view === "stargaze" && sgCtrl && sgCtrl.handleClick(e)) return;
 
       // --- 通用实体深链返回上一页（直达深链无历史时回退到当前图鉴首页） ---
       if (e.target.closest("[data-ent-back]")) {
@@ -1207,6 +1227,7 @@
 
     // 表单变更事件委托
     viewEl.addEventListener("change", e => {
+      if (store.state.view === "stargaze" && sgCtrl && sgCtrl.handleChange(e)) return;
       if (e.target.matches("[data-sf]")) {
         const form = e.target.closest("[data-state-form]");
         if (form) {
@@ -1409,8 +1430,18 @@
 
   async function boot() {
     bindEvents();
-    const offlineCtrl = root.FE && root.FE.ui && root.FE.ui.offline
-      ? root.FE.ui.offline.init({ getManifest: () => MANIFEST, deferRegister: true })
+    offlineCtrl = root.FE && root.FE.ui && root.FE.ui.offline
+      ? root.FE.ui.offline.init({
+          getManifest: () => MANIFEST,
+          getSyncContext: () => ({
+            state: store.state,
+            routeData: DATA.route,
+            exploreData: DATA.explore,
+            store,
+            getVersionMeta,
+          }),
+          deferRegister: true,
+        })
       : null;
     try {
       await loadModuleData();

@@ -78,6 +78,7 @@
       exploreViewBox: null,
       exploreFeedback: "",
       copyFeedback: "",
+      stargazeSaved: {},
       db: null,
       writing: false,
       dirty: new Map(),
@@ -95,6 +96,7 @@
             routePicks: state.routePicks,
             planComments: state.planComments,
             exploreVisited: state.exploreVisited,
+            stargazeSaved: state.stargazeSaved,
           })
         );
       } catch (_) {}
@@ -110,6 +112,7 @@
         state.routePicks = v.routePicks || {};
         state.planComments = Array.isArray(v.planComments) ? v.planComments : [];
         state.exploreVisited = (v.exploreVisited && typeof v.exploreVisited === "object") ? v.exploreVisited : {};
+        state.stargazeSaved = (v.stargazeSaved && typeof v.stargazeSaved === "object") ? v.stargazeSaved : {};
       } catch (_) {}
     }
 
@@ -352,11 +355,64 @@
       saveLocal();
     }
 
+    function saveStargaze(charName, entry) {
+      if (!charName || !entry || typeof entry !== "object") return;
+      state.stargazeSaved = {
+        ...(state.stargazeSaved || {}),
+        [charName]: {
+          ...entry,
+          updatedAt: entry.updatedAt || new Date().toISOString(),
+        },
+      };
+      saveLocal();
+    }
+
+    function deleteStargaze(charName) {
+      if (!charName || !state.stargazeSaved || !(charName in state.stargazeSaved)) return;
+      const next = { ...state.stargazeSaved };
+      delete next[charName];
+      state.stargazeSaved = next;
+      saveLocal();
+    }
+
+    function importBackupState(backupData, mode) {
+      if (!backupData || typeof backupData !== "object") return;
+      const replace = mode === "replace";
+      if (replace) {
+        state.prog = { ...(backupData.prog || {}) };
+        state.info = { ...(backupData.info || {}) };
+        state.routePicks = { ...(backupData.routePicks || {}) };
+        state.planComments = Array.isArray(backupData.planComments) ? [...backupData.planComments] : [];
+        state.exploreVisited = { ...(backupData.exploreVisited || {}) };
+        state.stargazeSaved = { ...(backupData.stargazeSaved || {}) };
+      } else {
+        state.prog = { ...(state.prog || {}), ...(backupData.prog || {}) };
+        state.info = { ...(state.info || {}), ...(backupData.info || {}) };
+        state.routePicks = { ...(state.routePicks || {}), ...(backupData.routePicks || {}) };
+        state.exploreVisited = { ...(state.exploreVisited || {}), ...(backupData.exploreVisited || {}) };
+        state.stargazeSaved = { ...(state.stargazeSaved || {}), ...(backupData.stargazeSaved || {}) };
+        const existingComments = Array.isArray(state.planComments) ? state.planComments : [];
+        const incomingComments = Array.isArray(backupData.planComments) ? backupData.planComments : [];
+        const byId = new Map();
+        for (const c of existingComments) if (c && c.id) byId.set(c.id, c);
+        for (const c of incomingComments) if (c && c.id) byId.set(c.id, c);
+        state.planComments = [...byId.values()].sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")));
+      }
+      if (typeof backupData.progShotKey === "string") {
+        state.progShotKey = backupData.progShotKey;
+      }
+      if (backupData.charSigs && typeof backupData.charSigs === "object") {
+        state.charSigs = backupData.charSigs;
+      }
+      saveLocal();
+      onRender();
+    }
+
     return {
       state, loadLocal, reconcileSnapshot, loadFocus, setFocus, setProg, setCharInfo,
       setRoutePick, clearRoutePick, resetAllRoutePicks,
       addPlanComment, updatePlanComment, toggleResolvePlanComment, deletePlanComment, clearAllPlanComments,
-      setExploreVisited,
+      setExploreVisited, saveStargaze, deleteStargaze, importBackupState,
       initSync, syncSheet,
     };
   }

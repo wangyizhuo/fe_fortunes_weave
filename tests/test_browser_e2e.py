@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out"
-ALL_TABS = ["next", "plan", "past", "l45", "long", "opts", "mine", "meal", "explore", "items", "classes", "skills", "chars"]
+ALL_TABS = ["next", "plan", "past", "l45", "long", "opts", "mine", "stargaze", "meal", "explore", "items", "classes", "skills", "chars"]
 
 
 class _QuietUTF8Handler(http.server.SimpleHTTPRequestHandler):
@@ -1569,9 +1569,10 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(60)
         self.assertIn("离线模式", page.inner_text("#syncStatus"))
 
-        # 7) 保持 100% 断网状态，验证全部 7 大模块（含世界地图图片）均可离线访问且零横向溢出
+        # 7) 保持 100% 断网状态，验证全部 7 大模块 + 离线观星（含世界地图图片）均可离线访问且零横向溢出
         for tab_hash, expected_text in (
             ("plan", "迪托利希"),
+            ("stargaze", "离线观星算乱数"),
             ("meal", "迪托利希"),
             ("explore", "亚特拉山顶"),
             ("items", "雷电剑"),
@@ -1587,6 +1588,59 @@ class TestBrowserE2E(unittest.TestCase):
             })""")
             self.assertIn(expected_text, res["txt"], f"断网下 #{tab_hash} 应完整渲染「{expected_text}」")
             self.assertLessEqual(res["overflow"], 1, f"断网 390px 下 #{tab_hash} 发生横向溢出: {res['overflow']}px")
+
+        # 7.5) 100% 断网状态实测 #stargaze：切换诺克裘拉（自动带入 Lv20 斗拳手观测）、自定义区间跑真实离线 Web Worker 反推、保存种子并在离线同步中心验证报告与备份合并导入
+        page.evaluate("() => { location.hash = '#stargaze'; }")
+        page.wait_for_selector("#sec-stargaze")
+        self.assertGreaterEqual(page.locator("#sec-sg-forecast tbody tr").count(), 10, "断网下默认角色应立刻推演出未来乱数表")
+        page.click('button[data-sg-preset="诺克裘拉"]')
+        page.wait_for_timeout(120)
+        sg_n_txt = page.inner_text("#sec-stargaze")
+        self.assertIn("斗拳手", sg_n_txt)
+        self.assertIn("已选 5 项：力 魔 技 防 幸", sg_n_txt)
+
+        # 用区间 [500000, 520000) 离线验证真实 Web Worker 反推（100% 断网从 Service Worker 缓存加载 Worker 与核心逻辑）
+        page.click("details.sg-adv-range summary")
+        page.fill("[data-sg-range-start]", "500000")
+        page.fill("[data-sg-range-end]", "520000")
+        page.click("[data-sg-solve-full]")
+        page.wait_for_function(
+            """() => {
+                const box = document.querySelector('[data-sg-solver-box]');
+                return box && box.textContent.includes('扫描完成');
+            }""",
+            timeout=15000,
+        )
+        self.assertGreaterEqual(page.locator("[data-sg-hits] .sg-hit-row").count(), 1, "断网 Web Worker 应命中至少 1 个诺克裘拉候选种子")
+        # 回到迪托利希验证「保存到离线同步包」
+        page.click('button[data-sg-preset="迪托利希"]')
+        page.wait_for_timeout(120)
+        page.click("[data-sg-save-local]")
+        page.wait_for_timeout(120)
+        self.assertIn("待同步 1", page.inner_text("#offlineBtn"), "保存离线观星记录后顶部按钮应实时显示待同步数")
+
+        # 打开离线同步中心，验证同步报告预览 + JSON 备份合并导入（含手动改转职与探索点位）
+        page.click("[data-sg-open-sync]")
+        page.wait_for_selector("#offlineSyncSec")
+        page.click("[data-sync-preview-toggle]")
+        page.wait_for_selector("[data-sync-preview-ta]")
+        md_val = page.input_value("[data-sync-preview-ta]")
+        self.assertIn("离线进度同步包", md_val)
+        self.assertIn("迪托利希", md_val)
+        self.assertIn("离线观星记录与 31 位种子", md_val)
+
+        page.click("[data-sync-import-toggle]")
+        page.wait_for_selector("[data-sync-import-ta]")
+        page.fill(
+            "[data-sync-import-ta]",
+            '{"schemaVersion":1,"data":{"exploreVisited":{"spot_test_1":true},"stargazeSaved":{"哥莱亚斯":{"level":20,"curClass":"重装步兵","seed":7654321,"seedAfter":7654321,"observations":[]}}}}',
+        )
+        page.click('[data-sync-import-apply="merge"]')
+        page.wait_for_timeout(150)
+        sync_txt = " ".join(page.inner_text("#offlineSyncSec").split())
+        self.assertIn("观星种子 2", sync_txt)
+        self.assertIn("探索采集 1", sync_txt)
+        page.click("[data-offline-close]")
 
         # 8) 恢复网络，确认状态自动切回「离线可用」且全程零报错
         ctx.set_offline(False)

@@ -252,6 +252,7 @@ def build_route_data() -> dict[str, Any]:
             plans, k = plan_all(p, R.MAX_EXAMS)
             plan = plans[k]
             c.update({
+                "curSeed": int(p.seed_at(0)),
                 "planFrom": p.level,
                 "planTo": p.level + sum(r.action == "升级" for r in plan.rows),
                 "seeds": p.n_seeds,
@@ -730,6 +731,71 @@ def build_route_data() -> dict[str, Any]:
 
     chars.sort(key=lambda ch: char_sort_key(ch["name"], ch.get("tier", "P2"), ch.get("strengthTier", "D"), current_lord=current_lord))
 
+    # 离线观星算乱数所需的成长率表（64 角色 / 85 职业 / 27 坐骑）与全员当前种子 / 待反推档案预设
+    cur_stats_all = _load_json("current_stats.json", {})
+    stargaze_presets: list[dict[str, Any]] = []
+    seen_preset: set[str] = set()
+    for ch in chars:
+        seen_preset.add(ch["name"])
+        stargaze_presets.append({
+            "name": ch["name"],
+            "level": ch.get("level") or ch.get("planFrom") or 1,
+            "curClass": ch.get("curClass") or "平民",
+            "seed": ch.get("curSeed"),
+            "hasSeed": ch.get("curSeed") is not None,
+            "owned": list(ch.get("owned") or ["平民"]),
+            "mount": ch.get("mount"),
+            "weights": list(ch.get("weights") or [1] * 9),
+            "observed": [],
+        })
+    shot_key = cfg.shot_key
+    for cname, entry in cur_stats_all.items():
+        if cname in seen_preset or cname not in R.data.characters or not isinstance(entry, dict):
+            continue
+        sh = entry.get(shot_key) if isinstance(entry.get(shot_key), dict) else {}
+        if not sh:
+            continue
+        obs_list = []
+        obs = sh.get("observed")
+        if isinstance(obs, dict) and obs.get("gains"):
+            raw_gains = obs["gains"]
+            # current_stats.json 可能是 ["HP 力 技 防"] 或 ["HP", "力", ...]
+            if len(raw_gains) == 1 and isinstance(raw_gains[0], str) and " " in raw_gains[0]:
+                g_tokens = [tok for tok in raw_gains[0].split() if tok in STATS]
+            else:
+                g_tokens = [tok for tok in raw_gains if tok in STATS]
+            if g_tokens:
+                obs_list.append({
+                    "cls": obs.get("class") or sh.get("class") or "平民",
+                    "lv": obs.get("from") or sh.get("level") or 1,
+                    "gains": g_tokens,
+                    "advance": True,
+                    "note": obs.get("note") or "",
+                })
+        cls_now = sh.get("class") or "平民"
+        stargaze_presets.append({
+            "name": cname,
+            "level": sh.get("level") or 1,
+            "curClass": cls_now,
+            "seed": None,
+            "hasSeed": False,
+            "owned": [cls_now, "平民"] if cls_now != "平民" else ["平民"],
+            "mount": None,
+            "weights": [3, 5, 1, 5, 3, 2, 2, 2, 1],
+            "observed": obs_list,
+            "note": sh.get("src") or "",
+        })
+
+    stargaze_payload = {
+        "growthData": {
+            "characters": R.data.characters,
+            "classes": R.data.classes,
+            "class_ids": R.data.class_ids,
+            "mounts": R.data.mounts,
+        },
+        "presets": stargaze_presets,
+    }
+
     return {
         "module": "route",
         "schemaVersion": 2,
@@ -737,6 +803,7 @@ def build_route_data() -> dict[str, Any]:
         "skills": list(cfg.skills),
         "rulesMeta": build_rules_meta(cfg, tiers_data),
         "chars": chars,
+        "stargaze": stargaze_payload,
         "options": options_map,
         "reasons": reasons_map,
         "decisions": decisions,

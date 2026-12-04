@@ -1,4 +1,4 @@
-/* 离线访问与 PWA 安装 UI 控制器（注册 Service Worker、状态徽章、手动刷新缓存、安装提示） */
+/* 离线访问、PWA 安装与离线记录同步中心 UI 控制器 */
 (function (root) {
   const U = root.FE.utils;
   const OL = root.FE.offlineLogic;
@@ -6,6 +6,7 @@
   function init(opts) {
     const o = opts || {};
     const getManifest = typeof o.getManifest === "function" ? o.getManifest : () => null;
+    const getSyncContext = typeof o.getSyncContext === "function" ? o.getSyncContext : () => null;
     const btn = document.getElementById("offlineBtn");
     const labelEl = document.getElementById("offlineLabel");
     const updateBtn = document.getElementById("offlineUpdateBtn");
@@ -31,12 +32,27 @@
       builtAt: "",
       storageUsage: null,
       feedback: "",
+      syncFeedback: "",
+      syncFeedbackWarn: false,
+      importOpen: false,
+      importDraft: "",
+      previewOpen: false,
       error: "",
       panelOpen: false,
       deferredPrompt: null,
       registration: null,
       reloading: false,
     };
+
+    function computeSyncSummary() {
+      const SL_SYNC = root.FE && root.FE.syncLogic;
+      const ctx = getSyncContext();
+      if (!SL_SYNC || !ctx || !ctx.state) return null;
+      return {
+        ctx,
+        summary: SL_SYNC.summarizeOfflineChanges(ctx.state, ctx.routeData, ctx.exploreData),
+      };
+    }
 
     function sendSwMessage(worker, payload, timeoutMs) {
       return new Promise((resolve, reject) => {
@@ -97,6 +113,57 @@
       renderUi();
     }
 
+    function renderSyncSection(syncData) {
+      if (!syncData) return "";
+      const { ctx, summary } = syncData;
+      const SL_SYNC = root.FE && root.FE.syncLogic;
+      const pills = [];
+      if (summary.doneChanges.length) pills.push(`<span class="sync-pill">已完成步骤 <b>${summary.doneChanges.length}</b></span>`);
+      if (summary.classOverrides.length) pills.push(`<span class="sync-pill acc">更改转职 <b>${summary.classOverrides.length}</b></span>`);
+      if (summary.examChances.length) pills.push(`<span class="sync-pill">实测考试 <b>${summary.examChances.length}</b></span>`);
+      if (summary.charInfoEdits.length) pills.push(`<span class="sync-pill">角色状态 <b>${summary.charInfoEdits.length}</b></span>`);
+      if (summary.stargazeSaved.length) pills.push(`<span class="sync-pill ok">观星种子 <b>${summary.stargazeSaved.length}</b></span>`);
+      if (summary.routePickChanges.length) pills.push(`<span class="sync-pill">方案改选 <b>${summary.routePickChanges.length}</b></span>`);
+      if (summary.visitedSpots.length) pills.push(`<span class="sync-pill">探索采集 <b>${summary.visitedSpots.length}</b></span>`);
+      if (summary.openComments.length) pills.push(`<span class="sync-pill">待处理批注 <b>${summary.openComments.length}</b></span>`);
+
+      const meta = typeof ctx.getVersionMeta === "function" ? ctx.getVersionMeta() : {};
+      const previewMd = st.previewOpen && SL_SYNC
+        ? SL_SYNC.formatOfflineSyncMarkdown(summary, ctx.state, meta)
+        : "";
+
+      return `<div class="offline-sync-sec" id="offlineSyncSec">
+        <div class="offline-panel-head">
+          <b>📤 离线记录与同步中心</b>
+          <span class="sev ${summary.hasChanges ? "soon" : "ok"}">${summary.hasChanges ? `待同步 ${summary.totalCount} 项` : "已与当前快照一致"}</span>
+        </div>
+        <p class="offline-panel-txt">断网时你在页面勾选升级/考试、展开步骤改选转职、修改角色属性/职业、离线观星反推种子或标记采集点，都会实时保存在本机并立刻重算路线；联网后一键复制同步包发给 AI，或导出 JSON 在手机/电脑间互传。</p>
+        ${pills.length ? `<div class="sync-pills">${pills.join("")}</div>` : ""}
+        ${st.syncFeedback ? `<p class="offline-panel-fb${st.syncFeedbackWarn ? " warn" : ""}">${U.esc(st.syncFeedback)}</p>` : ""}
+        <div class="offline-panel-acts">
+          <button type="button" class="btn pri" data-sync-copy-md>📋 复制全部离线改动给 AI 同步${summary.hasChanges ? ` (${summary.totalCount})` : ""}</button>
+          <button type="button" class="btn" data-sync-export-json>💾 导出备份 JSON</button>
+          <button type="button" class="btn" data-sync-import-toggle>${st.importOpen ? "收起导入" : "📂 导入恢复备份"}</button>
+          <button type="button" class="btn ghost" data-sync-preview-toggle>${st.previewOpen ? "隐藏同步内容" : "👁 预览同步报告"}</button>
+        </div>
+        ${st.previewOpen ? `<div class="sync-box">
+          <label class="sync-box-lbl">以下内容可直接全选复制发给 AI，自动写回仓库配置并重算全员路线：</label>
+          <textarea class="sync-ta" readonly rows="8" data-sync-preview-ta>${U.esc(previewMd)}</textarea>
+        </div>` : ""}
+        ${st.importOpen ? `<div class="sync-box">
+          <label class="sync-box-lbl">选择之前导出的 <code>.json</code> 备份文件，或直接粘贴备份 JSON 文本（跨手机/电脑同步）：</label>
+          <div class="sync-import-row">
+            <input type="file" accept=".json,application/json" data-sync-file-input>
+          </div>
+          <textarea class="sync-ta" rows="5" placeholder='粘贴导出的备份 JSON（含 "prog" / "info" / "stargazeSaved" 等）…' data-sync-import-ta>${U.esc(st.importDraft)}</textarea>
+          <div class="offline-panel-acts">
+            <button type="button" class="btn pri" data-sync-import-apply="merge">✓ 合并导入（保留本机其余记录）</button>
+            <button type="button" class="btn" data-sync-import-apply="replace">↻ 完全覆盖本机记录</button>
+          </div>
+        </div>` : ""}
+      </div>`;
+    }
+
     function renderUi() {
       const manifest = getManifest();
       const info = OL.formatOfflineBadgeState({
@@ -113,11 +180,13 @@
         error: st.error,
       });
       const installInfo = getInstallMode();
+      const syncData = computeSyncSummary();
+      const pendingCount = syncData && syncData.summary ? syncData.summary.totalCount : 0;
 
       btn.className = "offline-pill " + info.tone;
-      btn.title = info.title;
+      btn.title = pendingCount > 0 ? `${info.title} · 本机有 ${pendingCount} 项离线改动待同步` : info.title;
       btn.setAttribute("aria-expanded", st.panelOpen ? "true" : "false");
-      labelEl.textContent = info.label;
+      labelEl.textContent = pendingCount > 0 ? `${info.label} · 待同步 ${pendingCount}` : info.label;
 
       if (updateBtn) {
         updateBtn.hidden = !info.showUpdateBtn;
@@ -160,7 +229,8 @@
           ${st.hasUpdate ? `<button type="button" class="btn pri" data-offline-apply-update>↻ 立即切换新版</button>` : ""}
           ${st.supported ? `<button type="button" class="btn" data-offline-refresh${refreshDisabled ? " disabled" : ""}>${st.refreshing ? "正在刷新缓存…" : "↻ 立即更新离线缓存"}</button>` : ""}
           ${installSection}
-        </div>`;
+        </div>
+        ${renderSyncSection(syncData)}`;
     }
 
     async function pollWorkerStatus() {
@@ -307,6 +377,32 @@
       installHeaderBtn.addEventListener("click", triggerInstall);
     }
 
+    panel.addEventListener("input", e => {
+      if (e.target.matches("[data-sync-import-ta]")) {
+        st.importDraft = e.target.value;
+      }
+    });
+
+    panel.addEventListener("change", e => {
+      if (e.target.matches("[data-sync-file-input]")) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          st.importDraft = String(reader.result || "");
+          st.syncFeedback = `已读取文件「${file.name}」，点击下方「合并导入」或「完全覆盖」即可恢复。`;
+          st.syncFeedbackWarn = false;
+          renderUi();
+        };
+        reader.onerror = () => {
+          st.syncFeedback = "读取备份文件失败，请改为直接粘贴 JSON 文本。";
+          st.syncFeedbackWarn = true;
+          renderUi();
+        };
+        reader.readAsText(file, "utf-8");
+      }
+    });
+
     panel.addEventListener("click", async e => {
       if (e.target.closest("[data-offline-close]")) {
         st.panelOpen = false;
@@ -323,6 +419,93 @@
       }
       if (e.target.closest("[data-offline-install]")) {
         await triggerInstall();
+        return;
+      }
+      if (e.target.closest("[data-sync-copy-md]")) {
+        const syncData = computeSyncSummary();
+        const SL_SYNC = root.FE && root.FE.syncLogic;
+        if (!syncData || !SL_SYNC) return;
+        const meta = typeof syncData.ctx.getVersionMeta === "function" ? syncData.ctx.getVersionMeta() : {};
+        const md = SL_SYNC.formatOfflineSyncMarkdown(syncData.summary, syncData.ctx.state, meta);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(md);
+            st.syncFeedback = `✓ 已复制全部离线改动报告（共 ${syncData.summary.totalCount} 项），直接粘贴发给 AI 即可同步回系统！`;
+            st.syncFeedbackWarn = false;
+          } else {
+            throw new Error("no_clipboard");
+          }
+        } catch (_) {
+          st.previewOpen = true;
+          st.syncFeedback = "浏览器限制自动写入剪贴板，已展开下方同步报告，请全选复制发送给 AI。";
+          st.syncFeedbackWarn = false;
+        }
+        renderUi();
+        return;
+      }
+      if (e.target.closest("[data-sync-export-json]")) {
+        const syncData = computeSyncSummary();
+        const SL_SYNC = root.FE && root.FE.syncLogic;
+        if (!syncData || !SL_SYNC) return;
+        const meta = typeof syncData.ctx.getVersionMeta === "function" ? syncData.ctx.getVersionMeta() : {};
+        const payload = SL_SYNC.buildOfflineBackupPayload(syncData.ctx.state, meta);
+        const text = JSON.stringify(payload, null, 2);
+        const stamp = new Date().toISOString().slice(0, 10);
+        try {
+          const blob = new Blob([text], { type: "application/json;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `fe-offline-backup-${stamp}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          st.syncFeedback = `✓ 已导出备份文件 fe-offline-backup-${stamp}.json（含 ${syncData.summary.totalCount} 项本地改动）。`;
+          st.syncFeedbackWarn = false;
+        } catch (_) {
+          st.syncFeedback = "无法触发下载，请点击「复制全部离线改动给 AI 同步」。";
+          st.syncFeedbackWarn = true;
+        }
+        renderUi();
+        return;
+      }
+      if (e.target.closest("[data-sync-preview-toggle]")) {
+        st.previewOpen = !st.previewOpen;
+        renderUi();
+        return;
+      }
+      if (e.target.closest("[data-sync-import-toggle]")) {
+        st.importOpen = !st.importOpen;
+        renderUi();
+        return;
+      }
+      const impBtn = e.target.closest("[data-sync-import-apply]");
+      if (impBtn) {
+        const syncData = computeSyncSummary();
+        const SL_SYNC = root.FE && root.FE.syncLogic;
+        if (!syncData || !SL_SYNC || !syncData.ctx.store) return;
+        const raw = (st.importDraft || "").trim();
+        if (!raw) {
+          st.syncFeedback = "请先选择备份 JSON 文件或在文本框中粘贴 JSON 内容。";
+          st.syncFeedbackWarn = true;
+          renderUi();
+          return;
+        }
+        const parsed = SL_SYNC.parseOfflineBackupPayload(raw);
+        if (!parsed.ok) {
+          st.syncFeedback = "导入失败：" + parsed.error;
+          st.syncFeedbackWarn = true;
+          renderUi();
+          return;
+        }
+        const mode = impBtn.dataset.syncImportApply === "replace" ? "replace" : "merge";
+        syncData.ctx.store.importBackupState(parsed.data, mode);
+        st.importOpen = false;
+        st.importDraft = "";
+        st.syncFeedback = `✓ 已${mode === "replace" ? "覆盖恢复" : "合并导入"}备份数据，页面与待同步计数已实时更新！`;
+        st.syncFeedbackWarn = false;
+        renderUi();
       }
     });
 
@@ -357,6 +540,16 @@
       registerSw();
     }
 
+    function openPanel(focusSync) {
+      st.panelOpen = true;
+      renderUi();
+      pollWorkerStatus();
+      if (focusSync) {
+        const sec = document.getElementById("offlineSyncSec");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
     renderUi();
     if (!o.deferRegister) {
       startRegister();
@@ -367,6 +560,7 @@
       refresh: forceRefreshCache,
       pollStatus: pollWorkerStatus,
       isOnline: () => st.online,
+      openPanel,
       render: renderUi,
     };
   }
