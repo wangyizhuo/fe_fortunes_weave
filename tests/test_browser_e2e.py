@@ -28,6 +28,8 @@ class _QuietUTF8Handler(http.server.SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(OUT_DIR), **kwargs)
 
     def guess_type(self, path):
+        if str(path).endswith(".webmanifest"):
+            return "application/manifest+json; charset=utf-8"
         t = super().guess_type(path)
         if t in ("text/html", "application/json", "text/plain", "text/css", "application/javascript"):
             return t + "; charset=utf-8"
@@ -83,20 +85,27 @@ class TestBrowserE2E(unittest.TestCase):
     def tearDown(self):
         pass
 
-    def _new_ctx_page(self, width: int, height: int):
-        ctx = self.browser.new_context(viewport={"width": width, "height": height})
+    def _new_ctx_page(self, width: int, height: int, allow_sw: bool = False):
+        ctx = self.browser.new_context(
+            viewport={"width": width, "height": height},
+            service_workers="allow" if allow_sw else "block",
+        )
         ctx.route("**/*fonts.g*/*", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
         page = ctx.new_page()
         return ctx, page
 
     def _goto_safe(self, ctx, page, url: str, on_new_page=None):
-        """在容器环境中若 Chromium 渲染进程偶发崩溃，重建标签页重试导航（不吞 JS/断言错误）。"""
+        """在容器环境中若 Chromium 渲染进程偶发崩溃或中断静态脚本加载，重建标签页重试导航（不吞真实 JS/断言错误）。"""
         for attempt in range(5):
             try:
-                page.goto(url, wait_until="domcontentloaded")
-                return page
+                page.goto(url, wait_until="load")
+                loaded_ok = page.evaluate("() => Boolean(window.FE && window.FE.routeLogic && window.FE.utils)")
+                if loaded_ok or attempt == 4:
+                    return page
+                raise RuntimeError("Page crashed (transient script abort)")
             except Exception as exc:
-                if "Page crashed" not in str(exc) or attempt == 4:
+                msg = str(exc)
+                if ("Page crashed" not in msg and "Target crashed" not in msg) or attempt == 4:
                     raise
                 try:
                     page.close()
@@ -1446,6 +1455,181 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertEqual(page_errors, [])
         page.close()
         ctx.close()
+
+    def test_offline_pwa_and_mobile_app_experience(self):
+        """验证真实 Chromium 下的 PWA 离线缓存、断网重载全站 7 大模块可用，以及 390px 手机端卡片流与底部导航栏。"""
+        import json as _json
+        # 1) 验证 PWA Manifest 规范（独立安装所需 id / start_url / standalone / any + maskable 图标 / shortcuts）
+        manifest_path = OUT_DIR / "manifest.webmanifest"
+        self.assertTrue(manifest_path.exists(), "缺少 out/manifest.webmanifest")
+        m = _json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(m.get("display"), "standalone")
+        self.assertEqual(m.get("start_url"), "./#next")
+        self.assertEqual(m.get("scope"), "./")
+        purposes = {(ic.get("sizes"), ic.get("purpose")) for ic in m.get("icons", [])}
+        self.assertIn(("192x192", "any"), purposes)
+        self.assertIn(("512x512", "any"), purposes)
+        self.assertIn(("192x192", "maskable"), purposes)
+        self.assertIn(("512x512", "maskable"), purposes)
+        self.assertGreaterEqual(len(m.get("shortcuts", [])), 3)
+        self.assertTrue((OUT_DIR / "sw.js").exists(), "缺少 out/sw.js")
+        self.assertTrue((OUT_DIR / "sw-assets.js").exists(), "缺少 out/sw-assets.js")
+
+        # 2) 在 390×844 手机视口打开根路径 /#next，等待 Service Worker 激活并完成全站 precache
+        ctx, page = self._new_ctx_page(390, 844, allow_sw=True)
+        page_errors = []
+        console_errors = []
+        page.on("pageerror", lambda err: page_errors.append(str(err)))
+        page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+
+        root_url = f"http://127.0.0.1:{self.port}/#next"
+        page = self._goto_safe(ctx, page, root_url)
+        page.wait_for_selector('#sec-next-overview tr[data-next-row]')
+        page.wait_for_function(
+            """() => {
+                const btn = document.getElementById('offlineBtn');
+                return btn && btn.classList.contains('ok') && btn.textContent.includes('离线可用');
+            }""",
+            timeout=15000,
+        )
+
+        # 3) 验证移动端 App 壳层：底部导航栏可见、顶栏 #domains 隐藏、#next 总览转为零横滚垂直卡片
+        mob_audit = page.evaluate("""() => {
+            const tabbar = document.getElementById('mobTabbar');
+            const domains = document.getElementById('domains');
+            const tbl = document.querySelector('#sec-next-overview table.next-tbl');
+            const thead = tbl ? tbl.querySelector('thead') : null;
+            const rows = [...document.querySelectorAll('#sec-next-overview tr[data-next-row]')];
+            const maxRowRight = Math.max(...rows.map(r => Math.ceil(r.getBoundingClientRect().right)));
+            const tabHeights = [...tabbar.querySelectorAll('a, button')].map(el => Math.round(el.getBoundingClientRect().height));
+            return {
+                tabbarDisplay: getComputedStyle(tabbar).display,
+                domainsDisplay: getComputedStyle(domains).display,
+                theadDisplay: thead ? getComputedStyle(thead).display : '',
+                tableOverflow: tbl ? tbl.scrollWidth - tbl.clientWidth : -1,
+                docOverflow: document.documentElement.scrollWidth - window.innerWidth,
+                maxRowRight,
+                rowCount: rows.length,
+                minTabHeight: Math.min(...tabHeights),
+            };
+        }""")
+        self.assertEqual(mob_audit["tabbarDisplay"], "grid", "手机端应展示底部 5 格导航栏")
+        self.assertEqual(mob_audit["domainsDisplay"], "none", "手机端应隐藏顶部重复的一级导航以节省首屏空间")
+        self.assertEqual(mob_audit["theadDisplay"], "none", "手机端 #next 总览表应转为卡片流（隐藏表头）")
+        self.assertEqual(mob_audit["rowCount"], 9)
+        self.assertLessEqual(mob_audit["tableOverflow"], 1, f"手机端 #next 卡片流不应横向溢出: {mob_audit}")
+        self.assertLessEqual(mob_audit["docOverflow"], 1, f"手机端页面不应横向溢出: {mob_audit}")
+        self.assertGreaterEqual(mob_audit["minTabHeight"], 44, "手机端底部导航触控目标高度应 >= 44px")
+
+        # 4) 验证底部导航「图鉴」弹出条可切换至职业图鉴，再切回「路线」
+        page.click("#mobCodexBtn")
+        page.wait_for_selector("#mobCodexSheet:not([hidden])")
+        page.click('#mobCodexSheet a[data-mob-codex="classes"]')
+        page.wait_for_selector("#clsQuery")
+        self.assertEqual(page.get_attribute('#mobTabbar [data-mob-tab="codex"]', "aria-current"), "true")
+        page.click('#mobTabbar a[data-mob-tab="route"]')
+        page.wait_for_selector('#sec-next-overview tr[data-next-row]')
+
+        def _bind_off(pg):
+            page_errors.clear()
+            console_errors.clear()
+            pg.on("pageerror", lambda err: page_errors.append(str(err)))
+            pg.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+
+        # 5) 真正切断网络（Chromium set_offline(True)）并全新导航重开 /#next！
+        ctx.set_offline(True)
+        offline_page = ctx.new_page()
+        page.close()
+        page = offline_page
+        _bind_off(page)
+        page = self._goto_safe(ctx, page, root_url, _bind_off)
+        page.wait_for_selector('#sec-next-overview tr[data-next-row]')
+        page.wait_for_function(
+            """() => {
+                const btn = document.getElementById('offlineBtn');
+                return btn && btn.textContent.includes('离线模式');
+            }""",
+            timeout=10000,
+        )
+        self.assertEqual(page.locator('#sec-next-overview tr[data-next-row]').count(), 9, "断网刷新后 #next 应完整渲染全部 9 人")
+        next_offline_txt = page.inner_text("#sec-next-overview")
+        self.assertIn("米迦", next_offline_txt)
+        self.assertIn("★ 迪", next_offline_txt)
+        self.assertIn("可选转职", next_offline_txt)
+        self.assertIn("必须 · 转职", next_offline_txt)
+
+        # 6) 断网状态下点击离线面板与 Google Sheet 同步按钮均应优雅提示
+        page.click("#offlineBtn")
+        page.wait_for_selector("#offlinePanel:not([hidden])")
+        panel_txt = page.inner_text("#offlinePanel")
+        self.assertIn("离线状态", panel_txt)
+        self.assertTrue(page.is_disabled("[data-offline-refresh]"), "断网时手动刷新缓存按钮应置灰禁用")
+        page.click("[data-offline-close]")
+        page.click("#syncBtn")
+        page.wait_for_timeout(60)
+        self.assertIn("离线模式", page.inner_text("#syncStatus"))
+
+        # 7) 保持 100% 断网状态，验证全部 7 大模块（含世界地图图片）均可离线访问且零横向溢出
+        for tab_hash, expected_text in (
+            ("plan", "迪托利希"),
+            ("meal", "迪托利希"),
+            ("explore", "亚特拉山顶"),
+            ("items", "雷电剑"),
+            ("classes", "剑客"),
+            ("skills", "技能"),
+            ("chars", "迪托利希"),
+        ):
+            page.evaluate(f"() => {{ location.hash = '#{tab_hash}'; }}")
+            page.wait_for_timeout(200)
+            res = page.evaluate("""() => ({
+                txt: document.getElementById('view')?.innerText || '',
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+            })""")
+            self.assertIn(expected_text, res["txt"], f"断网下 #{tab_hash} 应完整渲染「{expected_text}」")
+            self.assertLessEqual(res["overflow"], 1, f"断网 390px 下 #{tab_hash} 发生横向溢出: {res['overflow']}px")
+
+        # 8) 恢复网络，确认状态自动切回「离线可用」且全程零报错
+        ctx.set_offline(False)
+        page.evaluate("() => window.dispatchEvent(new Event('online'))")
+        page.wait_for_function(
+            """() => {
+                const btn = document.getElementById('offlineBtn');
+                return btn && btn.textContent.includes('离线可用');
+            }""",
+            timeout=10000,
+        )
+        self.assertEqual(page_errors, [], f"离线/移动端 E2E 出现 pageerror: {page_errors}")
+        self.assertEqual(console_errors, [], f"离线/移动端 E2E 出现 console.error: {console_errors}")
+        page.close()
+        ctx.close()
+
+        # 9) 验证桌面端隐藏移动底栏、iOS Safari 展示「安装 App」入口与添加到主屏幕指引
+        ios_ctx = self.browser.new_context(
+            viewport={"width": 390, "height": 844},
+            service_workers="block",
+            user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
+        )
+        ios_ctx.route("**/*fonts.g*/*", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
+        ios_page = ios_ctx.new_page()
+        ios_page = self._goto_safe(ios_ctx, ios_page, root_url)
+        ios_page.wait_for_selector("#installAppBtn:not([hidden])")
+        ios_page.click("#installAppBtn")
+        ios_page.wait_for_selector("#offlinePanel:not([hidden])")
+        self.assertIn("添加到主屏幕", ios_page.inner_text("#offlinePanel"))
+        ios_page.close()
+        ios_ctx.close()
+
+        desk_ctx, desk_page = self._new_ctx_page(1200, 900)
+        desk_page = self._goto_safe(desk_ctx, desk_page, root_url)
+        desk_page.wait_for_selector("#mobTabbar", state="attached")
+        desk_check = desk_page.evaluate("""() => ({
+            tabbar: getComputedStyle(document.getElementById('mobTabbar')).display,
+            domains: getComputedStyle(document.getElementById('domains')).display,
+        })""")
+        self.assertEqual(desk_check["tabbar"], "none", "桌面端应隐藏移动底部导航栏")
+        self.assertNotEqual(desk_check["domains"], "none", "桌面端应显示顶部模块导航")
+        desk_page.close()
+        desk_ctx.close()
 
 
 if __name__ == "__main__":

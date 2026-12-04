@@ -320,6 +320,10 @@
     }
 
     async function syncSheet(routeData, btn, setSyncText) {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        setSyncText("当前处于离线模式：你的修改已保存在本机，联网后再同步", true);
+        return;
+      }
       const mcp = root.claude?.use ? await root.claude.use("mcp").catch(() => null) : null;
       if (!mcp) {
         setSyncText("当前为本地浏览器模式（Google Sheets 同步需在 Claude 环境内使用）", true);

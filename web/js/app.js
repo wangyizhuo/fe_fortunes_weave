@@ -63,16 +63,30 @@
   }
 
   async function loadModuleData() {
+    const fetchJson = async url => {
+      let lastErr = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const r = await fetch(url, { cache: "no-cache" });
+          if (!r.ok) throw new Error(`HTTP ${r.status}: ${url}`);
+          return await r.json();
+        } catch (err) {
+          lastErr = err;
+          if (attempt === 0) await new Promise(res => setTimeout(res, 150));
+        }
+      }
+      throw lastErr;
+    };
     if (location.protocol === "http:" || location.protocol === "https:") {
       try {
         const [manifest, affinity, items, explore, classes, skills, route] = await Promise.all([
-          fetch("./data/manifest.json", { cache: "no-store" }).then(r => r.json()),
-          fetch("./data/affinity.json", { cache: "no-store" }).then(r => r.json()),
-          fetch("./data/items.json", { cache: "no-store" }).then(r => r.json()),
-          fetch("./data/explore.json", { cache: "no-store" }).then(r => r.json()),
-          fetch("./data/classes.json", { cache: "no-store" }).then(r => r.json()),
-          fetch("./data/skills.json", { cache: "no-store" }).then(r => r.json()),
-          fetch("./data/route.json", { cache: "no-store" }).then(r => r.json()),
+          fetchJson("./data/manifest.json"),
+          fetchJson("./data/affinity.json"),
+          fetchJson("./data/items.json"),
+          fetchJson("./data/explore.json"),
+          fetchJson("./data/classes.json"),
+          fetchJson("./data/skills.json"),
+          fetchJson("./data/route.json"),
         ]);
         MANIFEST = manifest;
         DATA = { affinity, items, explore, classes, skills, route };
@@ -159,6 +173,15 @@
 
     document.querySelectorAll("#domains a").forEach(el => {
       el.setAttribute("aria-current", el.dataset.domain === dom ? "true" : "false");
+    });
+
+    const OL = root.FE && root.FE.offlineLogic;
+    const mobGrp = OL && OL.mobileNavGroupOf ? OL.mobileNavGroupOf(dom) : (["classes", "skills", "chars"].includes(dom) ? "codex" : dom);
+    document.querySelectorAll("#mobTabbar [data-mob-tab]").forEach(el => {
+      el.setAttribute("aria-current", el.dataset.mobTab === mobGrp ? "true" : "false");
+    });
+    document.querySelectorAll("#mobCodexSheet [data-mob-codex]").forEach(el => {
+      el.setAttribute("aria-current", el.dataset.mobCodex === dom ? "page" : "false");
     });
 
     const routeTabs = document.getElementById("routeTabs");
@@ -349,8 +372,29 @@
   }
 
   function bindEvents() {
+    const mobCodexBtn = document.getElementById("mobCodexBtn");
+    const mobCodexSheet = document.getElementById("mobCodexSheet");
+    const setCodexSheetOpen = open => {
+      if (!mobCodexBtn || !mobCodexSheet) return;
+      mobCodexSheet.hidden = !open;
+      mobCodexBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    if (mobCodexBtn && mobCodexSheet) {
+      mobCodexBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        setCodexSheetOpen(mobCodexSheet.hidden);
+      });
+      mobCodexSheet.addEventListener("click", () => setCodexSheetOpen(false));
+      document.addEventListener("click", e => {
+        if (!mobCodexSheet.hidden && !e.target.closest("#mobCodexSheet") && !e.target.closest("#mobCodexBtn")) {
+          setCodexSheetOpen(false);
+        }
+      });
+    }
+
     document.addEventListener("focusout", () => { if (pending) setTimeout(render, 0); });
     addEventListener("hashchange", () => {
+      setCodexSheetOpen(false);
       if (store.state.commentDraft && !(store.state.commentDraft.text || "").trim()) {
         store.state.commentDraft = null;
       }
@@ -1365,8 +1409,12 @@
 
   async function boot() {
     bindEvents();
+    const offlineCtrl = root.FE && root.FE.ui && root.FE.ui.offline
+      ? root.FE.ui.offline.init({ getManifest: () => MANIFEST, deferRegister: true })
+      : null;
     try {
       await loadModuleData();
+      if (offlineCtrl) offlineCtrl.render();
       store.loadFocus((DATA.route && DATA.route.chars) || []);
       setViewFromHash();
       await store.initSync();
@@ -1377,6 +1425,8 @@
     } catch (err) {
       setStatus("加载失败", "warn");
       document.getElementById("view").innerHTML = `<section class="alerts"><h2>数据加载失败</h2><p class="txt">${U.esc(err && err.message ? err.message : String(err))}</p></section>`;
+    } finally {
+      if (offlineCtrl) offlineCtrl.register();
     }
   }
 

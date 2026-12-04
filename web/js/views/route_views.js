@@ -1372,17 +1372,17 @@
         );
         const trCls = needStop ? "cur" : (isSoon1 ? "next-soon-1" : "");
         return `<tr class="${trCls}" data-next-row="${U.esc(r.name)}" data-next-group="${U.esc(groupKey)}" data-has-optional-switch="${hasOptSw ? "1" : "0"}" data-levels-to-action="${r.levelsToAction != null ? r.levelsToAction : ""}" data-cur-lv="${r.curLv != null ? r.curLv : ""}" data-tier="${U.esc(r.tier)}" data-strength="${U.esc(r.strengthTier)}">
-          <td class="next-urg-cell">${fmtLevelsToAction(r)}</td>
-          <td class="next-who">
+          <td class="next-urg-cell" data-label="距下次行动">${fmtLevelsToAction(r)}</td>
+          <td class="next-who next-who-main" data-label="角色">
             <a href="#next" data-go="${sl}"><b>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${U.esc(U.shortName(r.name))}</b></a>
             <span class="next-badges">${renderPTierBadge(r.tier, r.priorityNote)}${renderStrengthBadge(r)}</span>
             ${r.role ? `<span class="next-sub">${U.esc(r.role)} · ${LL.renderEntityLink(reg, "char", r.name, { label: "图鉴", bilingual: false })}</span>` : `<span class="next-sub">${LL.renderEntityLink(reg, "char", r.name, { label: "角色图鉴", bilingual: false })}</span>`}
           </td>
-          <td class="next-who"><b>Lv${r.curLv ?? "?"}</b> ${r.curClass ? clsLink(r.curClass) : "—"}<span class="next-sub">规划终点 Lv${r.endLevel ?? "?"}${r.char && r.char.stopAdv ? ` · 🛑 Lv${r.char.stopAdv.lv} 留作上级转职` : ""}</span></td>
-          <td>${fmtImmediate(r.immediate, r.name)}</td>
-          <td>${fmtNextStop(r)}</td>
-          <td>${fmtTrain(r)}</td>
-          <td class="next-act-cell">${actionUi}</td>
+          <td class="next-who next-cur-cell" data-label="当前等级">${r.curLv != null ? `<b>Lv${r.curLv}</b>` : "<b>Lv?</b>"} ${r.curClass ? clsLink(r.curClass) : "—"}<span class="next-sub">规划终点 Lv${r.endLevel ?? "?"}${r.char && r.char.stopAdv ? ` · 🛑 Lv${r.char.stopAdv.lv} 留作上级转职` : ""}</span></td>
+          <td class="next-imm-cell" data-label="立刻要做">${fmtImmediate(r.immediate, r.name)}</td>
+          <td class="next-stop-cell" data-label="下次行动">${fmtNextStop(r)}</td>
+          <td class="next-trn-cell" data-label="练习技能">${fmtTrain(r)}</td>
+          <td class="next-act-cell" data-label="完成记录">${actionUi}</td>
         </tr>`;
       }).join("");
 

@@ -152,10 +152,28 @@ class TestRouteConfigAndBugfixes(unittest.TestCase):
             copied = build_site.build_web(out_dir)
             self.assertIn("index.html", copied)
             self.assertIn("styles.css", copied)
+            self.assertIn("manifest.webmanifest", copied)
+            self.assertIn("sw.js", copied)
+            self.assertIn("sw-assets.js", copied)
             self.assertFalse((out_dir / "data").exists())
             html = (out_dir / "index.html").read_text(encoding="utf-8")
             self.assertIn("<!DOCTYPE html>", html)
             self.assertNotIn("/*ROUTE_DATA*/", html)
+            self.assertIn('rel="manifest"', html)
+            sw_assets = (out_dir / "sw-assets.js").read_text(encoding="utf-8")
+            self.assertIn("self.__FE_SW_MANIFEST__", sw_assets)
+            self.assertIn("./js/core/offline_logic.js", sw_assets)
+            self.assertIn("./assets/world_map.jpg", sw_assets)
+            # 当 data/*.json 存在时，write_sw_assets_manifest 应包含全部模块 JSON 并在内容变化时变更版本指纹
+            (out_dir / "data").mkdir()
+            (out_dir / "data" / "manifest.json").write_text('{"v":1}', encoding="utf-8")
+            (out_dir / "data" / "route.json").write_text('{"a":1}', encoding="utf-8")
+            m1 = build_site.write_sw_assets_manifest(out_dir)
+            self.assertIn("./data/manifest.json", m1["dataAssets"])
+            self.assertIn("./data/route.json", m1["dataAssets"])
+            (out_dir / "data" / "route.json").write_text('{"a":2}', encoding="utf-8")
+            m2 = build_site.write_sw_assets_manifest(out_dir)
+            self.assertNotEqual(m1["version"], m2["version"], "数据变更时 sw-assets.js 版本指纹必须变化")
 
 
 class TestClassesModule(unittest.TestCase):

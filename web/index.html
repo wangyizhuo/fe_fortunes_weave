@@ -4,9 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="claude:viewport-fit-sides" content="cover">
+  <meta name="theme-color" content="#b0802a" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b202b" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="万紫千红">
+  <meta name="format-detection" content="telephone=no">
   <title>万紫千红 · 养成规划台</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;800&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;800&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;800&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap"></noscript>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -16,10 +28,14 @@
         <h1>万紫千红养成规划</h1>
         <span class="live" id="live"><i></i><span id="status">正在加载模块数据…</span></span>
         <span class="sp">
+          <button type="button" class="offline-pill muted" id="offlineBtn" aria-expanded="false" aria-controls="offlinePanel" title="离线访问与缓存状态"><i></i><span id="offlineLabel">准备离线缓存…</span></button>
+          <button type="button" class="btn offline-inst-btn" id="installAppBtn" hidden>⬇ 安装应用</button>
+          <button type="button" class="btn pri offline-upd-btn" id="offlineUpdateBtn" hidden>↻ 切换新版</button>
           <span id="syncStatus"></span>
           <button class="btn pri" id="syncBtn" type="button">同步到 Google Sheet</button>
         </span>
       </div>
+      <div class="offline-panel" id="offlinePanel" hidden></div>
       <!-- 一级功能模块导航：路线规划 / 友好度培养 / 探索规划 / 道具与材料采集 / 职业图鉴 / 技能图鉴 / 角色图鉴 -->
       <nav class="domains" id="domains" aria-label="功能模块">
         <a href="#next" data-domain="route">路线规划<small>种子推演 · 转职 · 批注模式</small></a>
@@ -52,8 +68,23 @@
   </div>
   <button type="button" id="selCommentBtn" class="sel-cmt-pop" hidden>💬 对选中内容添加批注</button>
 
+  <!-- 移动端原生风格底部导航栏（仅 ≤768px 展示，含图鉴二级弹出条） -->
+  <div class="mob-codex-sheet" id="mobCodexSheet" role="menu" aria-label="图鉴模块" hidden>
+    <a href="#classes" data-mob-codex="classes" role="menuitem"><span>🛡</span>职业图鉴</a>
+    <a href="#skills" data-mob-codex="skills" role="menuitem"><span>✨</span>技能图鉴</a>
+    <a href="#chars" data-mob-codex="chars" role="menuitem"><span>👤</span>角色图鉴</a>
+  </div>
+  <nav class="mob-tabbar" id="mobTabbar" aria-label="移动端快捷导航">
+    <a href="#next" data-mob-tab="route"><span class="mob-ic" aria-hidden="true">🧭</span><span>路线</span></a>
+    <a href="#meal" data-mob-tab="affinity"><span class="mob-ic" aria-hidden="true">🍽</span><span>友好</span></a>
+    <a href="#explore" data-mob-tab="explore"><span class="mob-ic" aria-hidden="true">🗺</span><span>探索</span></a>
+    <a href="#items" data-mob-tab="items"><span class="mob-ic" aria-hidden="true">🎒</span><span>道具</span></a>
+    <button type="button" data-mob-tab="codex" id="mobCodexBtn" aria-expanded="false" aria-controls="mobCodexSheet"><span class="mob-ic" aria-hidden="true">📚</span><span>图鉴</span></button>
+  </nav>
+
   <!-- 纯核心逻辑层（零 DOM 依赖，Node.js 可直接单元测试） -->
   <script src="./js/core/utils.js"></script>
+  <script src="./js/core/offline_logic.js"></script>
   <script src="./js/core/links_logic.js"></script>
   <script src="./js/core/route_logic.js"></script>
   <script src="./js/core/affinity_logic.js"></script>
@@ -64,8 +95,9 @@
   <script src="./js/core/comments_logic.js"></script>
   <!-- 状态与同步层 -->
   <script src="./js/state/store.js"></script>
-  <!-- 共享 UI 控制器层（Plan Mode 批注 / 技能悬浮卡片 / 探索地图交互导出） -->
+  <!-- 共享 UI 控制器层（离线访问 / Plan Mode 批注 / 技能悬浮卡片 / 探索地图交互导出） -->
   <script src="./js/ui/shared_ui.js"></script>
+  <script src="./js/ui/offline_ui.js"></script>
   <script src="./js/ui/plan_mode_ui.js"></script>
   <script src="./js/ui/skill_hover_ui.js"></script>
   <script src="./js/ui/explore_map_ui.js"></script>
