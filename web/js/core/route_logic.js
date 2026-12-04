@@ -444,6 +444,231 @@
     };
   }
 
+  function sameGainsList(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) return false;
+    }
+    return true;
+  }
+
+  /**
+   * 判定某次升级步骤中，从当前职业 fromCls 切换到目标职业 row.choice 属于「必须转职（影响成长数值）」
+   * 还是「可选转职（当前职业与目标职业在本次升级加点、点数、加权分完全相同，仅因高阶级/精通偏好排在前面）」。
+   * 纯函数、零 DOM。
+   */
+  function classifyClassSwitch(row, fromCls) {
+    const toCls = (row && row.choice) || "";
+    const empty = {
+      isSwitch: false,
+      optional: false,
+      mandatory: false,
+      sameGrowth: true,
+      fromCls: fromCls || "",
+      toCls,
+      eqClasses: [],
+      altClasses: [],
+      fromGains: null,
+      fromCnt: null,
+      fromScore: null,
+      toGains: null,
+      toCnt: null,
+      toScore: null,
+      scoreDiff: null,
+      cntDiff: null,
+      addedStats: [],
+      removedStats: [],
+    };
+    if (!row || (row.r && row.r.exam) || row.missing || !fromCls || !toCls || toCls === fromCls) {
+      return empty;
+    }
+    const s = row.s || {};
+    const targetRes = row.r || resultOf(s, toCls);
+    const opts = Array.isArray(s.opts) ? s.opts : [];
+    const fromOpt = opts.find(o => o && Array.isArray(o.classes) && o.classes.includes(fromCls)) || null;
+
+    const inSameOptGroup = Boolean(
+      (targetRes && Array.isArray(targetRes.classes) && targetRes.classes.includes(fromCls)) ||
+      (fromOpt && targetRes && (
+        fromOpt === targetRes ||
+        (fromOpt.score === targetRes.score && fromOpt.cnt === targetRes.cnt && sameGainsList(fromOpt.gains, targetRes.gains))
+      ))
+    );
+    const inEqList = Boolean(toCls === s.cls && Array.isArray(s.eq) && s.eq.includes(fromCls));
+    const sameGrowth = inSameOptGroup || inEqList;
+
+    const ownedSet = new Set(row.ownedBefore || []);
+    const eqRaw = [];
+    if (toCls === s.cls && Array.isArray(s.eq) && s.eq.length) {
+      eqRaw.push(...s.eq);
+    } else if (targetRes && Array.isArray(targetRes.classes)) {
+      targetRes.classes.forEach((k, i) => {
+        if (k === toCls || k === fromCls || ownedSet.has(k) || (targetRes.owned && targetRes.owned[i])) {
+          eqRaw.push(k);
+        }
+      });
+    } else {
+      eqRaw.push(toCls);
+    }
+    if (sameGrowth && !eqRaw.includes(fromCls)) eqRaw.push(fromCls);
+    const eqClasses = [...new Set(eqRaw)];
+    const altClasses = eqClasses.filter(k => k !== fromCls);
+
+    const toGains = Array.isArray(targetRes && targetRes.gains) ? [...targetRes.gains] : [];
+    const toCnt = targetRes && targetRes.cnt != null ? targetRes.cnt : toGains.length;
+    const toScore = targetRes && targetRes.score != null ? targetRes.score : 0;
+
+    if (sameGrowth) {
+      return {
+        isSwitch: true,
+        optional: true,
+        mandatory: false,
+        sameGrowth: true,
+        fromCls,
+        toCls,
+        eqClasses,
+        altClasses,
+        fromGains: [...toGains],
+        fromCnt: toCnt,
+        fromScore: toScore,
+        toGains,
+        toCnt,
+        toScore,
+        scoreDiff: 0,
+        cntDiff: 0,
+        addedStats: [],
+        removedStats: [],
+      };
+    }
+
+    let fromGains = null, fromCnt = null, fromScore = null, scoreDiff = null, cntDiff = null;
+    let addedStats = [], removedStats = [];
+    if (fromOpt) {
+      fromGains = Array.isArray(fromOpt.gains) ? [...fromOpt.gains] : [];
+      fromCnt = fromOpt.cnt != null ? fromOpt.cnt : fromGains.length;
+      fromScore = fromOpt.score != null ? fromOpt.score : 0;
+      scoreDiff = toScore - fromScore;
+      cntDiff = toCnt - fromCnt;
+      const fromSet = new Set(fromGains);
+      const toSet = new Set(toGains);
+      addedStats = toGains.filter(k => !fromSet.has(k));
+      removedStats = fromGains.filter(k => !toSet.has(k));
+    }
+    return {
+      isSwitch: true,
+      optional: false,
+      mandatory: true,
+      sameGrowth: false,
+      fromCls,
+      toCls,
+      eqClasses,
+      altClasses,
+      fromGains,
+      fromCnt,
+      fromScore,
+      toGains,
+      toCnt,
+      toScore,
+      scoreDiff,
+      cntDiff,
+      addedStats,
+      removedStats,
+    };
+  }
+
+  /**
+   * 为 #plan「推荐路线」的每段 c.route 标注转职属于「必须」还是「可选（整段与当前/上一必须职业同成长）」。
+   * 同时追踪若略过前置可选转职时的有效职业 effCur，标明「若前面未切可选职则当前已是目标职」。
+   */
+  function annotateRouteSwitches(c) {
+    const route = (c && Array.isArray(c.route)) ? c.route : [];
+    const planUpSteps = ((c && c.steps) || []).filter(st => st && st.src === "plan" && !st.exam);
+    const ownedSet = new Set((c && c.owned) || []);
+    let planCur = null;
+    let effCur = (c && c.curClass) || "";
+    let lastOptSkip = null;
+    const out = [];
+
+    for (const x of route) {
+      if (!Array.isArray(x)) {
+        out.push({ kind: "other" });
+        continue;
+      }
+      if (x[0] === "exam") {
+        if (x[1]) ownedSet.add(x[1]);
+        out.push({ kind: "exam", cls: x[1] || "" });
+        continue;
+      }
+      const cls = x[1] || "";
+      const frm = x[2];
+      const to = x[3];
+      const isFirst = planCur === null;
+      const prevPlan = isFirst ? ((c && c.curClass) || "") : planCur;
+      const segSteps = planUpSteps.filter(st => st.frm != null && st.frm >= frm && st.frm < to);
+
+      const testStay = (stayCls) => {
+        if (!stayCls || stayCls === cls) return { allSame: true, firstMandatoryInfo: null };
+        if (!segSteps.length) return { allSame: false, firstMandatoryInfo: null };
+        let firstMandatoryInfo = null;
+        for (const st of segSteps) {
+          const fakeRow = { s: st, choice: cls, r: resultOf(st, cls), ownedBefore: [...ownedSet] };
+          const sw = classifyClassSwitch(fakeRow, stayCls);
+          if (sw.mandatory) {
+            firstMandatoryInfo = sw;
+            break;
+          }
+        }
+        return { allSame: !firstMandatoryInfo, firstMandatoryInfo };
+      };
+
+      let switchKind = "keep";
+      let sameWithCls = "";
+      let alreadyIfSkippedOpt = null;
+      let switchInfo = null;
+
+      if (prevPlan && cls && prevPlan !== cls) {
+        if (effCur && effCur === cls) {
+          // 规划从上一个可选职切回 effCur：若略过了前面的可选转职，则此处已是目标职业
+          switchKind = "mandatory";
+          alreadyIfSkippedOpt = lastOptSkip ? { ...lastOptSkip } : { fromCls: effCur, toCls: prevPlan };
+          const vsPlan = testStay(prevPlan);
+          switchInfo = vsPlan.firstMandatoryInfo;
+        } else {
+          const baseCls = effCur || prevPlan;
+          const vsEff = testStay(baseCls);
+          if (vsEff.allSame) {
+            switchKind = "optional";
+            sameWithCls = baseCls;
+            lastOptSkip = { lv: frm, fromCls: baseCls, toCls: cls };
+          } else {
+            switchKind = "mandatory";
+            switchInfo = vsEff.firstMandatoryInfo;
+            effCur = cls;
+            lastOptSkip = null;
+          }
+        }
+      } else if (!effCur && cls) {
+        effCur = cls;
+      }
+
+      planCur = cls;
+      out.push({
+        kind: "up",
+        isFirst,
+        cls,
+        frm,
+        to,
+        fromPlanCls: prevPlan,
+        fromEffCls: sameWithCls || effCur || prevPlan,
+        switchKind,
+        sameWithCls,
+        alreadyIfSkippedOpt,
+        switchInfo,
+      });
+    }
+    return out;
+  }
+
   function summarizeNextActions(chars, prog, infoMap) {
     const ordered = sortCharsByTier(chars);
     return ordered.map(c => {
@@ -453,7 +678,7 @@
       const curLv = w.ci.level ?? c.level ?? null;
       const curClass = w.cur || c.curClass || "";
 
-      let immediate = { kind: "done", lv: curLv, to: null, cls: curClass, fromCls: curClass, roll: null, pct: null };
+      let immediate = { kind: "done", mandatory: false, optional: false, lv: curLv, to: null, cls: curClass, fromCls: curClass, roll: null, pct: null };
       if (nx.length) {
         const first = nx[0];
         const s = first.s;
@@ -461,6 +686,8 @@
           const ex = first.r.examCls != null ? first.r.examCls : examName(s);
           immediate = {
             kind: ex ? "exam" : "skip",
+            mandatory: true,
+            optional: false,
             lv: first.frm,
             to: null,
             cls: ex || "",
@@ -475,20 +702,8 @@
           const lvGains = Array.isArray(first.r.gains) ? [...first.r.gains] : [];
           immediate = {
             kind: "missing",
-            lv: first.frm,
-            to: first.to,
-            cls: first.choice,
-            fromCls: curClass,
-            roll: null,
-            pct: null,
-            gains: lvGains,
-            cnt: first.r.cnt ?? lvGains.length,
-            score: first.r.score ?? 0,
-          };
-        } else if (curClass && first.choice && first.choice !== curClass) {
-          const lvGains = Array.isArray(first.r.gains) ? [...first.r.gains] : [];
-          immediate = {
-            kind: "switch",
+            mandatory: true,
+            optional: false,
             lv: first.frm,
             to: first.to,
             cls: first.choice,
@@ -501,18 +716,56 @@
           };
         } else {
           const lvGains = Array.isArray(first.r.gains) ? [...first.r.gains] : [];
-          immediate = {
-            kind: "level",
-            lv: first.frm,
-            to: first.to,
-            cls: eqName(first),
-            fromCls: curClass,
-            roll: null,
-            pct: null,
-            gains: lvGains,
-            cnt: first.r.cnt ?? lvGains.length,
-            score: first.r.score ?? 0,
-          };
+          const sw0 = classifyClassSwitch(first, curClass);
+          if (sw0.mandatory) {
+            immediate = {
+              kind: "switch",
+              mandatory: true,
+              optional: false,
+              lv: first.frm,
+              to: first.to,
+              cls: first.choice,
+              fromCls: curClass,
+              roll: null,
+              pct: null,
+              gains: lvGains,
+              cnt: first.r.cnt ?? lvGains.length,
+              score: first.r.score ?? 0,
+              switchInfo: sw0,
+            };
+          } else if (sw0.optional) {
+            immediate = {
+              kind: "level",
+              mandatory: false,
+              optional: true,
+              lv: first.frm,
+              to: first.to,
+              cls: curClass,
+              fromCls: curClass,
+              roll: null,
+              pct: null,
+              gains: lvGains,
+              cnt: first.r.cnt ?? lvGains.length,
+              score: first.r.score ?? 0,
+              optionalSwitch: sw0,
+            };
+          } else {
+            immediate = {
+              kind: "level",
+              mandatory: false,
+              optional: false,
+              lv: first.frm,
+              to: first.to,
+              cls: eqName(first),
+              fromCls: curClass,
+              roll: null,
+              pct: null,
+              gains: lvGains,
+              cnt: first.r.cnt ?? lvGains.length,
+              score: first.r.score ?? 0,
+              optionalSwitch: null,
+            };
+          }
         }
       }
 
@@ -521,7 +774,9 @@
       let nextSwitch = null;
       let nextStop = null;
       let followingStop = null;
-      let prevCls = curClass;
+      const optionalSwitches = [];
+      // 追踪「略过同成长可选转职」后的有效当前职业，从而准确找出真正必须停下转职/考试/跳过的距离
+      let effCls = curClass;
 
       for (let i = 0; i < nx.length; i++) {
         const row = nx[i];
@@ -545,9 +800,10 @@
             }
             stopEntry = {
               kind: "exam",
+              mandatory: true,
               lv: row.frm,
               cls: ex,
-              fromCls: prevCls,
+              fromCls: effCls,
               roll: s.roll ?? null,
               pct: s.pct ?? null,
               curPct: s.curPct ?? null,
@@ -566,9 +822,10 @@
             }
             stopEntry = {
               kind: "skip",
+              mandatory: true,
               lv: row.frm,
               cls: "",
-              fromCls: prevCls,
+              fromCls: effCls,
               roll: s.roll ?? null,
               pct: null,
               stepsAway: i,
@@ -579,34 +836,59 @@
           if (row.missing) {
             stopEntry = {
               kind: "missing",
+              mandatory: true,
               lv: row.frm,
               to: row.to,
               cls: row.choice,
-              fromCls: prevCls,
+              fromCls: effCls,
               stepsAway: i,
             };
-          } else if (prevCls && row.choice && row.choice !== prevCls) {
-            if (!nextSwitch) {
-              nextSwitch = {
-                frm: row.frm,
+            if (row.choice) effCls = row.choice;
+          } else {
+            const sw = classifyClassSwitch(row, effCls);
+            if (sw.mandatory) {
+              if (!nextSwitch) {
+                nextSwitch = {
+                  frm: row.frm,
+                  to: row.to,
+                  fromCls: effCls,
+                  toCls: row.choice,
+                  stepsAway: i,
+                  missing: false,
+                  mandatory: true,
+                  switchInfo: sw,
+                };
+              }
+              stopEntry = {
+                kind: "switch",
+                mandatory: true,
+                lv: row.frm,
                 to: row.to,
-                fromCls: prevCls,
+                fromCls: effCls,
                 toCls: row.choice,
+                cls: row.choice,
                 stepsAway: i,
-                missing: !!row.missing,
+                switchInfo: sw,
               };
+              effCls = row.choice;
+            } else if (sw.optional) {
+              optionalSwitches.push({
+                lv: row.frm,
+                to: row.to,
+                fromCls: effCls,
+                toCls: row.choice,
+                eqClasses: sw.eqClasses,
+                altClasses: sw.altClasses,
+                stepsAway: i,
+                gains: sw.toGains,
+                cnt: sw.toCnt,
+                score: sw.toScore,
+              });
+              // 不强制切走，保留 effCls，后续才能判断是否真的需要停下转职
+            } else if (!effCls && row.choice) {
+              effCls = row.choice;
             }
-            stopEntry = {
-              kind: "switch",
-              lv: row.frm,
-              to: row.to,
-              fromCls: prevCls,
-              toCls: row.choice,
-              cls: row.choice,
-              stepsAway: i,
-            };
           }
-          if (row.choice) prevCls = row.choice;
         }
         if (stopEntry) {
           if (!nextStop) nextStop = stopEntry;
@@ -621,13 +903,22 @@
         if (!nx.length) return "";
         if (immediate.kind === "exam") return `Lv${immediate.lv} 考 ${immediate.cls}`;
         if (immediate.kind === "skip") return `Lv${immediate.lv} 跳过`;
-        if (immediate.kind === "switch") return `转职 ${immediate.fromCls}→${immediate.cls} 并升 Lv${immediate.lv}→${immediate.to}`;
+        if (immediate.kind === "switch") return `必须转职 ${immediate.fromCls}→${immediate.cls} 并升 Lv${immediate.lv}→${immediate.to}`;
         if (immediate.kind === "missing") return `需先考 ${immediate.cls}（用于 Lv${immediate.lv}→${immediate.to}）`;
-        if (immediate.kind === "level") return `用 ${immediate.cls} 升 Lv${immediate.lv}→${immediate.to}`;
+        if (immediate.kind === "level") {
+          if (immediate.optionalSwitch) {
+            return `用 ${immediate.cls} 升 Lv${immediate.lv}→${immediate.to}（可选切 ${immediate.optionalSwitch.toCls}，同成长）`;
+          }
+          return `用 ${immediate.cls} 升 Lv${immediate.lv}→${immediate.to}`;
+        }
         return "";
       })();
 
       const levelsToAction = nextStop ? nextStop.stepsAway : null;
+      const nextOptionalSwitch = optionalSwitches.length ? optionalSwitches[0] : null;
+      const optionalSwitchesBeforeStop = nextStop
+        ? optionalSwitches.filter(o => o.stepsAway < nextStop.stepsAway)
+        : optionalSwitches;
 
       return {
         char: c,
@@ -650,6 +941,8 @@
         nextExam,
         nextSwitch,
         nextSkip,
+        nextOptionalSwitch,
+        optionalSwitchesBeforeStop,
         nextTrain,
         allTrains,
       };
@@ -1732,7 +2025,7 @@
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, eqName,
     examVerdict, walk, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
     resolveRoutePick, summarizeRoutePicks, getChangedRoutePicks, formatRoutePicksExport,
-    tierOrderOf, sortCharsByTier, groupCharsByTier, examSeedOpportunityCost, summarizeNextActions, isImmediateActionRow, partitionNextActions, sortNextActionsByUrgency,
+    tierOrderOf, sortCharsByTier, groupCharsByTier, examSeedOpportunityCost, classifyClassSwitch, annotateRouteSwitches, summarizeNextActions, isImmediateActionRow, partitionNextActions, sortNextActionsByUrgency,
     summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses, charSnapshotSig, sanitizeStaleProg,

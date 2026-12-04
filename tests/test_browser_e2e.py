@@ -692,6 +692,7 @@ class TestBrowserE2E(unittest.TestCase):
             """() => [...document.querySelectorAll('table[data-next-table="all"] tbody tr[data-next-row]')].map(tr => ({
                 name: tr.dataset.nextRow,
                 group: tr.dataset.nextGroup,
+                hasOptionalSwitch: tr.dataset.hasOptionalSwitch === "1",
                 tier: tr.dataset.tier,
                 strength: tr.dataset.strength,
                 levelsToAction: tr.dataset.levelsToAction === "" ? null : Number(tr.dataset.levelsToAction),
@@ -701,9 +702,16 @@ class TestBrowserE2E(unittest.TestCase):
         next_names = [r["name"] for r in next_rows]
         self.assertEqual(
             next_names,
-            ["米迦艾拉", "努蒂奴", "乌尔坦德", "法毕欧", "伊欧", "奇洛伊卡", "杨界", "迪托利希", "艾丝梅拉尔达"],
-            f"#next 应按距下次行动等级升序 → 当前等级升序排列，实际: {next_rows}",
+            ["努蒂奴", "乌尔坦德", "法毕欧", "米迦艾拉", "伊欧", "奇洛伊卡", "杨界", "迪托利希", "艾丝梅拉尔达"],
+            f"#next 应按距下次必须行动等级升序 → 当前等级升序排列（米迦艾拉 Lv21→22 同成长属可选转职，距下次必须行动为 2 级后 Lv23），实际: {next_rows}",
         )
+        michaela_row = next(r for r in next_rows if r["name"] == "米迦艾拉")
+        self.assertEqual(michaela_row["levelsToAction"], 2, "米迦艾拉 Lv21→22 为同成长可选转职，距下次必须行动应为 2 级后（Lv23 平民→士兵）")
+        self.assertEqual(michaela_row["group"], "direct", "同成长可选转职不应把米迦艾拉归入必须立刻停下组")
+        self.assertTrue(michaela_row["hasOptionalSwitch"], "米迦艾拉应标记存在当级可选转职")
+        self.assertIn("可选", alerts_txt, "顶部「升级前先看」应清晰标注米迦艾拉 Lv21→22 属可选转职")
+        self.assertIn("成长完全相同", alerts_txt)
+        self.assertIn("可选转职", alerts_txt)
         # 验证单调性：距下次行动升序，相同时当前等级升序
         for a, b in zip(next_rows, next_rows[1:]):
             da = a["levelsToAction"] if a["levelsToAction"] is not None else 10**9
@@ -729,7 +737,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("伊欧", next_gains, "可直接升级的伊欧应在「立刻要做」展示升级数值")
         self.assertIn("速 技 魔防", next_gains["伊欧"])
         self.assertEqual(len(next_gains), 9, "当前 9 位可直接升级角色均应展示升级数值")
-        # 回归守卫 1：验证路线规划职业阶级色标图例、升级与考试职业均着区分色，且每个阶级徽章满足 WCAG AA >= 4.5:1 对比度
+        # 回归守卫 1：验证路线规划职业阶级色标图例、升级与考试职业均着区分色，且每个阶级徽章及可选徽章满足 WCAG AA >= 4.5:1 对比度
         tier_audit = page.evaluate("""() => {
             const parseRgb = s => {
                 const m = (s || "").match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
@@ -759,7 +767,9 @@ class TestBrowserE2E(unittest.TestCase):
             }
             const soonEl = document.querySelector("#sec-next-overview .sev.soon");
             const soonContrast = soonEl ? Math.round(contrast(getComputedStyle(soonEl).color, getComputedStyle(soonEl).backgroundColor) * 100) / 100 : null;
-            return { legend, byTier, soonContrast };
+            const optEl = document.querySelector("#sec-next-overview .sev.opt");
+            const optContrast = optEl ? Math.round(contrast(getComputedStyle(optEl).color, getComputedStyle(optEl).backgroundColor) * 100) / 100 : null;
+            return { legend, byTier, soonContrast, optContrast };
         }""")
         self.assertIn("职业阶级色标", tier_audit["legend"])
         for req_tier in ("基础", "初级", "中级"):
@@ -773,6 +783,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotEqual(tier_audit["byTier"]["初级"]["bg"], tier_audit["byTier"]["中级"]["bg"])
         self.assertNotEqual(tier_audit["byTier"]["基础"]["bg"], tier_audit["byTier"]["中级"]["bg"])
         self.assertGreaterEqual(tier_audit["soonContrast"], 4.5, f".sev.soon 对比度不足 4.5:1: {tier_audit['soonContrast']}")
+        self.assertGreaterEqual(tier_audit["optContrast"], 4.5, f".sev.opt 对比度不足 4.5:1: {tier_audit['optContrast']}")
 
         # 回归守卫 2：验证 #sec-next-overview 统一单表在 1200px / 1024px 桌面宽下零横向溢出、单元格零裁切、表头吸顶
         def _check_next_tables_fit(tag: str):
@@ -828,7 +839,11 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("下次行动（转职 / 考试 / 跳过）", next_txt)
         self.assertNotIn("下一次跳过", next_txt)
         self.assertIn("用 剑客 升级到 Lv31 停下", next_txt)
-        self.assertIn("转职 平民 → 斗士 转完升 Lv21→22", " ".join(next_txt.split()))
+        michaela_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="米迦艾拉"]').split())
+        self.assertIn("可选转职", michaela_tr_txt, "米迦艾拉 Lv21→22 应明确标注可选转职")
+        self.assertIn("同成长，不换不亏", michaela_tr_txt)
+        self.assertIn("必须 · 转职 平民 → 士兵", michaela_tr_txt, "米迦艾拉 Lv23 平民→士兵 应明确标注必须转职")
+        self.assertIn("+HP +防", michaela_tr_txt)
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
         self.assertIn("现有 初8/中6/上1", next_txt)
         self.assertIn("Lv21 平民", next_txt)

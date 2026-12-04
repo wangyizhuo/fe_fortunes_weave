@@ -1190,7 +1190,19 @@
         return `<button type="button" class="btn pri next-done-btn" data-stage-done data-done-slug="${U.esc(slug)}" data-done-key="${U.esc(key)}" data-done-label="${U.esc(label)}" data-done-scope="${U.esc(scope)}">${U.esc(btnText || "✓ 做完此步")}</button>`;
       };
 
+      const fmtSwitchDiffText = sw => {
+        if (!sw || !sw.fromGains) return "";
+        const parts = [
+          ...(sw.addedStats || []).map(k => `+${k}`),
+          ...(sw.removedStats || []).map(k => `−${k}`),
+        ];
+        if (!parts.length) return "";
+        const metric = sw.cntDiff ? `${U.sgn(sw.cntDiff)} 点 · ${U.sgn(sw.scoreDiff)} 分` : `${U.sgn(sw.scoreDiff)} 分`;
+        return `${parts.join(" ")}（${metric}）`;
+      };
+
       const alertRows = [];
+      const optAlertRows = [];
       for (const c of orderedChars) {
         const w = walkOf(c), nx = w.rows.filter(r => !r.done);
         if (!nx.length) continue;
@@ -1207,11 +1219,18 @@
             alertRows.push(["bad", `${a}：考${clsLink(n)}会失败（游戏 ${v.ch}% ≤ 判定值 ${s.roll}%）。先把技能练上去再考。${seedHint}`]);
           } else {
             const doneUi = renderDoneAction(sl, s.key, `${U.shortName(c.name)} ${actLabel}`, "alert", "✓ 标记此步已完成");
-            alertRows.push(["warn", `${a}：先${n ? "考试（到 " + clsLink(n) + "）" : "跳过"}，做完再升级。先升级的话种子会错位。${seedHint} ${doneUi}`]);
+            alertRows.push(["must", `${a}：必须先${n ? "考试（到 " + clsLink(n) + "）" : "跳过"}，做完再升级。先升级的话种子会错位。${seedHint} ${doneUi}`]);
           }
         } else if (sr && sr.immediate && sr.immediate.kind === "switch") {
           const doneUi = renderDoneAction(sl, s.key, `${U.shortName(c.name)} ${actLabel}`, "alert", "✓ 标记此步已完成");
-          alertRows.push(["warn", `${a}：先转职 ${clsLink(sr.immediate.fromCls)} → ${clsLink(sr.immediate.cls)}，再升 Lv${sr.immediate.lv}→${sr.immediate.to}。 ${doneUi}`]);
+          const swDiff = fmtSwitchDiffText(sr.immediate.switchInfo);
+          alertRows.push(["must", `${a}：必须先转职 ${clsLink(sr.immediate.fromCls)} → ${clsLink(sr.immediate.cls)}${swDiff ? `（影响加点：${U.esc(swDiff)}）` : ""}，再升 Lv${sr.immediate.lv}→${sr.immediate.to}。 ${doneUi}`]);
+        } else if (sr && sr.immediate && sr.immediate.optionalSwitch) {
+          const opt = sr.immediate.optionalSwitch;
+          const gainsTxt = Array.isArray(sr.immediate.gains) && sr.immediate.gains.length
+            ? `（${U.esc(sr.immediate.gains.join(" "))}，${U.PW(sr.immediate.cnt, sr.immediate.score)}）`
+            : "";
+          optAlertRows.push(["opt", `${a}：Lv${sr.immediate.lv}→${sr.immediate.to} 用当前${clsLink(opt.fromCls)}与规划${clsLink(opt.toCls)}成长完全相同${gainsTxt}，属<b>可选转职</b>（不换不亏，想刷精通或换兵种再切）。`]);
         }
         const miss = nx.find(r => r.missing);
         if (miss) {
@@ -1236,6 +1255,7 @@
         }
       }
       if (!alertRows.length) alertRows.push(["ok", "当前等级没有必须先停下处理或高风险的步骤，全员均可按表直接升级。"]);
+      for (const optRow of optAlertRows) alertRows.push(optRow);
 
       const fmtLevelsToAction = row => {
         const d = row.levelsToAction;
@@ -1243,19 +1263,19 @@
           if (row.immediate && row.immediate.kind === "missing") {
             return `<span class="sev bad next-urg-badge">立刻 · 缺职业</span><span class="next-sub">当前 Lv${row.curLv ?? "?"}</span>`;
           }
-          return `<span class="sev warn next-urg-badge">立刻行动</span><span class="next-sub">0 级后 · Lv${row.curLv ?? "?"} 停下</span>`;
+          return `<span class="sev warn next-urg-badge">必须 · 立刻</span><span class="next-sub">0 级后 · Lv${row.curLv ?? "?"} 停下</span>`;
         }
         if (d != null && d === 1) {
-          return `<span class="sev warn next-urg-badge">1 级后</span><span class="next-sub">升到 Lv${row.nextStop.lv} 停下</span>`;
+          return `<span class="sev warn next-urg-badge">1 级后</span><span class="next-sub">Lv${row.nextStop.lv} 必须停下</span>`;
         }
         if (d != null && d <= 3) {
-          return `<span class="sev soon next-urg-badge">${d} 级后</span><span class="next-sub">升到 Lv${row.nextStop.lv} 停下</span>`;
+          return `<span class="sev soon next-urg-badge">${d} 级后</span><span class="next-sub">Lv${row.nextStop.lv} 必须停下</span>`;
         }
         if (d != null) {
-          return `<span class="sev ok next-urg-badge">${d} 级后</span><span class="next-sub">升到 Lv${row.nextStop.lv} 停下</span>`;
+          return `<span class="sev ok next-urg-badge">${d} 级后</span><span class="next-sub">Lv${row.nextStop.lv} 必须停下</span>`;
         }
         if (row.remainingCount > 0) {
-          return `<span class="sev ok next-urg-badge">全程直升</span><span class="next-sub">无需停下 → Lv${row.endLevel ?? "?"}</span>`;
+          return `<span class="sev ok next-urg-badge">全程直升</span><span class="next-sub">无需必须停下 → Lv${row.endLevel ?? "?"}</span>`;
         }
         return `<span class="hint next-urg-badge">全部完成</span><span class="next-sub">已到 Lv${row.endLevel ?? "?"}</span>`;
       };
@@ -1267,11 +1287,21 @@
         const lvGainHtml = Array.isArray(im.gains) && im.gains.length
           ? `<span class="next-sub" data-next-gains>升级数值：<b>${U.esc(im.gains.join(" "))}</b>（${U.PW(im.cnt, im.score)}）</span>`
           : "";
-        if (im.kind === "exam") return `<span class="sev warn">先考试</span> <b>Lv${im.lv} 考 ${clsLink(im.cls)}</b>${im.roll != null ? `<span class="next-sub">判定 ${im.roll}%${im.pct != null ? ` / ${fmtExamRate(im, false)}` : ""}</span>` : ""}${sb}`;
-        if (im.kind === "skip") return `<span class="sev warn">先跳过</span> <b>Lv${im.lv} 跳过</b>${im.roll != null ? `<span class="next-sub">任意初级考试（判定 ${im.roll}%）</span>` : ""}${sb}`;
-        if (im.kind === "switch") return `<span class="sev warn">先转职</span> <b>${clsLink(im.fromCls)} → ${clsLink(im.cls)}</b><span class="next-sub">转完升 Lv${im.lv}→${im.to}</span>${lvGainHtml}`;
+        if (im.kind === "exam") return `<span class="sev warn">必须 · 先考试</span> <b>Lv${im.lv} 考 ${clsLink(im.cls)}</b>${im.roll != null ? `<span class="next-sub">判定 ${im.roll}%${im.pct != null ? ` / ${fmtExamRate(im, false)}` : ""}</span>` : ""}${sb}`;
+        if (im.kind === "skip") return `<span class="sev warn">必须 · 先跳过</span> <b>Lv${im.lv} 跳过</b>${im.roll != null ? `<span class="next-sub">任意初级考试（判定 ${im.roll}%）</span>` : ""}${sb}`;
+        if (im.kind === "switch") {
+          const swDiff = fmtSwitchDiffText(im.switchInfo);
+          return `<span class="sev warn">必须转职</span> <b>${clsLink(im.fromCls)} → ${clsLink(im.cls)}</b><span class="next-sub">转完升 Lv${im.lv}→${im.to}${swDiff ? ` · ${U.esc(swDiff)}` : ""}</span>${lvGainHtml}`;
+        }
         if (im.kind === "missing") return `<span class="sev bad">缺职业</span> <b>需先考 ${clsLink(im.cls)}</b><span class="next-sub">用于 Lv${im.lv}→${im.to}</span>${lvGainHtml}`;
-        if (im.kind === "level") return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>（${clsText(im.cls)}）${lvGainHtml}`;
+        if (im.kind === "level") {
+          if (im.optionalSwitch) {
+            const opt = im.optionalSwitch;
+            const altHtml = opt.altClasses && opt.altClasses.length ? clsList(opt.altClasses, " / ") : clsLink(opt.toCls);
+            return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>（${clsLink(im.fromCls)}）<span class="next-sub" data-next-optional-switch><span class="sev opt">可选转职</span> 可切 ${altHtml}（同成长，不换不亏）</span>${lvGainHtml}`;
+          }
+          return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>（${clsText(im.cls)}）${lvGainHtml}`;
+        }
         return `<span class="hint">全部完成</span>`;
       };
 
@@ -1281,13 +1311,14 @@
           ? `<span class="next-sub">消耗乱数若升级：${fmtSeedBestInline(charName, st.seedBest)}</span>`
           : "";
         if (st.kind === "exam") {
-          return `<span class="cat-pill">考试</span><b>Lv${st.lv} 考 ${clsLink(st.cls)}</b>${st.roll != null ? ` <small class="hint">判定${st.roll}%${st.pct != null ? `/${fmtExamRate(st, false)}` : ""}</small>` : ""}${sb}`;
+          return `<span class="cat-pill must">必须 · 考试</span><b>Lv${st.lv} 考 ${clsLink(st.cls)}</b>${st.roll != null ? ` <small class="hint">判定${st.roll}%${st.pct != null ? `/${fmtExamRate(st, false)}` : ""}</small>` : ""}${sb}`;
         }
         if (st.kind === "skip") {
-          return `<span class="cat-pill">跳过</span><b>Lv${st.lv} 跳过</b>${st.roll != null ? ` <small class="hint">判定${st.roll}%（任意初级考试）</small>` : ""}${sb}`;
+          return `<span class="cat-pill must">必须 · 跳过</span><b>Lv${st.lv} 跳过</b>${st.roll != null ? ` <small class="hint">判定${st.roll}%（任意初级考试）</small>` : ""}${sb}`;
         }
         if (st.kind === "switch") {
-          return `<span class="cat-pill">转职</span>${clsLink(st.fromCls)} → <b>${clsLink(st.toCls)}</b>，然后 <b>Lv${st.lv}→${st.to}</b>`;
+          const swDiff = fmtSwitchDiffText(st.switchInfo);
+          return `<span class="cat-pill must">必须 · 转职</span>${clsLink(st.fromCls)} → <b>${clsLink(st.toCls)}</b>，然后 <b>Lv${st.lv}→${st.to}</b>${swDiff ? `<span class="next-sub">换职变化：${U.esc(swDiff)}</span>` : ""}`;
         }
         if (st.kind === "missing") {
           return `<span class="sev bad">缺职业</span> <b>Lv${st.lv} 需先考 ${clsLink(st.cls)}</b>`;
@@ -1297,18 +1328,22 @@
 
       const fmtNextStop = row => {
         const st = row.nextStop;
+        const laterOpts = (row.optionalSwitchesBeforeStop || []).filter(o => o.stepsAway > 0);
+        const laterOptHtml = laterOpts.length
+          ? `<div class="next-sub"><span class="sev opt">可选</span> ${laterOpts.map(o => `Lv${o.lv} 可切 ${clsText(o.toCls)}`).join("、")}（同成长，不换不亏）</div>`
+          : "";
         if (!st) {
-          return `<span class="ok">✅ 全程用 ${row.curClass ? clsLink(row.curClass) : "原职业"} 直升到 Lv${row.endLevel ?? "?"}</span><span class="next-sub">中间无需停下换职、考试或跳过</span>`;
+          return `<span class="ok">✅ 全程用 ${row.curClass ? clsLink(row.curClass) : "原职业"} 直升到 Lv${row.endLevel ?? "?"}</span><span class="next-sub">中间无需必须转职、考试或跳过</span>${laterOptHtml}`;
         }
         const actionHtml = fmtStopAction(st, row.name);
         if (st.stepsAway === 0) {
           const fol = row.followingStop;
           const folHtml = fol
-            ? `<div class="next-sub">完成本次后，下一次停下：${fol.kind === "exam" ? `Lv${fol.lv} 考 ${clsText(fol.cls)}` : fol.kind === "skip" ? `Lv${fol.lv} 跳过` : fol.kind === "switch" ? `Lv${fol.lv} 换 ${clsText(fol.toCls)}` : `Lv${fol.lv} 缺 ${clsText(fol.cls)}`}</div>`
+            ? `<div class="next-sub">完成本次后，下一次必须停下：${fol.kind === "exam" ? `Lv${fol.lv} 考 ${clsText(fol.cls)}` : fol.kind === "skip" ? `Lv${fol.lv} 跳过` : fol.kind === "switch" ? `Lv${fol.lv} 换 ${clsText(fol.toCls)}` : `Lv${fol.lv} 缺 ${clsText(fol.cls)}`}</div>`
             : "";
           return `<div class="next-step-line"><span class="sev warn">立刻停下</span> <b>Lv${st.lv}</b> → ${actionHtml}</div>${folHtml}`;
         }
-        return `<div class="next-step-line">${actionHtml}</div><div class="next-sub">用 ${row.curClass ? clsLink(row.curClass) : "原职业"} 升级到 <b>Lv${st.lv}</b> 停下</div>`;
+        return `<div class="next-step-line">${actionHtml}</div><div class="next-sub">用 ${row.curClass ? clsLink(row.curClass) : "原职业"} 升级到 <b>Lv${st.lv}</b> 停下</div>${laterOptHtml}`;
       };
 
       const fmtTrain = row => {
@@ -1322,6 +1357,7 @@
         const needStop = RL.isImmediateActionRow(r);
         const isSoon1 = r.levelsToAction === 1;
         const groupKey = needStop ? "immediate" : "direct";
+        const hasOptSw = Boolean(r.immediate && r.immediate.optionalSwitch);
         const isLord = Boolean((r.char && r.char.isLord) || (RM.currentLord && r.name === RM.currentLord));
         const sl = U.slug(r.char);
         const doneBtnText = r.immediate && r.immediate.kind === "switch" && r.immediate.to != null
@@ -1335,7 +1371,7 @@
           doneBtnText
         );
         const trCls = needStop ? "cur" : (isSoon1 ? "next-soon-1" : "");
-        return `<tr class="${trCls}" data-next-row="${U.esc(r.name)}" data-next-group="${U.esc(groupKey)}" data-levels-to-action="${r.levelsToAction != null ? r.levelsToAction : ""}" data-cur-lv="${r.curLv != null ? r.curLv : ""}" data-tier="${U.esc(r.tier)}" data-strength="${U.esc(r.strengthTier)}">
+        return `<tr class="${trCls}" data-next-row="${U.esc(r.name)}" data-next-group="${U.esc(groupKey)}" data-has-optional-switch="${hasOptSw ? "1" : "0"}" data-levels-to-action="${r.levelsToAction != null ? r.levelsToAction : ""}" data-cur-lv="${r.curLv != null ? r.curLv : ""}" data-tier="${U.esc(r.tier)}" data-strength="${U.esc(r.strengthTier)}">
           <td class="next-urg-cell">${fmtLevelsToAction(r)}</td>
           <td class="next-who">
             <a href="#next" data-go="${sl}"><b>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${U.esc(U.shortName(r.name))}</b></a>
@@ -1385,21 +1421,22 @@
           ${renderCommentBtn("summary:next-overview", overviewLabel, "批注总览")}
         </div>
         <div class="next-summary-bar">
-          <span><span class="sev warn">0 级立刻行动</span> <b>${immediateCount}</b> 人</span>
-          <span><span class="sev soon">1~2 级内行动</span> <b>${soonCount}</b> 人</span>
+          <span><span class="sev warn">0 级必须行动</span> <b>${immediateCount}</b> 人</span>
+          <span><span class="sev soon">1~2 级内必须</span> <b>${soonCount}</b> 人</span>
           <span><span class="sev ok">3 级以上 / 无需停下</span> <b>${laterCount}</b> 人</span>
-          <span class="hint">排序规则：距下次行动等级越近越靠前；等级数相同则当前等级越低越靠前</span>
+          <span class="hint">排序规则：按距下次<b>必须</b>行动（影响成长的转职 / 考试 / 跳过）等级升序 → 当前等级升序；同成长转职仅标「可选」不计入必须停下</span>
         </div>
         ${RM.priorityLinkNote ? `<p class="hint" style="margin:4px 0 8px">${U.esc(RM.priorityLinkNote)}（完整全角色 SS~D 评级见 <a href="#chars" class="ent-link">「角色图鉴」</a>）</p>` : ""}
         ${renderCommentThread("summary:next-overview", overviewLabel)}
         ${unifiedTableHtml}
       </section>`;
 
-      const alertsHtml = `<section class="alerts" id="sec-next-alerts" aria-label="升级前先看"><h2>升级前先看</h2><ul>${alertRows.map(([k, t]) => `<li><span class="sev ${k}">${k === "bad" ? "会失败" : k === "warn" ? "注意" : "正常"}</span><span>${t}</span></li>`).join("")}</ul></section>`;
+      const alertsHtml = `<section class="alerts" id="sec-next-alerts" aria-label="升级前先看"><h2>升级前先看</h2><ul>${alertRows.map(([k, t]) => `<li><span class="sev ${k === "must" ? "warn" : k}">${k === "bad" ? "会失败" : k === "must" ? "必须" : k === "warn" ? "注意" : k === "opt" ? "可选" : "正常"}</span><span>${t}</span></li>`).join("")}</ul></section>`;
 
       const cards = orderedChars.map(c => {
         const w = walkOf(c), leftRows = w.rows.filter(r => !r.done), nx = leftRows.slice(0, 3), rm = remainOf(c, w);
         const sl = U.slug(c);
+        let cardEffCls = w.cur || c.curClass || "";
         const items = nx.map((row, i) => {
           const s = row.s, r = row.r, first = i === 0;
           const changed = row.choice !== RL.recOf(s) ? ` <span class="changed">已改（原来：${clsText(s.exam ? RL.stepName(s) : s.cls)}）</span>` : "";
@@ -1409,13 +1446,29 @@
             const n = r.examCls != null ? r.examCls : RL.examName(s);
             const curG = s.opts.find(g => g.classes.includes(w.cur));
             const cardSeedBest = RL.examSeedOpportunityCost(s, row.ownedBefore);
-            body = `<div class="what"><b>${n ? "考试（到 " + clsLink(n) + "）" : s.src === "record" ? "跳过（观星记录里这步没有升级）" : "跳过"}</b>${changed}</div>
+            body = `<div class="what"><span class="sev warn">必须</span> <b>${n ? "考试（到 " + clsLink(n) + "）" : s.src === "record" ? "跳过（观星记录里这步没有升级）" : "跳过"}</b>${changed}</div>
               ${cardSeedBest ? `<div class="hint seed-best-line">消耗乱数若升级（当前最佳）：${fmtSeedBestInline(c.name, cardSeedBest)}</div>` : ""}
               ${curG ? `<div class="hint">考前先观星确认种子：用${clsLink(w.cur)}升级应看到 <b>${U.esc(curG.gains.join(" ") || "—")}</b>（${U.PW(curG.cnt, curG.score)}）。对上了再去考。</div>` : ""}
               ${s.roll != null ? examBox(c, s) : ""}`;
           } else {
-            body = `<div class="what"><b>升 Lv${row.frm}→${row.to}，用${clsText(RL.eqName(row))}</b>${changed}${row.missing ? ` <span class="changed">还没考到${clsLink(row.choice)}，这一级前要先考</span>` : ""}<span class="sc">${U.PW(r.cnt, r.score)} ${vsTag(r.score, s.es)}</span></div>
+            const sw = RL.classifyClassSwitch(row, cardEffCls);
+            let swBadge = "";
+            let swHint = "";
+            if (sw.optional) {
+              const altHtml = sw.altClasses && sw.altClasses.length ? clsList(sw.altClasses, " / ") : clsLink(sw.toCls);
+              swBadge = ` <span class="sev opt">可选转职</span>`;
+              swHint = `<div class="hint">当前已是${clsLink(sw.fromCls)}，与 ${altHtml} 成长完全相同（不换不亏，想刷精通或换兵种再切）</div>`;
+            } else if (sw.mandatory) {
+              const swDiff = fmtSwitchDiffText(sw);
+              swBadge = ` <span class="sev warn">必须转职</span>`;
+              swHint = `<div class="hint">必须转职：${clsLink(sw.fromCls)} → ${clsLink(sw.toCls)}${swDiff ? `（换职变化：${U.esc(swDiff)}）` : ""}</div>`;
+              cardEffCls = row.choice;
+            } else if (!cardEffCls && row.choice) {
+              cardEffCls = row.choice;
+            }
+            body = `<div class="what"><b>升 Lv${row.frm}→${row.to}，用${clsText(RL.eqName(row))}</b>${swBadge}${changed}${row.missing ? ` <span class="changed">还没考到${clsLink(row.choice)}，这一级前要先考</span>` : ""}<span class="sc">${U.PW(r.cnt, r.score)} ${vsTag(r.score, s.es)}</span></div>
               <div class="chips">${r.gains.map(chip).join("") || '<span>—</span>'}</div>
+              ${swHint}
               ${s.why && !/^已有职业里分最高/.test(s.why) ? `<div class="hint">${U.esc(s.why)}</div>` : ""}
               ${r.classes && r.classes.length > 1 ? `<div class="hint">加点相同的职业：${clsList(r.classes.filter(x => x !== row.choice), " ")}</div>` : ""}`;
           }
@@ -1448,8 +1501,9 @@
           <div style="margin-top:8px">${renderExamPassesBox(nextPassSum, { title: "到目标级 · 考试券逐级明细", targetId: "next:exam-passes", targetLabel: "下一步 · 考试券总体需求统计", secId: "sec-next-passes-inner", hashNav: "#next" })}</div>
         </details>
       </section>`;
-      return `<p class="lede">顶部「升级前先看」优先提醒必须先停下处理或高风险的考试/转职；下方总览表将全员统一按「距下次行动还差几级（越近越靠前）→ 当前等级（越低越靠前）」排序；任何完成标记或数据修改均需点击确认键后才会生效。</p>${alertsHtml}${overviewTableHtml}${nextPassHtml}<div class="grid">${cards}</div>` + notesBox([
+      return `<p class="lede">顶部「升级前先看」区分<b>必须</b>（影响成长的转职 / 考试 / 跳过）与<b>可选</b>（同成长仅刷精通的转职）；下方总览表按「距下次必须行动还差几级（越近越靠前）→ 当前等级（越低越靠前）」排序；任何完成标记或数据修改均需点击确认键后才会生效。</p>${alertsHtml}${overviewTableHtml}${nextPassHtml}<div class="grid">${cards}</div>` + notesBox([
         "做完一步点「✓ 做完此步 / ✓ 做完了」并点确认，等级、总览表排序和已完成状态会自动往后推。",
+        "<b>必须 vs 可选转职</b>：当前职业与目标职业在本次升级加点完全相同时，标注为「可选转职」（不换不亏，也不计入必须停下距离）；只有会改变升级加点的转职、考试或跳过才计入「必须行动」。",
         "考试步骤把游戏里显示的成功率填进来并点「确认保存」，页面会直接判断能不能过：<b>判定值</b>低于游戏显示的成功率才过（等于也算失败）。考试不管过不过都消耗一个种子。",
         N_PTS,
       ]);
@@ -1560,22 +1614,39 @@
         if (needRoute) {
           const items = []; let cur = null; const ownedSet = new Set(c.owned);
           const planExamSteps = (c.steps || []).filter(st => st.src === "plan" && st.exam);
+          const routeAnn = RL.annotateRouteSwitches(c);
           let planExamIdx = 0;
-          for (const x of c.route || []) {
+          (c.route || []).forEach((x, ri) => {
+            const ann = routeAnn[ri];
             if (x[0] === "exam") {
               const xRateObj = { pct: x[3], curPct: x[9], train: x[10] };
               const examSt = planExamSteps[planExamIdx++] || null;
               const chgSeedBest = examSt ? RL.examSeedOpportunityCost(examSt, [...ownedSet]) : null;
               const chgSeedHtml = chgSeedBest ? `<div class="hint seed-best-line">消耗乱数若升级（当前最佳）：${fmtSeedBestInline(c.name, chgSeedBest)}</div>` : "";
-              if (x[1]) items.push(`考试（到 <b>${clsLink(x[1])}</b>）（${ownedSet.has(x[1]) ? "已有" : "新职业"}；判定值 ${x[2]}%${x[3] == null ? "" : `，${fmtExamRate(xRateObj, false)}`}）${(c.trainPlan || []).filter(t => t.cls === x[1]).map(t => ` <span class="changed">🎯 Lv${t.lv} 考前练好：${U.esc(t.train.join("、"))}</span>`).join("")}${chgSeedHtml}${x[4] != null ? `<div class="hint" style="margin:2px 0 0">之后到 Lv${c.planTo} 用它升级：<b>${fmtUsedLevels(x[4], x[7], x[8])}</b>${x[4] ? `，比每级改用已有职业里最好的：<b>${U.esc(x[5])}</b>（${U.sgn(x[6])} 分）` : "（只为拿到职业、转职保底或精通，不用来升级）"}</div>` : ""}`);
-              else items.push(`跳过一级（判定值 ${x[2]}%，过不过都行）${chgSeedHtml}`);
+              if (x[1]) items.push(`<span class="sev warn">必须</span> 考试（到 <b>${clsLink(x[1])}</b>）（${ownedSet.has(x[1]) ? "已有" : "新职业"}；判定值 ${x[2]}%${x[3] == null ? "" : `，${fmtExamRate(xRateObj, false)}`}）${(c.trainPlan || []).filter(t => t.cls === x[1]).map(t => ` <span class="changed">🎯 Lv${t.lv} 考前练好：${U.esc(t.train.join("、"))}</span>`).join("")}${chgSeedHtml}${x[4] != null ? `<div class="hint" style="margin:2px 0 0">之后到 Lv${c.planTo} 用它升级：<b>${fmtUsedLevels(x[4], x[7], x[8])}</b>${x[4] ? `，比每级改用已有职业里最好的：<b>${U.esc(x[5])}</b>（${U.sgn(x[6])} 分）` : "（只为拿到职业、转职保底或精通，不用来升级）"}</div>` : ""}`);
+              else items.push(`<span class="sev warn">必须</span> 跳过一级（判定值 ${x[2]}%，过不过都行）${chgSeedHtml}`);
               if (x[1]) ownedSet.add(x[1]);
-              continue;
+              return;
             }
-            if (cur === null) items.push(`Lv${x[2]} 起用 <b>${clsLink(x[1])}</b>${c.curClass && x[1] !== c.curClass ? `（现在是${clsLink(c.curClass)}，先转职）` : ""}`);
-            else if (x[1] !== cur) items.push(`Lv${x[2]} 转职 ${clsLink(cur)} → <b>${clsLink(x[1])}</b>`);
+            if (cur === null) {
+              if (ann && ann.switchKind === "optional") {
+                items.push(`Lv${x[2]} 起用 <b>${clsLink(x[1])}</b> <span class="sev opt">可选转职</span>（当前是${clsLink(c.curClass)}，Lv${x[2]}→${x[3]} 同成长，不换不亏，想刷精通再切）`);
+              } else if (c.curClass && x[1] !== c.curClass) {
+                items.push(`Lv${x[2]} 起用 <b>${clsLink(x[1])}</b> <span class="sev warn">必须转职</span>（现在是${clsLink(c.curClass)}，影响成长需先转职）`);
+              } else {
+                items.push(`Lv${x[2]} 起用 <b>${clsLink(x[1])}</b>`);
+              }
+            } else if (x[1] !== cur) {
+              if (ann && ann.switchKind === "optional") {
+                items.push(`Lv${x[2]} 转职 ${clsLink(cur)} → <b>${clsLink(x[1])}</b> <span class="sev opt">可选</span>（Lv${x[2]}→${x[3]} 与${clsLink(ann.sameWithCls || cur)}同成长，不换不亏）`);
+              } else if (ann && ann.alreadyIfSkippedOpt) {
+                items.push(`Lv${x[2]} 转职 ${clsLink(cur)} → <b>${clsLink(x[1])}</b> <span class="sev warn">必须</span>（若 Lv${ann.alreadyIfSkippedOpt.lv} 未切${clsLink(ann.alreadyIfSkippedOpt.toCls)}，则当前已是${clsLink(x[1])}，无需转职）`);
+              } else {
+                items.push(`Lv${x[2]} 转职 ${clsLink(cur)} → <b>${clsLink(x[1])}</b> <span class="sev warn">必须</span>`);
+              }
+            }
             cur = x[1];
-          }
+          });
           const news = [...new Set((c.route || []).filter(x => x[0] === "exam" && x[1]).map(x => x[1]))];
           const changesHtml = `<p class="txt"><span class="lab">要考的职业</span>${news.length ? clsList(news, "、") : "不用考新职业"}　<span class="lab">已有</span>${clsList(c.owned, "、")}</p><ol class="chg">${items.map(t => `<li>${t}</li>`).join("")}</ol>`;
           const routeTxt = (c.route || []).map(x => x[0] === "up"

@@ -217,15 +217,17 @@ test("summarizeNextActions sorts by P0→P1→P2 and extracts next exam, switch,
   assert.deepEqual(rows.map(r => r.name), ["迪托利希", "伊欧", "努蒂奴"]);
   assert.deepEqual(rows.map(r => r.tier), ["P0", "P1", "P2"]);
 
-  // 迪托利希: immediate exam + nextSwitch to 恶棍 + trainPlan
+  // 迪托利希: immediate exam + step 2 恶棍/剑客同成长（可选转职，非必须停下）+ trainPlan
   assert.equal(rows[0].immediate.kind, "exam");
   assert.equal(rows[0].nextExam.cls, "恶棍");
   assert.equal(rows[0].nextExam.stepsAway, 0);
   assert.equal(rows[0].nextStop.kind, "exam");
   assert.equal(rows[0].nextStop.stepsAway, 0);
-  assert.equal(rows[0].followingStop.kind, "switch");
-  assert.equal(rows[0].followingStop.toCls, "恶棍");
-  assert.equal(rows[0].nextSwitch.toCls, "恶棍");
+  assert.equal(rows[0].followingStop, null);
+  assert.equal(rows[0].nextSwitch, null);
+  assert.equal(rows[0].nextOptionalSwitch.fromCls, "剑客");
+  assert.equal(rows[0].nextOptionalSwitch.toCls, "恶棍");
+  assert.equal(rows[0].nextOptionalSwitch.stepsAway, 1);
   assert.equal(rows[0].nextTrain.cls, "恶棍");
   assert.equal(rows[0].nextSkip, null);
 
@@ -1038,3 +1040,171 @@ test("summarizeNextActions exposes levelsToAction and sortNextActionsByUrgency o
   const ord = RL.sortNextActionsByUrgency(sum);
   assert.deepEqual(ord.map(r => r.name), ["两级考", "直行者"]);
 });
+
+test("classifyClassSwitch, summarizeNextActions, and annotateRouteSwitches distinguish optional (same-growth) vs mandatory switches", () => {
+  const michaelaLike = {
+    name: "米迦艾拉",
+    tier: "P0",
+    strengthTier: "SS",
+    level: 21,
+    planFrom: 21,
+    curClass: "平民",
+    owned: ["斗士", "士兵", "平民"],
+    route: [
+      ["up", "斗士", 21, 22],
+      ["up", "平民", 22, 23],
+      ["up", "士兵", 23, 24],
+      ["up", "斗士", 24, 26],
+      ["up", "士兵", 26, 27],
+    ],
+    steps: [
+      {
+        key: "1", src: "plan", frm: 21, exam: false, cls: "斗士",
+        eq: ["斗士", "士兵", "平民"],
+        opts: [
+          { classes: ["斗士", "士兵", "平民"], owned: [true, true, true], gains: ["HP", "力", "技", "防"], cnt: 4, score: 18 },
+        ],
+      },
+      {
+        key: "2", src: "plan", frm: 22, exam: false, cls: "平民",
+        eq: ["平民"],
+        opts: [
+          { classes: ["平民"], owned: [true], gains: ["HP", "力", "速", "技", "防", "魅"], cnt: 6, score: 24 },
+          { classes: ["斗士", "士兵"], owned: [true, true], gains: ["力", "速"], cnt: 2, score: 10 },
+        ],
+      },
+      {
+        key: "3", src: "plan", frm: 23, exam: false, cls: "士兵",
+        eq: ["士兵"],
+        opts: [
+          { classes: ["士兵"], owned: [true], gains: ["HP", "力", "技", "防", "魔防"], cnt: 5, score: 20 },
+          { classes: ["平民", "斗士"], owned: [true, true], gains: ["力", "技", "魔防"], cnt: 3, score: 12 },
+        ],
+      },
+      {
+        key: "4", src: "plan", frm: 24, exam: false, cls: "斗士",
+        eq: ["斗士", "士兵", "平民"],
+        opts: [
+          { classes: ["斗士", "士兵", "平民"], owned: [true, true, true], gains: ["力", "速", "防", "魅"], cnt: 4, score: 16 },
+        ],
+      },
+      {
+        key: "5", src: "plan", frm: 25, exam: false, cls: "斗士",
+        eq: ["斗士", "士兵", "平民"],
+        opts: [
+          { classes: ["斗士", "士兵", "平民"], owned: [true, true, true], gains: ["HP", "力", "防"], cnt: 3, score: 11 },
+        ],
+      },
+      {
+        key: "6", src: "plan", frm: 26, exam: false, cls: "士兵",
+        eq: ["士兵"],
+        opts: [
+          { classes: ["士兵"], owned: [true], gains: ["HP", "力", "速", "技", "防", "魅"], cnt: 6, score: 24 },
+          { classes: ["斗士", "平民"], owned: [true, true], gains: ["HP", "力", "速", "防", "魅"], cnt: 5, score: 19 },
+        ],
+      },
+    ],
+  };
+
+  // Direct unit check on classifyClassSwitch
+  const w = RL.walk(michaelaLike, {}, {});
+  const swOpt = RL.classifyClassSwitch(w.rows[0], "平民");
+  assert.equal(swOpt.isSwitch, true);
+  assert.equal(swOpt.optional, true);
+  assert.equal(swOpt.mandatory, false);
+  assert.equal(swOpt.sameGrowth, true);
+  assert.deepEqual(swOpt.altClasses, ["斗士", "士兵"]);
+  assert.equal(swOpt.scoreDiff, 0);
+
+  const swMand = RL.classifyClassSwitch(w.rows[2], "平民");
+  assert.equal(swMand.isSwitch, true);
+  assert.equal(swMand.optional, false);
+  assert.equal(swMand.mandatory, true);
+  assert.deepEqual(swMand.addedStats, ["HP", "防"]);
+  assert.deepEqual(swMand.removedStats, []);
+  assert.equal(swMand.cntDiff, 2);
+  assert.equal(swMand.scoreDiff, 8);
+
+  // summarizeNextActions: Lv21->22 optional switch is NOT a mandatory immediate stop;
+  // keeping effective class 平民 skips Lv22->23 (already 平民) and lands on Lv23 平民->士兵 (2 levels away)
+  const [row] = RL.summarizeNextActions([michaelaLike], {}, {});
+  assert.equal(row.immediate.kind, "level");
+  assert.equal(row.immediate.mandatory, false);
+  assert.equal(row.immediate.optional, true);
+  assert.equal(row.immediate.cls, "平民");
+  assert.equal(row.immediate.optionalSwitch.toCls, "斗士");
+  assert.deepEqual(row.immediate.optionalSwitch.altClasses, ["斗士", "士兵"]);
+  assert.equal(RL.isImmediateActionRow(row), false);
+  assert.equal(row.levelsToAction, 2);
+  assert.equal(row.nextStop.kind, "switch");
+  assert.equal(row.nextStop.mandatory, true);
+  assert.equal(row.nextStop.lv, 23);
+  assert.equal(row.nextStop.fromCls, "平民");
+  assert.equal(row.nextStop.toCls, "士兵");
+  assert.equal(row.nextStop.switchInfo.scoreDiff, 8);
+  assert.equal(row.nextOptionalSwitch.lv, 21);
+  assert.equal(row.nextOptionalSwitch.toCls, "斗士");
+
+  // Trade-off switch (same cnt, different stats, even lower raw score due to balance rule) must still be mandatory
+  const tradeoffChar = {
+    name: "奇洛伊卡",
+    tier: "P1",
+    level: 20,
+    planFrom: 20,
+    curClass: "猎兵",
+    owned: ["猎兵", "平民"],
+    steps: [
+      {
+        key: "1", src: "plan", frm: 20, exam: false, cls: "平民",
+        eq: ["平民"],
+        opts: [
+          { classes: ["猎兵"], owned: [true], gains: ["HP", "技"], cnt: 2, score: 7 },
+          { classes: ["平民"], owned: [true], gains: ["HP", "力"], cnt: 2, score: 6 },
+        ],
+      },
+    ],
+  };
+  const [tRow] = RL.summarizeNextActions([tradeoffChar], {}, {});
+  assert.equal(tRow.immediate.kind, "switch");
+  assert.equal(tRow.immediate.mandatory, true);
+  assert.equal(tRow.levelsToAction, 0);
+  assert.deepEqual(tRow.immediate.switchInfo.addedStats, ["力"]);
+  assert.deepEqual(tRow.immediate.switchInfo.removedStats, ["技"]);
+  assert.equal(tRow.immediate.switchInfo.scoreDiff, -1);
+
+  // All-optional route yields levelsToAction === null (no mandatory stop)
+  const allOptChar = {
+    name: "纯可选",
+    tier: "P2",
+    level: 10,
+    planFrom: 10,
+    curClass: "平民",
+    owned: ["平民", "斗士"],
+    steps: [
+      {
+        key: "1", src: "plan", frm: 10, exam: false, cls: "斗士",
+        eq: ["斗士", "平民"],
+        opts: [{ classes: ["斗士", "平民"], owned: [true, true], gains: ["HP", "力"], cnt: 2, score: 6 }],
+      },
+    ],
+  };
+  const [optOnly] = RL.summarizeNextActions([allOptChar], {}, {});
+  assert.equal(optOnly.immediate.kind, "level");
+  assert.equal(optOnly.levelsToAction, null);
+  assert.equal(optOnly.nextStop, null);
+  assert.equal(optOnly.nextOptionalSwitch.toCls, "斗士");
+
+  // annotateRouteSwitches accurately marks optional vs mandatory segments and skip-optional back-switches
+  const ann = RL.annotateRouteSwitches(michaelaLike);
+  assert.deepEqual(
+    ann.map(a => [a.frm, a.to, a.cls, a.switchKind, a.alreadyIfSkippedOpt ? a.alreadyIfSkippedOpt.lv : null]),
+    [
+      [21, 22, "斗士", "optional", null],
+      [22, 23, "平民", "mandatory", 21],
+      [23, 24, "士兵", "mandatory", null],
+      [24, 26, "斗士", "optional", null],
+      [26, 27, "士兵", "mandatory", 24],
+    ]
+  );
+});
+
