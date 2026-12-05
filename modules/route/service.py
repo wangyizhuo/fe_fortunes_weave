@@ -731,20 +731,59 @@ def build_route_data() -> dict[str, Any]:
 
     chars.sort(key=lambda ch: char_sort_key(ch["name"], ch.get("tier", "P2"), ch.get("strengthTier", "D"), current_lord=current_lord))
 
-    # 离线观星算乱数所需的成长率表（64 角色 / 85 职业 / 27 坐骑）与全员当前种子 / 待反推档案预设
+    # 离线观星算乱数所需的完整成长率表（64 角色 / 86 职业含贵族与下马 / 27 坐骑）与全员元数据
     cur_stats_all = _load_json("current_stats.json", {})
+    fw_classes_raw = _load_json("fw_classes.json", [])
+    fw_tier_by_name = {
+        c["name"]: c.get("tier") or ""
+        for c in (fw_classes_raw if isinstance(fw_classes_raw, list) else [])
+        if isinstance(c, dict) and c.get("name")
+    }
+
+    stargaze_classes = dict(R.data.classes)
+    if "贵族" not in stargaze_classes:
+        stargaze_classes["贵族"] = {"mod": [0, 0, 0, 0, 0, 0, 0, 0, 0], "mount": "", "mountX": 1, "pathGrowth": []}
+
+    class_meta: dict[str, dict[str, Any]] = {}
+    for cls_name, cls_info in stargaze_classes.items():
+        dismounted = cls_name.endswith("（下马）")
+        base_cls = cls_name[:-4] if dismounted else cls_name
+        tier = "下马" if dismounted else (fw_tier_by_name.get(cls_name) or "特殊")
+        class_meta[cls_name] = {
+            "tier": tier,
+            "mount": cls_info.get("mount") or "",
+            "mountX": int(cls_info.get("mountX") or 1),
+            "dismounted": dismounted,
+            "baseClass": base_cls,
+        }
+
     stargaze_presets: list[dict[str, Any]] = []
     seen_preset: set[str] = set()
+    roster_mounts: list[dict[str, Any]] = []
+    seen_roster_mount: set[tuple[str, int]] = set()
     for ch in chars:
         seen_preset.add(ch["name"])
+        m_obj = ch.get("mount")
+        if isinstance(m_obj, dict) and m_obj.get("id"):
+            rm_key = (m_obj["id"], int(m_obj.get("bondLevel") or 1))
+            if rm_key not in seen_roster_mount:
+                seen_roster_mount.add(rm_key)
+                roster_mounts.append({
+                    "id": m_obj["id"],
+                    "name": m_obj.get("name") or m_obj["id"],
+                    "type": m_obj.get("type") or "",
+                    "bondLevel": int(m_obj.get("bondLevel") or 1),
+                    "owner": ch["name"],
+                })
         stargaze_presets.append({
             "name": ch["name"],
             "level": ch.get("level") or ch.get("planFrom") or 1,
             "curClass": ch.get("curClass") or "平民",
             "seed": ch.get("curSeed"),
             "hasSeed": ch.get("curSeed") is not None,
+            "inRoster": True,
             "owned": list(ch.get("owned") or ["平民"]),
-            "mount": ch.get("mount"),
+            "mount": m_obj,
             "weights": list(ch.get("weights") or [1] * 9),
             "observed": [],
         })
@@ -773,12 +812,14 @@ def build_route_data() -> dict[str, Any]:
                     "note": obs.get("note") or "",
                 })
         cls_now = sh.get("class") or "平民"
+        seen_preset.add(cname)
         stargaze_presets.append({
             "name": cname,
             "level": sh.get("level") or 1,
             "curClass": cls_now,
             "seed": None,
             "hasSeed": False,
+            "inRoster": True,
             "owned": [cls_now, "平民"] if cls_now != "平民" else ["平民"],
             "mount": None,
             "weights": [3, 5, 1, 5, 3, 2, 2, 2, 1],
@@ -786,14 +827,37 @@ def build_route_data() -> dict[str, Any]:
             "note": sh.get("src") or "",
         })
 
+    preset_by_name = {p["name"]: p for p in stargaze_presets}
+    char_aliases = {"伊修玛尔": "救世主"}
+    char_meta: dict[str, dict[str, Any]] = {}
+    for cname in R.data.characters:
+        alias = char_aliases.get(cname, "")
+        ct = get_character_tier(cname, tiers_data)
+        if not ct.get("strengthTier") and alias:
+            ct = get_character_tier(alias, tiers_data)
+        p_obj = preset_by_name.get(cname)
+        char_meta[cname] = {
+            "enName": ct.get("enName") or "",
+            "alias": alias,
+            "strengthTier": ct.get("strengthTier") or "",
+            "role": ct.get("role") or "",
+            "inRoster": bool(p_obj),
+            "hasSeed": bool(p_obj and p_obj.get("hasSeed")),
+            "level": p_obj.get("level") if p_obj else None,
+            "curClass": p_obj.get("curClass") if p_obj else "",
+        }
+
     stargaze_payload = {
         "growthData": {
             "characters": R.data.characters,
-            "classes": R.data.classes,
+            "classes": stargaze_classes,
             "class_ids": R.data.class_ids,
             "mounts": R.data.mounts,
         },
         "presets": stargaze_presets,
+        "charMeta": char_meta,
+        "classMeta": class_meta,
+        "rosterMounts": roster_mounts,
     }
 
     return {

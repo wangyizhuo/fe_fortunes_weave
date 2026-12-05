@@ -1,4 +1,4 @@
-/* 离线观星算乱数交互控制器与多核 Web Worker 调度器 */
+/* 离线观星算乱数交互控制器与多核 Web Worker 调度器（支持全 64 角色 × 86 职业 × 27 坐骑，阵容内优先快捷操作） */
 (function (root) {
   const SL = root.FE.stargazeLogic;
   const U = root.FE.utils;
@@ -16,13 +16,16 @@
     const sgState = {
       initialized: false,
       charName: "",
+      charQuery: "",
       startLevel: 1,
       curClass: "平民",
       seedInput: "",
       minStats: 2,
       mountId: "",
       mountLevel: 0,
+      mountByType: {},
       stepsCount: 20,
+      compareMode: "owned", // owned | basic_mid | adv | master | mounted | all
       compareClasses: ["平民"],
       stepOverrides: {},
       observations: [],
@@ -52,6 +55,22 @@
       return (rd && rd.stargaze) || null;
     }
 
+    function buildDefaultMountByType(payload) {
+      const map = {};
+      const rmList = (payload && payload.rosterMounts) || [];
+      for (const rm of rmList) {
+        if (rm && rm.type && rm.id && !map[rm.type]) {
+          map[rm.type] = { id: rm.id, level: Number(rm.bondLevel || 1) };
+        }
+      }
+      return map;
+    }
+
+    function defaultBondForMount(mountId, payload) {
+      const rm = ((payload && payload.rosterMounts) || []).find(x => x.id === mountId);
+      return rm ? Number(rm.bondLevel || 1) : 1;
+    }
+
     function stopWorkers(markCancelled) {
       activeRunId += 1;
       for (const w of activeWorkers) {
@@ -76,11 +95,13 @@
       const presets = payload.presets || [];
       const preset = presets.find(p => p.name === charName) || null;
       const savedMap = (store && store.state && store.state.stargazeSaved) || {};
-      const saved = savedMap[charName] || null;
 
       stopWorkers(false);
 
-      const fallbackName = preset ? preset.name : (gd.characters[charName] ? charName : (presets[0] && presets[0].name) || Object.keys(gd.characters)[0] || "");
+      const fallbackName = preset
+        ? preset.name
+        : (gd.characters[charName] ? charName : ((presets[0] && presets[0].name) || Object.keys(gd.characters)[0] || ""));
+
       sgState.initialized = true;
       sgState.charName = fallbackName;
       sgState.locateResult = null;
@@ -127,10 +148,16 @@
         sgState.mountLevel = 0;
       }
 
+      if (!Object.keys(sgState.mountByType || {}).length) {
+        sgState.mountByType = buildDefaultMountByType(payload);
+      }
+
       const ownedPool = (pObj && Array.isArray(pObj.owned) && pObj.owned.length)
         ? pObj.owned.filter(c => gd.classes[c])
         : [sgState.curClass];
       sgState.compareClasses = [...new Set([sgState.curClass, ...ownedPool])];
+      // 阵容内角色默认聚焦已有职业对比，非阵容角色默认带初级+中级方便立即试用全职业推演
+      sgState.compareMode = pObj ? "owned" : "basic_mid";
 
       const rawObs = (!ignoreSaved && sObj && Array.isArray(sObj.observations) && sObj.observations.length)
         ? sObj.observations
@@ -143,6 +170,8 @@
           gains: SL.parseGainsVector(r.gains),
           sameSeedAsPrev: Boolean(r.sameSeedAsPrev),
           skip: Boolean(r.skip),
+          mountId: r.mountId !== undefined ? r.mountId : "__global__",
+          mountLevel: Number(r.mountLevel || 0),
           note: r.note || "",
         }));
       } else {
@@ -152,6 +181,8 @@
           gains: [0, 0, 0, 0, 0, 0, 0, 0, 0],
           sameSeedAsPrev: false,
           skip: false,
+          mountId: "__global__",
+          mountLevel: 0,
           note: "",
         }];
       }
@@ -161,7 +192,6 @@
       if (sgState.initialized) return;
       const payload = getPayload();
       if (!payload || !payload.presets || !payload.presets.length) return;
-      // 若当前聚焦在某个角色，则优先载入该角色；否则默认选第一个预设
       const rd = getRouteData();
       const focusSlug = store && store.state ? store.state.focus : "";
       let initName = payload.presets[0].name;
@@ -172,19 +202,31 @@
       loadCharacter(initName);
     }
 
+    function setCharQuery(q) {
+      sgState.charQuery = String(q || "");
+      onRender();
+    }
+
     function saveCurrentToStore(originSeedOverride, afterSeedOverride) {
       if (!store || !sgState.charName) return;
       const seedClean = sgState.seedInput !== "" && /^\d+$/.test(String(sgState.seedInput).trim())
         ? Number(String(sgState.seedInput).trim())
         : null;
-      const obsCompact = sgState.observations.map(r => ({
-        cls: r.cls,
-        lv: r.lv,
-        gains: SL.formatGainNames(SL.parseGainsVector(r.gains)),
-        sameSeedAsPrev: Boolean(r.sameSeedAsPrev),
-        skip: Boolean(r.skip),
-        note: r.note || "",
-      }));
+      const obsCompact = sgState.observations.map(r => {
+        const row = {
+          cls: r.cls,
+          lv: r.lv,
+          gains: SL.formatGainNames(SL.parseGainsVector(r.gains)),
+          sameSeedAsPrev: Boolean(r.sameSeedAsPrev),
+          skip: Boolean(r.skip),
+          note: r.note || "",
+        };
+        if (r.mountId !== undefined && r.mountId !== "__global__") {
+          row.mountId = r.mountId;
+          row.mountLevel = Number(r.mountLevel || 0);
+        }
+        return row;
+      });
       store.saveStargaze(sgState.charName, {
         level: sgState.startLevel,
         curClass: sgState.curClass,
@@ -214,8 +256,9 @@
       try {
         const matches = SL.locateInSeedChain(baseSeed, sgState.observations, payload.growthData, sgState.charName, {
           startLevel: sgState.startLevel,
-          mountId: sgState.mountId || null,
+          mountId: sgState.mountId || "",
           mountLevel: sgState.mountLevel || 0,
+          mountByType: sgState.mountByType,
           minStats: sgState.minStats,
           tolerance: sgState.tolerance,
           maxOffset: 60,
@@ -249,8 +292,9 @@
       try {
         prepared = SL.prepareSolveSteps(sgState.observations, payload.growthData, sgState.charName, {
           startLevel: sgState.startLevel,
-          mountId: sgState.mountId || null,
+          mountId: sgState.mountId || "",
           mountLevel: sgState.mountLevel || 0,
+          mountByType: sgState.mountByType,
           minStats: sgState.minStats,
         });
       } catch (err) {
@@ -293,7 +337,6 @@
       };
       onRender();
 
-      // 优先使用多核离线 Web Worker，若环境受限（如 file:// 禁止 Worker）自动回退主线程分片运行
       const canUseWorker = typeof Worker === "function" && location.protocol !== "file:";
       if (!canUseWorker) {
         runFallbackChunked(runId, rStart, rEnd, prepared, maxResults, startedAt);
@@ -361,7 +404,6 @@
           };
           worker.onerror = () => {
             if (runId !== activeRunId) return;
-            // Worker 加载异常时自动无缝回退主线程分片搜索
             stopWorkers(false);
             const fallbackId = ++activeRunId;
             sgState.solver.workerCount = 1;
@@ -405,7 +447,7 @@
     function runFallbackChunked(runId, rStart, rEnd, prepared, maxResults, startedAt) {
       let cur = rStart;
       const total = rEnd - rStart;
-      const chunk = 1 << 19; // 524,288 seeds per tick
+      const chunk = 1 << 19;
       function tick() {
         if (runId !== activeRunId) return;
         const next = Math.min(rEnd, cur + chunk);
@@ -441,6 +483,39 @@
       const presetBtn = e.target.closest("[data-sg-preset]");
       if (presetBtn) {
         loadCharacter(presetBtn.dataset.sgPreset);
+        onRender();
+        return true;
+      }
+      if (e.target.closest("[data-sg-char-q-clear]")) {
+        sgState.charQuery = "";
+        onRender();
+        return true;
+      }
+      const qClsBtn = e.target.closest("[data-sg-quick-cls]");
+      if (qClsBtn) {
+        const clsName = qClsBtn.dataset.sgQuickCls;
+        sgState.curClass = clsName;
+        if (!sgState.compareClasses.includes(clsName)) {
+          sgState.compareClasses = [clsName, ...sgState.compareClasses];
+        }
+        onRender();
+        return true;
+      }
+      const qMountBtn = e.target.closest("[data-sg-quick-mount]");
+      if (qMountBtn) {
+        const mId = qMountBtn.dataset.sgQuickMount || "";
+        const mLv = Number(qMountBtn.dataset.sgQuickBond || 0);
+        sgState.mountId = mId;
+        sgState.mountLevel = mId ? (mLv || defaultBondForMount(mId, getPayload())) : 0;
+        const payload = getPayload();
+        const mObj = mId && payload && payload.growthData && payload.growthData.mounts ? payload.growthData.mounts[mId] : null;
+        if (mObj && mObj.type) {
+          sgState.mountByType = {
+            ...(sgState.mountByType || {}),
+            [mObj.type]: { id: mId, level: sgState.mountLevel },
+          };
+        }
+        sgState.locateResult = null;
         onRender();
         return true;
       }
@@ -503,12 +578,22 @@
         const nextLv = last
           ? (kind === "same" || last.skip ? last.lv : (Number(last.lv || sgState.startLevel) + 1))
           : sgState.startLevel;
+        let nextCls = (last && last.cls) || sgState.curClass;
+        if (kind === "same") {
+          const payload = getPayload();
+          const preset = payload && (payload.presets || []).find(p => p.name === sgState.charName);
+          const owned = (preset && preset.owned) || [];
+          const alt = owned.find(c => c !== nextCls);
+          if (alt) nextCls = alt;
+        }
         sgState.observations.push({
-          cls: (last && last.cls) || sgState.curClass,
+          cls: nextCls,
           lv: nextLv,
           gains: [0, 0, 0, 0, 0, 0, 0, 0, 0],
           sameSeedAsPrev: kind === "same" && sgState.observations.length > 0,
           skip: kind === "skip",
+          mountId: "__global__",
+          mountLevel: 0,
           note: "",
         });
         sgState.locateResult = null;
@@ -533,6 +618,8 @@
           gains: [0, 0, 0, 0, 0, 0, 0, 0, 0],
           sameSeedAsPrev: false,
           skip: false,
+          mountId: "__global__",
+          mountLevel: 0,
           note: "",
         }];
         sgState.locateResult = null;
@@ -565,6 +652,12 @@
           sgState.seedInput = String(chosen);
           saveCurrentToStore(origin, chosen);
         }
+        return true;
+      }
+      const cmpModeBtn = e.target.closest("[data-sg-cmp-mode]");
+      if (cmpModeBtn) {
+        sgState.compareMode = cmpModeBtn.dataset.sgCmpMode || "owned";
+        onRender();
         return true;
       }
       const cmpDel = e.target.closest("[data-sg-cmp-del]");
@@ -611,13 +704,31 @@
         return true;
       }
       if (t.matches("[data-sg-mount]")) {
+        const payload = getPayload();
         sgState.mountId = t.value;
-        sgState.mountLevel = t.value ? (sgState.mountLevel || 1) : 0;
+        sgState.mountLevel = t.value ? (sgState.mountLevel || defaultBondForMount(t.value, payload)) : 0;
+        const mObj = t.value && payload && payload.growthData && payload.growthData.mounts ? payload.growthData.mounts[t.value] : null;
+        if (mObj && mObj.type) {
+          sgState.mountByType = {
+            ...(sgState.mountByType || {}),
+            [mObj.type]: { id: t.value, level: sgState.mountLevel },
+          };
+        }
+        sgState.locateResult = null;
         onRender();
         return true;
       }
       if (t.matches("[data-sg-mount-lv]")) {
         sgState.mountLevel = Math.max(0, Math.min(5, parseInt(t.value, 10) || 0));
+        const payload = getPayload();
+        const mObj = sgState.mountId && payload && payload.growthData && payload.growthData.mounts ? payload.growthData.mounts[sgState.mountId] : null;
+        if (mObj && mObj.type) {
+          sgState.mountByType = {
+            ...(sgState.mountByType || {}),
+            [mObj.type]: { id: sgState.mountId, level: sgState.mountLevel },
+          };
+        }
+        sgState.locateResult = null;
         onRender();
         return true;
       }
@@ -656,6 +767,30 @@
         }
         return true;
       }
+      if (t.matches("[data-sg-obs-mount]")) {
+        const ri = parseInt(t.dataset.sgObsMount, 10);
+        const obs = sgState.observations[ri];
+        if (obs) {
+          obs.mountId = t.value;
+          if (t.value && t.value !== "__global__") {
+            obs.mountLevel = obs.mountLevel || defaultBondForMount(t.value, getPayload());
+          } else if (t.value === "") {
+            obs.mountLevel = 0;
+          }
+          sgState.locateResult = null;
+          onRender();
+        }
+        return true;
+      }
+      if (t.matches("[data-sg-obs-mlv]")) {
+        const ri = parseInt(t.dataset.sgObsMlv, 10);
+        if (sgState.observations[ri]) {
+          sgState.observations[ri].mountLevel = Math.max(0, Math.min(5, parseInt(t.value, 10) || 0));
+          sgState.locateResult = null;
+          onRender();
+        }
+        return true;
+      }
       if (t.matches("[data-sg-tol]")) {
         sgState.tolerance = Math.max(0, Math.min(2, parseInt(t.value, 10) || 0));
         onRender();
@@ -681,6 +816,32 @@
         }
         return true;
       }
+      if (t.matches("[data-sg-mtype-id]")) {
+        const tp = t.dataset.sgMtypeId;
+        if (tp) {
+          const prev = (sgState.mountByType && sgState.mountByType[tp]) || {};
+          const next = { ...(sgState.mountByType || {}) };
+          if (t.value) {
+            next[tp] = { id: t.value, level: prev.level || defaultBondForMount(t.value, getPayload()) };
+          } else {
+            delete next[tp];
+          }
+          sgState.mountByType = next;
+          onRender();
+        }
+        return true;
+      }
+      if (t.matches("[data-sg-mtype-lv]")) {
+        const tp = t.dataset.sgMtypeLv;
+        if (tp && sgState.mountByType && sgState.mountByType[tp]) {
+          sgState.mountByType = {
+            ...sgState.mountByType,
+            [tp]: { ...sgState.mountByType[tp], level: Math.max(0, Math.min(5, parseInt(t.value, 10) || 0)) },
+          };
+          onRender();
+        }
+        return true;
+      }
       if (t.matches("[data-sg-step-act]")) {
         const idx = parseInt(t.dataset.sgStepAct, 10);
         sgState.stepOverrides = {
@@ -695,6 +856,31 @@
         sgState.stepOverrides = {
           ...(sgState.stepOverrides || {}),
           [idx]: { ...(sgState.stepOverrides[idx] || {}), cls: t.value },
+        };
+        onRender();
+        return true;
+      }
+      if (t.matches("[data-sg-step-mount]")) {
+        const idx = parseInt(t.dataset.sgStepMount, 10);
+        const prev = (sgState.stepOverrides && sgState.stepOverrides[idx]) || {};
+        const nextVal = t.value;
+        sgState.stepOverrides = {
+          ...(sgState.stepOverrides || {}),
+          [idx]: {
+            ...prev,
+            mountId: nextVal,
+            mountLevel: nextVal && nextVal !== "__global__" ? (prev.mountLevel || defaultBondForMount(nextVal, getPayload())) : 0,
+          },
+        };
+        onRender();
+        return true;
+      }
+      if (t.matches("[data-sg-step-mlv]")) {
+        const idx = parseInt(t.dataset.sgStepMlv, 10);
+        const prev = (sgState.stepOverrides && sgState.stepOverrides[idx]) || {};
+        sgState.stepOverrides = {
+          ...(sgState.stepOverrides || {}),
+          [idx]: { ...prev, mountLevel: Math.max(0, Math.min(5, parseInt(t.value, 10) || 0)) },
         };
         onRender();
         return true;
@@ -722,6 +908,7 @@
       state: sgState,
       ensureInit,
       loadCharacter,
+      setCharQuery,
       handleClick,
       handleChange,
       handleInput,

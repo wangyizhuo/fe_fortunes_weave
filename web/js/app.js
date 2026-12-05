@@ -376,6 +376,8 @@
       clearEntityFocusFor("chars");
       store.state.charsQuery = target.value;
       render();
+    } else if (target.matches("[data-sg-char-q]") && sgCtrl) {
+      sgCtrl.setCharQuery(target.value);
     }
   }
 

@@ -1,10 +1,19 @@
-/* 离线观星算乱数与未来推演视图（100% 离线运行，支持 64 角色 × 85 职业 × 27 坐骑） */
+/* 离线观星算乱数与未来推演视图（100% 离线运行，支持全 64 角色 × 全 86 职业 × 全 27 坐骑，阵容内优先一键直达） */
 (function (root) {
   const U = root.FE.utils;
   const SL = root.FE.stargazeLogic;
   const PM = root.FE.ui.planMode;
 
   const STATS = SL.STATS;
+
+  const COMPARE_MODES = [
+    { key: "owned", label: "★ 已有职业" },
+    { key: "basic_mid", label: "初级+中级" },
+    { key: "adv", label: "上级职业" },
+    { key: "master", label: "最上级+神将" },
+    { key: "mounted", label: "全部骑乘(22)" },
+    { key: "all", label: "全 86 职业最优" },
+  ];
 
   function fmtSeed(n) {
     if (n == null || !Number.isFinite(Number(n))) return "—";
@@ -18,37 +27,67 @@
     return String(Math.round(n * 100) / 100);
   }
 
-  function renderClassOptions(allClasses, ownedClasses, selectedCls) {
-    const ownedSet = new Set(ownedClasses || []);
-    const ownedList = (ownedClasses || []).filter(c => allClasses.includes(c));
-    const others = allClasses.filter(c => !ownedSet.has(c));
+  function renderGroupedClassOptions(allClasses, classMeta, ownedClasses, selectedCls) {
+    const groups = SL.groupClassesForPicker(allClasses, classMeta, ownedClasses);
+    return groups.map(grp => `<optgroup label="${U.esc(grp.label)}">` +
+      grp.items.map(it => {
+        const tag = it.mountTag ? ` [${it.mountTag}]` : "";
+        return `<option value="${U.esc(it.name)}"${it.name === selectedCls ? " selected" : ""}>${U.esc(it.name)}${U.esc(tag)}</option>`;
+      }).join("") +
+      `</optgroup>`).join("");
+  }
+
+  function renderGroupedMountOptions(mountsMap, reqType, rosterMounts, selectedMountId, opts) {
+    const o = opts || {};
     let html = "";
-    if (ownedList.length) {
-      html += `<optgroup label="角色已有职业">` +
-        ownedList.map(c => `<option value="${U.esc(c)}"${c === selectedCls ? " selected" : ""}>${U.esc(c)}</option>`).join("") +
+    if (o.includeGlobal) {
+      html += `<option value="__global__"${selectedMountId === "__global__" || selectedMountId === undefined ? " selected" : ""}>跟随全局坐骑</option>`;
+    }
+    html += `<option value=""${selectedMountId === "" ? " selected" : ""}>${U.esc(o.emptyLabel || "无坐骑 / 0 加成")}</option>`;
+    const groups = SL.groupMountsForPicker(mountsMap, reqType, rosterMounts);
+    for (const grp of groups) {
+      html += `<optgroup label="${U.esc(grp.label)}">` +
+        grp.items.map(it => {
+          const extraParts = [];
+          if (it.isRoster && it.owner) extraParts.push(`${it.owner} Lv${it.defaultBond}`);
+          else if (it.type) extraParts.push(it.type);
+          if (!o.compact && it.lv5Summary) extraParts.push(it.lv5Summary);
+          const suffix = extraParts.length ? ` · ${extraParts.join(" / ")}` : "";
+          return `<option value="${U.esc(it.id)}"${it.id === selectedMountId ? " selected" : ""}>${U.esc(it.name)}${U.esc(suffix)}</option>`;
+        }).join("") +
         `</optgroup>`;
     }
-    html += `<optgroup label="全部职业 (${others.length})">` +
-      others.map(c => `<option value="${U.esc(c)}"${c === selectedCls ? " selected" : ""}>${U.esc(c)}</option>`).join("") +
-      `</optgroup>`;
     return html;
   }
 
-  function renderMountOptions(mountsMap, selectedMountId) {
-    const entries = Object.entries(mountsMap || {});
-    let html = `<option value=""${!selectedMountId ? " selected" : ""}>无坐骑 / 步兵</option>`;
-    for (const [mId, mObj] of entries) {
-      if (!mObj || !mObj.name) continue;
-      const typeLabel = mObj.type ? ` (${mObj.type})` : "";
-      html += `<option value="${U.esc(mId)}"${mId === selectedMountId ? " selected" : ""}>${U.esc(mObj.name)}${U.esc(typeLabel)}</option>`;
+  function renderMountCompatBadge(compat, mountLevel) {
+    if (!compat) return "";
+    if (compat.status === "foot") {
+      return `<span class="sg-m-pill muted">步兵 / 下马职业（不计坐骑加成）</span>`;
     }
-    return html;
+    if (compat.status === "matched") {
+      const xTxt = compat.mountX > 1 ? ` ×${compat.mountX}` : "";
+      const bTxt = compat.bonusText || "默认基础坐骑 0 加成";
+      return `<span class="sg-m-pill ok">🐎 坐骑生效：<b>${U.esc(compat.mountName)}</b> Lv${mountLevel}${U.esc(xTxt)} → ${U.esc(bTxt)}</span>`;
+    }
+    if (compat.status === "mismatch") {
+      return `<span class="sg-m-pill warn">⚠ 当前职业需要【${U.esc(compat.reqType)}】坐骑，已选「${U.esc(compat.mountName)}（${U.esc(compat.mountType)}）」未生效（按 0 加成算）</span>`;
+    }
+    return `<span class="sg-m-pill soon">🐎 当前职业可配【${U.esc(compat.reqType)}】坐骑（未选或 Lv0 时按默认 0 加成计算）</span>`;
   }
 
-  function renderObsCard(obs, idx, totalObs, sg, gd, allClasses, ownedClasses) {
+  function renderObsCard(obs, idx, totalObs, sg, gd, classMeta, rosterMounts, allClasses, ownedClasses) {
     const mode = obs.skip ? "skip" : (obs.sameSeedAsPrev && idx > 0 ? "same" : "level");
+    const clsInfo = obs.cls && gd.classes ? gd.classes[obs.cls] : null;
+    const reqMountType = (clsInfo && clsInfo.mount) || "";
+    const effM = !obs.skip && obs.cls
+      ? SL.resolveEffectiveMount(gd, obs.cls, sg.mountId, sg.mountLevel, sg.mountByType, obs.mountId, obs.mountLevel)
+      : { mountId: "", mountLevel: 0 };
     const growths = !obs.skip && obs.cls
-      ? SL.calcEffectiveGrowth(gd, sg.charName, obs.cls, obs.lv, sg.mountId, sg.mountLevel)
+      ? SL.calcEffectiveGrowth(gd, sg.charName, obs.cls, obs.lv, effM.mountId || null, effM.mountLevel)
+      : null;
+    const mCompat = !obs.skip && obs.cls && reqMountType
+      ? SL.checkMountCompatibility(gd, obs.cls, effM.mountId, effM.mountLevel)
       : null;
     const gainSet = new Set(SL.parseGainsVector(obs.gains).map((v, i) => (v > 0 ? i : -1)).filter(i => i >= 0));
 
@@ -65,6 +104,21 @@
       ? "跳过 / 考试空步（+1 乱数）"
       : (mode === "same" ? "同级换职对照（复用上一行乱数）" : `第 ${idx + 1} 条 · 升级（+1 乱数）`);
 
+    const obsMountVal = obs.mountId === undefined ? "__global__" : obs.mountId;
+    const showObsMlv = obsMountVal !== "__global__" && obsMountVal !== "";
+
+    const rowMountHtml = mode !== "skip" && reqMountType ? `<div class="sg-obs-mount-bar">
+      <label class="sg-inline-lbl">🐎 本条坐骑（${U.esc(reqMountType)}）
+        <select class="sg-sel xs" data-sg-obs-mount="${idx}" aria-label="本条记录坐骑">${renderGroupedMountOptions(gd.mounts, reqMountType, rosterMounts, obsMountVal, { includeGlobal: true, compact: true })}</select>
+      </label>
+      ${showObsMlv ? `<select class="sg-sel xs" data-sg-obs-mlv="${idx}" aria-label="本条坐骑亲密等级">
+        ${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${(obs.mountLevel || 1) === n ? " selected" : ""}>亲密 Lv${n}</option>`).join("")}
+      </select>` : ""}
+      ${mCompat && mCompat.status === "matched" && mCompat.bonusText
+        ? `<span class="sg-obs-mbonus">${U.esc(mCompat.mountName)} Lv${effM.mountLevel}${mCompat.mountX > 1 ? ` ×${mCompat.mountX}` : ""}：${U.esc(mCompat.bonusText)}</span>`
+        : `<span class="hint">当前按默认 0 加成</span>`}
+    </div>` : "";
+
     return `<div class="sg-obs-card mode-${mode}" data-sg-obs-row="${idx}">
       <div class="sg-obs-head">
         <span class="sg-obs-idx">${U.esc(badgeTxt)}</span>
@@ -76,11 +130,12 @@
           </select>
           ${mode !== "skip" ? `
             <label class="sg-inline-lbl">Lv<input type="number" class="sg-num" min="1" max="99" value="${U.esc(obs.lv)}" data-sg-obs-lv="${idx}"></label>
-            <select class="sg-sel sm" data-sg-obs-cls="${idx}" aria-label="观星职业">${renderClassOptions(allClasses, ownedClasses, obs.cls)}</select>
+            <select class="sg-sel sm" data-sg-obs-cls="${idx}" aria-label="观星职业">${renderGroupedClassOptions(allClasses, classMeta, ownedClasses, obs.cls)}</select>
           ` : `<span class="hint">此步只推进 1 颗乱数，不比对加点</span>`}
           ${totalObs > 1 ? `<button type="button" class="btn ghost sg-del-btn" data-sg-obs-del="${idx}" title="删除此条">✕</button>` : ""}
         </div>
       </div>
+      ${rowMountHtml}
       ${mode !== "skip" ? `
         <div class="sg-chip-grid" role="group" aria-label="勾选观星亮起的成长属性">${chips}</div>
         <div class="sg-obs-foot">
@@ -91,7 +146,7 @@
     </div>`;
   }
 
-  function renderForecastSection(sg, gd, allClasses, ownedClasses, weights) {
+  function renderForecastSection(sg, gd, classMeta, rosterMounts, allClasses, ownedClasses, weights) {
     const seedNum = sg.seedInput !== "" && /^\d+$/.test(String(sg.seedInput).trim())
       ? Number(String(sg.seedInput).trim())
       : null;
@@ -101,22 +156,30 @@
         <div class="sg-panel-hd">
           <h3>📈 未来乱数实时离线推演</h3>
         </div>
-        <p class="sg-empty">尚未锁定 <b>${U.esc(sg.charName)}</b> 的 31 位成长种子。请先在上方录入 4~6 级观星记录并点击「离线全空间反推」，或直接输入已知的 31 位种子即可实时推演未来 1~40 级加点与考试判定值。</p>
+        <p class="sg-empty">尚未锁定 <b>${U.esc(sg.charName)}</b> 的 31 位成长种子。请先在上方录入 4~6 级观星记录并点击「离线全空间反推」，或直接输入任意已知的 31 位种子即可实时推演未来 1~40 级全职业加点与考试判定值。</p>
       </section>`;
     }
 
-    const compareClasses = sg.compareClasses && sg.compareClasses.length
-      ? sg.compareClasses
-      : [sg.curClass];
+    const cmpMode = sg.compareMode || "owned";
+    const resolvedCompare = SL.resolveCompareClasses(
+      cmpMode,
+      allClasses,
+      classMeta,
+      ownedClasses,
+      sg.curClass,
+      sg.compareClasses
+    );
+
     const rows = SL.forecastSeeds(seedNum, gd, sg.charName, {
       stepsCount: sg.stepsCount || 20,
       startLevel: sg.startLevel || 1,
       defaultClass: sg.curClass || "平民",
-      compareClasses,
+      compareClasses: resolvedCompare,
       stepOverrides: sg.stepOverrides || {},
       minStats: sg.minStats,
-      mountId: sg.mountId || null,
+      mountId: sg.mountId || "",
       mountLevel: sg.mountLevel || 0,
+      mountByType: sg.mountByType || {},
       weights,
     });
 
@@ -134,9 +197,26 @@
       }
     }
 
-    const cmpTags = compareClasses.map(cName => {
+    const modeBtns = COMPARE_MODES.map(m => {
+      const on = m.key === cmpMode;
+      return `<button type="button" class="sg-mode-chip${on ? " on" : ""}" data-sg-cmp-mode="${m.key}" aria-pressed="${on ? "true" : "false"}">${U.esc(m.label)}</button>`;
+    }).join("");
+
+    const customTags = (sg.compareClasses || []).map(cName => {
       const isMain = cName === sg.curClass;
       return `<span class="sg-cmp-tag${isMain ? " main" : ""}">${U.esc(cName)}${!isMain ? ` <button type="button" data-sg-cmp-del="${U.esc(cName)}" aria-label="移除对比职业">×</button>` : ""}</span>`;
+    }).join("");
+
+    // 按坐骑类别配置多职业对比时的默认坐骑（比如同时对比轻骑兵[马]和天翼兵[飞马]）
+    const mtypeControls = SL.MOUNT_TYPE_ORDER.map(tp => {
+      const cfg = (sg.mountByType && sg.mountByType[tp]) || { id: "", level: 0 };
+      return `<div class="sg-mtype-item">
+        <span class="sg-mtype-lbl">${U.esc(tp)}</span>
+        <select class="sg-sel xs" data-sg-mtype-id="${U.esc(tp)}" aria-label="${U.esc(tp)}类对比坐骑">${renderGroupedMountOptions(gd.mounts, tp, rosterMounts, cfg.id || "", { emptyLabel: "默认 0 加成", compact: true })}</select>
+        <select class="sg-sel xs" data-sg-mtype-lv="${U.esc(tp)}" aria-label="${U.esc(tp)}类坐骑亲密度"${!cfg.id ? " disabled" : ""}>
+          ${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${(cfg.level || 1) === n ? " selected" : ""}>Lv${n}</option>`).join("")}
+        </select>
+      </div>`;
     }).join("");
 
     const trs = rows.map(r => {
@@ -153,16 +233,26 @@
       if (!isNonLv && r.filledByFloor && r.filledByFloor.length) {
         extraBadges.push(`<span class="sg-mini-tag fl">保底+${r.filledByFloor.map(i => STATS[i]).join("")}</span>`);
       }
+      if (!isNonLv && r.mountCompat && r.mountCompat.status === "matched" && r.mountCompat.bonusText) {
+        extraBadges.push(`<span class="sg-mini-tag mt">🐎 ${U.esc(r.mountCompat.mountName)} Lv${r.mountLevel}${r.mountCompat.mountX > 1 ? `×${r.mountCompat.mountX}` : ""}</span>`);
+      }
 
-      // 同级对比职业：列出和当前职业不同加点的组（优先展示更高分）
-      let cmpHtml = `<span class="hint">全部对比职业相同</span>`;
+      const ov = (sg.stepOverrides && sg.stepOverrides[r.idx]) || {};
+      const stepReqMount = classMeta[r.cls] ? classMeta[r.cls].mount : "";
+      const stepMountVal = ov.mountId !== undefined ? ov.mountId : "__global__";
+      const showStepMlv = stepMountVal !== "__global__" && stepMountVal !== "";
+
+      let cmpHtml = `<span class="hint">对比池（${resolvedCompare.length} 职）加点相同</span>`;
       if (r.groups && r.groups.length > 1) {
         const curKey = r.gains.join(",");
         const alts = r.groups.filter(g => g.gains.join(",") !== curKey).slice(0, 3);
         cmpHtml = alts.map(g => {
           const ds = g.score - r.score;
           const dsTxt = ds > 0 ? `<b class="sg-up">+${ds}分</b>` : (ds < 0 ? `<span class="sg-dn">${ds}分</span>` : `<span>同分</span>`);
-          return `<div class="sg-alt-line"><b>${U.esc(g.classes.join("/"))}</b>：${U.esc(g.gainNames.join(" ") || "无")}（${g.cnt}点 · ${dsTxt}）</div>`;
+          const clsLabel = g.classes.length > 4
+            ? `${g.classes.slice(0, 4).join("/")} 等${g.classes.length}职`
+            : g.classes.join("/");
+          return `<div class="sg-alt-line"><b>${U.esc(clsLabel)}</b>：${U.esc(g.gainNames.join(" ") || "无")}（${g.cnt}点 · ${dsTxt}）</div>`;
         }).join("");
       }
 
@@ -172,15 +262,21 @@
           <code class="sg-seed-code">${r.seed}</code>
           <span class="sev ${rollTone}" title="考试成功率高于此值必过">考 ${r.examRollPct.toFixed(2)}%</span>
         </td>
-        <td class="c-act" data-label="操作与职业">
+        <td class="c-act" data-label="操作 / 职业 / 坐骑">
           <div class="sg-step-ctrls">
             <select class="sg-sel xs" data-sg-step-act="${r.idx}" aria-label="本步操作">
               <option value="level"${r.action === "level" ? " selected" : ""}>升级</option>
               <option value="exam"${r.action === "exam" ? " selected" : ""}>考试</option>
               <option value="skip"${r.action === "skip" ? " selected" : ""}>跳过</option>
             </select>
-            ${!isNonLv ? `<select class="sg-sel xs" data-sg-step-cls="${r.idx}" aria-label="本步职业">${renderClassOptions(allClasses, compareClasses, r.cls)}</select>` : ""}
+            ${!isNonLv ? `<select class="sg-sel xs" data-sg-step-cls="${r.idx}" aria-label="本步职业">${renderGroupedClassOptions(allClasses, classMeta, ownedClasses, r.cls)}</select>` : ""}
           </div>
+          ${!isNonLv && stepReqMount ? `<div class="sg-step-ctrls mt">
+            <select class="sg-sel xs" data-sg-step-mount="${r.idx}" aria-label="本步坐骑">${renderGroupedMountOptions(gd.mounts, stepReqMount, rosterMounts, stepMountVal, { includeGlobal: true, compact: true })}</select>
+            ${showStepMlv ? `<select class="sg-sel xs" data-sg-step-mlv="${r.idx}" aria-label="本步坐骑亲密度">
+              ${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${(ov.mountLevel || 1) === n ? " selected" : ""}>Lv${n}</option>`).join("")}
+            </select>` : ""}
+          </div>` : ""}
         </td>
         <td class="c-gains" data-label="加点与得分">
           <div class="sg-gains-wrap">${gainHtml}${extraBadges.join("")}</div>
@@ -209,15 +305,23 @@
           <span>升级 <b>${levelCount}</b> 级</span>
           ${examCount ? `<span>考试/跳过 <b>${examCount}</b> 步</span>` : ""}
           <span>合计 <b>${totalPts}</b> 点 · 加权 <b>${totalScore}</b> 分</span>
+          <span class="hint">当前对比池：${resolvedCompare.length} 职业</span>
+        </div>
+        <div class="sg-cmp-modes" role="group" aria-label="快捷对比职业范围">
+          <span class="hint">对比范围：</span>${modeBtns}
         </div>
         <div class="sg-cmp-bar">
-          <span class="hint">同级对比职业：</span>
-          ${cmpTags}
-          <select class="sg-sel xs" data-sg-cmp-add aria-label="添加对比职业">
-            <option value="">+ 添加职业对比…</option>
-            ${allClasses.filter(c => !compareClasses.includes(c)).map(c => `<option value="${U.esc(c)}">${U.esc(c)}</option>`).join("")}
+          <span class="hint">常驻对比职业：</span>
+          ${customTags}
+          <select class="sg-sel xs" data-sg-cmp-add aria-label="手动添加任意职业对比">
+            <option value="">+ 添加全图鉴任意职业…</option>
+            ${renderGroupedClassOptions(allClasses.filter(c => !(sg.compareClasses || []).includes(c)), classMeta, ownedClasses, "")}
           </select>
         </div>
+        <details class="sg-adv-range">
+          <summary>🐎 按骑乘类别配对对比坐骑（多职业同时对比马 / 欧鲁尼乌斯 / 飞马 / 巴乌 / 战象时自动套用）</summary>
+          <div class="sg-mtype-grid">${mtypeControls}</div>
+        </details>
       </div>
       <div class="tw sg-fc-tw">
         <table class="sg-fc-tbl">
@@ -225,7 +329,7 @@
             <tr>
               <th>步 / 等级</th>
               <th>31 位种子 / 考试判定</th>
-              <th>本步操作与职业</th>
+              <th>本步操作 / 职业 / 坐骑</th>
               <th>实际加点与得分</th>
               <th>同级其他对比职业</th>
             </tr>
@@ -244,6 +348,9 @@
 
     const gd = sgPayload.growthData;
     const presets = sgPayload.presets || [];
+    const charMeta = sgPayload.charMeta || {};
+    const classMeta = sgPayload.classMeta || {};
+    const rosterMounts = sgPayload.rosterMounts || [];
     const presetMap = new Map(presets.map(p => [p.name, p]));
     const allChars = Object.keys(gd.characters || {});
     const allClasses = Object.keys(gd.classes || {});
@@ -251,30 +358,99 @@
     const savedMap = (appState && appState.stargazeSaved) || {};
     const curSaved = savedMap[sg.charName] || null;
     const curPreset = presetMap.get(sg.charName) || null;
+    const curCharMeta = charMeta[sg.charName] || {};
     const ownedClasses = (curPreset && curPreset.owned && curPreset.owned.length)
       ? curPreset.owned
-      : [sg.curClass || "平民"];
+      : [];
     const weights = (curPreset && curPreset.weights) || [3, 5, 1, 5, 3, 2, 2, 2, 1];
-    const personal = (gd.characters && gd.characters[sg.charName]) || [0,0,0,0,0,0,0,0,0];
-    const effGrowth = SL.calcEffectiveGrowth(gd, sg.charName, sg.curClass, sg.startLevel, sg.mountId, sg.mountLevel);
+    const personal = (gd.characters && gd.characters[sg.charName]) || [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const curClsInfo = gd.classes[sg.curClass] || {};
+    const curReqMount = curClsInfo.mount || "";
+    const curMountCompat = SL.checkMountCompatibility(gd, sg.curClass, sg.mountId, sg.mountLevel);
+    const effGrowth = SL.calcEffectiveGrowth(gd, sg.charName, sg.curClass, sg.startLevel, sg.mountId || null, sg.mountLevel);
 
-    // 快捷角色预设按钮
+    // 1) 当前阵容快捷按钮（11 人一键直达）
     const presetBtns = presets.map(p => {
       const saved = savedMap[p.name];
       const active = p.name === sg.charName;
       const hasSeed = (saved && saved.seed != null) || p.hasSeed;
       const dotCls = saved && saved.seed != null ? "saved" : (hasSeed ? "ready" : "todo");
-      const tag = saved && saved.seed != null ? "★" : (hasSeed ? "" : "?");
-      return `<button type="button" class="sg-preset-btn${active ? " on" : ""}" data-sg-preset="${U.esc(p.name)}" aria-pressed="${active ? "true" : "false"}">
-        <i class="sg-dot ${dotCls}"></i>${U.esc(p.name)}${tag ? ` <small>${tag}</small>` : ""}
+      const subTag = `Lv${p.level}`;
+      return `<button type="button" class="sg-preset-btn${active ? " on" : ""}" data-sg-preset="${U.esc(p.name)}" aria-pressed="${active ? "true" : "false"}" title="${U.esc(p.name)} · Lv${p.level} ${U.esc(p.curClass)}">
+        <i class="sg-dot ${dotCls}"></i><span>${U.esc(p.name)}</span><small>${U.esc(subTag)}</small>
       </button>`;
     }).join("");
+
+    // 2) 全 64 角色搜索与分组下拉（阵容置顶，其他按强度排序，支持搜英文/救世主别名）
+    const filteredChars = SL.filterStargazeChars(allChars, charMeta, sg.charQuery);
+    const charOptionLabel = it => {
+      const aliasTxt = it.alias ? ` / ${it.alias}` : "";
+      const tierTxt = it.strengthTier ? ` [${it.strengthTier}]` : "";
+      const lvTxt = it.inRoster && it.level ? ` · Lv${it.level} ${it.curClass}` : (it.enName ? ` · ${it.enName}` : "");
+      return `${it.name}${aliasTxt}${tierTxt}${lvTxt}`;
+    };
+    let charSelectHtml = "";
+    if (filteredChars.roster.length) {
+      charSelectHtml += `<optgroup label="★ 当前阵容已有角色 (${filteredChars.roster.length})">` +
+        filteredChars.roster.map(it => `<option value="${U.esc(it.name)}"${it.name === sg.charName ? " selected" : ""}>${U.esc(charOptionLabel(it))}</option>`).join("") +
+        `</optgroup>`;
+    }
+    if (filteredChars.others.length) {
+      charSelectHtml += `<optgroup label="全图鉴其他角色 (${filteredChars.others.length})">` +
+        filteredChars.others.map(it => `<option value="${U.esc(it.name)}"${it.name === sg.charName ? " selected" : ""}>${U.esc(charOptionLabel(it))}</option>`).join("") +
+        `</optgroup>`;
+    }
+    if (!charSelectHtml) {
+      charSelectHtml = `<option value="${U.esc(sg.charName)}" selected>无匹配（当前：${U.esc(sg.charName)}）</option>`;
+    }
+    // 搜索后展示快捷命中按钮（最多 8 个），点一下就能切到任意未入队角色！
+    const searchHitsHtml = (sg.charQuery || "").trim() ? `<div class="sg-search-hits">
+      ${filteredChars.totalMatched === 0
+        ? `<span class="hint">未找到包含「${U.esc(sg.charQuery)}」的角色</span>`
+        : [...filteredChars.roster, ...filteredChars.others].slice(0, 8).map(it => {
+            const on = it.name === sg.charName;
+            return `<button type="button" class="sg-quick-chip${on ? " on" : ""}" data-sg-preset="${U.esc(it.name)}">${it.inRoster ? "★ " : ""}${U.esc(it.name)}${it.alias ? `(${U.esc(it.alias)})` : ""}${it.strengthTier ? ` <small>${U.esc(it.strengthTier)}</small>` : ""}</button>`;
+          }).join("")}
+    </div>` : "";
+
+    // 3) 角色已有职业快捷条（阵容内角色一键切换已有职业）
+    const ownedClassChips = ownedClasses.length ? `<div class="sg-quick-strip">
+      <span class="hint">★ 阵容已有职业快捷切换：</span>
+      ${ownedClasses.map(cName => {
+        const on = cName === sg.curClass;
+        const mTag = classMeta[cName] && classMeta[cName].mount ? ` 🐎` : "";
+        return `<button type="button" class="sg-quick-chip${on ? " on" : ""}" data-sg-quick-cls="${U.esc(cName)}">${U.esc(cName)}${mTag}</button>`;
+      }).join("")}
+    </div>` : "";
+
+    // 4) 坐骑快捷条：阵容已有坐骑 + 当前职业若为骑乘职业时提供同类别热门坐骑一键配对
+    const mountQuickBtns = [];
+    for (const rm of rosterMounts) {
+      const on = sg.mountId === rm.id && sg.mountLevel === rm.bondLevel;
+      mountQuickBtns.push(`<button type="button" class="sg-quick-chip${on ? " on" : ""}" data-sg-quick-mount="${U.esc(rm.id)}" data-sg-quick-bond="${rm.bondLevel}">★ ${U.esc(rm.name)} Lv${rm.bondLevel} (${U.esc(rm.owner)})</button>`);
+    }
+    if (curReqMount) {
+      const matchMounts = Object.entries(gd.mounts || {})
+        .filter(([id, m]) => m && m.type === curReqMount && !rosterMounts.some(r => r.id === id) && (m.growthStages || []).some(st => st.some(v => v !== 0)))
+        .slice(0, 5);
+      for (const [mId, mObj] of matchMounts) {
+        const on = sg.mountId === mId;
+        mountQuickBtns.push(`<button type="button" class="sg-quick-chip${on ? " on" : ""}" data-sg-quick-mount="${U.esc(mId)}" data-sg-quick-bond="5">${U.esc(mObj.name)} Lv5</button>`);
+      }
+    }
+    if (sg.mountId) {
+      mountQuickBtns.push(`<button type="button" class="sg-quick-chip" data-sg-quick-mount="" data-sg-quick-bond="0">清除坐骑</button>`);
+    }
+    const mountQuickHtml = mountQuickBtns.length ? `<div class="sg-quick-strip">
+      <span class="hint">🐎 坐骑快捷选配：</span>${mountQuickBtns.join("")}
+    </div>` : "";
 
     // 期望候选数评估
     const est = SL.estimateExpectedCandidates(sg.observations, gd, sg.charName, {
       startLevel: sg.startLevel,
-      mountId: sg.mountId,
-      mountLevel: sg.mountLevel,
+      mountId: sg.mountId || "",
+      mountLevel: sg.mountLevel || 0,
+      mountByType: sg.mountByType,
     });
     const estTone = est.expectedCandidates <= 10 ? "ok" : (est.expectedCandidates <= 500 ? "soon" : "bad");
 
@@ -283,7 +459,6 @@
     const sv = sg.solver || {};
     const pct = sv.total > 0 ? Math.min(100, (sv.scanned / sv.total) * 100) : 0;
 
-    // 快速定位结果
     let locateHtml = "";
     if (sg.locateResult) {
       const lr = sg.locateResult;
@@ -316,7 +491,6 @@
       }
     }
 
-    // 全空间反推状态与命中列表
     let solverHtml = "";
     if (sv.running || sv.done || sv.error) {
       const statusTxt = sv.running
@@ -348,7 +522,6 @@
       </div>`;
     }
 
-    // 已本地保存的观星种子清单
     const savedKeys = Object.keys(savedMap);
     const savedBanner = savedKeys.length ? `<div class="sg-saved-bar">
       <b>💾 本机已保存的离线观星种子（${savedKeys.length} 人，已自动纳入离线同步包）：</b>
@@ -364,8 +537,9 @@
       </div>
     </div>` : "";
 
+    const curCharTitle = `${sg.charName}${curCharMeta.alias ? `（${curCharMeta.alias}）` : ""}${curCharMeta.strengthTier ? ` · ${curCharMeta.strengthTier}` : ""}`;
     const growthSummaryHtml = `<div class="sg-growth-row">
-      <span class="hint">个人成长率：</span>${STATS.map((s, i) => `<span>${s} <b>${personal[i]}%</b></span>`).join(" ")}
+      <span class="hint"><b>${U.esc(curCharTitle)}</b> 个人成长：</span>${STATS.map((s, i) => `<span>${s} <b>${personal[i]}%</b></span>`).join(" ")}
       ${effGrowth ? `<span class="sg-sep">｜</span><span class="hint">当前「${U.esc(sg.curClass)}」合计：</span>${STATS.map((s, i) => `<span>${s} <b>${effGrowth[i]}%</b></span>`).join(" ")}` : ""}
     </div>`;
 
@@ -375,35 +549,51 @@
           <h2>🔭 离线观星算乱数 &amp; 未来推演</h2>
           ${PM.renderCommentBtn(appState, "route:stargaze", "离线观星算乱数", { compact: true })}
         </div>
-        <p class="sg-hero-sub">纯浏览器本地 31 位 Xorshift128 引擎（与主规划器算法逐位一致），<b>断网也能 100% 运行</b>：已知种子可毫秒级定位是否错位并自由试算未来 1~40 级；新角色（如诺克裘拉、哥莱亚斯或任意 64 名角色）可直接多核并行反推 2³¹ 全空间 31 位成长种子，保存后自动进入「离线同步中心」。</p>
+        <p class="sg-hero-sub">支持全游戏 <b>${allChars.length} 名角色 × ${allClasses.length} 种职业（含贵族、特殊职与下马态）× ${Object.keys(gd.mounts || {}).length} 种坐骑（亲密 Lv1~5）</b> 100% 离线观星与推演；当前阵容内已有角色、职业与坐骑全部置顶一键直达。</p>
       </div>
 
       ${savedBanner}
 
       <section class="sg-panel" id="sec-sg-setup">
         <div class="sg-panel-hd">
-          <h3>1. 选择角色与当前参数</h3>
+          <h3>1. 选择角色、职业与坐骑</h3>
           <div class="sg-legend">
             <span><i class="sg-dot ready"></i>有预设种子</span>
             <span><i class="sg-dot todo"></i>待反推</span>
             <span><i class="sg-dot saved"></i>已本地保存</span>
           </div>
         </div>
-        <div class="sg-preset-bar" role="group" aria-label="快捷角色选择">${presetBtns}</div>
-        <div class="sg-form-grid">
-          <label class="sg-field">
-            <span>全部角色（64 人）</span>
-            <select class="sg-sel" data-sg-char>
-              ${allChars.map(nm => `<option value="${U.esc(nm)}"${nm === sg.charName ? " selected" : ""}>${U.esc(nm)}</option>`).join("")}
-            </select>
+
+        <div class="sg-roster-box">
+          <div class="sg-sub-lbl">★ 当前阵容（${presets.length} 人 · 一键载入当前等级、职业、坐骑与种子）</div>
+          <div class="sg-preset-bar" role="group" aria-label="当前阵容快捷选择">${presetBtns}</div>
+        </div>
+
+        <div class="sg-allchar-bar">
+          <label class="sg-field sg-search-field">
+            <span>🔍 搜索全图鉴 ${allChars.length} 名角色（支持中文 / 英文 / 别名如「救世主」）</span>
+            <div class="sg-search-wrap">
+              <input type="search" id="sgCharQuery" class="sg-in" value="${U.esc(sg.charQuery || "")}" placeholder="搜蕾达、凯伊、赛奥朵拉、救世主、安娜…" data-sg-char-q>
+              ${sg.charQuery ? `<button type="button" class="btn ghost sg-clr-btn" data-sg-char-q-clear>清空</button>` : ""}
+            </div>
           </label>
+          <label class="sg-field sg-char-sel-field">
+            <span>切换任意角色（当前匹配 ${filteredChars.totalMatched}/${allChars.length}）</span>
+            <select class="sg-sel" data-sg-char>${charSelectHtml}</select>
+          </label>
+        </div>
+        ${searchHitsHtml}
+
+        ${ownedClassChips}
+
+        <div class="sg-form-grid">
           <label class="sg-field">
             <span>起始等级</span>
             <input type="number" class="sg-in" min="1" max="99" value="${U.esc(sg.startLevel)}" data-sg-start-lv>
           </label>
           <label class="sg-field">
-            <span>默认职业</span>
-            <select class="sg-sel" data-sg-cur-cls>${renderClassOptions(allClasses, ownedClasses, sg.curClass)}</select>
+            <span>默认职业（全 ${allClasses.length} 职 · 已有置顶）</span>
+            <select class="sg-sel" data-sg-cur-cls>${renderGroupedClassOptions(allClasses, classMeta, ownedClasses, sg.curClass)}</select>
           </label>
           <label class="sg-field">
             <span>保底加点数</span>
@@ -414,8 +604,8 @@
             </select>
           </label>
           <label class="sg-field">
-            <span>坐骑（骑乘职业生效）</span>
-            <select class="sg-sel" data-sg-mount>${renderMountOptions(gd.mounts, sg.mountId)}</select>
+            <span>坐骑（全 ${Object.keys(gd.mounts || {}).length} 种 · 已有与匹配置顶）</span>
+            <select class="sg-sel" data-sg-mount>${renderGroupedMountOptions(gd.mounts, curReqMount, rosterMounts, sg.mountId || "")}</select>
           </label>
           <label class="sg-field">
             <span>坐骑亲密等级</span>
@@ -424,6 +614,9 @@
             </select>
           </label>
         </div>
+
+        ${mountQuickHtml}
+        <div class="sg-m-status">${renderMountCompatBadge(curMountCompat, sg.mountLevel)}</div>
 
         ${growthSummaryHtml}
 
@@ -448,9 +641,9 @@
           <h3>2. 观星记录录入 · 定位与离线反推种子</h3>
           <span class="sev ${estTone}">理论期望候选：${est.usableCount ? fmtNum(est.expectedCandidates) : "待录入"}</span>
         </div>
-        <p class="hint">${U.esc(est.recommendation)}（小技巧：同一等级切两个职业各观星一次，选「同级换职对照」不推进种子也能大幅压缩候选数！）</p>
+        <p class="hint">${U.esc(est.recommendation)}（支持全 86 职业及骑乘职业单行独立换坐骑；同一等级切两个职业或不同坐骑观星，选「同级换职对照」不推进种子也能大幅压缩候选数！）</p>
         <div class="sg-obs-list">
-          ${sg.observations.map((obs, idx) => renderObsCard(obs, idx, sg.observations.length, sg, gd, allClasses, ownedClasses)).join("")}
+          ${sg.observations.map((obs, idx) => renderObsCard(obs, idx, sg.observations.length, sg, gd, classMeta, rosterMounts, allClasses, ownedClasses)).join("")}
         </div>
         <div class="sg-obs-toolbar">
           <button type="button" class="btn" data-sg-obs-add="level">+ 加一级观星</button>
@@ -482,7 +675,7 @@
         ${solverHtml}
       </section>
 
-      ${renderForecastSection(sg, gd, allClasses, ownedClasses, weights)}
+      ${renderForecastSection(sg, gd, classMeta, rosterMounts, allClasses, ownedClasses, weights)}
     </section>`;
   }
 

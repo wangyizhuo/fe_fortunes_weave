@@ -1612,9 +1612,33 @@ class TestBrowserE2E(unittest.TestCase):
             timeout=15000,
         )
         self.assertGreaterEqual(page.locator("[data-sg-hits] .sg-hit-row").count(), 1, "断网 Web Worker 应命中至少 1 个诺克裘拉候选种子")
-        # 回到迪托利希验证「保存到离线同步包」
+
+        # 7.6) 验证支持全部非阵容角色 + 任意职业 + 任意坐骑观星（搜索「救世主」命中「伊修玛尔」，切换天翼兵+暗飞马，单条观测坐骑生效）
+        page.fill("#sgCharQuery", "救世主")
+        page.wait_for_timeout(120)
+        self.assertIn("伊修玛尔", page.inner_text(".sg-search-hits"), "搜索「救世主」应快速命中全图鉴角色「伊修玛尔」")
+        page.click('.sg-search-hits button[data-sg-preset="伊修玛尔"]')
+        page.wait_for_timeout(120)
+        page.select_option("[data-sg-cur-cls]", "天翼兵")
+        page.wait_for_timeout(100)
+        page.select_option("[data-sg-mount]", "RID_ダークペガサス")
+        page.wait_for_timeout(100)
+        self.assertIn("坐骑生效", page.inner_text(".sg-m-status"), "天翼兵配暗飞马应实时显示坐骑加成生效")
+        page.select_option('[data-sg-obs-cls="0"]', "天翼兵")
+        page.wait_for_timeout(100)
+        self.assertEqual(page.locator('[data-sg-obs-mount="0"]').count(), 1, "骑乘职业观星行应展示单条坐骑选择器")
+
+        # 回到阵容内角色「迪托利希」验证「全 86 职业最优」对比模式与「保存到离线同步包」
         page.click('button[data-sg-preset="迪托利希"]')
         page.wait_for_timeout(120)
+        page.click('button[data-sg-cmp-mode="all"]')
+        page.wait_for_timeout(150)
+        self.assertIn("86 职业", page.inner_text("#sec-sg-forecast"), "切到全86职业对比模式后应覆盖全部职业池")
+        self.assertLessEqual(
+            page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth"),
+            1,
+            "全86职业对比模式下 390px 不应横向溢出",
+        )
         page.click("[data-sg-save-local]")
         page.wait_for_timeout(120)
         self.assertIn("待同步 1", page.inner_text("#offlineBtn"), "保存离线观星记录后顶部按钮应实时显示待同步数")

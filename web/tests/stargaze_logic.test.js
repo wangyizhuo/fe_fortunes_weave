@@ -165,3 +165,101 @@ test("estimateExpectedCandidates 随观星步数增加单调收敛", () => {
   assert.ok(e1.expectedCandidates > 100000);
   assert.ok(e5.expectedCandidates < 100);
 });
+
+test("非阵容角色支持每条观星独立切换职业与坐骑（含战车×2/飞马/欧鲁尼乌斯）并精确反推种子", () => {
+  const targetSeed = 812345;
+  const s1 = SL.nextSeed(targetSeed);
+  const gChariot = SL.calcEffectiveGrowth(gd, "蕾达", "战车兵", 25, "RID_ロシナン", 4);
+  const gPeg = SL.calcEffectiveGrowth(gd, "蕾达", "天翼兵", 25, "RID_ダークペガサス", 5);
+  const gOst = SL.calcEffectiveGrowth(gd, "蕾达", "飞鸵兵", 26, "RID_赤羽のメガニウス", 5);
+
+  const obs = [
+    { cls: "战车兵", lv: 25, mountId: "RID_ロシナン", mountLevel: 4, gains: SL.levelUp(targetSeed, gChariot, 2).gains },
+    { cls: "天翼兵", lv: 25, mountId: "RID_ダークペガサス", mountLevel: 5, sameSeedAsPrev: true, gains: SL.levelUp(targetSeed, gPeg, 2).gains },
+    { cls: "飞鸵兵", lv: 26, mountId: "RID_赤羽のメガニウス", mountLevel: 5, gains: SL.levelUp(s1, gOst, 2).gains },
+  ];
+
+  const prepared = SL.prepareSolveSteps(obs, gd, "蕾达", { startLevel: 25, minStats: 2 });
+  assert.deepEqual(prepared[0].growths, gChariot);
+  assert.deepEqual(prepared[1].growths, gPeg);
+  assert.deepEqual(prepared[2].growths, gOst);
+
+  const hits = SL.searchSeedRange(810000, 815000, prepared, 2, 0, 10);
+  assert.ok(hits.some(h => h.seed === targetSeed && h.mismatches === 0));
+});
+
+test("checkMountCompatibility 与 forecastSeeds 支持按坐骑类别 mountByType 及单步覆盖", () => {
+  const cMatch = SL.checkMountCompatibility(gd, "战车兵", "RID_ロシナン", 4);
+  assert.equal(cMatch.status, "matched");
+  assert.equal(cMatch.mountX, 2);
+  assert.match(cMatch.bonusText, /HP\+10%/);
+
+  const cMis = SL.checkMountCompatibility(gd, "天翼兵", "RID_ロシナン", 4);
+  assert.equal(cMis.status, "mismatch");
+  assert.equal(cMis.reqType, "飞马");
+
+  const cFoot = SL.checkMountCompatibility(gd, "剑客", "RID_ロシナン", 4);
+  assert.equal(cFoot.status, "foot");
+
+  const rows = SL.forecastSeeds(325626779, gd, "蕾达", {
+    stepsCount: 3,
+    startLevel: 25,
+    defaultClass: "战车兵",
+    compareClasses: ["战车兵", "天翼兵", "战象兵"],
+    mountByType: {
+      马: { id: "RID_ロシナン", level: 4 },
+      飞马: { id: "RID_ダークペガサス", level: 5 },
+      战象: { id: "RID_ダグザンゾウ", level: 5 },
+    },
+    stepOverrides: {
+      1: { cls: "天翼兵", mountId: "RID_ファルコン", mountLevel: 5 },
+    },
+  });
+  assert.equal(rows[0].mountId, "RID_ロシナン");
+  assert.equal(rows[0].mountCompat.status, "matched");
+  assert.equal(rows[1].cls, "天翼兵");
+  assert.equal(rows[1].mountId, "RID_ファルコン");
+  assert.equal(rows[1].mountLevel, 5);
+});
+
+test("filterStargazeChars、groupClassesForPicker、groupMountsForPicker 与 resolveCompareClasses 保证阵容内优先且覆盖全图鉴", () => {
+  const charMeta = {
+    迪托利希: { inRoster: true, hasSeed: true, strengthTier: "S", enName: "Dietrich" },
+    伊修玛尔: { inRoster: false, hasSeed: false, strengthTier: "SS", alias: "救世主", enName: "Eshmel" },
+    蕾达: { inRoster: false, hasSeed: false, strengthTier: "SS", enName: "Leda" },
+    安娜: { inRoster: false, hasSeed: false, strengthTier: "", enName: "" },
+  };
+  const allRes = SL.filterStargazeChars(Object.keys(charMeta), charMeta, "");
+  assert.deepEqual(allRes.roster.map(x => x.name), ["迪托利希"]);
+  assert.equal(allRes.others.length, 3);
+  assert.equal(allRes.others[0].strengthTier, "SS");
+
+  const aliasHit = SL.filterStargazeChars(Object.keys(charMeta), charMeta, "救世主");
+  assert.equal(aliasHit.totalMatched, 1);
+  assert.equal(aliasHit.others[0].name, "伊修玛尔");
+
+  const classMeta = {
+    平民: { tier: "基础", mount: "", mountX: 1, dismounted: false },
+    剑客: { tier: "中级", mount: "", mountX: 1, dismounted: false },
+    战车兵: { tier: "中级", mount: "马", mountX: 2, dismounted: false },
+    天翼兵: { tier: "中级", mount: "飞马", mountX: 1, dismounted: false },
+    圣天翼兵: { tier: "最上级", mount: "飞马", mountX: 1, dismounted: false },
+    "战车兵（下马）": { tier: "下马", mount: "", mountX: 1, dismounted: true },
+  };
+  const clsGroups = SL.groupClassesForPicker(Object.keys(classMeta), classMeta, ["剑客", "平民"]);
+  assert.equal(clsGroups[0].key, "owned");
+  assert.deepEqual(clsGroups[0].items.map(x => x.name), ["剑客", "平民"]);
+  assert.ok(clsGroups.some(g => g.key === "下马"));
+
+  const mGroups = SL.groupMountsForPicker(gd.mounts, "飞马", [{ id: "RID_ロシナン", name: "罗西南", type: "马", bondLevel: 4, owner: "伊欧" }]);
+  assert.equal(mGroups[0].key, "roster");
+  assert.equal(mGroups[0].items[0].name, "罗西南");
+  assert.equal(mGroups[1].key, "match:飞马");
+  assert.ok(mGroups[1].items.every(x => x.type === "飞马"));
+
+  const mountedPool = SL.resolveCompareClasses("mounted", Object.keys(classMeta), classMeta, ["平民"], "剑客", []);
+  assert.ok(mountedPool.includes("战车兵") && mountedPool.includes("天翼兵") && mountedPool.includes("圣天翼兵"));
+  const allPool = SL.resolveCompareClasses("all", Object.keys(classMeta), classMeta, ["平民"], "剑客", []);
+  assert.equal(allPool.length, Object.keys(classMeta).length);
+});
+
