@@ -290,7 +290,22 @@
       positionHoverCard(pinEl);
     }
 
-    function applyZoomOnSvg(svg, factor, clientX, clientY) {
+    function getMapTarget(el) {
+      if (!el || !el.closest) return null;
+      const expWrap = el.closest("#expCanvasWrap");
+      if (expWrap) {
+        const svg = expWrap.querySelector("#expMapSvg");
+        return svg ? { wrap: expWrap, svg, stateKey: "exploreViewBox", pinSel: "[data-exp-pin]" } : null;
+      }
+      const chWrap = el.closest("#chCanvasWrap");
+      if (chWrap) {
+        const svg = chWrap.querySelector("#chMapSvg");
+        return svg ? { wrap: chWrap, svg, stateKey: "chapterViewBox", pinSel: "[data-chp-pin]" } : null;
+      }
+      return null;
+    }
+
+    function applyZoomOnSvg(svg, factor, clientX, clientY, stateKey) {
       if (!svg) return;
       const rect = svg.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -301,19 +316,19 @@
       const ry = clientY != null ? (clientY - rect.top) / rect.height : 0.5;
       const nextVb = EL.zoomViewBoxAtPoint(vb, factor, rx, ry, mw, mh);
       svg.setAttribute("viewBox", nextVb.join(" "));
-      store.state.exploreViewBox = nextVb;
+      store.state[stateKey || "exploreViewBox"] = nextVb;
       if (hoverAnchor && !hoverEl.hidden) positionHoverCard(hoverAnchor);
     }
 
     // 2) Hover 展开卡片（支持鼠标与键盘聚焦，且允许鼠标移入卡片内点外链）
     viewEl.addEventListener("mouseover", e => {
-      if (e.target.closest("#expCanvasWrap")) pointerInMap = true;
+      if (getMapTarget(e.target)) pointerInMap = true;
       const pin = e.target.closest("[data-exp-pin]");
       if (pin) showPinHover(pin);
     });
     viewEl.addEventListener("mouseout", e => {
-      const wrap = e.target.closest("#expCanvasWrap");
-      if (wrap && (!e.relatedTarget || !wrap.contains(e.relatedTarget))) {
+      const mt = getMapTarget(e.target);
+      if (mt && (!e.relatedTarget || !mt.wrap.contains(e.relatedTarget))) {
         pointerInMap = false;
       }
       const pin = e.target.closest("[data-exp-pin]");
@@ -345,43 +360,40 @@
 
     // 3) 仅缩放地图、不缩放整页：触控板捏合 / Ctrl+滚轮（wheel + ctrlKey/metaKey）
     viewEl.addEventListener("wheel", e => {
-      const wrap = e.target.closest("#expCanvasWrap");
-      if (!wrap) return;
+      const mt = getMapTarget(e.target);
+      if (!mt) return;
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         e.stopPropagation();
-        const svg = wrap.querySelector("#expMapSvg");
         const clamped = Math.max(-35, Math.min(35, e.deltaY));
         const factor = Math.exp(clamped * 0.012);
-        applyZoomOnSvg(svg, factor, e.clientX, e.clientY);
+        applyZoomOnSvg(mt.svg, factor, e.clientX, e.clientY, mt.stateKey);
       }
     }, { passive: false });
 
     // Safari 触控板双指捏合手势（阻止整页缩放，仅缩放地图）
+    let gestureStateKey = "exploreViewBox";
     viewEl.addEventListener("gesturestart", e => {
-      const wrap = e.target.closest("#expCanvasWrap");
-      if (!wrap) return;
+      const mt = getMapTarget(e.target);
+      if (!mt) return;
       e.preventDefault();
-      const svg = wrap.querySelector("#expMapSvg");
-      if (!svg) return;
-      const rect = svg.getBoundingClientRect();
-      gestureBaseVb = (svg.getAttribute("viewBox") || "210 230 2900 2100").split(/\s+/).map(Number);
+      const rect = mt.svg.getBoundingClientRect();
+      gestureStateKey = mt.stateKey;
+      gestureBaseVb = (mt.svg.getAttribute("viewBox") || "210 230 2900 2100").split(/\s+/).map(Number);
       gestureRel = {
         rx: rect.width && e.clientX != null ? (e.clientX - rect.left) / rect.width : 0.5,
         ry: rect.height && e.clientY != null ? (e.clientY - rect.top) / rect.height : 0.5,
       };
     }, { passive: false });
     viewEl.addEventListener("gesturechange", e => {
-      const wrap = e.target.closest("#expCanvasWrap");
-      if (!wrap || !gestureBaseVb) return;
+      const mt = getMapTarget(e.target);
+      if (!mt || !gestureBaseVb || !e.scale) return;
       e.preventDefault();
-      const svg = wrap.querySelector("#expMapSvg");
-      if (!svg || !e.scale) return;
-      const mw = Number(svg.dataset.mapW) || 3328;
-      const mh = Number(svg.dataset.mapH) || 2560;
+      const mw = Number(mt.svg.dataset.mapW) || 3328;
+      const mh = Number(mt.svg.dataset.mapH) || 2560;
       const nextVb = EL.zoomViewBoxAtPoint(gestureBaseVb, 1 / e.scale, gestureRel.rx, gestureRel.ry, mw, mh);
-      svg.setAttribute("viewBox", nextVb.join(" "));
-      store.state.exploreViewBox = nextVb;
+      mt.svg.setAttribute("viewBox", nextVb.join(" "));
+      store.state[gestureStateKey] = nextVb;
     }, { passive: false });
     viewEl.addEventListener("gestureend", e => {
       if (gestureBaseVb) {
@@ -392,19 +404,18 @@
 
     // 移动端双指触控捏合缩放（阻止整页缩放，仅缩放地图）
     viewEl.addEventListener("touchstart", e => {
-      const wrap = e.target.closest("#expCanvasWrap");
-      if (!wrap || e.touches.length !== 2) return;
+      const mt = getMapTarget(e.target);
+      if (!mt || e.touches.length !== 2) return;
       e.preventDefault();
       dragState = null;
       hideHoverCardNow();
-      const svg = wrap.querySelector("#expMapSvg");
-      if (!svg) return;
       const t0 = e.touches[0], t1 = e.touches[1];
       const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY) || 1;
       pinchState = {
-        svg,
+        svg: mt.svg,
+        stateKey: mt.stateKey,
         startDist: dist,
-        startVb: (svg.getAttribute("viewBox") || "210 230 2900 2100").split(/\s+/).map(Number),
+        startVb: (mt.svg.getAttribute("viewBox") || "210 230 2900 2100").split(/\s+/).map(Number),
       };
     }, { passive: false });
     viewEl.addEventListener("touchmove", e => {
@@ -423,7 +434,7 @@
       const factor = pinchState.startDist / dist;
       const nextVb = EL.zoomViewBoxAtPoint(pinchState.startVb, factor, rx, ry, mw, mh);
       pinchState.svg.setAttribute("viewBox", nextVb.join(" "));
-      store.state.exploreViewBox = nextVb;
+      store.state[pinchState.stateKey] = nextVb;
     }, { passive: false });
     viewEl.addEventListener("touchend", e => {
       if (pinchState && e.touches.length < 2) pinchState = null;
@@ -432,46 +443,44 @@
     // 键盘 Ctrl/Cmd + (+ / - / 0) 当指针在地图内时仅缩放地图、不缩放整页
     document.addEventListener("keydown", e => {
       if (!pointerInMap || !(e.ctrlKey || e.metaKey)) return;
-      const svg = document.getElementById("expMapSvg");
+      const svg = document.getElementById("chMapSvg") || document.getElementById("expMapSvg");
       if (!svg) return;
+      const stateKey = svg.id === "chMapSvg" ? "chapterViewBox" : "exploreViewBox";
       if (e.key === "+" || e.key === "=" || e.key === "-" || e.key === "_" || e.key === "0") {
         e.preventDefault();
         if (e.key === "0") {
           const data = getExploreData();
           const defVb = (data && data.defaultViewBox) || [210, 230, 2900, 2100];
           svg.setAttribute("viewBox", defVb.join(" "));
-          store.state.exploreViewBox = defVb.slice();
+          store.state[stateKey] = defVb.slice();
         } else {
-          applyZoomOnSvg(svg, (e.key === "+" || e.key === "=") ? 0.72 : 1.38, null, null);
+          applyZoomOnSvg(svg, (e.key === "+" || e.key === "=") ? 0.72 : 1.38, null, null, stateKey);
         }
       }
     });
 
     // 双击地图空白处放大
     viewEl.addEventListener("dblclick", e => {
-      const wrap = e.target.closest("#expCanvasWrap");
-      if (!wrap || e.target.closest("[data-exp-pin]")) return;
-      const svg = wrap.querySelector("#expMapSvg");
-      applyZoomOnSvg(svg, 0.72, e.clientX, e.clientY);
+      const mt = getMapTarget(e.target);
+      if (!mt || e.target.closest(mt.pinSel)) return;
+      applyZoomOnSvg(mt.svg, 0.72, e.clientX, e.clientY, mt.stateKey);
     });
 
     // 4) 鼠标/单指拖拽平移
     viewEl.addEventListener("pointerdown", e => {
-      const wrap = e.target.closest("#expCanvasWrap");
-      if (!wrap || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("[data-exp-pin]")) return;
-      const svg = wrap.querySelector("#expMapSvg");
-      if (!svg) return;
-      const vb = (svg.getAttribute("viewBox") || "210 230 2900 2100").split(/\s+/).map(Number);
-      const mw = Number(svg.dataset.mapW) || 3328;
+      const mt = getMapTarget(e.target);
+      if (!mt || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest(mt.pinSel)) return;
+      const vb = (mt.svg.getAttribute("viewBox") || "210 230 2900 2100").split(/\s+/).map(Number);
+      const mw = Number(mt.svg.dataset.mapW) || 3328;
       // 触控未放大时不抢占手势，保证手机端正常上下滚屏；放大后支持单指拖动平移
       if (e.pointerType === "touch" && vb[2] >= mw * 0.86) return;
-      const rect = svg.getBoundingClientRect();
+      const rect = mt.svg.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       hideHoverCardNow();
-      dragState = { wrap, svg, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, vb, rect, moved: false };
-      wrap.classList.add("dragging");
-      if (wrap.setPointerCapture) {
-        try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+      dragState = { wrap: mt.wrap, svg: mt.svg, stateKey: mt.stateKey, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, vb, rect, moved: false };
+      mt.wrap.classList.add("dragging");
+      if (mt.wrap.setPointerCapture) {
+        try { mt.wrap.setPointerCapture(e.pointerId); } catch (_) {}
       }
     });
     document.addEventListener("pointermove", e => {
@@ -486,7 +495,7 @@
       const ny = Math.max(0, Math.min(mh - vh, vy - (dyPx / dragState.rect.height) * vh));
       const nextVb = [Math.round(nx), Math.round(ny), Math.round(vw), Math.round(vh)];
       dragState.svg.setAttribute("viewBox", nextVb.join(" "));
-      store.state.exploreViewBox = nextVb;
+      store.state[dragState.stateKey] = nextVb;
     });
     const endDrag = e => {
       if (!dragState || (e && e.pointerId != null && e.pointerId !== dragState.pointerId)) return;
@@ -497,10 +506,55 @@
     document.addEventListener("pointercancel", endDrag);
   }
 
+  async function exportChapterHtml(exploreData, state, render) {
+    const CL = root.FE && root.FE.chapterLogic;
+    const cp = exploreData && exploreData.chapterPlan;
+    if (!CL || !cp) return;
+    let imgDataUrl = (exploreData && exploreData.mapImage) || "./assets/world_map.jpg";
+    try {
+      const img = await loadImageEl(imgDataUrl);
+      const cv = document.createElement("canvas");
+      cv.width = img.naturalWidth || 1664;
+      cv.height = img.naturalHeight || 1280;
+      cv.getContext("2d").drawImage(img, 0, 0);
+      imgDataUrl = cv.toDataURL("image/jpeg", 0.82);
+    } catch (_) {}
+    const nodes = CL.filterChapterNodes(cp.mapNodes || [], {
+      phase: state.chapterPhase || "all",
+      kind: state.chapterKind || "all",
+      query: state.chapterQuery || "",
+      hideDone: !!state.chapterHideDone,
+      doneMap: state.chapterDone || {},
+    });
+    const segments = state.chapterShowRoutes !== false
+      ? CL.filterChapterSegments(cp.routeSegments || [], nodes, state.chapterPhase || "all")
+      : [];
+    const routeObj = (exploreData && exploreData.routes && exploreData.routes[cp.routeKey || "dietrich"]) || {};
+    const html = CL.buildChapterStandaloneMapHtml({
+      chapterPlan: cp,
+      title: `万紫千红 · ${cp.routeName}${cp.title}路线地图`,
+      mapImageDataUrl: imgDataUrl,
+      mapWidth: (exploreData && exploreData.mapWidth) || 3328,
+      mapHeight: (exploreData && exploreData.mapHeight) || 2560,
+      viewBox: state.chapterViewBox || (exploreData && exploreData.defaultViewBox),
+      nodes,
+      segments,
+      stations: state.chapterShowStations !== false ? (routeObj.stations || []) : [],
+      doneMap: state.chapterDone || {},
+    });
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    triggerDownload(url, `万紫千红-${cp.title}-路线地图.html`);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    state.chapterFeedback = `✓ 已导出离线独立章节路线地图 HTML（含高清底图与 ${nodes.length} 处关键点）`;
+    render();
+  }
+
   root.FE.ui.exploreMap = {
     getExploreExportContext,
     exportExplorePng,
     exportExploreHtml,
+    exportChapterHtml,
     bindExploreMapInteraction,
   };
 })(window);

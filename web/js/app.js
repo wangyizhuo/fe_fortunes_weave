@@ -3,6 +3,7 @@
   const U = root.FE.utils;
   const RL = root.FE.routeLogic;
   const EL = root.FE.exploreLogic;
+  const CHL = root.FE.chapterLogic;
   const LL = root.FE.linksLogic;
   const CLS = root.FE.classesLogic;
   const PM = root.FE.ui.planMode;
@@ -10,7 +11,7 @@
   const EM = root.FE.ui.exploreMap;
 
   const ROUTE_VIEWS = PM.ROUTE_VIEWS;
-  const ALL_VIEWS = [...ROUTE_VIEWS, "meal", "explore", "items", "classes", "skills", "chars"];
+  const ALL_VIEWS = [...ROUTE_VIEWS, "meal", "chapter", "explore", "items", "classes", "skills", "chars"];
 
   let MANIFEST = null;
   let DATA = { affinity: null, items: null, explore: null, classes: null, skills: null, route: null };
@@ -38,7 +39,7 @@
   function domainOf(v) {
     if (v === "meal") return "affinity";
     if (v === "items") return "items";
-    if (v === "explore") return "explore";
+    if (v === "explore" || v === "chapter") return "explore";
     if (v === "classes") return "classes";
     if (v === "skills") return "skills";
     if (v === "chars") return "chars";
@@ -192,6 +193,14 @@
       el.setAttribute("aria-current", el.dataset.v === view ? "page" : "false");
     });
 
+    const exploreTabs = document.getElementById("exploreTabs");
+    if (exploreTabs) {
+      exploreTabs.hidden = dom !== "explore";
+      exploreTabs.querySelectorAll("a").forEach(el => {
+        el.setAttribute("aria-current", el.dataset.v === view ? "page" : "false");
+      });
+    }
+
     const chars = (DATA.route && DATA.route.chars) || [];
     const whoEl = document.getElementById("who");
     whoEl.hidden = dom !== "route" || view === "stargaze";
@@ -242,6 +251,7 @@
     let html = "";
     if (view === "meal") html = V.renderAffinityView(DATA.affinity, store.state, ctx);
     else if (view === "items") html = V.renderItemsView(DATA.items, store.state, ctx);
+    else if (view === "chapter") html = V.renderChapterView(DATA.explore, store.state, ctx);
     else if (view === "explore") html = V.renderExploreView(DATA.explore, store.state, ctx);
     else if (view === "classes") html = V.renderClassesView(DATA.classes, store.state, ctx);
     else if (view === "skills") html = V.renderSkillsView(DATA.skills, store.state, ctx);
@@ -362,6 +372,10 @@
       render();
     } else if (target.matches("[data-exp-q]")) {
       store.state.exploreQuery = target.value;
+      render();
+    } else if (target.matches("[data-chp-q]")) {
+      store.state.chapterQuery = target.value;
+      store.state.chapterFeedback = "";
       render();
     } else if (target.matches("[data-cls-q]")) {
       clearEntityFocusFor("classes");
@@ -755,6 +769,152 @@
       }
       if (e.target.closest("[data-exp-html]") && DATA.explore) {
         EM.exportExploreHtml(DATA.explore, store.state, render);
+        return;
+      }
+
+      // --- 当前章节规划（文字版 + 地图版）交互 ---
+      const chpMode = e.target.closest("[data-chp-mode]");
+      if (chpMode) {
+        store.state.chapterMode = chpMode.dataset.chpMode || "both";
+        store.state.chapterFeedback = "";
+        render();
+        return;
+      }
+      const chpPhase = e.target.closest("[data-chp-phase]");
+      if (chpPhase && DATA.explore && DATA.explore.chapterPlan) {
+        const ph = chpPhase.dataset.chpPhase || "all";
+        store.state.chapterPhase = ph;
+        store.state.chapterSelectedId = "";
+        store.state.chapterFeedback = "";
+        const cp = DATA.explore.chapterPlan;
+        const mw = DATA.explore.mapWidth || 3328;
+        const mh = DATA.explore.mapHeight || 2560;
+        const defVb = DATA.explore.defaultViewBox || [210, 230, 2900, 2100];
+        if (ph === "all") {
+          store.state.chapterViewBox = defVb.slice();
+        } else {
+          const matched = CHL.filterChapterNodes(cp.mapNodes || [], {
+            phase: ph,
+            kind: store.state.chapterKind,
+            query: store.state.chapterQuery,
+            hideDone: store.state.chapterHideDone,
+            doneMap: store.state.chapterDone,
+          });
+          store.state.chapterViewBox = CHL.computeChapterFitViewBox(matched, defVb, mw, mh);
+        }
+        render();
+        return;
+      }
+      const chpKind = e.target.closest("[data-chp-kind]");
+      if (chpKind) {
+        store.state.chapterKind = chpKind.dataset.chpKind || "all";
+        store.state.chapterFeedback = "";
+        render();
+        return;
+      }
+      const chpPin = e.target.closest("[data-chp-pin]");
+      if (chpPin) {
+        store.state.chapterSelectedId = chpPin.dataset.chpPin || "";
+        render();
+        return;
+      }
+      const chpRow = e.target.closest("tr[data-chp-row]");
+      if (chpRow && !e.target.closest("a,button,input,label")) {
+        store.state.chapterSelectedId = chpRow.dataset.chpRow || "";
+        render();
+        return;
+      }
+      const chpFocus = e.target.closest("[data-chp-focus],[data-chp-jump]");
+      if (chpFocus && DATA.explore && DATA.explore.chapterPlan) {
+        const isJump = chpFocus.hasAttribute("data-chp-jump");
+        const nid = chpFocus.dataset.chpJump || chpFocus.dataset.chpFocus || "";
+        const cp = DATA.explore.chapterPlan;
+        const nd = (cp.mapNodes || []).find(n => n.id === nid);
+        if (nd) {
+          if (isJump && store.state.chapterMode === "text") {
+            store.state.chapterMode = "both";
+          }
+          const visibleNow = CHL.filterChapterNodes(cp.mapNodes || [], {
+            phase: store.state.chapterPhase,
+            kind: store.state.chapterKind,
+            query: store.state.chapterQuery,
+            hideDone: store.state.chapterHideDone,
+            doneMap: store.state.chapterDone,
+          });
+          if (!visibleNow.some(n => n.id === nid)) {
+            store.state.chapterPhase = "all";
+            store.state.chapterKind = "all";
+            store.state.chapterQuery = "";
+            store.state.chapterHideDone = false;
+          }
+          store.state.chapterSelectedId = nid;
+          const mw = DATA.explore.mapWidth || 3328;
+          const mh = DATA.explore.mapHeight || 2560;
+          const zw = 1150, zh = 860;
+          store.state.chapterViewBox = [
+            Math.max(0, Math.min(mw - zw, Math.round(nd.x - zw / 2))),
+            Math.max(0, Math.min(mh - zh, Math.round(nd.y - zh / 2))),
+            zw,
+            zh,
+          ];
+          render();
+          const stg = document.getElementById("chCanvasWrap");
+          if (stg) stg.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return;
+      }
+      const chpZoom = e.target.closest("[data-chp-zoom]");
+      if (chpZoom && DATA.explore && DATA.explore.chapterPlan) {
+        const act = chpZoom.dataset.chpZoom;
+        const mw = DATA.explore.mapWidth || 3328;
+        const mh = DATA.explore.mapHeight || 2560;
+        const defVb = DATA.explore.defaultViewBox || [210, 230, 2900, 2100];
+        const cur = Array.isArray(store.state.chapterViewBox) ? store.state.chapterViewBox : defVb;
+        if (act === "reset") {
+          store.state.chapterViewBox = defVb.slice();
+        } else if (act === "fit") {
+          const matched = CHL.filterChapterNodes(DATA.explore.chapterPlan.mapNodes || [], {
+            phase: store.state.chapterPhase,
+            kind: store.state.chapterKind,
+            query: store.state.chapterQuery,
+            hideDone: store.state.chapterHideDone,
+            doneMap: store.state.chapterDone,
+          });
+          store.state.chapterViewBox = CHL.computeChapterFitViewBox(matched, defVb, mw, mh);
+        } else {
+          const factor = act === "in" ? 0.72 : 1.38;
+          const nw = Math.max(520, Math.min(mw, Math.round(cur[2] * factor)));
+          const nh = Math.max(400, Math.min(mh, Math.round(cur[3] * factor)));
+          const cx = cur[0] + cur[2] / 2;
+          const cy = cur[1] + cur[3] / 2;
+          store.state.chapterViewBox = [
+            Math.max(0, Math.min(mw - nw, Math.round(cx - nw / 2))),
+            Math.max(0, Math.min(mh - nh, Math.round(cy - nh / 2))),
+            nw,
+            nh,
+          ];
+        }
+        render();
+        return;
+      }
+      if (e.target.closest("[data-chp-copy-md]") && DATA.explore && DATA.explore.chapterPlan) {
+        const md = CHL.buildChapterPlainText(DATA.explore.chapterPlan, store.state.chapterDone || {});
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).then(() => {
+            store.state.chapterFeedback = "✓ 已复制当前章节文字版规划清单（Markdown 格式，可直接粘贴到备忘录）";
+            render();
+          }).catch(() => {
+            store.state.chapterFeedback = "复制失败，请手动选中文字版内容复制";
+            render();
+          });
+        } else {
+          store.state.chapterFeedback = "当前环境不支持自动剪贴板，请直接查看下方文字版";
+          render();
+        }
+        return;
+      }
+      if (e.target.closest("[data-chp-export-html]") && DATA.explore && DATA.explore.chapterPlan) {
+        EM.exportChapterHtml(DATA.explore, store.state, render);
         return;
       }
 
@@ -1304,6 +1464,20 @@
           nextChecked: e.target.checked,
           scope: e.target.dataset.visitScope || "table",
         };
+        render();
+        return;
+      }
+      if (e.target.matches("[data-chp-opt]")) {
+        const opt = e.target.dataset.chpOpt;
+        if (opt === "routes") store.state.chapterShowRoutes = e.target.checked;
+        else if (opt === "labels") store.state.chapterShowLabels = e.target.checked;
+        else if (opt === "stations") store.state.chapterShowStations = e.target.checked;
+        else if (opt === "hideDone") store.state.chapterHideDone = e.target.checked;
+        render();
+        return;
+      }
+      if (e.target.matches("[data-chp-done]")) {
+        store.setChapterDone(e.target.dataset.chpDone, e.target.checked);
         render();
         return;
       }

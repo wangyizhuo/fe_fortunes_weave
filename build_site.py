@@ -51,9 +51,12 @@ MODULE_INPUT_PATHS: dict[str, tuple[str, ...]] = {
     "items": ("config/items_config.json", "config/weapon_tier_ref.json", "dietrich/shops-src", "modules/items"),
     "explore": (
         "config/explore_config.json",
+        "config/chapter_plan.json",
         "config/explore_map_ref.json",
         "config/weapon_tier_ref.json",
         "config/route_config.json",
+        "meals/meal_config.json",
+        "meals/diet_tab.json",
         "modules/explore",
     ),
     "classes": (

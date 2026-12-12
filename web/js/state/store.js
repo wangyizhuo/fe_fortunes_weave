@@ -77,6 +77,18 @@
       exploreSelectedId: "",
       exploreViewBox: null,
       exploreFeedback: "",
+      chapterDone: {},
+      chapterMode: "both", // both | map | text
+      chapterPhase: "all",
+      chapterKind: "all",
+      chapterQuery: "",
+      chapterSelectedId: "",
+      chapterViewBox: null,
+      chapterShowRoutes: true,
+      chapterShowLabels: true,
+      chapterShowStations: true,
+      chapterHideDone: false,
+      chapterFeedback: "",
       copyFeedback: "",
       stargazeSaved: {},
       db: null,
@@ -96,6 +108,7 @@
             routePicks: state.routePicks,
             planComments: state.planComments,
             exploreVisited: state.exploreVisited,
+            chapterDone: state.chapterDone,
             stargazeSaved: state.stargazeSaved,
           })
         );
@@ -112,6 +125,7 @@
         state.routePicks = v.routePicks || {};
         state.planComments = Array.isArray(v.planComments) ? v.planComments : [];
         state.exploreVisited = (v.exploreVisited && typeof v.exploreVisited === "object") ? v.exploreVisited : {};
+        state.chapterDone = (v.chapterDone && typeof v.chapterDone === "object") ? v.chapterDone : {};
         state.stargazeSaved = (v.stargazeSaved && typeof v.stargazeSaved === "object") ? v.stargazeSaved : {};
       } catch (_) {}
     }
@@ -355,6 +369,14 @@
       saveLocal();
     }
 
+    function setChapterDone(key, checked) {
+      if (!key) return;
+      state.chapterDone = { ...(state.chapterDone || {}) };
+      if (checked) state.chapterDone[key] = true;
+      else delete state.chapterDone[key];
+      saveLocal();
+    }
+
     function saveStargaze(charName, entry) {
       if (!charName || !entry || typeof entry !== "object") return;
       state.stargazeSaved = {
@@ -384,12 +406,14 @@
         state.routePicks = { ...(backupData.routePicks || {}) };
         state.planComments = Array.isArray(backupData.planComments) ? [...backupData.planComments] : [];
         state.exploreVisited = { ...(backupData.exploreVisited || {}) };
+        state.chapterDone = { ...(backupData.chapterDone || {}) };
         state.stargazeSaved = { ...(backupData.stargazeSaved || {}) };
       } else {
         state.prog = { ...(state.prog || {}), ...(backupData.prog || {}) };
         state.info = { ...(state.info || {}), ...(backupData.info || {}) };
         state.routePicks = { ...(state.routePicks || {}), ...(backupData.routePicks || {}) };
         state.exploreVisited = { ...(state.exploreVisited || {}), ...(backupData.exploreVisited || {}) };
+        state.chapterDone = { ...(state.chapterDone || {}), ...(backupData.chapterDone || {}) };
         state.stargazeSaved = { ...(state.stargazeSaved || {}), ...(backupData.stargazeSaved || {}) };
         const existingComments = Array.isArray(state.planComments) ? state.planComments : [];
         const incomingComments = Array.isArray(backupData.planComments) ? backupData.planComments : [];
@@ -412,7 +436,7 @@
       state, loadLocal, reconcileSnapshot, loadFocus, setFocus, setProg, setCharInfo,
       setRoutePick, clearRoutePick, resetAllRoutePicks,
       addPlanComment, updatePlanComment, toggleResolvePlanComment, deletePlanComment, clearAllPlanComments,
-      setExploreVisited, saveStargaze, deleteStargaze, importBackupState,
+      setExploreVisited, setChapterDone, saveStargaze, deleteStargaze, importBackupState,
       initSync, syncSheet,
     };
   }

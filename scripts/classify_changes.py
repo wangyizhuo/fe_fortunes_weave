@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # 非路线纯数据文件 → 对应 build_site.py 模块名（无需触发 route 规划器与重型检查）
 NON_ROUTE_DATA_PREFIXES: tuple[tuple[str, str], ...] = (
     ("config/explore_config.json", "explore"),
+    ("config/chapter_plan.json", "explore"),
     ("config/explore_map_ref.json", "explore"),
     ("config/weapon_tier_ref.json", "explore"),
     ("config/items_config.json", "items"),
@@ -52,6 +53,8 @@ def _match_non_route_data(path: str) -> list[str]:
         return ["explore", "items"]
     if path == "meals/four_routes_recruit.json":
         return ["affinity", "skills"]
+    if path in ("meals/meal_config.json", "meals/diet_tab.json"):
+        return ["affinity", "explore"]
     for prefix, mod in NON_ROUTE_DATA_PREFIXES:
         if prefix.endswith("/"):
             if path.startswith(prefix):

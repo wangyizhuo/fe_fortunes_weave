@@ -383,6 +383,27 @@ class TestExploreModule(unittest.TestCase):
         self.assertTrue(by_name["亚特拉山顶"]["nearestStation"])
         self.assertTrue(by_name["亚特拉山顶"]["fwMapUrl"].startswith("https://fire-emblem-fw.site/map.html#dietrich:"))
 
+        # 验证当前章节具体规划（文字版 + 地图版）数据完整性、实时招募联动与零日文假名展示文案
+        import re as _re
+        cp = d.get("chapterPlan")
+        self.assertIsInstance(cp, dict, "explore.json 应包含 chapterPlan 字段")
+        self.assertEqual(cp["id"], "dietrich_p1_ch9")
+        self.assertEqual(len(cp["mapNodes"]), 15)
+        self.assertGreaterEqual(len(cp["routeSegments"]), 12)
+        for nd in cp["mapNodes"]:
+            self.assertGreater(nd["x"], 0)
+            self.assertGreater(nd["y"], 0)
+            self.assertTrue(nd["feMapUrl"].startswith("https://fireemblem.top/maps"), f"节点外链异常: {nd}")
+            self.assertEqual(_re.findall(r"[\u3040-\u30ff]+", nd["name"] + nd["summary"]), [])
+        cur_paras = [p for p in cp["paralogues"] if p["scope"] == "current"]
+        up_paras = [p for p in cp["paralogues"] if p["scope"] != "current"]
+        self.assertEqual(len(cur_paras), 4)
+        self.assertEqual(len(up_paras), 4)
+        rec_by_name = {r["name"]: r for r in cp["recruits"]}
+        self.assertEqual(rec_by_name["杰斯塔"]["statusCode"], "ready")
+        self.assertEqual(rec_by_name["奇里克"]["statusCode"], "future_quest")
+        self.assertEqual(rec_by_name["乌修拉"]["statusCode"], "wait_quest")
+
 
 class TestIncrementalBuildAndClassifier(unittest.TestCase):
     def test_classify_changes_distinguishes_data_web_and_full(self):
@@ -393,6 +414,11 @@ class TestIncrementalBuildAndClassifier(unittest.TestCase):
         self.assertEqual(r_data["modules"], ["explore"])
         self.assertFalse(r_data["run_route_checks"])
         self.assertFalse(r_data["run_js_tests"])
+
+        r_chp = classify_paths(["config/chapter_plan.json"])
+        self.assertEqual(r_chp["category"], "data-only")
+        self.assertEqual(r_chp["modules"], ["explore"])
+        self.assertFalse(r_chp["run_route_checks"])
 
         r_web = classify_paths(["web/styles.css", "web/js/ui/explore_map_ui.js"])
         self.assertEqual(r_web["category"], "web-only")

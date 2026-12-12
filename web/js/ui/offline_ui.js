@@ -125,6 +125,7 @@
       if (summary.stargazeSaved.length) pills.push(`<span class="sync-pill ok">观星种子 <b>${summary.stargazeSaved.length}</b></span>`);
       if (summary.routePickChanges.length) pills.push(`<span class="sync-pill">方案改选 <b>${summary.routePickChanges.length}</b></span>`);
       if (summary.visitedSpots.length) pills.push(`<span class="sync-pill">探索采集 <b>${summary.visitedSpots.length}</b></span>`);
+      if (summary.chapterDoneKeys && summary.chapterDoneKeys.length) pills.push(`<span class="sync-pill">章节清单 <b>${summary.chapterDoneKeys.length}</b></span>`);
       if (summary.openComments.length) pills.push(`<span class="sync-pill">待处理批注 <b>${summary.openComments.length}</b></span>`);
 
       const meta = typeof ctx.getVersionMeta === "function" ? ctx.getVersionMeta() : {};

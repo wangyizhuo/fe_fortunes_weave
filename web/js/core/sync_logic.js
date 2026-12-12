@@ -151,6 +151,9 @@
       .filter(id => st.exploreVisited[id])
       .map(id => ({ id, name: spotLabelMap.get(id) || id }));
 
+    // 当前章节规划已完成勾选项
+    const chapterDoneKeys = Object.keys(st.chapterDone || {}).filter(k => st.chapterDone[k]);
+
     // 未解决 Plan Mode 批注
     const openComments = (Array.isArray(st.planComments) ? st.planComments : []).filter(c => c && !c.resolved);
 
@@ -162,6 +165,7 @@
       stargazeSaved.length +
       routePickChanges.length +
       visitedSpots.length +
+      chapterDoneKeys.length +
       openComments.length;
 
     return {
@@ -174,6 +178,7 @@
       stargazeSaved,
       routePickChanges,
       visitedSpots,
+      chapterDoneKeys,
       openComments,
       knownSlugCount: bySlug.size,
     };
@@ -199,6 +204,7 @@
         routePicks: st.routePicks || {},
         planComments: Array.isArray(st.planComments) ? st.planComments : [],
         exploreVisited: st.exploreVisited || {},
+        chapterDone: st.chapterDone || {},
         stargazeSaved: st.stargazeSaved || {},
       },
     };
@@ -219,7 +225,7 @@
     }
     const d = parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
     const hasAnyKnownField =
-      "prog" in d || "info" in d || "routePicks" in d || "planComments" in d || "exploreVisited" in d || "stargazeSaved" in d;
+      "prog" in d || "info" in d || "routePicks" in d || "planComments" in d || "exploreVisited" in d || "chapterDone" in d || "stargazeSaved" in d;
     if (!hasAnyKnownField) {
       return { ok: false, error: "未识别到有效的离线进度字段（prog / info / stargazeSaved 等）" };
     }
@@ -235,6 +241,7 @@
         routePicks: (d.routePicks && typeof d.routePicks === "object") ? d.routePicks : {},
         planComments: Array.isArray(d.planComments) ? d.planComments : [],
         exploreVisited: (d.exploreVisited && typeof d.exploreVisited === "object") ? d.exploreVisited : {},
+        chapterDone: (d.chapterDone && typeof d.chapterDone === "object") ? d.chapterDone : {},
         stargazeSaved: (d.stargazeSaved && typeof d.stargazeSaved === "object") ? d.stargazeSaved : {},
       },
     };
@@ -310,6 +317,12 @@
     if (sum.visitedSpots && sum.visitedSpots.length) {
       lines.push(`## 七、探索地图已采集点位（${sum.visitedSpots.length} 处）`);
       lines.push("- " + sum.visitedSpots.map(s => `${s.name} (\`${s.id}\`)`).join("、"));
+      lines.push("");
+    }
+
+    if (sum.chapterDoneKeys && sum.chapterDoneKeys.length) {
+      lines.push(`## 章节规划已完成项（${sum.chapterDoneKeys.length} 项）`);
+      lines.push("- " + sum.chapterDoneKeys.map(k => `\`${k}\``).join("、"));
       lines.push("");
     }
 

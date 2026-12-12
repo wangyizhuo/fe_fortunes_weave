@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out"
-ALL_TABS = ["next", "plan", "past", "l45", "long", "opts", "mine", "stargaze", "meal", "explore", "items", "classes", "skills", "chars"]
+ALL_TABS = ["next", "plan", "past", "l45", "long", "opts", "mine", "stargaze", "meal", "chapter", "explore", "items", "classes", "skills", "chars"]
 
 
 class _QuietUTF8Handler(http.server.SimpleHTTPRequestHandler):
@@ -299,8 +299,48 @@ class TestBrowserE2E(unittest.TestCase):
         page.fill("#itemQuery", "")
         page.wait_for_timeout(60)
 
-        # 2.5) 探索规划：现可直接兑换行动条 + 采集材料缺口交叉验证表 + 高显眼世界地图标记 + 路线锁定外链
+        # 2.5) 探索规划：先验证当前章节具体规划（#chapter 文字版 + 地图版），再切回全图素材与商会（#explore）
         page.click('#domains a[data-domain="explore"]')
+        page.wait_for_selector("#expMapSvg")
+        page.wait_for_selector('#exploreTabs:not([hidden]) a[data-v="chapter"]')
+        page.click('#exploreTabs a[data-v="chapter"]')
+        page.wait_for_selector("#chMapSvg")
+        chp_txt = page.inner_text("#view")
+        self.assertIn("白卵传说", chp_txt)
+        self.assertIn("费扎恩关", chp_txt)
+        self.assertIn("布里基特王的友谊赛", chp_txt)
+        self.assertIn("亡妹的饰物", chp_txt)
+        self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 15)
+        self.assertGreaterEqual(page.locator("#chMapSvg .chp-seg").count(), 12)
+        # 切换「仅看文字版」与「仅看地图版」再切回「地图 + 文字总览」
+        page.click('button[data-chp-mode="text"]')
+        page.wait_for_timeout(80)
+        self.assertEqual(page.locator("#sec-chapter-map").count(), 0)
+        self.assertEqual(page.locator("#sec-chapter-text").count(), 1)
+        # 在纯文字版中点「📍 地图定位」应自动切回双显模式并居中对应节点
+        page.locator('#sec-chapter-text button[data-chp-jump="ch9_fezzan"]').first.click()
+        page.wait_for_timeout(100)
+        self.assertEqual(page.locator("#sec-chapter-map").count(), 1)
+        self.assertIn("费扎恩关", page.inner_text(".chp-node-detail"))
+        page.click('button[data-chp-mode="map"]')
+        page.wait_for_timeout(80)
+        self.assertEqual(page.locator("#sec-chapter-map").count(), 1)
+        self.assertEqual(page.locator("#sec-chapter-text").count(), 0)
+        page.click('button[data-chp-phase="p2_ne"]')
+        page.wait_for_timeout(80)
+        self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 6)
+        page.click('button[data-chp-phase="all"]')
+        page.click('button[data-chp-mode="both"]')
+        page.wait_for_timeout(80)
+        # 勾选完成项应写入 localStorage，并同步更新核心进度计数
+        page.locator('input[data-chp-done="quest:q_god_food"]').check()
+        page.wait_for_timeout(80)
+        stored_chp = page.evaluate("""() => (JSON.parse(localStorage.getItem("route-state2") || "{}").chapterDone || {})["quest:q_god_food"] === true""")
+        self.assertTrue(stored_chp, "章节清单勾选应持久化到 localStorage")
+        page.locator('input[data-chp-done="quest:q_god_food"]').uncheck()
+        page.wait_for_timeout(60)
+        # 切回全图素材与商会（#explore）继续探索地图交互验证
+        page.click('#exploreTabs a[data-v="explore"]')
         page.wait_for_selector("#expMapSvg")
         self.assertGreater(page.locator("#expMapSvg .exp-pin").count(), 10)
         exp_txt = page.inner_text("#view")
@@ -1572,11 +1612,12 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(60)
         self.assertIn("离线模式", page.inner_text("#syncStatus"))
 
-        # 7) 保持 100% 断网状态，验证全部 7 大模块 + 离线观星（含世界地图图片）均可离线访问且零横向溢出
+        # 7) 保持 100% 断网状态，验证全部 7 大模块 + 当前章节规划 + 离线观星（含世界地图图片）均可离线访问且零横向溢出
         for tab_hash, expected_text in (
             ("plan", "迪托利希"),
             ("stargaze", "离线观星算乱数"),
             ("meal", "迪托利希"),
+            ("chapter", "白卵传说"),
             ("explore", "亚特拉山顶"),
             ("items", "雷电剑"),
             ("classes", "剑客"),

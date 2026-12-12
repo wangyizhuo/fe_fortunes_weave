@@ -524,7 +524,19 @@
       return `<p class="hint">当前筛选条件没有命中点位，请勾选更多优先级或点位类型。</p>`;
     })();
 
+    const chp = data && data.chapterPlan;
+    const chpBanner = chp
+      ? `<div class="chp-link-banner">
+          <div>
+            <b>📌 当前章节具体规划：${U.esc(chp.routeName)} · ${U.esc(chp.part)} ${U.esc(chp.title)}（${U.esc(chp.dateRange)}，${U.esc(chp.freeTurns)} 回合）</b>
+            <div class="hint">含分阶段互动路线地图 + 日历必标日期 + 外传 / 招募 / 支线 / 挑战状文字版清单</div>
+          </div>
+          <a class="btn pri" href="#chapter">打开当前章节规划（文字版 + 地图版）→</a>
+        </div>`
+      : "";
+
     return `
+      ${chpBanner}
       <p class="lede">在本站高清大地图上叠加<b>P0 必抢孤品 → P1 强力兑换/矿 → P2 常规食材</b>标记（在地图内双指捏合 / Ctrl+滚轮 / 双击 / ＋－按钮<b>仅缩放地图、不缩放整页</b>，普通滚轮正常滚页）；<b>鼠标悬停地图数字标记即可直接展开与下方表格一致的详情卡片</b>，点击可固定到下方并支持外链 <code>fire-emblem-fw.site</code> 路线锁定点位（<code>#&lt;route&gt;:&lt;id&gt;</code>）与离线导出（当前名声 Lv${U.esc(data.currentRenown || "?")}）。</p>
 
       <section class="alerts exp-ctrl">

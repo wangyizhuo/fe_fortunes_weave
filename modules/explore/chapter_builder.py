@@ -1,0 +1,352 @@
+"""当前章节具体规划（文字版 + 地图版）纯业务逻辑：
+结合 config/chapter_plan.json、explore_map_ref.json、meals/meal_config.json、
+meals/diet_tab.json、config/route_config.json 与实时商会库存构建前端渲染数据。
+"""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _load_json(path: Path) -> Any:
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _compass_region(x: float, y: float, cx: float, cy: float) -> str:
+    dx = x - cx
+    dy = y - cy
+    if math.hypot(dx, dy) < 240:
+        return "帝都周边"
+    angle = math.degrees(math.atan2(dy, dx))
+    if -22.5 <= angle < 22.5:
+        return "帝都正东"
+    if 22.5 <= angle < 67.5:
+        return "帝都东南"
+    if 67.5 <= angle < 112.5:
+        return "帝都正南"
+    if 112.5 <= angle < 157.5:
+        return "帝都西南"
+    if angle >= 157.5 or angle < -157.5:
+        return "帝都正西"
+    if -157.5 <= angle < -112.5:
+        return "帝都西北"
+    if -112.5 <= angle < -67.5:
+        return "帝都正北"
+    return "帝都东北"
+
+
+def _nearest_station(x: float, y: float, stations: list[dict[str, Any]]) -> tuple[str, int | None]:
+    if not stations:
+        return "", None
+    best = min(stations, key=lambda s: math.hypot(float(s["x"]) - x, float(s["y"]) - y))
+    return str(best["n"]), round(math.hypot(float(best["x"]) - x, float(best["y"]) - y))
+
+
+def _build_fetop_url(fe_chapter: str, fe_key: str, fallback_name: str) -> str:
+    if fe_chapter and fe_key:
+        return (
+            "https://fireemblem.top/maps?chapter="
+            + quote(fe_chapter, safe="")
+            + "&focus="
+            + quote(fe_key, safe="")
+        )
+    if fallback_name:
+        return (
+            "https://fireemblem.top/maps?q="
+            + quote(fallback_name, safe="")
+            + "&scope=all"
+        )
+    return "https://fireemblem.top/maps"
+
+
+def _load_recruit_context() -> tuple[set[str], set[str], set[str], dict[str, dict[str, Any]]]:
+    recruited: set[str] = set()
+    maxed: set[str] = set()
+    sup_done: set[str] = set()
+    diet_rows: dict[str, dict[str, Any]] = {}
+
+    mc_path = ROOT / "meals" / "meal_config.json"
+    if mc_path.exists():
+        mc = _load_json(mc_path)
+        recruited = set(mc.get("recruited") or [])
+        maxed = set(mc.get("maxed") or [])
+        lord = mc.get("current_lord") or "迪托利希"
+        for pair in mc.get("pairs_done") or []:
+            if isinstance(pair, list) and len(pair) == 2 and pair[0] == lord:
+                sup_done.add(pair[1])
+
+    dt_path = ROOT / "meals" / "diet_tab.json"
+    if dt_path.exists():
+        raw = _load_json(dt_path)
+        if isinstance(raw, list) and len(raw) > 1:
+            for row in raw[1:]:
+                if not isinstance(row, list) or len(row) < 13:
+                    continue
+                name = str(row[8] or "").strip()
+                if not name:
+                    continue
+                renown_raw = str(row[6] or "").strip()
+                sup_raw = str(row[7] or "").strip()
+                diet_rows[name] = {
+                    "tier": str(row[0] or "").strip(),
+                    "method": str(row[4] or "").strip(),
+                    "chapter": str(row[5] or "").strip(),
+                    "renown": int(renown_raw) if renown_raw.isdigit() else None,
+                    "support": int(sup_raw) if sup_raw.isdigit() else None,
+                    "cond": str(row[10] or "").strip(),
+                    "difficulty": str(row[11] or "").strip(),
+                }
+
+    return recruited, maxed, sup_done, diet_rows
+
+
+def build_chapter_plan(
+    ref: dict[str, Any],
+    barter_summary: dict[str, Any] | None = None,
+    current_renown: int | None = None,
+    shot_key: str = "",
+) -> dict[str, Any] | None:
+    """构建当前章节（文字版 + 地图版）结构化数据，嵌入 out/data/explore.json。"""
+    cfg_path = ROOT / "config" / "chapter_plan.json"
+    if not cfg_path.exists():
+        return None
+    cfg = _load_json(cfg_path)
+    chapters = cfg.get("chapters") or []
+    active_id = cfg.get("activeChapterId") or (chapters[0]["id"] if chapters else "")
+    ch = next((c for c in chapters if c.get("id") == active_id), chapters[0] if chapters else None)
+    if not ch:
+        return None
+
+    rkey = ch.get("routeKey") or "dietrich"
+    fe_ch_default = ch.get("feChapter") or "ディートリヒ"
+    all_pins = [p for p in (ref.get("pins") or []) if p.get("r") == rkey]
+    by_id = {str(p.get("id")): p for p in all_pins}
+    stations = [p for p in all_pins if p.get("t") == "驿站"]
+    hubs = [p for p in all_pins if p.get("t") in ("据点", "小据点")]
+    capital = next((h for h in hubs if "帝都" in str(h.get("n") or "")), None)
+    cx = float(capital["x"]) if capital else 1595.4
+    cy = float(capital["y"]) if capital else 1134.2
+
+    phase_map = {ph["id"]: ph for ph in (ch.get("phases") or [])}
+
+    # 实时立换 P0/P1 商会道具（从 barterSummary 动态同步）
+    ready_barter_now: list[dict[str, Any]] = []
+    ready_by_place: dict[str, list[dict[str, Any]]] = {}
+    for ent in (barter_summary or {}).get("entries") or []:
+        if ent.get("done") or not ent.get("canExchangeNow"):
+            continue
+        if ent.get("priority") not in ("P0", "P1") and ent.get("item") != "追击宝珠":
+            continue
+        rec = {
+            "priority": ent.get("priority", "P2"),
+            "weaponTier": ent.get("weaponTier", ""),
+            "item": ent.get("item", ""),
+            "place": ent.get("place", ""),
+            "costText": " + ".join(
+                f"{c['mat']} {c['have']}/{c['qty']}" for c in (ent.get("cost") or [])
+            ),
+            "note": ent.get("note", ""),
+        }
+        ready_barter_now.append(rec)
+        if rec["place"]:
+            ready_by_place.setdefault(rec["place"], []).append(rec)
+
+    # 构建地图版点位（解析精确坐标 + 最近驿站 + 实测可用的 fireemblem.top/maps 深链）
+    resolved_nodes: list[dict[str, Any]] = []
+    nodes_by_id: dict[str, dict[str, Any]] = {}
+    for raw in ch.get("mapNodes") or []:
+        ref_id = str(raw.get("refId") or "").strip()
+        ref_pin = by_id.get(ref_id) if ref_id else None
+        if ref_pin:
+            x = round(float(ref_pin["x"]), 1)
+            y = round(float(ref_pin["y"]), 1)
+        else:
+            x = round(float(raw.get("x", cx)), 1)
+            y = round(float(raw.get("y", cy)), 1)
+
+        st_name, st_dist = _nearest_station(x, y, stations)
+        region = _compass_region(x, y, cx, cy)
+        fe_ch = str(raw.get("feChapter") or fe_ch_default)
+        fe_key = str(raw.get("feKey") or "")
+        fe_url = _build_fetop_url(fe_ch, fe_key, raw.get("name", ""))
+        fw_url = (
+            f"https://fire-emblem-fw.site/map.html#{rkey}:{ref_id}"
+            if ref_id
+            else f"https://fire-emblem-fw.site/map.html#n:{quote(str(raw.get('name', '')), safe='')}"
+        )
+        ph = phase_map.get(raw.get("phase", ""), {})
+        node_obj = {
+            "id": raw["id"],
+            "step": int(raw.get("step") or len(resolved_nodes) + 1),
+            "name": raw["name"],
+            "refId": ref_id,
+            "x": x,
+            "y": y,
+            "phase": raw.get("phase", ""),
+            "phaseLabel": ph.get("label", ""),
+            "phaseColor": ph.get("color", "#0284c7"),
+            "kind": raw.get("kind", "支线"),
+            "priority": raw.get("priority", "P1"),
+            "window": raw.get("window", ""),
+            "shortTag": raw.get("shortTag", ""),
+            "summary": raw.get("summary", ""),
+            "actions": list(raw.get("actions") or []),
+            "region": region,
+            "nearestStation": st_name,
+            "stationDist": st_dist,
+            "feMapUrl": fe_url,
+            "feNote": raw.get("feNote", ""),
+            "fwMapUrl": fw_url,
+            "readyBarter": ready_by_place.get(raw["name"], []),
+        }
+        resolved_nodes.append(node_obj)
+        nodes_by_id[node_obj["id"]] = node_obj
+
+    resolved_nodes.sort(key=lambda n: n["step"])
+
+    # 构建阶段路线连线段
+    resolved_segments: list[dict[str, Any]] = []
+    for seg in ch.get("routeSegments") or []:
+        n_from = nodes_by_id.get(seg.get("from", ""))
+        n_to = nodes_by_id.get(seg.get("to", ""))
+        if not n_from or not n_to:
+            continue
+        ph = phase_map.get(seg.get("phase", ""), {})
+        resolved_segments.append({
+            "phase": seg.get("phase", ""),
+            "color": ph.get("color", "#0284c7"),
+            "from": n_from["id"],
+            "to": n_to["id"],
+            "x1": n_from["x"],
+            "y1": n_from["y"],
+            "x2": n_to["x"],
+            "y2": n_to["y"],
+            "label": seg.get("label", ""),
+        })
+
+    # 动态关联招募名单状态（meal_config.json + diet_tab.json + current_renown）
+    recruited_set, maxed_set, sup_done_set, diet_rows = _load_recruit_context()
+    resolved_recruits: list[dict[str, Any]] = []
+    for rec in ch.get("recruitTargets") or []:
+        nm = rec["name"]
+        drow = diet_rows.get(nm, {})
+        req_renown = drow.get("renown")
+        req_sup = drow.get("support")
+        is_recruited = nm in recruited_set
+        is_maxed = nm in maxed_set
+        is_sup_done = is_recruited or is_maxed or (nm in sup_done_set)
+        renown_met = (
+            True
+            if req_renown is None
+            else (current_renown is not None and current_renown >= req_renown)
+        )
+        if is_recruited:
+            status_code = "recruited"
+            status_label = "已入队"
+        elif rec.get("group") == "future" and req_renown is None:
+            status_code = "future_quest"
+            status_label = "第 2 部加入 · 本章必清支线"
+        elif rec.get("group") == "now" and renown_met and is_sup_done:
+            status_code = "ready"
+            status_label = "可立刻挖角"
+        elif renown_met and is_sup_done:
+            status_code = "wait_quest"
+            status_label = "名声/支援已够 · 等外传或支线"
+        elif renown_met:
+            status_code = "need_support"
+            status_label = "名声已够 · 补支援"
+        else:
+            status_code = "future"
+            status_label = f"等名声 Lv{req_renown}" if req_renown else "后续章节铺路"
+
+        nd = nodes_by_id.get(rec.get("nodeId", ""))
+        resolved_recruits.append({
+            "id": f"rec_{nm}",
+            "name": nm,
+            "group": rec.get("group", "prep"),
+            "tier": rec.get("customTier") or drow.get("tier") or "可选",
+            "renown": req_renown,
+            "support": req_sup,
+            "chapter": drow.get("chapter", ""),
+            "cond": rec.get("customCond") or drow.get("cond") or "无",
+            "isRecruited": is_recruited,
+            "isMaxed": is_maxed,
+            "supportDone": is_sup_done,
+            "renownMet": renown_met,
+            "statusCode": status_code,
+            "statusLabel": status_label,
+            "note": rec.get("note", ""),
+            "nodeId": rec.get("nodeId", ""),
+            "feMapUrl": nd["feMapUrl"] if nd else "",
+        })
+
+    # 给日历/外传/支线全部附上对应地图链接，方便文字版一键跳站内地图或外链
+    calendar_out = []
+    for item in ch.get("calendarMarks") or []:
+        nd = nodes_by_id.get(item.get("nodeId", ""))
+        calendar_out.append({
+            **item,
+            "feMapUrl": nd["feMapUrl"] if nd else "",
+        })
+
+    paralogues_out = []
+    for item in ch.get("paralogues") or []:
+        nd = nodes_by_id.get(item.get("nodeId", ""))
+        paralogues_out.append({
+            **item,
+            "feMapUrl": nd["feMapUrl"] if nd else "",
+            "feNote": nd.get("feNote", "") if nd else "",
+        })
+
+    quests_out = []
+    for item in ch.get("quests") or []:
+        nd = nodes_by_id.get(item.get("nodeId", ""))
+        quests_out.append({
+            **item,
+            "feMapUrl": nd["feMapUrl"] if nd else "",
+        })
+
+    cur_para_count = sum(1 for p in paralogues_out if p.get("scope") == "current")
+    ready_rec_count = sum(1 for r in resolved_recruits if r["statusCode"] == "ready")
+
+    return {
+        "schemaVersion": cfg.get("schemaVersion", 1),
+        "id": ch["id"],
+        "routeKey": rkey,
+        "routeName": ch.get("routeName", "迪托利希篇"),
+        "part": ch.get("part", "第 1 部"),
+        "chapterNum": ch.get("chapterNum", 9),
+        "title": ch["title"],
+        "freeTurns": ch.get("freeTurns", 160),
+        "dateRange": ch.get("dateRange", ""),
+        "deployLimit": ch.get("deployLimit", 7),
+        "currentRenown": current_renown,
+        "shotKey": shot_key,
+        "summary": ch.get("summary", ""),
+        "criticalAlerts": ch.get("criticalAlerts") or [],
+        "phases": ch.get("phases") or [],
+        "mapNodes": resolved_nodes,
+        "routeSegments": resolved_segments,
+        "calendarMarks": calendar_out,
+        "paralogues": paralogues_out,
+        "quests": quests_out,
+        "recruits": resolved_recruits,
+        "readyBarterNow": ready_barter_now,
+        "weeklyRoutine": ch.get("weeklyRoutine") or [],
+        "bossPrep": ch.get("bossPrep") or {},
+        "summaryCounts": {
+            "nodeCount": len(resolved_nodes),
+            "currentParalogues": cur_para_count,
+            "upcomingParalogues": len(paralogues_out) - cur_para_count,
+            "questCount": len(quests_out),
+            "recruitReadyCount": ready_rec_count,
+            "recruitTotalCount": len(resolved_recruits),
+            "readyBarterCount": len(ready_barter_now),
+        },
+    }

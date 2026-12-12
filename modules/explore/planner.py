@@ -689,13 +689,25 @@ def build_explore_plan(
     default_route = cfg.get("defaultRoute", "dietrich")
     default_sum = routes_out[default_route]["summary"] if default_route in routes_out else {}
     current_renown = None
+    shot_key = ""
     route_cfg_path = ROOT / "config" / "route_config.json"
     if route_cfg_path.exists():
         try:
             with open(route_cfg_path, encoding="utf-8") as rf:
-                current_renown = json.load(rf).get("renown")
+                rcfg = json.load(rf)
+                current_renown = rcfg.get("renown")
+                shot_key = str(rcfg.get("shotKey") or "")
         except Exception:
             current_renown = None
+
+    from .chapter_builder import build_chapter_plan
+
+    chapter_plan = build_chapter_plan(
+        ref=ref,
+        barter_summary=barter_summary,
+        current_renown=current_renown,
+        shot_key=shot_key,
+    )
 
     return {
         "module": "explore",
@@ -714,6 +726,7 @@ def build_explore_plan(
         "externalMaps": cfg.get("externalMaps") or [],
         "notes": cfg.get("notes") or [],
         "barterSummary": barter_summary,
+        "chapterPlan": chapter_plan,
         "routes": routes_out,
         "summary": {
             "routeCount": len(routes_out),
