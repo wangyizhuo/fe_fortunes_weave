@@ -36,6 +36,9 @@
       entityFocus: null, // { view, target }
       longS: {},
       longClass: {},
+      auditIncludeGap: true,
+      auditFilter: "all",
+      auditClass: {},
       affinityQuery: "",
       affinityOnlyPerfect: false,
       affinityRosterFilter: "important",

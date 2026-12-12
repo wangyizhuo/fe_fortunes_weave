@@ -6,9 +6,9 @@
   root.FE = root.FE || {};
   root.FE.ui = root.FE.ui || {};
 
-  const ROUTE_VIEWS = ["next", "plan", "past", "l45", "long", "opts", "mine", "stargaze"];
+  const ROUTE_VIEWS = ["next", "plan", "past", "l45", "long", "audit", "opts", "mine", "stargaze"];
   const ROUTE_INLINE_PREFIXES = [
-    "route:", "char:", "opt:", "summary:", "opts:", "past:", "l45:", "long:", "plan:", "rules:history",
+    "route:", "char:", "opt:", "summary:", "opts:", "past:", "l45:", "long:", "audit:", "plan:", "rules:history",
   ];
 
   function isRouteInlineTarget(curView, targetId) {

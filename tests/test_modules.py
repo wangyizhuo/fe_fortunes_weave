@@ -489,5 +489,36 @@ class TestIncrementalBuildAndClassifier(unittest.TestCase):
         self.assertEqual(r_docs["category"], "docs-only")
 
 
+class TestGrowthAuditModule(unittest.TestCase):
+    def test_build_growth_audit_data_invariants(self):
+        import re as _re
+        from modules.route.audit_builder import build_growth_audit_data
+        ga = build_growth_audit_data()
+        self.assertEqual(len(ga["chars"]), 11)
+        by_name = {c["name"]: c for c in ga["chars"]}
+        for name, c in by_name.items():
+            # 不变量：入队有效基准 + 过去实涨 == 当前裸属性（9 项逐项相等）
+            rebuilt = [b + g for b, g in zip(c["join"]["baseStats"], c["past"]["total"]["actual"])]
+            self.assertEqual(rebuilt, c["now"]["rawStats"], f"{name} 过去实涨与裸属性不守恒")
+            self.assertEqual(c["future"]["levels"], 40)
+            self.assertEqual(len(c["future"]["got"]), 9)
+            visible = " ".join([
+                c["name"], c["join"]["note"], c["goal"].get("intendedRole", ""),
+                c["goal"].get("purpose", ""), c["goal"].get("keyMasteries", ""),
+            ])
+            self.assertEqual(_re.findall(r"[\u3040-\u30ff]+", visible), [], f"{name} 诊断文本含日文假名")
+        self.assertFalse(by_name["迪托利希"]["fourRoutes"]["canFuse"])
+        self.assertEqual(by_name["迪托利希"]["past"]["recorded"]["levels"], 29)
+        self.assertEqual(by_name["乌尔坦德"]["join"]["baseLevel"], 15)
+        self.assertEqual(by_name["乌尔坦德"]["past"]["recorded"]["levels"], 4)
+        self.assertEqual(by_name["诺克裘拉"]["join"]["mode"], "auto_leveled")
+        self.assertEqual(by_name["伊欧"]["mount"]["name"], "罗西南")
+        self.assertAlmostEqual(
+            by_name["艾丝梅拉尔达"]["past"]["total"]["totalDiff"] + by_name["艾丝梅拉尔达"]["future"]["totalDiff"],
+            30.0,
+            places=1,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

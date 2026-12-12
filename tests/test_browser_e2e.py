@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out"
-ALL_TABS = ["next", "plan", "past", "l45", "long", "opts", "mine", "stargaze", "meal", "chapter", "quests", "explore", "items", "classes", "skills", "chars"]
+ALL_TABS = ["next", "plan", "past", "l45", "long", "audit", "opts", "mine", "stargaze", "meal", "chapter", "quests", "explore", "items", "classes", "skills", "chars"]
 
 
 class _QuietUTF8Handler(http.server.SimpleHTTPRequestHandler):
@@ -1048,6 +1048,37 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("职业 重装步兵", yokai_arm_txt)
         self.assertIn("45%", yokai_arm_txt)
 
+        # 验证 #audit（全程成长诊断）：入队至今+未来40级全周期偏离、多线因果融合（合成）与职业转型建议
+        page.click('#routeTabs a[data-v="audit"]')
+        page.wait_for_selector("#sec-audit-matrix")
+        self.assertEqual(page.locator("#sec-audit-matrix tr.au-ov-row").count(), 11)
+        au_txt = page.inner_text("#view")
+        self.assertIn("因果融合（合成）", au_txt)
+        self.assertIn("艾丝梅拉尔达", au_txt)
+        self.assertIn("天选核心", au_txt)
+        self.assertIn("诺克裘拉", au_txt)
+        self.assertIn("止损预警", au_txt)
+        self.assertIn("强烈推荐多线互补合成", au_txt)
+        # 切换为「纯手操实录口径」-> 哥莱亚斯/诺克裘拉剥离入队前自动升折损
+        page.click('button[data-au-gap="0"]')
+        page.wait_for_timeout(80)
+        self.assertIn("剥离入队前自动升", page.inner_text("#sec-audit-matrix"))
+        page.click('button[data-au-gap="1"]')
+        page.wait_for_timeout(80)
+        # 切换伊欧未来基准职业为「战车兵」-> 自动叠加罗西南×2坐骑成长并实时重算
+        page.click('button[data-au-cls="io"][data-au-val="战车兵"]')
+        page.wait_for_timeout(80)
+        io_au_txt = page.inner_text("#audit-io")
+        self.assertIn("含 罗西南 亲密4 ×2", io_au_txt)
+        # 筛选「止损预警」-> 精准命中诺克裘拉，再重置回全部 11 人
+        page.click('button[data-au-filter="warn"]')
+        page.wait_for_timeout(80)
+        self.assertEqual(page.locator("#sec-audit-matrix tr.au-ov-row").count(), 1)
+        self.assertIn("诺克裘拉", page.inner_text("#sec-audit-matrix"))
+        page.click('button[data-au-filter="all"]')
+        page.wait_for_timeout(80)
+        self.assertEqual(page.locator("#sec-audit-matrix tr.au-ov-row").count(), 11)
+
         page.click('#routeTabs a[data-v="plan"]')
         page.wait_for_timeout(120)
         page.click('.plan-sec-bar button[data-plan-sec="steps"]')
@@ -1689,6 +1720,7 @@ class TestBrowserE2E(unittest.TestCase):
         # 7) 保持 100% 断网状态，验证全部 7 大模块 + 当前章节规划 + 离线观星（含世界地图图片）均可离线访问且零横向溢出
         for tab_hash, expected_text in (
             ("plan", "迪托利希"),
+            ("audit", "全程成长诊断"),
             ("stargaze", "离线观星算乱数"),
             ("meal", "迪托利希"),
             ("chapter", "白卵传说"),

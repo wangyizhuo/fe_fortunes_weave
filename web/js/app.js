@@ -261,6 +261,7 @@
     else if (view === "classes") html = V.renderClassesView(DATA.classes, store.state, ctx);
     else if (view === "skills") html = V.renderSkillsView(DATA.skills, store.state, ctx);
     else if (view === "chars") html = V.renderCharsView(DATA.skills, store.state, ctx);
+    else if (view === "audit") html = V.renderAuditView(DATA.route, store.state, ctx);
     else if (view === "stargaze") {
       if (sgCtrl) sgCtrl.ensureInit();
       html = V.renderStargazeView(DATA.route, store.state, sgCtrl ? sgCtrl.state : {});
@@ -1008,6 +1009,36 @@
         return;
       }
 
+      // --- 全程成长诊断 (#audit) 交互 ---
+      const auGap = e.target.closest("[data-au-gap]");
+      if (auGap) {
+        store.state.auditIncludeGap = auGap.dataset.auGap !== "0";
+        render();
+        return;
+      }
+      const auFilter = e.target.closest("[data-au-filter]");
+      if (auFilter) {
+        store.state.auditFilter = auFilter.dataset.auFilter || "all";
+        render();
+        return;
+      }
+      const auCls = e.target.closest("[data-au-cls]");
+      if (auCls) {
+        const sl = auCls.dataset.auCls;
+        const val = auCls.dataset.auVal;
+        if (sl && val) {
+          store.state.auditClass = { ...(store.state.auditClass || {}), [sl]: val };
+          render();
+        }
+        return;
+      }
+      const auJump = e.target.closest("[data-au-jump]");
+      if (auJump) {
+        const el = document.getElementById(auJump.dataset.auJump || "");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
       // --- 友好度 / 道具 / 职业图鉴筛选交互 ---
       const affLord = e.target.closest("[data-aff-lord]");
       if (affLord) {
@@ -1649,6 +1680,15 @@
         const sl = longSel.dataset.longClsSel;
         if (sl) {
           store.state.longClass = { ...(store.state.longClass || {}), [sl]: longSel.value };
+          render();
+        }
+        return;
+      }
+      const auSel = e.target.closest("select[data-au-cls-sel]");
+      if (auSel) {
+        const sl = auSel.dataset.auClsSel;
+        if (sl) {
+          store.state.auditClass = { ...(store.state.auditClass || {}), [sl]: auSel.value };
           render();
         }
         return;

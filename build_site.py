@@ -81,6 +81,9 @@ MODULE_INPUT_PATHS: dict[str, tuple[str, ...]] = {
     ),
     "route": (
         "config/route_config.json",
+        "config/growth_audit_config.json",
+        "config/character_tiers.json",
+        "meals/four_routes_recruit.json",
         "levelup/rng",
         "levelup/观星凹点模拟备份-导入.json",
         "modules/route",

@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "description": "全程成长偏离诊断、多线因果融合（合成）与职业转型建议的纯配置数据。",
+  "fusionRules": {
+    "title": "第 3 部「因果融合（合成）」已确认规则",
+    "cost": "300 因果碎片 / 次（单线通关约 5,000 碎片，预算宽松）",
+    "mechanism": "同伴在多条第 1 部路线招募并推进至第 2 部通关后，于第 3 部方尖塔之间因果祭坛合成：9 项能力逐项取各版本最高值（不相加），已习得特技、战技、魔法、兵种精通特技全部合并继承；仅 1 条线可加入的主角不可多线合成。",
+    "strategyHint": "正因「9 项逐项取高」，某角色在迪托利希线出现「局部爆涨 + 单项偏亏」并非坏事——迪线负责把爆涨项与本线专属精通拉满，另选易招路线专补偏亏核心项，合成时即可取长补短合出顶配面板；而全项偏亏且别线早入队的角色则适合在迪线及时止损。"
+  },
+  "statBoosters": {
+    "HP": "天使之衣",
+    "力": "力量水滴",
+    "魔": "精灵之粉",
+    "速": "疾风羽毛",
+    "技": "秘传之书",
+    "防": "大龟甲壳",
+    "魔防": "驱魔符",
+    "幸": "女神像",
+    "魅": "喝茶/计策魅力补强"
+  },
+  "joinMeta": {
+    "迪托利希": {
+      "baseLevel": 1,
+      "dietrichJoinLevel": 1,
+      "startClass": "平民",
+      "mode": "full_recorded",
+      "note": "Lv1 起全 29 级逐级实录（含种子链 100% 校验），无未记录盲区。"
+    },
+    "法毕欧": {
+      "baseLevel": 1,
+      "dietrichJoinLevel": 1,
+      "startClass": "平民",
+      "mode": "early_manual",
+      "note": "第 1 章 Lv1 手升入队；Lv1→10 未逐级录观星（按初始职业估期望），Lv10→22 共 12 级逐级实录。"
+    },
+    "艾丝梅拉尔达": {
+      "baseLevel": 1,
+      "dietrichJoinLevel": 1,
+      "startClass": "平民",
+      "mode": "early_manual",
+      "note": "第 2 章 Lv1 手升入队；Lv1→12 未逐级录观星，Lv12→23 共 11 级逐级实录。"
+    },
+    "米迦艾拉": {
+      "baseLevel": 5,
+      "dietrichJoinLevel": 5,
+      "startClass": "斗士",
+      "mode": "early_manual",
+      "note": "第 4 章 Lv5 斗士入队；Lv5→11 共 6 级未录观星，Lv11→23 共 12 级逐级实录。"
+    },
+    "杨界": {
+      "baseLevel": 5,
+      "dietrichJoinLevel": 5,
+      "startClass": "诅咒师",
+      "mode": "early_manual",
+      "note": "第 4 章 Lv5 诅咒师入队；Lv5→12 共 7 级未录观星，Lv12→25 共 13 级逐级实录。"
+    },
+    "伊欧": {
+      "baseLevel": 20,
+      "dietrichJoinLevel": 20,
+      "startClass": "轻骑兵",
+      "mode": "early_manual",
+      "note": "Lv20 骑罗西南入队；Lv20→21 共 1 级未录观星，Lv21→24 共 3 级逐级实录（已计入罗西南坐骑成长）。"
+    },
+    "奇洛伊卡": {
+      "baseLevel": 11,
+      "dietrichJoinLevel": 11,
+      "startClass": "猎兵",
+      "mode": "full_recorded",
+      "note": "Lv11 猎兵入队，Lv11→18 全 7 级均逐级观星实录。"
+    },
+    "努蒂奴": {
+      "baseLevel": 7,
+      "dietrichJoinLevel": 14,
+      "startClass": "飞鸵兵",
+      "mode": "auto_leveled",
+      "note": "模板基准 Lv7，迪线约 Lv14 首录（前 7 级含入队前自动升级/早期手升），Lv14→17 共 3 级逐级实录。"
+    },
+    "乌尔坦德": {
+      "baseLevel": 15,
+      "dietrichJoinLevel": 15,
+      "startClass": "诅咒师",
+      "mode": "wiki_lv15_base",
+      "note": "资料站标注 Lv1 实际为其 Lv15 入队面板；本分析以 Lv15 入队为起点，Lv15→19 全 4 级均逐级实录。"
+    },
+    "哥莱亚斯": {
+      "baseLevel": 7,
+      "dietrichJoinLevel": 20,
+      "startClass": "士兵",
+      "mode": "auto_leveled",
+      "note": "模板基准 Lv7，迪线 Lv20 入队：Lv7→20 的 13 级为系统自动升级（不享职业成长加成，天然偏低约 8.5 点）；Lv20→22 共 2 级为手升实录。"
+    },
+    "诺克裘拉": {
+      "baseLevel": 7,
+      "dietrichJoinLevel": 20,
+      "startClass": "斗士",
+      "mode": "auto_leveled",
+      "note": "模板基准 Lv7，迪线 Lv20 入队：Lv7→20 的 13 级为系统自动升级（不享职业成长加成，天然偏低约 9.8 点）；Lv20→21 共 1 级为手升实录。"
+    }
+  },
+  "charGoals": {
+    "迪托利希": {
+      "intendedRole": "必杀战神主角（高速物理主 C）",
+      "purpose": "迪线必出击绝对主核，依托全游第一 415 成长与必杀体系从头杀穿到尾。",
+      "buildType": "phys_fast",
+      "coreStats": ["力", "速", "技"],
+      "secondaryStats": ["HP", "防", "魔"],
+      "plannedPath": ["剑客", "恶棍", "侍道", "刀剑将领"],
+      "pivotCandidates": ["剑客", "恶棍", "侍道", "游侠", "勇士"],
+      "keyMasteries": "刀剑将领「流星」、恶棍高技速体系、侍道物理必杀",
+      "fusionExtra": "迪托利希篇独占主角，无法通过其他第 1 部路线刷属性取高，必须在本线拉满全部核心面板与精通。"
+    },
+    "法毕欧": {
+      "intendedRole": "顶级黑魔炮台（3格暗魔/无视魔防月神Λ）",
+      "purpose": "全队最强黑魔法表大核，靠高魔力配合死神/月神Λ一发破高防敌将，并提供全队必杀+5光环。",
+      "buildType": "magic_core",
+      "coreStats": ["魔", "速", "技"],
+      "secondaryStats": ["魔防", "魅", "HP"],
+      "plannedPath": ["诅咒师", "萨满巫师", "先知", "贤士"],
+      "pivotCandidates": ["诅咒师", "萨满巫师", "先知", "主教", "游唱诗人"],
+      "keyMasteries": "贤士「魔力掌握」、萨满巫师黑魔爆发、先知高魔成长",
+      "fusionExtra": "仅迪托利希（自动）与蕾达（名声 9）2 条线可招；若迪线未来魔力明显偏亏，蕾达线专走高魔线再因果融合收益极高。"
+    },
+    "艾丝梅拉尔达": {
+      "intendedRole": "专属遗产高攻前排（枪斧战神）",
+      "purpose": "迪线物理前排核心，靠 55HP/55力/45防 配合投掷技能与中期专属遗产扛线反杀。",
+      "buildType": "phys_bruiser",
+      "coreStats": ["力", "防", "HP"],
+      "secondaryStats": ["速", "魔防", "技"],
+      "plannedPath": ["天翼兵", "重装步兵", "驭龙兵", "圣天翼兵"],
+      "pivotCandidates": ["天翼兵", "飞鸵兵", "重装步兵", "驭龙兵", "铁甲骑兵", "勇士"],
+      "keyMasteries": "圣天翼兵「迅雷风烈」、要塞「阻绝」、战斗将领「战鬼一击」",
+      "fusionExtra": "4 线均可招且多线合成上限极高；若迪线全周期大幅爆涨，本线直接担任最强母本，别线仅需补跨线职业精通。"
+    },
+    "米迦艾拉": {
+      "intendedRole": "高机动物理前排（重装/步兵再移动）",
+      "purpose": "开局即入队的物理开荒主力，高力防配合重装移动术/步行再移动牵制援军、稳定收割。",
+      "buildType": "phys_bruiser",
+      "coreStats": ["力", "防", "HP"],
+      "secondaryStats": ["速", "技", "魔防"],
+      "plannedPath": ["斗士", "弓箭手", "勇士", "驭龙兵"],
+      "pivotCandidates": ["斗士", "弓箭手", "重装步兵", "勇士", "卫士", "狙击手"],
+      "keyMasteries": "战斗将领「战鬼一击」、要塞「阻绝」、步行再移动",
+      "fusionExtra": "4 线可招且凯伊线名声 5 易招；迪线力防双爆时可作主力母本，凯伊线可顺手补 HP/幸运及不同精通。"
+    },
+    "杨界": {
+      "intendedRole": "低成本续航牧师 / 功能副法",
+      "purpose": "依托个人幸运回血与 0 训练转牧师承担中前期回复与补刀，过渡支援队伍。",
+      "buildType": "magic_support",
+      "coreStats": ["魔", "魔防", "速"],
+      "secondaryStats": ["防", "HP", "幸"],
+      "plannedPath": ["诅咒师", "牧师", "主教"],
+      "pivotCandidates": ["牧师", "诅咒师", "萨满巫师", "主教", "先知", "游唱诗人"],
+      "keyMasteries": "主教高回复续航、先知黑魔补伤",
+      "fusionExtra": "4 线可招且凯伊线名声 3 极易招；若在迪线防速爆涨打破脆皮短板，可直接稳留主力轮换，无需勉强花碎片强合。"
+    },
+    "伊欧": {
+      "intendedRole": "骑兵/战车高机动主力（坐骑×2成长特化）",
+      "purpose": "依托专属马罗西南与战车兵双倍坐骑成长，走恶棍补速→战车兵→铁甲骑兵当高机动重骑核心。",
+      "buildType": "phys_cav",
+      "coreStats": ["力", "速", "技"],
+      "secondaryStats": ["防", "HP", "魔防"],
+      "plannedPath": ["轻骑兵", "恶棍", "战车兵", "铁甲骑兵"],
+      "pivotCandidates": ["轻骑兵", "恶棍", "战车兵", "铁甲骑兵", "荣光骑士", "森林骑士"],
+      "keyMasteries": "奥利哈铁骑「骑士烈枪」、战车兵坐骑×2 爆发成长、恶棍速度",
+      "fusionExtra": "迪线名声 3 是 4 线中最早入队线（凯伊/赛奥朵拉均需名声 10 极难，蕾达名声 6 次易）；若迪线出现「总点爆涨但偏科缺力」，最适合迪线拿满技/防/幸/魅与铁骑精通，蕾达线专补力量再融合！"
+    },
+    "奇洛伊卡": {
+      "intendedRole": "高速暴虐物攻 / 弓系游走主 C",
+      "purpose": "依托 55HP/55速/50技 高速高技成长，0 训练平滑转弓箭手/狙击手/游侠，稳定追击点杀。",
+      "buildType": "phys_fast",
+      "coreStats": ["速", "力", "技"],
+      "secondaryStats": ["HP", "防"],
+      "plannedPath": ["猎兵", "弓箭手", "狙击手", "游侠"],
+      "pivotCandidates": ["猎兵", "弓箭手", "狙击手", "游侠", "恶棍", "侍道"],
+      "keyMasteries": "狙击手远程点杀、游侠高机动追击、猎兵/弓箭手低成本精通",
+      "fusionExtra": "迪线与蕾达线均仅需名声 4（易）；迪线速防双优时直接作为主力培养，蕾达线可按需补不同职业线精通。"
+    },
+    "努蒂奴": {
+      "intendedRole": "穿越机动飞行 / 救援辅助（临时重装补防）",
+      "purpose": "自带穿行被动与白魔【救援】，当前借重装步兵临时补防/过渡，中后期兼顾机动救援与补刀。",
+      "buildType": "hybrid_fly",
+      "coreStats": ["速", "力", "防"],
+      "secondaryStats": ["技", "魔防", "HP"],
+      "plannedPath": ["重装步兵", "飞鸵兵", "驭龙兵"],
+      "pivotCandidates": ["飞鸵兵", "重装步兵", "天翼兵", "驭龙兵", "铁甲骑兵"],
+      "keyMasteries": "圣天翼兵「迅雷风烈」、白魔【救援】、重装过渡保底",
+      "fusionExtra": "迪线/赛奥朵拉线名声 5、凯伊线名声 6 均易招；迪线若力技魔防偏高而防偏低，最适合本线走飞行/驭龙输出线，别线走重装线补防融合。"
+    },
+    "乌尔坦德": {
+      "intendedRole": "省资源 P2 工具奶 / 迷宫探索辅助",
+      "purpose": "原定低投入 P2 牧师，利用迷宫被动与基础白魔打辅助，不与主力抢经验。",
+      "buildType": "magic_support",
+      "coreStats": ["魔", "魔防", "速"],
+      "secondaryStats": ["HP", "技", "幸"],
+      "plannedPath": ["诅咒师", "牧师", "主教", "先知"],
+      "pivotCandidates": ["诅咒师", "牧师", "萨满巫师", "主教", "先知", "游唱诗人"],
+      "keyMasteries": "主教远距回复、先知高魔爆发、贤士「魔力掌握」",
+      "fusionExtra": "凯伊线第 6 章自动加入、迪线名声 5 易招；若迪线种子给出超高魔/魔防/HP，反倒适合在迪线当「高魔法核母本」培养，凯伊线补速度与不同精通再融合！"
+    },
+    "哥莱亚斯": {
+      "intendedRole": "极限重装物坦 / 卡位一夫当关",
+      "purpose": "依靠 60力/55HP/50防 与 Lv35 精通减敌 5 移动实现封路卡位与反击重创。",
+      "buildType": "phys_tank",
+      "coreStats": ["防", "HP", "力"],
+      "secondaryStats": ["技", "魔防"],
+      "plannedPath": ["重装步兵", "巨型重甲兵", "卫士"],
+      "pivotCandidates": ["重装步兵", "巨型重甲兵", "卫士", "勇士", "锻造师"],
+      "keyMasteries": "Lv35 精通减敌移动、要塞「阻绝」、巨型重甲兵极限物防",
+      "fusionExtra": "迪线 Lv20 入队含 13 级自动升级折损（偏低约 8.5 点）；若力量继续偏亏，迪线可专注纯卡位物盾工具人，需要高力主力时改在别线重练融合。"
+    },
+    "诺克裘拉": {
+      "intendedRole": "早来回避拳 / 高速连击手甲",
+      "purpose": "依托 50HP/45力/45速、战后叠回避与拳系回避精通，靠高速四连与回避扛前排。",
+      "buildType": "avoid_brawler",
+      "coreStats": ["速", "力", "HP"],
+      "secondaryStats": ["技", "防", "幸"],
+      "plannedPath": ["斗拳手", "勇士", "恶棍"],
+      "pivotCandidates": ["斗拳手", "恶棍", "重装步兵", "勇士", "卫士", "侍道"],
+      "keyMasteries": "拳系回避精通、战斗将领「战鬼一击」、重装高防路线",
+      "fusionExtra": "4 线均可招，且赛奥朵拉线名声 3（很易）、凯伊线名声 4（易）比迪线名声 6 入队更早、自动升级折损远小于迪线 Lv20；若迪线全周期明显偏亏，强烈建议在赛奥朵拉/凯伊线重新主练！"
+    }
+  }
+}

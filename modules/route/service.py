@@ -21,6 +21,7 @@ from fe_growth import STATS, exam_roll, level_up  # noqa: E402
 from planner import _TIER, _TIER_RANK, plan_all, score  # noqa: E402
 import run_plans as R  # noqa: E402
 from modules.character_tiers import char_sort_key, get_character_tier, get_current_lord, load_character_tiers  # noqa: E402
+from .audit_builder import build_growth_audit_data  # noqa: E402
 from .choice_builder import _exam_skill_details, build_route_proposals  # noqa: E402
 from .config_loader import load_route_config  # noqa: E402
 
@@ -868,6 +869,7 @@ def build_route_data() -> dict[str, Any]:
         "rulesMeta": build_rules_meta(cfg, tiers_data),
         "chars": chars,
         "stargaze": stargaze_payload,
+        "growthAudit": build_growth_audit_data(),
         "options": options_map,
         "reasons": reasons_map,
         "decisions": decisions,
