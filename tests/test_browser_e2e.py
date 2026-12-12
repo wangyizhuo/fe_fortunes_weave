@@ -711,16 +711,15 @@ class TestBrowserE2E(unittest.TestCase):
         next_names = [r["name"] for r in next_rows]
         self.assertEqual(
             next_names,
-            ["努蒂奴", "乌尔坦德", "法毕欧", "米迦艾拉", "伊欧", "奇洛伊卡", "杨界", "迪托利希", "艾丝梅拉尔达"],
-            f"#next 应按距下次必须行动等级升序 → 当前等级升序排列（米迦艾拉 Lv21→22 同成长属可选转职，距下次必须行动为 2 级后 Lv23），实际: {next_rows}",
+            ["乌尔坦德", "诺克裘拉", "法毕欧", "哥莱亚斯", "米迦艾拉", "杨界", "努蒂奴", "伊欧", "迪托利希", "奇洛伊卡", "艾丝梅拉尔达"],
+            f"#next 应按距下次必须行动等级升序 → 当前等级升序排列，实际: {next_rows}",
         )
         michaela_row = next(r for r in next_rows if r["name"] == "米迦艾拉")
-        self.assertEqual(michaela_row["levelsToAction"], 2, "米迦艾拉 Lv21→22 为同成长可选转职，距下次必须行动应为 2 级后（Lv23 平民→士兵）")
-        self.assertEqual(michaela_row["group"], "direct", "同成长可选转职不应把米迦艾拉归入必须立刻停下组")
-        self.assertTrue(michaela_row["hasOptionalSwitch"], "米迦艾拉应标记存在当级可选转职")
-        self.assertIn("可选", alerts_txt, "顶部「升级前先看」应清晰标注米迦艾拉 Lv21→22 属可选转职")
-        self.assertIn("成长完全相同", alerts_txt)
-        self.assertIn("可选转职", alerts_txt)
+        self.assertEqual(michaela_row["levelsToAction"], 0, "米迦艾拉 Lv23 平民→士兵 属当级必须转职，距下次必须行动应为 0")
+        self.assertEqual(michaela_row["group"], "immediate", "必须转职应把米迦艾拉归入必须立刻停下组")
+        io_row = next(r for r in next_rows if r["name"] == "伊欧")
+        self.assertEqual(io_row["levelsToAction"], 1, "伊欧 Lv24 轻骑兵应先升 1 级到 Lv25 再考战车兵（防 h3- 历史错位回归）")
+        self.assertEqual(io_row["group"], "direct")
         # 验证单调性：距下次行动升序，相同时当前等级升序
         for a, b in zip(next_rows, next_rows[1:]):
             da = a["levelsToAction"] if a["levelsToAction"] is not None else 10**9
@@ -729,10 +728,12 @@ class TestBrowserE2E(unittest.TestCase):
             if da == db:
                 self.assertLessEqual(a["curLv"], b["curLv"], f"同行动距离下当前等级未升序: {a} vs {b}")
         self.assertEqual(next(r["tier"] for r in next_rows if r["name"] == "伊欧"), "P0")
+        self.assertEqual(next(r["tier"] for r in next_rows if r["name"] == "哥莱亚斯"), "P1")
+        self.assertEqual(next(r["tier"] for r in next_rows if r["name"] == "诺克裘拉"), "P1")
         # 验证下方角色卡片顺序与总览表一致
         card_names = page.evaluate("""() => [...document.querySelectorAll('#view .grid article.card h3')].map(h => h.textContent.trim().replace(/^★\\s*/, "").split(/\\s+/)[0])""")
         self.assertEqual(card_names, next_names, "下方角色卡片顺序应与总览表一致")
-        # 验证「立刻要做」列在升级步骤均展示升级数值
+        # 验证「立刻要做」列在升级步骤均展示升级数值（3 位立刻考试，其余 8 位当级升级均应展示）
         next_gains = page.evaluate("""() => {
             const out = {};
             document.querySelectorAll('#sec-next-overview tr[data-next-row]').forEach(tr => {
@@ -742,10 +743,12 @@ class TestBrowserE2E(unittest.TestCase):
             return out;
         }""")
         self.assertIn("米迦艾拉", next_gains, "米迦艾拉应在「立刻要做」展示升级数值")
-        self.assertIn("HP 力 技 防", next_gains["米迦艾拉"])
+        self.assertIn("HP 力 技 防 魔防", next_gains["米迦艾拉"])
         self.assertIn("伊欧", next_gains, "可直接升级的伊欧应在「立刻要做」展示升级数值")
-        self.assertIn("速 技 魔防", next_gains["伊欧"])
-        self.assertEqual(len(next_gains), 9, "当前 9 位可直接升级角色均应展示升级数值")
+        self.assertIn("HP 力 速 技 魔防 幸 魅", next_gains["伊欧"])
+        self.assertIn("哥莱亚斯", next_gains)
+        self.assertIn("诺克裘拉", next_gains)
+        self.assertEqual(len(next_gains), 8, f"当前 8 位当级升级角色均应展示升级数值，实际: {next_gains}")
         # 回归守卫 1：验证路线规划职业阶级色标图例、升级与考试职业均着区分色，且每个阶级徽章及可选徽章满足 WCAG AA >= 4.5:1 对比度
         tier_audit = page.evaluate("""() => {
             const parseRgb = s => {
@@ -792,7 +795,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotEqual(tier_audit["byTier"]["初级"]["bg"], tier_audit["byTier"]["中级"]["bg"])
         self.assertNotEqual(tier_audit["byTier"]["基础"]["bg"], tier_audit["byTier"]["中级"]["bg"])
         self.assertGreaterEqual(tier_audit["soonContrast"], 4.5, f".sev.soon 对比度不足 4.5:1: {tier_audit['soonContrast']}")
-        self.assertGreaterEqual(tier_audit["optContrast"], 4.5, f".sev.opt 对比度不足 4.5:1: {tier_audit['optContrast']}")
+        if tier_audit["optContrast"] is not None:
+            self.assertGreaterEqual(tier_audit["optContrast"], 4.5, f".sev.opt 对比度不足 4.5:1: {tier_audit['optContrast']}")
 
         # 回归守卫 2：验证 #sec-next-overview 统一单表在 1200px / 1024px 桌面宽下零横向溢出、单元格零裁切、表头吸顶
         def _check_next_tables_fit(tag: str):
@@ -836,27 +840,24 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_selector('#sec-next-overview button[data-confirm-ok]')
         cols_during_confirm = _check_next_tables_fit("1200px-confirm")
         self.assertEqual(cols_before_confirm, cols_during_confirm, "展开确认条不应引起总览表列宽重排")
-        self.assertEqual(page.locator('#sec-next-overview tr[data-next-row]').count(), 9, "未点确认前不应自动完成")
+        self.assertEqual(page.locator('#sec-next-overview tr[data-next-row]').count(), 11, "未点确认前不应自动完成")
         page.click('#sec-next-overview button[data-confirm-cancel]')
         page.wait_for_timeout(80)
         self.assertEqual(page.locator('#sec-next-overview button[data-confirm-ok]').count(), 0)
 
         next_txt = page.inner_text("#view")
-        self.assertIn("全员下一步总览（共 9 人 · 按距下次行动等级升序 → 当前等级升序）", next_txt)
+        self.assertIn("全员下一步总览（共 11 人 · 按距下次行动等级升序 → 当前等级升序）", next_txt)
         self.assertIn("距下次行动", next_txt)
         self.assertIn("1 级后", next_txt)
         self.assertIn("下次行动（转职 / 考试 / 跳过）", next_txt)
         self.assertNotIn("下一次跳过", next_txt)
         self.assertIn("用 剑客 升级到 Lv31 停下", next_txt)
         michaela_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="米迦艾拉"]').split())
-        self.assertIn("可选转职", michaela_tr_txt, "米迦艾拉 Lv21→22 应明确标注可选转职")
-        self.assertIn("同成长，不换不亏", michaela_tr_txt)
         self.assertIn("必须 · 转职 平民 → 士兵", michaela_tr_txt, "米迦艾拉 Lv23 平民→士兵 应明确标注必须转职")
         self.assertIn("+HP +防", michaela_tr_txt)
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
         self.assertIn("现有 初8/中6/上1", next_txt)
-        self.assertIn("Lv21 平民", next_txt)
-        self.assertIn("中级×3", next_txt)
+        self.assertIn("Lv23 平民", next_txt)
         self.assertIn("消耗乱数若升级", next_txt)
 
         page.wait_for_selector('#who button[data-who="esmeralda"]')
@@ -875,28 +876,28 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotIn("11-05 截图", plan_txt)
         self.assertNotIn("11-11 起不再要求", plan_txt)
         self.assertIn("恶棍（Lv31，判定 81.24%）", plan_txt)
-        self.assertIn("防 +12（平均 6.9）", plan_txt)
         self.assertIn("弓箭手（Lv25", plan_txt)
         self.assertIn("弓箭手（Lv29", plan_txt)
         self.assertIn("重装步兵（Lv30", plan_txt)
         self.assertIn("战车兵（Lv25", plan_txt)
         self.assertIn("Lv34 留作上级转职停止", plan_txt)
-        self.assertIn("已确认 9/9 人", plan_txt)
-        # 验证「考试券总体需求统计」模块渲染（库存初8/中6/上1、中级需9缺3张1,500G）
+        self.assertIn("已确认 10/11 人", plan_txt)
+        # 验证「考试券总体需求统计」模块渲染（库存初8/中6/上1、中级需10缺4张2,000G）
         passes_txt = page.inner_text("#sec-plan-passes")
         self.assertIn("考试券总体需求统计", passes_txt)
         self.assertNotIn("规划总计需要", passes_txt)
         self.assertIn("初级考试券", passes_txt)
         self.assertIn("中级考试券", passes_txt)
-        self.assertIn("需 9 · 现有 6", passes_txt)
-        self.assertIn("缺 3（1,500G）", passes_txt)
+        self.assertIn("需 10 · 现有 6", passes_txt)
+        self.assertIn("缺 4（2,000G）", passes_txt)
         self.assertIn("消耗乱数若升级（当前最佳）", passes_txt)
         self.assertIn("防 魔防 幸", passes_txt)
         self.assertIn("Lv31 后", passes_txt)
         self.assertIn("Lv30 后", passes_txt)
         self.assertIn("预留上级考试券", passes_txt)
+        self.assertIn("预留 3 · 现有 1 缺 2（6,000G）", passes_txt)
         self.assertIn("初 8 / 中 6 / 上 1", passes_txt)
-        self.assertIn("3 张 · 1,500G", passes_txt)
+        self.assertIn("6 张 · 8,000G", passes_txt)
 
         # 点击切到「🎯 考试值不值与改考对比」Section，验证卡片中英双语标题与米迦艾拉改考单中级表
         page.click('.plan-sec-bar button[data-plan-sec="exam"]')
@@ -1119,12 +1120,13 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("≤Lv37 含上级", dt_stats_txt)
         self.assertIn("勇士", dt_stats_txt)
         self.assertIn("狙击手", dt_stats_txt)
-        page.click('#who button[data-who="esmeralda"]')
+        # 法毕欧终点 Lv34（stop_adv），理论上限不应计入 Lv35 上级职业狙击手
+        page.click('#who button[data-who="fabio"]')
         page.wait_for_timeout(120)
-        es_stats_txt = page.inner_text("#sec-stats-esmeralda")
-        self.assertIn("≤Lv34 不含上级", es_stats_txt)
-        self.assertIn("土匪", es_stats_txt)
-        self.assertNotIn("狙击手", es_stats_txt, "终点 Lv34 不应计入 Lv35 上级职业狙击手")
+        fb_stats_txt = page.inner_text("#sec-stats-fabio")
+        self.assertIn("≤Lv34 不含上级", fb_stats_txt)
+        self.assertIn("土匪", fb_stats_txt)
+        self.assertNotIn("狙击手", fb_stats_txt, "终点 Lv34 不应计入 Lv35 上级职业狙击手")
 
         # 聚焦法毕欧并切到「🎯 考试值不值与改考对比」验证「改考其他单中级对比（替换 萨满巫师）」及展开乱数详情零重排
         page.click('#who button[data-who="fabio"]')
@@ -1157,7 +1159,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(100)
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         yk_txt = page.inner_text("#view")
-        self.assertIn("Lv22→23", yk_txt)
+        self.assertIn("Lv25→26", yk_txt)
         self.assertIn("Lv25 考试", yk_txt)
         self.assertIn("重装步兵", yk_txt)
         self.assertIn("当前裸属性已超全部可考初级/中级保底线", yk_txt)
@@ -1208,9 +1210,9 @@ class TestBrowserE2E(unittest.TestCase):
             "点击「展开全部转职数据」应展开考试/跳过步骤的转职面板",
         )
         self.assertIn("收起全部转职数据", page.inner_text('button[data-expand-exams]'))
-        # 艾丝梅拉尔达 step 11（考重装步兵）改为升级时，不得选到未拥有的「重装步兵」
+        # 艾丝梅拉尔达 step 9（考重装步兵）改为升级时，不得选到未拥有的「重装步兵」
         ex_radio_vals = page.evaluate("""() =>
-          [...document.querySelectorAll('table.plan-matrix tbody.step-grp[data-key="11"] tr.step-alt input[data-f="pick"]')]
+          [...document.querySelectorAll('table.plan-matrix tbody.step-grp[data-key="9"] tr.step-alt input[data-f="pick"]')]
             .map(i => ({ val: i.value, need: i.dataset.need || "" }))
         """)
         self.assertTrue(ex_radio_vals, "考试步展开后应列出其他职业单选")
@@ -1240,7 +1242,7 @@ class TestBrowserE2E(unittest.TestCase):
             page.locator('.fullwrap input.sd').uncheck()
         # 验证艾丝梅拉尔达 Lv28->29（所有职业同分）不存在无用的提前考按钮
         self.assertEqual(
-            page.locator('table.plan-matrix tbody.step-grp[data-key="8"] details.early-exam-fold').count(),
+            page.locator('table.plan-matrix tbody.step-grp[data-key="6"] details.early-exam-fold').count(),
             0,
             "全职业同分的等级不应出现无用的提前考按钮",
         )
@@ -1257,7 +1259,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("已有 飞鸵兵、斗士、士兵、天翼兵、平民", es_txt)
         self.assertIn("考试（到 重装步兵）（新职业", es_txt)
         snap_txt = page.inner_text('[data-char-snapshot="艾丝梅拉尔达"]')
-        self.assertIn("Lv21", snap_txt)
+        self.assertIn("Lv23", snap_txt)
         self.assertIn("怪力", snap_txt)
         self.assertIn("能力快照", snap_txt)
         self.assertIn("角色成长率", snap_txt)
@@ -1304,18 +1306,18 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotIn("7.5 分", yk_opts_txt)
         self.assertIn("Lv25 重装步兵 中级", yk_opts_txt)
 
-        # 6) 我的决定（#mine）：验证全员 9/9 新旧一致排序同序、备注改动需显式点击确认键、Plan Mode 内联批注与持久化
+        # 6) 我的决定（#mine）：验证全员 11 人排序（10 人新旧一致 + 诺克裘拉待确认）、备注改动需显式点击确认键、Plan Mode 内联批注与持久化
         page.click('#who button[data-who=""]')
         page.click('#routeTabs a[data-v="mine"]')
         page.wait_for_selector('article[data-rp-char="努蒂奴"]')
         mine_chars = page.evaluate("""() => [...document.querySelectorAll('article[data-rp-char]')].map(el => el.dataset.rpChar)""")
         self.assertEqual(
             mine_chars,
-            ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "伊欧", "法毕欧", "奇洛伊卡", "杨界", "努蒂奴", "乌尔坦德"],
+            ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "伊欧", "法毕欧", "哥莱亚斯", "诺克裘拉", "奇洛伊卡", "杨界", "努蒂奴", "乌尔坦德"],
         )
         mine_txt = page.inner_text("#view")
         self.assertIn("新路线方案选择与确认", mine_txt)
-        self.assertIn("已确认 9 / 9 人", mine_txt)
+        self.assertIn("已确认 10 / 11 人", mine_txt)
         self.assertIn("新旧一致：Lv31 考恶棍", mine_txt)
         self.assertIn("新旧一致：Lv30 考重装步兵 + 跳过 2 次", mine_txt)
         self.assertIn("新旧一致：Lv29 考弓箭手", mine_txt)
@@ -1516,7 +1518,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertEqual(mob_audit["tabbarDisplay"], "grid", "手机端应展示底部 5 格导航栏")
         self.assertEqual(mob_audit["domainsDisplay"], "none", "手机端应隐藏顶部重复的一级导航以节省首屏空间")
         self.assertEqual(mob_audit["theadDisplay"], "none", "手机端 #next 总览表应转为卡片流（隐藏表头）")
-        self.assertEqual(mob_audit["rowCount"], 9)
+        self.assertEqual(mob_audit["rowCount"], 11)
         self.assertLessEqual(mob_audit["tableOverflow"], 1, f"手机端 #next 卡片流不应横向溢出: {mob_audit}")
         self.assertLessEqual(mob_audit["docOverflow"], 1, f"手机端页面不应横向溢出: {mob_audit}")
         self.assertGreaterEqual(mob_audit["minTabHeight"], 44, "手机端底部导航触控目标高度应 >= 44px")
@@ -1551,11 +1553,12 @@ class TestBrowserE2E(unittest.TestCase):
             }""",
             timeout=10000,
         )
-        self.assertEqual(page.locator('#sec-next-overview tr[data-next-row]').count(), 9, "断网刷新后 #next 应完整渲染全部 9 人")
+        self.assertEqual(page.locator('#sec-next-overview tr[data-next-row]').count(), 11, "断网刷新后 #next 应完整渲染全部 11 人")
         next_offline_txt = page.inner_text("#sec-next-overview")
         self.assertIn("米迦", next_offline_txt)
         self.assertIn("★ 迪", next_offline_txt)
-        self.assertIn("可选转职", next_offline_txt)
+        self.assertIn("哥莱", next_offline_txt)
+        self.assertIn("诺克", next_offline_txt)
         self.assertIn("必须 · 转职", next_offline_txt)
 
         # 6) 断网状态下点击离线面板与 Google Sheet 同步按钮均应优雅提示
@@ -1589,7 +1592,7 @@ class TestBrowserE2E(unittest.TestCase):
             self.assertIn(expected_text, res["txt"], f"断网下 #{tab_hash} 应完整渲染「{expected_text}」")
             self.assertLessEqual(res["overflow"], 1, f"断网 390px 下 #{tab_hash} 发生横向溢出: {res['overflow']}px")
 
-        # 7.5) 100% 断网状态实测 #stargaze：切换诺克裘拉（自动带入 Lv20 斗拳手观测）、自定义区间跑真实离线 Web Worker 反推、保存种子并在离线同步中心验证报告与备份合并导入
+        # 7.5) 100% 断网状态实测 #stargaze：切换诺克裘拉（已解出唯一 31 位种子 388766040）应直接推演未来乱数表
         page.evaluate("() => { location.hash = '#stargaze'; }")
         page.wait_for_selector("#sec-stargaze")
         self.assertGreaterEqual(page.locator("#sec-sg-forecast tbody tr").count(), 10, "断网下默认角色应立刻推演出未来乱数表")
@@ -1597,23 +1600,10 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(120)
         sg_n_txt = page.inner_text("#sec-stargaze")
         self.assertIn("斗拳手", sg_n_txt)
-        self.assertIn("已选 5 项：力 魔 技 防 幸", sg_n_txt)
+        self.assertEqual(page.input_value("[data-sg-seed-input]"), "388766040")
+        self.assertGreaterEqual(page.locator("#sec-sg-forecast tbody tr").count(), 10, "诺克裘拉已有种子，切换后应立即推演未来乱数表")
 
-        # 用区间 [500000, 520000) 离线验证真实 Web Worker 反推（100% 断网从 Service Worker 缓存加载 Worker 与核心逻辑）
-        page.click("details.sg-adv-range summary")
-        page.fill("[data-sg-range-start]", "500000")
-        page.fill("[data-sg-range-end]", "520000")
-        page.click("[data-sg-solve-full]")
-        page.wait_for_function(
-            """() => {
-                const box = document.querySelector('[data-sg-solver-box]');
-                return box && box.textContent.includes('扫描完成');
-            }""",
-            timeout=15000,
-        )
-        self.assertGreaterEqual(page.locator("[data-sg-hits] .sg-hit-row").count(), 1, "断网 Web Worker 应命中至少 1 个诺克裘拉候选种子")
-
-        # 7.6) 验证支持全部非阵容角色 + 任意职业 + 任意坐骑观星（搜索「救世主」命中「伊修玛尔」，切换天翼兵+暗飞马，单条观测坐骑生效）
+        # 7.6) 验证支持全部非阵容角色 + 任意职业 + 任意坐骑观星（搜索「救世主」命中「伊修玛尔」，切换天翼兵+暗飞马，单条观测坐骑生效 + 100% 断网 Web Worker 反推）
         page.fill("#sgCharQuery", "救世主")
         page.wait_for_timeout(120)
         self.assertIn("伊修玛尔", page.inner_text(".sg-search-hits"), "搜索「救世主」应快速命中全图鉴角色「伊修玛尔」")
@@ -1627,6 +1617,23 @@ class TestBrowserE2E(unittest.TestCase):
         page.select_option('[data-sg-obs-cls="0"]', "天翼兵")
         page.wait_for_timeout(100)
         self.assertEqual(page.locator('[data-sg-obs-mount="0"]').count(), 1, "骑乘职业观星行应展示单条坐骑选择器")
+        # 勾选 HP / 力 / 速 三项观测并用区间 [500000, 520000) 离线验证真实 Web Worker 反推（100% 断网从 Service Worker 缓存加载 Worker 与核心逻辑）
+        for chip in ("0:0", "0:1", "0:3"):
+            page.click(f'button[data-sg-chip="{chip}"]')
+        page.wait_for_timeout(80)
+        self.assertIn("已选 3 项：HP 力 速", page.inner_text("#sec-sg-solve"))
+        page.click("details.sg-adv-range summary")
+        page.fill("[data-sg-range-start]", "500000")
+        page.fill("[data-sg-range-end]", "520000")
+        page.click("[data-sg-solve-full]")
+        page.wait_for_function(
+            """() => {
+                const box = document.querySelector('[data-sg-solver-box]');
+                return box && box.textContent.includes('扫描完成');
+            }""",
+            timeout=15000,
+        )
+        self.assertGreaterEqual(page.locator("[data-sg-hits] .sg-hit-row").count(), 1, "断网 Web Worker 应命中至少 1 个候选种子")
 
         # 回到阵容内角色「迪托利希」验证「全 86 职业最优」对比模式与「保存到离线同步包」
         page.click('button[data-sg-preset="迪托利希"]')

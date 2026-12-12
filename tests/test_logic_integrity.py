@@ -235,6 +235,26 @@ class TestRouteDataIntegrity(unittest.TestCase):
         hits = _promo_floor_higher_steps(p_sim, "重装步兵", 10, set())
         self.assertIn(gold_step0, hits)
 
+    def test_walk_step1_aligns_with_snapshot_level(self):
+        """回归守卫：防止历史隐藏步错位导致前端 walk() 把未来 step 1 误标为已完成。"""
+        import json
+        import subprocess
+
+        js = (
+            'const RL = require("./web/js/core/route_logic.js");'
+            'const D = JSON.parse(require("fs").readFileSync("out/data/route.json", "utf8"));'
+            'const bad = [];'
+            'for (const c of D.chars) {'
+            '  const w = RL.walk(c, {}, {}, D.stats);'
+            '  const s1 = w.rows.find(r => r.s.key === "1");'
+            '  if (!s1 || s1.done || s1.frm !== c.level) bad.push({name: c.name, level: c.level, s1: s1 && {frm: s1.frm, done: s1.done}});'
+            '}'
+            'console.log(JSON.stringify(bad));'
+        )
+        out = subprocess.check_output(["node", "-e", js], cwd=str(ROOT), text=True)
+        bad = json.loads(out)
+        self.assertEqual(bad, [], f"前端 walk() 未来第 1 步与当前快照等级错位: {bad}")
+
 
 if __name__ == "__main__":
     unittest.main()

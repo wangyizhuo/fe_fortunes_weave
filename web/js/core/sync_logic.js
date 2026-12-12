@@ -125,15 +125,17 @@
       });
     }
 
-    // 路线方案改选 / 备注
+    // 路线方案改选 / 备注（仅统计本机实际选过或写过备注的改动，排除用户未操作过的默认「待选」提案）
     const routePickChanges = proposals.length
-      ? RL.getChangedRoutePicks(proposals, st.routePicks || {}).changed.map(item => ({
-          char: item.proposal.name,
-          optionId: item.resolved && item.resolved.option ? item.resolved.option.id : null,
-          title: item.resolved && item.resolved.option ? item.resolved.option.title : "待选",
-          note: (item.resolved && item.resolved.note) || "",
-          isDifferentPick: item.isDifferentPick,
-        }))
+      ? RL.getChangedRoutePicks(proposals, st.routePicks || {}).changed
+          .filter(item => item.isDifferentPick || item.hasNote)
+          .map(item => ({
+            char: item.proposal.name,
+            optionId: item.resolved && item.resolved.option ? item.resolved.option.id : null,
+            title: item.resolved && item.resolved.option ? item.resolved.option.title : "待选",
+            note: (item.resolved && item.resolved.note) || "",
+            isDifferentPick: item.isDifferentPick,
+          }))
       : [];
 
     // 探索地图已采集点位

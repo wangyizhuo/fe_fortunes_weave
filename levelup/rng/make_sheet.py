@@ -9,11 +9,14 @@ from run_plans import (OWNED, EXAM_OPTIONS, REQUIRED, EXAM_CHANCE, current_state
 
 BACKTEST = {"努蒂奴": "7/7", "乌尔坦德": "6/6", "法毕欧": "13/15", "杨界": "10/11",
             "米迦艾拉": "11/12", "迪托利希": "7/8",
-            "艾丝梅拉尔达": "13/14", "奇洛伊卡": "7/9", "伊欧": "3/3"}
+            "艾丝梅拉尔达": "13/14", "奇洛伊卡": "7/9", "伊欧": "3/3",
+            "哥莱亚斯": "6/6", "诺克裘拉": "5/5"}
 NOTES = {
     "迪托利希": "17级后、19级后、20级后各多一步（没记的考试）；23级转剑客没推进种子",
     "米迦艾拉": "第4、5条记录后各多一步（没记的考试或升级）",
     "杨界": "种子对应第3条记录；第1～2条接不上",
+    "哥莱亚斯": "2026-12-12 实机 Lv20→26 重装步兵 6 级连测唯一锁定",
+    "诺克裘拉": "2026-12-12 实机 Lv20→25 斗拳手 5 级连测唯一锁定",
 }
 
 def main():
@@ -24,7 +27,7 @@ def main():
         seed, level = current_state(name)
         s0, first = demo.KNOWN_SEEDS[name]
         seed_rows.append([name, level, seed, s0 if first == 1 else f"{s0}（第{first}条）",
-                          BACKTEST[name], NOTES.get(name, ""), "2026-11-05"])
+                          BACKTEST.get(name, "—"), NOTES.get(name, ""), "2026-12-12"])
 
         p = make_planner(name, TARGET[name])
         plans, k = plan_all(p, MAX_EXAMS)

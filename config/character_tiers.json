@@ -406,8 +406,8 @@
       "pserTier": "T1.5",
       "role": "早来回避拳",
       "defaultPriority": "P1",
-      "dietrichPriority": null,
-      "priorityNote": "",
+      "dietrichPriority": "P1",
+      "priorityNote": "强度 A（T1.5），与基准一致定为 P1（高速回避斗拳物攻手）",
       "summary": "50HP/45力/45速，多线早来收益高，战后叠回避+拳系回避精通，斗士/斗拳路线顺滑。"
     },
     "杨界": {
@@ -460,8 +460,8 @@
       "pserTier": "T1.5",
       "role": "卡位一夫当关",
       "defaultPriority": "P1",
-      "dietrichPriority": null,
-      "priorityNote": "",
+      "dietrichPriority": "P1",
+      "priorityNote": "强度 A（T1.5），与基准一致定为 P1（重甲极限物坦，不可转骑兵/飞行）",
       "summary": "60力/55HP/50防极限物坦，Lv35精通减敌5移动实现卡位封路，配传送极强。"
     },
     "杰斯塔": {

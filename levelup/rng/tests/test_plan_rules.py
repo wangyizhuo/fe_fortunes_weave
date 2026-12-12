@@ -25,7 +25,7 @@ def exams(pl):
 
 def test_training_has_a_cost_per_rank():
     p, _ = plan("米迦艾拉")
-    assert p.exam_train_ranks["弓箭手"] == 2      # 箭术 D→D+→C
+    assert p.exam_train_ranks["弓箭手"] == 1      # 箭术 D+→C
     assert "剑客" not in p.exam_train_ranks       # 剑术够，不用练
 
 
@@ -70,9 +70,14 @@ def test_every_exam_class_is_used(name):
 
 @pytest.mark.parametrize("name", NAMES)
 def test_plan_uses_fixed_seed_count(name):
-    """11-25：每条路线正好用掉 n_seeds = 到目标级的级数 + 1 个乱数（考试多的结束等级低）。"""
+    """11-25：每条路线正好用掉 n_seeds = 到目标级的级数 + 1 个乱数（或 Lv34+ 遇差乱数触发 stop_adv 提前留作上级转职）。"""
     p, pl = plan(name)
-    assert len(pl.raw_actions) == p.n_seeds == TARGET[name] - p.level + p.EXTRA_SEEDS
+    assert p.n_seeds == TARGET[name] - p.level + p.EXTRA_SEEDS
+    sa = getattr(pl, "stop_adv", None)
+    if sa is not None:
+        assert len(pl.raw_actions) == sa["step"] and sa["lv"] >= R.STOP_ON_BAD_AT_OR_AFTER
+    else:
+        assert len(pl.raw_actions) == p.n_seeds
 
 
 # ---- 11-16 Yizhuo 定的规则 ----
@@ -82,14 +87,14 @@ import run_plans as R
 def test_horizon_is_lv35_or_15_levels_ahead():
     for n in R.ORDER:
         lv = R.current_state(n)[1]
-        assert TARGET[n] == max(35, lv + 15), n
-        assert TARGET[n] - lv >= 15
+        assert TARGET[n] == min(R.HORIZON_MAX_LEVEL, max(35, lv + 15)), n
 
 
 def test_wing_soldier_female_only():
     for n in R.ORDER:
         male = R._SEX.get(n) == "男"
-        assert ("天翼兵" in EXAM_OPTIONS[n]) != male, n
+        excluded = "天翼兵" in R.EXCLUDE.get(n, [])
+        assert ("天翼兵" in EXAM_OPTIONS[n]) == (not male and not excluded), n
 
 
 def test_no_magic_classes_when_magic_weight_is_1():
@@ -103,6 +108,7 @@ def test_no_magic_classes_when_magic_weight_is_1():
 def test_personal_exclusions():
     assert "战车兵" not in EXAM_OPTIONS["杨界"]
     assert "牧师" not in EXAM_OPTIONS["奇洛伊卡"]
+    assert not (set(R.MOUNTED) & set(EXAM_OPTIONS["哥莱亚斯"]))
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -191,8 +197,8 @@ def test_skip_pool_shrinks_only_when_forced():
     assert lefts and min(lefts) >= 1
 
 
-def test_renown_is_6_and_blocks_higher():
-    assert R.RENOWN == 6
+def test_renown_is_7_and_blocks_higher():
+    assert R.RENOWN == 7
     p = make_planner("迪托利希")
     assert all(v <= R.RENOWN for v in p.renown_req.values())   # 初级/中级都要 ≤ 4
 
@@ -219,10 +225,8 @@ def test_everyone_reaches_intermediate(name):
 
 
 def test_mid_owners_count_as_done():
-    # 11-25 重开章节：艾丝的天翼兵是本章考的，重开后没了 → 她要重新考一个中级
-    for n in ("迪托利希", "伊欧"):
+    for n in ("迪托利希", "伊欧", "艾丝梅拉尔达", "哥莱亚斯", "诺克裘拉"):
         assert not make_planner(n).require_mid
-    assert make_planner("艾丝梅拉尔达").require_mid
 
 
 def test_low_tier_may_train_only_for_required_mid():
@@ -255,6 +259,13 @@ def test_adjacent_skip_uses_higher_roll(name):
 
 
 def test_required_class_used_on_ties():
-    """迪：恶棍和剑客加点一样时用恶棍升级（练精通）。"""
+    """迪：恶棍和剑客加点一样时用恶棍升级（练精通）；Lv30 起至 Lv37 窗口考后共 6 级，至少 3 级优先用恶棍。"""
     p, pl = plan("迪托利希")
-    assert sum(1 for a, c in pl.raw_actions if a == "升级" and c == "恶棍") >= 5
+    assert sum(1 for a, c in pl.raw_actions if a == "升级" and c == "恶棍") >= 3
+    # 考进恶棍之后，不再出现与恶棍同分却仍选剑客的情况
+    has_rogue = False
+    for r in pl.rows:
+        if r.action == "考试" and r.cls == "恶棍":
+            has_rogue = True
+        elif has_rogue and r.action == "升级":
+            assert r.cls != "剑客", f"Lv{r.level_from} 已有恶棍不应再选剑客"

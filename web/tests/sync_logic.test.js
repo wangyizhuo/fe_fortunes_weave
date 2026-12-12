@@ -118,3 +118,33 @@ test("buildOfflineBackupPayload 与 parseOfflineBackupPayload 往返完整并拦
   assert.equal(SYNC.parseOfflineBackupPayload("not-json").ok, false);
   assert.equal(SYNC.parseOfflineBackupPayload("{}").ok, false);
 });
+
+test("summarizeOfflineChanges 不把未操作的默认待选提案误算为本机待同步改动", () => {
+  const routeWithPending = {
+    chars: SAMPLE_ROUTE.chars,
+    routeProposals: [
+      ...SAMPLE_ROUTE.routeProposals,
+      {
+        name: "诺克裘拉",
+        defaultPick: null,
+        options: [
+          { id: "new_best", title: "Lv30 考猎兵" },
+          { id: "old_baseline", title: "Lv22 考弓箭手" },
+        ],
+      },
+    ],
+  };
+  const emptySum = SYNC.summarizeOfflineChanges({}, routeWithPending, SAMPLE_EXPLORE);
+  assert.equal(emptySum.totalCount, 0);
+  assert.equal(emptySum.hasChanges, false);
+  assert.equal(emptySum.routePickChanges.length, 0);
+
+  const pickedSum = SYNC.summarizeOfflineChanges(
+    { routePicks: { 诺克裘拉: { optionId: "new_best", note: "" } } },
+    routeWithPending,
+    SAMPLE_EXPLORE
+  );
+  assert.equal(pickedSum.totalCount, 1);
+  assert.equal(pickedSum.routePickChanges.length, 1);
+  assert.equal(pickedSum.routePickChanges[0].char, "诺克裘拉");
+});
