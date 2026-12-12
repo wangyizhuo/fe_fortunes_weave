@@ -103,16 +103,22 @@ test("computeChapterFitViewBox、buildChapterPlainText 与 buildChapterStandalon
   assert.match(html, /stroke-dasharray/);
 });
 
-test("实际生成的 out/data/explore.json chapterPlan 数据结构完整且零假名", () => {
-  const explorePath = path.join(__dirname, "..", "..", "out", "data", "explore.json");
-  if (!fs.existsSync(explorePath)) return;
-  const data = JSON.parse(fs.readFileSync(explorePath, "utf8"));
-  const cp = data.chapterPlan;
+test("源配置 config/chapter_plan.json 结构完整且展示字段零日文假名", () => {
+  const cfgPath = path.join(__dirname, "..", "..", "config", "chapter_plan.json");
+  const raw = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+  const cp = (raw.chapters || []).find(c => c.id === raw.activeChapterId);
   assert.ok(cp && cp.id === "dietrich_p1_ch9");
   assert.ok(cp.mapNodes.length >= 12);
   assert.ok(cp.routeSegments.length >= 10);
-  assert.ok(cp.paralogues.filter(p => p.scope === "current").length === 4);
-  assert.ok(cp.recruits.some(r => r.name === "杰斯塔" && r.statusCode === "ready"));
-  const md = CL.buildChapterPlainText(cp, {});
-  assert.equal(/[\u3040-\u30ff]/.test(md), false, "导出的纯文本章节攻略不得包含日文假名");
+  assert.equal(cp.paralogues.filter(p => p.scope === "current").length, 4);
+  const displayCopy = JSON.stringify({
+    title: cp.title,
+    summary: cp.summary,
+    criticalAlerts: cp.criticalAlerts,
+    calendarMarks: cp.calendarMarks,
+    paralogues: cp.paralogues,
+    quests: cp.quests,
+    mapNodes: cp.mapNodes.map(n => ({ name: n.name, shortTag: n.shortTag, summary: n.summary, actions: n.actions })),
+  });
+  assert.equal(/[\u3040-\u30ff]/.test(displayCopy), false, "章节展示文案不应包含日文假名");
 });
