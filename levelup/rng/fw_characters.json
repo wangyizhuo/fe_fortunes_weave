@@ -17516,7 +17516,7 @@
   "portrait": "img/chr/51.webp",
   "growth": {
    "hp": 50,
-   "str": 30,
+   "str": 35,
    "mag": 40,
    "spd": 35,
    "dex": 35,
@@ -17525,7 +17525,7 @@
    "lck": 40,
    "cha": 25
   },
-  "growthTotal": 325,
+  "growthTotal": 330,
   "skillsGood": [
    "斧术",
    "白魔术"

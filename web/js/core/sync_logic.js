@@ -223,7 +223,9 @@
     if (!parsed || typeof parsed !== "object") {
       return { ok: false, error: "备份内容必须是 JSON 对象" };
     }
-    const d = parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
+    const d = (parsed.data && typeof parsed.data === "object")
+      ? parsed.data
+      : ((parsed.delta && typeof parsed.delta === "object") ? parsed.delta : parsed);
     const hasAnyKnownField =
       "prog" in d || "info" in d || "routePicks" in d || "planComments" in d || "exploreVisited" in d || "chapterDone" in d || "stargazeSaved" in d;
     if (!hasAnyKnownField) {
@@ -248,7 +250,73 @@
   }
 
   /**
-   * 生成可直接发给 AI / 同步回仓库的离线改动报告（人类可读 Markdown + 末尾精确 JSON 增量块）。
+   * 构造发给 AI 同步用的「极简增量 JSON」：
+   * 仅保留相对站内快照真正发生改动的结构化数据字段，绝不倾倒 charSigs、空对象、未改动的默认 routePicks 或已在正文完整写出的批注。
+   * 当本次待同步内容仅有批注（无任何结构化进度/转职/观星/探索改动）时返回 null，彻底免去多余 JSON。
+   */
+  function buildCompactSyncDelta(summary, state, meta) {
+    const sum = summary || {};
+    const st = state || {};
+    const m = meta || {};
+    const delta = {};
+
+    const changedProgKeys = new Set();
+    for (const x of sum.doneChanges || []) if (x.slug && x.key != null) changedProgKeys.add(`${x.slug}:${x.key}`);
+    for (const x of sum.classOverrides || []) if (x.slug && x.key != null) changedProgKeys.add(`${x.slug}:${x.key}`);
+    for (const x of sum.examChances || []) if (x.slug && x.key != null) changedProgKeys.add(`${x.slug}:${x.key}`);
+    if (changedProgKeys.size && st.prog) {
+      const progDelta = {};
+      for (const k of changedProgKeys) {
+        if (st.prog[k]) progDelta[k] = st.prog[k];
+      }
+      if (Object.keys(progDelta).length) delta.prog = progDelta;
+    }
+
+    if ((sum.charInfoEdits || []).length && st.info) {
+      const infoDelta = {};
+      for (const x of sum.charInfoEdits) {
+        if (x.slug && st.info[x.slug]) infoDelta[x.slug] = st.info[x.slug];
+      }
+      if (Object.keys(infoDelta).length) delta.info = infoDelta;
+    }
+
+    if ((sum.stargazeSaved || []).length && st.stargazeSaved) {
+      const sgDelta = {};
+      for (const x of sum.stargazeSaved) {
+        if (x.char && st.stargazeSaved[x.char]) sgDelta[x.char] = st.stargazeSaved[x.char];
+      }
+      if (Object.keys(sgDelta).length) delta.stargazeSaved = sgDelta;
+    }
+
+    if ((sum.routePickChanges || []).length && st.routePicks) {
+      const rpDelta = {};
+      for (const x of sum.routePickChanges) {
+        if (x.char && st.routePicks[x.char]) rpDelta[x.char] = st.routePicks[x.char];
+      }
+      if (Object.keys(rpDelta).length) delta.routePicks = rpDelta;
+    }
+
+    if ((sum.visitedSpots || []).length) {
+      const visDelta = {};
+      for (const s of sum.visitedSpots) if (s.id) visDelta[s.id] = true;
+      if (Object.keys(visDelta).length) delta.exploreVisited = visDelta;
+    }
+
+    if ((sum.chapterDoneKeys || []).length) {
+      const chDelta = {};
+      for (const k of sum.chapterDoneKeys) chDelta[k] = true;
+      if (Object.keys(chDelta).length) delta.chapterDone = chDelta;
+    }
+
+    if (!Object.keys(delta).length) return null;
+    const out = { version: m.version || "local" };
+    if (m.shotKey || st.progShotKey) out.shotKey = m.shotKey || st.progShotKey;
+    out.delta = delta;
+    return out;
+  }
+
+  /**
+   * 生成可直接发给 AI / 同步回仓库的离线改动报告（人类可读 Markdown；仅在存在结构化进度改动时附极简增量 JSON）。
    */
   function formatOfflineSyncMarkdown(summary, state, meta) {
     const sum = summary || { totalCount: 0, hasChanges: false };
@@ -327,25 +395,36 @@
     }
 
     if (sum.openComments && sum.openComments.length) {
-      lines.push(`## 八、待处理批注（${sum.openComments.length} 条）`);
+      lines.push(`## 待处理批注（${sum.openComments.length} 条）`);
       for (const c of sum.openComments) {
-        lines.push(`- [${c.targetLabel || c.section || "页面"}] ${c.text}`);
+        const locParts = [];
+        const vh = c.viewHash || (c.section ? "#" + c.section : "");
+        if (vh) locParts.push(`视图 \`${vh}\``);
+        if (c.anchorId) locParts.push(`id \`#${c.anchorId}\``);
+        if (c.xpath) locParts.push(`XPath \`${c.xpath}\``);
+        const loc = locParts.join(" · ");
+        lines.push(`- **${c.targetLabel || c.section || "页面"}**：${c.text}`);
+        if (c.quote) lines.push(`  - 引用：「${c.quote}」`);
+        if (loc) lines.push(`  - 定位：${loc}`);
       }
       lines.push("");
     }
 
-    const compactPayload = buildOfflineBackupPayload(state, m);
-    lines.push("## 机器同步 JSON（直接发给 AI 即可自动写回仓库配置）");
-    lines.push("```json");
-    lines.push(JSON.stringify(compactPayload));
-    lines.push("```");
-    return lines.join("\n");
+    const compactDelta = buildCompactSyncDelta(sum, state, m);
+    if (compactDelta) {
+      lines.push("## 增量同步 JSON（仅含实际改动项）");
+      lines.push("```json");
+      lines.push(JSON.stringify(compactDelta));
+      lines.push("```");
+    }
+    return lines.join("\n").trimEnd();
   }
 
   return {
     BACKUP_SCHEMA_VERSION,
     summarizeOfflineChanges,
     buildOfflineBackupPayload,
+    buildCompactSyncDelta,
     parseOfflineBackupPayload,
     formatOfflineSyncMarkdown,
   };

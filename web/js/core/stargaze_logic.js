@@ -965,6 +965,207 @@
     return [...new Set(base.length ? base : (all.length ? [all[0]] : []))];
   }
 
+  /**
+   * 40 级长线观星纯计算（与 Python make_longview.py 逐位一致），支持按任意职业修正或纯个人成长实时重算。
+   */
+  function computeLongOutlook(opts) {
+    const o = opts || {};
+    const seed0 = Number(o.seed);
+    if (!Number.isFinite(seed0)) return null;
+    const N = Math.max(1, Number(o.nLevels || 40));
+    const MAXS = Math.max(0, Number(o.maxSkip == null ? 20 : o.maxSkip));
+    const lv = Number(o.level || 1);
+    const targetLv = Number(o.target || 35);
+    const baseClass = String(o.baseClass || "个人基础");
+    const personal = Array.isArray(o.personal) && o.personal.length === 9 ? o.personal.map(Number) : [0,0,0,0,0,0,0,0,0];
+    const classMod = Array.isArray(o.classMod) && o.classMod.length === 9 ? o.classMod.map(Number) : [0,0,0,0,0,0,0,0,0];
+    const gr = personal.map((b, i) => Math.max(0, b + (classMod[i] || 0)));
+    const w = Array.isArray(o.weights) && o.weights.length === 9 ? o.weights.map(Number) : [1,1,1,1,1,1,1,1,1];
+    const rule = o.skipRule || { cap: 12, pct: 0.3, or: false };
+    const basicGold = Number(o.basicGold || 300);
+
+    const hits = [];
+    let s = seed0 & MASK31;
+    for (let j = 0; j < N + MAXS; j++) {
+      hits.push(levelUp(s, gr, 2).gains);
+      s = nextSeed(s);
+    }
+
+    const r1 = v => Math.round(v * 10) / 10;
+    const f1 = v => {
+      const n = r1(v);
+      const sgn = n > 0 ? "+" : (n < 0 ? "-" : "+");
+      const abs = Math.abs(n);
+      const txt = Number.isInteger(abs) ? String(abs) : abs.toFixed(1);
+      return (n === 0 ? "+0" : sgn + txt);
+    };
+    const fmtRateBreakdown = (cls, pers, mod, rate) => {
+      if (!mod) return cls !== "个人基础" ? `${cls} ${rate}%（个人 ${pers}%）` : `个人 ${pers}%`;
+      return `${cls} ${rate}% = 个人 ${pers}% ${mod > 0 ? `+${mod}%` : `${mod}%`}`;
+    };
+
+    const stats = [];
+    for (let k = 0; k < 9; k++) {
+      const p = Math.max(0, Math.min(100, gr[k])) / 100;
+      const col = hits.map(h => h[k]);
+      let got = 0;
+      for (let i = 0; i < N; i++) got += col[i];
+      const exp = r1(N * p);
+      const diff = r1(got - exp);
+      const per = [];
+      for (let S = 0; S <= MAXS; S++) {
+        let c = 0;
+        const miss = [];
+        for (let j = 0; j < N + S; j++) {
+          c += col[j];
+          if (!col[j] && miss.length < S) miss.push(j);
+        }
+        per.push({ S, max: Math.min(N, c), min: c - Math.min(S, c), skip: miss });
+      }
+      const seg = [];
+      for (let i = 0; i < N; i += 10) {
+        let scnt = 0;
+        for (let j = i; j < Math.min(N, i + 10); j++) scnt += col[j];
+        seg.push(scnt);
+      }
+      let note = "接近期望";
+      if (diff >= 3) note = `比期望多 ${Math.round(diff)}，好运`;
+      else if (diff <= -3) {
+        const p5 = per[Math.min(5, MAXS)];
+        note = `比期望少 ${Math.round(-diff)}，差运；` + (p5.max >= exp ? "单项跳 5 次能补到期望" : "跳过也补不到期望");
+      }
+      stats.push({ k: STATS[k], personal: personal[k], classMod: classMod[k], rate: gr[k], got, exp, diff, seg, per, note });
+    }
+
+    const wsc = hits.map(h => scoreVec(h, w));
+    const hitSum = hits.map(h => h.reduce((a, b) => a + b, 0));
+
+    function wpick(S, worst) {
+      const order = [];
+      for (let j = 0; j < N + S; j++) order.push(j);
+      order.sort((a, b) => {
+        if (worst) {
+          if (wsc[a] !== wsc[b]) return wsc[a] - wsc[b];
+          if (hitSum[a] !== hitSum[b]) return hitSum[a] - hitSum[b];
+          return b - a;
+        }
+        if (wsc[a] !== wsc[b]) return wsc[b] - wsc[a];
+        if (hitSum[a] !== hitSum[b]) return hitSum[b] - hitSum[a];
+        return b - a;
+      });
+      const ids = new Set(order.slice(0, S));
+      const tot = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      const lvs = [];
+      let n = 0;
+      for (let j = 0; j < N + S; j++) {
+        if (ids.has(j)) {
+          lvs.push(lv + n);
+        } else {
+          for (let k = 0; k < 9; k++) tot[k] += hits[j][k];
+          n += 1;
+        }
+      }
+      return { S, tot, pts: tot.reduce((a, b) => a + b, 0), sc: scoreVec(tot, w), lvs };
+    }
+
+    const wcur = [];
+    const wlo = [];
+    for (let S = 0; S <= MAXS; S++) {
+      wcur.push(wpick(S, true));
+      wlo.push(wpick(S, false));
+    }
+
+    let j = 0, nDone = 0, wrec = 0;
+    while (nDone < N && wrec < MAXS) {
+      let futSum = 0, futCnt = 0;
+      for (let f = j + 1; f < Math.min(hits.length, j + 16); f++) {
+        futSum += wsc[f];
+        futCnt += 1;
+      }
+      const futAvg = futCnt > 0 ? futSum / futCnt : wsc[j];
+      const c1 = wsc[j] <= rule.cap;
+      const c2 = wsc[j] <= futAvg * (1 - rule.pct);
+      if (rule.or ? (c1 || c2) : (c1 && c2)) wrec += 1;
+      else nDone += 1;
+      j += 1;
+      if (j >= hits.length - 1) break;
+    }
+
+    const totGot = stats.reduce((a, x) => a + x.got, 0);
+    const totExp = r1(stats.reduce((a, x) => a + x.exp, 0));
+    const wexp = r1(stats.reduce((a, x, idx) => a + x.exp * w[idx], 0));
+    const tot = r1(totGot - totExp);
+
+    const byD = [...stats].sort((a, b) => (a.diff - b.diff) || (a.got - b.got));
+    const bestD = byD[byD.length - 1];
+    const worstD = byD[0];
+    const byGot = [...stats].sort((a, b) => (a.got - b.got) || (a.rate - b.rate));
+    const topG = byGot[byGot.length - 1];
+    const lowG = byGot[0];
+    const good = stats.filter(x => x.diff >= 3);
+    const bad = stats.filter(x => x.diff <= -3);
+
+    const clsHint = baseClass === "个人基础" ? "按个人基础裸成长（无职业修正）" : `按职业「${baseClass}」真实成长率`;
+    const summary = [
+      `整体（${clsHint}）：${N} 级共涨 ${totGot} 点，期望 ${totExp}，差 ${f1(tot)}` + (tot >= 5 ? "，偏好运。" : tot <= -5 ? "，偏差运。" : "，接近期望。"),
+      `加权：不跳过 ${wcur[0].sc}（期望 ${wexp}）；按到目标级（Lv${targetLv}）同一套跳过条件是 ${wcur[wrec].sc}，要跳 ${wrec} 次（约 ${wrec * basicGold}G 初级手形），比不跳多 ${wcur[wrec].sc - wcur[0].sc}。再多跳也只到 ${wcur[MAXS].sc}（跳 ${MAXS} 次），不划算。`,
+      `涨得最多：${topG.k} ${topG.got} 点（${fmtRateBreakdown(baseClass, topG.personal, topG.classMod, topG.rate)}）；涨得最少：${lowG.k} ${lowG.got} 点（${fmtRateBreakdown(baseClass, lowG.personal, lowG.classMod, lowG.rate)}）。`,
+      `比期望多得最多：${bestD.k} ${f1(bestD.diff)}（${bestD.got} vs ${bestD.exp}）；少得最多：${worstD.k} ${f1(worstD.diff)}（${worstD.got} vs ${worstD.exp}）。`,
+    ];
+    if (good.length) summary.push("比期望多 3 点以上：" + good.map(x => `${x.k} ${f1(x.diff)}`).join("、") + "。");
+    if (bad.length) summary.push("比期望少 3 点以上：" + bad.map(x => `${x.k} ${f1(x.diff)}`).join("、") + "。");
+
+    const advice = [];
+    for (const x of [...bad].sort((a, b) => a.diff - b.diff).slice(0, 3)) {
+      const p5 = x.per[Math.min(5, MAXS)];
+      advice.push(`${x.k}少 ${Math.round(-x.diff)}：专门为它跳 5 次最多到 ${p5.max}（不跳 ${x.got}，期望 ${x.exp}）；` + (p5.max >= x.exp ? "跳过补得回来。" : "跳过也补不到期望，要靠职业成长加成或道具。"));
+    }
+    for (const x of [...good].sort((a, b) => b.diff - a.diff).slice(0, 2)) {
+      advice.push(`${x.k}多 ${Math.round(x.diff)}：不跳也有 ${x.got}（期望 ${x.exp}），定位可以往这项靠。`);
+    }
+    if (!advice.length) {
+      advice.push(`各项都在期望 ±3 以内，没有特别要补的；跳过按「到目标级（Lv${targetLv}）」页的路线来就行。`);
+    }
+    const soon = wcur[wrec].lvs.filter(l => l < lv + 10);
+    if (soon.length) {
+      advice.unshift("最近 10 级里值得跳的：" + soon.map(l => `Lv${l}`).join("、") + `（升级前考一次试）；具体职业和考试以「到目标级（Lv${targetLv}）」页为准。`);
+    }
+    const role = stats.filter((x, idx) => w[idx] >= 4 && x.diff <= -2);
+    if (role.length) {
+      advice.push("主力能力（权重≥4）里偏少的：" + role.map(x => `${x.k} ${f1(x.diff)}`).join("、") + "，选职业时优先挑这几项成长高的。");
+    }
+
+    const hiStr = [...good].sort((a, b) => b.diff - a.diff).slice(0, 3).map(x => `${x.k}${f1(x.diff)}`).join("、") || "无";
+    const loStr = [...bad].sort((a, b) => a.diff - b.diff).slice(0, 3).map(x => `${x.k}${f1(x.diff)}`).join("、") || "无";
+    const tone = tot >= 5 ? "整体好运" : tot <= -5 ? "整体差运" : "整体接近期望";
+    const oneline = `${tone}（${f1(tot)}）；多：${hiStr}；少：${loStr}；加权最高 ${wcur[wrec].sc}（跳 ${wrec} 次）。`;
+
+    return {
+      seed: seed0 & MASK31,
+      level: lv,
+      end: lv + N,
+      target: targetLv,
+      baseClass,
+      personal,
+      classMod,
+      growth: gr,
+      skipRule: rule,
+      hits,
+      stats,
+      got: totGot,
+      exp: totExp,
+      w,
+      wsc,
+      wcur,
+      wlo,
+      wrec,
+      wexp,
+      summary,
+      advice,
+      oneline,
+    };
+  }
+
   return {
     STATS,
     INTERNAL_ORDER,
@@ -998,5 +1199,6 @@
     groupClassesForPicker,
     groupMountsForPicker,
     resolveCompareClasses,
+    computeLongOutlook,
   };
 });

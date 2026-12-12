@@ -519,7 +519,7 @@
         "renown": 6,
         "support": 3,
         "difficulty": "中",
-        "condition": "辉鱼 ×1"
+        "condition": "辉光鱼 ×1"
       },
       "迪托利希": {
         "recruitable": true,
@@ -527,7 +527,7 @@
         "renown": 8,
         "support": 3,
         "difficulty": "难",
-        "condition": "辉鱼 ×1"
+        "condition": "辉光鱼 ×1"
       },
       "赛奥朵拉": {
         "recruitable": true,
@@ -535,7 +535,7 @@
         "renown": 6,
         "support": 3,
         "difficulty": "中",
-        "condition": "辉鱼 ×1"
+        "condition": "辉光鱼 ×1"
       },
       "蕾达": {
         "recruitable": true,
@@ -543,7 +543,7 @@
         "renown": 8,
         "support": 3,
         "difficulty": "难",
-        "condition": "辉鱼 ×1"
+        "condition": "辉光鱼 ×1"
       }
     },
     "赛奥朵拉": {
@@ -995,7 +995,7 @@
         "renown": 9,
         "support": 3,
         "difficulty": "难",
-        "condition": "格鲁马奥萨 ×3"
+        "condition": "佳兰 ×3"
       },
       "迪托利希": {
         "recruitable": true,
@@ -1003,7 +1003,7 @@
         "renown": 7,
         "support": 3,
         "difficulty": "中",
-        "condition": "格鲁马奥萨 ×3"
+        "condition": "佳兰 ×3"
       },
       "赛奥朵拉": {
         "recruitable": true,
@@ -1011,7 +1011,7 @@
         "renown": 9,
         "support": 3,
         "difficulty": "难",
-        "condition": "格鲁马奥萨 ×3"
+        "condition": "佳兰 ×3"
       },
       "蕾达": {
         "recruitable": true,
@@ -1097,7 +1097,7 @@
         "renown": 7,
         "support": 3,
         "difficulty": "中",
-        "condition": "科沙鲁加 ×2"
+        "condition": "柯夏鲁雀鳝 ×2"
       },
       "迪托利希": {
         "recruitable": true,
@@ -1105,7 +1105,7 @@
         "renown": 10,
         "support": 3,
         "difficulty": "极难",
-        "condition": "科沙鲁加 ×2"
+        "condition": "柯夏鲁雀鳝 ×2"
       },
       "赛奥朵拉": {
         "recruitable": true,
@@ -1113,7 +1113,7 @@
         "renown": 5,
         "support": 2,
         "difficulty": "易",
-        "condition": "科沙鲁加 ×2"
+        "condition": "柯夏鲁雀鳝 ×2"
       },
       "蕾达": {
         "recruitable": true,
@@ -1121,7 +1121,7 @@
         "renown": 5,
         "support": 2,
         "difficulty": "易",
-        "condition": "科沙鲁加 ×2 ?"
+        "condition": "柯夏鲁雀鳝 ×2 ?"
       }
     },
     "哈尔温": {

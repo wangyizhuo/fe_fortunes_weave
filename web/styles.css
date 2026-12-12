@@ -1665,6 +1665,18 @@ tr.st-growth-row.st-g-theo td { background: color-mix(in srgb, var(--tint) 36%, 
   .chp-link-banner .btn { width: 100%; justify-content: center; }
 }
 
+/* 长线观星基准职业切换栏 */
+.long-cls-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  padding: 9px 11px; margin-bottom: 10px; border-radius: 9px;
+  background: var(--bg); border: 1px solid var(--line);
+}
+.long-cls-bar .pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.long-cls-bar select.sg-sel { max-width: 240px; }
+@media (max-width: 640px) {
+  .long-cls-bar select.sg-sel { width: 100%; max-width: 100%; }
+}
+
 
 
 

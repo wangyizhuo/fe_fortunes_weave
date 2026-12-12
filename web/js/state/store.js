@@ -35,6 +35,7 @@
       planSection: "steps", // steps | overview | route | exam | all
       entityFocus: null, // { view, target }
       longS: {},
+      longClass: {},
       affinityQuery: "",
       affinityOnlyPerfect: false,
       affinityRosterFilter: "important",

@@ -17,6 +17,7 @@
   let DATA = { affinity: null, items: null, explore: null, classes: null, skills: null, route: null };
   let ENTITY_REGISTRY = null;
   let pending = false;
+  let lastRenderedView = null;
   let isComposing = false;
   let pmController = null;
   let offlineCtrl = null;
@@ -227,6 +228,9 @@
     if (syncBtn) syncBtn.style.display = dom === "route" ? "" : "none";
 
     const opened = [...document.querySelectorAll("#view details[open][data-keep]")].map(d => d.dataset.keep);
+    const openedChars = lastRenderedView === view
+      ? [...document.querySelectorAll("#view details.char[open][id]")].map(d => d.id)
+      : [];
     const openedSteps = [...document.querySelectorAll("#view tbody.step-grp.is-open")].map(
       tb => (tb.closest("[data-slug]")?.dataset.slug || "") + ":" + (tb.dataset.key || "")
     );
@@ -266,9 +270,17 @@
       PM.renderGlobalPlanModeBar(view, store.state)
       + html
       + PM.renderFloatingComposer(view, store.state);
+    lastRenderedView = view;
 
     const inOfflinePanel = document.activeElement && document.activeElement.closest && document.activeElement.closest("#offlinePanel");
     if (offlineCtrl && !inOfflinePanel) offlineCtrl.render();
+
+    if (openedChars.length) {
+      const ocSet = new Set(openedChars);
+      document.querySelectorAll("#view details.char[id]").forEach(d => {
+        if (ocSet.has(d.id)) d.open = true;
+      });
+    }
 
     document.querySelectorAll("#view details.more").forEach((d, i) => {
       d.dataset.keep = (d.closest("[data-key]")?.dataset.key || "") + (d.closest("[data-slug]")?.dataset.slug || "") + i;
@@ -1123,6 +1135,16 @@
         render();
         return;
       }
+      const longClsBtn = e.target.closest("[data-long-cls]");
+      if (longClsBtn) {
+        const sl = longClsBtn.dataset.longSlug;
+        const cls = longClsBtn.dataset.longCls;
+        if (sl) {
+          store.state.longClass = { ...(store.state.longClass || {}), [sl]: cls };
+          render();
+        }
+        return;
+      }
       const stepTog = e.target.closest("[data-step-toggle]");
       if (stepTog) {
         const tb = stepTog.closest("tbody.step-grp");
@@ -1537,6 +1559,15 @@
       if (rng) {
         store.state.longS[rng.dataset.long] = +rng.value;
         render();
+        return;
+      }
+      const longSel = e.target.closest("select[data-long-cls-sel]");
+      if (longSel) {
+        const sl = longSel.dataset.longClsSel;
+        if (sl) {
+          store.state.longClass = { ...(store.state.longClass || {}), [sl]: longSel.value };
+          render();
+        }
         return;
       }
       const t = e.target, f = t.dataset.f;

@@ -107,9 +107,12 @@ class TestItemsModule(unittest.TestCase):
         barter_by_cn = {b["cn"]: b for b in d["barter"]}
         self.assertEqual(barter_by_cn["雷电剑"]["weaponTier"], "SS")
         self.assertEqual(barter_by_cn["雷电剑"]["en"], "Levin Sword")
+        self.assertTrue(barter_by_cn["雷电剑"]["done"])
         self.assertEqual(barter_by_cn["伏力萨"]["weaponTier"], "S")
         self.assertEqual(barter_by_cn["伏力萨"]["en"], "Flyssa")
-        self.assertTrue(barter_by_cn["铁枪"]["done"])
+        self.assertTrue(barter_by_cn["伏力萨"]["done"])
+        self.assertTrue(barter_by_cn["净化剑"]["done"])
+        self.assertFalse(barter_by_cn["铁枪"]["done"])
         self.assertTrue(barter_by_cn["巨人戒指"]["done"])
         self.assertIn("王都布雷斯顿", barter_by_cn["达·米纳剑"]["location"])
         self.assertIn("菲那礁岩", barter_by_cn["达·米纳枪"]["location"])
@@ -328,6 +331,8 @@ class TestSkillsModule(unittest.TestCase):
                 self.assertTrue((ch.get("recruitNote") or "").strip(), f"{ch['name']} 既无四线招募表也无后篇加入说明")
         self.assertEqual(sum(1 for ch in d["characters"] if ch.get("recruitRoutes")), 50)
         self.assertEqual(c_by_name["迪托利希"]["growth"]["spd"], 50)
+        self.assertEqual(c_by_name["杨界"]["growth"]["str"], 35)
+        self.assertEqual(c_by_name["杨界"]["growthTotal"], 330)
         self.assertEqual(c_by_name["乌尔坦德"]["recruitRoutes"]["迪托利希"]["renown"], 5)
         self.assertIn("乌尔坦德的请求", c_by_name["乌尔坦德"]["recruitRoutes"]["迪托利希"]["condition"])
 
@@ -339,20 +344,30 @@ class TestExploreModule(unittest.TestCase):
         self.assertEqual(d["module"], "explore")
         self.assertEqual(d["defaultRoute"], "dietrich")
         self.assertIn("dietrich", d["routes"])
-        # 验证基于 PR #31 武器评级（SS/S→P0、A→P1、忽视 +3 后缀）重整的商会置换优先级
+        # 验证基于 2026-12-12 实机商会/背包快照与招募素材（穆=佳兰×3）重整的优先级
         bs = d["barterSummary"]
         by_entry = {(e["item"], e["place"]): e for e in bs["entries"]}
-        self.assertEqual(by_entry[("雷电剑", "帝都鞑古席翁")]["priority"], "P0")
         self.assertEqual(by_entry[("雷电剑", "帝都鞑古席翁")]["weaponTier"], "SS")
-        self.assertEqual(by_entry[("伏力萨", "帝都鞑古席翁")]["priority"], "P0")
+        self.assertTrue(by_entry[("雷电剑", "帝都鞑古席翁")]["done"])
+        self.assertEqual(by_entry[("雷电剑", "帝都鞑古席翁")]["priority"], "—")
         self.assertEqual(by_entry[("伏力萨", "帝都鞑古席翁")]["weaponTier"], "S")
+        self.assertTrue(by_entry[("伏力萨", "帝都鞑古席翁")]["done"])
+        self.assertTrue(by_entry[("净化剑", "帝都鞑古席翁")]["done"])
         self.assertEqual(by_entry[("屠马弓", "帝都鞑古席翁")]["weaponTier"], "S")
         self.assertTrue(by_entry[("屠马弓", "帝都鞑古席翁")]["done"])
         self.assertEqual(by_entry[("屠马弓", "帝都鞑古席翁")]["priority"], "—")
+        self.assertEqual(by_entry[("战锤", "帝都鞑古席翁")]["priority"], "P0")
+        self.assertEqual(by_entry[("战锤", "帝都鞑古席翁")]["weaponTier"], "S")
+        self.assertTrue(by_entry[("战锤", "帝都鞑古席翁")]["canExchangeNow"])
+        self.assertEqual(by_entry[("封魔盾", "帝都鞑古席翁")]["priority"], "P0")
+        self.assertFalse(by_entry[("封魔盾", "帝都鞑古席翁")]["canExchangeNow"])
+        self.assertEqual(by_entry[("招募·穆", "帝都鞑古席翁")]["priority"], "P0")
+        self.assertFalse(by_entry[("招募·穆", "帝都鞑古席翁")]["canExchangeNow"])
         self.assertEqual(by_entry[("达·米纳手甲", "佐托湖")]["priority"], "P1")
         self.assertEqual(by_entry[("达·米纳手甲", "佐托湖")]["weaponTier"], "A")
-        self.assertTrue(by_entry[("铁枪", "帝都鞑古席翁")]["done"])
-        self.assertEqual(by_entry[("铁枪", "帝都鞑古席翁")]["priority"], "—")
+        self.assertFalse(by_entry[("铁枪", "帝都鞑古席翁")]["done"])
+        self.assertEqual(by_entry[("铁枪", "帝都鞑古席翁")]["priority"], "P2")
+        self.assertTrue(by_entry[("风来宝珠", "佩鲁萨海岬")]["canExchangeNow"])
         self.assertTrue(by_entry[("达·米纳斧", "海都阿雷库托")]["done"])
         self.assertEqual(by_entry[("达·米纳斧", "海都阿雷库托")]["priority"], "—")
         self.assertTrue(by_entry[("祝胜宝珠", "戈拉草原带")]["done"])
@@ -369,16 +384,20 @@ class TestExploreModule(unittest.TestCase):
         by_name = {s["name"]: s for s in dt["spots"]}
         self.assertEqual(by_name["亚特拉山顶"]["priority"], "P0")
         self.assertIn("奥利哈钢", by_name["亚特拉山顶"]["highlights"])
-        self.assertEqual(by_name["帝都鞑古席翁（范达尔商会）"]["highlights"][0], "雷电剑")
-        # 尤那魅 1/1（SS雷电剑）与挪亚果 2/2（S伏力萨+封魔盾）均已凑齐，达玛先海岬与观日岭均自动降为 P2
+        self.assertEqual(by_name["帝都鞑古席翁（范达尔商会）"]["highlights"][:3], ["战锤", "封魔盾", "招募·穆"])
+        # 雷电剑已换，达玛先海岬保持 P2；挪亚果 0/1（封魔盾第2面）与佳兰 0/3（招募穆）重新点亮观日岭与佳兰 4 个采集点为 P0
         self.assertEqual(by_name["达玛先海岬"]["priority"], "P2")
         self.assertFalse(by_name["达玛先海岬"]["hasBarterLack"])
-        self.assertEqual(by_name["观日岭"]["priority"], "P2")
+        self.assertEqual(by_name["观日岭"]["priority"], "P0")
+        self.assertTrue(by_name["观日岭"]["hasBarterLack"])
+        for jialan_spot in ("巨人之丘", "奥加斯山道", "后山道", "不归之森"):
+            self.assertEqual(by_name[jialan_spot]["priority"], "P0", f"{jialan_spot} 产佳兰(招募穆×3)应点亮 P0")
+            self.assertTrue(by_name[jialan_spot]["hasBarterLack"])
         # 屠马弓已换完，阳光花园(恩黎艾特)自动降为 P2 不再干扰地图 P0
         self.assertEqual(by_name["阳光花园"]["priority"], "P2")
         # 迷宫宝箱 S 级武器猎兽弓同步升为 P0
         self.assertEqual(by_name["迦连堡垒残迹"]["priority"], "P0")
-        # 巨人戒指已换完，布隆提斯湖(辉光鱼)自动降为 P2 不再干扰地图 P0
+        # 巨人戒指已换完且辉光鱼 2/1 已够招募妮涅，布隆提斯湖保持 P2
         self.assertEqual(by_name["布隆提斯湖"]["priority"], "P2")
         self.assertTrue(by_name["亚特拉山顶"]["nearestStation"])
         self.assertTrue(by_name["亚特拉山顶"]["fwMapUrl"].startswith("https://fire-emblem-fw.site/map.html#dietrich:"))

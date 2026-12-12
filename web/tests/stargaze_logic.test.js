@@ -263,3 +263,52 @@ test("filterStargazeChars、groupClassesForPicker、groupMountsForPicker 与 res
   assert.equal(allPool.length, Object.keys(classMeta).length);
 });
 
+test("computeLongOutlook 与 Python longview.json 全员 11 人逐位一致，且杨界牧师力成长为 30%（个人 35% - 5%）", () => {
+  const lvPath = path.join(__dirname, "..", "..", "levelup", "rng", "longview.json");
+  const longMap = JSON.parse(fs.readFileSync(lvPath, "utf8"));
+  const names = Object.keys(longMap);
+  assert.ok(names.length >= 11);
+
+  for (const name of names) {
+    const py = longMap[name];
+    const js = SL.computeLongOutlook({
+      seed: py.seed,
+      level: py.level,
+      target: py.target,
+      baseClass: py.baseClass,
+      personal: py.personal,
+      classMod: py.classMod,
+      weights: py.w,
+      skipRule: py.skipRule,
+    });
+    assert.deepEqual(js.growth, py.growth, `${name} growth 应一致`);
+    assert.equal(js.got, py.got, `${name} got 应一致`);
+    assert.equal(js.exp, py.exp, `${name} exp 应一致`);
+    assert.equal(js.wrec, py.wrec, `${name} wrec 应一致`);
+    assert.equal(js.wcur[js.wrec].sc, py.wcur[py.wrec].sc, `${name} 建议跳后加权分应一致`);
+    assert.deepEqual(js.stats.map(s => s.got), py.stats.map(s => s.got), `${name} 逐项不跳点数应一致`);
+  }
+
+  // 验证杨界真实成长率：个人力 35% + 牧师 -5% = 30%；切个人基础为 35%；切重装步兵为 45%
+  const yk = longMap["杨界"];
+  assert.equal(yk.baseClass, "牧师");
+  assert.equal(yk.stats[1].k, "力");
+  assert.equal(yk.stats[1].personal, 35);
+  assert.equal(yk.stats[1].classMod, -5);
+  assert.equal(yk.stats[1].rate, 30);
+
+  const ykPersonal = SL.computeLongOutlook({
+    seed: yk.seed, level: yk.level, target: yk.target,
+    baseClass: "个人基础", personal: yk.personal, classMod: [0,0,0,0,0,0,0,0,0],
+    weights: yk.w, skipRule: yk.skipRule,
+  });
+  assert.equal(ykPersonal.stats[1].rate, 35);
+
+  const ykArmor = SL.computeLongOutlook({
+    seed: yk.seed, level: yk.level, target: yk.target,
+    baseClass: "重装步兵", personal: yk.personal, classMod: gd.classes["重装步兵"].mod,
+    weights: yk.w, skipRule: yk.skipRule,
+  });
+  assert.equal(ykArmor.stats[1].rate, 45);
+});
+

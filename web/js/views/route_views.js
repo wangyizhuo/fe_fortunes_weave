@@ -1992,31 +1992,114 @@
 
     // ---------- 5. 长线观星 ----------
     function viewLong() {
+      const SG = root.FE && root.FE.stargazeLogic;
+      const sgClasses = (D && D.stargaze && D.stargaze.growthData && D.stargaze.growthData.classes) || {};
+      const sgClassMeta = (D && D.stargaze && D.stargaze.classMeta) || {};
+      const allClassNames = Object.keys(sgClasses);
+      const longClassMap = (state && state.longClass) || {};
       const longChars = CH.filter(c => c.long);
-      const list = longChars.filter(c => !focus || U.slug(c) === focus);
       const basicGold = (RM.permitGold && RM.permitGold["初级"]) || 300;
-      const rows = longChars.map(c => {
-        const L = c.long, st = L.stats, td = L.got - L.exp, wc = L.wcur, r = L.wrec;
+
+      const resolveLong = c => {
+        const base = c.long;
+        const sl = U.slug(c);
+        const sel = longClassMap[sl] || "";
+        if (!sel || sel === base.baseClass || !SG || typeof SG.computeLongOutlook !== "function" || base.seed == null) {
+          return { L: base, selKey: base.baseClass || "__personal__" };
+        }
+        const isPersonal = sel === "__personal__";
+        const clsObj = !isPersonal ? sgClasses[sel] : null;
+        if (!isPersonal && !clsObj) return { L: base, selKey: base.baseClass || "__personal__" };
+        const mod = isPersonal ? [0, 0, 0, 0, 0, 0, 0, 0, 0] : (clsObj.mod || [0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        const computed = SG.computeLongOutlook({
+          seed: base.seed,
+          level: base.level,
+          target: base.target || c.planTo || 35,
+          baseClass: isPersonal ? "个人基础" : sel,
+          personal: base.personal,
+          classMod: mod,
+          weights: base.w,
+          skipRule: base.skipRule,
+          basicGold,
+        });
+        return { L: computed || base, selKey: sel };
+      };
+
+      const resolvedAll = longChars.map(c => ({ c, ...resolveLong(c) }));
+      const list = resolvedAll.filter(x => !focus || U.slug(x.c) === focus);
+
+      const fmtModCell = v => {
+        if (!v) return `<span class="hint">0%</span>`;
+        return `<span class="${v > 0 ? "up" : "dn"}">${v > 0 ? `+${v}%` : `${v}%`}</span>`;
+      };
+
+      const rows = resolvedAll.map(({ c, L }) => {
+        const st = L.stats, td = L.got - L.exp, wc = L.wcur, r = L.wrec;
         const srt = [...st].sort((a, b) => a.diff - b.diff || a.got - b.got);
         const s5 = st.reduce((a, x) => a + x.per[5].max, 0);
-        return `<tr><td><a href="#long" data-go="${U.slug(c)}">${U.esc(U.shortName(c.name))}</a></td><td class="n">${L.got} / ${L.exp}</td><td class="n"><span class="vs ${td >= 5 ? "up" : td <= -5 ? "dn" : "eq"}">${U.f1(td)}</span></td>
+        const baseLbl = L.baseClass === "个人基础" ? `<span class="cat-pill">个人基础</span>` : clsLink(L.baseClass || c.curClass || "");
+        return `<tr><td><a href="#long" data-go="${U.slug(c)}">${U.esc(U.shortName(c.name))}</a></td><td>${baseLbl}</td><td class="n">${L.got} / ${L.exp}</td><td class="n"><span class="vs ${td >= 5 ? "up" : td <= -5 ? "dn" : "eq"}">${U.f1(td)}</span></td>
           <td><span class="vs ${dc(srt[8].diff)}">${U.esc(srt[8].k)} ${U.f1(srt[8].diff)}</span></td><td><span class="vs ${dc(srt[0].diff)}">${U.esc(srt[0].k)} ${U.f1(srt[0].diff)}</span></td>
           <td class="n">${s5}</td><td class="n">${wc[0].sc}</td><td class="n up"><b>${wc[r].sc}</b></td><td class="n">${r}</td><td class="n">${U.sgn(wc[r].sc - wc[0].sc)}</td><td class="note">${U.esc(L.oneline || "")}</td></tr>`;
       }).join("");
-      const cards = list.map((c, i) => {
-        const L = c.long, k = U.slug(c), S = longS[k] ?? LONG_DEF, lv0 = L.level, wt = L.w, wc = L.wcur, wl = L.wlo, r = L.wrec;
+
+      const cards = list.map(({ c, L, selKey }, i) => {
+        const k = U.slug(c), S = longS[k] ?? LONG_DEF, lv0 = L.level, wt = L.w, wc = L.wcur, wl = L.wlo, r = L.wrec;
         const longTid = "long:" + c.name;
         const longLbl = `${c.name}（长线观星）`;
+        const defCls = (c.long && c.long.baseClass) || c.curClass || "";
+        const plannedClasses = [];
+        for (const st of (c.steps || [])) {
+          if (st && st.cls && sgClasses[st.cls]) plannedClasses.push(st.cls);
+        }
+        if (c.l45 && c.l45.adv && c.l45.adv.exam && sgClasses[c.l45.adv.exam]) {
+          plannedClasses.push(c.l45.adv.exam);
+        }
+        const quickClasses = [...new Set([defCls, ...(c.owned || []), ...plannedClasses].filter(nm => nm && nm !== "平民" && sgClasses[nm]))];
+        const quickPills = [
+          `<button type="button" class="pill${selKey === defCls ? " on" : ""}" data-long-cls="${U.esc(defCls)}" data-long-slug="${k}">当前：${U.esc(defCls)}</button>`,
+          `<button type="button" class="pill${selKey === "__personal__" ? " on" : ""}" data-long-cls="__personal__" data-long-slug="${k}">个人基础（+0%）</button>`,
+          ...quickClasses.filter(nm => nm !== defCls).slice(0, 6).map(nm =>
+            `<button type="button" class="pill${selKey === nm ? " on" : ""}" data-long-cls="${U.esc(nm)}" data-long-slug="${k}">${U.esc(nm)}</button>`
+          ),
+        ].join("");
+
+        const pickerGroups = (SG && SG.groupClassesForPicker && allClassNames.length)
+          ? SG.groupClassesForPicker(allClassNames, sgClassMeta, c.owned || [], "")
+          : [];
+        const selOpts = [
+          `<option value="__personal__"${selKey === "__personal__" ? " selected" : ""}>个人基础（无职业修正 · 合计 ${(L.personal || []).reduce((a, b) => a + b, 0)}%）</option>`,
+          ...pickerGroups.map(grp =>
+            `<optgroup label="${U.esc(grp.label)}">${grp.items.map(it => {
+              const mod = (sgClasses[it.name] && sgClasses[it.name].mod) || [];
+              const modSum = mod.reduce((a, b) => a + b, 0);
+              const tag = modSum ? `（修正 ${modSum > 0 ? `+${modSum}` : modSum}%）` : "（修正 0%）";
+              return `<option value="${U.esc(it.name)}"${selKey === it.name ? " selected" : ""}>${U.esc(it.name)}${tag}</option>`;
+            }).join("")}</optgroup>`
+          ),
+        ].join("");
+
         const segH = L.stats[0].seg.map((_, q) => `<th class="n">Lv${lv0 + q * 10}～</th>`).join("");
         const trs = L.stats.map((x, q) => {
           const p = x.per[S];
-          return `<tr><td><b>${U.esc(x.k)}</b></td><td class="n">${wt[q]}</td><td class="n">${x.rate}%</td><td class="n"><b>${x.got}</b></td><td class="n">${x.exp}</td><td class="n ${dc(x.diff)}">${U.f1(x.diff)}</td>${x.seg.map(v => `<td class="n">${v}</td>`).join("")}<td class="n up">${p.max}</td><td class="n dn">${p.min}</td><td class="note">${U.esc(x.note || "")}</td><td class="note">${S ? U.lvTxt(RL.skipLevelsFor(lv0, S, p.skip)) : "—"}</td></tr>`;
+          const persVal = x.personal != null ? x.personal : (L.personal ? L.personal[q] : x.rate);
+          const modVal = x.classMod != null ? x.classMod : (L.classMod ? L.classMod[q] : (x.rate - persVal));
+          return `<tr><td><b>${U.esc(x.k)}</b></td><td class="n">${wt[q]}</td><td class="n">${persVal}%</td><td class="n">${fmtModCell(modVal)}</td><td class="n"><b>${x.rate}%</b></td><td class="n"><b>${x.got}</b></td><td class="n">${x.exp}</td><td class="n ${dc(x.diff)}">${U.f1(x.diff)}</td>${x.seg.map(v => `<td class="n">${v}</td>`).join("")}<td class="n up">${p.max}</td><td class="n dn">${p.min}</td><td class="note">${U.esc(x.note || "")}</td><td class="note">${S ? U.lvTxt(RL.skipLevelsFor(lv0, S, p.skip)) : "—"}</td></tr>`;
         }).join("");
         const grid = L.stats.map((x, q) => `<div class="hrow"><span class="hk">${U.esc(x.k)}</span>${L.hits.slice(0, 40).map((h, j) => `<i class="${h[q] ? "on" : ""}${j % 10 === 0 ? " s" : ""}" title="Lv${lv0 + j}→${lv0 + j + 1}"></i>`).join("")}<span class="hn">${x.got}</span></div>`).join("")
           + `<div class="hrow"><span class="hk">加权</span>${L.wsc.slice(0, 40).map((v, j) => `<i class="w ${v >= 22 ? "g" : v <= 10 ? "b" : ""}${j % 10 === 0 ? " s" : ""}">${v}</i>`).join("")}<span class="hn"></span></div>`;
-        return `<details class="char" id="${k}" data-slug="${k}" data-cmt-target="${U.esc(longTid)}" data-cmt-label="${U.esc(longLbl)}"${focus || i === 0 ? " open" : ""}><summary><h3>${chLink(c.name)}</h3><span>Lv${L.level}→${L.end} · 点数 ${L.got}（期望 ${L.exp}，${U.f1(L.got - L.exp)}）· 加权最高 ${wc[r].sc}（跳 ${r} 次） ${renderCommentBtn(longTid, longLbl, "批注")}</span></summary>
+        const baseSumTag = L.baseClass === "个人基础" ? "个人基础" : `职业 ${L.baseClass}`;
+        const totPers = (L.personal || []).reduce((a, b) => a + b, 0);
+        const totRate = (L.growth || []).reduce((a, b) => a + b, 0);
+        return `<details class="char" id="${k}" data-slug="${k}" data-cmt-target="${U.esc(longTid)}" data-cmt-label="${U.esc(longLbl)}"${focus || i === 0 ? " open" : ""}><summary><h3>${chLink(c.name)}</h3><span>${U.esc(baseSumTag)} · Lv${L.level}→${L.end} · 点数 ${L.got}（期望 ${L.exp}，${U.f1(L.got - L.exp)}）· 加权最高 ${wc[r].sc}（跳 ${r} 次） ${renderCommentBtn(longTid, longLbl, "批注")}</span></summary>
           <div class="sec">
             ${renderCommentThread(longTid, longLbl)}
+            <div class="long-cls-bar">
+              <span class="sk-flbl">观星基准职业</span>
+              <div class="pills">${quickPills}</div>
+              ${allClassNames.length ? `<select class="sg-sel sm" data-long-cls-sel="${k}" aria-label="切换 ${U.esc(c.name)} 的长线观星基准职业">${selOpts}</select>` : ""}
+              <span class="hint">成长合计：个人 ${totPers}% → 当前口径 <b>${totRate}%</b>（单次保底 2 项）</span>
+            </div>
             <h4>总结</h4><ul class="adv">${L.summary.map(a => `<li>${U.esc(a)}</li>`).join("")}</ul>
             <h4>养成建议</h4><ul class="adv">${L.advice.map(a => `<li>${U.esc(a)}</li>`).join("")}</ul>
             <h4>加权：整体跳过</h4>
@@ -2024,13 +2107,17 @@
             <p class="hint" style="margin:0"><b>建议跳过的级</b>：${U.lvTxt(wc[r].lvs)}</p>
             <h4>单项：只为一项跳过</h4>
             <div class="skctl"><label>每项最多跳过 <input type="range" min="0" max="20" value="${S}" data-long="${k}"></label><b>${S}</b> 次${S === LONG_DEF ? "" : `　<a href="#long" data-longrec="${k}">回到 ${LONG_DEF} 次</a>`}</div>
-            <div class="scroll"><table><tr><th>能力</th><th class="n">权重</th><th class="n">成长率</th><th class="n">不跳</th><th class="n">期望</th><th class="n">差值</th>${segH}<th class="n">跳 ${S} 最高</th><th class="n">跳 ${S} 最低</th><th>总结</th><th>跳过位置</th></tr>${trs}</table></div>
+            <div class="scroll"><table><tr><th>能力</th><th class="n">权重</th><th class="n">个人</th><th class="n">职业修正</th><th class="n">合计成长率</th><th class="n">不跳</th><th class="n">期望</th><th class="n">差值</th>${segH}<th class="n">跳 ${S} 最高</th><th class="n">跳 ${S} 最低</th><th>总结</th><th>跳过位置</th></tr>${trs}</table></div>
             <h4>每一级涨了哪些</h4><div class="scroll"><div class="hgrid">${grid}</div></div>
           </div></details>`;
       }).join("");
-      return `<p class="lede">从现在的种子往后看 40 级：哪项长得好、哪项差，跳过能多拿多少。</p>
-        <section class="alerts"><h2>全员对比（${longChars.length} 人 · 40 级）</h2><div class="scroll"><table><tr><th>角色</th><th class="n">涨 / 期望</th><th class="n">差值</th><th>最好</th><th>最差</th><th class="n">单项跳5上限和</th><th class="n">不跳</th><th class="n">建议跳后</th><th class="n">跳次</th><th class="n">多</th><th>总结</th></tr>${rows}</table></div></section>
-        <div class="grid one">${cards}</div>` + notesBox(["<b>成长率</b> = 个人 + 统一 15%，单次升级保底 2 项。", N_PTS]);
+      return `<p class="lede">从现在的种子往后看 40 级：默认按各角色<b>当前实机职业真实成长率（个人 + 职业修正）</b>推演，可在各角色卡片一键切换为「个人基础」或任意目标职业实时重算。</p>
+        <section class="alerts"><h2>全员对比（${longChars.length} 人 · 40 级）</h2><div class="scroll"><table><tr><th>角色</th><th>基准职业</th><th class="n">涨 / 期望</th><th class="n">差值</th><th>最好</th><th>最差</th><th class="n">单项跳5上限和</th><th class="n">不跳</th><th class="n">建议跳后</th><th class="n">跳次</th><th class="n">多</th><th>总结</th></tr>${rows}</table></div></section>
+        <div class="grid one">${cards}</div>` + notesBox([
+          "<b>合计成长率</b> = 角色个人基础成长率 + 所选基准职业成长修正（下限 0%，不含坐骑，单次升级保底 2 项）。默认使用各角色当前实机职业，可在卡片内切换为「个人基础（+0%）」或任意职业实时重算。",
+          "<b>期望</b> = 40 × 合计成长率（实际升级含单次保底 2 项补点，故低总成长职业的实际总点数通常略高于裸期望）。",
+          N_PTS,
+        ]);
     }
 
     // ---------- 6. 职业选择与选择原因 ----------
