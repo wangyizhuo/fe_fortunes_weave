@@ -701,10 +701,16 @@ def build_explore_plan(
             current_renown = None
 
     from .chapter_builder import build_chapter_plan
+    from .quests_builder import build_sidequests_data
 
     chapter_plan = build_chapter_plan(
         ref=ref,
         barter_summary=barter_summary,
+        current_renown=current_renown,
+        shot_key=shot_key,
+    )
+    sidequests_data = build_sidequests_data(
+        routes_out=routes_out,
         current_renown=current_renown,
         shot_key=shot_key,
     )
@@ -727,6 +733,7 @@ def build_explore_plan(
         "notes": cfg.get("notes") or [],
         "barterSummary": barter_summary,
         "chapterPlan": chapter_plan,
+        "sidequests": sidequests_data,
         "routes": routes_out,
         "summary": {
             "routeCount": len(routes_out),

@@ -203,3 +203,41 @@ test("formatOfflineSyncMarkdown：仅有批注时不附多余 JSON；有结构�
   assert.equal(parsedDelta.ok, true);
   assert.deepEqual(parsedDelta.data.exploreVisited, { sp1: true });
 });
+
+test("summarizeOfflineChanges / buildCompactSyncDelta / backup 完整支持支线任务进度 questDone", () => {
+  const exploreWithQuests = {
+    ...SAMPLE_EXPLORE,
+    sidequests: {
+      quests: [
+        { id: "SQ_1", name: "亡妹的饰品" },
+        { id: "SQ_2", name: "神明吃的东西" },
+      ],
+    },
+  };
+  const st = {
+    questDone: { SQ_1: true, SQ_2: false },
+  };
+  const sum = SYNC.summarizeOfflineChanges(st, SAMPLE_ROUTE, exploreWithQuests);
+  assert.equal(sum.totalCount, 2);
+  assert.deepEqual(sum.questDoneKeys, ["SQ_1", "SQ_2"]);
+  assert.equal(sum.questDoneItems[0].name, "亡妹的饰品");
+  assert.equal(sum.questDoneItems[0].done, true);
+
+  const delta = SYNC.buildCompactSyncDelta(sum, st, { version: "v2", shotKey: "shot_1212" });
+  assert.deepEqual(Object.keys(delta.delta), ["questDone"]);
+  assert.deepEqual(delta.delta.questDone, { SQ_1: true, SQ_2: false });
+
+  const md = SYNC.formatOfflineSyncMarkdown(sum, st, { version: "v2", shotKey: "shot_1212" });
+  assert.match(md, /支线任务进度（2 项）/);
+  assert.match(md, /亡妹的饰品/);
+  assert.match(md, /```json/);
+
+  const backup = SYNC.buildOfflineBackupPayload(st, { version: "v2", shotKey: "shot_1212" });
+  const parsed = SYNC.parseOfflineBackupPayload(JSON.stringify(backup));
+  assert.equal(parsed.ok, true);
+  assert.deepEqual(parsed.data.questDone, { SQ_1: true, SQ_2: false });
+
+  const parsedDelta = SYNC.parseOfflineBackupPayload(JSON.stringify(delta));
+  assert.equal(parsedDelta.ok, true);
+  assert.deepEqual(parsedDelta.data.questDone, { SQ_1: true, SQ_2: false });
+});

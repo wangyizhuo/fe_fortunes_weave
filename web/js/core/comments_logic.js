@@ -95,6 +95,7 @@
     long: "长线观星",
     stargaze: "观星算乱数",
     chapter: "当前章节规划",
+    quests: "全支线任务",
     classes: "职业图鉴",
     skills: "技能图鉴",
     chars: "角色图鉴",

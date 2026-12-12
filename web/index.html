@@ -40,7 +40,7 @@
       <nav class="domains" id="domains" aria-label="功能模块">
         <a href="#next" data-domain="route">路线规划<small>种子推演 · 转职 · 批注模式</small></a>
         <a href="#meal" data-domain="affinity">友好度培养<small>吃饭组合 · 支援挖角</small></a>
-        <a href="#explore" data-domain="explore">探索规划<small>当前章节 · 地图 · 缺口采集</small></a>
+        <a href="#explore" data-domain="explore">探索规划<small>当前章节 · 全支线 · 地图采集</small></a>
         <a href="#items" data-domain="items">道具 / 材料采集<small>商店 · 武器评级 · 材料反查</small></a>
         <a href="#classes" data-domain="classes">职业图鉴<small>阶级总览 · 可用技能筛选</small></a>
         <a href="#skills" data-domain="skills">技能图鉴<small>评级 · 通用/特有 · 习得条件</small></a>
@@ -57,9 +57,10 @@
         <a href="#mine" data-v="mine">我的决定<small>方案选择 · 批注模式</small></a>
         <a href="#stargaze" data-v="stargaze">🔭 观星算乱数<small>离线查种子 · 推演</small></a>
       </nav>
-      <!-- 二级子导航（探索规划模块下展示：当前章节规划 + 全图素材采集） -->
+      <!-- 二级子导航（探索规划模块下展示：当前章节规划 + 全支线任务 + 全图素材采集） -->
       <nav class="tabs" id="exploreTabs" aria-label="探索与章节规划子视图" hidden>
         <a href="#chapter" data-v="chapter">📌 当前章节规划<small>文字版 · 路线地图 · 外传日历</small></a>
+        <a href="#quests" data-v="quests">📜 全支线任务<small>接取完成 · 跨章期限 · 回合估算</small></a>
         <a href="#explore" data-v="explore">🗺 全图素材与商会<small>缺口交叉 · 优先级采集图</small></a>
       </nav>
     </div>
@@ -99,6 +100,7 @@
   <script src="./js/core/items_logic.js"></script>
   <script src="./js/core/explore_logic.js"></script>
   <script src="./js/core/chapter_logic.js"></script>
+  <script src="./js/core/quests_logic.js"></script>
   <script src="./js/core/classes_logic.js"></script>
   <script src="./js/core/skills_logic.js"></script>
   <script src="./js/core/comments_logic.js"></script>
@@ -116,6 +118,7 @@
   <script src="./js/views/items_view.js"></script>
   <script src="./js/views/explore_view.js"></script>
   <script src="./js/views/chapter_view.js"></script>
+  <script src="./js/views/quests_view.js"></script>
   <script src="./js/views/classes_view.js"></script>
   <script src="./js/views/skills_view.js"></script>
   <script src="./js/views/chars_view.js"></script>

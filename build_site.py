@@ -52,6 +52,7 @@ MODULE_INPUT_PATHS: dict[str, tuple[str, ...]] = {
     "explore": (
         "config/explore_config.json",
         "config/chapter_plan.json",
+        "config/sidequests_data.json",
         "config/explore_map_ref.json",
         "config/weapon_tier_ref.json",
         "config/route_config.json",

@@ -423,6 +423,35 @@ class TestExploreModule(unittest.TestCase):
         self.assertEqual(rec_by_name["奇里克"]["statusCode"], "future_quest")
         self.assertEqual(rec_by_name["乌修拉"]["statusCode"], "wait_quest")
 
+        # 验证全支线任务数据（sidequests）完整性、背包/招募/名声联动、外链与零日文假名
+        sq = d.get("sidequests")
+        self.assertIsInstance(sq, dict, "explore.json 应包含 sidequests 字段")
+        sq_sum = sq["summary"]
+        self.assertEqual(sq_sum["totalCount"], 95)
+        self.assertEqual(sq_sum["dietrichP1Count"], 79)
+        self.assertEqual(sq_sum["crossChapterP1Count"], 69)
+        self.assertEqual(sq_sum["sameChapterP1Count"], 10)
+        self.assertEqual(sq_sum["part3Count"], 15)
+        self.assertEqual(sq_sum["challengeCount"], 9)
+        self.assertEqual(sq_sum["recruitCount"], 10)
+        self.assertEqual(sq_sum["readyInBagCount"], 1)
+        self.assertEqual(sq_sum["alreadyRecruitedCount"], 1)
+        q_by_name = {q["name"]: q for q in sq["quests"]}
+        self.assertTrue(q_by_name["神明吃的东西"]["readyInBag"])
+        self.assertEqual(q_by_name["神明吃的东西"]["inventoryCheck"]["item"], "拉朗")
+        self.assertTrue(q_by_name["乌尔坦德的要求"]["alreadyRecruited"])
+        self.assertTrue(q_by_name["亡妹的饰品"]["missable"])
+        self.assertGreaterEqual(sum(1 for q in sq["quests"] if q.get("exploreSpotId")), 20)
+        for q in sq["quests"]:
+            self.assertTrue(q["destUrl"].startswith("https://fireemblem.top/maps"), f"支线外链异常: {q['name']} -> {q['destUrl']}")
+            visible_txt = " ".join([
+                q["name"], q.get("npc", ""), q.get("acceptAt", ""), q.get("dest", ""),
+                q.get("destNote", ""), q.get("cond", ""), q.get("turnsText", ""),
+                q.get("via", ""), q.get("note", ""), q.get("mutex", ""),
+                *q.get("rewards", []), *q.get("prereqs", []),
+            ])
+            self.assertEqual(_re.findall(r"[\u3040-\u30ff]+", visible_txt), [], f"支线可见字段含日文假名: {q['name']}")
+
 
 class TestIncrementalBuildAndClassifier(unittest.TestCase):
     def test_classify_changes_distinguishes_data_web_and_full(self):
@@ -438,6 +467,11 @@ class TestIncrementalBuildAndClassifier(unittest.TestCase):
         self.assertEqual(r_chp["category"], "data-only")
         self.assertEqual(r_chp["modules"], ["explore"])
         self.assertFalse(r_chp["run_route_checks"])
+
+        r_sq = classify_paths(["config/sidequests_data.json"])
+        self.assertEqual(r_sq["category"], "data-only")
+        self.assertEqual(r_sq["modules"], ["explore"])
+        self.assertFalse(r_sq["run_route_checks"])
 
         r_web = classify_paths(["web/styles.css", "web/js/ui/explore_map_ui.js"])
         self.assertEqual(r_web["category"], "web-only")

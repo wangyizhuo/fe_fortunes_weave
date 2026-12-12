@@ -90,6 +90,12 @@
       chapterShowStations: true,
       chapterHideDone: false,
       chapterFeedback: "",
+      questDone: {},
+      questScope: "active",
+      questFilter: "all",
+      questStatus: "all",
+      questQuery: "",
+      questShowRules: false,
       copyFeedback: "",
       stargazeSaved: {},
       db: null,
@@ -110,6 +116,7 @@
             planComments: state.planComments,
             exploreVisited: state.exploreVisited,
             chapterDone: state.chapterDone,
+            questDone: state.questDone,
             stargazeSaved: state.stargazeSaved,
           })
         );
@@ -127,6 +134,7 @@
         state.planComments = Array.isArray(v.planComments) ? v.planComments : [];
         state.exploreVisited = (v.exploreVisited && typeof v.exploreVisited === "object") ? v.exploreVisited : {};
         state.chapterDone = (v.chapterDone && typeof v.chapterDone === "object") ? v.chapterDone : {};
+        state.questDone = (v.questDone && typeof v.questDone === "object") ? v.questDone : {};
         state.stargazeSaved = (v.stargazeSaved && typeof v.stargazeSaved === "object") ? v.stargazeSaved : {};
       } catch (_) {}
     }
@@ -378,6 +386,17 @@
       saveLocal();
     }
 
+    function setQuestDone(id, checked, defaultDone) {
+      if (!id) return;
+      state.questDone = { ...(state.questDone || {}) };
+      if (Boolean(checked) === Boolean(defaultDone)) {
+        delete state.questDone[id];
+      } else {
+        state.questDone[id] = Boolean(checked);
+      }
+      saveLocal();
+    }
+
     function saveStargaze(charName, entry) {
       if (!charName || !entry || typeof entry !== "object") return;
       state.stargazeSaved = {
@@ -408,6 +427,7 @@
         state.planComments = Array.isArray(backupData.planComments) ? [...backupData.planComments] : [];
         state.exploreVisited = { ...(backupData.exploreVisited || {}) };
         state.chapterDone = { ...(backupData.chapterDone || {}) };
+        state.questDone = { ...(backupData.questDone || {}) };
         state.stargazeSaved = { ...(backupData.stargazeSaved || {}) };
       } else {
         state.prog = { ...(state.prog || {}), ...(backupData.prog || {}) };
@@ -415,6 +435,7 @@
         state.routePicks = { ...(state.routePicks || {}), ...(backupData.routePicks || {}) };
         state.exploreVisited = { ...(state.exploreVisited || {}), ...(backupData.exploreVisited || {}) };
         state.chapterDone = { ...(state.chapterDone || {}), ...(backupData.chapterDone || {}) };
+        state.questDone = { ...(state.questDone || {}), ...(backupData.questDone || {}) };
         state.stargazeSaved = { ...(state.stargazeSaved || {}), ...(backupData.stargazeSaved || {}) };
         const existingComments = Array.isArray(state.planComments) ? state.planComments : [];
         const incomingComments = Array.isArray(backupData.planComments) ? backupData.planComments : [];
@@ -437,7 +458,7 @@
       state, loadLocal, reconcileSnapshot, loadFocus, setFocus, setProg, setCharInfo,
       setRoutePick, clearRoutePick, resetAllRoutePicks,
       addPlanComment, updatePlanComment, toggleResolvePlanComment, deletePlanComment, clearAllPlanComments,
-      setExploreVisited, setChapterDone, saveStargaze, deleteStargaze, importBackupState,
+      setExploreVisited, setChapterDone, setQuestDone, saveStargaze, deleteStargaze, importBackupState,
       initSync, syncSheet,
     };
   }

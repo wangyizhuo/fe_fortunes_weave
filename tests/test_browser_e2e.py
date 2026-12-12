@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out"
-ALL_TABS = ["next", "plan", "past", "l45", "long", "opts", "mine", "stargaze", "meal", "chapter", "explore", "items", "classes", "skills", "chars"]
+ALL_TABS = ["next", "plan", "past", "l45", "long", "opts", "mine", "stargaze", "meal", "chapter", "quests", "explore", "items", "classes", "skills", "chars"]
 
 
 class _QuietUTF8Handler(http.server.SimpleHTTPRequestHandler):
@@ -485,6 +485,47 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('table.exp-tbl button[data-confirm-cancel]')
         page.wait_for_timeout(60)
         self.assertEqual(page.locator('table.exp-tbl button[data-confirm-ok]').count(), 0)
+
+        # 2.5) 全支线任务规划 (#quests)：跨章机制说明、背包秒交/招募联动、范围切换、搜索、离线勾选持久化与探索图一键跳转
+        page.click('#exploreTabs a[data-v="quests"]')
+        page.wait_for_selector("#questQuery")
+        q_txt = page.inner_text("#view")
+        self.assertIn("不需要！69/79 支持跨章保留", q_txt)
+        self.assertIn("亡妹的饰品", q_txt)
+        self.assertIn("神明吃的东西", q_txt)
+        self.assertIn("背包秒交", q_txt)
+        self.assertGreaterEqual(page.locator('a[href^="https://fireemblem.top/maps"]').count(), 10)
+        # 切换至 9 张凶战士挑战书 -> 精确 9 条且含秘传·必杀碎
+        page.click('button[data-q-scope="challenge"]')
+        page.wait_for_timeout(80)
+        self.assertEqual(page.locator("tr.q-row").count(), 9)
+        self.assertIn("秘传·必杀碎", page.inner_text("#view"))
+        # 切换至全部 -> 精确 95 条，再搜索「秘传·必杀碎」锁定 1 条
+        page.click('button[data-q-scope="all"]')
+        page.wait_for_timeout(80)
+        self.assertEqual(page.locator("tr.q-row").count(), 95)
+        page.fill("#questQuery", "秘传·必杀碎")
+        page.wait_for_timeout(80)
+        self.assertEqual(page.locator("tr.q-row").count(), 1)
+        self.assertIn("寻求挑战者！猎剑骑士卡巴伊艾", page.inner_text("#view"))
+        # 勾选已完成 -> 持久化到 localStorage["route-state2"].questDone，再取消勾选自动清理
+        chk = page.locator("tr.q-row input[data-q-done]").first
+        qid = chk.get_attribute("data-q-done")
+        chk.click()
+        page.wait_for_timeout(80)
+        saved_q = page.evaluate("() => JSON.parse(localStorage.getItem('route-state2') || '{}').questDone || {}")
+        self.assertEqual(saved_q.get(qid), True)
+        page.locator("tr.q-row input[data-q-done]").first.click()
+        page.wait_for_timeout(80)
+        saved_q2 = page.evaluate("() => JSON.parse(localStorage.getItem('route-state2') || '{}').questDone || {}")
+        self.assertNotIn(qid, saved_q2)
+        # 重置筛选并测试「🗺 探索图」一键跳转至 #explore 地图
+        page.click("button[data-q-clear]")
+        page.wait_for_timeout(80)
+        self.assertGreater(page.locator("button[data-q-jump-spot]").count(), 0)
+        page.locator("button[data-q-jump-spot]").first.click()
+        page.wait_for_selector("#expCanvasWrap")
+        self.assertEqual(page.evaluate("() => location.hash"), "#explore")
 
         # 3) 职业图鉴：统一单表 + 坐骑/亲密度双倍战车奖励 + 左侧按阶段合并列 + 固有特技/精通分列 + 兵系/可用技能/优势属性筛选 + 阶段内排序
         page.click('#domains a[data-domain="classes"]')
@@ -1651,6 +1692,7 @@ class TestBrowserE2E(unittest.TestCase):
             ("stargaze", "离线观星算乱数"),
             ("meal", "迪托利希"),
             ("chapter", "白卵传说"),
+            ("quests", "亡妹的饰品"),
             ("explore", "亚特拉山顶"),
             ("items", "雷电剑"),
             ("classes", "剑客"),

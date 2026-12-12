@@ -154,6 +154,18 @@
     // 当前章节规划已完成勾选项
     const chapterDoneKeys = Object.keys(st.chapterDone || {}).filter(k => st.chapterDone[k]);
 
+    // 全支线任务完成状态改动（包含勾选已完成或覆盖默认已招募项）
+    const questNameMap = new Map();
+    const sqList = (exploreData && exploreData.sidequests && exploreData.sidequests.quests) || [];
+    for (const q of sqList) {
+      if (q && q.id) questNameMap.set(q.id, q.name || q.id);
+    }
+    const questDoneMap = (st.questDone && typeof st.questDone === "object") ? st.questDone : {};
+    const questDoneItems = Object.entries(questDoneMap)
+      .filter(([, v]) => typeof v === "boolean")
+      .map(([id, done]) => ({ id, name: questNameMap.get(id) || id, done }));
+    const questDoneKeys = questDoneItems.map(x => x.id);
+
     // 未解决 Plan Mode 批注
     const openComments = (Array.isArray(st.planComments) ? st.planComments : []).filter(c => c && !c.resolved);
 
@@ -166,6 +178,7 @@
       routePickChanges.length +
       visitedSpots.length +
       chapterDoneKeys.length +
+      questDoneKeys.length +
       openComments.length;
 
     return {
@@ -179,6 +192,8 @@
       routePickChanges,
       visitedSpots,
       chapterDoneKeys,
+      questDoneKeys,
+      questDoneItems,
       openComments,
       knownSlugCount: bySlug.size,
     };
@@ -205,6 +220,7 @@
         planComments: Array.isArray(st.planComments) ? st.planComments : [],
         exploreVisited: st.exploreVisited || {},
         chapterDone: st.chapterDone || {},
+        questDone: st.questDone || {},
         stargazeSaved: st.stargazeSaved || {},
       },
     };
@@ -227,7 +243,7 @@
       ? parsed.data
       : ((parsed.delta && typeof parsed.delta === "object") ? parsed.delta : parsed);
     const hasAnyKnownField =
-      "prog" in d || "info" in d || "routePicks" in d || "planComments" in d || "exploreVisited" in d || "chapterDone" in d || "stargazeSaved" in d;
+      "prog" in d || "info" in d || "routePicks" in d || "planComments" in d || "exploreVisited" in d || "chapterDone" in d || "questDone" in d || "stargazeSaved" in d;
     if (!hasAnyKnownField) {
       return { ok: false, error: "未识别到有效的离线进度字段（prog / info / stargazeSaved 等）" };
     }
@@ -244,6 +260,7 @@
         planComments: Array.isArray(d.planComments) ? d.planComments : [],
         exploreVisited: (d.exploreVisited && typeof d.exploreVisited === "object") ? d.exploreVisited : {},
         chapterDone: (d.chapterDone && typeof d.chapterDone === "object") ? d.chapterDone : {},
+        questDone: (d.questDone && typeof d.questDone === "object") ? d.questDone : {},
         stargazeSaved: (d.stargazeSaved && typeof d.stargazeSaved === "object") ? d.stargazeSaved : {},
       },
     };
@@ -306,6 +323,12 @@
       const chDelta = {};
       for (const k of sum.chapterDoneKeys) chDelta[k] = true;
       if (Object.keys(chDelta).length) delta.chapterDone = chDelta;
+    }
+
+    if ((sum.questDoneItems || []).length) {
+      const qDelta = {};
+      for (const item of sum.questDoneItems) if (item && item.id) qDelta[item.id] = Boolean(item.done);
+      if (Object.keys(qDelta).length) delta.questDone = qDelta;
     }
 
     if (!Object.keys(delta).length) return null;
@@ -391,6 +414,12 @@
     if (sum.chapterDoneKeys && sum.chapterDoneKeys.length) {
       lines.push(`## 章节规划已完成项（${sum.chapterDoneKeys.length} 项）`);
       lines.push("- " + sum.chapterDoneKeys.map(k => `\`${k}\``).join("、"));
+      lines.push("");
+    }
+
+    if (sum.questDoneItems && sum.questDoneItems.length) {
+      lines.push(`## 支线任务进度（${sum.questDoneItems.length} 项）`);
+      lines.push("- " + sum.questDoneItems.map(x => `${x.name}（${x.done ? "已完成" : "标为未完成"}，\`${x.id}\`）`).join("、"));
       lines.push("");
     }
 

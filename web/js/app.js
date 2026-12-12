@@ -11,7 +11,7 @@
   const EM = root.FE.ui.exploreMap;
 
   const ROUTE_VIEWS = PM.ROUTE_VIEWS;
-  const ALL_VIEWS = [...ROUTE_VIEWS, "meal", "chapter", "explore", "items", "classes", "skills", "chars"];
+  const ALL_VIEWS = [...ROUTE_VIEWS, "meal", "chapter", "quests", "explore", "items", "classes", "skills", "chars"];
 
   let MANIFEST = null;
   let DATA = { affinity: null, items: null, explore: null, classes: null, skills: null, route: null };
@@ -40,7 +40,7 @@
   function domainOf(v) {
     if (v === "meal") return "affinity";
     if (v === "items") return "items";
-    if (v === "explore" || v === "chapter") return "explore";
+    if (v === "explore" || v === "chapter" || v === "quests") return "explore";
     if (v === "classes") return "classes";
     if (v === "skills") return "skills";
     if (v === "chars") return "chars";
@@ -256,6 +256,7 @@
     if (view === "meal") html = V.renderAffinityView(DATA.affinity, store.state, ctx);
     else if (view === "items") html = V.renderItemsView(DATA.items, store.state, ctx);
     else if (view === "chapter") html = V.renderChapterView(DATA.explore, store.state, ctx);
+    else if (view === "quests") html = V.renderQuestsView(DATA.explore, store.state, ctx);
     else if (view === "explore") html = V.renderExploreView(DATA.explore, store.state, ctx);
     else if (view === "classes") html = V.renderClassesView(DATA.classes, store.state, ctx);
     else if (view === "skills") html = V.renderSkillsView(DATA.skills, store.state, ctx);
@@ -388,6 +389,9 @@
     } else if (target.matches("[data-chp-q]")) {
       store.state.chapterQuery = target.value;
       store.state.chapterFeedback = "";
+      render();
+    } else if (target.matches("[data-q-q]")) {
+      store.state.questQuery = target.value;
       render();
     } else if (target.matches("[data-cls-q]")) {
       clearEntityFocusFor("classes");
@@ -927,6 +931,80 @@
       }
       if (e.target.closest("[data-chp-export-html]") && DATA.explore && DATA.explore.chapterPlan) {
         EM.exportChapterHtml(DATA.explore, store.state, render);
+        return;
+      }
+
+      // --- 全支线任务规划交互 ---
+      const qScope = e.target.closest("[data-q-scope]");
+      if (qScope) {
+        store.state.questScope = qScope.dataset.qScope || "active";
+        render();
+        return;
+      }
+      const qFilter = e.target.closest("[data-q-filter]");
+      if (qFilter) {
+        store.state.questFilter = qFilter.dataset.qFilter || "all";
+        render();
+        return;
+      }
+      const qStatus = e.target.closest("[data-q-status]");
+      if (qStatus) {
+        store.state.questStatus = qStatus.dataset.qStatus || "all";
+        render();
+        return;
+      }
+      if (e.target.closest("[data-q-clear]")) {
+        store.state.questScope = "active";
+        store.state.questFilter = "all";
+        store.state.questStatus = "all";
+        store.state.questQuery = "";
+        render();
+        return;
+      }
+      if (e.target.closest("[data-q-rules-sum]")) {
+        e.preventDefault();
+        store.state.questShowRules = !store.state.questShowRules;
+        render();
+        return;
+      }
+      const qJumpBtn = e.target.closest("[data-q-jump-spot]");
+      if (qJumpBtn && DATA.explore && DATA.explore.routes) {
+        const sid = qJumpBtn.dataset.qJumpSpot;
+        const rObj = DATA.explore.routes.dietrich || DATA.explore.routes[DATA.explore.defaultRoute];
+        const sp = rObj && (rObj.spots || []).find(x => x.id === sid);
+        if (sp) {
+          store.state.exploreRoute = "dietrich";
+          const prSet = new Set(store.state.explorePriorities || ["P0"]);
+          if (sp.priority) prSet.add(sp.priority);
+          store.state.explorePriorities = [...prSet];
+          const tpSet = new Set(store.state.exploreTypes || []);
+          if (sp.type) tpSet.add(sp.type);
+          store.state.exploreTypes = [...tpSet];
+          if (store.state.exploreOnlyBarterLack && !sp.hasBarterLack) {
+            store.state.exploreOnlyBarterLack = false;
+          }
+          if (store.state.exploreHideVisited && store.state.exploreVisited && store.state.exploreVisited[sp.id]) {
+            store.state.exploreHideVisited = false;
+          }
+          store.state.exploreQuery = "";
+          store.state.exploreSelectedId = sid;
+          const mw = DATA.explore.mapWidth || 3328;
+          const mh = DATA.explore.mapHeight || 2560;
+          const zw = 1150, zh = 860;
+          store.state.exploreViewBox = [
+            Math.max(0, Math.min(mw - zw, Math.round(sp.x - zw / 2))),
+            Math.max(0, Math.min(mh - zh, Math.round(sp.y - zh / 2))),
+            zw,
+            zh,
+          ];
+          store.state.view = "explore";
+          if (location.hash !== "#explore") {
+            history.pushState(null, "", "#explore");
+          }
+          render();
+          const stg = document.getElementById("expCanvasWrap");
+          if (stg) stg.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
         return;
       }
 
@@ -1500,6 +1578,11 @@
       }
       if (e.target.matches("[data-chp-done]")) {
         store.setChapterDone(e.target.dataset.chpDone, e.target.checked);
+        render();
+        return;
+      }
+      if (e.target.matches("[data-q-done]")) {
+        store.setQuestDone(e.target.dataset.qDone, e.target.checked, e.target.dataset.qDefault === "1");
         render();
         return;
       }
