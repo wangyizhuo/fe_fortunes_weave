@@ -55,7 +55,7 @@ def _match_non_route_data(path: str) -> list[str]:
     if path == "meals/four_routes_recruit.json":
         return ["affinity", "skills"]
     if path in ("meals/meal_config.json", "meals/diet_tab.json"):
-        return ["affinity", "explore"]
+        return ["affinity", "explore", "skills"]
     for prefix, mod in NON_ROUTE_DATA_PREFIXES:
         if prefix.endswith("/"):
             if path.startswith(prefix):

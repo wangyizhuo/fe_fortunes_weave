@@ -520,6 +520,13 @@ class TestIncrementalBuildAndClassifier(unittest.TestCase):
         r_code = classify_paths(["modules/explore/service.py"])
         self.assertEqual(r_code["category"], "full")
 
+        r_meal = classify_paths(["meals/meal_config.json"])
+        self.assertEqual(r_meal["category"], "data-only")
+        self.assertEqual(r_meal["modules"], ["affinity", "explore", "skills"])
+        import build_site as _bs
+        self.assertIn("meals/meal_config.json", _bs.MODULE_INPUT_PATHS["skills"])
+        self.assertIn("meals/diet_tab.json", _bs.MODULE_INPUT_PATHS["skills"])
+
         r_docs = classify_paths(["AGENTS.md", "README.md"])
         self.assertEqual(r_docs["category"], "docs-only")
 
