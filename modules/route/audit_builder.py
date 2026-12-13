@@ -365,6 +365,18 @@ def build_growth_audit_data() -> dict[str, Any]:
             },
             "floorRescues": _floor_rescues(name, raw_now, fw_classes, goal.get("coreStats") or []),
             "fourRoutes": _four_routes_info(name, fr_chars),
+            "magicProfile": {
+                "spells": list((ch.get("learn") or {}).get("magic") or []),
+                "hasRemoteHeal": ("远程圣疗" in ((ch.get("learn") or {}).get("magic") or []))
+                or ("群体圣疗" in ((ch.get("learn") or {}).get("magic") or [])),
+                "hasPhysic": "远程圣疗" in ((ch.get("learn") or {}).get("magic") or []),
+                "hasFortify": "群体圣疗" in ((ch.get("learn") or {}).get("magic") or []),
+                "hasRecover": "圣愈" in ((ch.get("learn") or {}).get("magic") or []),
+                "hasWarpOrRescue": any(
+                    x in ((ch.get("learn") or {}).get("magic") or [])
+                    for x in ("传送", "救援", "救出")
+                ),
+            },
             "goal": goal,
             "quickClasses": quick_classes,
         })

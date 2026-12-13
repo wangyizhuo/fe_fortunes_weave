@@ -558,15 +558,26 @@
       }
     } else if (bt === "magic_support") {
       if (D("魔") >= 4.0 && D("魔防") >= 3.0 && D("速") <= -3.0) {
-        roleShift = {
-          code: "upgrade",
-          tone: "ok",
-          label: "🚀 定位跃升（高魔炮台/远距大奶）",
-          changed: true,
-          originalRole: origRole,
-          recommendedRole: "高魔一击炮台 / 超远圣疗大核（放弃追击）",
-          detail: `虽速度偏低 ${fmtSigned(D("速"))}（彻底放弃追击幻想），但魔力 ${fmtSigned(D("魔"))}、魔防 ${fmtSigned(D("魔防"))}、HP ${fmtSigned(D("HP"))}、技 ${fmtSigned(D("技"))} 全面核爆！从 P2 酱油直接晋升为能替法毕欧分担高魔单发与远距回复的关键法系战力！`,
-        };
+        const hasRemote = Boolean(ch.magicProfile && ch.magicProfile.hasRemoteHeal);
+        roleShift = hasRemote
+          ? {
+              code: "upgrade",
+              tone: "ok",
+              label: "🚀 定位跃升（高魔炮台 / 远程大奶）",
+              changed: true,
+              originalRole: origRole,
+              recommendedRole: "高魔单发炮台 / 远程圣疗大核（放弃追击）",
+              detail: `虽速度偏低 ${fmtSigned(D("速"))}（彻底放弃追击幻想），但魔力 ${fmtSigned(D("魔"))}、魔防 ${fmtSigned(D("魔防"))}、HP ${fmtSigned(D("HP"))}、技 ${fmtSigned(D("技"))} 全面核爆，且白魔自带远程/群体回复，直接跃升为高魔单发兼远程大奶！`,
+            }
+          : {
+              code: "upgrade",
+              tone: "ok",
+              label: "🚀 定位转型（高魔单发副法 / 抗魔贴身奶）",
+              changed: true,
+              originalRole: origRole,
+              recommendedRole: "高魔单发炮台（火山爆焰/辉光）+ 贴身圣疗/魔防盾（无远程奶，放弃追击）",
+              detail: `虽速度偏低 ${fmtSigned(D("速"))}（彻底放弃追击），但魔力 ${fmtSigned(D("魔"))}、魔防 ${fmtSigned(D("魔防"))}、HP ${fmtSigned(D("HP"))}、技 ${fmtSigned(D("技"))} 全面核爆！注意其白魔法表仅含 1 格圣疗/天使/魔法护盾/辉光，没有远程圣疗或群体圣疗，无法替代专业远程奶；可转作单发高魔副法 + 抗魔贴身救急奶（后期步兵术 S 步行再移动辅助进退），若团队更看重远程功能奶也可继续省资源让位。`,
+            };
       } else if (D("防") >= 3.0 && D("速") >= 3.0) {
         roleShift = {
           code: "enhanced",

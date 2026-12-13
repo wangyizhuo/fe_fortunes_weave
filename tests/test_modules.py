@@ -540,6 +540,10 @@ class TestGrowthAuditModule(unittest.TestCase):
         self.assertEqual(by_name["乌尔坦德"]["past"]["recorded"]["levels"], 4)
         self.assertEqual(by_name["诺克裘拉"]["join"]["mode"], "auto_leveled")
         self.assertEqual(by_name["伊欧"]["mount"]["name"], "罗西南")
+        self.assertFalse(by_name["乌尔坦德"]["magicProfile"]["hasRemoteHeal"])
+        self.assertFalse(by_name["乌尔坦德"]["magicProfile"]["hasPhysic"])
+        self.assertTrue(by_name["杨界"]["magicProfile"]["hasRemoteHeal"])
+        self.assertTrue(by_name["杨界"]["magicProfile"]["hasPhysic"])
         self.assertAlmostEqual(
             by_name["艾丝梅拉尔达"]["past"]["total"]["totalDiff"] + by_name["艾丝梅拉尔达"]["future"]["totalDiff"],
             30.0,

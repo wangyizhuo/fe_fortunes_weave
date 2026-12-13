@@ -235,4 +235,45 @@ test("diagnoseCharacter 准确区分：独占主角 / 偏科推荐互补合成 /
   assert.equal(resLord.diagnosis.fusion.code, "exclusive");
   assert.equal(AL.matchesAuditFilter(resCol, "warn"), true);
   assert.equal(AL.matchesAuditFilter(resSkewed, "fusion"), true);
+
+  // 4) 高魔低速 magic_support 必须严格校验真实魔法表：乌尔坦德无远程圣疗严禁推「远距大奶/超远圣疗」
+  const urtandLike = makeSampleChar({
+    name: "乌尔坦德测试",
+    magicProfile: { spells: ["火焰", "火山爆焰", "圣疗", "天使", "魔法护盾", "辉光"], hasRemoteHeal: false, hasPhysic: false, hasFortify: false },
+    goal: {
+      intendedRole: "省资源 P2 近身工具奶",
+      buildType: "magic_support",
+      coreStats: ["魔", "魔防", "速"],
+      secondaryStats: ["HP", "技", "幸"],
+      pivotCandidates: ["诅咒师", "牧师", "萨满巫师", "先知"],
+    },
+    past: {
+      gap: { levels: 0, actual: Array(9).fill(0), expected: Array(9).fill(0), diff: Array(9).fill(0), totalActual: 0, totalExpected: 0, totalDiff: 0 },
+      recorded: { levels: 4, actual: [3, 1, 2, 2, 3, 2, 0, 0, 0], expected: [2, 1, 1.2, 1.4, 1.8, 1.2, 1.2, 1.2, 1], diff: [1, 0, 0.8, 0.6, 1.2, 0.8, -1.2, -1.2, -1], totalActual: 13, totalExpected: 12, totalDiff: 1 },
+      total: { levels: 4, actual: [3, 1, 2, 2, 3, 2, 0, 0, 0], expected: [2, 1, 1.2, 1.4, 1.8, 1.2, 1.2, 1.2, 1], diff: [1, 0, 0.8, 0.6, 1.2, 0.8, -1.2, -1.2, -1], totalActual: 13, totalExpected: 12, totalDiff: 1 },
+    },
+    future: {
+      seed: null,
+      baseClass: "诅咒师",
+      levels: 40,
+      classMod: Array(9).fill(0),
+      mountBonus: Array(9).fill(0),
+      growth: [45, 30, 45, 40, 45, 30, 45, 35, 30],
+      got: [24, 8, 25, 10, 22, 11, 25, 14, 8],
+      exp: [18, 12, 18, 16, 18, 12, 18, 14, 12],
+      diff: [6, -4, 7, -6, 4, -1, 7, 0, -4],
+      seg: Array(9).fill([4, 4, 4, 4]),
+      totalGot: 147,
+      totalExp: 138,
+      totalDiff: 9,
+    },
+  });
+  const resNoRemote = AL.computeCharFullAudit(urtandLike, { includeGap: true }, auditRoot, GROWTH_DATA.classes);
+  const txtNoRemote = `${resNoRemote.diagnosis.roleShift.label} ${resNoRemote.diagnosis.roleShift.recommendedRole} ${resNoRemote.diagnosis.roleShift.detail}`;
+  assert.ok(txtNoRemote.includes("没有远程圣疗") || txtNoRemote.includes("无远程奶"), "无远程圣疗角色应明确提示无远程奶");
+  assert.ok(!txtNoRemote.includes("远距大奶") && !txtNoRemote.includes("超远圣疗"), "严禁对乌尔坦德推荐远距大奶/超远圣疗");
+
+  const withRemote = { ...urtandLike, magicProfile: { spells: ["圣疗", "远程圣疗"], hasRemoteHeal: true, hasPhysic: true, hasFortify: false } };
+  const resWithRemote = AL.computeCharFullAudit(withRemote, { includeGap: true }, auditRoot, GROWTH_DATA.classes);
+  assert.ok(resWithRemote.diagnosis.roleShift.recommendedRole.includes("远程圣疗"));
 });
