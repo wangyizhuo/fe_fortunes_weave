@@ -248,6 +248,13 @@ def build_roster(
             "doneTargets": done_targets,
         })
 
+    cur_lord_skip = {
+        n
+        for g in cfg.get("goals", [])
+        if g.get("lord") == current_lord
+        for n in g.get("skip", [])
+    }
+
     # 2) 待挖角与已招角色名册（基于 Recruit - Diet 表格）
     roster: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -277,7 +284,8 @@ def build_roster(
         is_sheet_met = diet_tier == "满足"
         is_story = method == "剧情加入"
         is_part2 = diet_tier == "第二部" or method == "第二部"
-        is_important = diet_tier in ("必招", "满足", "可选")
+        is_skipped = name in cur_lord_skip
+        is_important = diet_tier in ("必招", "满足", "可选") and not is_skipped
 
         if is_recruited:
             diet_affinity_met = True
@@ -303,6 +311,10 @@ def build_roster(
             diet_affinity_met = True
             diet_affinity_reason = "剧情自动加入"
             status_key = "recruited"
+        elif is_skipped:
+            diet_affinity_met = False
+            diet_affinity_reason = "迪线已跳过（改别线/单线）"
+            status_key = "other_route"
         elif diet_support == 1:
             diet_affinity_met = False
             diet_affinity_reason = "支援 1（无需吃饭）"

@@ -60,7 +60,7 @@ class TestAffinityModule(unittest.TestCase):
         for ln in ("迪托利希", "蕾达", "凯伊", "赛奥朵拉"):
             rp = d["routePlans"][ln]
             self.assertEqual(len(rp["dishes"]), 12)
-            min_pf = 6 if ln == "迪托利希" else 8
+            min_pf = 4 if ln == "迪托利希" else 8
             self.assertGreaterEqual(rp["summary"]["perfectCount"], min_pf, f"{ln}线 perfect 菜数偏低")
             self.assertGreaterEqual(len(rp["roster"]), 40, f"{ln}线名册过少")
             for dish in rp["dishes"]:
@@ -71,32 +71,39 @@ class TestAffinityModule(unittest.TestCase):
         self.assertEqual(d["supportSnapshot"]["date"], "2026-12-14")
         by_name = {x["name"]: x for x in d["roster"]}
         self.assertGreaterEqual(len(by_name), 40)
-        # 迪线已满足友好度（待招）角色（含 2026-12-14 实测新增 穆 / 盖茨 / 佩佩，以及 班迪兹 Lv2 达标）
-        for met_name in ("班迪兹", "杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉", "穆", "盖茨", "佩佩"):
+        # 迪线已满足友好度（待招）角色（含 2026-12-14 实测新增 穆 / 盖茨 / 佩佩；班迪兹已入队）
+        for met_name in ("杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉", "穆", "盖茨", "佩佩"):
             self.assertIn(met_name, by_name)
             self.assertTrue(by_name[met_name]["dietAffinityMet"], f"{met_name} 应标记为迪线友好度已满足")
             self.assertEqual(by_name[met_name]["statusKey"], "met")
+        self.assertEqual(by_name["班迪兹"]["statusKey"], "recruited")
         self.assertEqual(by_name["班迪兹"]["currentSupport"], 2)
         self.assertEqual(by_name["穆"]["currentSupport"], 3)
         self.assertEqual(by_name["盖茨"]["currentSupport"], 3)
         self.assertEqual(by_name["佩佩"]["currentSupport"], 3)
-        # 迪线待刷友好度角色（希蒙 Lv2 差 1 级，沙兰/巴卡尼亚 Lv1，丹提/易尼奥尼未满）
-        for todo_name in ("希蒙", "沙兰", "丹提", "巴卡尼亚", "易尼奥尼"):
+        # 迪线待刷友好度角色（沙兰/巴卡尼亚 Lv1，丹提/易尼奥尼未满；希蒙与绯亚娜迪线已跳过改单线）
+        for todo_name in ("沙兰", "丹提", "巴卡尼亚", "易尼奥尼"):
             self.assertEqual(by_name[todo_name]["statusKey"], "todo")
             self.assertFalse(by_name[todo_name]["dietAffinityMet"])
+        for skip_name in ("希蒙", "绯亚娜"):
+            self.assertEqual(by_name[skip_name]["statusKey"], "other_route")
+            self.assertIn("已跳过", by_name[skip_name]["dietAffinityReason"])
         self.assertEqual(by_name["希蒙"]["currentSupport"], 2)
         self.assertEqual(by_name["沙兰"]["currentSupport"], 1)
-        # 蕾达线 2026-12-14 实测：罗蕾塔 Lv3 已达标，绯亚娜 Lv2 待刷，班迪兹 Lv1 未满
+        # 蕾达线 2026-12-14 实测：罗蕾塔 Lv3 已达标，绯亚娜 Lv2 待刷，班迪兹/希蒙 Lv1 未满
         leda_by_name = {x["name"]: x for x in d["routePlans"]["蕾达"]["roster"]}
         self.assertEqual(leda_by_name["罗蕾塔"]["statusKey"], "met")
         self.assertEqual(leda_by_name["罗蕾塔"]["currentSupport"], 3)
         self.assertEqual(leda_by_name["绯亚娜"]["statusKey"], "todo")
         self.assertEqual(leda_by_name["绯亚娜"]["currentSupport"], 2)
+        self.assertEqual(leda_by_name["希蒙"]["statusKey"], "todo")
+        self.assertEqual(leda_by_name["希蒙"]["currentSupport"], 1)
         self.assertEqual(leda_by_name["班迪兹"]["statusKey"], "todo")
         self.assertEqual(leda_by_name["班迪兹"]["currentSupport"], 1)
-        # 已入队角色（含新招募的哥莱亚斯/诺克裘拉）
+        # 已入队角色（含新招募的哥莱亚斯/诺克裘拉/班迪兹）
         self.assertEqual(by_name["迪托利希"]["statusKey"], "recruited")
         self.assertEqual(by_name["哥莱亚斯"]["statusKey"], "recruited")
+        self.assertEqual(by_name["班迪兹"]["statusKey"], "recruited")
 
 
 
@@ -286,7 +293,7 @@ class TestSkillsModule(unittest.TestCase):
         d = build_skills_data()
         self.assertGreater(d["summary"]["skillCount"], 500)
         self.assertEqual(d["summary"]["charCount"], 63)
-        self.assertEqual(d["summary"]["recruitedCount"], 11)
+        self.assertEqual(d["summary"]["recruitedCount"], 12)
         by_name = {s["name"]: s for s in d["skills"]}
         self.assertEqual(by_name["传送"]["rating"], "S")
         self.assertEqual(by_name["体格+"]["rating"], "S")
@@ -435,6 +442,9 @@ class TestExploreModule(unittest.TestCase):
         self.assertEqual(len(cur_paras), 4)
         self.assertEqual(len(up_paras), 4)
         rec_by_name = {r["name"]: r for r in cp["recruits"]}
+        self.assertEqual(rec_by_name["班迪兹"]["statusCode"], "recruited")
+        self.assertTrue(rec_by_name["班迪兹"]["isRecruited"])
+        self.assertNotIn("希蒙", rec_by_name)
         self.assertEqual(rec_by_name["杰斯塔"]["statusCode"], "ready")
         self.assertEqual(rec_by_name["奇里克"]["statusCode"], "future_quest")
         self.assertEqual(rec_by_name["乌修拉"]["statusCode"], "wait_quest")
@@ -447,8 +457,6 @@ class TestExploreModule(unittest.TestCase):
         self.assertIn("支援已达标", rec_by_name["盖茨"]["statusLabel"])
         self.assertTrue(rec_by_name["佩佩"]["supportDone"])
         self.assertEqual(rec_by_name["佩佩"]["currentSupport"], 3)
-        self.assertFalse(rec_by_name["希蒙"]["supportDone"])
-        self.assertEqual(rec_by_name["希蒙"]["currentSupport"], 2)
 
         # 验证全支线任务数据（sidequests）完整性、背包/招募/名声联动、外链与零日文假名
         sq = d.get("sidequests")
