@@ -229,11 +229,13 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('button[data-aff-rf="met"]')
         page.wait_for_timeout(100)
         met_txt = page.inner_text("#view")
-        for met_name in ("班迪兹", "杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉"):
+        for met_name in ("班迪兹", "杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉", "穆", "盖茨", "佩佩"):
             self.assertIn(met_name, met_txt)
         page.click('button[data-aff-rf="todo"]')
         page.wait_for_timeout(100)
-        self.assertIn("希蒙", page.inner_text("#view"))
+        todo_txt = page.inner_text("#view")
+        self.assertIn("希蒙", todo_txt)
+        self.assertIn("沙兰", todo_txt)
         page.click('button[data-aff-rf="important"]')
         page.fill("#affQuery", "糖浆炖梨")
         page.wait_for_timeout(100)
@@ -247,6 +249,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("蕾达线 · 每道菜带谁", leda_txt)
         self.assertIn("9/12 道能 perfect", leda_txt)
         self.assertIn("蕾达讨厌这道菜", leda_txt)
+        self.assertIn("罗蕾塔", leda_txt)
         page.click('button.fchip[data-aff-lord="凯伊"]')
         page.wait_for_timeout(100)
         kai_txt = page.inner_text("#view")

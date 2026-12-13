@@ -302,24 +302,44 @@
     }).join("");
 
     // 3) 招募规划（自动按 now / prep / future 三组）
-    const recGroups = CL.groupRecruits(cp.recruits || []);
+    const recListAll = cp.recruits || [];
+    const recGroups = CL.groupRecruits(recListAll);
     const curRenownLabel = cp.currentRenown != null ? `Lv${cp.currentRenown}` : "";
+    const supReqList = recListAll.filter(r => r.support != null);
+    const supMetCount = supReqList.filter(r => r.supportDone).length;
     const renderRecGroup = (title, tone, list) => {
       if (!list.length) return "";
       const rows = list.map(r => {
         const done = !!r.isRecruited || !!doneMap[`rec:${r.id}`];
         const tierCls = r.tier === "必招" || r.tier === "必做前置" ? "t-P0" : (r.tier === "满足" ? "t-P1" : "t-P2");
-        const reqTxt = [
-          r.renown != null ? `名声 Lv${r.renown}${r.renownMet ? " ✓" : ""}` : "",
-          r.support != null ? `支援 Lv${r.support}${r.supportDone ? " ✓" : ""}` : "",
-        ].filter(Boolean).join(" · ") || "剧情/支线触发";
+        const parts = [];
+        if (r.renown != null) {
+          parts.push(r.renownMet
+            ? `<span class="ok">名声 Lv${U.esc(String(r.renown))} ✓</span>`
+            : `名声 Lv${U.esc(String(r.renown))}`);
+        }
+        if (r.support != null) {
+          const hasCur = r.currentSupport != null;
+          if (r.supportDone) {
+            parts.push(`<span class="ok">支援 Lv${U.esc(String(r.support))} ✓${hasCur ? `（现 Lv${U.esc(String(r.currentSupport))}）` : ""}</span>`);
+          } else if (hasCur) {
+            const gap = Math.max(0, r.support - r.currentSupport);
+            parts.push(`支援 Lv${U.esc(String(r.support))}（现 Lv${U.esc(String(r.currentSupport))}${gap > 0 ? `，差 ${gap}` : ""}）`);
+          } else {
+            parts.push(`支援 Lv${U.esc(String(r.support))}`);
+          }
+        }
+        const reqHtml = parts.length ? parts.join(" · ") : "剧情/支线触发";
+        const sevTone = r.statusCode === "ready" || r.statusCode === "recruited"
+          ? "ok"
+          : (r.statusCode === "wait_quest" || r.statusCode === "future_quest" || r.supportDone ? "soon" : "muted");
         return `<tr class="${done ? " vis" : ""}">
           <td style="white-space:nowrap">
             <label class="chk"><input type="checkbox" data-chp-done="rec:${U.esc(r.id)}"${done ? " checked" : ""}${r.isRecruited ? " disabled" : ""}> <b>${U.esc(r.name)}</b></label>
             <span class="exp-tier ${tierCls}" style="margin-left:4px">${U.esc(r.tier)}</span>
           </td>
-          <td style="white-space:nowrap"><span class="sev ${r.statusCode === "ready" || r.statusCode === "recruited" ? "ok" : (r.statusCode === "wait_quest" || r.statusCode === "future_quest" ? "soon" : "muted")}">${U.esc(r.statusLabel)}</span></td>
-          <td><b>${U.esc(reqTxt)}</b><div class="hint">附加条件：${U.esc(r.cond)}</div></td>
+          <td style="white-space:nowrap"><span class="sev ${sevTone}">${U.esc(r.statusLabel)}</span></td>
+          <td><b>${reqHtml}</b><div class="hint">附加条件：${U.esc(r.cond)}</div></td>
           <td>${U.esc(r.note)}</td>
           <td style="white-space:nowrap">
             ${r.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(r.nodeId)}">📍 地图</button>` : ""}
@@ -405,7 +425,10 @@
       <section class="card" id="sec-chp-recruits" style="margin-top:12px">
         <div class="ch"><div class="ct">
           <h3>🤝 三、本章招募规划（实时同步名声 ${U.esc(curRenownLabel || "?")} 与已刷支援记录）</h3>
-          <span class="r"><a class="btn ghost" href="#meal">去吃饭规划刷支援 →</a></span>
+          <span class="r">
+            ${supReqList.length ? `<span class="tag ok">✓ 亲密度已达标 ${supMetCount}/${supReqList.length} 人</span>` : ""}
+            <a class="btn ghost" href="#meal">去吃饭规划刷支援 →</a>
+          </span>
         </div></div>
         <div class="sec">
           ${renderRecGroup("✅ 现在就能立刻挖角（名声与支援均已达标）", "ok", recGroups.now)}

@@ -68,6 +68,7 @@
         target: x.target,
         score: x.score,
         support: x.support,
+        currentSupport: x.currentSupport != null ? x.currentSupport : null,
         perfectDishes: perfectDishes.map(r => r.dish),
         fallbackDishes: fallbackDishes.map(r => r.dish),
       };
@@ -98,6 +99,7 @@
         lord: rp.lord || picked,
         isCurrentSave: !!rp.isCurrentSave,
         currentRenown: rp.currentRenown != null ? rp.currentRenown : (rp.isCurrentSave ? D.currentRenown : null),
+        supportSnapshot: rp.supportSnapshot || D.supportSnapshot || null,
         dishes: rp.dishes || [],
         weights: rp.weights || [],
         roster: rp.roster || [],
@@ -113,6 +115,7 @@
       lord: defaultLord,
       isCurrentSave: true,
       currentRenown: D.currentRenown ?? null,
+      supportSnapshot: D.supportSnapshot || null,
       dishes: D.dishes || [],
       weights: D.weights || [],
       roster: D.roster || [],

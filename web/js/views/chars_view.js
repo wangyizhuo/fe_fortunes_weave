@@ -142,6 +142,7 @@
     };
 
     const renderRecruitDetailBox = (ch, ros) => {
+      const rpAll = (C.affinityData && C.affinityData.routePlans) || {};
       const favLine = ros && (ros.favoriteDishes || []).length
         ? `<div class="hint" style="margin-top:6px">🍽️ <b>最爱的菜：</b>${U.esc(ros.favoriteDishes.join("、"))}${ros.easiestRoute ? ` · 最易招募线：${U.esc(ros.easiestRoute)}` : ""}</div>`
         : "";
@@ -150,17 +151,29 @@
           const entry = ch.recruitRoutes[rk];
           const fmt = SL.formatRouteRecruitShort(entry);
           const isDiet = rk === "迪托利希";
+          const rpRoster = (rpAll[rk] && rpAll[rk].roster) || [];
+          const rRec = rpRoster.find(x => x.name === ch.name) || (isDiet ? ros : null);
           const statusLbl = !entry || !entry.recruitable
             ? "不可招募"
             : (entry.auto ? "自动加入" : (entry.difficulty || "可招募"));
           const renTxt = entry && entry.renown != null ? `Lv${entry.renown}` : "—";
-          const supTxt = entry && entry.support != null ? `支援 ${entry.support}` : "—";
+          let supHtml = "—";
+          if (entry && entry.support != null) {
+            const hasCur = rRec && rRec.currentSupport != null;
+            if (rRec && rRec.dietAffinityMet && !entry.auto) {
+              supHtml = `<span class="ok">✓ 支援 ${U.esc(String(entry.support))}${hasCur ? ` (现Lv${U.esc(String(rRec.currentSupport))})` : ""}</span>`;
+            } else if (hasCur) {
+              supHtml = `支援 ${U.esc(String(entry.support))} <small class="hint">(现Lv${U.esc(String(rRec.currentSupport))})</small>`;
+            } else {
+              supHtml = `支援 ${U.esc(String(entry.support))}`;
+            }
+          }
           const condTxt = (entry && entry.condition) || (entry && entry.recruitable ? "—" : "不可招募");
           return `<tr class="${isDiet ? "is-diet-row" : ""}">
             <td class="ch-rc-rt"><b>${U.esc(rk)}篇</b>${isDiet ? ` <span class="ch-good-tag">当前主线</span>` : ""}</td>
             <td><span class="ch-rc-chip tone-${fmt.tone}"><b>${U.esc(statusLbl)}</b></span></td>
             <td class="n">${U.esc(renTxt)}</td>
-            <td class="n">${U.esc(supTxt)}</td>
+            <td class="n">${supHtml}</td>
             <td>${U.esc(condTxt)}</td>
           </tr>`;
         }).join("");

@@ -22,8 +22,8 @@ const SAMPLE_AFFINITY = {
     },
   ],
   weights: [
-    { lord: "迪托利希", target: "丹提", score: 4, support: 2 },
-    { lord: "蕾达", target: "绯亚娜", score: 1, support: 3 },
+    { lord: "迪托利希", target: "丹提", score: 4, support: 2, currentSupport: 1 },
+    { lord: "蕾达", target: "绯亚娜", score: 1, support: 3, currentSupport: 2 },
   ],
 };
 
@@ -41,8 +41,10 @@ test("buildTargetDishMatrix splits perfect and fallback dishes per pair", () => 
   const m = AL.buildTargetDishMatrix(SAMPLE_AFFINITY);
   assert.deepEqual(m[0].perfectDishes, ["糖浆炖梨"]);
   assert.deepEqual(m[0].fallbackDishes, ["岩盐火腿"]);
+  assert.equal(m[0].currentSupport, 1);
   assert.deepEqual(m[1].perfectDishes, ["糖浆炖梨"]);
   assert.deepEqual(m[1].fallbackDishes, []);
+  assert.equal(m[1].currentSupport, 2);
 });
 
 test("filterDishes filters by query and onlyPerfect", () => {

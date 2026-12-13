@@ -66,11 +66,17 @@ def build_affinity_data(
             **rp,
             "roster": [_enrich_tier(r, tiers_data) for r in rp.get("roster", [])],
         }
+    snap = cfg.get("support_snapshot") or {}
+    snap_meta = {
+        "date": snap.get("date", ""),
+        "source": snap.get("source", ""),
+    } if snap else None
     return {
         "module": "affinity",
         "schemaVersion": 3,
         "lord": cfg.get("current_lord"),
         "currentRenown": roster_info["currentRenown"],
+        "supportSnapshot": snap_meta,
         "lords": lords,
         "roster": roster,
         "dishes": plan["dishes"],

@@ -24,6 +24,7 @@ def load_people(tab_path: str | Path, cfg: dict[str, Any]) -> tuple[list[str], l
     dishes = [h.split(" - ")[1] for h in rows[0][13:25]]
     people: list[dict[str, Any]] = []
     seen: set[str] = set()
+    cur_lord = cfg.get("current_lord", "迪托利希")
     for r in rows[1:]:
         if len(r) < 25 or not r[8] or r[8] in seen:
             continue
@@ -31,6 +32,12 @@ def load_people(tab_path: str | Path, cfg: dict[str, Any]) -> tuple[list[str], l
         text = (r[1] or "") + " " + (r[2] or "")
         rep = {m.group(1): int(m.group(2)) for m in re.finditer(r"(\S+?)（名声(\d+)", text)}
         sup = {m.group(1): int(m.group(2)) for m in re.finditer(r"(\S+?)（名声\d+/支援(\d+)", text)}
+        col_rep = _parse_int(r[6])
+        col_sup = _parse_int(r[7])
+        if cur_lord and col_rep is not None and cur_lord not in rep:
+            rep[cur_lord] = col_rep
+        if cur_lord and col_sup is not None and cur_lord not in sup:
+            sup[cur_lord] = col_sup
         people.append({
             "name": r[8],
             "pref": [int(x) for x in r[13:25]],
@@ -158,8 +165,15 @@ def plan_meals_from_people(
             t.pop("_k", None)
         res.append({"dish": d, "perfect": any_pf, "options": pick})
 
+    snap_levels = (cfg.get("support_snapshot") or {}).get("levels") or {}
     weight_rows = [
-        {"lord": a, "target": b, "score": s, "support": need.get((a, b))}
+        {
+            "lord": a,
+            "target": b,
+            "score": s,
+            "support": need.get((a, b)),
+            "currentSupport": (snap_levels.get(a) or {}).get(b),
+        }
         for (a, b), s in sorted(weights.items(), key=lambda x: (-x[1], order[x[0][1]]))
     ]
     return {"dishes": res, "weights": weight_rows}
@@ -199,8 +213,11 @@ def build_roster(
     recruited = set(cfg.get("recruited", []))
     maxed = set(cfg.get("maxed", []))
     absent = set(cfg.get("absent", []))
-    pairs_done = {tuple(x) for x in cfg.get("pairs_done", [])}
+    pairs_done_list = [tuple(x) for x in cfg.get("pairs_done", [])]
+    pairs_done = set(pairs_done_list)
     current_lord = cfg.get("current_lord", "迪托利希")
+    snap_levels = (cfg.get("support_snapshot") or {}).get("levels") or {}
+    cur_lord_snap = snap_levels.get(current_lord) or {}
 
     _, people = load_people(tab_path, cfg)
     weights, _ = compute_pair_weights(people, cfg)
@@ -216,7 +233,7 @@ def build_roster(
         likes = [d for d, v in zip(dishes, prefs) if v == 2]
         hates = [d for d, v in zip(dishes, prefs) if v == 0]
         active_targets = [b for (a, b) in weights if a == ln and b not in maxed and b not in absent]
-        done_targets = [b for (a, b) in pairs_done if a == ln]
+        done_targets = [b for (a, b) in pairs_done_list if a == ln]
         if ln == current_lord:
             for m in cfg.get("maxed", []):
                 if m not in done_targets and m not in recruited:
@@ -322,6 +339,7 @@ def build_roster(
             "chapter": chapter,
             "dietRenown": diet_renown,
             "dietSupport": diet_support,
+            "currentSupport": cur_lord_snap.get(name),
             "renownMet": renown_met,
             "condition": condition,
             "difficulty": difficulty,
@@ -363,11 +381,15 @@ def build_all_lord_route_plans(
     cur_roster = build_roster(tab_path, cfg, current_renown=current_renown)["roster"]
     cur_lord_p = people_by_name.get(current_lord)
     cur_hated = [d for d, v in zip(dishes, cur_lord_p["pref"]) if v == 0] if cur_lord_p else []
+    snap = cfg.get("support_snapshot") or {}
+    snap_levels = snap.get("levels") or {}
+    snap_meta = {"date": snap.get("date", ""), "source": snap.get("source", "")} if snap else None
     route_plans: dict[str, dict[str, Any]] = {
         current_lord: {
             "lord": current_lord,
             "isCurrentSave": True,
             "currentRenown": current_renown,
+            "supportSnapshot": snap_meta,
             "dishes": cur_plan["dishes"],
             "weights": cur_plan["weights"],
             "roster": cur_roster,
@@ -386,7 +408,8 @@ def build_all_lord_route_plans(
 
     # 2) 其他三条主角路线：基于四线招募表 + route_profiles 独立算 12 道菜 perfect 组合与全员名册
     profiles = cfg.get("route_profiles", {})
-    all_pairs_done = {tuple(x) for x in cfg.get("pairs_done", [])}
+    all_pairs_done_list = [tuple(x) for x in cfg.get("pairs_done", [])]
+    all_pairs_done = set(all_pairs_done_list)
     for ln in lord_names:
         if ln == current_lord:
             continue
@@ -400,7 +423,8 @@ def build_all_lord_route_plans(
             if (routes.get(ln) or {}).get("auto")
         ]
         story_set = set(story_auto)
-        lord_pairs_done = [[a, b] for (a, b) in sorted(all_pairs_done) if a == ln]
+        lord_pairs_done = [[a, b] for (a, b) in all_pairs_done_list if a == ln]
+        lord_snap = snap_levels.get(ln) or {}
 
         # 合并四线招募表的 rep / sup 到每个拥有料理喜好的角色，保持纯函数不修改 base_people
         merged_people: list[dict[str, Any]] = []
@@ -426,6 +450,7 @@ def build_all_lord_route_plans(
             "maxed": [],
             "absent": [],
             "pairs_done": lord_pairs_done,
+            "support_snapshot": snap,
             "options_per_dish": cfg.get("options_per_dish", 3),
             "goals": [
                 {
@@ -496,6 +521,7 @@ def build_all_lord_route_plans(
                 "chapter": "",
                 "dietRenown": rep_v,
                 "dietSupport": sup_v,
+                "currentSupport": lord_snap.get(n),
                 "renownMet": True if is_auto else None,
                 "condition": cond,
                 "difficulty": diff,
@@ -522,6 +548,7 @@ def build_all_lord_route_plans(
             "lord": ln,
             "isCurrentSave": False,
             "currentRenown": None,
+            "supportSnapshot": snap_meta if lord_snap else None,
             "dishes": plan["dishes"],
             "weights": plan["weights"],
             "roster": route_roster,

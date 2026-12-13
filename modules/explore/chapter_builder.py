@@ -65,11 +65,12 @@ def _build_fetop_url(fe_chapter: str, fe_key: str, fallback_name: str) -> str:
     return "https://fireemblem.top/maps"
 
 
-def _load_recruit_context() -> tuple[set[str], set[str], set[str], dict[str, dict[str, Any]]]:
+def _load_recruit_context() -> tuple[set[str], set[str], set[str], dict[str, dict[str, Any]], dict[str, int]]:
     recruited: set[str] = set()
     maxed: set[str] = set()
     sup_done: set[str] = set()
     diet_rows: dict[str, dict[str, Any]] = {}
+    sup_levels: dict[str, int] = {}
 
     mc_path = ROOT / "meals" / "meal_config.json"
     if mc_path.exists():
@@ -80,6 +81,8 @@ def _load_recruit_context() -> tuple[set[str], set[str], set[str], dict[str, dic
         for pair in mc.get("pairs_done") or []:
             if isinstance(pair, list) and len(pair) == 2 and pair[0] == lord:
                 sup_done.add(pair[1])
+        raw_lv = ((mc.get("support_snapshot") or {}).get("levels") or {}).get(lord) or {}
+        sup_levels = {str(k): int(v) for k, v in raw_lv.items() if isinstance(v, (int, float))}
 
     dt_path = ROOT / "meals" / "diet_tab.json"
     if dt_path.exists():
@@ -103,7 +106,7 @@ def _load_recruit_context() -> tuple[set[str], set[str], set[str], dict[str, dic
                     "difficulty": str(row[11] or "").strip(),
                 }
 
-    return recruited, maxed, sup_done, diet_rows
+    return recruited, maxed, sup_done, diet_rows, sup_levels
 
 
 def build_chapter_plan(
@@ -231,13 +234,15 @@ def build_chapter_plan(
         })
 
     # 动态关联招募名单状态（meal_config.json + diet_tab.json + current_renown）
-    recruited_set, maxed_set, sup_done_set, diet_rows = _load_recruit_context()
+    recruited_set, maxed_set, sup_done_set, diet_rows, sup_levels = _load_recruit_context()
     resolved_recruits: list[dict[str, Any]] = []
     for rec in ch.get("recruitTargets") or []:
         nm = rec["name"]
         drow = diet_rows.get(nm, {})
         req_renown = drow.get("renown")
         req_sup = drow.get("support")
+        cur_sup = sup_levels.get(nm)
+        cond_text = rec.get("customCond") or drow.get("cond") or "无"
         is_recruited = nm in recruited_set
         is_maxed = nm in maxed_set
         is_sup_done = is_recruited or is_maxed or (nm in sup_done_set)
@@ -257,10 +262,16 @@ def build_chapter_plan(
             status_label = "可立刻挖角"
         elif renown_met and is_sup_done:
             status_code = "wait_quest"
-            status_label = "名声/支援已够 · 等外传或支线"
+            if "外传" in cond_text or "支线" in cond_text:
+                status_label = "名声/支援已够 · 等外传或支线"
+            else:
+                status_label = "名声/支援已够 · 补道具即挖"
         elif renown_met:
             status_code = "need_support"
             status_label = "名声已够 · 补支援"
+        elif is_sup_done and req_renown is not None:
+            status_code = "future"
+            status_label = f"支援已达标 ✓ · 等名声 Lv{req_renown}"
         else:
             status_code = "future"
             status_label = f"等名声 Lv{req_renown}" if req_renown else "后续章节铺路"
@@ -273,8 +284,9 @@ def build_chapter_plan(
             "tier": rec.get("customTier") or drow.get("tier") or "可选",
             "renown": req_renown,
             "support": req_sup,
+            "currentSupport": cur_sup,
             "chapter": drow.get("chapter", ""),
-            "cond": rec.get("customCond") or drow.get("cond") or "无",
+            "cond": cond_text,
             "isRecruited": is_recruited,
             "isMaxed": is_maxed,
             "supportDone": is_sup_done,
