@@ -328,14 +328,65 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("费扎恩关", chp_txt)
         self.assertIn("布里基特王的友谊赛", chp_txt)
         self.assertIn("亡妹的饰物", chp_txt)
+        self.assertIn("分趟次实操路线规划", chp_txt)
         self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 21)
         self.assertGreaterEqual(page.locator("#chMapSvg .chp-seg").count(), 17)
+        self.assertGreater(page.locator("#chMapSvg .chp-seg.is-tp").count(), 0, "应区分渲染神道之门传送弧线")
+        self.assertGreater(page.locator("#chMapSvg .chp-seg.is-walk").count(), 0, "应区分渲染顺路徒步实线")
+        self.assertGreaterEqual(page.locator("#sec-chp-itinerary .chp-trip-card").count(), 8)
+        self.assertTrue(page.locator('input[data-chp-done="quest:q_chal_lv6"]').is_checked(), "已完成的名声 6 挑战状应默认勾选")
+        # 验证全图常驻标签零重叠
+        ov_lbls = page.evaluate("""() => {
+            const boxes = [...document.querySelectorAll('#chMapSvg .chp-lbl-box')].map(el => ({
+                x: Number(el.getAttribute('x')), y: Number(el.getAttribute('y')),
+                w: Number(el.getAttribute('width')), h: Number(el.getAttribute('height')),
+                txt: el.parentElement.querySelector('text')?.textContent || '',
+            }));
+            const bad = [];
+            for (let i = 0; i < boxes.length; i++) {
+                for (let j = i + 1; j < boxes.length; j++) {
+                    const a = boxes[i], b = boxes[j];
+                    const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+                    const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+                    if (ox > 0 && oy > 0) bad.push([a.txt, b.txt]);
+                }
+            }
+            return { count: boxes.length, bad };
+        }""")
+        self.assertGreaterEqual(ov_lbls["count"], 18)
+        self.assertEqual(ov_lbls["bad"], [], f"#chapter 地图标签不应发生重叠: {ov_lbls}")
+        # 回归：闭合 <details> 内的节点速查表绝不能在滚动到 #sec-chp-calendar 时劫持吸顶表头
+        phantom_chk = page.evaluate("""() => {
+            document.getElementById('sec-chp-calendar').scrollIntoView();
+            if (window.__FE_STICKY__) window.__FE_STICKY__.syncNow();
+            const h = document.getElementById('feStickyTheadHost');
+            return { hidden: h.hidden, txt: (h.innerText || '').trim() };
+        }""")
+        self.assertNotIn("行动摘要", phantom_chk["txt"], f"闭合 <details> 表格不应劫持 #sec-chp-calendar 吸顶表头: {phantom_chk}")
+        # 按趟次聚焦路线图（第 2C 趟 东北芙托娜四清）并校验横幅、零重叠与恢复全图
+        page.click('button[data-chp-trip="trip_2c_ne"]')
+        page.wait_for_timeout(20)
+        self.assertEqual(page.locator(".chp-trip-banner").count(), 1)
+        self.assertIn("第 2C 趟", page.inner_text(".chp-trip-banner"))
+        self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 6)
+        page.click('button[data-chp-trip="all"]')
+        page.wait_for_timeout(20)
+        self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 21)
         # 切换「仅看文字版」与「仅看地图版」再切回「地图 + 文字总览」
         page.click('button[data-chp-mode="text"]')
         page.wait_for_timeout(20)
         self.assertEqual(page.locator("#sec-chapter-map").count(), 0)
         self.assertEqual(page.locator("#sec-chapter-text").count(), 1)
+        # 在纯文字版分趟卡片中点「🗺 地图看这趟」应自动切回双显并聚焦对应趟次
+        page.locator('#sec-chp-itinerary button[data-chp-trip-jump="trip_3_south"]').first.click()
+        page.wait_for_timeout(20)
+        self.assertEqual(page.locator("#sec-chapter-map").count(), 1)
+        self.assertIn("第 3 趟", page.inner_text(".chp-trip-banner"))
+        page.click('button[data-chp-trip="all"]')
+        page.wait_for_timeout(20)
         # 在纯文字版中点「📍 地图定位」应自动切回双显模式并居中对应节点
+        page.click('button[data-chp-mode="text"]')
+        page.wait_for_timeout(20)
         page.locator('#sec-chapter-text button[data-chp-jump="ch9_fezzan"]').first.click()
         page.wait_for_timeout(20)
         self.assertEqual(page.locator("#sec-chapter-map").count(), 1)

@@ -91,7 +91,7 @@
           "kind": "大本营/外传",
           "priority": "P0",
           "window": "全程 · 9/2 / 9/3 / 9/9 / 9/16~17 必回",
-          "shortTag": "接4外传+商会立换+剧场/秒交",
+          "shortTag": "大本营·接外传/立换",
           "summary": "所有支线/挑战状/外传接取中心 + 城内 0 回合清掉「神明吃的东西（交拉朗×1 领 6,000G）」与「在剧场享受感动的时光（名声 7 解锁）」+ 范达尔商会立换（S 战锤 / 猎人戒指 / 破剑者护符；SS 雷电剑、S 伏力萨、净化剑、封魔盾#1 已换完）+ 名声 7 挖角（班迪兹 Lv26 已入队；奥琳琵娅剩沙漠 #3、杰斯塔 1~3 刚开始、可带铁枪×5挖莱桑达、采集佳兰×3后挖穆）。",
           "actions": [
             "城内 0 回合秒清：① 上层茱拉神殿交背包已有拉朗×1 完成「神明吃的东西」（6,000G + 东方漆黑绢）；② 上层剧场完成名声 7 引导「在剧场享受感动的时光」",
@@ -111,7 +111,7 @@
           "kind": "主线前置",
           "priority": "P0",
           "window": "8/10 起最先完成",
-          "shortTag": "🚨先踩绿勾防Game Over",
+          "shortTag": "先踩绿勾防卡关",
           "summary": "第 9 章主线入口。先从帝都经「神道之门」西传，踩上触发法毕欧对话后务必再次踏上格点选「继续移动」，确认任务栏出现绿色 ✓ 即可回城。",
           "actions": [
             "利用帝都「神道之门」传送到西方大幅省回合",
@@ -129,7 +129,7 @@
           "kind": "招募支线",
           "priority": "P0",
           "window": "8 月初（杰斯塔 #1 · 期限 11/27）",
-          "shortTag": "杰斯塔#1(必招前置)",
+          "shortTag": "杰斯塔#1",
           "summary": "「杰斯塔的要求」第 1 步（杰斯塔 1~3 刚开始）：从帝都直出南下约 4 回合清完，回帝都交付并立刻接「杰斯塔的要求 2」（塞多堡垒）。",
           "actions": [
             "帝都按 ZR 找杰斯塔接第 1 步后直出南下达妲平原清理",
@@ -146,7 +146,7 @@
           "kind": "招募支线",
           "priority": "P0",
           "window": "8 月上旬（杰斯塔 #2 · 期限 11/27）",
-          "shortTag": "杰斯塔#2(卡拉神殿旁)",
+          "shortTag": "杰斯塔#2",
           "summary": "「杰斯塔的要求 2」：经神道之门直传「卡拉神殿 主殿」旁即达塞多堡垒，清完后顺路向东北连清「达玛先海岬（天下无双 2）」与「菲那礁岩（追击宝珠）」，回城接杰斯塔 #3。",
           "actions": [
             "神道之门传卡拉神殿主殿（1 回合）直扑塞多堡垒完成杰斯塔 #2",
@@ -163,7 +163,7 @@
           "kind": "支线",
           "priority": "P1",
           "window": "8 月北线顺路（期限 10/4）",
-          "shortTag": "天下无双战帖2",
+          "shortTag": "天下无双2",
           "summary": "帝都中层广场接取「天下无双的战帖 2」，在此击破天下无双真剑众，报酬 2,000G + 名声 50。",
           "actions": [
             "清完杰斯塔 #2（塞多堡垒）后顺路东北抵达玛先海岬清理",
@@ -180,7 +180,7 @@
           "kind": "商会兑换",
           "priority": "P1",
           "window": "8 月北线顺路",
-          "shortTag": "驱虫菊换追击宝珠",
+          "shortTag": "换追击宝珠",
           "summary": "背包已有驱虫菊 1/1，顺路直接在菲那礁岩范达尔商会兑换「追击宝珠」；同点可继续刷槟迦舍/鱼类素材。",
           "actions": [
             "交付驱虫菊×1 兑换「追击宝珠」",
@@ -197,7 +197,7 @@
           "kind": "招募支线",
           "priority": "P0",
           "window": "8 月中旬（杰斯塔 #3 · 期限 11/27）",
-          "shortTag": "杰斯塔#3→立刻招募入队",
+          "shortTag": "杰斯塔#3→入队",
           "summary": "「杰斯塔的要求 3」最终步：经神道之门直传「芙托娜神殿 主殿」，与封咒祭坛（名声 7 挑战状）同属东北片区，一趟双清后回城立刻招募必招角色「杰斯塔」！",
           "actions": [
             "清完 #2 回帝都接杰斯塔 #3，神道之门传芙托娜神殿主殿赴低语岩完成",
@@ -214,7 +214,7 @@
           "kind": "挑战状",
           "priority": "P0",
           "window": "名声7已可立接（期限 11/27）",
-          "shortTag": "名声7挑战·1万G+秘传必杀碎",
+          "shortTag": "名声7挑战",
           "summary": "前置迪欧涅堡垒已清，现可直接在帝都悬赏屋接取名声 Lv7 迪线专属挑战状「猎剑骑士卡巴伊艾」：报酬 10,000G + 名声 150 + 秘传·必杀碎，是冲名声 8 最快一大笔名声来源！",
           "actions": [
             "先在帝都中层悬赏屋接下挑战状（前置迪欧涅已清 ✓）",
@@ -230,8 +230,9 @@
           "phase": "p2_ne",
           "kind": "挑战状",
           "priority": "P2",
+          "defaultDone": true,
           "window": "✅ 已完成（名声 6 挑战）",
-          "shortTag": "✅已清·解锁卫士职业",
+          "shortTag": "已清·解锁卫士",
           "summary": "✅ 已完成！名声 Lv6 迪线挑战状「飞枪的伊尔·伊拉」已击破，报酬 10,000G + 名声 150 + 秘传·不动贯枪已拿，并已永久解锁「卫士」职业，现在可直接去悬赏屋接名声 7 封咒祭坛挑战状！",
           "actions": [
             "✅ 已完成并拿到「卫士」职业，东北线可直接跳过此点",
@@ -248,7 +249,7 @@
           "kind": "支线",
           "priority": "P1",
           "window": "8 月东北顺路（拉朗城内秒交）",
-          "shortTag": "拉朗已够·城内0回合秒交",
+          "shortTag": "顺路逛港补给",
           "summary": "支线「神明吃的东西」（帝都上层茱拉神殿接）：背包已有拉朗×1，帝都城内即可 0 回合秒交拿东方漆黑绢×1 + 6,000G + 名声 50！跑东北线清封咒祭坛时顺路逛港口商店补给。",
           "actions": [
             "帝都城内直接交付背包里已钓到的拉朗×1 完成「神明吃的东西」",
@@ -265,7 +266,7 @@
           "kind": "迷宫",
           "priority": "P1",
           "window": "8 月东北窗口期顺路",
-          "shortTag": "Lv30迷宫·2宝箱(窗口窄)",
+          "shortTag": "Lv30迷宫·2宝箱",
           "summary": "推荐 Lv30 宝箱×2（产出海星石、蓝雪石）。第 1 部迪线仅有较窄窗口可登岛探索，清东北线（封咒祭坛 / 杰斯塔 #3 低语岩）时建议顺便扫荡一次。",
           "actions": [
             "推荐 Lv30，带齐主力与回复道具进图搜刮全部 2 个一次性宝箱",
@@ -286,7 +287,7 @@
           "kind": "招募支线",
           "priority": "P0",
           "window": "8 月中下旬（奥琳琵娅 #3 · 期限 11/27）",
-          "shortTag": "奥琳琵娅#3→沙漠交蓝色心脏",
+          "shortTag": "奥琳琵娅#3→入队",
           "summary": "「奥琳琵娅的要求 3」最终步（1~2 已清 ✓）：神道之门直传「柯雷尔神殿 主殿」进沙漠抵达碧晶洞穴交付蓝色心脏×1，回城即可立刻招募奥琳琵娅入队！",
           "actions": [
             "先在帝都确认接好「奥琳琵娅的要求 3」",
@@ -303,7 +304,7 @@
           "kind": "招募采集",
           "priority": "P0",
           "window": "8 月中下旬西南顺路",
-          "shortTag": "采佳兰×3→立刻招募穆",
+          "shortTag": "采佳兰×3→招穆",
           "summary": "招募「穆」所需材料「佳兰×3」（现 0/3，名声 Lv7 ✓ & 支援 Lv3 ✓ 均已达标无需再吃饭！）的核心蔬菜采集点，紧邻柯雷尔神殿主殿，与奥琳琵娅 #3 同趟顺手采齐！",
           "actions": [
             "清完碧晶洞穴后直奔柯雷尔神殿旁的巨人之丘采集佳兰（若不足 3 个可顺路补采奥加斯山道 / 后山道 / 不归之森）",
@@ -320,7 +321,7 @@
           "kind": "支线",
           "priority": "P1",
           "window": "8 月南线顺路（期限 10/4）",
-          "shortTag": "失窃的咒术道具(10/4止)",
+          "shortTag": "失窃咒术道具",
           "summary": "帝都中层大斗技场前广场接取「失窃的咒术道具」（Ch8 开放，10/4 截止），就在西南沙漠前往亚库席翁溪谷的南线必经途中，顺路一并收掉！",
           "actions": [
             "若第 8 章尚未清掉，在帝都中层广场找咒术道具商人接取",
@@ -337,7 +338,7 @@
           "kind": "必做支线",
           "priority": "P0",
           "window": "8 月南线（期限 10/4 · 强烈建议本章清）",
-          "shortTag": "🚨亡妹的饰物(二部加两人)",
+          "shortTag": "必做·亡妹饰物",
           "summary": "帝都找奇里克接取「亡妹的饰物」，在此搜寻紫罗兰胸针。报酬 3,000G + 名声 100，且是第 2 部战争篇加入「奇里克」与「内森」的硬性前置，错过永久少两人！",
           "actions": [
             "务必先在帝都找奇里克接取任务，再经西南/南线一趟打包清理",
@@ -354,7 +355,7 @@
           "kind": "支线",
           "priority": "P1",
           "window": "8 月南线顺路（期限 10/4）",
-          "shortTag": "失踪之森·4000G+梅拉拉×3",
+          "shortTag": "失踪之森·4000G",
           "summary": "帝都下层贫民街接取「有人消失的森林（失踪之森）」，在此击破影缠咒术团，报酬梅拉拉×3 + 4,000G + 名声 50。就在亚库席翁溪谷东南紧邻处，一趟双清！",
           "actions": [
             "清完亚库席翁溪谷后向东南走一步直接清理",
@@ -375,7 +376,7 @@
           "kind": "外传",
           "priority": "P0",
           "window": "9/3 → 9/8（窗口 9/3~9/12/15）",
-          "shortTag": "外传#02 赛奥朵拉(迪线独占)",
+          "shortTag": "9/3~8 赛奥朵拉外传",
           "summary": "迪线独占外传《勇士像的去向》战斗地：9/3 起在帝都上参道找波拿巴接取，建议在 9/2 接完蕾达外传后的 9/3~9/8 空档直接通关！报酬投枪 + 20,000G + 名声 150。",
           "actions": [
             "9/2 先在帝都下参道接蕾达外传（自动定于 9/9 开战）",
@@ -393,7 +394,7 @@
           "kind": "外传",
           "priority": "P0",
           "window": "9/17 仅接取 → 留 10/1~10/12 打",
-          "shortTag": "外传#04 谭利穆恩(留10章打)",
+          "shortTag": "谭利穆恩外传·留10章",
           "summary": "外传《失踪马车的秘密》战斗地：9/17 在帝都港找谭利穆恩接取，留到第 10 章 10/1~10/12 通关（切勿在 9/17 先打它挤掉贝特兰外传！）。报酬净化剑 + 20,000G + 名声 150，解锁必招「乌修拉」。",
           "actions": [
             "9/17 打完贝特兰外传后再顺手接下（9/23~9/30 谭利穆恩暂离不可接，10/1~10/12 重新开放）",
@@ -410,7 +411,7 @@
           "kind": "挑战状",
           "priority": "P1",
           "window": "名声升 Lv8 后（期限 11/27）",
-          "shortTag": "名声8挑战·秘技远雷",
+          "shortTag": "名声8挑战",
           "summary": "清完封咒祭坛且名声升至 Lv8 后解锁迪线挑战状「乾坤一射达米安」：报酬 10,000G + 名声 150 + 秘技远雷。",
           "actions": [
             "若本章打完外传与支线顺势升上名声 Lv8，可顺手在帝都悬赏屋接取清理",
@@ -427,7 +428,7 @@
           "kind": "挑战状",
           "priority": "P2",
           "window": "名声升 Lv9 后（期限 11/27）",
-          "shortTag": "名声9挑战·4宝箱+破邪铁拳",
+          "shortTag": "名声9挑战·留10章",
           "summary": "推荐 Lv30 宝箱×4（产出黑暗金属/雷石）；清完阿帝堤洞窟且名声升至 Lv9 后解锁挑战状「圣拳贝连盖拉」（11,000G + 名声 150 + 秘技破邪铁拳）。",
           "actions": [
             "名声 Lv9 解锁，期限 11/27，留到第 10~11 章实力更强时再打即可"
@@ -443,7 +444,7 @@
           "kind": "主线决战",
           "priority": "P0",
           "window": "9/19 自动推进主线",
-          "shortTag": "9/19 主线终战(出击7人)",
+          "shortTag": "9/19 主线终战",
           "summary": "9/19 到期后经费扎恩关自动进入迷宫「南侧通道」（收刮宝箱与热素矿/阿加尔金属），抵达最深处开启「昆仑之乡之战」（击破泽农，可出击 7 人）。",
           "actions": [
             "战前准备：给艾丝梅拉尔达配好枪、备好达·米纳系武器；法毕欧/乌尔坦德/杨界中级考试已全清，重点核对迪托利希 Lv31 恶棍、伊欧 Lv25 战车兵、诺克裘拉 Lv22 弓箭手等下一步路线",
@@ -453,25 +454,261 @@
         }
       ],
       "routeSegments": [
-        { "phase": "p1_west", "from": "ch9_dagsion", "to": "ch9_fezzan", "label": "① 神道之门西传踩绿勾" },
-        { "phase": "p2_ne", "from": "ch9_dagsion", "to": "ch9_dada", "label": "②a 杰斯塔#1 达妲平原" },
-        { "phase": "p2_ne", "from": "ch9_dagsion", "to": "ch9_sedo", "label": "②b 卡拉神殿→杰斯塔#2" },
-        { "phase": "p2_ne", "from": "ch9_sedo", "to": "ch9_damasen", "label": "天下无双2" },
-        { "phase": "p2_ne", "from": "ch9_damasen", "to": "ch9_fina_reef", "label": "换追击宝珠" },
-        { "phase": "p2_ne", "from": "ch9_dagsion", "to": "ch9_whisper_rock", "label": "②c 芙托娜→杰斯塔#3" },
-        { "phase": "p2_ne", "from": "ch9_whisper_rock", "to": "ch9_seal_altar", "label": "名声7挑战" },
-        { "phase": "p2_ne", "from": "ch9_seal_altar", "to": "ch9_pandora", "label": "顺路逛港" },
-        { "phase": "p2_ne", "from": "ch9_pandora", "to": "ch9_uncharted", "label": "顺路登岛" },
-        { "phase": "p3_south", "from": "ch9_dagsion", "to": "ch9_crystal_cave", "label": "③ 柯雷尔→奥琳琵娅#3" },
-        { "phase": "p3_south", "from": "ch9_crystal_cave", "to": "ch9_giants_hill", "label": "采佳兰×3招穆" },
-        { "phase": "p3_south", "from": "ch9_giants_hill", "to": "ch9_arcane_altar", "label": "失窃咒术道具" },
-        { "phase": "p3_south", "from": "ch9_arcane_altar", "to": "ch9_axion", "label": "🚨必做亡妹饰物" },
-        { "phase": "p3_south", "from": "ch9_axion", "to": "ch9_faunus", "label": "失踪之森" },
-        { "phase": "p4_para", "from": "ch9_dagsion", "to": "ch9_misogi", "label": "④ 9/3~8 赛奥朵拉外传" },
-        { "phase": "p4_para", "from": "ch9_dagsion", "to": "ch9_dragden", "label": "9/17接·留10章打" },
-        { "phase": "p5_adv", "from": "ch9_fezzan", "to": "ch9_kunlun", "label": "⑤ 9/19 主线决战" },
-        { "phase": "p5_adv", "from": "ch9_dagsion", "to": "ch9_aditi", "label": "名声8挑战" },
-        { "phase": "p5_adv", "from": "ch9_aditi", "to": "ch9_nemea", "label": "名声9挑战" }
+        { "phase": "p1_west", "tripId": "trip_1_west", "travelMode": "teleport", "from": "ch9_dagsion", "to": "ch9_fezzan", "label": "神道之门西传 → 踩绿勾" },
+        { "phase": "p2_ne", "tripId": "trip_2a_dada", "travelMode": "walk", "from": "ch9_dagsion", "to": "ch9_dada", "label": "直出南下 → 杰斯塔#1" },
+        { "phase": "p2_ne", "tripId": "trip_2b_north", "travelMode": "teleport", "from": "ch9_dagsion", "to": "ch9_sedo", "label": "神道之门 → 卡拉神殿" },
+        { "phase": "p2_ne", "tripId": "trip_2b_north", "travelMode": "walk", "from": "ch9_sedo", "to": "ch9_damasen", "label": "顺路 → 天下无双2" },
+        { "phase": "p2_ne", "tripId": "trip_2b_north", "travelMode": "walk", "from": "ch9_damasen", "to": "ch9_fina_reef", "label": "顺路 → 换追击宝珠" },
+        { "phase": "p2_ne", "tripId": "trip_2c_ne", "travelMode": "teleport", "from": "ch9_dagsion", "to": "ch9_whisper_rock", "label": "神道之门 → 芙托娜神殿" },
+        { "phase": "p2_ne", "tripId": "trip_2c_ne", "travelMode": "walk", "from": "ch9_whisper_rock", "to": "ch9_seal_altar", "label": "顺路 → 名声7挑战" },
+        { "phase": "p2_ne", "tripId": "trip_2c_ne", "travelMode": "walk", "from": "ch9_seal_altar", "to": "ch9_pandora", "label": "顺路 → 逛港补给" },
+        { "phase": "p2_ne", "tripId": "trip_2c_ne", "travelMode": "walk", "from": "ch9_pandora", "to": "ch9_uncharted", "label": "顺路 → Lv30迷宫" },
+        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "teleport", "from": "ch9_dagsion", "to": "ch9_crystal_cave", "label": "神道之门 → 柯雷尔神殿" },
+        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "walk", "from": "ch9_crystal_cave", "to": "ch9_giants_hill", "label": "顺路 → 采佳兰×3" },
+        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "walk", "from": "ch9_giants_hill", "to": "ch9_arcane_altar", "label": "顺路 → 失窃咒术道具" },
+        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "walk", "from": "ch9_arcane_altar", "to": "ch9_axion", "label": "必做 → 亡妹的饰物" },
+        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "walk", "from": "ch9_axion", "to": "ch9_faunus", "label": "顺路 → 失踪之森" },
+        { "phase": "p4_para", "tripId": "trip_4_para", "travelMode": "walk", "from": "ch9_dagsion", "to": "ch9_misogi", "label": "9/3~8 赛奥朵拉外传" },
+        { "phase": "p4_para", "tripId": "trip_4_para", "travelMode": "teleport", "from": "ch9_dagsion", "to": "ch9_dragden", "label": "9/17接 · 留10章打" },
+        { "phase": "p5_adv", "tripId": "trip_5_final", "travelMode": "walk", "from": "ch9_fezzan", "to": "ch9_kunlun", "label": "9/19 自动进主线终战" },
+        { "phase": "p5_adv", "tripId": "trip_5_final", "travelMode": "teleport", "from": "ch9_dagsion", "to": "ch9_aditi", "label": "名声8挑战(可选)" },
+        { "phase": "p5_adv", "tripId": "trip_5_final", "travelMode": "walk", "from": "ch9_aditi", "to": "ch9_nemea", "label": "名声9挑战(可留10章)" }
+      ],
+      "levelingMilestones": [
+        "预计全章实战升 3~5 级/主力，以下卡点升级前先切职业再进图：",
+        "杨界 Lv25→26：升级前务必切回「牧师」吃成长",
+        "迪托利希 Lv30→31：升 1 级后在 Lv31 考「恶棍」",
+        "伊欧 Lv24→25：升 1 级后在 Lv25 考「战车兵」",
+        "诺克裘拉 Lv21→22：升 1 级后在 Lv22 考「弓箭手」（判定 14.55%）",
+        "班迪兹 Lv26 战车兵：进图连升前先观星记录升级反推种子"
+      ],
+      "trips": [
+        {
+          "id": "trip_0_town",
+          "order": 0,
+          "code": "第 0 趟",
+          "shortLabel": "⓪ 城内秒清",
+          "title": "帝都城内 0 回合秒清 & 接齐 8 月任务",
+          "phase": "p1_west",
+          "color": "#0d9488",
+          "window": "8/10 开章第一步",
+          "estTurns": 0,
+          "estTurnsLabel": "0 回合",
+          "estLevels": "无战斗",
+          "travelMode": "town",
+          "departure": "帝都鞑古席翁城内办理（不消耗大地图移动回合）",
+          "prepInTown": [
+            "上层茱拉神殿：交背包已有拉朗×1 → 秒清「神明吃的东西」",
+            "上层剧场：完成名声 7 引导「在剧场享受感动的时光」",
+            "范达尔商会立换：S 战锤 / 猎人戒指 / 破剑者护符（雷电剑/伏力萨/净化剑/封魔盾#1 已换完）",
+            "带铁枪×5 立挖「莱桑达」（名声 6 & 支援 3 已达标，无需任务）",
+            "一口气接齐：杰斯塔 #1、奥琳琵娅 #3、天下无双 2、失窃咒术道具、亡妹的饰物、失踪之森、名声 7 挑战状（封咒祭坛）"
+          ],
+          "nodeIds": ["ch9_dagsion"],
+          "focusNodeIds": ["ch9_dagsion"],
+          "steps": [
+            { "nodeId": "ch9_dagsion", "action": "城内秒交拉朗 + 剧场引导 + 商会立换 + 招莱桑达 + 接齐 8 月任务" }
+          ],
+          "rewards": ["6,000G + 东方漆黑绢 + 名声 50", "立刻招募「莱桑达」入队", "装备补强到位"],
+          "tip": "迪欧涅堡垒（名声 6 挑战·卫士职业）与班迪兹入队已完成，开章先把 0 回合城内事项全清完再出门。"
+        },
+        {
+          "id": "trip_1_west",
+          "order": 1,
+          "code": "第 1 趟",
+          "shortLabel": "① 西线踩绿勾",
+          "title": "西线踩「费扎恩关」锁死主线绿勾",
+          "phase": "p1_west",
+          "color": "#dc2626",
+          "window": "8/10 最优先",
+          "estTurns": 8,
+          "estTurnsLabel": "~8 回合",
+          "estLevels": "无强制战",
+          "travelMode": "teleport",
+          "departure": "神道之门 → 西传直奔费扎恩关（大幅省回合）",
+          "prepInTown": ["确认由帝都「神道之门」直接向西传送"],
+          "nodeIds": ["ch9_dagsion", "ch9_fezzan"],
+          "focusNodeIds": ["ch9_dagsion", "ch9_fezzan"],
+          "steps": [
+            { "nodeId": "ch9_fezzan", "action": "踩点触发法毕欧对话后，务必再次踏上格点选「继续移动」拿绿色 ✓，随后直接回城" }
+          ],
+          "rewards": ["锁定 9/19 自动传送退路，彻底杜绝 9/17 贝特兰外传后赶路 Game Over"],
+          "tip": "菜单 → 导航栏确认出现「前往主线任务 ✓」再离开！只触发对话不二踩是不算绿勾的。"
+        },
+        {
+          "id": "trip_2a_dada",
+          "order": 2,
+          "code": "第 2A 趟",
+          "shortLabel": "②a 达妲·杰斯塔#1",
+          "title": "帝都直出南下清「杰斯塔 #1」（短平快回城接 #2）",
+          "phase": "p2_ne",
+          "color": "#ea580c",
+          "window": "8 月初",
+          "estTurns": 6,
+          "estTurnsLabel": "~6 回合",
+          "estLevels": "+0.5 级",
+          "travelMode": "walk",
+          "departure": "帝都直出向南步行 → 达妲平原（清完立刻回城交付并接 #2）",
+          "prepInTown": ["帝都按 ZR 找杰斯塔接「杰斯塔的要求 1」"],
+          "nodeIds": ["ch9_dagsion", "ch9_dada"],
+          "focusNodeIds": ["ch9_dagsion", "ch9_dada"],
+          "steps": [
+            { "nodeId": "ch9_dada", "action": "清掉杰斯塔 #1（极近），回帝都交任务并立刻接杰斯塔 #2（塞多堡垒）" }
+          ],
+          "rewards": ["解锁「杰斯塔的要求 2」，下一趟并入北线顺路清零"],
+          "tip": "杰斯塔 1→2→3 必须按顺序回城交接；先花 ~6 回合清掉城门口的 #1，后两步全都能蹭北/东北线顺路打。"
+        },
+        {
+          "id": "trip_2b_north",
+          "order": 3,
+          "code": "第 2B 趟",
+          "shortLabel": "②b 北线卡拉三清",
+          "title": "北线卡拉神殿一趟三清（杰斯塔 #2 + 天下无双 2 + 追击宝珠）",
+          "phase": "p2_ne",
+          "color": "#ea580c",
+          "window": "8 月上旬",
+          "estTurns": 16,
+          "estTurnsLabel": "~16 回合",
+          "estLevels": "+1 级",
+          "travelMode": "teleport",
+          "departure": "神道之门 → 卡拉神殿 主殿（1 回合瞬移至塞多堡垒旁）",
+          "prepInTown": [
+            "已交 #1 并接好「杰斯塔的要求 2」",
+            "中层广场接好「天下无双的战帖 2」",
+            "背包带驱虫菊×1（菲那礁岩立换追击宝珠）"
+          ],
+          "nodeIds": ["ch9_dagsion", "ch9_sedo", "ch9_damasen", "ch9_fina_reef"],
+          "focusNodeIds": ["ch9_sedo", "ch9_damasen", "ch9_fina_reef"],
+          "steps": [
+            { "nodeId": "ch9_sedo", "action": "完成杰斯塔 #2（卡拉神殿旁即达）" },
+            { "nodeId": "ch9_damasen", "action": "顺路东北 → 击破天下无双真剑众（2,000G + 名声 50）" },
+            { "nodeId": "ch9_fina_reef", "action": "商会交驱虫菊×1 换「追击宝珠」→ 回帝都交 #2 并接杰斯塔 #3" }
+          ],
+          "rewards": ["解锁杰斯塔 #3（低语岩）", "追击宝珠×1", "2,000G + 名声 50 + 顺手采槟迦舍"],
+          "tip": "沿途顺手开「刃鸣」打隐藏敌攒魔响石与名声；回城第一时间找杰斯塔接 #3（低语岩）。"
+        },
+        {
+          "id": "trip_2c_ne",
+          "order": 4,
+          "code": "第 2C 趟",
+          "shortLabel": "②c 东北芙托娜四清",
+          "title": "东北芙托娜神殿一趟四清（杰斯塔 #3 入队 + 名声 7 挑战 + Lv30 迷宫）",
+          "phase": "p2_ne",
+          "color": "#ea580c",
+          "window": "8 月中旬",
+          "estTurns": 20,
+          "estTurnsLabel": "~20 回合",
+          "estLevels": "+1~2 级",
+          "travelMode": "teleport",
+          "departure": "神道之门 → 芙托娜神殿 主殿（低语岩与封咒祭坛分列两侧）",
+          "prepInTown": [
+            "接好「杰斯塔的要求 3」（低语岩）",
+            "中层悬赏屋接名声 7 挑战状「猎剑骑士卡巴伊艾」（封咒祭坛）",
+            "带足回复药与高练主力应对 Lv30 迷宫「地图上没有的岛」"
+          ],
+          "nodeIds": ["ch9_dagsion", "ch9_whisper_rock", "ch9_seal_altar", "ch9_dione", "ch9_pandora", "ch9_uncharted"],
+          "focusNodeIds": ["ch9_whisper_rock", "ch9_seal_altar", "ch9_pandora", "ch9_uncharted"],
+          "steps": [
+            { "nodeId": "ch9_whisper_rock", "action": "完成杰斯塔 #3 最终步" },
+            { "nodeId": "ch9_seal_altar", "action": "南下封咒祭坛清名声 7 挑战状（10,000G + 名声 150 + 秘传必杀碎）" },
+            { "nodeId": "ch9_dione", "action": "迪欧涅堡垒（名声 6 挑战已清 · 直接跳过）" },
+            { "nodeId": "ch9_pandora", "action": "顺路逛帕恩朵拉港都补给（拉朗已在帝都 0 回合交完）" },
+            { "nodeId": "ch9_uncharted", "action": "趁窗口期登岛拿 Lv30 迷宫 2 宝箱 → 回城招募「杰斯塔」入队！" }
+          ],
+          "rewards": ["立刻招募必招角色「杰斯塔」入队", "10,000G + 名声 150 + 秘传·必杀碎", "海星石 / 蓝雪石 + 2 一次性宝箱"],
+          "tip": "迪欧涅堡垒已完成无需绕路；若 9/19 到期的遗留支线里「虫穴」未清，紧邻芙托娜神殿也可顺脚清掉。"
+        },
+        {
+          "id": "trip_3_south",
+          "order": 5,
+          "code": "第 3 趟",
+          "shortLabel": "③ 西南+南线五清",
+          "title": "西南沙漠柯雷尔神殿 + 南线一趟五清（奥琳琵娅/穆入队 + 必做亡妹饰物）",
+          "phase": "p3_south",
+          "color": "#7c3aed",
+          "window": "8 月中下旬",
+          "estTurns": 24,
+          "estTurnsLabel": "~24 回合",
+          "estLevels": "+1~2 级",
+          "travelMode": "teleport",
+          "departure": "神道之门 → 柯雷尔神殿 主殿（西南沙漠一路向南扫到底）",
+          "prepInTown": [
+            "确认已接「奥琳琵娅的要求 3」（带蓝色心脏×1）",
+            "找奇里克接必做支线「亡妹的饰物」（期限 10/4）",
+            "中层广场接「失窃的咒术道具」、下层贫民街接「失踪之森」"
+          ],
+          "nodeIds": ["ch9_dagsion", "ch9_crystal_cave", "ch9_giants_hill", "ch9_arcane_altar", "ch9_axion", "ch9_faunus"],
+          "focusNodeIds": ["ch9_crystal_cave", "ch9_giants_hill", "ch9_arcane_altar", "ch9_axion", "ch9_faunus"],
+          "steps": [
+            { "nodeId": "ch9_crystal_cave", "action": "沙漠碧晶洞穴交蓝色心脏 → 完成奥琳琵娅 #3" },
+            { "nodeId": "ch9_giants_hill", "action": "神殿旁巨人之丘采集「佳兰×3」（凑招募穆材料）" },
+            { "nodeId": "ch9_arcane_altar", "action": "南下必经途顺清「失窃的咒术道具」" },
+            { "nodeId": "ch9_axion", "action": "必做「亡妹的饰物」拿紫罗兰胸针（锁死第 2 部奇里克 & 内森！）" },
+            { "nodeId": "ch9_faunus", "action": "紧邻东南步入法乌努斯之森清「失踪之森」→ 回帝都一次招 2 人！" }
+          ],
+          "rewards": ["回城立刻招募「奥琳琵娅」与「穆」（佳兰×3）", "锁定第 2 部「奇里克 & 内森」入队资格", "7,000G+ + 名声 150+ + 梅拉拉×3"],
+          "tip": "跑完本趟，8 月全部核心支线与招募前置清空！累计仅消耗 ~74 回合，9/2 前稳稳留出 ~86 回合迎战外传季。"
+        },
+        {
+          "id": "trip_4_para",
+          "order": 6,
+          "code": "第 4 趟",
+          "shortLabel": "④ 9月四大外传",
+          "title": "9 月四大外传时间锁连打（9/2 → 9/17 严格按日历执行）",
+          "phase": "p4_para",
+          "color": "#0284c7",
+          "window": "9/2 → 9/17（严守日期）",
+          "estTurns": 25,
+          "estTurnsLabel": "~25 回合",
+          "estLevels": "+1~2 级",
+          "travelMode": "walk",
+          "departure": "9/2 起驻守帝都，按日期锁逐一接取与通关",
+          "prepInTown": [
+            "提前在游戏内日历标红 9/2、9/3、9/16（回城待命）、9/17（贝特兰唯一日）",
+            "备好高防前排（哥莱亚斯/迪托利希）应对 9/9 毒熊",
+            "切忌在 9/17 先打谭利穆恩外传（会挤掉仅 1 天的贝特兰外传！）"
+          ],
+          "nodeIds": ["ch9_dagsion", "ch9_misogi", "ch9_dragden"],
+          "focusNodeIds": ["ch9_dagsion", "ch9_misogi", "ch9_dragden"],
+          "steps": [
+            { "nodeId": "ch9_dagsion", "action": "9/2 下参道接「蕾达外传」（锁定 9/9 强开）→ 9/3 上参道接「赛奥朵拉外传」" },
+            { "nodeId": "ch9_misogi", "action": "9/3~9/8 赴禊祭坛通关迪线独占「赛奥朵拉外传」（投枪 + 20,000G + 名声 150）" },
+            { "nodeId": "ch9_dagsion", "action": "9/9 自动通关「蕾达外传」（银盾 + 20,000G + 名声 150）→ 9/16 必须回城待命" },
+            { "nodeId": "ch9_dagsion", "action": "9/17 唯一日：大斗技场前通关「贝特兰外传」（巨大金块 + 20,000G + 解锁盖茨/佩佩）" },
+            { "nodeId": "ch9_dragden", "action": "9/17 打完贝特兰后再去帝都港接「谭利穆恩外传」，留第 10 章 10/1~12 打朵拉古丹岭" }
+          ],
+          "rewards": ["60,000G + 名声 450（顺势冲名声 Lv8）", "银盾 / 投枪 / 巨大金块", "锁齐盖茨 / 佩佩 / 巴卡尼亚 / 乌修拉前置"],
+          "tip": "9/9 打完蕾达到 9/16 之间有一整周富余回合：用来做周日半价训练、吃饭刷沙兰支援，或顺手收名声 8 挑战状。"
+        },
+        {
+          "id": "trip_5_final",
+          "order": 7,
+          "code": "第 5 趟",
+          "shortLabel": "⑤ 缓冲与9/19终战",
+          "title": "剩余机动缓冲（进阶挑战 / 周日训练）→ 9/19 昆仑之乡终战",
+          "phase": "p5_adv",
+          "color": "#0f766e",
+          "window": "9/10~18 机动 · 9/19 终战",
+          "estTurns": 61,
+          "estTurnsLabel": "余 ~61 回合缓冲",
+          "estLevels": "稳步补级转职",
+          "travelMode": "teleport",
+          "departure": "名声升 Lv8 后按需收阿帝堤洞窟，9/19 自动传费扎恩关进终战",
+          "prepInTown": [
+            "核对主力转职：杨界 Lv25→26 切牧师 / 迪 Lv31 恶棍 / 伊欧 Lv25 战车 / 诺克 Lv22 弓",
+            "利用每周日半价训练 + 吃饭刷沙兰/巴卡尼亚支援 + 每周白鸦羁绊 + 自查 9/19 遗留支线",
+            "给艾丝梅拉尔达配枪，备齐雷电剑 / 伏力萨 / 净化剑 / 封魔盾 / S 战锤"
+          ],
+          "nodeIds": ["ch9_dagsion", "ch9_aditi", "ch9_nemea", "ch9_fezzan", "ch9_kunlun"],
+          "focusNodeIds": ["ch9_aditi", "ch9_nemea", "ch9_kunlun"],
+          "steps": [
+            { "nodeId": "ch9_aditi", "action": "（可选）升名声 Lv8 后清阿帝堤洞窟挑战状（10,000G + 名声 150 + 秘技远雷）" },
+            { "nodeId": "ch9_nemea", "action": "（留 10~11 章）名声 Lv9 解锁涅梅亚大洞窟挑战状（期限 11/27 非常充裕）" },
+            { "nodeId": "ch9_kunlun", "action": "9/19 自动传费扎恩关 → 南侧通道搜宝箱 → 昆仑之乡之战（7 人出击，秒 3 召唤师！）" }
+          ],
+          "rewards": ["通关第 9 章主线 + 南侧通道热素矿/阿加尔金属宝箱", "可选额外 10,000G + 名声 150"],
+          "tip": "160 回合全程前 4 趟实操仅用 ~99 回合，剩余 ~61 回合缓冲极其充裕，可从容清完 Ch6~8 遗留支线与周日训练。"
+        }
       ],
       "calendarMarks": [
         {
@@ -860,6 +1097,7 @@
           "id": "q_chal_lv6",
           "kind": "挑战状",
           "priority": "P2",
+          "defaultDone": true,
           "title": "✅ 飞枪的伊尔·伊拉（名声 Lv6 · 已完成）",
           "deadline": "已完成 ✓",
           "acceptAt": "帝都中层悬赏屋",

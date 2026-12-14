@@ -434,6 +434,13 @@ class TestExploreModule(unittest.TestCase):
         self.assertEqual(cp["id"], "dietrich_p1_ch9")
         self.assertEqual(len(cp["mapNodes"]), 21)
         self.assertGreaterEqual(len(cp["routeSegments"]), 17)
+        self.assertGreaterEqual(len(cp.get("trips") or []), 7)
+        self.assertEqual(sum(int(t.get("estTurns") or 0) for t in cp["trips"]), cp["freeTurns"])
+        self.assertTrue(all(s.get("travelMode") in ("teleport", "walk") and s.get("tripId") for s in cp["routeSegments"]))
+        nodes_by_id = {n["id"]: n for n in cp["mapNodes"]}
+        self.assertTrue(nodes_by_id["ch9_dione"]["defaultDone"], "已完成的迪欧涅堡垒应标 defaultDone=True")
+        quests_by_id = {q["id"]: q for q in cp["quests"]}
+        self.assertTrue(quests_by_id["q_chal_lv6"]["defaultDone"], "已完成的名声 6 挑战状应标 defaultDone=True")
         for nd in cp["mapNodes"]:
             self.assertGreater(nd["x"], 0)
             self.assertGreater(nd["y"], 0)

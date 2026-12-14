@@ -886,6 +886,13 @@
       }
 
       // --- 当前章节规划（文字版 + 地图版）交互 ---
+      const chpScroll = e.target.closest("[data-chp-scroll]");
+      if (chpScroll) {
+        const sid = chpScroll.dataset.chpScroll || "";
+        const el = sid ? document.getElementById(sid) : null;
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
       const chpMode = e.target.closest("[data-chp-mode]");
       if (chpMode) {
         store.state.chapterMode = chpMode.dataset.chpMode || "both";
@@ -893,9 +900,63 @@
         render();
         return;
       }
+      const chpTrip = e.target.closest("[data-chp-trip],[data-chp-trip-jump]");
+      if (chpTrip && DATA.explore && DATA.explore.chapterPlan) {
+        const isJump = chpTrip.hasAttribute("data-chp-trip-jump");
+        const tid = chpTrip.dataset.chpTripJump || chpTrip.dataset.chpTrip || "all";
+        const cp = DATA.explore.chapterPlan;
+        const mw = DATA.explore.mapWidth || 3328;
+        const mh = DATA.explore.mapHeight || 2560;
+        const defVb = DATA.explore.defaultViewBox || [210, 230, 2900, 2100];
+        if (isJump && store.state.chapterMode === "text") {
+          store.state.chapterMode = "both";
+        }
+        store.state.chapterTrip = tid;
+        store.state.chapterPhase = "all";
+        store.state.chapterKind = "all";
+        store.state.chapterQuery = "";
+        store.state.chapterFeedback = "";
+        if (tid === "all") {
+          store.state.chapterSelectedId = "";
+          store.state.chapterViewBox = defVb.slice();
+        } else {
+          const tripObj = (cp.trips || []).find(t => t.id === tid);
+          const allNodes = cp.mapNodes || [];
+          const visNodes = CHL.filterChapterNodes(allNodes, {
+            tripId: tid,
+            trips: cp.trips,
+            doneMap: store.state.chapterDone,
+          });
+          const focusIds = tripObj && Array.isArray(tripObj.focusNodeIds) && tripObj.focusNodeIds.length
+            ? tripObj.focusNodeIds
+            : (tripObj ? tripObj.nodeIds || [] : []);
+          const focusNodes = visNodes.filter(n => focusIds.includes(n.id));
+          const fitNodes = focusNodes.length ? focusNodes : visNodes;
+          const firstStepId = tripObj && tripObj.steps && tripObj.steps[0] ? tripObj.steps[0].nodeId : "";
+          const selId = firstStepId || (fitNodes[0] ? fitNodes[0].id : "");
+          const lblMap = CHL.layoutChapterMapLabels(visNodes, {
+            selectedId: selId,
+            doneMap: store.state.chapterDone,
+            mode: "detail",
+            mapWidth: mw,
+            mapHeight: mh,
+          });
+          const fitIdSet = new Set(fitNodes.map(n => n.id));
+          const extraBoxes = Object.values(lblMap).filter(b => fitIdSet.has(b.id));
+          store.state.chapterViewBox = CHL.computeChapterFitViewBox(fitNodes, defVb, mw, mh, extraBoxes);
+          store.state.chapterSelectedId = selId;
+        }
+        render();
+        if (isJump) {
+          const stg = document.getElementById("sec-chapter-map");
+          if (stg) stg.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        return;
+      }
       const chpPhase = e.target.closest("[data-chp-phase]");
       if (chpPhase && DATA.explore && DATA.explore.chapterPlan) {
         const ph = chpPhase.dataset.chpPhase || "all";
+        store.state.chapterTrip = "all";
         store.state.chapterPhase = ph;
         store.state.chapterSelectedId = "";
         store.state.chapterFeedback = "";
@@ -913,7 +974,13 @@
             hideDone: store.state.chapterHideDone,
             doneMap: store.state.chapterDone,
           });
-          store.state.chapterViewBox = CHL.computeChapterFitViewBox(matched, defVb, mw, mh);
+          const lblMap = CHL.layoutChapterMapLabels(matched, {
+            doneMap: store.state.chapterDone,
+            mode: "detail",
+            mapWidth: mw,
+            mapHeight: mh,
+          });
+          store.state.chapterViewBox = CHL.computeChapterFitViewBox(matched, defVb, mw, mh, Object.values(lblMap));
         }
         render();
         return;
@@ -948,6 +1015,8 @@
             store.state.chapterMode = "both";
           }
           const visibleNow = CHL.filterChapterNodes(cp.mapNodes || [], {
+            tripId: store.state.chapterTrip,
+            trips: cp.trips,
             phase: store.state.chapterPhase,
             kind: store.state.chapterKind,
             query: store.state.chapterQuery,
@@ -955,6 +1024,7 @@
             doneMap: store.state.chapterDone,
           });
           if (!visibleNow.some(n => n.id === nid)) {
+            store.state.chapterTrip = "all";
             store.state.chapterPhase = "all";
             store.state.chapterKind = "all";
             store.state.chapterQuery = "";
@@ -986,7 +1056,10 @@
         if (act === "reset") {
           store.state.chapterViewBox = defVb.slice();
         } else if (act === "fit") {
-          const matched = CHL.filterChapterNodes(DATA.explore.chapterPlan.mapNodes || [], {
+          const cp = DATA.explore.chapterPlan;
+          const matched = CHL.filterChapterNodes(cp.mapNodes || [], {
+            tripId: store.state.chapterTrip,
+            trips: cp.trips,
             phase: store.state.chapterPhase,
             kind: store.state.chapterKind,
             query: store.state.chapterQuery,
@@ -1708,7 +1781,7 @@
         return;
       }
       if (e.target.matches("[data-chp-done]")) {
-        store.setChapterDone(e.target.dataset.chpDone, e.target.checked);
+        store.setChapterDone(e.target.dataset.chpDone, e.target.checked, e.target.dataset.chpDefault === "1");
         render();
         return;
       }

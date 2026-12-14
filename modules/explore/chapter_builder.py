@@ -196,6 +196,7 @@ def build_chapter_plan(
             "phaseColor": ph.get("color", "#0284c7"),
             "kind": raw.get("kind", "支线"),
             "priority": raw.get("priority", "P1"),
+            "defaultDone": bool(raw.get("defaultDone", False)),
             "window": raw.get("window", ""),
             "shortTag": raw.get("shortTag", ""),
             "summary": raw.get("summary", ""),
@@ -213,7 +214,7 @@ def build_chapter_plan(
 
     resolved_nodes.sort(key=lambda n: n["step"])
 
-    # 构建阶段路线连线段
+    # 构建阶段/趟次路线连线段（区分神道之门传送 vs 顺路徒步）
     resolved_segments: list[dict[str, Any]] = []
     for seg in ch.get("routeSegments") or []:
         n_from = nodes_by_id.get(seg.get("from", ""))
@@ -223,6 +224,8 @@ def build_chapter_plan(
         ph = phase_map.get(seg.get("phase", ""), {})
         resolved_segments.append({
             "phase": seg.get("phase", ""),
+            "tripId": seg.get("tripId", ""),
+            "travelMode": seg.get("travelMode", "walk"),
             "color": ph.get("color", "#0284c7"),
             "from": n_from["id"],
             "to": n_to["id"],
@@ -232,6 +235,45 @@ def build_chapter_plan(
             "y2": n_to["y"],
             "label": seg.get("label", ""),
         })
+
+    # 构建分趟次实操路线（供文字版分趟卡片与地图一键聚焦联动）
+    resolved_trips: list[dict[str, Any]] = []
+    for raw_t in ch.get("trips") or []:
+        ph = phase_map.get(raw_t.get("phase", ""), {})
+        t_steps = []
+        for st in raw_t.get("steps") or []:
+            nd = nodes_by_id.get(st.get("nodeId", ""))
+            t_steps.append({
+                "nodeId": st.get("nodeId", ""),
+                "step": nd["step"] if nd else None,
+                "name": nd["name"] if nd else st.get("name", ""),
+                "kind": nd["kind"] if nd else "",
+                "defaultDone": bool(nd.get("defaultDone", False)) if nd else False,
+                "feMapUrl": nd["feMapUrl"] if nd else "",
+                "action": st.get("action", ""),
+            })
+        resolved_trips.append({
+            "id": raw_t["id"],
+            "order": int(raw_t.get("order", len(resolved_trips))),
+            "code": raw_t.get("code", ""),
+            "shortLabel": raw_t.get("shortLabel", raw_t.get("code", "")),
+            "title": raw_t.get("title", ""),
+            "phase": raw_t.get("phase", ""),
+            "color": raw_t.get("color") or ph.get("color", "#0284c7"),
+            "window": raw_t.get("window", ""),
+            "estTurns": int(raw_t.get("estTurns", 0)),
+            "estTurnsLabel": raw_t.get("estTurnsLabel", ""),
+            "estLevels": raw_t.get("estLevels", ""),
+            "travelMode": raw_t.get("travelMode", "walk"),
+            "departure": raw_t.get("departure", ""),
+            "prepInTown": list(raw_t.get("prepInTown") or []),
+            "nodeIds": [nid for nid in (raw_t.get("nodeIds") or []) if nid in nodes_by_id],
+            "focusNodeIds": [nid for nid in (raw_t.get("focusNodeIds") or raw_t.get("nodeIds") or []) if nid in nodes_by_id],
+            "steps": t_steps,
+            "rewards": list(raw_t.get("rewards") or []),
+            "tip": raw_t.get("tip", ""),
+        })
+    resolved_trips.sort(key=lambda t: t["order"])
 
     # 动态关联招募名单状态（meal_config.json + diet_tab.json + current_renown）
     recruited_set, maxed_set, sup_done_set, diet_rows, sup_levels = _load_recruit_context()
@@ -321,6 +363,7 @@ def build_chapter_plan(
         nd = nodes_by_id.get(item.get("nodeId", ""))
         quests_out.append({
             **item,
+            "defaultDone": bool(item.get("defaultDone", False)),
             "feMapUrl": nd["feMapUrl"] if nd else "",
         })
 
@@ -343,6 +386,8 @@ def build_chapter_plan(
         "summary": ch.get("summary", ""),
         "criticalAlerts": ch.get("criticalAlerts") or [],
         "phases": ch.get("phases") or [],
+        "trips": resolved_trips,
+        "levelingMilestones": list(ch.get("levelingMilestones") or []),
         "mapNodes": resolved_nodes,
         "routeSegments": resolved_segments,
         "calendarMarks": calendar_out,
@@ -354,6 +399,7 @@ def build_chapter_plan(
         "bossPrep": ch.get("bossPrep") or {},
         "summaryCounts": {
             "nodeCount": len(resolved_nodes),
+            "tripCount": len(resolved_trips),
             "currentParalogues": cur_para_count,
             "upcomingParalogues": len(paralogues_out) - cur_para_count,
             "questCount": len(quests_out),

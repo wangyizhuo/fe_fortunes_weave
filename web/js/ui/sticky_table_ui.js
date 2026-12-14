@@ -180,6 +180,19 @@
       host.setAttribute("data-sticky-table", tag);
     }
 
+    function isInsideClosedDetails(el) {
+      let cur = el;
+      while (cur && cur !== document.body) {
+        if (cur.tagName === "SUMMARY" && cur.parentElement && cur.parentElement.tagName === "DETAILS") {
+          cur = cur.parentElement.parentElement;
+          continue;
+        }
+        if (cur.tagName === "DETAILS" && !cur.open) return true;
+        cur = cur.parentElement;
+      }
+      return false;
+    }
+
     function syncNow() {
       rafId = 0;
       const topInfo = measureStickyTop();
@@ -197,7 +210,7 @@
         const table = entry.table;
         const wrap = entry.wrap;
         const thead = entry.thead;
-        if (!table.isConnected || !wrap.isConnected || table.offsetParent === null) continue;
+        if (!table.isConnected || !wrap.isConnected || table.offsetParent === null || isInsideClosedDetails(table)) continue;
 
         const wcs = getComputedStyle(wrap);
         const needMirror = SL.needsFloatingMirror({
@@ -332,9 +345,16 @@
       scheduleUpdate();
     }
 
+    function onDetailsToggle(e) {
+      if (e && e.target && e.target.tagName === "DETAILS") {
+        scheduleUpdate();
+      }
+    }
+
     window.addEventListener("scroll", onWinScroll, { passive: true });
     window.addEventListener("resize", onWinResize, { passive: true });
     window.addEventListener("orientationchange", onWinResize, { passive: true });
+    document.addEventListener("toggle", onDetailsToggle, true);
 
     function getState() {
       const topInfo = measureStickyTop();
@@ -357,6 +377,7 @@
       window.removeEventListener("scroll", onWinScroll);
       window.removeEventListener("resize", onWinResize);
       window.removeEventListener("orientationchange", onWinResize);
+      document.removeEventListener("toggle", onDetailsToggle, true);
       hideHost();
     }
 

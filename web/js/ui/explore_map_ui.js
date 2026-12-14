@@ -519,15 +519,19 @@
       cv.getContext("2d").drawImage(img, 0, 0);
       imgDataUrl = cv.toDataURL("image/jpeg", 0.82);
     } catch (_) {}
+    const curTrip = state.chapterTrip || "all";
+    const curPhase = curTrip !== "all" ? "all" : (state.chapterPhase || "all");
     const nodes = CL.filterChapterNodes(cp.mapNodes || [], {
-      phase: state.chapterPhase || "all",
+      tripId: curTrip,
+      trips: cp.trips,
+      phase: curPhase,
       kind: state.chapterKind || "all",
       query: state.chapterQuery || "",
       hideDone: !!state.chapterHideDone,
       doneMap: state.chapterDone || {},
     });
     const segments = state.chapterShowRoutes !== false
-      ? CL.filterChapterSegments(cp.routeSegments || [], nodes, state.chapterPhase || "all")
+      ? CL.filterChapterSegments(cp.routeSegments || [], nodes, { tripId: curTrip, phase: curPhase })
       : [];
     const routeObj = (exploreData && exploreData.routes && exploreData.routes[cp.routeKey || "dietrich"]) || {};
     const html = CL.buildChapterStandaloneMapHtml({
@@ -541,6 +545,7 @@
       segments,
       stations: state.chapterShowStations !== false ? (routeObj.stations || []) : [],
       doneMap: state.chapterDone || {},
+      detailLabels: curTrip !== "all" || curPhase !== "all",
     });
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);

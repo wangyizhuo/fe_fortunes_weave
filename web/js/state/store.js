@@ -83,6 +83,7 @@
       exploreFeedback: "",
       chapterDone: {},
       chapterMode: "both", // both | map | text
+      chapterTrip: "all",
       chapterPhase: "all",
       chapterKind: "all",
       chapterQuery: "",
@@ -383,11 +384,14 @@
       saveLocal();
     }
 
-    function setChapterDone(key, checked) {
+    function setChapterDone(key, checked, defaultDone) {
       if (!key) return;
       state.chapterDone = { ...(state.chapterDone || {}) };
-      if (checked) state.chapterDone[key] = true;
-      else delete state.chapterDone[key];
+      if (Boolean(checked) === Boolean(defaultDone)) {
+        delete state.chapterDone[key];
+      } else {
+        state.chapterDone[key] = Boolean(checked);
+      }
       saveLocal();
     }
 
