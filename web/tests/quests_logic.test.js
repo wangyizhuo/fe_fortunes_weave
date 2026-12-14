@@ -24,8 +24,11 @@ test("config/sidequests_data.json 含完整 95 个支线（迪线79+DLC1+救世1
   assert.equal(sum.urgent919Total, 8);
   assert.equal(sum.urgent1004Total, 4);
   assert.equal(sum.readyInBagTodo, 1);
-  // 乌尔坦德已入队自动计入 doneCount
-  assert.equal(sum.doneCount, 1);
+  // 乌尔坦德已入队（1）+ 挑战书 1~5 已清（5）+ 奥琳琵娅 1~2 已清（2）= 8 自动计入 doneCount
+  assert.equal(sum.doneCount, 8);
+  const dione = sampleQuests.find(q => q.name === "寻求挑战者！飞枪的伊尔·伊拉");
+  assert.equal(QL.isQuestDone(dione, {}), true);
+  assert.equal(QL.isQuestDone(dione, { [dione.id]: false }), false);
 });
 
 test("filterSidequests 按范围、期限类型、状态与关键词精准过滤", () => {

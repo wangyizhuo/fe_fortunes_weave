@@ -56,8 +56,8 @@
     },
     {
       key: "cycle23",
-      title: "🔁 路线顺序门槛 2 / 3 追加支线（共 23 个）",
-      subtitle: "多线游玩第 2/3 条主角线时陆续解锁，含「为了帝国的安全 vs 未送达的密信」互斥分支",
+      title: "🔁 路线顺序门槛 2 / 3 追加支线（共 23 个 · 1 线不出现）",
+      subtitle: "仅在通关至少 1 条主角线第 1 部后，第 2/3 条主角线起（且前置支线已自动完成继承）才会刷出；第 1 条主角线不会出现（含旅舍鱼酱与曼达朗商会虫珍珠系列）",
       tone: "muted",
     },
     {
@@ -73,7 +73,7 @@
     { key: "all_p1", label: "📋 迪线1线全览" },
     { key: "challenge", label: "⚔ 9张挑战书" },
     { key: "recruit", label: "🤝 10个招募支线" },
-    { key: "cycle23", label: "🔁 顺序门槛2/3" },
+    { key: "cycle23", label: "🔁 仅第2/3线起" },
     { key: "part3", label: "🌟 第3部救世篇" },
     { key: "all", label: "🌐 全部" },
   ];
@@ -84,7 +84,7 @@
     if (Object.prototype.hasOwnProperty.call(dm, q.id)) {
       return Boolean(dm[q.id]);
     }
-    return Boolean(q.alreadyRecruited);
+    return Boolean(q.done || q.alreadyRecruited);
   }
 
   function matchesScope(q, scope) {

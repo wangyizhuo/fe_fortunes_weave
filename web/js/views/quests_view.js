@@ -24,13 +24,14 @@
     if (q.sameChapterOnly) out.push(`<span class="q-badge warn">⚠️ 当章止</span>`);
     if (q.readyInBag) out.push(`<span class="q-badge ok">🎒 背包秒交</span>`);
     if (q.alreadyRecruited) out.push(`<span class="q-badge ok">✅ 已入队</span>`);
+    else if (q.done) out.push(`<span class="q-badge ok">✅ 已完成</span>`);
     if (q.renownReq != null) {
       out.push(
         `<span class="q-badge ${q.renownMet !== false ? "ok" : "lock"}">${q.renownMet !== false ? "" : "🔒 "}名声Lv${U.esc(String(q.renownReq))}</span>`
       );
     }
     if (Number(q.cycle || 0) > 0) {
-      out.push(`<span class="q-badge muted">顺序门槛${U.esc(String(q.cycle))}</span>`);
+      out.push(`<span class="q-badge muted">仅第${U.esc(String(q.cycle))}线起</span>`);
     }
     if (q.recLv) {
       out.push(`<span class="q-badge muted">推荐Lv${U.esc(String(q.recLv))}</span>`);
@@ -96,7 +97,7 @@
     return `<tr class="${rowCls}" data-q-id="${U.esc(q.id)}">
       <td class="q-td-chk" data-lbl="完成">
         <label class="q-chk-lbl">
-          <input type="checkbox" data-q-done="${U.esc(q.id)}" data-q-default="${q.alreadyRecruited ? "1" : "0"}"${done ? " checked" : ""} aria-label="标记 ${U.esc(q.name)} 已完成">
+          <input type="checkbox" data-q-done="${U.esc(q.id)}" data-q-default="${(q.done || q.alreadyRecruited) ? "1" : "0"}"${done ? " checked" : ""} aria-label="标记 ${U.esc(q.name)} 已完成">
           <span class="q-chk-mob">已完成</span>
         </label>
       </td>
