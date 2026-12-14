@@ -22,6 +22,7 @@
   let pmController = null;
   let offlineCtrl = null;
   let sgCtrl = null;
+  let stickyCtrl = null;
 
   function setStatus(text, k) {
     const el = document.getElementById("status");
@@ -430,6 +431,8 @@
       scrollTo(0, y);
     }
 
+    if (stickyCtrl) stickyCtrl.refresh();
+
     if (perfCol) {
       const tRender1 = perfNow();
       perfCol.recordRender({
@@ -537,8 +540,11 @@
     const viewEl = document.getElementById("view");
     viewEl.addEventListener("toggle", ev => {
       const det = ev.target;
-      if (det && det.tagName === "DETAILS" && det.open && root.FE.views && root.FE.views.hydrateLazyIn) {
-        root.FE.views.hydrateLazyIn(det);
+      if (det && det.tagName === "DETAILS") {
+        if (det.open && root.FE.views && root.FE.views.hydrateLazyIn) {
+          root.FE.views.hydrateLazyIn(det);
+        }
+        if (stickyCtrl) stickyCtrl.refresh();
       }
     }, true);
 
@@ -1352,6 +1358,7 @@
           stepTog.setAttribute("aria-expanded", open ? "true" : "false");
           stepTog.textContent = stepTog.textContent.replace(/^[▸▾]/, open ? "▾" : "▸");
           syncPlanMatrixToolbar(tb.closest(".fullwrap"));
+          if (stickyCtrl) stickyCtrl.update();
         }
         return;
       }
@@ -1369,6 +1376,7 @@
           tb.querySelectorAll("details.exam-pick-fold").forEach(d => { d.open = open; });
         });
         syncPlanMatrixToolbar(w);
+        if (stickyCtrl) stickyCtrl.update();
         return;
       }
       const expBtn = e.target.closest("[data-expand-all]");
@@ -1397,6 +1405,7 @@
           w.querySelectorAll("tbody.step-grp:not(.done) details").forEach(d => { d.open = false; });
         }
         syncPlanMatrixToolbar(w);
+        if (stickyCtrl) stickyCtrl.update();
         return;
       }
       const planSecBtn = e.target.closest("[data-plan-sec]");
@@ -1408,6 +1417,7 @@
         if (bar && bar.getBoundingClientRect().top < 0) {
           bar.scrollIntoView({ behavior: "instant", block: "start" });
         }
+        if (stickyCtrl) stickyCtrl.syncNow();
         return;
       }
       const g = e.target.closest("[data-go]");
@@ -1851,6 +1861,9 @@
   async function boot() {
     perfMark("bootStart");
     bindEvents();
+    stickyCtrl = root.FE && root.FE.ui && root.FE.ui.stickyTable
+      ? root.FE.ui.stickyTable.init({ getViewRoot: () => document.getElementById("view") })
+      : null;
     offlineCtrl = root.FE && root.FE.ui && root.FE.ui.offline
       ? root.FE.ui.offline.init({
           getManifest: () => MANIFEST,

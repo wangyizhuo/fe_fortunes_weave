@@ -1876,6 +1876,328 @@ class TestBrowserE2E(unittest.TestCase):
         desk_page.close()
         desk_ctx.close()
 
+    def test_web_mobile_and_app_sticky_headers_and_usability(self):
+        """端到端回归测试：覆盖 Web 桌面/窄屏、手机端（390/360px）与 PWA/APP 独立离线模式下的吸顶表头与基础可用性。"""
+        root_url = f"http://127.0.0.1:{self.port}/"
+
+        def _audit_plan_sticky(page, expect_source, safe_top=0):
+            if safe_top:
+                page.evaluate(
+                    f"""() => {{
+                        document.documentElement.style.setProperty('--safe-top', '{safe_top}px');
+                        document.documentElement.style.setProperty('--safe-bottom', '34px');
+                        if (window.__FE_STICKY__) window.__FE_STICKY__.syncNow();
+                    }}"""
+                )
+            return page.evaluate(
+                """(expectSource) => {
+                    const bar = document.querySelector('.plan-sec-bar');
+                    const tbl = document.querySelector('#dietrich table.plan-matrix');
+                    const wrap = tbl.closest('.mx-table-wrap');
+                    const th = tbl.tHead.querySelector('th');
+                    const targetY = window.scrollY + wrap.getBoundingClientRect().top + 220;
+                    window.scrollTo(0, targetY);
+                    if (window.__FE_STICKY__) window.__FE_STICKY__.syncNow();
+                    const host = document.getElementById('feStickyTheadHost');
+                    const st = window.__FE_STICKY__ ? window.__FE_STICKY__.getState() : { active: false };
+                    const barRect = bar.getBoundingClientRect();
+                    const nativeRect = th.getBoundingClientRect();
+                    const health = window.FE.stickyHeaderLogic.auditStickyTableHealth({
+                        barBottom: barRect.bottom,
+                        viewportWidth: window.innerWidth,
+                        viewportHeight: window.innerHeight,
+                        mirrorState: st.active ? st.geo : { active: false },
+                        nativeTheadRect: nativeRect,
+                    });
+                    let colDiffMax = 0, fwdSyncOk = true, revSyncOk = true, lvPinDiff = 0, headerText = "";
+                    if (!host.hidden) {
+                        headerText = host.textContent.trim();
+                        const realThs = [...tbl.tHead.querySelectorAll('th')];
+                        const mirThs = [...host.querySelectorAll('thead th')];
+                        colDiffMax = Math.max(
+                            ...realThs.map((el, i) => Math.abs(el.getBoundingClientRect().width - mirThs[i].getBoundingClientRect().width))
+                        );
+                        // 正向横向滑动（表格 -> 吸顶表头）
+                        const maxH = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+                        const targetFwd = Math.min(220, maxH);
+                        const targetRev = Math.round(targetFwd * 0.5);
+                        if (maxH >= 10) {
+                            wrap.scrollLeft = targetFwd;
+                            wrap.dispatchEvent(new Event('scroll'));
+                            const mirScroll = host.querySelector('.fe-sticky-thead-scroll');
+                            fwdSyncOk = Math.abs(mirScroll.scrollLeft - wrap.scrollLeft) <= 1.5;
+                            const mirLv = host.querySelector('thead th.c-lv');
+                            const realLv = tbl.querySelector('tbody td.c-lv');
+                            if (mirLv && realLv) {
+                                lvPinDiff = Math.abs(mirLv.getBoundingClientRect().left - realLv.getBoundingClientRect().left);
+                            }
+                            // 反向横向滑动（直接拖吸顶表头 -> 同步下方表格）
+                            mirScroll.scrollLeft = targetRev;
+                            mirScroll.dispatchEvent(new Event('scroll'));
+                            revSyncOk = Math.abs(wrap.scrollLeft - mirScroll.scrollLeft) <= 1.5 && Math.abs(wrap.scrollLeft - targetRev) <= 1.5;
+                            wrap.scrollLeft = 0;
+                            wrap.dispatchEvent(new Event('scroll'));
+                        }
+                    }
+                    return {
+                        docOverflow: document.documentElement.scrollWidth - window.innerWidth,
+                        wrapScrollH: wrap.scrollHeight,
+                        wrapClientH: wrap.clientHeight,
+                        wrapScrollW: wrap.scrollWidth,
+                        wrapClientW: wrap.clientWidth,
+                        barTop: Math.round(barRect.top),
+                        barBottom: Math.round(barRect.bottom),
+                        hostHidden: host.hidden,
+                        hostTop: host.hidden ? null : Math.round(host.getBoundingClientRect().top),
+                        headerText,
+                        colDiffMax: Math.round(colDiffMax * 10) / 10,
+                        fwdSyncOk,
+                        revSyncOk,
+                        lvPinDiff: Math.round(lvPinDiff * 10) / 10,
+                        health,
+                    };
+                }""",
+                expect_source,
+            )
+
+        # ---- 1) Web 桌面端（1280x900）与窄屏 Web/平板（1024x768）----
+        for vw, vh, exp_src in [(1280, 900, "native"), (1024, 768, "mirror")]:
+            ctx, page = self._new_ctx_page(vw, vh)
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page = self._goto_safe(ctx, page, root_url + "#plan")
+            page.wait_for_selector("table.plan-matrix")
+            res = _audit_plan_sticky(page, exp_src)
+            self.assertLessEqual(res["docOverflow"], 1, f"{vw}px #plan 不应有水平溢出: {res}")
+            self.assertTrue(res["health"]["ok"], f"{vw}px #plan 吸顶健康校验失败: {res}")
+            self.assertEqual(res["health"]["source"], exp_src, f"{vw}px 吸顶模式应为 {exp_src}: {res}")
+            if exp_src == "mirror":
+                self.assertGreater(res["wrapScrollW"], res["wrapClientW"], "1024px 窄屏表格应允许横向滚动而非裁切")
+                self.assertLessEqual(res["colDiffMax"], 1.5, f"1024px 镜像列宽应对齐: {res}")
+                self.assertTrue(res["fwdSyncOk"] and res["revSyncOk"], f"1024px 双向横向滚动同步失败: {res}")
+                self.assertLessEqual(res["lvPinDiff"], 1.5, f"1024px 左侧等级列应对齐: {res}")
+            else:
+                self.assertTrue(res["hostHidden"], "1280px 宽屏应走原生 sticky，不挂载镜像")
+            # 验证 #skills 超长表在桌面端滚屏同样吸顶可见
+            page.evaluate("() => { location.hash = '#skills'; }")
+            page.wait_for_selector("table.sk-tbl")
+            sk_sticky = page.evaluate(
+                """() => {
+                    const tbl = document.querySelector('table.sk-tbl');
+                    const y = window.scrollY + tbl.getBoundingClientRect().top + 500;
+                    window.scrollTo(0, y);
+                    window.__FE_STICKY__.syncNow();
+                    const host = document.getElementById('feStickyTheadHost');
+                    return { hidden: host.hidden, top: host.hidden ? null : Math.round(host.getBoundingClientRect().top), txt: host.textContent.trim() };
+                }"""
+            )
+            self.assertFalse(sk_sticky["hidden"], f"{vw}px #skills 超长表滚屏时应展示吸顶表头: {sk_sticky}")
+            self.assertIn("技能", sk_sticky["txt"])
+            self.assertEqual(errors, [], f"{vw}px 出现运行时错误: {errors}")
+            page.close()
+            ctx.close()
+
+        # ---- 2) 手机 Web（390x844 iPhone + 360x740 小屏 Android）----
+        for vw, vh in [(390, 844), (360, 740)]:
+            ctx, page = self._new_ctx_page(vw, vh)
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page = self._goto_safe(ctx, page, root_url + "#plan")
+            page.wait_for_selector("table.plan-matrix")
+
+            # 2.1 迪托利希主表：无 75vh 纵向锁死 + 吸顶可见 + 列对齐 + 双向横向滑 + 左侧 Lv 固定
+            m_res = _audit_plan_sticky(page, "mirror")
+            self.assertLessEqual(m_res["docOverflow"], 1, f"{vw}px #plan 不应水平溢出: {m_res}")
+            self.assertLessEqual(
+                m_res["wrapScrollH"] - m_res["wrapClientH"],
+                4,
+                f"{vw}px #plan 表格容器不应被 max-height 锁死纵向滚动: {m_res}",
+            )
+            self.assertTrue(m_res["health"]["ok"], f"{vw}px #plan 手机端吸顶健康校验失败: {m_res}")
+            self.assertEqual(m_res["health"]["source"], "mirror")
+            self.assertIn("等级", m_res["headerText"])
+            self.assertIn("加权分", m_res["headerText"])
+            self.assertLessEqual(m_res["colDiffMax"], 1.5, f"{vw}px 手机端镜像列宽偏差过大: {m_res}")
+            self.assertTrue(m_res["fwdSyncOk"] and m_res["revSyncOk"], f"{vw}px 手机端双向横滑不同步: {m_res}")
+            self.assertLessEqual(m_res["lvPinDiff"], 1.5, f"{vw}px 手机端左侧等级列未对齐: {m_res}")
+
+            # 2.2 滚至表底触发平滑推离，滚出表外自动隐藏；再真实点击展开第 2 位角色（艾丝梅拉尔达）无缝切换吸顶
+            pushed_chk = page.evaluate(
+                """() => {
+                    const bar = document.querySelector('.plan-sec-bar');
+                    const dtTbl = document.querySelector('#dietrich table.plan-matrix');
+                    const dtBottomY = window.scrollY + dtTbl.getBoundingClientRect().bottom;
+                    const barH = bar.getBoundingClientRect().height;
+                    window.scrollTo(0, dtBottomY - barH - 12);
+                    window.__FE_STICKY__.syncNow();
+                    const pushedState = window.__FE_STICKY__.getState();
+                    return {
+                        pushedOk: pushedState.active && pushedState.geo && pushedState.geo.pushed === true,
+                        pushedState,
+                    };
+                }"""
+            )
+            self.assertTrue(pushed_chk["pushedOk"], f"{vw}px 滚至表底应平滑上推: {pushed_chk}")
+            page.locator("#esmeralda details.cbody > summary").click()
+            page.wait_for_selector("#esmeralda table.plan-matrix")
+            es_chk = page.evaluate(
+                """() => {
+                    const bar = document.querySelector('.plan-sec-bar');
+                    const host = document.getElementById('feStickyTheadHost');
+                    const esTbl = document.querySelector('#esmeralda table.plan-matrix');
+                    const esTopY = window.scrollY + esTbl.getBoundingClientRect().top + 220;
+                    window.scrollTo(0, esTopY);
+                    window.__FE_STICKY__.syncNow();
+                    const esState = window.__FE_STICKY__.getState();
+                    const esHostTop = host.hidden ? null : Math.round(host.getBoundingClientRect().top);
+                    const esBarBottom = Math.round(bar.getBoundingClientRect().bottom);
+                    return {
+                        esActive: esState.active,
+                        esTag: esState.tableTag,
+                        esAligned: esHostTop !== null && Math.abs(esHostTop - esBarBottom) <= 2,
+                        esHostTop,
+                        esBarBottom,
+                    };
+                }"""
+            )
+            self.assertTrue(es_chk["esActive"] and "esmeralda" in es_chk["esTag"], f"{vw}px 展开第二位角色后应切换吸顶: {es_chk}")
+            self.assertTrue(es_chk["esAligned"], f"{vw}px 第二位角色吸顶应紧贴顶部栏下方: {es_chk}")
+
+            # 2.3 验证手机端展开单步「其他职业」交互不报错、吸顶仍对齐
+            page.evaluate("() => window.scrollTo(0, 0)")
+            tog = page.locator("#dietrich table.plan-matrix [data-step-toggle]").first
+            tog.click()
+            page.wait_for_timeout(30)
+            after_tog = _audit_plan_sticky(page, "mirror")
+            self.assertTrue(after_tog["health"]["ok"], f"{vw}px 展开步骤后吸顶应保持正常: {after_tog}")
+
+            # 2.4 验证 #plan 的 overview / exam 子区吸顶，以及切走至 #next 时立即卸载镜像
+            page.click('.plan-sec-bar button[data-plan-sec="overview"]')
+            page.wait_for_selector("table.ovt")
+            ov_chk = page.evaluate(
+                """() => {
+                    const tbl = document.querySelector('table.ovt');
+                    const bar = document.querySelector('.plan-sec-bar');
+                    const y = window.scrollY + tbl.getBoundingClientRect().top + 160;
+                    window.scrollTo(0, y);
+                    window.__FE_STICKY__.syncNow();
+                    const host = document.getElementById('feStickyTheadHost');
+                    return { hidden: host.hidden, top: host.hidden ? null : Math.round(host.getBoundingClientRect().top), barBottom: Math.round(bar.getBoundingClientRect().bottom), txt: host.textContent.trim() };
+                }"""
+            )
+            self.assertFalse(ov_chk["hidden"], f"{vw}px #plan 总览表滚屏应吸顶: {ov_chk}")
+            self.assertLessEqual(abs(ov_chk["top"] - ov_chk["barBottom"]), 2)
+            self.assertIn("角色", ov_chk["txt"])
+
+            # 2.5 验证 #classes 手机端无纵向锁死且双行表头吸顶对齐
+            page.evaluate("() => { location.hash = '#classes'; }")
+            page.wait_for_selector("table.cls-tbl")
+            cls_chk = page.evaluate(
+                """() => {
+                    const tbl = document.querySelector('table.cls-tbl');
+                    const wrap = tbl.closest('.cls-scroll');
+                    const y = window.scrollY + tbl.getBoundingClientRect().top + 360;
+                    window.scrollTo(0, y);
+                    window.__FE_STICKY__.syncNow();
+                    const host = document.getElementById('feStickyTheadHost');
+                    return {
+                        wrapScrollH: wrap.scrollHeight,
+                        wrapClientH: wrap.clientHeight,
+                        hidden: host.hidden,
+                        top: host.hidden ? null : Math.round(host.getBoundingClientRect().top),
+                        rows: host.querySelectorAll('thead tr').length,
+                        txt: host.textContent.trim(),
+                    };
+                }"""
+            )
+            self.assertLessEqual(cls_chk["wrapScrollH"] - cls_chk["wrapClientH"], 4, f"{vw}px #classes 手机端不应纵向锁死: {cls_chk}")
+            self.assertFalse(cls_chk["hidden"], f"{vw}px #classes 手机端滚屏应吸顶: {cls_chk}")
+            self.assertEqual(cls_chk["rows"], 2, f"{vw}px #classes 应保留双行表头结构: {cls_chk}")
+
+            # 2.6 全站 17 视图手机端零水平溢出 + 底部导航触控尺寸 + 切走非表页自动隐藏镜像
+            if vw == 390:
+                for tab in ALL_TABS:
+                    page.evaluate(f"() => {{ location.hash = '#{tab}'; window.scrollTo(0, 0); }}")
+                    page.wait_for_selector("#view > *")
+                    page.wait_for_timeout(20)
+                    ov = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                    self.assertLessEqual(ov, 1, f"390px 手机端 #{tab} 不应存在任何水平溢出（实测 {ov}px）")
+                # 验证切到 #next 后无冗余镜像残留，且底栏 5 键触控 >= 44px、main 底部有防遮挡留白
+                page.evaluate("() => { location.hash = '#next'; window.scrollTo(0, 0); }")
+                page.wait_for_selector("#sec-next-overview")
+                mob_ergo = page.evaluate(
+                    """() => {
+                        window.__FE_STICKY__.syncNow();
+                        const host = document.getElementById('feStickyTheadHost');
+                        const btns = [...document.querySelectorAll('#mobTabbar a, #mobTabbar button')];
+                        const minBtnH = Math.min(...btns.map(b => Math.round(b.getBoundingClientRect().height)));
+                        const mainPadB = parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom) || 0;
+                        return { hostHidden: host.hidden, btnCount: btns.length, minBtnH, mainPadB };
+                    }"""
+                )
+                self.assertTrue(mob_ergo["hostHidden"], "切到 #next 卡片视图顶部后镜像表头应隐藏")
+                self.assertEqual(mob_ergo["btnCount"], 5)
+                self.assertGreaterEqual(mob_ergo["minBtnH"], 44, f"移动底栏触控高度应 >=44px: {mob_ergo}")
+                self.assertGreaterEqual(mob_ergo["mainPadB"], 72, f"main 底部应留足防底栏遮挡空间: {mob_ergo}")
+
+            self.assertEqual(errors, [], f"{vw}px 手机端出现运行时错误: {errors}")
+            page.close()
+            ctx.close()
+
+        # ---- 3) PWA / APP 独立安装模式（Standalone + 灵动岛 safe-area + Service Worker 断网直开 #plan）----
+        app_ctx = self.browser.new_context(
+            viewport={"width": 390, "height": 844},
+            service_workers="allow",
+        )
+        app_ctx.route("**/*fonts.g*/*", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
+        app_page = app_ctx.new_page()
+        app_errors = []
+        app_page.on("pageerror", lambda e: app_errors.append(str(e)))
+        app_page.on("console", lambda m: app_errors.append(m.text) if m.type == "error" else None)
+        app_page = self._goto_safe(app_ctx, app_page, root_url + "#plan")
+        app_page.wait_for_function("() => navigator.serviceWorker && navigator.serviceWorker.controller != null", timeout=15000)
+        app_page.wait_for_function(
+            """async () => {
+                const keys = await caches.keys();
+                const sc = keys.find(k => k.includes('static'));
+                if (!sc) return false;
+                const cache = await caches.open(sc);
+                const urls = (await cache.keys()).map(r => r.url);
+                return urls.some(u => u.includes('sticky_header_logic.js')) && urls.some(u => u.includes('sticky_table_ui.js'));
+            }""",
+            timeout=15000,
+        )
+        # 彻底断网并在 Standalone 灵动岛模式下直接刷新 #plan
+        app_ctx.set_offline(True)
+        app_page.reload(wait_until="domcontentloaded", timeout=15000)
+        app_page.wait_for_selector("table.plan-matrix", timeout=15000)
+        app_res = _audit_plan_sticky(app_page, "mirror", safe_top=47)
+        app_chrome = app_page.evaluate(
+            """() => {
+                const hdr = document.querySelector('header.top');
+                const bar = document.querySelector('.plan-sec-bar');
+                const tabbar = document.getElementById('mobTabbar');
+                return {
+                    hdrPadTop: Math.round(parseFloat(getComputedStyle(hdr).paddingTop) || 0),
+                    barTop: Math.round(bar.getBoundingClientRect().top),
+                    tabbarH: Math.round(tabbar.getBoundingClientRect().height),
+                };
+            }"""
+        )
+        self.assertTrue(app_res["health"]["ok"], f"PWA 断网离线 + 灵动岛模式下 #plan 吸顶应完全正常: {app_res}")
+        self.assertGreaterEqual(app_chrome["hdrPadTop"], 55, f"PWA 顶栏应避开 47px 刘海安全区: {app_chrome}")
+        self.assertGreaterEqual(app_chrome["barTop"], 46, f"PWA .plan-sec-bar 应吸顶在 47px 刘海下方: {app_chrome}")
+        self.assertGreaterEqual(app_res["hostTop"], 93, f"PWA 吸顶表头应紧贴刘海+Section栏下方（>=93px）: {app_res}")
+        self.assertGreaterEqual(app_chrome["tabbarH"], 80, f"PWA 移动底栏应计入 34px Home Indicator 安全区: {app_chrome}")
+        self.assertTrue(app_res["fwdSyncOk"] and app_res["revSyncOk"], "PWA 离线模式下双向横滑同步应正常")
+        self.assertLessEqual(app_res["docOverflow"], 1, "PWA 离线模式下不应有水平溢出")
+        self.assertEqual(app_errors, [], f"PWA 离线模式出现错误: {app_errors}")
+        app_ctx.set_offline(False)
+        app_page.close()
+        app_ctx.close()
+
 
 if __name__ == "__main__":
     unittest.main()

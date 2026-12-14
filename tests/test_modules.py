@@ -573,5 +573,35 @@ class TestGrowthAuditModule(unittest.TestCase):
         )
 
 
+class TestWebMobilePwaRegressions(unittest.TestCase):
+    """Web / 手机端 / PWA 独立应用静态回归守卫（在无 Chromium 的 GitHub Actions CI 中亦实时拦截回归）。"""
+
+    def test_sticky_header_mobile_and_pwa_assets_integrity(self):
+        index_html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        styles_css = (ROOT / "web" / "styles.css").read_text(encoding="utf-8")
+        manifest_txt = (ROOT / "web" / "manifest.webmanifest").read_text(encoding="utf-8")
+
+        # 1) HTML 必须引入纯核心吸顶逻辑与吸顶控制器
+        self.assertIn("./js/core/sticky_header_logic.js", index_html)
+        self.assertIn("./js/ui/sticky_table_ui.js", index_html)
+        self.assertIn("viewport-fit=cover", index_html)
+
+        # 2) CSS 必须定义安全区变量且不得在 .mx-table-wrap 重新引入 max-height: 75vh 纵向锁死
+        for token in ("--safe-top:", "--safe-bottom:", "--fe-sticky-top:", ".fe-sticky-thead-host", ".fe-sticky-thead-scroll"):
+            self.assertIn(token, styles_css, f"styles.css 缺少关键吸顶/PWA 样式: {token}")
+        self.assertIn("top: var(--safe-top)", styles_css)
+        self.assertNotIn("max-height: 75vh", styles_css, "禁止重新在 .mx-table-wrap 上设置 max-height: 75vh 导致手机端表头滚出失效")
+        self.assertIn(".exp-ready-tag { font-size: 12.5px; font-weight: 800; color: var(--good); white-space: normal;", styles_css)
+
+        # 3) PWA Manifest 独立安装规范 + 构建产物 sw-assets.js 必须预缓存新脚本
+        manifest = json.loads(manifest_txt)
+        self.assertEqual(manifest.get("display"), "standalone")
+        sw_assets = ROOT / "out" / "sw-assets.js"
+        if sw_assets.is_file():
+            sw_txt = sw_assets.read_text(encoding="utf-8")
+            self.assertIn("sticky_header_logic.js", sw_txt)
+            self.assertIn("sticky_table_ui.js", sw_txt)
+
+
 if __name__ == "__main__":
     unittest.main()
