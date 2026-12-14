@@ -95,12 +95,15 @@ def _metrics(p, acts, total, gold):
             "floor": [f"{STATS[i]} {x}→{v}" for i, x, v in lifts]}
 
 
-def skip_mid(name, target):
+def skip_mid(name, target, pre=None):
     """11-18 Yizhuo：规划里要「跳过」的那一级，判定值好（能考过）的话改成考一个中级职业，能不能提高数值。
     每个跳过的种子 × 每个没有的中级职业：这一步改考它（考过才算）、其余照规则走，和原路线按同样多的乱数比。
     所有档位都列（不分 P0/P1/P2）；要练技能的写段数，不练的成功率也写出来。"""
-    p = R.make_planner(name, target)
-    pl = p.rule_plan()
+    if pre is not None:
+        p, pl = pre
+    else:
+        p = R.make_planner(name, target)
+        pl = p.rule_plan()
     # 11-23 Yizhuo（「要先练 6 段的为什么需要考虑」）：不练技能的档位（P1/P2）只有规则破例的那个中级可以练，其余要练的标「规则不考虑」，页面不拿它当建议
     no_train = not R.TRAIN_ALLOWED[R.tier_of(name)]
     mid_ok = getattr(p, "mid_trained", None)
@@ -108,12 +111,16 @@ def skip_mid(name, target):
         return {"target": target, "skips": []}
     base_acts, base_at, base_tg = pl.raw_actions, dict(p.exam_at or {}), list(pl.targets)
     S = len(base_acts)
+    base_exams = [c for a, c in base_acts if a == "考试"]
+    if not any(a != "升级" and c0 == "跳过" for a, c0 in base_acts):
+        return {"target": target, "seeds": S, "skips": [], "baseExams": base_exams}
     # 原路线（同一个窗口）重算一遍，拿加点/保底
+    sv_budget, sv_ea = getattr(p, "seed_budget", None), p.exam_at
     p.seed_budget, p.exam_at = S, base_at
     try:
         rb = p.rule_run(base_tg)
     finally:
-        p.seed_budget = None
+        p.seed_budget, p.exam_at = sv_budget, sv_ea
     base = _metrics(p, rb[0], rb[2], rb[3])
     base["gold"] = pl.gold          # 没用来升级的职业按跳过算钱（和路线页一致）
     q = planner(name, target, True)   # 允许先练技能的版本（只用来判断能不能考过、算这个职业）
@@ -168,7 +175,7 @@ def skip_mid(name, target):
             row["opts"].append(o)
         row["opts"].sort(key=lambda o: (not o["ok"], -o.get("inner", -999)))
         out.append(row)
-    return {"target": target, "seeds": S, "skips": out, "baseExams": [c for a, c in base_acts if a == "考试"]}
+    return {"target": target, "seeds": S, "skips": out, "baseExams": base_exams}
 
 
 def floor_only_option(P, bT, c, name, rec, blocked, S=None, base_label="基准"):
@@ -213,81 +220,115 @@ def floor_only_option(P, bT, c, name, rec, blocked, S=None, base_label="基准")
     }
 
 
-@__import__("timing").timed("make_options.build（每人）")
-def build(name):
+_CACHE_CODE_FILES = (
+    "levelup/rng/fe_growth.py",
+    "levelup/rng/planner.py",
+    "levelup/rng/run_plans.py",
+    "levelup/rng/compare.py",
+    "levelup/rng/make_options.py",
+    "modules/route/config_loader.py",
+)
+
+
+def _build_uncached(name):
     T = R.TARGET[name]
     req_list = list(R.REQUIRED.get(name, []))
     base_label = f"仅考必考({'+'.join(req_list)})基准" if req_list else "不考新职业基准"
     out = {"name": name, "tier": R.tier_of(name), "level": R.current_state(name)[1], "target": T,
            "owned": list(R.OWNED[name]), "required": req_list, "baselineLabel": base_label,
            "trainAllowed": R.TRAIN_ALLOWED[R.tier_of(name)], "options": []}
-    pT, p45 = planner(name, T, True), planner(name, 45, True)
+    pT = planner(name, T, True)
     rp = R.make_planner(name, T)
-    rec = rp.rule_plan()
+    import timing
+    with timing.timed("make_options.rec_plan"):
+        rec = rp.rule_plan()
     S_T = len(rec.raw_actions) if rec and rec.raw_actions else pT.n_seeds
     mid_ok = getattr(rp, "mid_trained", None)   # P1/P2 规则破例可以练的那个中级
     # 11-23 Yizhuo（「要先练 6 段的为什么需要考虑」）：不练技能的档位按规则算（不练，只有破例的那个中级可以练）；
     # 不练考不过的职业才用「先练够」的版本算出来，标「规则不考虑」，页面折起来
-    pR, pR45 = pT, p45
+    pR = pT
     if not out["trainAllowed"]:
-        pR, pR45 = planner(name, T, False), planner(name, 45, False)
-        for q in (pR, pR45):
-            if mid_ok and mid_ok in q.exam_req and q.exam_req[mid_ok][1] > 0:
-                q.exam_train_ranks = {mid_ok: q.exam_req[mid_ok][1]}
-                q.exam_req = dict(q.exam_req, **{mid_ok: (q.exam_req[mid_ok][0], 0)})
-                q.exam_chance = {k: v for k, v in (q.exam_chance or {}).items() if k != mid_ok}
+        pR = planner(name, T, False)
+        if mid_ok and mid_ok in pR.exam_req and pR.exam_req[mid_ok][1] > 0:
+            pR.exam_train_ranks = {mid_ok: pR.exam_req[mid_ok][1]}
+            pR.exam_req = dict(pR.exam_req, **{mid_ok: (pR.exam_req[mid_ok][0], 0)})
+            pR.exam_chance = {k: v for k, v in (pR.exam_chance or {}).items() if k != mid_ok}
     out["recommended"] = [c for a, c in rec.raw_actions if a == "考试" and c != "跳过" and c not in R.REQUIRED.get(name, [])]
+    # 基准路线只算一次（此前在每个职业循环内重复算 15 遍）；且 PR40 已移除「→45 额外影响」列，不再做无效 p45 求解
+    with timing.timed("make_options.baseline"):
+        bR = run(pR, [], S=S_T)
+    bT_cache = [bR if pT is pR else None]
+    def get_bT():
+        if bT_cache[0] is None:
+            with timing.timed("make_options.baseline"):
+                bT_cache[0] = run(pT, [], S=S_T)
+        return bT_cache[0]
+
     # 现在规划器推荐的组合，和基准比（严格按同乱数长度 S_T）
     if out["recommended"]:
-        (rT, bT), (r45, b45) = eq(pR, out["recommended"], [], S=S_T), eq(pR45, out["recommended"], [])
-        dT = diff(rT, bT, pR, "推荐组合", base_label)
-        d45 = diff(r45, b45) if r45 else None
-        out["recRow"] = {"toT": dT, "after": None if d45 is None else {"g": [x - y for x, y in zip(d45["g"], dT["g"])],
-                                                                        "total": d45["total"] - dT["total"], "net": round(d45["net"] - dT["net"], 1)}}
+        with timing.timed("make_options.recRow_toT"):
+            rT = run(pR, out["recommended"], S=S_T)
+        dT = diff(rT, bR, pR, "推荐组合", base_label)
+        out["recRow"] = {"toT": dT, "after": None}
     for c in R.EXAM_OPTIONS[name]:
         if c in R.OWNED[name] or c in R.REQUIRED.get(name, []):
             continue
-        P, P45, blocked = pR, pR45, False
-        (aT, bT), (a45, b45) = eq(P, [c], [], S=S_T), eq(P45, [c], [])
+        P, b_cur, blocked = pR, bR, False
+        with timing.timed("make_options.cls_toT"):
+            aT = run(P, [c], S=S_T)
         if P is not pT and (not aT or c not in aT["lv_exam"]):
-            P, P45, blocked = pT, p45, True
-            (aT, bT), (a45, b45) = eq(P, [c], [], S=S_T), eq(P45, [c], [])
+            P, b_cur, blocked = pT, get_bT(), True
+            with timing.timed("make_options.cls_toT"):
+                aT = run(P, [c], S=S_T)
         if not aT or c not in aT["lv_exam"]:
             out["options"].append({"cls": c, "tier": R._TIER_OF(c), "ok": False, "why": "到目标级前没有能考过的种子"})
             continue
         st, lv = aT["lv_exam"][c]
         ub = P.class_usage_breakdown(aT["acts"], c)
-        dT = diff(aT, bT, P, f"考{c}", base_label)
+        dT = diff(aT, b_cur, P, f"考{c}", base_label)
         if rec and rec.raw_actions:
             cf_r = comparison_fields(P, aT["acts"], rec.raw_actions, f"考{c}", "现在路线")
             dT["levelDiffVsRoute"] = cf_r["levelDiff"]
             dT["extraSeedsVsRoute"] = cf_r["extraSeeds"]
             dT["seedDiffVsRoute"] = cf_r["seedDiff"]
             dT["seedDiffVsRouteDetail"] = cf_r["seedDiffDetail"]
-        d45 = diff(a45, b45) if a45 and c in a45["lv_exam"] else None
-        after = None if d45 is None else {"g": [x - y for x, y in zip(d45["g"], dT["g"])], "total": d45["total"] - dT["total"],
-                                          "net": round(d45["net"] - dT["net"], 1)}
         out["options"].append({
             "cls": c, "tier": R._TIER_OF(c), "ok": True, "lv": lv, "roll": round(P.exam_value(st), 2),
             "pct": P.exam_pct(c, lv), "pctNow": now_pct(name, c, lv),
             "train": (P.exam_train.get(c) or []) if P.exam_train_ranks.get(c) else [], "ranks": P.exam_train_ranks.get(c, 0),
-            "used": ub["used"], "usedStrict": ub["strict"], "usedTied": ub["tied"], "used45": (a45 or {}).get("used", {}).get(c, 0),
+            "used": ub["used"], "usedStrict": ub["strict"], "usedTied": ub["tied"], "used45": 0,
             "floor": [f"{STATS[i]} {x}→{v}" for lifts in aT["floor"].values() for i, x, v in lifts],
-            "toT": dT, "after": after, "rec": c in out["recommended"],
+            "toT": dT, "after": None, "rec": c in out["recommended"],
             "ruleBlocked": blocked})
         # 若该职业存在转职保底且常规方案里用它升了级，额外列出「仅吃转职保底、升级不切它」方案供对比
         if ub["used"] > 0:
-            fo = floor_only_option(P, bT, c, name, rec, blocked, S=S_T, base_label=base_label)
+            with timing.timed("make_options.floor_only"):
+                fo = floor_only_option(P, b_cur, c, name, rec, blocked, S=S_T, base_label=base_label)
             if fo:
                 out["options"].append(fo)
-    out["skipMid"] = [skip_mid(name, T)] + ([skip_mid(name, 45)] if T < 45 else [])
+    with timing.timed("make_options.skip_mid_T"):
+        smT = skip_mid(name, T, pre=(rp, rec))
+    sm45 = []
+    if T < 45:
+        with timing.timed("make_options.skip_mid_45"):
+            sm45 = [skip_mid(name, 45)]
+    out["skipMid"] = [smT] + sm45
     out["options"].sort(key=lambda o: (not o.get("ok"), -(o.get("toT", {}).get("total", -999)), bool(o.get("floorOnly"))))
     return out
 
 
+@__import__("timing").timed("make_options.build（每人）")
+def build(name):
+    import rng_cache
+    return rng_cache.cached_char_build("make_options", name, _CACHE_CODE_FILES, lambda: _build_uncached(name))
+
+
 if __name__ == "__main__":
+    import timing
     res = {n: build(n) for n in R.ORDER}
-    json.dump(res, open(os.path.join(HERE, "options.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    with timing.timed("make_options.json_dump"):
+        with open(os.path.join(HERE, "options.json"), "w", encoding="utf-8") as f:
+            json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
     for n, v in res.items():
         print(n, v["tier"], f"Lv{v['level']}→{v['target']}", "推荐", v["recommended"])
         for o in v["options"][:6]:

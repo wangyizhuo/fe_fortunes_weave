@@ -83,8 +83,18 @@ def ex_cost(exs, name="", skip=()):
     return money, names, ("；风险：" + "、".join(risk) + "，技能或等级不够，游戏显示要高于判定值才过" if risk else ""), hard
 
 
-out = {}
-for name in ORDER:
+import rng_cache
+
+_CACHE_CODE_FILES = (
+    "levelup/rng/fe_growth.py",
+    "levelup/rng/planner.py",
+    "levelup/rng/run_plans.py",
+    "levelup/rng/make_choices.py",
+    "modules/route/config_loader.py",
+)
+
+
+def _build_one(name):
     p, plans, k = run(name)
     TM, TB = p.thresholds
     base = plans[k]
@@ -189,6 +199,13 @@ for name in ORDER:
                 o["why"] += f"；金币 {o['money'] - bm:+d}G（练技能的回合另算）"
         if o.get("cur"):
             o["why"] = "按跳过条件逐级走出来的路线"
-    out[name] = {"base": base.total, "k": k, "opts": opts}
-    print(name, base.total, [(o["title"], o["gain"], o["rec"]) for o in opts])
-json.dump(out, open(os.path.join(HERE, "choices.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return {"base": base.total, "k": k, "opts": opts}
+
+
+out = {}
+for name in ORDER:
+    entry = rng_cache.cached_char_build("make_choices", name, _CACHE_CODE_FILES, lambda n=name: _build_one(n))
+    out[name] = entry
+    print(name, entry["base"], [(o["title"], o["gain"], o["rec"]) for o in entry["opts"]])
+with open(os.path.join(HERE, "choices.json"), "w", encoding="utf-8") as f:
+    json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

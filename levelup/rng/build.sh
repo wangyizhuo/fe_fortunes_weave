@@ -65,5 +65,6 @@ TOTAL=$(elapsed "$T0" "$(now)")
 echo
 echo "==== 计时（总 ${TOTAL} 秒，并行）===="
 python3 timing.py "$FE_TIMING_LOG"
+python3 timing.py --json "$FE_TIMING_LOG" --out "${FE_OUT_DIR:-$ROOT/out}/build_telemetry.json"
 printf "%s\t%s\t%s\n" "$(date -u +%FT%TZ)" "$TOTAL" "$(paste -sd' ' "$STEPS_LOG" | tr '\t' '=')" >> "${FE_OUT_DIR:-$ROOT/out}/build_history.tsv"
 [ $rc = 0 ] || { echo "自动检查没通过：先修好再发布（规则有意改了就 python3 checks.py --update-golden）"; exit 1; }

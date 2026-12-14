@@ -58,16 +58,29 @@ class Xorshift128:
 
 def next_seed(seed: int) -> int:
     """种子前进一步：用当前种子展开乱数，取第一个数的低 31 位。"""
-    return Xorshift128(seed).next() & MASK31
+    s0 = seed & MASK32
+    x = (0x6C078965 * (s0 ^ (s0 >> 30))) & MASK32
+    y = (0x6C078965 * (x ^ (x >> 30)) + 1) & MASK32
+    z = (0x6C078965 * (y ^ (y >> 30)) + 2) & MASK32
+    w = (0x6C078965 * (z ^ (z >> 30)) + 3) & MASK32
+    t = (x ^ (x << 11)) & MASK32
+    return (t ^ (t >> 8) ^ w ^ (w >> 19)) & MASK31
 
 
 @lru_cache(maxsize=1 << 16)
 def exam_roll(seed: int) -> int:
     """转职考试判定值（0～999999）：同一种子展开后的第 2 个乱数。判定值 < 成功率×10000 则考试成功。
     考试无论成败，种子都前进一步（next_seed）。出处：fireemblem.top 成长种子模拟器 Ver1.1。"""
-    r = Xorshift128(seed)
-    r.next()
-    return (r.next() & MASK31) % 1_000_000
+    s0 = seed & MASK32
+    x = (0x6C078965 * (s0 ^ (s0 >> 30))) & MASK32
+    y = (0x6C078965 * (x ^ (x >> 30)) + 1) & MASK32
+    z = (0x6C078965 * (y ^ (y >> 30)) + 2) & MASK32
+    w = (0x6C078965 * (z ^ (z >> 30)) + 3) & MASK32
+    t = (x ^ (x << 11)) & MASK32
+    r1 = (t ^ (t >> 8) ^ w ^ (w >> 19)) & MASK32
+    t2 = (y ^ (y << 11)) & MASK32
+    r2 = (t2 ^ (t2 >> 8) ^ r1 ^ (r1 >> 19)) & MASK32
+    return (r2 & MASK31) % 1_000_000
 
 
 def exam_passes(seed: int, chance_pct: float) -> bool:
@@ -88,7 +101,85 @@ class LevelUpResult:
         return " ".join(parts) or "—"
 
 
-def level_up(seed: int, growths: list[int], min_stats: int = 2,
+@lru_cache(maxsize=1 << 17)
+def _level_up_core(seed: int, growths: tuple[int, ...], min_stats: int) -> tuple[tuple[int, ...], int, tuple[int, ...]]:
+    """无封顶（capped=None）高频路径的内联缓存内核：与原 level_up() 逐位等价。"""
+    g0 = growths[0] if growths[0] > 0 else 0
+    g1 = growths[1] if growths[1] > 0 else 0
+    g2 = growths[2] if growths[2] > 0 else 0
+    g3 = growths[4] if growths[4] > 0 else 0
+    g4 = growths[3] if growths[3] > 0 else 0
+    g5 = growths[7] if growths[7] > 0 else 0
+    g6 = growths[5] if growths[5] > 0 else 0
+    g7 = growths[6] if growths[6] > 0 else 0
+    g8 = growths[8] if growths[8] > 0 else 0
+    g = (g0, g1, g2, g3, g4, g5, g6, g7, g8)
+
+    candidates = [k for k in range(9) if g[k] >= 1]
+    if not candidates:
+        return ((0, 0, 0, 0, 0, 0, 0, 0, 0), 0, ())
+
+    s0 = seed & MASK32
+    x = (0x6C078965 * (s0 ^ (s0 >> 30))) & MASK32
+    y = (0x6C078965 * (x ^ (x >> 30)) + 1) & MASK32
+    z = (0x6C078965 * (y ^ (y >> 30)) + 2) & MASK32
+    w = (0x6C078965 * (z ^ (z >> 30)) + 3) & MASK32
+
+    floor = min_stats if min_stats < len(candidates) else len(candidates)
+    target = floor if floor > 1 else 1
+    cand_info = [(k, g[k] // 100, (g[k] % 100) * 10_000) for k in candidates]
+
+    rounds = 0
+    gains = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    for attempt in range(4):
+        rounds += 1
+        gains = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+        grown = 0
+        for k, sure, rem_thr in cand_info:
+            val = sure
+            if rem_thr > 0:
+                t = (x ^ (x << 11)) & MASK32
+                r = (t ^ (t >> 8) ^ w ^ (w >> 19)) & MASK32
+                x, y, z, w = y, z, w, r
+                if ((r & MASK31) % 1_000_000) < rem_thr:
+                    val += 1
+            gains[k] = val
+            if val:
+                grown += 1
+        if grown >= target or attempt == 3:
+            break
+
+    filled: list[int] = []
+    missing = floor - sum(1 for k in candidates if gains[k])
+    while missing > 0:
+        pool = [k for k in candidates if gains[k] == 0]
+        total_weight = sum(100 * g[k] for k in pool)
+        if total_weight <= 0:
+            break
+        t = (x ^ (x << 11)) & MASK32
+        r = (t ^ (t >> 8) ^ w ^ (w >> 19)) & MASK32
+        x, y, z, w = y, z, w, r
+        pick = (r & MASK31) % total_weight
+        for k in pool:
+            pick -= 100 * g[k]
+            if pick < 0:
+                gains[k] = 1
+                filled.append(INTERNAL_ORDER[k])
+                break
+        missing -= 1
+
+    # INTERNAL_ORDER = [0, 1, 2, 4, 3, 7, 5, 6, 8] -> 显示顺序下标回映
+    disp = (gains[0], gains[1], gains[2], gains[4], gains[3], gains[6], gains[7], gains[5], gains[8])
+    return disp, rounds, tuple(filled)
+
+
+def level_up_gains(seed: int, growths: tuple[int, ...] | list[int], min_stats: int = 2) -> tuple[int, ...]:
+    """零对象分配高频接口：直接返回显示顺序的 9 维加点元组（capped=None）。"""
+    gt = growths if isinstance(growths, tuple) else tuple(growths)
+    return _level_up_core(seed, gt, min_stats)[0]
+
+
+def level_up(seed: int, growths: list[int] | tuple[int, ...], min_stats: int = 2,
              capped: list[bool] | None = None) -> LevelUpResult:
     """
     用当前种子算出这一级的加点。
@@ -97,7 +188,11 @@ def level_up(seed: int, growths: list[int], min_stats: int = 2,
     min_stats : 保底项数。第一、二部 = 2，第三部起 = 0。
     capped    : 9 项是否已到上限（到上限的项不参与）。
     """
-    capped = capped or [False] * 9
+    if capped is None or not any(capped):
+        gt = growths if isinstance(growths, tuple) else tuple(growths)
+        disp, rounds, filled = _level_up_core(seed, gt, min_stats)
+        return LevelUpResult(list(disp), rounds, list(filled))
+
     g = [max(0, growths[i]) for i in INTERNAL_ORDER]
     dead = [capped[i] for i in INTERNAL_ORDER]
 
@@ -166,11 +261,39 @@ class GrowthData:
         self.classes = d["classes"]
         self.class_ids = d["class_ids"]
         self.mounts = d["mounts"]
+        self._growth_cache: dict[tuple, tuple[int, ...]] = {}
 
     def growth(self, character: str, cls: str, level: int = 1,
                mount_id: str | None = None, mount_level: int = 0,
                extra: list[int] | None = None) -> list[int]:
         """有效成长率（显示顺序）。level 是升级前的等级，只影响之道加成。"""
+        if extra is None:
+            c = self.classes[cls]
+            pg = c["pathGrowth"]
+            lv_key = level if pg else 0
+            key = (character, cls, lv_key, mount_id, mount_level)
+            cached = self._growth_cache.get(key)
+            if cached is not None:
+                return list(cached)
+            personal = self.characters[character]
+            mod = c["mod"]
+            rate = [personal[i] + mod[i] for i in range(9)]
+            m_info = self.mounts.get(mount_id) if mount_id else None
+            if m_info and c["mount"] and mount_level and m_info.get("type") == c["mount"]:
+                stage = m_info["growthStages"][mount_level - 1]
+                mx = c["mountX"]
+                for i in range(9):
+                    rate[i] += stage[i] * mx
+            if pg:
+                for min_level, bonus in pg:      # 高等级的条目在前
+                    if level >= min_level:
+                        for i in range(9):
+                            rate[i] += bonus[i]
+                        break
+            res = tuple(r if r > 0 else 0 for r in rate)
+            self._growth_cache[key] = res
+            return list(res)
+
         personal = self.characters[character]
         c = self.classes[cls]
         rate = [personal[i] + c["mod"][i] for i in range(9)]
@@ -182,8 +305,7 @@ class GrowthData:
             if level >= min_level:
                 rate = [rate[i] + bonus[i] for i in range(9)]
                 break
-        if extra:
-            rate = [rate[i] + extra[i] for i in range(9)]
+        rate = [rate[i] + extra[i] for i in range(9)]
         return [max(0, r) for r in rate]
 
 

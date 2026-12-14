@@ -213,21 +213,29 @@
           </section>`;
         }).join("")
       : `<section class="card"><div class="sec q-empty">
-          <p>当前筛选条件下没有匹配的支线任务（共收录 ${allQuests.length} 个支线）。</p>
+          <p>当前筛选条件下没有匹配的第 1 线支线任务（第 1 线 + 救世篇共收录 ${sum.total} 个支线；${sum.hiddenCycle23Count || 0} 个仅第 2/3 线起追加支线已自动隐藏）。</p>
           <button type="button" class="btn pri" data-q-clear>重置全部筛选</button>
         </div></section>`;
 
-    const otherRoutesHtml = (sq.otherRoutes || []).length
+    const hiddenMultiRouteCard = sum.hiddenCycle23Count > 0
+      ? `<div class="q-other-card">
+          <div class="q-other-hd"><b>仅第 2/3 线起追加支线（1 线已隐藏）</b><span class="cat-pill">${U.esc(String(sum.hiddenCycle23Count))} 个</span></div>
+          <p>须先通完至少 1 条主角线第 1 部后才会刷出（含旅舍「鱼酱、鱼酱、鱼酱！」、曼达朗商会「幻之虫珍珠 1～3」等），第 1 条主角线不会出现，已从上方列表与统计中全部移除。</p>
+        </div>`
+      : "";
+
+    const otherRoutesHtml = ((sq.otherRoutes || []).length || hiddenMultiRouteCard)
       ? `<section class="card" id="sec-quests-other-routes">
           <div class="ch"><div class="ct">
-            <h3>🌐 其他三条主角线专属支线概览（多周目 / 开新线参考）</h3>
+            <h3>🌐 其他三条主角线与多周目参考（不出现在当前第 1 线）</h3>
             <span class="r">
               ${sq.sourceUrl ? `<a class="btn ghost" href="${U.esc(sq.sourceUrl)}" target="_blank" rel="noopener">完整全线支线库 ↗</a>` : ""}
             </span>
           </div></div>
           <div class="sec">
             <div class="q-other-grid">
-              ${sq.otherRoutes.map(r => `<div class="q-other-card">
+              ${hiddenMultiRouteCard}
+              ${(sq.otherRoutes || []).map(r => `<div class="q-other-card">
                 <div class="q-other-hd"><b>${U.esc(r.route)}</b><span class="cat-pill">${U.esc(String(r.count))} 个</span></div>
                 <p>${U.esc(r.summary)}</p>
               </div>`).join("")}
@@ -249,16 +257,16 @@
         </div></div>
         <div class="sec">
           <div class="q-answer-box">
-            <div class="q-answer-hd">❓ 每个支线任务都只需要当章回合吗？ <span class="q-badge ok">✅ 不需要！${sum.crossChapterP1}/${sum.p1Total} 支持跨章保留</span></div>
+            <div class="q-answer-hd">❓ 每个支线任务都只需要当章回合吗？ <span class="q-badge ok">✅ 不需要！第 1 线 ${sum.crossChapterP1}/${sum.p1Total} 支持跨章保留</span></div>
             <p>${U.esc(mech.crossChapterAnswer || "")}</p>
             ${mech.realTightWindows ? `<p class="q-answer-warn">⚠️ ${U.esc(mech.realTightWindows)}</p>` : ""}
           </div>
 
           <div class="chp-kpi-row">
             <div class="chp-kpi">
-              <span>迪线可跨章比例</span>
+              <span>迪线 1 线可跨章比例</span>
               <b>${sum.crossChapterP1} / ${sum.p1Total}</b>
-              <small>仅 ${sum.sameChapterP1} 个限当章</small>
+              <small>仅 ${sum.sameChapterP1} 个限当章（已隐 ${sum.hiddenCycle23Count || 0} 个多线项）</small>
             </div>
             <div class="chp-kpi">
               <span>🚨 9/19 即将过期</span>
@@ -276,9 +284,9 @@
               <small>帝都 0 回合领奖</small>
             </div>
             <div class="chp-kpi">
-              <span>全库进度</span>
+              <span>1 线全库进度</span>
               <b>${sum.doneCount} / ${sum.total}</b>
-              <small>本地勾选实时离线保存</small>
+              <small>含救世篇 · 本地离线保存</small>
             </div>
           </div>
 
@@ -309,7 +317,7 @@
           </div>
           <div class="toolbar q-search-bar">
             <input type="search" id="questQuery" data-q-q value="${U.esc(curQuery)}" placeholder="搜支线名、接取/完成地点、NPC、战技、材料或奖励（如 亡妹、拉朗、必杀碎、芙托娜）…">
-            <span class="hint q-count-txt">显示 <b>${filtered.length}</b> / ${allQuests.length} 条</span>
+            <span class="hint q-count-txt">显示 <b>${filtered.length}</b> / ${sum.total} 条（1 线 + 救世篇）</span>
             ${hasNonDefaultFilter ? `<button type="button" class="btn ghost" data-q-clear>重置筛选</button>` : ""}
           </div>
         </div>

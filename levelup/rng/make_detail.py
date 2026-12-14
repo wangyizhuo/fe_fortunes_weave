@@ -76,8 +76,7 @@ def past_rows(name):
     return out, first_lv
 
 
-@__import__("timing").timed("make_detail.build（每人）")
-def build(name):
+def _build_uncached(name):
     ch = _chars[name]
     shot = shot_of(name)
     cur_cls = shot["class"]
@@ -110,52 +109,55 @@ def build(name):
         gap = dict(frm=join_lv, to=first_lv, g=before, n=(first_lv or join_lv) - join_lv)
 
     # ---------- 未来 ----------
+    import timing
     p = make_planner(name, _TARGETS[name])
     W = p.weights
-    plans, k = plan_all(p, MAX_EXAMS)
+    with timing.timed("make_detail.plan_all"):
+        plans, k = plan_all(p, MAX_EXAMS)
     plan = plans[k]
     everyone = list(dict.fromkeys(list(OWNED[name]) + list(EXAM_OPTIONS[name])))
     have = list(OWNED[name])
     fut = []
     stats = list(raw_start)
     main = OWNED[name][0]
-    for r in plan.rows:
-        if r.action == "升级":
-            lv = r.level_from
-            opts = []
-            for c in everyone:
-                s, g = p.result(r.step, lv, c)
-                opts.append(dict(cls=c, owned=c in have, g=list(g), s=s))
-            opts.sort(key=lambda o: -o["s"])
-            best_owned = max((o for o in opts if o["owned"]), key=lambda o: o["s"])
-            why = []
-            if r.balance_note:
-                why.append(r.balance_note)
-            elif r.score >= best_owned["s"]:
-                tied = [o["cls"] for o in opts if o["owned"] and o["s"] == r.score and o["cls"] != r.cls]
-                why.append(f"已有职业里分最高（{r.score} 分）" + (f"，和{'、'.join(tied)}同分" if tied else ""))
-            if r.cls in REQUIRED.get(name, []) or r.cls in (p.prefer or {}):
-                why.append(f"同分或差一点时优先用{r.cls}，练兵种精通")
-            better = [o for o in opts if not o["owned"] and o["s"] > r.score]
-            if better:
-                b = better[0]
-                why.append(f"没考到的{b['cls']}这一级 {b['s']} 分（{gains_text(b['g'])}），比现在多 {b['s'] - r.score} 分，但为它多考一次不划算或来不及")
-            stats = [a + b for a, b in zip(stats, r.gains)]
-            fut.append(dict(kind="升级", step=r.step + 1, lv=f"Lv{lv}→{lv + 1}", cls=r.cls, g=list(r.gains), s=r.score,
-                            opts=opts, why="；".join(why), stats=list(stats)))
-        else:
-            v = p.exam_value(r.step)
-            real = r.cls in EXAM_OPTIONS[name]
-            if real and r.cls not in have:
-                have.append(r.cls)
-            lvl_opts = []
-            for c in everyone:
-                s, g = p.result(r.step, p.level + sum(f["kind"] == "升级" for f in fut), c)
-                lvl_opts.append(dict(cls=c, owned=c in have, g=list(g), s=s))
-            lvl_opts.sort(key=lambda o: -o["s"])
-            chance = (EXAM_CHANCE.get(name) or {}).get(r.cls)
-            fut.append(dict(kind="考试", step=r.step + 1, cls=r.cls if real else "", roll=round(v, 2), s=r.score,
-                            g=list(r.gains), opts=lvl_opts, chance=chance, pred=EXAM_PRED.get((name, r.cls), "")))
+    with timing.timed("make_detail.future_opts"):
+        for r in plan.rows:
+            if r.action == "升级":
+                lv = r.level_from
+                opts = []
+                for c in everyone:
+                    s, g = p.result(r.step, lv, c)
+                    opts.append(dict(cls=c, owned=c in have, g=list(g), s=s))
+                opts.sort(key=lambda o: -o["s"])
+                best_owned = max((o for o in opts if o["owned"]), key=lambda o: o["s"])
+                why = []
+                if r.balance_note:
+                    why.append(r.balance_note)
+                elif r.score >= best_owned["s"]:
+                    tied = [o["cls"] for o in opts if o["owned"] and o["s"] == r.score and o["cls"] != r.cls]
+                    why.append(f"已有职业里分最高（{r.score} 分）" + (f"，和{'、'.join(tied)}同分" if tied else ""))
+                if r.cls in REQUIRED.get(name, []) or r.cls in (p.prefer or {}):
+                    why.append(f"同分或差一点时优先用{r.cls}，练兵种精通")
+                better = [o for o in opts if not o["owned"] and o["s"] > r.score]
+                if better:
+                    b = better[0]
+                    why.append(f"没考到的{b['cls']}这一级 {b['s']} 分（{gains_text(b['g'])}），比现在多 {b['s'] - r.score} 分，但为它多考一次不划算或来不及")
+                stats = [a + b for a, b in zip(stats, r.gains)]
+                fut.append(dict(kind="升级", step=r.step + 1, lv=f"Lv{lv}→{lv + 1}", cls=r.cls, g=list(r.gains), s=r.score,
+                                opts=opts, why="；".join(why), stats=list(stats)))
+            else:
+                v = p.exam_value(r.step)
+                real = r.cls in EXAM_OPTIONS[name]
+                if real and r.cls not in have:
+                    have.append(r.cls)
+                lvl_opts = []
+                for c in everyone:
+                    s, g = p.result(r.step, p.level + sum(f["kind"] == "升级" for f in fut), c)
+                    lvl_opts.append(dict(cls=c, owned=c in have, g=list(g), s=s))
+                lvl_opts.sort(key=lambda o: -o["s"])
+                chance = (EXAM_CHANCE.get(name) or {}).get(r.cls)
+                fut.append(dict(kind="考试", step=r.step + 1, cls=r.cls if real else "", roll=round(v, 2), s=r.score,
+                                g=list(r.gains), opts=lvl_opts, chance=chance, pred=EXAM_PRED.get((name, r.cls), "")))
     total_g = [0] * 9
     for f in fut:
         if f["kind"] == "升级":
@@ -178,54 +180,55 @@ def build(name):
     base_end_lv = p.level + sum(1 for a, _ in base_acts if a == "升级")
 
     exams = []
-    for f in fut:
-        if f["kind"] != "考试":
-            continue
-        q = make_planner(name, _TARGETS[name])
-        q.seed_budget = S_base
-        if not f["cls"]:
-            q.no_skip_steps = {f["step"] - 1}   # 跳过的价值：这一步不跳、照常升级
-        if f["cls"]:
-            q.exam_options = tuple(c for c in q.exam_options if c != f["cls"])
-            q.required = tuple(c for c in q.required if c != f["cls"])
-            q.prefer = {c: v for c, v in (q.prefer or {}).items() if c != f["cls"]}
-        try:
-            alt = q.best_plan(max(plan.exams - 1, 0))
-            if alt is None:   # 去掉这场后满足不了「至少一个中级」：按不要求中级比较这场考试的价值
-                q.require_mid = False
+    with timing.timed("make_detail.exam_benefit"):
+        for f in fut:
+            if f["kind"] != "考试":
+                continue
+            q = make_planner(name, _TARGETS[name])
+            q.seed_budget = S_base
+            if not f["cls"]:
+                q.no_skip_steps = {f["step"] - 1}   # 跳过的价值：这一步不跳、照常升级
+            if f["cls"]:
+                q.exam_options = tuple(c for c in q.exam_options if c != f["cls"])
+                q.required = tuple(c for c in q.required if c != f["cls"])
+                q.prefer = {c: v for c, v in (q.prefer or {}).items() if c != f["cls"]}
+            try:
                 alt = q.best_plan(max(plan.exams - 1, 0))
-        finally:
-            q.seed_budget = None
-        alt_acts = tuple(getattr(alt, "raw_actions", None) or [(r.action, r.cls) for r in alt.rows])
-        ag = [0] * 9
-        for r in alt.rows:
-            if r.action == "升级":
-                ag = [a + b for a, b in zip(ag, r.gains)]
-        alt_fl = q.floor_lifts(alt_acts)
-        alt_fl_g = [0] * 9
-        for lifts in alt_fl.values():
-            for i, x, v in lifts:
-                alt_fl_g[i] += v - x
-        alt_tot_g = [a + b for a, b in zip(ag, alt_fl_g)]
-        alt_fl_w = q.floor_value(alt_acts)
-        alt_w_all = alt.total + alt_fl_w
-        alt_gold = getattr(alt, "gold", 0) or 0
-        alt_net = q.plan_net(alt_acts, alt.total, alt_gold)
-        alt_end_lv = q.level + sum(1 for a, _ in alt_acts if a == "升级")
-        diff = [a - b for a, b in zip(base_tot_g, alt_tot_g)]
-        cls_lbl = f["cls"] or "跳过"
-        alt_exams = [r.cls for r in alt.rows if r.action == "考试"]
-        alt_lbl = "改走(" + "+".join(alt_exams) + ")" if alt_exams else "不考新职业"
-        cf = comparison_fields(p, base_acts, alt_acts, f"现路线({cls_lbl})", alt_lbl)
-        exams.append(dict(step=f["step"], cls=cls_lbl, roll=f["roll"], diff=diff,
-                          pts=sum(diff), pts_no_hp=sum(diff[1:]), pts_hp=diff[0],
-                          wdiff=base_w_all - alt_w_all, floorW=base_fl_w - alt_fl_w,
-                          endBase=base_end_lv, endAlt=alt_end_lv,
-                          alt_exams=alt_exams, alt_label=alt_lbl,
-                          req=f["cls"] in REQUIRED.get(name, []),
-                          dgold=base_gold - alt_gold,
-                          net=round(base_net - alt_net, 1),
-                          **cf))
+                if alt is None:   # 去掉这场后满足不了「至少一个中级」：按不要求中级比较这场考试的价值
+                    q.require_mid = False
+                    alt = q.best_plan(max(plan.exams - 1, 0))
+            finally:
+                q.seed_budget = None
+            alt_acts = tuple(getattr(alt, "raw_actions", None) or [(r.action, r.cls) for r in alt.rows])
+            ag = [0] * 9
+            for r in alt.rows:
+                if r.action == "升级":
+                    ag = [a + b for a, b in zip(ag, r.gains)]
+            alt_fl = q.floor_lifts(alt_acts)
+            alt_fl_g = [0] * 9
+            for lifts in alt_fl.values():
+                for i, x, v in lifts:
+                    alt_fl_g[i] += v - x
+            alt_tot_g = [a + b for a, b in zip(ag, alt_fl_g)]
+            alt_fl_w = q.floor_value(alt_acts)
+            alt_w_all = alt.total + alt_fl_w
+            alt_gold = getattr(alt, "gold", 0) or 0
+            alt_net = q.plan_net(alt_acts, alt.total, alt_gold)
+            alt_end_lv = q.level + sum(1 for a, _ in alt_acts if a == "升级")
+            diff = [a - b for a, b in zip(base_tot_g, alt_tot_g)]
+            cls_lbl = f["cls"] or "跳过"
+            alt_exams = [r.cls for r in alt.rows if r.action == "考试"]
+            alt_lbl = "改走(" + "+".join(alt_exams) + ")" if alt_exams else "不考新职业"
+            cf = comparison_fields(p, base_acts, alt_acts, f"现路线({cls_lbl})", alt_lbl)
+            exams.append(dict(step=f["step"], cls=cls_lbl, roll=f["roll"], diff=diff,
+                              pts=sum(diff), pts_no_hp=sum(diff[1:]), pts_hp=diff[0],
+                              wdiff=base_w_all - alt_w_all, floorW=base_fl_w - alt_fl_w,
+                              endBase=base_end_lv, endAlt=alt_end_lv,
+                              alt_exams=alt_exams, alt_label=alt_lbl,
+                              req=f["cls"] in REQUIRED.get(name, []),
+                              dgold=base_gold - alt_gold,
+                              net=round(base_net - alt_net, 1),
+                              **cf))
 
     return dict(
         name=name, weights=W,
@@ -242,6 +245,23 @@ def build(name):
     )
 
 
+_CACHE_CODE_FILES = (
+    "levelup/rng/fe_growth.py",
+    "levelup/rng/planner.py",
+    "levelup/rng/run_plans.py",
+    "levelup/rng/compare.py",
+    "levelup/rng/make_detail.py",
+    "levelup/rng/di_full_chain.json",
+    "modules/route/config_loader.py",
+)
+
+
+@__import__("timing").timed("make_detail.build（每人）")
+def build(name):
+    import rng_cache
+    return rng_cache.cached_char_build("make_detail", name, _CACHE_CODE_FILES, lambda: _build_uncached(name))
+
+
 if __name__ == "__main__":
     import sys
     names = sys.argv[1:] or ORDER
@@ -254,4 +274,5 @@ if __name__ == "__main__":
         d = out[n]
         print(n, "Lv", d["now"]["start_lv"], "→", _TARGETS[n], "考", d["exams_n"], "次", "合计", gains_text(d["total"]), d["wtotal"],
               [(e["cls"], e["pts"], e["wdiff"]) for e in d["exam_benefit"]], flush=True)
-    json.dump(out, open(path, "w"), ensure_ascii=False)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

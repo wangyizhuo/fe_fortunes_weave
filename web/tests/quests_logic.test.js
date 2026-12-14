@@ -15,12 +15,13 @@ const sampleQuests = rawCfg.quests.map(q => ({
   readyInBag: q.id === "SQID_パンドラの掘り出し物",
 }));
 
-test("config/sidequests_data.json 含完整 95 个支线（迪线79+DLC1+救世15）且 69/79 跨章保留", () => {
+test("config/sidequests_data.json 第 1 线过滤后共 72 个（迪线1线56+DLC1+救世15）且 52/56 跨章保留，隐藏 23 个 2/3 线追加支线", () => {
   const sum = QL.summarizeSidequests(sampleQuests, {});
-  assert.equal(sum.total, 95);
-  assert.equal(sum.p1Total, 79);
-  assert.equal(sum.crossChapterP1, 69);
-  assert.equal(sum.sameChapterP1, 10);
+  assert.equal(sum.total, 72);
+  assert.equal(sum.hiddenCycle23Count, 23);
+  assert.equal(sum.p1Total, 56);
+  assert.equal(sum.crossChapterP1, 52);
+  assert.equal(sum.sameChapterP1, 4);
   assert.equal(sum.urgent919Total, 8);
   assert.equal(sum.urgent1004Total, 4);
   assert.equal(sum.readyInBagTodo, 1);
@@ -31,12 +32,18 @@ test("config/sidequests_data.json 含完整 95 个支线（迪线79+DLC1+救世1
   assert.equal(QL.isQuestDone(dione, { [dione.id]: false }), false);
 });
 
-test("filterSidequests 按范围、期限类型、状态与关键词精准过滤", () => {
+test("filterSidequests 按范围、期限类型、状态与关键词精准过滤，且第 2/3 线任务严禁出现在第 1 线", () => {
   const active = QL.filterSidequests(sampleQuests, { scope: "active" }, {});
   assert.ok(active.some(q => q.name === "亡妹的饰品"));
   assert.ok(active.some(q => q.name === "神明吃的东西"));
   assert.ok(active.some(q => q.name === "寻求挑战者！猎剑骑士卡巴伊艾"));
   assert.ok(!active.some(q => q.name === "寻求挑战者！乾坤一射达米安"), "名声 8 挑战书不应混入当前名声 7 优先列表");
+
+  const allFirstRoute = QL.filterSidequests(sampleQuests, { scope: "all" }, {});
+  assert.equal(allFirstRoute.length, 72);
+  assert.ok(allFirstRoute.every(q => Number(q.cycle || 0) === 0), "1 线全部列表严禁包含第 2/3 线才出现的任务");
+  assert.equal(QL.filterSidequests(sampleQuests, { scope: "all", query: "鱼酱" }, {}).length, 0, "旅舍鱼酱(仅第2线)不得在1线搜索出现");
+  assert.equal(QL.filterSidequests(sampleQuests, { scope: "all", query: "虫珍珠" }, {}).length, 0, "商会虫珍珠(仅第2线)不得在1线搜索出现");
 
   const chal = QL.filterSidequests(sampleQuests, { scope: "challenge" }, {});
   assert.equal(chal.length, 9);
@@ -64,7 +71,7 @@ test("filterSidequests 按范围、期限类型、状态与关键词精准过滤
 
 test("groupSidequests 与 formatQuestSpan 输出顺序清晰且零异常", () => {
   const groups = QL.groupSidequests(QL.filterSidequests(sampleQuests, { scope: "all" }, {}));
-  assert.equal(groups.length, 9);
+  assert.equal(groups.length, 8);
   assert.equal(groups[0].key, "urgent_919");
   assert.equal(groups[groups.length - 1].key, "part3");
 

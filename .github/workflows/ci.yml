@@ -35,14 +35,15 @@ jobs:
           fi
           python3 scripts/classify_changes.py --base "$BASE" --head HEAD --github-output
 
-      - name: Restore cached module data for incremental builds
-        if: steps.changes.outputs.category == 'data-only' || steps.changes.outputs.category == 'data-and-web'
+      - name: Restore cached module & planner data for incremental builds
         uses: actions/cache@v4
         with:
-          path: out/data
-          key: ci-data-v1-${{ hashFiles('config/**', 'levelup/rng/**', 'meals/**', 'dietrich/**', 'modules/**') }}
+          path: |
+            out/data
+            .cache/fe_rng_cache
+          key: ci-data-v2-${{ hashFiles('config/**', 'levelup/rng/**', 'meals/**', 'dietrich/**', 'modules/**') }}
           restore-keys: |
-            ci-data-v1-
+            ci-data-v2-
 
       - name: Run frontend pure core unit tests (Node.js)
         if: steps.changes.outputs.run_js_tests == 'true'

@@ -61,9 +61,45 @@ def _fw_chars():
     return {c["name"]: c for c in json.load(open(os.path.join(HERE, "fw_characters.json"), encoding="utf-8"))}
 
 
+_P35_CACHE_CODE_FILES = (
+    "levelup/rng/fe_growth.py",
+    "levelup/rng/planner.py",
+    "levelup/rng/run_plans.py",
+    "levelup/rng/export_data.py",
+)
+
+
 def _plan35():
     import checks
-    return checks.snapshot()
+    import rng_cache
+
+    out = {}
+    for n in ORDER:
+        def _build_one(name=n):
+            p, pl = checks.plan(name)
+            pts = [0] * 9
+            for r in pl.rows:
+                if r.action == "升级":
+                    pts = [a + b for a, b in zip(pts, r.gains)]
+            return {
+                "from": p.level,
+                "to": p.level + sum(r.action == "升级" for r in pl.rows),
+                "乱数": p.n_seeds,
+                "加权分": pl.total,
+                "点数": sum(pts),
+                "各项": dict(zip(STATS, pts)),
+                "净值": round(p.plan_net(pl.raw_actions, pl.total, pl.gold), 2),
+                "手形金币": pl.gold,
+                "训练段": p.train_ranks(pl.raw_actions),
+                "保底分": p.floor_value(pl.raw_actions),
+                "路线": " ".join(
+                    f"{r.level_from}{r.cls}" if r.action == "升级" else f"[{r.cls}]"
+                    for r in pl.rows
+                ),
+            }
+
+        out[n] = rng_cache.cached_char_build("export_p35", n, _P35_CACHE_CODE_FILES, _build_one)
+    return out
 
 
 def _reasons():
@@ -220,9 +256,11 @@ def to_md(c):
     return "\n".join(L)
 
 
-def build():
+def build(p35=None):
     """返回 {相对路径: 文本}，不写盘。"""
-    fw, meals, p35 = _fw_chars(), _meal_prefs(), _plan35()
+    fw, meals = _fw_chars(), _meal_prefs()
+    if p35 is None:
+        p35 = _plan35()
     p45_path = os.path.join(HERE, "plan45.json")
     p45 = json.load(open(p45_path, encoding="utf-8")) if os.path.exists(p45_path) else {}
     files, index = {}, []
@@ -251,10 +289,10 @@ def build():
     return files
 
 
-def stale():
+def stale(p35=None):
     """data/ 里和重新导出结果不一样的文件。"""
     out = []
-    for rel, text in build().items():
+    for rel, text in build(p35=p35).items():
         p = os.path.join(DATA, rel)
         if not os.path.exists(p) or open(p, encoding="utf-8").read() != text:
             out.append(rel)
@@ -266,8 +304,10 @@ if __name__ == "__main__":
         s = stale()
         print("\n".join(s) or "data/ 是最新的")
         sys.exit(1 if s else 0)
-    for rel, text in build().items():
+    files = build()
+    for rel, text in files.items():
         p = os.path.join(DATA, rel)
         os.makedirs(os.path.dirname(p), exist_ok=True)
-        open(p, "w", encoding="utf-8").write(text)
-    print(f"导出 {len(build())} 个文件到 {DATA}")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(text)
+    print(f"导出 {len(files)} 个文件到 {DATA}")

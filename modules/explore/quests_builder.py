@@ -99,10 +99,13 @@ def build_sidequests_data(
     dlc_all = [q for q in quests_enriched if q.get("category") == "DLC"]
 
     same_ch_p1 = [q for q in p1_all if q.get("sameChapterOnly")]
+    same_ch_c0 = [q for q in p1_cycle0 if q.get("sameChapterOnly")]
     same_ch_early_c0 = [q for q in p1_cycle0 if q.get("sameChapterOnly") and int(q.get("startChapter") or 0) < 12]
+    visible_first_route = [q for q in quests_enriched if int(q.get("cycle") or 0) == 0]
 
     summary = {
         "totalCount": len(quests_enriched),
+        "visibleFirstRouteCount": len(visible_first_route),
         "dietrichP1Count": len(p1_all),
         "dietrichCycle0Count": len(p1_cycle0),
         "dietrichCycle23Count": len(p1_all) - len(p1_cycle0),
@@ -110,13 +113,15 @@ def build_sidequests_data(
         "part3Count": len(p3_all),
         "crossChapterP1Count": len(p1_all) - len(same_ch_p1),
         "sameChapterP1Count": len(same_ch_p1),
+        "crossChapterCycle0Count": len(p1_cycle0) - len(same_ch_c0),
+        "sameChapterCycle0Count": len(same_ch_c0),
         "sameChapterEarlyCycle0Count": len(same_ch_early_c0),
-        "urgent919Count": sum(1 for q in p1_all if q.get("group") == "urgent_919"),
-        "urgent1004Count": sum(1 for q in p1_all if q.get("group") == "urgent_1004"),
-        "challengeCount": sum(1 for q in p1_all if q.get("group") == "challenge"),
-        "recruitCount": sum(1 for q in p1_all if q.get("group") == "recruit"),
-        "readyInBagCount": sum(1 for q in quests_enriched if q.get("readyInBag")),
-        "alreadyRecruitedCount": sum(1 for q in quests_enriched if q.get("alreadyRecruited")),
+        "urgent919Count": sum(1 for q in p1_cycle0 if q.get("group") == "urgent_919"),
+        "urgent1004Count": sum(1 for q in p1_cycle0 if q.get("group") == "urgent_1004"),
+        "challengeCount": sum(1 for q in p1_cycle0 if q.get("group") == "challenge"),
+        "recruitCount": sum(1 for q in p1_cycle0 if q.get("group") == "recruit"),
+        "readyInBagCount": sum(1 for q in visible_first_route if q.get("readyInBag")),
+        "alreadyRecruitedCount": sum(1 for q in visible_first_route if q.get("alreadyRecruited")),
     }
 
     return {

@@ -43,13 +43,15 @@ jobs:
             python3 scripts/classify_changes.py --base "$BASE" --head HEAD --github-output
           fi
 
-      - name: Restore cached module data for incremental Pages build
+      - name: Restore cached module & planner data for incremental Pages build
         uses: actions/cache@v4
         with:
-          path: out/data
-          key: pages-data-v1-${{ hashFiles('config/**', 'levelup/rng/**', 'meals/**', 'dietrich/**', 'modules/**') }}
+          path: |
+            out/data
+            .cache/fe_rng_cache
+          key: pages-data-v2-${{ hashFiles('config/**', 'levelup/rng/**', 'meals/**', 'dietrich/**', 'modules/**') }}
           restore-keys: |
-            pages-data-v1-
+            pages-data-v2-
 
       - name: Build static Pages bundle incrementally
         run: |

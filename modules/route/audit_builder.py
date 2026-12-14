@@ -236,12 +236,13 @@ def build_growth_audit_data() -> dict[str, Any]:
         mount_bonus = _mount_bonus_for(name, cur_cls, cur_lv)
         eff_gr = [max(0, p + m + mb) for p, m, mb in zip(personal, class_mod, mount_bonus)]
 
-        N = 40
-        hits: list[list[int]] = []
+        N, MAXS = 40, 20
+        hits_all: list[list[int]] = []
         s = seed
-        for _ in range(N):
-            hits.append([int(x) for x in level_up(s, eff_gr, 2).gains])
+        for _ in range(N + MAXS):
+            hits_all.append([int(x) for x in level_up(s, eff_gr, 2).gains])
             s = next_seed(s)
+        hits = hits_all[:N]
         fut_got = [sum(h[k] for h in hits) for k in range(9)]
         fut_exp = [round(N * max(0, min(100, eff_gr[k])) / 100.0, 1) for k in range(9)]
         fut_diff = [round(g - e, 1) for g, e in zip(fut_got, fut_exp)]
@@ -252,6 +253,44 @@ def build_growth_audit_data() -> dict[str, Any]:
         tier_key = R.tier_of(name)
         rule_tier = "P0" if name in R.P0 else ("P2" if name in R.P2 else "other")
         skip_rule = R.SKIP_RULE[rule_tier]
+
+        # 与 stargaze_logic.js computeLongOutlook 逐位一致预计算默认职业的跳过曲线摘要
+        w_vec = list(R.W[name])
+        wsc = [score(h, w_vec) for h in hits_all]
+        j_i, n_done, w_rec = 0, 0, 0
+        while n_done < N and w_rec < MAXS:
+            fut_slice = wsc[j_i + 1:min(len(hits_all), j_i + 16)]
+            fut_avg = (sum(fut_slice) / len(fut_slice)) if fut_slice else wsc[j_i]
+            c1 = wsc[j_i] <= skip_rule["cap"]
+            c2 = wsc[j_i] <= fut_avg * (1 - skip_rule["pct"])
+            if (c1 or c2) if skip_rule["or"] else (c1 and c2):
+                w_rec += 1
+            else:
+                n_done += 1
+            j_i += 1
+            if j_i >= len(hits_all) - 1:
+                break
+        w_no_skip = score(fut_got, w_vec)
+        if w_rec > 0:
+            skip_ids = set(sorted(
+                range(N + w_rec),
+                key=lambda idx: (wsc[idx], sum(hits_all[idx]), -idx),
+            )[:w_rec])
+            tot_w = [0] * 9
+            skip_lvs: list[int] = []
+            n_up = 0
+            for idx in range(N + w_rec):
+                if idx in skip_ids:
+                    skip_lvs.append(cur_lv + n_up)
+                else:
+                    for k in range(9):
+                        tot_w[k] += hits_all[idx][k]
+                    n_up += 1
+            w_with_skip = score(tot_w, w_vec)
+            soon_skips = [lv_x for lv_x in skip_lvs if lv_x < cur_lv + 10]
+        else:
+            w_with_skip = w_no_skip
+            soon_skips = []
 
         mount_info = None
         if name in R.MOUNT:
@@ -360,8 +399,12 @@ def build_growth_audit_data() -> dict[str, Any]:
                 "totalGot": sum(fut_got),
                 "totalExp": round(sum(fut_exp), 1),
                 "totalDiff": round(sum(fut_got) - sum(fut_exp), 1),
-                "wGot": score(fut_got, R.W[name]),
-                "wExp": round(sum(e * w for e, w in zip(fut_exp, R.W[name])), 1),
+                "wGot": w_no_skip,
+                "wExp": round(sum(e * w for e, w in zip(fut_exp, w_vec)), 1),
+                "wRec": w_rec,
+                "wNoSkip": w_no_skip,
+                "wWithSkip": w_with_skip,
+                "soonSkips": soon_skips,
             },
             "floorRescues": _floor_rescues(name, raw_now, fw_classes, goal.get("coreStats") or []),
             "fourRoutes": _four_routes_info(name, fr_chars),

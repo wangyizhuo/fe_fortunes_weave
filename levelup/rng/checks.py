@@ -163,7 +163,7 @@ def d_decisions():
 @check("D5", "data/ 里每个角色的可读数据和程序一致（Yizhuo 11-11：『所有数据按可读方式存一份，并且有校验』）；不一致 → 跑 export_data.py")
 def d_export_fresh():
     import export_data
-    return [f"data/{p} 过期或缺失" for p in export_data.stale()]
+    return [f"data/{p} 过期或缺失" for p in export_data.stale(p35=snapshot())]
 
 
 @check("D6", "种子链连续：每条有种子的记录往后推一步 = 下一条的种子，最后推到的就是规划起点的种子（防止漏记/多记一步）")

@@ -77,20 +77,37 @@ def summary(p, plan):
     return add
 
 
-res = {}
-for name in R.OWNED:
-    p35 = R.make_planner(name, R.TARGET[name])   # 11-25：和主路线同一个目标（同样多的乱数）
-    plans35, k35 = plan_all(p35, MAX_EXAMS)
-    plan35 = plans35[k35]
-    p = mk45(name)
-    best = best_net(p, MAX45)
-    # 按 35 级路线走到 35，之后再最优（35 级前的动作固定）
-    pf = mk45(name)
-    pf.forced = tuple(plan35.raw_actions)
-    follow = best_net(pf, MAX45)
+import timing
+import rng_cache
+
+_CACHE_CODE_FILES = (
+    "levelup/rng/fe_growth.py",
+    "levelup/rng/planner.py",
+    "levelup/rng/run_plans.py",
+    "levelup/rng/plan45.py",
+    "modules/route/config_loader.py",
+)
+
+
+def _build_one(name):
+    with timing.timed("plan45.plan35"):
+        p35 = R.make_planner(name, R.TARGET[name])   # 11-25：和主路线同一个目标（同样多的乱数）
+        plans35, k35 = plan_all(p35, MAX_EXAMS)
+        plan35 = plans35[k35]
+    with timing.timed("plan45.best45"):
+        p = mk45(name)
+        best = best_net(p, MAX45)
+    # 按 35 级路线走到 35，之后再最优（复用同一 Planner 实例的 _res_cache / _exam_rolls / _fut_memo）
+    with timing.timed("plan45.follow45"):
+        sv_forced = getattr(p, "forced", None)
+        p.forced = tuple(plan35.raw_actions)
+        try:
+            follow = best_net(p, MAX45)
+        finally:
+            p.forced = sv_forced
     s35 = steps_of(p35, plan35)
     s45 = steps_of(p, best)
-    sf = steps_of(pf, follow)
+    sf = steps_of(p, follow)
     # 会影响 45 级的只有 35 级前的转职/跳过（时机、次数、拿到哪些职业）；同一级换已有职业只影响那一级的加点
     ex35 = [(x["lv"], x["exam"]) for x in s35 if "exam" in x]
     ex45 = [(x["lv"], x["exam"]) for x in s45 if "exam" in x and x["lv"] < 35]
@@ -102,18 +119,27 @@ for name in R.OWNED:
     fadv = [x for x in sf if "exam" in x and x["exam"] in adv_pool]
     req_adv = list(R.REQUIRED_ADV.get(name, []))
     req_adv_train = {c: R.train_need(name, c) for c in req_adv}
-    res[name] = {
+    return {
         "from": p.level, "total": best.total, "pts": sum(summary(p, best)), "add": summary(p, best),
         "steps": s45, "adv": adv[0] if adv else None, "exams": best.exams,
         "net": net(p, best), "advOptions": [c for c in ADV[name] if c in p.exam_options],
         "requiredAdv": req_adv, "requiredAdvTrain": req_adv_train,
-        "follow": {"total": follow.total, "pts": sum(summary(pf, follow)), "net": net(pf, follow), "exams": follow.exams,
+        "follow": {"total": follow.total, "pts": sum(summary(p, follow)), "net": net(p, follow), "exams": follow.exams,
                    "steps": sf, "adv": fadv[0] if fadv else None},
-        "diffs": diffs, "loss": round(net(p, best) - net(pf, follow), 1),
+        "diffs": diffs, "loss": round(net(p, best) - net(p, follow), 1),
         "plan35": {"total": plan35.total},
     }
-    print(name, "45最优", best.total, net(p, best), "按35走", follow.total, net(pf, follow), "上级", adv[0] if adv else None,
-          "转职", [(x["lv"], x["exam"]) for x in s45 if "exam" in x], "可选上级", [c for c in ADV[name] if c in p.exam_options])
-    for d in diffs:
+
+
+res = {}
+for name in R.OWNED:
+    entry = rng_cache.cached_char_build("plan45", name, _CACHE_CODE_FILES, lambda n=name: _build_one(n))
+    res[name] = entry
+    print(name, "45最优", entry["total"], entry["net"], "按35走", entry["follow"]["total"], entry["follow"]["net"],
+          "上级", entry["adv"], "转职", [(x["lv"], x["exam"]) for x in entry["steps"] if "exam" in x],
+          "可选上级", entry["advOptions"])
+    for d in entry["diffs"]:
         print("    35:", d["r35"], " 45:", d["r45"])
-json.dump(res, open(os.path.join(HERE, "plan45.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+with timing.timed("plan45.json_dump"):
+    with open(os.path.join(HERE, "plan45.json"), "w", encoding="utf-8") as f:
+        json.dump(res, f, ensure_ascii=False, separators=(",", ":"))

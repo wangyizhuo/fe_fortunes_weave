@@ -289,13 +289,13 @@ test("computeLongOutlook 与 Python longview.json 全员 11 人逐位一致，�
     assert.deepEqual(js.stats.map(s => s.got), py.stats.map(s => s.got), `${name} 逐项不跳点数应一致`);
   }
 
-  // 验证杨界真实成长率：个人力 35% + 牧师 -5% = 30%；切个人基础为 35%；切重装步兵为 45%
+  // 验证杨界真实成长率：shot_1214 已转重装步兵（个人力 35% + 重装 +10% = 45%）；切个人基础为 35%；切牧师为 30%
   const yk = longMap["杨界"];
-  assert.equal(yk.baseClass, "牧师");
+  assert.equal(yk.baseClass, "重装步兵");
   assert.equal(yk.stats[1].k, "力");
   assert.equal(yk.stats[1].personal, 35);
-  assert.equal(yk.stats[1].classMod, -5);
-  assert.equal(yk.stats[1].rate, 30);
+  assert.equal(yk.stats[1].classMod, 10);
+  assert.equal(yk.stats[1].rate, 45);
 
   const ykPersonal = SL.computeLongOutlook({
     seed: yk.seed, level: yk.level, target: yk.target,
@@ -304,11 +304,11 @@ test("computeLongOutlook 与 Python longview.json 全员 11 人逐位一致，�
   });
   assert.equal(ykPersonal.stats[1].rate, 35);
 
-  const ykArmor = SL.computeLongOutlook({
+  const ykPriest = SL.computeLongOutlook({
     seed: yk.seed, level: yk.level, target: yk.target,
-    baseClass: "重装步兵", personal: yk.personal, classMod: gd.classes["重装步兵"].mod,
+    baseClass: "牧师", personal: yk.personal, classMod: gd.classes["牧师"].mod,
     weights: yk.w, skipRule: yk.skipRule,
   });
-  assert.equal(ykArmor.stats[1].rate, 45);
+  assert.equal(ykPriest.stats[1].rate, 30);
 });
 

@@ -254,28 +254,50 @@ def _for(name, scope):
     return name in parts or SHORT.get(name) in parts
 
 
+_CACHE_CODE_FILES = (
+    "levelup/rng/fe_growth.py",
+    "levelup/rng/planner.py",
+    "levelup/rng/run_plans.py",
+    "levelup/rng/compare.py",
+    "levelup/rng/make_reasons.py",
+    "modules/route/config_loader.py",
+)
+
+
+def _build_uncached(name, opts, decisions):
+    p = R.make_planner(name, R.TARGET[name])
+    plans, k = plan_all(p, R.MAX_EXAMS)
+    pl = plans[k]
+    route = route_part(p, pl)
+    cls_in_route = {e["cls"] for e in route["exams"]}
+    return {
+        "tier": R.tier_of(name), "level": p.level, "target": R.TARGET[name],
+        "trainAllowed": bool(R.TRAIN_ALLOWED[R.tier_of(name)]),
+        "skills": R.shot(name).get("skills", {}),
+        "route": route,
+        "mids": mid_part(name, p, opts.get(name, {}), cls_in_route | set(p.owned)),
+        "excluded": excluded_part(name),
+        "decisions": [d for d in decisions if _for(name, d.get("scope") or "")],
+    }
+
+
 def build(name, opts, decisions):
+    import rng_cache
     with timing.timed("make_reasons.build（每人）"):
-        p = R.make_planner(name, R.TARGET[name])
-        plans, k = plan_all(p, R.MAX_EXAMS)
-        pl = plans[k]
-        route = route_part(p, pl)
-        cls_in_route = {e["cls"] for e in route["exams"]}
-        return {
-            "tier": R.tier_of(name), "level": p.level, "target": R.TARGET[name],
-            "trainAllowed": bool(R.TRAIN_ALLOWED[R.tier_of(name)]),
-            "skills": R.shot(name).get("skills", {}),
-            "route": route,
-            "mids": mid_part(name, p, opts.get(name, {}), cls_in_route | set(p.owned)),
-            "excluded": excluded_part(name),
-            "decisions": [d for d in decisions if _for(name, d.get("scope") or "")],
-        }
+        char_decs = [d for d in decisions if _for(name, d.get("scope") or "")]
+        extra = {"opt": opts.get(name, {}), "decs": char_decs}
+        return rng_cache.cached_char_build(
+            "make_reasons", name, _CACHE_CODE_FILES,
+            lambda: _build_uncached(name, opts, decisions),
+            extra_inputs=extra,
+        )
 
 
 if __name__ == "__main__":
     opts = json.load(open(os.path.join(HERE, "options.json"), encoding="utf-8"))
     decisions = json.load(open(os.path.join(HERE, "decisions.json"), encoding="utf-8"))
     res = {n: build(n, opts, decisions) for n in R.ORDER}
-    json.dump(res, open(os.path.join(HERE, "reasons.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    with open(os.path.join(HERE, "reasons.json"), "w", encoding="utf-8") as f:
+        json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
     for n, r in res.items():
         print(n, r["route"]["endLv"], r["route"]["pts"], r["route"]["w"], [(e["cls"], e["why"][:8]) for e in r["route"]["exams"]])

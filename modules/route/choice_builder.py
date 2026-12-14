@@ -382,64 +382,81 @@ def _pack_evaluated(
     )
 
 
-def build_route_proposals() -> list[dict[str, Any]]:
-    """生成全 9 位角色的交互式候选方案对照（含 9 项具体能力差、转职保底明细、边际收益与 S/L 预警）。"""
-    proposals: list[dict[str, Any]] = []
-    tiers_data = load_character_tiers()
-    current_lord = get_current_lord()
+_PROPOSAL_CODE_FILES = (
+    "levelup/rng/fe_growth.py",
+    "levelup/rng/planner.py",
+    "levelup/rng/run_plans.py",
+    "levelup/rng/compare.py",
+    "modules/route/config_loader.py",
+    "modules/route/objective.py",
+    "modules/route/two_stage_planner.py",
+    "modules/route/choice_builder.py",
+    "config/character_tiers.json",
+)
 
-    for name in R.ORDER:
-        if name not in R.OWNED:
-            continue
-        ct = get_character_tier(name, tiers_data)
-        tier = R.tier_of(name)
-        pol = DEFAULT_TIER_POLICIES[tier]
-        _, lv = R.current_state(name)
-        target = min(R.HORIZON_MAX_LEVEL, max(R.HORIZON_MIN_LEVEL, lv + R.HORIZON_MIN_STEPS))
 
-        # 1) 旧基准路线（当前 golden 基线）
-        p_old = R.make_planner(name, target)
-        plans, k = plan_all(p_old, R.MAX_EXAMS)
-        old_plan = plans[k]
-        old_acts = tuple((r.action, r.cls) for r in old_plan.rows)
-        old_lifts = p_old.floor_lifts(old_acts)
-        old_fl_g = [0] * 9
-        for ls in old_lifts.values():
-            for i, o, n in ls:
-                old_fl_g[i] += n - o
-        old_g = [0] * 9
-        for r in old_plan.rows:
-            if r.action == "升级":
-                old_g = [a + b for a, b in zip(old_g, r.gains)]
-        old_tot_g = [a + b for a, b in zip(old_g, old_fl_g)]
-        old_fl_w = sum(p_old.weights[i] * old_fl_g[i] for i in range(9))
-        old_gold = sum(
-            p_old.permit_gold["初级"] if c == "跳过" else p_old.permit_gold.get(_TIER.get(c, "中级"), 500)
-            for a, c in old_acts
-            if a == "考试"
-        )
-        old_tr = p_old.train_ranks(old_acts)
-        old_net = p_old.plan_net(old_acts, old_plan.total, old_gold)
-        old_exam_set = {c for a, c in old_acts if a == "考试" and c != "跳过"}
-        old_mastery = sum(1 for a, c in old_acts if a == "升级" and c in old_exam_set)
-        old_obj = old_net + old_mastery * pol.mastery_pts_per_lv
+def _build_char_proposal(
+    name: str,
+    tiers_data: dict[str, Any],
+    current_lord: str,
+    confirmed_set: set[str],
+    confirmed_baseline_set: set[str],
+    precomputed: tuple[Any, Any] | None = None,
+) -> dict[str, Any]:
+    import timing
+    ct = get_character_tier(name, tiers_data)
+    tier = R.tier_of(name)
+    pol = DEFAULT_TIER_POLICIES[tier]
+    _, lv = R.current_state(name)
+    target = min(R.HORIZON_MAX_LEVEL, max(R.HORIZON_MIN_LEVEL, lv + R.HORIZON_MIN_STEPS))
 
-        baseline_summary = {
-            "acts": old_acts,
-            "endLevel": p_old.level + sum(1 for a, _ in old_acts if a == "升级"),
-            "seeds": len(old_acts),
-            "statVec": old_tot_g,
-            "rawPoints": sum(old_tot_g),
-            "statWeighted": float(old_plan.total),
-            "promoFloorWeighted": float(old_fl_w),
-            "gold": old_gold,
-            "trainRanks": old_tr,
-            "masteryLevels": old_mastery,
-            "net": float(old_net),
-        }
+    # 1) 旧基准路线（当前 golden 基线）：若 route/service.py 已算好则直接复用，冷构建也不重复跑 plan_all
+    if precomputed is not None:
+        p_old, old_plan = precomputed
+    else:
+        with timing.timed("choice_builder.old_baseline"):
+            p_old = R.make_planner(name, target)
+            plans, k = plan_all(p_old, R.MAX_EXAMS)
+            old_plan = plans[k]
+    old_acts = tuple((r.action, r.cls) for r in old_plan.rows)
+    old_lifts = p_old.floor_lifts(old_acts)
+    old_fl_g = [0] * 9
+    for ls in old_lifts.values():
+        for i, o, n in ls:
+            old_fl_g[i] += n - o
+    old_g = [0] * 9
+    for r in old_plan.rows:
+        if r.action == "升级":
+            old_g = [a + b for a, b in zip(old_g, r.gains)]
+    old_tot_g = [a + b for a, b in zip(old_g, old_fl_g)]
+    old_fl_w = sum(p_old.weights[i] * old_fl_g[i] for i in range(9))
+    old_gold = sum(
+        p_old.permit_gold["初级"] if c == "跳过" else p_old.permit_gold.get(_TIER.get(c, "中级"), 500)
+        for a, c in old_acts
+        if a == "考试"
+    )
+    old_tr = p_old.train_ranks(old_acts)
+    old_net = p_old.plan_net(old_acts, old_plan.total, old_gold)
+    old_exam_set = {c for a, c in old_acts if a == "考试" and c != "跳过"}
+    old_mastery = sum(1 for a, c in old_acts if a == "升级" and c in old_exam_set)
+    old_obj = old_net + old_mastery * pol.mastery_pts_per_lv
 
-        # 2) 新纯以终为始两阶段规划（严格与基准对齐至同一终点等级 baseline_summary["endLevel"] 且总消耗乱数不超过 baseline_summary["seeds"]，
-        #    同时杜绝「少跳过多升 1 级虚增分数」与「P0 靠多考白嫖窗口外乱数」两类偏差）
+    baseline_summary = {
+        "acts": old_acts,
+        "endLevel": p_old.level + sum(1 for a, _ in old_acts if a == "升级"),
+        "seeds": len(old_acts),
+        "statVec": old_tot_g,
+        "rawPoints": sum(old_tot_g),
+        "statWeighted": float(old_plan.total),
+        "promoFloorWeighted": float(old_fl_w),
+        "gold": old_gold,
+        "trainRanks": old_tr,
+        "masteryLevels": old_mastery,
+        "net": float(old_net),
+    }
+
+    # 2) 新纯以终为始两阶段规划（严格与基准对齐至同一终点等级 baseline_summary["endLevel"] 且总消耗乱数不超过 baseline_summary["seeds"]）
+    with timing.timed("choice_builder.two_stage"):
         p_new, _ = prepare_goal_first_planner(name, target)
         res = plan_two_stage(
             p_new,
@@ -448,164 +465,193 @@ def build_route_proposals() -> list[dict[str, Any]]:
             target_level=baseline_summary["endLevel"],
             max_seeds=baseline_summary["seeds"],
         )
-        best = res.best
-        def _exam_lv_sig(acts_seq):
-            sig, cur_l = [], lv
-            for a_i, c_i in acts_seq:
-                if a_i == "升级":
-                    cur_l += 1
-                elif a_i == "考试" and c_i != "跳过":
-                    sig.append((cur_l, c_i))
-            return sig
+    best = res.best
 
-        old_skips = sum(1 for a, c in old_acts if a == "跳过" or c == "跳过")
-        same_as_old = (
-            _exam_lv_sig(best.actions) == _exam_lv_sig(old_acts)
-            and list(best.breakdown.stat_vector) == old_tot_g
-            and best.breakdown.skips == old_skips
-            and best.breakdown.gold == baseline_summary["gold"]
-            and best.breakdown.train_ranks == baseline_summary["trainRanks"]
-            and (
-                [(i, c) for i, (a, c) in enumerate(best.actions) if a == "考试" and c != "跳过"]
-                == [(i, c) for i, (a, c) in enumerate(old_acts) if a == "考试" and c != "跳过"]
-                or not best.sl_warnings
-            )
+    def _exam_lv_sig(acts_seq):
+        sig, cur_l = [], lv
+        for a_i, c_i in acts_seq:
+            if a_i == "升级":
+                cur_l += 1
+            elif a_i == "考试" and c_i != "跳过":
+                sig.append((cur_l, c_i))
+        return sig
+
+    old_skips = sum(1 for a, c in old_acts if a == "跳过" or c == "跳过")
+    same_as_old = (
+        _exam_lv_sig(best.actions) == _exam_lv_sig(old_acts)
+        and list(best.breakdown.stat_vector) == old_tot_g
+        and best.breakdown.skips == old_skips
+        and best.breakdown.gold == baseline_summary["gold"]
+        and best.breakdown.train_ranks == baseline_summary["trainRanks"]
+        and (
+            [(i, c) for i, (a, c) in enumerate(best.actions) if a == "考试" and c != "跳过"]
+            == [(i, c) for i, (a, c) in enumerate(old_acts) if a == "考试" and c != "跳过"]
+            or not best.sl_warnings
         )
+    )
 
-        from compare import comparison_fields
-        confirmed_set = _load_confirmed_new_best()
-        confirmed_baseline_set = _load_confirmed_baseline()
-        marginals_packed = []
-        for m in res.marginal_gains:
-            ub = p_new.class_usage_breakdown(best.actions, m.cls)
-            cf_m = (
-                comparison_fields(p_new, best.actions, m.sub_actions, f"考{m.cls}", f"不考{m.cls}")
-                if m.sub_actions
-                else {
-                    "seeds": m.seeds,
-                    "endA": m.end_best,
-                    "endB": m.end_sub,
-                    "levelDiff": m.end_best - m.end_sub,
-                    "extraSeeds": [],
-                    "seedDiff": [],
-                    "seedDiffDetail": None,
-                }
-            )
-            marginals_packed.append({
-                "cls": m.cls,
-                "isRequired": m.is_required,
-                "usedLevels": m.used_levels,
-                "strictUsedLevels": ub["strict"],
-                "tiedUsedLevels": ub["tied"],
-                "endBest": m.end_best,
-                "endSub": m.end_sub,
-                "statDiff": list(m.delta_stat_vector),
-                "statDiffText": _fmt_stat_diff(m.delta_stat_vector),
-                "deltaPts": m.delta_pts,
-                "deltaStatW": round(m.delta_stat_w, 1),
-                "deltaPromoFloorW": round(m.delta_promo_floor_w, 1),
-                "deltaGold": m.delta_gold,
-                "deltaTrainRanks": m.delta_train_ranks,
-                "deltaMasteryLv": m.delta_mastery_lv,
-                "deltaNet": round(m.delta_net, 1),
-                "deltaObjective": round(m.delta_objective, 2),
-                **cf_m,
-            })
+    from compare import comparison_fields
+    marginals_packed = []
+    for m in res.marginal_gains:
+        ub = p_new.class_usage_breakdown(best.actions, m.cls)
+        cf_m = (
+            comparison_fields(p_new, best.actions, m.sub_actions, f"考{m.cls}", f"不考{m.cls}")
+            if m.sub_actions
+            else {
+                "seeds": m.seeds,
+                "endA": m.end_best,
+                "endB": m.end_sub,
+                "levelDiff": m.end_best - m.end_sub,
+                "extraSeeds": [],
+                "seedDiff": [],
+                "seedDiffDetail": None,
+            }
+        )
+        marginals_packed.append({
+            "cls": m.cls,
+            "isRequired": m.is_required,
+            "usedLevels": m.used_levels,
+            "strictUsedLevels": ub["strict"],
+            "tiedUsedLevels": ub["tied"],
+            "endBest": m.end_best,
+            "endSub": m.end_sub,
+            "statDiff": list(m.delta_stat_vector),
+            "statDiffText": _fmt_stat_diff(m.delta_stat_vector),
+            "deltaPts": m.delta_pts,
+            "deltaStatW": round(m.delta_stat_w, 1),
+            "deltaPromoFloorW": round(m.delta_promo_floor_w, 1),
+            "deltaGold": m.delta_gold,
+            "deltaTrainRanks": m.delta_train_ranks,
+            "deltaMasteryLv": m.delta_mastery_lv,
+            "deltaNet": round(m.delta_net, 1),
+            "deltaObjective": round(m.delta_objective, 2),
+            **cf_m,
+        })
 
-        options: list[dict[str, Any]] = []
-        if same_as_old:
-            options.append(
-                _pack_evaluated(
-                    "new_best",
-                    "新旧完全一致",
-                    p_new,
-                    best,
-                    baseline_summary,
-                    marginals=marginals_packed,
-                    summary_note="新纯目标函数与当前路线结果完全一致，无需改动。",
-                )
-            )
-            default_pick: str | None = "new_best"
-            status = "identical"
-        else:
-            is_confirmed = name in confirmed_set
-            is_confirmed_base = name in confirmed_baseline_set
-            best_tag = (
-                "新最优（已确认默认）"
-                if is_confirmed
-                else ("新最优（⚠️ 需提前 S/L 实测）" if best.sl_warnings else "新最优（纯以终为始）")
-            )
-            base_opt = _pack_option(
-                opt_id="old_baseline",
-                tag="当前执行路线（已拍板确认）" if is_confirmed_base else "保留旧路线",
-                p=p_old,
-                acts=old_acts,
-                stat_vec=old_tot_g,
-                stat_w=float(old_plan.total),
-                promo_floor_w=float(old_fl_w),
-                gold=old_gold,
-                train_ranks=old_tr,
-                mastery_levels=old_mastery,
-                net=float(old_net),
-                objective=float(old_obj),
-                baseline_summary=baseline_summary,
-                summary_note="已拍板确认并写入主规划器的执行路线。" if is_confirmed_base else "当前页面正在执行的旧规划器基准路线。",
-            )
-            new_opt = _pack_evaluated(
+    options: list[dict[str, Any]] = []
+    if same_as_old:
+        options.append(
+            _pack_evaluated(
                 "new_best",
-                best_tag,
+                "新旧完全一致",
                 p_new,
                 best,
                 baseline_summary,
                 marginals=marginals_packed,
-                summary_note="按统一目标函数 J(π) 算出的全局最优路线。",
+                summary_note="新纯目标函数与当前路线结果完全一致，无需改动。",
             )
-            if is_confirmed_base:
-                options.append(base_opt)
-                options.append(new_opt)
-            else:
-                options.append(new_opt)
-            if res.safe_fallback is not None and res.safe_fallback.exam_at != best.exam_at:
-                options.append(
-                    _pack_evaluated(
-                        "safe_fallback",
-                        "稳过备选（无需赌公式）",
-                        p_new,
-                        res.safe_fallback,
-                        baseline_summary,
-                        summary_note="若提前 S/L 实测不通过并校准公式后，自动切换的稳过次优路线。",
-                    )
+        )
+        default_pick: str | None = "new_best"
+        status = "identical"
+    else:
+        is_confirmed = name in confirmed_set
+        is_confirmed_base = name in confirmed_baseline_set
+        best_tag = (
+            "新最优（已确认默认）"
+            if is_confirmed
+            else ("新最优（⚠️ 需提前 S/L 实测）" if best.sl_warnings else "新最优（纯以终为始）")
+        )
+        base_opt = _pack_option(
+            opt_id="old_baseline",
+            tag="当前执行路线（已拍板确认）" if is_confirmed_base else "保留旧路线",
+            p=p_old,
+            acts=old_acts,
+            stat_vec=old_tot_g,
+            stat_w=float(old_plan.total),
+            promo_floor_w=float(old_fl_w),
+            gold=old_gold,
+            train_ranks=old_tr,
+            mastery_levels=old_mastery,
+            net=float(old_net),
+            objective=float(old_obj),
+            baseline_summary=baseline_summary,
+            summary_note="已拍板确认并写入主规划器的执行路线。" if is_confirmed_base else "当前页面正在执行的旧规划器基准路线。",
+        )
+        new_opt = _pack_evaluated(
+            "new_best",
+            best_tag,
+            p_new,
+            best,
+            baseline_summary,
+            marginals=marginals_packed,
+            summary_note="按统一目标函数 J(π) 算出的全局最优路线。",
+        )
+        if is_confirmed_base:
+            options.append(base_opt)
+            options.append(new_opt)
+        else:
+            options.append(new_opt)
+        if res.safe_fallback is not None and res.safe_fallback.exam_at != best.exam_at:
+            options.append(
+                _pack_evaluated(
+                    "safe_fallback",
+                    "稳过备选（无需赌公式）",
+                    p_new,
+                    res.safe_fallback,
+                    baseline_summary,
+                    summary_note="若提前 S/L 实测不通过并校准公式后，自动切换的稳过次优路线。",
                 )
-            if not is_confirmed_base:
-                options.append(base_opt)
-            if is_confirmed_base:
-                default_pick = "old_baseline"
-                status = "confirmed_default"
-            elif is_confirmed:
-                default_pick = "new_best"
-                status = "confirmed_default"
-            else:
-                default_pick = None
-                status = "pending"
+            )
+        if not is_confirmed_base:
+            options.append(base_opt)
+        if is_confirmed_base:
+            default_pick = "old_baseline"
+            status = "confirmed_default"
+        elif is_confirmed:
+            default_pick = "new_best"
+            status = "confirmed_default"
+        else:
+            default_pick = None
+            status = "pending"
 
-        proposals.append({
-            "name": name,
-            "isLord": name == current_lord,
-            "tier": tier,
-            "strengthTier": ct["strengthTier"],
-            "pserTier": ct["pserTier"],
-            "role": ct["role"],
-            "defaultPriority": ct["defaultPriority"],
-            "priorityNote": ct["priorityNote"],
-            "level": lv,
-            "target": target,
-            "seeds": p_new.n_seeds,
-            "weights": list(p_new.weights),
-            "curSkills": dict((R.shot(name) or {}).get("skills", {})),
-            "defaultPick": default_pick,
-            "status": status,  # identical | confirmed_default | pending
-            "options": options,
-        })
+    return {
+        "name": name,
+        "isLord": name == current_lord,
+        "tier": tier,
+        "strengthTier": ct["strengthTier"],
+        "pserTier": ct["pserTier"],
+        "role": ct["role"],
+        "defaultPriority": ct["defaultPriority"],
+        "priorityNote": ct["priorityNote"],
+        "level": lv,
+        "target": target,
+        "seeds": p_new.n_seeds,
+        "weights": list(p_new.weights),
+        "curSkills": dict((R.shot(name) or {}).get("skills", {})),
+        "defaultPick": default_pick,
+        "status": status,  # identical | confirmed_default | pending
+        "options": options,
+    }
+
+
+def build_route_proposals(precomputed_baselines: dict[str, tuple[Any, Any]] | None = None) -> list[dict[str, Any]]:
+    """生成全员交互式候选方案对照（含 9 项具体能力差、转职保底明细、边际收益与 S/L 预警），支持按角色缓存与基准复用。"""
+    import rng_cache
+    proposals: list[dict[str, Any]] = []
+    tiers_data = load_character_tiers()
+    current_lord = get_current_lord()
+    confirmed_set = _load_confirmed_new_best()
+    confirmed_baseline_set = _load_confirmed_baseline()
+
+    for name in R.ORDER:
+        if name not in R.OWNED:
+            continue
+        pre = (precomputed_baselines or {}).get(name)
+        extra = {
+            "confirmed": name in confirmed_set,
+            "confirmedBase": name in confirmed_baseline_set,
+            "lord": current_lord,
+        }
+        pr = rng_cache.cached_char_build(
+            "route_proposals",
+            name,
+            _PROPOSAL_CODE_FILES,
+            lambda n=name, pr_pre=pre: _build_char_proposal(
+                n, tiers_data, current_lord, confirmed_set, confirmed_baseline_set, precomputed=pr_pre
+            ),
+            extra_inputs=extra,
+        )
+        proposals.append(pr)
 
     proposals.sort(key=lambda pr: char_sort_key(pr["name"], pr["tier"], pr["strengthTier"], current_lord=current_lord))
     return proposals

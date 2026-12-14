@@ -32,6 +32,11 @@ from modules.items.service import build_items_data  # noqa: E402
 from modules.route.service import build_route_data  # noqa: E402
 from modules.skills.service import build_skills_data  # noqa: E402
 
+RNG_DIR = ROOT / "levelup" / "rng"
+if str(RNG_DIR) not in sys.path:
+    sys.path.insert(0, str(RNG_DIR))
+import timing  # noqa: E402
+
 WEB_SRC = ROOT / "web"
 DEFAULT_OUT = Path(os.environ.get("FE_OUT_DIR") or (ROOT / "out"))
 ALL_DATA_MODULES = ("affinity", "items", "explore", "classes", "skills", "route")
@@ -109,10 +114,13 @@ def _git_short_version() -> str:
         return "dev"
 
 
-def _write_json(path: Path, payload: Any) -> None:
+def _write_json(path: Path, payload: Any) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False)
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    sz = path.stat().st_size
+    timing.metric(f"bytes.{path.name}", sz)
+    return sz
 
 
 def _iter_input_files(rel_paths: tuple[str, ...]) -> list[Path]:
@@ -123,7 +131,7 @@ def _iter_input_files(rel_paths: tuple[str, ...]) -> list[Path]:
             files.append(p)
         elif p.is_dir():
             for child in sorted(p.rglob("*")):
-                if child.is_file() and "__pycache__" not in child.parts and child.suffix != ".pyc":
+                if child.is_file() and "__pycache__" not in child.parts and ".cache" not in child.parts and child.suffix != ".pyc":
                     files.append(child)
     return files
 
@@ -166,7 +174,8 @@ def build_data(
     data_dir.mkdir(parents=True, exist_ok=True)
     cache_path = data_dir / ".build_cache.json"
     prev_fps = _load_cache_meta(cache_path)
-    cur_fps = {m: module_fingerprint(m) for m in ALL_DATA_MODULES}
+    with timing.timed("build_site.fingerprints"):
+        cur_fps = {m: module_fingerprint(m) for m in ALL_DATA_MODULES}
 
     only_set = set(only_modules) if only_modules else None
     payloads: dict[str, dict[str, Any]] = {}
@@ -182,12 +191,17 @@ def build_data(
             should_rebuild = (not mod_file.exists()) or (prev_fps.get(mod) != cur_fps[mod])
 
         if should_rebuild:
-            payloads[mod] = MODULE_BUILDERS[mod]()
-            _write_json(mod_file, payloads[mod])
+            with timing.timed(f"build_site.mod:{mod}"):
+                payloads[mod] = MODULE_BUILDERS[mod]()
+            with timing.timed(f"build_site.write:{mod}"):
+                _write_json(mod_file, payloads[mod])
             rebuilt.append(mod)
+            timing.count("build_site.rebuilt_modules")
         else:
-            payloads[mod] = json.loads(mod_file.read_text(encoding="utf-8"))
+            with timing.timed(f"build_site.reuse:{mod}"):
+                payloads[mod] = json.loads(mod_file.read_text(encoding="utf-8"))
             reused.append(mod)
+            timing.count("build_site.reused_modules")
 
     affinity = payloads["affinity"]
     items = payloads["items"]
@@ -254,10 +268,13 @@ def build_data(
         "skills": skills,
         "route": route,
     }
-    with open(data_dir / "bundle_data.js", "w", encoding="utf-8") as f:
-        f.write("window.FE_BUNDLE_DATA = ")
-        json.dump(bundle_payload, f, ensure_ascii=False)
-        f.write(";\n")
+    bundle_path = data_dir / "bundle_data.js"
+    with timing.timed("build_site.write:bundle_data.js"):
+        with open(bundle_path, "w", encoding="utf-8") as f:
+            f.write("window.FE_BUNDLE_DATA = ")
+            json.dump(bundle_payload, f, ensure_ascii=False, separators=(",", ":"))
+            f.write(";\n")
+        timing.metric("bytes.bundle_data.js", bundle_path.stat().st_size)
 
     # 兼容 checks.py 的 page_data.json（保留旧字段，同时新增 items / explore / classes / skillsCatalog / manifest）
     compat_page_data = {
@@ -276,10 +293,12 @@ def build_data(
         "decisions": route["decisions"],
         "rulesMeta": route["rulesMeta"],
     }
-    _write_json(out_dir / "page_data.json", compat_page_data)
+    with timing.timed("build_site.write:page_data.json"):
+        _write_json(out_dir / "page_data.json", compat_page_data)
 
     if (out_dir / "sw.js").exists() or (out_dir / "index.html").exists():
-        write_sw_assets_manifest(out_dir)
+        with timing.timed("build_site.write:sw-assets.js"):
+            write_sw_assets_manifest(out_dir)
 
     dt = time.perf_counter() - t0
     mode_tag = f"rebuilt=[{','.join(rebuilt)}]" + (f" cached=[{','.join(reused)}]" if reused else "")

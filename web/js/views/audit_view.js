@@ -30,6 +30,20 @@
     return `<b>${U.esc(name)}</b>`;
   }
 
+  const _auditComputeCache = new Map();
+  const _pickerGroupCache = new Map();
+
+  function getCachedAudit(ch, includeGap, futCls, ga, sgClasses) {
+    const key = `${ga.shotKey || ""}|${ch.name}|${includeGap ? 1 : 0}|${futCls}`;
+    let hit = _auditComputeCache.get(key);
+    if (!hit) {
+      hit = AL.computeCharFullAudit(ch, { includeGap, futureClass: futCls }, ga, sgClasses);
+      if (_auditComputeCache.size > 256) _auditComputeCache.clear();
+      _auditComputeCache.set(key, hit);
+    }
+    return hit;
+  }
+
   function renderClassPicker(computed, sgData) {
     const ch = computed.char;
     const sl = U.slug(ch);
@@ -54,13 +68,19 @@
       `<button type="button" class="pill${curSel === q.cls ? " on" : ""}" data-au-cls="${U.esc(sl)}" data-au-val="${U.esc(q.cls)}">${U.esc(q.label)}</button>`
     ).join("");
 
-    // 下拉框覆盖全部职业（按阶段分组）
+    // 下拉框覆盖全部职业（按阶段分组，按 owned 列表缓存分组结果避免每角色重复排序 86 职业）
     const sgClasses = (sgData && sgData.growthData && sgData.growthData.classes) || {};
     const sgClassNames = Object.keys(sgClasses);
     const sgClassMeta = (sgData && sgData.classMeta) || {};
     let optGroupsHtml = `<option value="个人基础"${curSel === "个人基础" ? " selected" : ""}>个人基础（无职业修正）</option>`;
     if (SL && typeof SL.groupClassesForPicker === "function" && sgClassNames.length) {
-      const grouped = SL.groupClassesForPicker(sgClassNames, sgClassMeta, ch.owned || []);
+      const ownKey = (ch.owned || []).join("|") + "::" + sgClassNames.length;
+      let grouped = _pickerGroupCache.get(ownKey);
+      if (!grouped) {
+        grouped = SL.groupClassesForPicker(sgClassNames, sgClassMeta, ch.owned || []);
+        if (_pickerGroupCache.size > 64) _pickerGroupCache.clear();
+        _pickerGroupCache.set(ownKey, grouped);
+      }
       for (const grp of grouped) {
         const opts = (grp.items || []).map(c =>
           `<option value="${U.esc(c.name)}"${curSel === c.name ? " selected" : ""}>${U.esc(c.name)}${c.owned ? "（已有）" : ""}</option>`
@@ -332,7 +352,7 @@
     const allComputed = ga.chars.map(ch => {
       const sl = U.slug(ch);
       const futCls = clsMap[sl] || (ch.future && ch.future.baseClass) || ch.now.curClass;
-      return AL.computeCharFullAudit(ch, { includeGap, futureClass: futCls }, ga, sgClasses);
+      return getCachedAudit(ch, includeGap, futCls, ga, sgClasses);
     });
 
     const summary = AL.summarizeRosterAudit(allComputed);

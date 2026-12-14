@@ -110,7 +110,27 @@
     const N = (charAudit.future && charAudit.future.levels) || 40;
     let futGot, futExp, futDiff, futSeg, effGr, wRec, wNoSkip, wWithSkip, wExp, soonSkips;
 
-    if (SL && typeof SL.computeLongOutlook === "function" && charAudit.future && charAudit.future.seed != null) {
+    const canUsePrecomputed = Boolean(
+      charAudit.future
+      && futureClass === charAudit.future.baseClass
+      && charAudit.future.wRec != null
+      && Array.isArray(charAudit.future.got)
+      && charAudit.future.got.length === 9
+      && !o.forceRecompute
+    );
+
+    if (canUsePrecomputed) {
+      effGr = charAudit.future.growth.slice();
+      futGot = charAudit.future.got.slice();
+      futExp = charAudit.future.exp.slice();
+      futDiff = charAudit.future.diff.slice();
+      futSeg = charAudit.future.seg.slice();
+      wRec = Number(charAudit.future.wRec || 0);
+      wNoSkip = Number(charAudit.future.wNoSkip != null ? charAudit.future.wNoSkip : (charAudit.future.wGot || 0));
+      wWithSkip = Number(charAudit.future.wWithSkip != null ? charAudit.future.wWithSkip : wNoSkip);
+      wExp = Number(charAudit.future.wExp || 0);
+      soonSkips = Array.isArray(charAudit.future.soonSkips) ? charAudit.future.soonSkips.slice() : [];
+    } else if (SL && typeof SL.computeLongOutlook === "function" && charAudit.future && charAudit.future.seed != null) {
       const lo = SL.computeLongOutlook({
         seed: charAudit.future.seed,
         level: charAudit.now.level,

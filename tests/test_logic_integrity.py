@@ -178,19 +178,14 @@ class TestRouteDataIntegrity(unittest.TestCase):
     def test_comparison_fields_returns_level_diff_and_extra_seeds_with_groups(self):
         from compare import comparison_fields
 
-        p = R.make_planner("杨界", R.TARGET["杨界"])
+        # 迪托利希主路线含 Lv31 考恶棍（消耗 1 颗乱数），与同等乱数全升级对照形成 levelDiff = -1
+        p = R.make_planner("迪托利希", R.TARGET["迪托利希"])
         pl = p.rule_plan()
         acts_a = list(pl.raw_actions)
-        # 构造「同样乱数个数、但少考 1 场多升 1 级」的对照动作序列
-        p_no = R.make_planner("杨界", R.TARGET["杨界"])
-        p_no.required = ()
-        p_no.require_mid = False
-        r_no = p_no.window_value([], len(acts_a))
-        self.assertIsNotNone(r_no)
-        acts_b = list(r_no[0])
+        acts_b = [("升级", "剑客")] * len(acts_a)
         self.assertEqual(len(acts_a), len(acts_b))
 
-        cf = comparison_fields(p, acts_a, acts_b, "现路线", "不考新职业")
+        cf = comparison_fields(p, acts_a, acts_b, "现路线", "全剑客升级")
         self.assertIn("levelDiff", cf)
         self.assertIn("extraSeeds", cf)
         self.assertIsInstance(cf["levelDiff"], int)
@@ -204,7 +199,7 @@ class TestRouteDataIntegrity(unittest.TestCase):
     def test_promo_floor_vs_level_detects_higher_floor_and_guides_planner(self):
         from modules.route.two_stage_planner import _promo_floor_higher_steps
 
-        # 1) 杨界 0.10% 乱数（推进 Lv22 牧师后为第 5 颗，0-based step=4, roll 0.10%, Lv25）：当前裸属性已全面超标全部初级/中级保底线
+        # 1) 杨界 0.10% 乱数（shot_1214 考过重装步兵后为第 1 颗，0-based step=0, roll 0.10%, Lv25）：当前裸属性已全面超标全部初级/中级保底线
         p = R.make_planner("杨界", R.TARGET["杨界"])
         pl = p.rule_plan()
         opps = p.promo_floor_opportunities(pl.raw_actions)
@@ -229,8 +224,9 @@ class TestRouteDataIntegrity(unittest.TestCase):
         self.assertEqual(cand["diffW"], cand["floorW"] - res_low["levelW"])
         self.assertTrue(cand["higherThanLevel"])
 
-        # 3) 验证 two_stage_planner 的 _promo_floor_higher_steps 会命中该黄金保底步
+        # 3) 验证 two_stage_planner 的 _promo_floor_higher_steps 会命中该黄金保底步（构造尚未拥有重装步兵的测试态）
         p_sim = R.make_planner("杨界", R.TARGET["杨界"])
+        p_sim.owned = tuple(c for c in p_sim.owned if c != "重装步兵")
         p_sim.raw_stats = list(low_raw)
         hits = _promo_floor_higher_steps(p_sim, "重装步兵", 10, set())
         self.assertIn(gold_step0, hits)

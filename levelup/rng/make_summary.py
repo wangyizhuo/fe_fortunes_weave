@@ -1,22 +1,29 @@
 """到 Lv35 路线总结：每级实际加权分 vs 期望（随机种子模拟，含保底重抽），各项能力实际 vs 期望。存 summary.json。"""
 import json, os, random
-from fe_growth import STATS, level_up
+from fe_growth import STATS, level_up_gains
 from run_plans import data, W
+import timing
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(os.path.join(HERE, "detail.json"), encoding="utf-8"))
 random.seed(1)
 SEEDS = [random.getrandbits(31) for _ in range(1500)]
 _cache = {}
 def expect(name, cls, lv):
-    k = (name, cls, lv)
-    if k not in _cache:
-        g = data.growth(name, cls, lv)
-        tot = [0] * 9
-        for s in SEEDS:
-            for i, v in enumerate(level_up(s, g, 2).gains):
-                tot[i] += v
-        _cache[k] = [t / len(SEEDS) for t in tot]
-    return _cache[k]
+    g = tuple(data.growth(name, cls, lv))
+    hit = _cache.get(g)
+    if hit is None:
+        timing.count("make_summary.mc_miss")
+        with timing.timed("make_summary.expect_mc"):
+            tot = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+            for s in SEEDS:
+                gs = level_up_gains(s, g, 2)
+                for i in range(9):
+                    tot[i] += gs[i]
+            n_seeds = len(SEEDS)
+            hit = _cache[g] = [t / n_seeds for t in tot]
+    else:
+        timing.count("make_summary.mc_hit")
+    return hit
 out = {}
 for name, d in D.items():
     w = W[name]

@@ -19,11 +19,22 @@ if str(RNG_DIR) not in sys.path:
 
 from fe_growth import STATS, exam_roll, level_up  # noqa: E402
 from planner import _TIER, _TIER_RANK, plan_all, score  # noqa: E402
+import rng_cache  # noqa: E402
 import run_plans as R  # noqa: E402
+import timing  # noqa: E402
 from modules.character_tiers import char_sort_key, get_character_tier, get_current_lord, load_character_tiers  # noqa: E402
 from .audit_builder import build_growth_audit_data  # noqa: E402
 from .choice_builder import _exam_skill_details, build_route_proposals  # noqa: E402
 from .config_loader import load_route_config  # noqa: E402
+
+_SERVICE_CACHE_CODE_FILES = (
+    "levelup/rng/fe_growth.py",
+    "levelup/rng/planner.py",
+    "levelup/rng/run_plans.py",
+    "levelup/rng/compare.py",
+    "modules/route/service.py",
+    "modules/route/choice_builder.py",
+)
 
 
 def gain_names(g: list[int] | tuple[int, ...]) -> list[str]:
@@ -134,6 +145,471 @@ def build_rules_meta(cfg: Any, tiers_data: dict[str, Any] | None = None) -> dict
     }
 
 
+
+def _reasons_exams_spec(rm_entry: Any) -> list[list[Any]]:
+    if not isinstance(rm_entry, dict):
+        return []
+    rt_entry = rm_entry.get("route")
+    if not isinstance(rt_entry, dict):
+        return []
+    specs: list[list[Any]] = []
+    for ex_r in rt_entry.get("exams") or []:
+        tm_specs = [[tm_r.get("lv"), tm_r.get("roll")] for tm_r in (ex_r.get("timing") or [])]
+        specs.append([ex_r.get("cls"), ex_r.get("lv"), ex_r.get("roll"), tm_specs])
+    return specs
+
+
+def _apply_reasons_cur_pct(rm_entry: Any, pct_list: list[dict[str, Any]]) -> None:
+    if not isinstance(rm_entry, dict) or not pct_list:
+        return
+    rt_entry = rm_entry.get("route")
+    if not isinstance(rt_entry, dict):
+        return
+    for ex_r, patch in zip(rt_entry.get("exams") or [], pct_list):
+        if patch.get("curPct") is not None:
+            ex_r["curPct"] = patch["curPct"]
+        for tm_r, tm_cur in zip(ex_r.get("timing") or [], patch.get("timing") or []):
+            if tm_cur is not None:
+                tm_r["curPct"] = tm_cur
+
+
+def _build_owned_char_plan_uncached(
+    name: str,
+    w: list[int],
+    cur_cls_in: Any,
+    rm_exams_spec: list[list[Any]],
+    precomputed_baselines: dict[str, tuple[Any, Any]],
+) -> dict[str, Any]:
+    c: dict[str, Any] = {"steps": []}
+    with timing.timed("route.char_plan_all"):
+        p = R.make_planner(name, R.TARGET[name])
+        plans, k = plan_all(p, R.MAX_EXAMS)
+    plan = plans[k]
+    precomputed_baselines[name] = (p, plan)
+    c.update({
+        "curSeed": int(p.seed_at(0)),
+        "planFrom": p.level,
+        "planTo": p.level + sum(r.action == "升级" for r in plan.rows),
+        "seeds": p.n_seeds,
+        "planTotal": plan.total,
+        "exams": plan.exams,
+        "thr": list(p.thresholds),
+        "stopAdv": getattr(plan, "stop_adv", None),
+    })
+
+    # 多转一个中级对比 + 替换当前中级对比（统一拆分为「升级乱数能力差」与「额外考试耗掉的乱数」，附带技能训练差与推荐度排序）
+    gpp = p.gold_per_pt
+    tg = list(getattr(plan, "targets", []))
+    base_acts = list(plan.raw_actions)
+    base_net = p.plan_net(base_acts, plan.total, plan.gold)
+    base_fl_lifts = p.floor_lifts(base_acts)
+    base_fl_g = [0] * 9
+    for ls_ in base_fl_lifts.values():
+        for i_, o_, n_ in ls_:
+            base_fl_g[i_] += n_ - o_
+    base_ups = sum(1 for a_, _ in base_acts if a_ == "升级")
+    g_old = [0] * 9
+    for rr in plan.rows:
+        if rr.action == "升级":
+            g_old = [u + v for u, v in zip(g_old, rr.gains)]
+
+    def _analyze_variant(cls_: str, new_acts: list[tuple[str, str]], new_total: int, new_gold: int, replaces: str = "") -> dict[str, Any]:
+        ub_ = p.class_usage_breakdown(new_acts, cls_)
+        used_ = ub_["used"]
+        g_new, lv_o, lv_n = [0] * 9, p.level, p.level
+        same_up_diff = [0] * 9
+        lost_items: list[str] = []
+        gained_items: list[str] = []
+        exam_loss_w = 0
+        exam_loss_pts = 0
+        for st_ in range(min(len(base_acts), len(new_acts))):
+            ao, co = base_acts[st_]
+            an, cn = new_acts[st_]
+            go = list(p.result(st_, lv_o, co)[1]) if ao == "升级" else [0] * 9
+            gn = list(p.result(st_, lv_n, cn)[1]) if an == "升级" else [0] * 9
+            if an == "升级":
+                g_new = [u + v for u, v in zip(g_new, gn)]
+            if ao == "升级" and an == "升级":
+                for i_ in range(9):
+                    same_up_diff[i_] += gn[i_] - go[i_]
+            elif ao == "升级" and an == "考试":
+                sc_o = p.result(st_, lv_o, co)[0]
+                g_txt = "/".join(STATS[i_] for i_ in range(9) if go[i_]) or "无"
+                lost_items.append(f"第{st_+1}步 Lv{lv_o} 原用{co}升({g_txt}, -{sc_o}分)→改{cn}")
+                exam_loss_w -= sc_o
+                exam_loss_pts -= sum(go)
+            elif ao == "考试" and an == "升级":
+                sc_n = p.result(st_, lv_n, cn)[0]
+                g_txt = "/".join(STATS[i_] for i_ in range(9) if gn[i_]) or "无"
+                gained_items.append(f"第{st_+1}步 Lv{lv_n} 原{co}→改用{cn}升({g_txt}, +{sc_n}分)")
+                exam_loss_w += sc_n
+                exam_loss_pts += sum(gn)
+            if ao == "升级":
+                lv_o += 1
+            if an == "升级":
+                lv_n += 1
+
+        # 转职保底差并入升级纯能力差
+        new_fl_lifts = p.floor_lifts(new_acts)
+        new_fl_g = [0] * 9
+        for ls_ in new_fl_lifts.values():
+            for i_, o_, n_ in ls_:
+                new_fl_g[i_] += n_ - o_
+        fl_diff = [new_fl_g[i_] - base_fl_g[i_] for i_ in range(9)]
+        up_diff_vec = [same_up_diff[i_] + fl_diff[i_] for i_ in range(9)]
+        up_diff_w = sum(up_diff_vec[i_] * p.weights[i_] for i_ in range(9))
+        up_diff_txt = "、".join(f"{STATS[i_]}{up_diff_vec[i_]:+d}" for i_ in range(9) if up_diff_vec[i_]) or "无能力差"
+
+        new_ups = sum(1 for a_, _ in new_acts if a_ == "升级")
+        levels_lost = base_ups - new_ups
+        if not lost_items and not gained_items:
+            exam_loss_txt = "0 消耗（未改变升级乱数）"
+        else:
+            parts_l = []
+            if levels_lost > 0:
+                parts_l.append(f"少升 {levels_lost} 级")
+            elif levels_lost < 0:
+                parts_l.append(f"多升 {-levels_lost} 级")
+            else:
+                parts_l.append("同升级数（乱数置换）")
+            parts_l.extend(lost_items + gained_items)
+            exam_loss_txt = "；".join(parts_l)
+
+        dg = [(g_new[i_] + new_fl_g[i_]) - (g_old[i_] + base_fl_g[i_]) for i_ in range(9)]
+        pts_r = "、".join(f"{STATS[i_]}{dg[i_]:+d}" for i_ in range(9) if dg[i_]) or "能力一样"
+
+        raw_req = R.exam_req(name, cls_)
+        tr_ranks = raw_req[1] if raw_req else 0
+        tr_skills = R.train_need(name, cls_)
+        tr_text = "、".join(tr_skills) if tr_skills else "已达标（0 段）"
+
+        net_new = p.plan_net(new_acts, new_total, new_gold)
+        # 若旧规划器未将 P1/P2 训练成本计入 p.exam_train_ranks，这里也补算真实训练成本用于排序与展示
+        already_counted_tr = (getattr(p, "exam_train_ranks", {}) or {}).get(cls_, 0)
+        extra_uncounted_tr = max(0, tr_ranks - already_counted_tr)
+        dnet_raw = round(net_new - base_net, 1)
+        dnet_real = round(dnet_raw - extra_uncounted_tr * p.TRAIN_PTS_PER_RANK, 1)
+
+        if dnet_real > 0:
+            rec_lv, rec_rk = "推荐", 3
+        elif up_diff_w > 0 and dnet_real >= -10 and tr_ranks <= 2:
+            rec_lv, rec_rk = "可考虑", 2
+        else:
+            rec_lv, rec_rk = "不推荐", 1
+
+        from compare import comparison_fields
+        lbl_v = f"改考{cls_}替{replaces}" if replaces else f"多考{cls_}"
+        cf_v = comparison_fields(p, new_acts, base_acts, lbl_v, "现路线")
+
+        return {
+            "cls": cls_,
+            "replaces": replaces,
+            "endBase": p.level + base_ups,
+            "endNew": p.level + new_ups,
+            "total": new_total,
+            "gold": new_gold,
+            "dgold": new_gold - plan.gold,
+            "net": round(net_new, 1),
+            "dsc": new_total - plan.total,
+            "dnet": dnet_raw,
+            "dnetReal": dnet_real,
+            "used": used_,
+            "usedStrict": ub_["strict"],
+            "usedTied": ub_["tied"],
+            "diff": pts_r,
+            "dpts": sum(dg),
+            "upDiff": up_diff_txt,
+            "upDiffPts": sum(up_diff_vec),
+            "upDiffW": up_diff_w,
+            "levelsLost": levels_lost,
+            "examLoss": exam_loss_txt,
+            "examLossW": exam_loss_w,
+            "trainRanks": tr_ranks,
+            "trainSkills": tr_skills,
+            "trainText": tr_text,
+            "recLevel": rec_lv,
+            "_recRk": rec_rk,
+            **cf_v,
+        }
+
+    mid_candidates = [x for x in p.exam_options if _TIER_RANK.get(_TIER.get(x, ""), 0) == 2 and x not in tg]
+    mg = []
+    sv_budget = getattr(p, "seed_budget", None)
+    p.seed_budget = len(base_acts)
+    try:
+        with timing.timed("route.midGain_altMid"):
+            for cls in mid_candidates:
+                r = p.rule_run(tg + [cls], (cls,))
+                if r is None or not any(a == "升级" and x == cls for a, x in r[0]):
+                    continue
+                mg.append(_analyze_variant(cls, list(r[0]), r[2], r[3]))
+            mg.sort(key=lambda x: (-x["_recRk"], -x["dnetReal"], x["trainRanks"], -x["upDiffW"]))
+            for row_ in mg:
+                row_.pop("_recRk", None)
+            c["midGain"] = mg[:8]
+
+            # 替换当前单中级对比（例如杨界：只考牧师 vs 只考萨满巫师，不额外多考一场）
+            alt_mid = []
+            if len(tg) == 1 and _TIER_RANK.get(_TIER.get(tg[0], ""), 0) == 2:
+                base_mid = tg[0]
+                sv_ea = getattr(p, "exam_at", None)
+                try:
+                    for cls in mid_candidates:
+                        p.exam_at = {k_: cls for k_, v_ in (sv_ea or {}).items() if v_ == base_mid} or None
+                        r = p.rule_run([cls], (cls,))
+                        if r is None or ("考试", cls) not in r[0]:
+                            p.exam_at = None
+                            r = p.rule_run([cls], (cls,))
+                        if r is None or ("考试", cls) not in r[0]:
+                            continue
+                        alt_mid.append(_analyze_variant(cls, list(r[0]), r[2], r[3], replaces=base_mid))
+                finally:
+                    p.exam_at = sv_ea
+                alt_mid.sort(key=lambda x: (-x["dnetReal"], x["trainRanks"], -x["dsc"]))
+                for row_ in alt_mid:
+                    row_.pop("_recRk", None)
+            c["altMid"] = alt_mid[:6]
+    finally:
+        p.seed_budget = sv_budget
+
+    c["planGold"], c["planNet"], c["targets"], c["gpp"] = plan.gold, round(base_net, 1), tg, round(gpp, 1)
+    c["examWarn"] = plan.exams > 4
+    c["p0"] = name in R.P0
+
+    bal = []
+    for r in plan.rows:
+        note = getattr(r, "balance_note", "")
+        if not note:
+            continue
+        m = re.search(r"均衡：(.*)，所以用(\S+?)换(\S+?)（多 (.*?)、少 (.*?)）", note)
+        if m:
+            why, pick, orig, more, less = m.groups()
+            s1, s0 = p.result(r.step, r.level_from, pick)[0], p.result(r.step, r.level_from, orig)[0]
+            bal.append({
+                "lv": f"Lv{r.level_from}→{r.level_from + 1}",
+                "pick": pick,
+                "orig": orig,
+                "more": more,
+                "less": less,
+                "why": why,
+                "dsc": s1 - s0,
+            })
+    c["balance"] = bal
+
+    cur_cls = cur_cls_in
+    stay = [0] * 9
+    for i in range(p.n_seeds):
+        _, g = p.result(i, p.level + i, cur_cls)
+        stay = [a + b for a, b in zip(stay, g)]
+    p0 = plans[0] if plans[0] is not None and plans[0].total > 0 else None
+    best0 = None
+    if p0:
+        best0 = [0] * 9
+        for r in p0.rows:
+            if r.action == "升级":
+                best0 = [a + b for a, b in zip(best0, r.gains)]
+
+    seg: list[list[Any]] = []
+    lv2 = p.level
+    train_map_c = getattr(p, "exam_train", {}) or {}
+    for r in plan.rows:
+        if r.action == "升级":
+            if seg and seg[-1][0] == "up" and seg[-1][1] == r.cls:
+                seg[-1][3] = lv2 + 1
+            else:
+                seg.append(["up", r.cls, lv2, lv2 + 1])
+            lv2 += 1
+        else:
+            real = r.cls in R.EXAM_OPTIONS[name]
+            pc = p.exam_pct(r.cls, lv2) if real else None
+            roll_seg = round(p.exam_value(r.step), 2)
+            sk_seg = _exam_skill_details(p, r.cls, lv2, roll=roll_seg) if real else None
+            seg.append([
+                "exam",
+                r.cls if real else "",
+                roll_seg,
+                pc,
+                sk_seg["curPct"] if sk_seg else None,
+                list(train_map_c.get(r.cls) or []) if real else [],
+            ])
+
+    have_, lv_, rows_ = list(R.OWNED[name]), p.level, []
+    for r in plan.rows:
+        rows_.append((r, lv_, list(have_)))
+        if r.action == "升级":
+            lv_ += 1
+        elif r.cls in R.EXAM_OPTIONS[name] and r.cls not in have_:
+            have_.append(r.cls)
+    for x in seg:
+        if x[0] != "exam" or not x[1]:
+            continue
+        cls_ = x[1]
+        cur_p_seg, tr_seg = x[4], x[5]
+        del x[4:6]
+        n_use, dg, dsc = 0, [0] * 9, 0
+        for r, lvr, hv in rows_:
+            if r.action == "升级" and r.cls == cls_:
+                alts = [k_ for k_ in hv if k_ != cls_]
+                if not alts:
+                    continue
+                alt = max(alts, key=lambda k_: p.result(r.step, lvr, k_)[0])
+                ga = p.result(r.step, lvr, alt)[1]
+                n_use += 1
+                dg = [u + v - w_ for u, v, w_ in zip(dg, r.gains, ga)]
+                dsc += r.score - p.result(r.step, lvr, alt)[0]
+        ub_seg = p.class_usage_breakdown(plan.raw_actions, cls_)
+        txt = "、".join(f"{STATS[i]}{dg[i]:+d}" for i in range(9) if dg[i]) or "能力一样"
+        x.extend([n_use, txt, dsc, ub_seg["strict"], ub_seg["tied"], cur_p_seg, tr_seg])
+    use_info = {x[1]: x[4:9] for x in seg if x[0] == "exam" and x[1] and len(x) > 4}
+
+    # 为 reasons_map 中每场考试与时机对比补充当前不练成功率 curPct（返回纯补丁便于按角色缓存）
+    reasons_cur_pct: list[dict[str, Any]] = []
+    for ex_spec in rm_exams_spec:
+        ex_cls, ex_lv, ex_roll, tm_specs = ex_spec
+        ex_cur = None
+        if ex_cls and ex_lv is not None:
+            sk_r = _exam_skill_details(p, ex_cls, ex_lv, roll=ex_roll)
+            if sk_r:
+                ex_cur = sk_r["curPct"]
+        tm_curs = []
+        for tm_lv, tm_roll in tm_specs:
+            tm_cur = None
+            if ex_cls and tm_lv is not None:
+                sk_t = _exam_skill_details(p, ex_cls, tm_lv, roll=tm_roll)
+                if sk_t:
+                    tm_cur = sk_t["curPct"]
+            tm_curs.append(tm_cur)
+        reasons_cur_pct.append({"curPct": ex_cur, "timing": tm_curs})
+
+    c["route"] = seg
+    c["trend"] = {"cur": cur_cls, "n": p.n_seeds, "stay": stay, "best0": best0}
+    c["planTotal"] = plan.total
+    c["tier"] = R.tier_of(name)
+    c["str0"] = p.str_start
+
+    have = list(R.OWNED[name])
+    raw_cur = list(p.raw_stats) if getattr(p, "raw_stats", None) else None
+    floors_map = getattr(p, "floors", None) or {}
+    lv = p.level
+    for r in plan.rows:
+        exam = r.action != "升级"
+        adv_step = list(R.ADV_CLASSES.get(name, [])) if lv >= 35 else []
+        pool = list(dict.fromkeys(have + list(R.EXAM_OPTIONS[name]) + adv_step))
+        opts = grouped_options(name, p.seed_at(r.step), lv, pool, have, w)
+        have_before = list(have)
+        if exam and r.cls in R.EXAM_OPTIONS[name] and r.cls not in have:
+            have.append(r.cls)
+        pct = p.exam_pct(r.cls, lv) if exam and r.cls in R.EXAM_OPTIONS[name] else None
+        roll_v = round(p.exam_value(r.step), 2)
+        sk_det = (
+            _exam_skill_details(p, r.cls, lv, roll=roll_v)
+            if exam and r.cls in R.EXAM_OPTIONS[name]
+            else None
+        )
+        routes = step_routes(name, p, r.step, lv, have_before)
+        pf_step = None
+        if raw_cur is not None and hasattr(p, "promo_floor_vs_level"):
+            pf_raw = p.promo_floor_vs_level(
+                r.step, lv, raw_cur, have_before, level_cls=(None if exam else r.cls)
+            )
+            if pf_raw["candidates"] or exam or roll_v < 5.0:
+                pf_step = {
+                    "levelCls": pf_raw["levelCls"],
+                    "levelPts": pf_raw["levelPts"],
+                    "levelW": pf_raw["levelW"],
+                    "hasHigher": pf_raw["hasHigher"],
+                    "hasPassableHigher": pf_raw["hasPassableHigher"],
+                    "candidates": [
+                        {
+                            "cls": x["cls"],
+                            "tier": x["tier"],
+                            "floorStats": x["floorStats"],
+                            "floorPts": x["floorPts"],
+                            "floorW": x["floorW"],
+                            "diffPts": x["diffPts"],
+                            "diffW": x["diffW"],
+                            "higherThanLevel": x["higherThanLevel"],
+                            "canPass": x["canPass"],
+                            "pct": x["pct"],
+                        }
+                        for x in pf_raw["candidates"]
+                    ],
+                }
+        c["steps"].append({
+            "routes": routes,
+            "key": str(r.step + 1),
+            "src": "plan",
+            "exam": exam,
+            "pct": pct,
+            "curPct": sk_det["curPct"] if sk_det else None,
+            "minTrainRanks": sk_det["minTrainRanks"] if sk_det else None,
+            "minPassPct": sk_det["minPassPct"] if sk_det else None,
+            "minReqText": sk_det["minReqText"] if sk_det else None,
+            "cls": r.cls if (not exam or r.cls in R.EXAM_OPTIONS[name]) else "",
+            "frm": lv if not exam else None,
+            "gains": gain_names(r.gains) if not exam else [],
+            "cnt": sum(r.gains) if not exam else 0,
+            "score": r.score if not exam else 0,
+            "note": "；".join(x for x in (r.balance_note, r.str_note) if x),
+            "opts": opts,
+            "ownedAfter": list(have),
+            "roll": roll_v,
+            "use": use_info.get(r.cls) if exam else None,
+            "train": (getattr(p, "exam_train", {}) or {}).get(r.cls) if exam else None,
+            "trainOk": bool(
+                R.TRAIN_ALLOWED[R.tier_of(name)]
+                or r.cls == getattr(p, "mid_trained", None)
+                or (getattr(p, "exam_train_ranks", {}) or {}).get(r.cls)
+            ),
+            "trainLv": lv if exam else None,
+            "skillSummary": sk_det["skillSummary"] if sk_det else None,
+            "floor": [f"{a} {x}→{v}" for a, x, v in (r.floor or [])] if exam else None,
+            "promoFloorVsLevel": pf_step,
+            "skipCls": r.skip_class if exam else None,
+            "skipFail": r.skip_fail if exam else None,
+            "skipLeft": r.skip_left if exam else None,
+            "skipNone": bool(r.skip_none) if exam else False,
+            "renown": (getattr(p, "renown_req", {}) or {}).get(r.cls) if exam else None,
+            "eq": (
+                sorted(
+                    [
+                        k_
+                        for k_ in have_before
+                        if list(level_up(p.seed_at(r.step), R.data.growth(name, k_, lv), 2).gains) == list(r.gains)
+                    ],
+                    key=lambda k_: (0 if k_ == r.cls else 1, -_TIER_RANK.get(_TIER.get(k_, ""), 0)),
+                )
+                if not exam
+                else None
+            ),
+        })
+        if not exam:
+            if raw_cur is not None:
+                raw_cur = [a + b for a, b in zip(raw_cur, r.gains)]
+            lv += 1
+        elif raw_cur is not None and r.cls in floors_map:
+            fl_vec = floors_map[r.cls]
+            for i in range(9):
+                if fl_vec[i] > raw_cur[i]:
+                    raw_cur[i] = fl_vec[i]
+
+    used = {r.cls for r in plan.rows if r.action == "升级"}
+    c["trainPlan"] = [
+        {
+            "key": s_["key"],
+            "lv": s_["trainLv"],
+            "cls": s_["cls"],
+            "train": s_["train"],
+            "ranks": (getattr(p, "exam_train_ranks", {}) or {}).get(s_["cls"], 0),
+        }
+        for s_ in c["steps"]
+        if s_.get("src") == "plan" and s_["exam"] and s_.get("train") and s_["trainOk"] and (s_["cls"] in used or bool(s_.get("floor")))
+    ]
+
+    plan_steps = c.pop("steps")
+    return {"fields": c, "planSteps": plan_steps, "reasonsCurPct": reasons_cur_pct}
+
+
 def build_route_data() -> dict[str, Any]:
     """构建路线规划模块的完整纯数据结构（route.json）。"""
     cfg = load_route_config()
@@ -151,6 +627,7 @@ def build_route_data() -> dict[str, Any]:
     current_lord = get_current_lord()
 
     chars: list[dict[str, Any]] = []
+    precomputed_baselines: dict[str, tuple[Any, Any]] = {}
     for name in R.ORDER:
         shot = R.shot(name)
         w = R.W[name]
@@ -247,429 +724,26 @@ def build_route_data() -> dict[str, Any]:
                     if name == "乌尔坦德" and st["key"] in cfg.hidden_note:
                         st["note"] = cfg.hidden_note[st["key"]]
 
-        # 2) 未来规划路线
+        # 2) 未来规划路线（按角色粒度确定性缓存，热构建/单角色修改时未变动角色 ~1ms 命中）
         if name in R.OWNED:
-            p = R.make_planner(name, R.TARGET[name])
-            plans, k = plan_all(p, R.MAX_EXAMS)
-            plan = plans[k]
-            c.update({
-                "curSeed": int(p.seed_at(0)),
-                "planFrom": p.level,
-                "planTo": p.level + sum(r.action == "升级" for r in plan.rows),
-                "seeds": p.n_seeds,
-                "planTotal": plan.total,
-                "exams": plan.exams,
-                "thr": list(p.thresholds),
-                "stopAdv": getattr(plan, "stop_adv", None),
-            })
-
-            # 多转一个中级对比 + 替换当前中级对比（统一拆分为「升级乱数能力差」与「额外考试耗掉的乱数」，附带技能训练差与推荐度排序）
-            gpp = p.gold_per_pt
-            tg = list(getattr(plan, "targets", []))
-            base_acts = list(plan.raw_actions)
-            base_net = p.plan_net(base_acts, plan.total, plan.gold)
-            base_fl_lifts = p.floor_lifts(base_acts)
-            base_fl_g = [0] * 9
-            for ls_ in base_fl_lifts.values():
-                for i_, o_, n_ in ls_:
-                    base_fl_g[i_] += n_ - o_
-            base_ups = sum(1 for a_, _ in base_acts if a_ == "升级")
-            g_old = [0] * 9
-            for rr in plan.rows:
-                if rr.action == "升级":
-                    g_old = [u + v for u, v in zip(g_old, rr.gains)]
-
-            def _analyze_variant(cls_: str, new_acts: list[tuple[str, str]], new_total: int, new_gold: int, replaces: str = "") -> dict[str, Any]:
-                ub_ = p.class_usage_breakdown(new_acts, cls_)
-                used_ = ub_["used"]
-                g_new, lv_o, lv_n = [0] * 9, p.level, p.level
-                same_up_diff = [0] * 9
-                lost_items: list[str] = []
-                gained_items: list[str] = []
-                exam_loss_w = 0
-                exam_loss_pts = 0
-                for st_ in range(min(len(base_acts), len(new_acts))):
-                    ao, co = base_acts[st_]
-                    an, cn = new_acts[st_]
-                    go = list(p.result(st_, lv_o, co)[1]) if ao == "升级" else [0] * 9
-                    gn = list(p.result(st_, lv_n, cn)[1]) if an == "升级" else [0] * 9
-                    if an == "升级":
-                        g_new = [u + v for u, v in zip(g_new, gn)]
-                    if ao == "升级" and an == "升级":
-                        for i_ in range(9):
-                            same_up_diff[i_] += gn[i_] - go[i_]
-                    elif ao == "升级" and an == "考试":
-                        sc_o = p.result(st_, lv_o, co)[0]
-                        g_txt = "/".join(STATS[i_] for i_ in range(9) if go[i_]) or "无"
-                        lost_items.append(f"第{st_+1}步 Lv{lv_o} 原用{co}升({g_txt}, -{sc_o}分)→改{cn}")
-                        exam_loss_w -= sc_o
-                        exam_loss_pts -= sum(go)
-                    elif ao == "考试" and an == "升级":
-                        sc_n = p.result(st_, lv_n, cn)[0]
-                        g_txt = "/".join(STATS[i_] for i_ in range(9) if gn[i_]) or "无"
-                        gained_items.append(f"第{st_+1}步 Lv{lv_n} 原{co}→改用{cn}升({g_txt}, +{sc_n}分)")
-                        exam_loss_w += sc_n
-                        exam_loss_pts += sum(gn)
-                    if ao == "升级":
-                        lv_o += 1
-                    if an == "升级":
-                        lv_n += 1
-
-                # 转职保底差并入升级纯能力差
-                new_fl_lifts = p.floor_lifts(new_acts)
-                new_fl_g = [0] * 9
-                for ls_ in new_fl_lifts.values():
-                    for i_, o_, n_ in ls_:
-                        new_fl_g[i_] += n_ - o_
-                fl_diff = [new_fl_g[i_] - base_fl_g[i_] for i_ in range(9)]
-                up_diff_vec = [same_up_diff[i_] + fl_diff[i_] for i_ in range(9)]
-                up_diff_w = sum(up_diff_vec[i_] * p.weights[i_] for i_ in range(9))
-                up_diff_txt = "、".join(f"{STATS[i_]}{up_diff_vec[i_]:+d}" for i_ in range(9) if up_diff_vec[i_]) or "无能力差"
-
-                new_ups = sum(1 for a_, _ in new_acts if a_ == "升级")
-                levels_lost = base_ups - new_ups
-                if not lost_items and not gained_items:
-                    exam_loss_txt = "0 消耗（未改变升级乱数）"
-                else:
-                    parts_l = []
-                    if levels_lost > 0:
-                        parts_l.append(f"少升 {levels_lost} 级")
-                    elif levels_lost < 0:
-                        parts_l.append(f"多升 {-levels_lost} 级")
-                    else:
-                        parts_l.append("同升级数（乱数置换）")
-                    parts_l.extend(lost_items + gained_items)
-                    exam_loss_txt = "；".join(parts_l)
-
-                dg = [(g_new[i_] + new_fl_g[i_]) - (g_old[i_] + base_fl_g[i_]) for i_ in range(9)]
-                pts_r = "、".join(f"{STATS[i_]}{dg[i_]:+d}" for i_ in range(9) if dg[i_]) or "能力一样"
-
-                raw_req = R.exam_req(name, cls_)
-                tr_ranks = raw_req[1] if raw_req else 0
-                tr_skills = R.train_need(name, cls_)
-                tr_text = "、".join(tr_skills) if tr_skills else "已达标（0 段）"
-
-                net_new = p.plan_net(new_acts, new_total, new_gold)
-                # 若旧规划器未将 P1/P2 训练成本计入 p.exam_train_ranks，这里也补算真实训练成本用于排序与展示
-                already_counted_tr = (getattr(p, "exam_train_ranks", {}) or {}).get(cls_, 0)
-                extra_uncounted_tr = max(0, tr_ranks - already_counted_tr)
-                dnet_raw = round(net_new - base_net, 1)
-                dnet_real = round(dnet_raw - extra_uncounted_tr * p.TRAIN_PTS_PER_RANK, 1)
-
-                if dnet_real > 0:
-                    rec_lv, rec_rk = "推荐", 3
-                elif up_diff_w > 0 and dnet_real >= -10 and tr_ranks <= 2:
-                    rec_lv, rec_rk = "可考虑", 2
-                else:
-                    rec_lv, rec_rk = "不推荐", 1
-
-                from compare import comparison_fields
-                lbl_v = f"改考{cls_}替{replaces}" if replaces else f"多考{cls_}"
-                cf_v = comparison_fields(p, new_acts, base_acts, lbl_v, "现路线")
-
-                return {
-                    "cls": cls_,
-                    "replaces": replaces,
-                    "endBase": p.level + base_ups,
-                    "endNew": p.level + new_ups,
-                    "total": new_total,
-                    "gold": new_gold,
-                    "dgold": new_gold - plan.gold,
-                    "net": round(net_new, 1),
-                    "dsc": new_total - plan.total,
-                    "dnet": dnet_raw,
-                    "dnetReal": dnet_real,
-                    "used": used_,
-                    "usedStrict": ub_["strict"],
-                    "usedTied": ub_["tied"],
-                    "diff": pts_r,
-                    "dpts": sum(dg),
-                    "upDiff": up_diff_txt,
-                    "upDiffPts": sum(up_diff_vec),
-                    "upDiffW": up_diff_w,
-                    "levelsLost": levels_lost,
-                    "examLoss": exam_loss_txt,
-                    "examLossW": exam_loss_w,
-                    "trainRanks": tr_ranks,
-                    "trainSkills": tr_skills,
-                    "trainText": tr_text,
-                    "recLevel": rec_lv,
-                    "_recRk": rec_rk,
-                    **cf_v,
-                }
-
-            mid_candidates = [x for x in p.exam_options if _TIER_RANK.get(_TIER.get(x, ""), 0) == 2 and x not in tg]
-            mg = []
-            sv_budget = getattr(p, "seed_budget", None)
-            p.seed_budget = len(base_acts)
-            try:
-                for cls in mid_candidates:
-                    r = p.rule_run(tg + [cls], (cls,))
-                    if r is None or not any(a == "升级" and x == cls for a, x in r[0]):
-                        continue
-                    mg.append(_analyze_variant(cls, list(r[0]), r[2], r[3]))
-                mg.sort(key=lambda x: (-x["_recRk"], -x["dnetReal"], x["trainRanks"], -x["upDiffW"]))
-                for row_ in mg:
-                    row_.pop("_recRk", None)
-                c["midGain"] = mg[:8]
-
-                # 替换当前单中级对比（例如杨界：只考牧师 vs 只考萨满巫师，不额外多考一场）
-                alt_mid = []
-                if len(tg) == 1 and _TIER_RANK.get(_TIER.get(tg[0], ""), 0) == 2:
-                    base_mid = tg[0]
-                    sv_ea = getattr(p, "exam_at", None)
-                    try:
-                        for cls in mid_candidates:
-                            p.exam_at = {k_: cls for k_, v_ in (sv_ea or {}).items() if v_ == base_mid} or None
-                            r = p.rule_run([cls], (cls,))
-                            if r is None or ("考试", cls) not in r[0]:
-                                p.exam_at = None
-                                r = p.rule_run([cls], (cls,))
-                            if r is None or ("考试", cls) not in r[0]:
-                                continue
-                            alt_mid.append(_analyze_variant(cls, list(r[0]), r[2], r[3], replaces=base_mid))
-                    finally:
-                        p.exam_at = sv_ea
-                    alt_mid.sort(key=lambda x: (-x["dnetReal"], x["trainRanks"], -x["dsc"]))
-                    for row_ in alt_mid:
-                        row_.pop("_recRk", None)
-                c["altMid"] = alt_mid[:6]
-            finally:
-                p.seed_budget = sv_budget
-
-            c["planGold"], c["planNet"], c["targets"], c["gpp"] = plan.gold, round(base_net, 1), tg, round(gpp, 1)
-            c["examWarn"] = plan.exams > 4
-            c["p0"] = name in R.P0
-
-            bal = []
-            for r in plan.rows:
-                note = getattr(r, "balance_note", "")
-                if not note:
-                    continue
-                m = re.search(r"均衡：(.*)，所以用(\S+?)换(\S+?)（多 (.*?)、少 (.*?)）", note)
-                if m:
-                    why, pick, orig, more, less = m.groups()
-                    s1, s0 = p.result(r.step, r.level_from, pick)[0], p.result(r.step, r.level_from, orig)[0]
-                    bal.append({
-                        "lv": f"Lv{r.level_from}→{r.level_from + 1}",
-                        "pick": pick,
-                        "orig": orig,
-                        "more": more,
-                        "less": less,
-                        "why": why,
-                        "dsc": s1 - s0,
-                    })
-            c["balance"] = bal
-
-            cur_cls = next(
+            cur_cls_in = next(
                 (st["cls"] for st in reversed(c["steps"]) if st["src"] == "record" and not st["exam"] and st["cls"]),
                 shot.get("class"),
             )
-            stay = [0] * 9
-            for i in range(p.n_seeds):
-                _, g = p.result(i, p.level + i, cur_cls)
-                stay = [a + b for a, b in zip(stay, g)]
-            p0 = plans[0] if plans[0] is not None and plans[0].total > 0 else None
-            best0 = None
-            if p0:
-                best0 = [0] * 9
-                for r in p0.rows:
-                    if r.action == "升级":
-                        best0 = [a + b for a, b in zip(best0, r.gains)]
-
-            seg: list[list[Any]] = []
-            lv2 = p.level
-            train_map_c = getattr(p, "exam_train", {}) or {}
-            for r in plan.rows:
-                if r.action == "升级":
-                    if seg and seg[-1][0] == "up" and seg[-1][1] == r.cls:
-                        seg[-1][3] = lv2 + 1
-                    else:
-                        seg.append(["up", r.cls, lv2, lv2 + 1])
-                    lv2 += 1
-                else:
-                    real = r.cls in R.EXAM_OPTIONS[name]
-                    pc = p.exam_pct(r.cls, lv2) if real else None
-                    roll_seg = round(p.exam_value(r.step), 2)
-                    sk_seg = _exam_skill_details(p, r.cls, lv2, roll=roll_seg) if real else None
-                    seg.append([
-                        "exam",
-                        r.cls if real else "",
-                        roll_seg,
-                        pc,
-                        sk_seg["curPct"] if sk_seg else None,
-                        list(train_map_c.get(r.cls) or []) if real else [],
-                    ])
-
-            have_, lv_, rows_ = list(R.OWNED[name]), p.level, []
-            for r in plan.rows:
-                rows_.append((r, lv_, list(have_)))
-                if r.action == "升级":
-                    lv_ += 1
-                elif r.cls in R.EXAM_OPTIONS[name] and r.cls not in have_:
-                    have_.append(r.cls)
-            for x in seg:
-                if x[0] != "exam" or not x[1]:
-                    continue
-                cls_ = x[1]
-                cur_p_seg, tr_seg = x[4], x[5]
-                del x[4:6]
-                n_use, dg, dsc = 0, [0] * 9, 0
-                for r, lvr, hv in rows_:
-                    if r.action == "升级" and r.cls == cls_:
-                        alts = [k_ for k_ in hv if k_ != cls_]
-                        if not alts:
-                            continue
-                        alt = max(alts, key=lambda k_: p.result(r.step, lvr, k_)[0])
-                        ga = p.result(r.step, lvr, alt)[1]
-                        n_use += 1
-                        dg = [u + v - w_ for u, v, w_ in zip(dg, r.gains, ga)]
-                        dsc += r.score - p.result(r.step, lvr, alt)[0]
-                ub_seg = p.class_usage_breakdown(plan.raw_actions, cls_)
-                txt = "、".join(f"{STATS[i]}{dg[i]:+d}" for i in range(9) if dg[i]) or "能力一样"
-                x.extend([n_use, txt, dsc, ub_seg["strict"], ub_seg["tied"], cur_p_seg, tr_seg])
-            use_info = {x[1]: x[4:9] for x in seg if x[0] == "exam" and x[1] and len(x) > 4}
-
-            # 为 reasons_map 中每场考试与时机对比补充当前不练成功率 curPct（不改动 reasons.json 源文件）
             rm_entry = reasons_map.get(name)
-            if isinstance(rm_entry, dict):
-                rt_entry = rm_entry.get("route")
-                if isinstance(rt_entry, dict):
-                    for ex_r in rt_entry.get("exams") or []:
-                        if ex_r.get("cls") and ex_r.get("lv") is not None:
-                            sk_r = _exam_skill_details(p, ex_r["cls"], ex_r["lv"], roll=ex_r.get("roll"))
-                            if sk_r:
-                                ex_r["curPct"] = sk_r["curPct"]
-                            for tm_r in ex_r.get("timing") or []:
-                                if tm_r.get("lv") is not None:
-                                    sk_t = _exam_skill_details(p, ex_r["cls"], tm_r["lv"], roll=tm_r.get("roll"))
-                                    if sk_t:
-                                        tm_r["curPct"] = sk_t["curPct"]
-
-            c["route"] = seg
-            c["trend"] = {"cur": cur_cls, "n": p.n_seeds, "stay": stay, "best0": best0}
-            c["planTotal"] = plan.total
-            c["tier"] = R.tier_of(name)
-            c["str0"] = p.str_start
-
-            have = list(R.OWNED[name])
-            raw_cur = list(p.raw_stats) if getattr(p, "raw_stats", None) else None
-            floors_map = getattr(p, "floors", None) or {}
-            lv = p.level
-            for r in plan.rows:
-                exam = r.action != "升级"
-                adv_step = list(R.ADV_CLASSES.get(name, [])) if lv >= 35 else []
-                pool = list(dict.fromkeys(have + list(R.EXAM_OPTIONS[name]) + adv_step))
-                opts = grouped_options(name, p.seed_at(r.step), lv, pool, have, w)
-                have_before = list(have)
-                if exam and r.cls in R.EXAM_OPTIONS[name] and r.cls not in have:
-                    have.append(r.cls)
-                pct = p.exam_pct(r.cls, lv) if exam and r.cls in R.EXAM_OPTIONS[name] else None
-                roll_v = round(p.exam_value(r.step), 2)
-                sk_det = (
-                    _exam_skill_details(p, r.cls, lv, roll=roll_v)
-                    if exam and r.cls in R.EXAM_OPTIONS[name]
-                    else None
-                )
-                routes = step_routes(name, p, r.step, lv, have_before)
-                pf_step = None
-                if raw_cur is not None and hasattr(p, "promo_floor_vs_level"):
-                    pf_raw = p.promo_floor_vs_level(
-                        r.step, lv, raw_cur, have_before, level_cls=(None if exam else r.cls)
-                    )
-                    if pf_raw["candidates"] or exam or roll_v < 5.0:
-                        pf_step = {
-                            "levelCls": pf_raw["levelCls"],
-                            "levelPts": pf_raw["levelPts"],
-                            "levelW": pf_raw["levelW"],
-                            "hasHigher": pf_raw["hasHigher"],
-                            "hasPassableHigher": pf_raw["hasPassableHigher"],
-                            "candidates": [
-                                {
-                                    "cls": x["cls"],
-                                    "tier": x["tier"],
-                                    "floorStats": x["floorStats"],
-                                    "floorPts": x["floorPts"],
-                                    "floorW": x["floorW"],
-                                    "diffPts": x["diffPts"],
-                                    "diffW": x["diffW"],
-                                    "higherThanLevel": x["higherThanLevel"],
-                                    "canPass": x["canPass"],
-                                    "pct": x["pct"],
-                                }
-                                for x in pf_raw["candidates"]
-                            ],
-                        }
-                c["steps"].append({
-                    "routes": routes,
-                    "key": str(r.step + 1),
-                    "src": "plan",
-                    "exam": exam,
-                    "pct": pct,
-                    "curPct": sk_det["curPct"] if sk_det else None,
-                    "minTrainRanks": sk_det["minTrainRanks"] if sk_det else None,
-                    "minPassPct": sk_det["minPassPct"] if sk_det else None,
-                    "minReqText": sk_det["minReqText"] if sk_det else None,
-                    "cls": r.cls if (not exam or r.cls in R.EXAM_OPTIONS[name]) else "",
-                    "frm": lv if not exam else None,
-                    "gains": gain_names(r.gains) if not exam else [],
-                    "cnt": sum(r.gains) if not exam else 0,
-                    "score": r.score if not exam else 0,
-                    "note": "；".join(x for x in (r.balance_note, r.str_note) if x),
-                    "opts": opts,
-                    "ownedAfter": list(have),
-                    "roll": roll_v,
-                    "use": use_info.get(r.cls) if exam else None,
-                    "train": (getattr(p, "exam_train", {}) or {}).get(r.cls) if exam else None,
-                    "trainOk": bool(
-                        R.TRAIN_ALLOWED[R.tier_of(name)]
-                        or r.cls == getattr(p, "mid_trained", None)
-                        or (getattr(p, "exam_train_ranks", {}) or {}).get(r.cls)
-                    ),
-                    "trainLv": lv if exam else None,
-                    "skillSummary": sk_det["skillSummary"] if sk_det else None,
-                    "floor": [f"{a} {x}→{v}" for a, x, v in (r.floor or [])] if exam else None,
-                    "promoFloorVsLevel": pf_step,
-                    "skipCls": r.skip_class if exam else None,
-                    "skipFail": r.skip_fail if exam else None,
-                    "skipLeft": r.skip_left if exam else None,
-                    "skipNone": bool(r.skip_none) if exam else False,
-                    "renown": (getattr(p, "renown_req", {}) or {}).get(r.cls) if exam else None,
-                    "eq": (
-                        sorted(
-                            [
-                                k_
-                                for k_ in have_before
-                                if list(level_up(p.seed_at(r.step), R.data.growth(name, k_, lv), 2).gains) == list(r.gains)
-                            ],
-                            key=lambda k_: (0 if k_ == r.cls else 1, -_TIER_RANK.get(_TIER.get(k_, ""), 0)),
-                        )
-                        if not exam
-                        else None
-                    ),
-                })
-                if not exam:
-                    if raw_cur is not None:
-                        raw_cur = [a + b for a, b in zip(raw_cur, r.gains)]
-                    lv += 1
-                elif raw_cur is not None and r.cls in floors_map:
-                    fl_vec = floors_map[r.cls]
-                    for i in range(9):
-                        if fl_vec[i] > raw_cur[i]:
-                            raw_cur[i] = fl_vec[i]
-
-            used = {r.cls for r in plan.rows if r.action == "升级"}
-            c["trainPlan"] = [
-                {
-                    "key": s_["key"],
-                    "lv": s_["trainLv"],
-                    "cls": s_["cls"],
-                    "train": s_["train"],
-                    "ranks": (getattr(p, "exam_train_ranks", {}) or {}).get(s_["cls"], 0),
-                }
-                for s_ in c["steps"]
-                if s_.get("src") == "plan" and s_["exam"] and s_.get("train") and s_["trainOk"] and (s_["cls"] in used or bool(s_.get("floor")))
-            ]
+            rm_spec = _reasons_exams_spec(rm_entry)
+            cached_plan = rng_cache.cached_char_build(
+                "route_char_plan",
+                name,
+                _SERVICE_CACHE_CODE_FILES,
+                lambda _n=name, _w=w, _cc=cur_cls_in, _rs=rm_spec: _build_owned_char_plan_uncached(
+                    _n, _w, _cc, _rs, precomputed_baselines
+                ),
+                extra_inputs={"curCls": cur_cls_in, "rmSpec": rm_spec},
+            )
+            c.update(cached_plan["fields"])
+            c["steps"].extend(cached_plan["planSteps"])
+            _apply_reasons_cur_pct(rm_entry, cached_plan.get("reasonsCurPct") or [])
 
         # 3) 合并档案、期望、长线、Lv45、攻略与长期选择
         if name in plan45_map:
@@ -861,6 +935,11 @@ def build_route_data() -> dict[str, Any]:
         "rosterMounts": roster_mounts,
     }
 
+    with timing.timed("route.growthAudit"):
+        growth_audit = build_growth_audit_data()
+    with timing.timed("route.routeProposals"):
+        route_proposals = build_route_proposals(precomputed_baselines=precomputed_baselines)
+
     return {
         "module": "route",
         "schemaVersion": 2,
@@ -869,9 +948,9 @@ def build_route_data() -> dict[str, Any]:
         "rulesMeta": build_rules_meta(cfg, tiers_data),
         "chars": chars,
         "stargaze": stargaze_payload,
-        "growthAudit": build_growth_audit_data(),
+        "growthAudit": growth_audit,
         "options": options_map,
         "reasons": reasons_map,
         "decisions": decisions,
-        "routeProposals": build_route_proposals(),
+        "routeProposals": route_proposals,
     }

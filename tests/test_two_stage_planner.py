@@ -67,24 +67,25 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(res.best.breakdown.train_ranks, 0)
 
     def test_urtand_lv19_wins_with_sl_warning_and_safe_fallback(self):
+        # 2026-12-14 乌尔坦德已在实机 Lv19 考过牧师（seed_index 5→6，owned 含牧师），后续到 Lv36 无需再考新职业
         p, tier = prepare_goal_first_planner("乌尔坦德")
-        pol = DEFAULT_TIER_POLICIES[tier]
-        # 2026-12-12 乌尔坦德已升至 Lv19（seed_index 4→5），原 Lv19 / Lv21 考位顺移为 step 0 / step 2
-        ev_lv19 = simulate_fixed_exams(p, {0: "牧师"}, pol, ("牧师",))
-        ev_lv21 = simulate_fixed_exams(p, {2: "牧师"}, pol, ("牧师",))
-        self.assertIsNotNone(ev_lv19)
-        self.assertIsNotNone(ev_lv21)
-        diff19 = compare_timing_interval(p, "牧师", ev_lv19, ev_lv21, pol)
-        self.assertEqual(diff19.post_carryover_pts, 0)
-        self.assertTrue(diff19.needs_sl_test)
-
+        self.assertIn("牧师", p.owned)
         res = plan_two_stage(p, tier)
-        self.assertEqual(res.best.exam_at, {0: "牧师"})
-        self.assertEqual(res.best.breakdown.raw_points, 77)
-        self.assertEqual(len(res.best.sl_warnings), 1)
-        self.assertIsNotNone(res.safe_fallback)
-        self.assertEqual(res.safe_fallback.sl_warnings, ())
-        self.assertGreater(res.safe_fallback.breakdown.pure_stat_score, 220)
+        self.assertEqual(res.best.exam_at, {})
+        self.assertEqual(res.best.breakdown.raw_points, 82)
+        self.assertEqual(res.best.breakdown.gold, 0)
+
+        # 同时使用实机诺克裘拉 Lv22 考弓箭手（0 训练估 18% vs 判定 14.55%，余量 3.45%）守卫 SL 警告与区间比较机制
+        p_noc, t_noc = prepare_goal_first_planner("诺克裘拉")
+        pol_noc = DEFAULT_TIER_POLICIES[t_noc]
+        p_noc.exam_req = dict(p_noc.exam_req, **{"弓箭手": (20, 3)})
+        ev_s1 = simulate_fixed_exams(p_noc, {1: "弓箭手"}, pol_noc, ("弓箭手",))
+        ev_s4 = simulate_fixed_exams(p_noc, {4: "弓箭手"}, pol_noc, ("弓箭手",))
+        self.assertIsNotNone(ev_s1)
+        self.assertIsNotNone(ev_s4)
+        self.assertGreaterEqual(len(ev_s1.sl_warnings), 1)
+        diff_sl = compare_timing_interval(p_noc, "弓箭手", ev_s1, ev_s4, pol_noc)
+        self.assertTrue(diff_sl.needs_sl_test)
 
     def test_no_skip_seeds_removed_dietrich_and_io_work_cleanly(self):
         # 策略参数约束：精通不计入虚拟加权分，P2 提高额外职业边际门槛省金币与时间
@@ -123,12 +124,12 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(r_es.best.breakdown.skips, 2)
         self.assertEqual(r_es.best.breakdown.net_without_mastery, 204.0)
 
-        # 法毕欧（2026-12-12 推进至 Lv22，seed_index 13→14）：不强制提前考完必须多级使用，保留窗口末尾最优解能力
+        # 法毕欧（2026-12-14 已在实机 Lv22 考过萨满巫师，seed_index 14→15）：后续不再需要额外中级考试
         p_fb, t_fb = prepare_goal_first_planner("法毕欧")
+        self.assertIn("萨满巫师", p_fb.owned)
         r_fb = plan_two_stage(p_fb, t_fb)
-        self.assertEqual(r_fb.best.exam_at, {13: "萨满巫师"})
-        self.assertEqual(r_fb.best.breakdown.mastery_levels, 2)
-        self.assertEqual(r_fb.best.breakdown.pure_stat_score, 191)
+        self.assertEqual(r_fb.best.exam_at, {})
+        self.assertEqual(r_fb.best.breakdown.pure_stat_score, 194)
 
     def test_equal_level_and_seed_cap_prevents_bad_level_and_cherry_pick_bias(self):
         from modules.route.choice_builder import build_route_proposals
@@ -149,14 +150,14 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
                     f"{pr['name']} {opt['id']} 消耗乱数超上限: {opt['seedsUsed']} > {opt['baselineSeedsUsed']}",
                 )
 
-        # 艾丝梅拉尔达、米迦艾拉、杨界与新入队哥莱亚斯均与基准新旧一致
+        # 艾丝梅拉尔达、米迦艾拉、杨界与哥莱亚斯均与基准新旧一致
         self.assertEqual(by_name["艾丝梅拉尔达"]["status"], "identical")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["status"], "identical")
-        self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手")
+        self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
         self.assertEqual(by_name["杨界"]["status"], "identical")
-        self.assertEqual(by_name["杨界"]["options"][0]["title"], "Lv25 考重装步兵")
-        self.assertEqual(by_name["杨界"]["options"][0]["net"], 151.0)
+        self.assertEqual(by_name["杨界"]["options"][0]["title"], "不考新职业")
+        self.assertEqual(by_name["杨界"]["options"][0]["net"], 186.0)
         self.assertEqual(by_name["哥莱亚斯"]["status"], "identical")
         self.assertEqual(by_name["哥莱亚斯"]["options"][0]["title"], "不考新职业")
 

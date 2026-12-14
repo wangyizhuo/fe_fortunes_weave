@@ -132,11 +132,12 @@
     return { add, cnt, sc: sc + tg, tg, lv };
   }
 
-  function findDecisions(chars, prog, infoMap, focus) {
+  function findDecisions(chars, prog, infoMap, focus, walkFn) {
     const out = [];
+    const doWalk = typeof walkFn === "function" ? walkFn : (c => walk(c, prog, infoMap));
     for (const c of chars || []) {
       if (focus && U.slug(c) !== focus) continue;
-      const w = walk(c, prog, infoMap);
+      const w = doWalk(c);
       for (const row of w.rows) {
         const s = row.s;
         if (s.src !== "plan" || s.exam || row.done || !s.opts || !s.opts.length) continue;
@@ -669,10 +670,11 @@
     return out;
   }
 
-  function summarizeNextActions(chars, prog, infoMap) {
+  function summarizeNextActions(chars, prog, infoMap, walkFn) {
     const ordered = sortCharsByTier(chars);
+    const doWalk = typeof walkFn === "function" ? walkFn : (c => walk(c, prog, infoMap));
     return ordered.map(c => {
-      const w = walk(c, prog, infoMap);
+      const w = doWalk(c);
       const nx = w.rows.filter(r => !r.done);
       const doneKeys = new Set(w.rows.filter(r => r.done).map(r => r.s.key));
       const curLv = w.ci.level ?? c.level ?? null;
@@ -1284,10 +1286,11 @@
     const o = opts || {};
     const classTierMap = o.classTierMap || {};
     const pg = { ...DEFAULT_PERMIT_GOLD, ...(o.permitGold || {}) };
+    const doWalk = typeof o.walkFn === "function" ? o.walkFn : (c => walk(c, prog, infoMap));
     const entries = [];
     const reservedAdv = [];
     for (const c of chars || []) {
-      const w = walk(c, prog, infoMap);
+      const w = doWalk(c);
       let planLv = c.steps && c.steps.length ? (c.steps[0].frm ?? c.planFrom) : c.level;
       const planOwned = new Set(c.owned || []);
       for (let i = 0; i < (c.steps || []).length; i++) {

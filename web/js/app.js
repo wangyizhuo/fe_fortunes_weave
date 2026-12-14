@@ -47,12 +47,32 @@
     return "route";
   }
 
+  const PERF_MOD = root.FE && root.FE.perfLogic;
+  const perfNow = () => (typeof performance !== "undefined" && performance.now ? performance.now() : Date.now());
+  const perfMark = name => {
+    if (perfCol) perfCol.mark(name, perfNow());
+    try {
+      if (typeof performance !== "undefined" && performance.mark) performance.mark("fe:" + name);
+    } catch (_) { /* ignore */ }
+  };
+  const perfCol = PERF_MOD ? PERF_MOD.createCollector({ startedAt: perfNow() }) : null;
+  let firstRenderRecorded = false;
+  if (perfCol) {
+    root.__FE_PERF__ = {
+      report: budgets => perfCol.report(budgets),
+      snapshot: () => perfCol.snapshot(),
+      reset: () => perfCol.reset(perfNow()),
+    };
+  }
+
   function refreshRegistry() {
+    perfMark("registryStart");
     ENTITY_REGISTRY = LL.buildEntityRegistry({
       classes: (DATA.classes && DATA.classes.classes) || [],
       skills: (DATA.skills && DATA.skills.skills) || [],
       characters: (DATA.skills && DATA.skills.characters) || [],
     });
+    perfMark("registryReady");
   }
 
   function loadBundleScript() {
@@ -67,18 +87,51 @@
   }
 
   async function loadModuleData() {
+    perfMark("fetchStart");
     const fetchJson = async url => {
       let lastErr = null;
+      const shortName = url.split("/").pop() || url;
       for (let attempt = 0; attempt < 2; attempt++) {
+        const tFetch0 = perfNow();
         try {
           const r = await fetch(url, { cache: "no-cache" });
           if (!r.ok) throw new Error(`HTTP ${r.status}: ${url}`);
-          return await r.json();
+          const text = await r.text();
+          const tFetch1 = perfNow();
+          const parsed = JSON.parse(text);
+          const tParse1 = perfNow();
+          if (perfCol) {
+            let transferBytes = 0;
+            let fromCache = false;
+            try {
+              const absUrl = new URL(url, location.href).href;
+              const entries = performance.getEntriesByName ? performance.getEntriesByName(absUrl) : [];
+              const lastEnt = entries && entries.length ? entries[entries.length - 1] : null;
+              if (lastEnt) {
+                transferBytes = Number(lastEnt.transferSize) || 0;
+                fromCache = transferBytes === 0 && Number(lastEnt.decodedBodySize) > 0;
+              }
+            } catch (_) { /* ignore */ }
+            const decodedBytes = typeof TextEncoder !== "undefined" ? new TextEncoder().encode(text).length : text.length;
+            perfCol.recordFetch({
+              name: shortName,
+              url,
+              fetchMs: tFetch1 - tFetch0,
+              parseMs: tParse1 - tFetch1,
+              totalMs: tParse1 - tFetch0,
+              transferBytes: transferBytes || decodedBytes,
+              decodedBytes,
+              ok: true,
+              fromCache,
+            });
+          }
+          return parsed;
         } catch (err) {
           lastErr = err;
           if (attempt === 0) await new Promise(res => setTimeout(res, 150));
         }
       }
+      if (perfCol) perfCol.recordFetch({ name: shortName, url, ok: false });
       throw lastErr;
     };
     if (location.protocol === "http:" || location.protocol === "https:") {
@@ -92,6 +145,7 @@
           fetchJson("./data/skills.json"),
           fetchJson("./data/route.json"),
         ]);
+        perfMark("dataReady");
         MANIFEST = manifest;
         DATA = { affinity, items, explore, classes, skills, route };
         refreshRegistry();
@@ -99,6 +153,7 @@
       } catch (err) {
         const b = await loadBundleScript().catch(() => null);
         if (b) {
+          perfMark("dataReady");
           MANIFEST = b.manifest;
           DATA = b;
           refreshRegistry();
@@ -109,6 +164,7 @@
     }
     const b = await loadBundleScript().catch(() => null);
     if (b) {
+      perfMark("dataReady");
       MANIFEST = b.manifest;
       DATA = b;
       refreshRegistry();
@@ -252,6 +308,7 @@
       skillsData: DATA.skills,
     };
 
+    const tRender0 = perfNow();
     let html = "";
     if (view === "meal") html = V.renderAffinityView(DATA.affinity, store.state, ctx);
     else if (view === "items") html = V.renderItemsView(DATA.items, store.state, ctx);
@@ -267,11 +324,14 @@
       html = V.renderStargazeView(DATA.route, store.state, sgCtrl ? sgCtrl.state : {});
     } else html = V.renderRouteView(view, DATA.route, store.state, ctx);
 
-    const viewEl = document.getElementById("view");
-    viewEl.innerHTML =
+    const fullHtml =
       PM.renderGlobalPlanModeBar(view, store.state)
       + html
       + PM.renderFloatingComposer(view, store.state);
+    const tDom0 = perfNow();
+
+    const viewEl = document.getElementById("view");
+    viewEl.innerHTML = fullHtml;
     lastRenderedView = view;
 
     const inOfflinePanel = document.activeElement && document.activeElement.closest && document.activeElement.closest("#offlinePanel");
@@ -280,13 +340,19 @@
     if (openedChars.length) {
       const ocSet = new Set(openedChars);
       document.querySelectorAll("#view details.char[id]").forEach(d => {
-        if (ocSet.has(d.id)) d.open = true;
+        if (ocSet.has(d.id)) {
+          d.open = true;
+          if (V.hydrateLazyIn) V.hydrateLazyIn(d);
+        }
       });
     }
 
     document.querySelectorAll("#view details.more").forEach((d, i) => {
       d.dataset.keep = (d.closest("[data-key]")?.dataset.key || "") + (d.closest("[data-slug]")?.dataset.slug || "") + i;
-      if (opened.includes(d.dataset.keep)) d.open = true;
+      if (opened.includes(d.dataset.keep)) {
+        d.open = true;
+        if (V.hydrateLazyIn) V.hydrateLazyIn(d);
+      }
     });
 
     // 恢复「显示已经走过的步」(.sd) 勾选态；若存在对已完成行的待确认切换，也强制保持显示以免确认框被隐藏
@@ -362,6 +428,24 @@
       if (box) box.focus({ preventScroll: true });
     } else {
       scrollTo(0, y);
+    }
+
+    if (perfCol) {
+      const tRender1 = perfNow();
+      perfCol.recordRender({
+        view,
+        domain: dom,
+        computeMs: tDom0 - tRender0,
+        domMs: tRender1 - tDom0,
+        totalMs: tRender1 - tRender0,
+        htmlBytes: fullHtml.length * 2,
+        domNodes: viewEl.getElementsByTagName("*").length,
+        ts: tRender1,
+      });
+      if (!firstRenderRecorded) {
+        firstRenderRecorded = true;
+        perfMark("firstRenderDone");
+      }
     }
   }
 
@@ -451,6 +535,12 @@
     });
 
     const viewEl = document.getElementById("view");
+    viewEl.addEventListener("toggle", ev => {
+      const det = ev.target;
+      if (det && det.tagName === "DETAILS" && det.open && root.FE.views && root.FE.views.hydrateLazyIn) {
+        root.FE.views.hydrateLazyIn(det);
+      }
+    }, true);
 
     // 绑定 Plan Mode 批注控制器（快捷键 / 工具栏 / 划词弹窗）
     pmController = PM.bindPlanModeEvents({
@@ -1759,6 +1849,7 @@
   }
 
   async function boot() {
+    perfMark("bootStart");
     bindEvents();
     offlineCtrl = root.FE && root.FE.ui && root.FE.ui.offline
       ? root.FE.ui.offline.init({
@@ -1776,13 +1867,16 @@
     try {
       await loadModuleData();
       if (offlineCtrl) offlineCtrl.render();
+      store.loadLocal();
+      const shotKey = (DATA.route && DATA.route.rulesMeta && DATA.route.rulesMeta.shotKey) || "";
+      store.reconcileSnapshot((DATA.route && DATA.route.chars) || [], shotKey);
       store.loadFocus((DATA.route && DATA.route.chars) || []);
       setViewFromHash();
-      await store.initSync();
-      const shotKey = (DATA.route && DATA.route.rulesMeta && DATA.route.rulesMeta.shotKey) || "";
-      if (store.reconcileSnapshot((DATA.route && DATA.route.chars) || [], shotKey)) {
+      await store.initSync({ skipLocalRender: true });
+      if (store.state.db && store.reconcileSnapshot((DATA.route && DATA.route.chars) || [], shotKey)) {
         render();
       }
+      perfMark("bootDone");
     } catch (err) {
       setStatus("加载失败", "warn");
       document.getElementById("view").innerHTML = `<section class="alerts"><h2>数据加载失败</h2><p class="txt">${U.esc(err && err.message ? err.message : String(err))}</p></section>`;

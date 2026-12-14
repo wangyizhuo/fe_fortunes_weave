@@ -55,12 +55,6 @@
       tone: "muted",
     },
     {
-      key: "cycle23",
-      title: "🔁 路线顺序门槛 2 / 3 追加支线（共 23 个 · 1 线不出现）",
-      subtitle: "仅在通关至少 1 条主角线第 1 部后，第 2/3 条主角线起（且前置支线已自动完成继承）才会刷出；第 1 条主角线不会出现（含旅舍鱼酱与曼达朗商会虫珍珠系列）",
-      tone: "muted",
-    },
-    {
       key: "part3",
       title: "🌟 第 3 部「救世篇」全 15 个支线（全部留至第 6 区分）",
       subtitle: "六大神殿委托与神将级上级职业解锁密切相关，均不卡当区分",
@@ -73,10 +67,13 @@
     { key: "all_p1", label: "📋 迪线1线全览" },
     { key: "challenge", label: "⚔ 9张挑战书" },
     { key: "recruit", label: "🤝 10个招募支线" },
-    { key: "cycle23", label: "🔁 仅第2/3线起" },
     { key: "part3", label: "🌟 第3部救世篇" },
-    { key: "all", label: "🌐 全部" },
+    { key: "all", label: "🌐 1线+救世全部" },
   ];
+
+  function isFirstRouteVisible(q) {
+    return Boolean(q) && Number(q.cycle || 0) === 0;
+  }
 
   function isQuestDone(q, doneMap) {
     if (!q || !q.id) return false;
@@ -89,12 +86,14 @@
 
   function matchesScope(q, scope) {
     const sc = scope || "active";
+    // 第 2/3 线才出现的追加支线（cycle > 0）严禁出现在第 1 线任何常规视图与搜索中
+    if (sc === "cycle23") return q.part === 1 && Number(q.cycle || 0) > 0;
+    if (!isFirstRouteVisible(q)) return false;
     if (sc === "all") return true;
     if (sc === "part3") return q.part === 3 || q.group === "part3";
-    if (sc === "cycle23") return q.part === 1 && Number(q.cycle || 0) > 0;
     if (sc === "challenge") return q.group === "challenge";
     if (sc === "recruit") return q.group === "recruit";
-    if (sc === "all_p1") return q.part === 1 && Number(q.cycle || 0) === 0;
+    if (sc === "all_p1") return q.part === 1;
     if (sc === "active") {
       if (q.group === "urgent_919" || q.group === "urgent_1004" || q.group === "ch9_later") return true;
       if (q.group === "challenge" && q.renownMet !== false) return true;
@@ -167,6 +166,8 @@
 
   function summarizeSidequests(quests, doneMap) {
     const list = Array.isArray(quests) ? quests : [];
+    const visible = list.filter(isFirstRouteVisible);
+    const hiddenCycle23Count = list.length - visible.length;
     let doneCount = 0;
     let urgent919Total = 0;
     let urgent919Todo = 0;
@@ -177,7 +178,7 @@
     let crossChapterP1 = 0;
     let sameChapterP1 = 0;
 
-    for (const q of list) {
+    for (const q of visible) {
       const done = isQuestDone(q, doneMap);
       if (done) doneCount++;
       if (q.part === 1 && q.category !== "DLC") {
@@ -197,9 +198,10 @@
     }
 
     return {
-      total: list.length,
+      total: visible.length,
+      hiddenCycle23Count,
       doneCount,
-      todoCount: list.length - doneCount,
+      todoCount: visible.length - doneCount,
       urgent919Total,
       urgent919Todo,
       urgent1004Total,
@@ -234,6 +236,7 @@
   return {
     QUEST_GROUPS,
     QUEST_SCOPES,
+    isFirstRouteVisible,
     isQuestDone,
     matchesScope,
     filterSidequests,

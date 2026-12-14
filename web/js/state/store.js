@@ -288,12 +288,14 @@
       if (!ids.length) saveLocal();
     }
 
-    async function initSync() {
+    async function initSync(opts) {
       const db = root.claude?.use ? await root.claude.use("db").catch(() => null) : null;
       state.db = db;
       if (!db) {
-        loadLocal();
-        onRender();
+        if (!(opts && opts.skipLocalRender)) {
+          loadLocal();
+          onRender();
+        }
         onStatus("本地模式 · 进度保存在当前浏览器", "on");
         return;
       }

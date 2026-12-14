@@ -22,7 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import lru_cache
 
-from fe_growth import STATS, GrowthData, level_up, next_seed, exam_roll
+from fe_growth import STATS, GrowthData, level_up, level_up_gains, next_seed, exam_roll
 import timing
 
 
@@ -137,11 +137,35 @@ class Planner:
             rolls.append(exam_roll(self.seed_at(len(rolls))))
         return rolls[step]
 
-    @lru_cache(maxsize=None)
+    def _growth_for(self, cls, level):
+        gc = self.__dict__.get("_growth_cache")
+        if gc is None:
+            gc = self._growth_cache = {}
+        k = (cls, level)
+        g = gc.get(k)
+        if g is None:
+            g = gc[k] = tuple(self.data.growth(self.name, cls, level))
+        return g
+
     def result(self, step, level, cls):
         """第 step 步、等级 level 时用职业 cls 升级的 (得分, 加点)。"""
-        g = level_up(self.seed_at(step), self.data.growth(self.name, cls, level), self.min_stats).gains
-        return score(g, self.weights), tuple(g)
+        rc = self.__dict__.get("_res_cache")
+        if rc is None:
+            rc = self._res_cache = {}
+        k = (step, level, cls)
+        hit = rc.get(k)
+        if hit is not None:
+            return hit
+        g_vec = self._growth_for(cls, level)
+        gains = level_up_gains(self.seed_at(step), g_vec, self.min_stats)
+        w = self.weights
+        sc = (
+            gains[0] * w[0] + gains[1] * w[1] + gains[2] * w[2] + gains[3] * w[3]
+            + gains[4] * w[4] + gains[5] * w[5] + gains[6] * w[6] + gains[7] * w[7] + gains[8] * w[8]
+        )
+        out = (sc, gains)
+        rc[k] = out
+        return out
 
     def exam_value(self, step):
         """第 step 步考试的判定值（%）。"""
@@ -303,31 +327,48 @@ class Planner:
     #   这一级最好的分 < 跳过阈值 → 不升级，用这个种子转职：有「要转的职业」且这一步能过就转职，否则跳过；
     #   要转的职业（必转 + 值得转的）如果一直遇不到低分级，就在「升级分 < 该职业手形价换算的分」的第一个能过的级转。
     # 要转哪些职业：从必转出发，逐个试加候选职业，净值（加权分 − 手形金币 ÷ 每分金币）变高才加。
-    def _tie_terms(self):
-        """同分时的微小偏好（阶级高 > 必考 > tiebreak 顺序），按职业记下来；required/tiebreak 变了会重算。"""
+    def _tie_dict(self):
+        """同分时的微小偏好字典（阶级高 > 必考 > tiebreak 顺序）；required/tiebreak 变了会重算。"""
         key = (tuple(self.required), tuple(self.tiebreak))
         if self.__dict__.get("_tie_key") != key:
-            self._tie_key, cache = key, {}
-            def tie(c):
-                v = cache.get(c)
-                if v is None:
-                    v = cache[c] = 1e-6 * _TIER_RANK.get(_TIER.get(c, ""), 0) + 5e-7 * (c in self.required) - 1e-9 * self._tb(c)
-                return v
-            self._tie_fn = tie
-        return self._tie_fn
+            self._tie_key = key
+            req_set = set(self.required)
+            d = {}
+            for c in (*self.owned, *self.exam_options, *self.required):
+                d[c] = 1e-6 * _TIER_RANK.get(_TIER.get(c, ""), 0) + 5e-7 * (c in req_set) - 1e-9 * self._tb(c)
+            self._tie_map = d
+            self._tie_req_set = req_set
+        return self._tie_map
+
+    def _tie_terms(self):
+        """兼容旧调用：返回按职业查询偏好的函数。"""
+        d = self._tie_dict()
+        req_set = self._tie_req_set
+        def tie(c):
+            v = d.get(c)
+            if v is None:
+                v = d[c] = 1e-6 * _TIER_RANK.get(_TIER.get(c, ""), 0) + 5e-7 * (c in req_set) - 1e-9 * self._tb(c)
+            return v
+        return tie
 
     def _future15(self, step, lv, owned, w, cur_str):
         """跳过条件②用的「未来 15 级」每级最好分（含均衡权重和体格加分）。
-        同一组（步、等级、已有职业、权重、力量 mod 5）在一次规划里会被反复算上万次，所以记下来。"""
+        用有效成长率签名 gr_sig 替代裸 lv 做键：绝大多数职业成长率不随 lv 变化，命中率大幅提升且对战车兵/坐骑 100% 精确。"""
         str_bonus = self.str_bonus
         str_mod = (cur_str % 5) if (cur_str is not None and str_bonus) else None
         w_self = tuple(self.weights)
         use_raw_sc = (w == w_self)
-        key = (step, lv, owned, w, str_mod, str_bonus, self.min_stats)
+        gf = self._growth_for
+        gr_sig = tuple(gf(x, lv) for x in owned)
+        key = (step, owned, w, str_mod, str_bonus, self.min_stats, gr_sig)
         memo = self.__dict__.setdefault("_fut_memo", {})
         hit = memo.get(key)
         if hit is not None:
+            if timing.ENABLED:
+                timing.COUNTERS["planner._future15_hit"] += 1
             return hit
+        if timing.ENABLED:
+            timing.COUNTERS["planner._future15_miss"] += 1
         fut = []
         fs = str_mod
         res = self.result
@@ -359,6 +400,23 @@ class Planner:
         memo[key] = fut
         return fut
 
+    def _future15_avg(self, step, lv, owned, w, cur_str):
+        """缓存的未来 15 级均分，避免 _sim 内层重复 sum(fut)/len(fut)。"""
+        str_bonus = self.str_bonus
+        str_mod = (cur_str % 5) if (cur_str is not None and str_bonus) else None
+        gf = self._growth_for
+        gr_sig = tuple(gf(x, lv) for x in owned)
+        key = (step, owned, w, str_mod, str_bonus, self.min_stats, gr_sig)
+        avg_memo = self.__dict__.setdefault("_fut_avg_memo", {})
+        avg = avg_memo.get(key)
+        if avg is not None:
+            if timing.ENABLED:
+                timing.COUNTERS["planner._future15_hit"] += 1
+            return avg
+        fut = self._future15(step, lv, owned, w, cur_str)
+        avg = avg_memo[key] = sum(fut) / len(fut)
+        return avg
+
     def _sim(self, targets, t_class=None, no_level=(), need_notes=True, _ok_cache=None, _block_info=None):
         tc = dict(t_class or {})
         no_lv = set(no_level or ())
@@ -381,8 +439,11 @@ class Planner:
         rule = getattr(self, "skip_rule", None)
         nss = set(getattr(self, "no_skip_seeds", ()) or ())
         skip_take = tuple(getattr(self, "skip_take", ()) or ())
-        tie = self._tie_terms()
+        tie_map = self._tie_dict()
+        tie_get = tie_map.get
+        tie_fallback = self._tie_terms()
         res = self.result
+        fut_avg = self._future15_avg
         seed_at = self.seed_at
         w_self = tuple(self.weights)
         w_float = tuple(float(x) for x in w_self)
@@ -432,7 +493,9 @@ class Planner:
                     sc, g = res(step, lv, x)
                     g1 = g[1]
                     sb = str_bonus if (has_str and g1 and str_mod + g1 >= 5) else 0
-                    tx = tie(x)
+                    tx = tie_get(x)
+                    if tx is None:
+                        tx = tie_fallback(x)
                     rv = sc + sb
                     if rv > raw_best_s or (rv == raw_best_s and tx > raw_best_tie):
                         raw_best_s = rv
@@ -452,8 +515,7 @@ class Planner:
 
                 s_skip = raw_best_s
                 if rule:
-                    fut = self._future15(step, lv, tuple(lv_pool), w_self, cur_str)
-                    avg15 = sum(fut) / len(fut)
+                    avg15 = fut_avg(step, lv, tuple(lv_pool), w_self, cur_str)
                     c1 = s_skip <= rule_cap
                     c2 = s_skip <= avg15 * rule_pct_mul + 1e-6
                     want_skip = (c1 or c2) if rule_or else (c1 and c2)
