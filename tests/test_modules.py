@@ -436,7 +436,11 @@ class TestExploreModule(unittest.TestCase):
         self.assertGreaterEqual(len(cp["routeSegments"]), 17)
         self.assertGreaterEqual(len(cp.get("trips") or []), 7)
         self.assertEqual(sum(int(t.get("estTurns") or 0) for t in cp["trips"]), cp["freeTurns"])
-        self.assertTrue(all(s.get("travelMode") in ("teleport", "walk") and s.get("tripId") for s in cp["routeSegments"]))
+        self.assertTrue(all(s.get("travelMode") in ("teleport", "carriage", "walk") and s.get("tripId") for s in cp["routeSegments"]))
+        self.assertIsNone(
+            _re.search(r"神道之门\s*[→\->传]+\s*(卡拉|芙托娜|柯雷尔|茱拉|史米尔诺斯|欧若拉)", json.dumps(cp, ensure_ascii=False)),
+            "第 1 部迪线仅开放马兹神道之门，禁止误写其他神殿神道之门传送",
+        )
         nodes_by_id = {n["id"]: n for n in cp["mapNodes"]}
         self.assertTrue(nodes_by_id["ch9_dione"]["defaultDone"], "已完成的迪欧涅堡垒应标 defaultDone=True")
         quests_by_id = {q["id"]: q for q in cp["quests"]}

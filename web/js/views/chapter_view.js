@@ -5,7 +5,8 @@
 
   const TRAVEL_BADGE = {
     town: { icon: "🏙", label: "城内办理（0 回合）", cls: "tm-town" },
-    teleport: { icon: "🌀", label: "神道之门传送", cls: "tm-tp" },
+    teleport: { icon: "🌀", label: "马兹神道之门（0 回合免费）", cls: "tm-tp" },
+    carriage: { icon: "🐎", label: "合乘马车（驿站·1 回合）", cls: "tm-car" },
     walk: { icon: "🚶", label: "步行直出 / 顺路", cls: "tm-walk" },
   };
 
@@ -204,24 +205,30 @@
       ? `搜地点、外传、支线或行动关键词（如 ${samplePlaces}）…`
       : "搜地点、外传、支线或行动关键词…";
 
-    // 路线弧线段（传送虚线 vs 徒步实线）
+    // 路线弧线段（马兹神道之门虚线 vs 合乘马车点线 vs 徒步实线）
     const segsSvg = visibleSegments.map((s, idx) => {
       const geo = CL.computeCurvedSegmentPath(s, { index: idx });
       const isTp = geo.isTeleport;
-      const strokeW = isTp ? (isFocused ? 5.2 : 4.2) : (isFocused ? 6.8 : 5.6);
-      const strokeOp = isTp ? (isFocused ? 0.92 : 0.68) : (isFocused ? 0.98 : 0.90);
-      const dashAttr = isTp ? ` stroke-dasharray="15 10"` : "";
+      const isCar = geo.isCarriage;
+      const isFast = geo.isFast;
+      const strokeW = isFast ? (isFocused ? 5.2 : 4.2) : (isFocused ? 6.8 : 5.6);
+      const strokeOp = isFast ? (isFocused ? 0.92 : 0.72) : (isFocused ? 0.98 : 0.90);
+      const dashAttr = isTp ? ` stroke-dasharray="16 10"` : (isCar ? ` stroke-dasharray="8 8"` : "");
+      const modeCls = isTp ? " is-tp" : (isCar ? " is-car" : " is-walk");
+      const modeAttr = isTp ? "teleport" : (isCar ? "carriage" : "walk");
       let segLbl = "";
       if (showLabels && isFocused && s.label) {
-        const lblTxt = (isTp ? "🌀 " : "") + s.label;
+        const prefix = isTp ? "🌀 " : (isCar ? "🐎 " : "");
+        const lblTxt = prefix + s.label;
         const bw = CL.measureLabelTextWidth(lblTxt, 13);
+        const txtFill = isTp ? "#7dd3fc" : (isCar ? "#a7f3d0" : "#fde047");
         segLbl = `<g transform="translate(${geo.mx},${geo.my})" pointer-events="none">
           <rect x="${-Math.round(bw / 2)}" y="-14" width="${bw}" height="26" rx="13" fill="rgba(15,23,42,0.88)" stroke="${U.esc(s.color)}" stroke-width="1.8"/>
-          <text y="4" text-anchor="middle" fill="${isTp ? "#7dd3fc" : "#fde047"}" font-size="13" font-weight="700">${U.esc(lblTxt)}</text>
+          <text y="4" text-anchor="middle" fill="${txtFill}" font-size="13" font-weight="700">${U.esc(lblTxt)}</text>
         </g>`;
       }
-      return `<g class="chp-seg${isTp ? " is-tp" : " is-walk"}" data-travel-mode="${isTp ? "teleport" : "walk"}">
-        <path d="${geo.d}" fill="none" stroke="#0f172a" stroke-width="${strokeW + 5}" stroke-opacity="${isTp ? 0.35 : 0.50}" stroke-linecap="round"/>
+      return `<g class="chp-seg${modeCls}" data-travel-mode="${modeAttr}">
+        <path d="${geo.d}" fill="none" stroke="#0f172a" stroke-width="${strokeW + 5}" stroke-opacity="${isFast ? 0.35 : 0.50}" stroke-linecap="round"/>
         <path d="${geo.d}" fill="none" stroke="${U.esc(s.color)}" stroke-width="${strokeW}" stroke-opacity="${strokeOp}"${dashAttr} stroke-linecap="round" marker-end="url(#chArrHead)"/>
         ${segLbl}
       </g>`;
@@ -309,8 +316,9 @@
             <button type="button" class="btn" data-chp-zoom="fit">🎯 适应筛选点</button>
             <button type="button" class="btn" data-chp-zoom="reset">🗺 重置视野</button>
             <span class="exp-hud-legend">
-              <span class="chp-leg-line"><i class="chp-ll-dash"></i>神道之门传送</span>
-              <span class="chp-leg-line"><i class="chp-ll-solid"></i>顺路徒步连清</span>
+              <span class="chp-leg-line"><i class="chp-ll-dash"></i>马兹神道之门(0T)</span>
+              <span class="chp-leg-line"><i class="chp-ll-dot"></i>合乘马车(1T)</span>
+              <span class="chp-leg-line"><i class="chp-ll-solid"></i>顺路徒步</span>
               <span class="chp-leg-sep">|</span>
               ${phases.map(ph => `<span><i class="chp-pdot" style="background:${U.esc(ph.color)}"></i>${U.esc(ph.label.replace(/^阶段 \d+ · /, ""))}</span>`).join("")}
             </span>

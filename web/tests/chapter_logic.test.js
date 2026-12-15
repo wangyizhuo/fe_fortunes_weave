@@ -240,7 +240,10 @@ test("源配置 config/chapter_plan.json 结构完整、160 回合分趟严丝�
   const sumTurns = cp.trips.reduce((acc, t) => acc + Number(t.estTurns || 0), 0);
   assert.equal(sumTurns, cp.freeTurns, `分趟回合预算合计(${sumTurns})应恰好等于本章自由行动回合(${cp.freeTurns})`);
   for (const seg of cp.routeSegments) {
-    assert.ok(seg.travelMode === "teleport" || seg.travelMode === "walk", `路线段应明确 travelMode: ${seg.label}`);
+    assert.ok(
+      seg.travelMode === "teleport" || seg.travelMode === "carriage" || seg.travelMode === "walk",
+      `路线段应明确 travelMode: ${seg.label}`
+    );
     assert.ok(seg.tripId, `路线段应关联 tripId: ${seg.label}`);
   }
   assert.equal(cp.paralogues.filter(p => p.scope === "current").length, 4);
@@ -256,4 +259,9 @@ test("源配置 config/chapter_plan.json 结构完整、160 回合分趟严丝�
     mapNodes: cp.mapNodes.map(n => ({ name: n.name, shortTag: n.shortTag, summary: n.summary, actions: n.actions })),
   });
   assert.equal(/[\u3040-\u30ff]/.test(displayCopy), false, "章节展示文案不应包含日文假名");
+  assert.equal(
+    /神道之门\s*[→\->传]+\s*(卡拉|芙托娜|柯雷尔|茱拉|史米尔诺斯|欧若拉)/.test(displayCopy),
+    false,
+    "第 1 部迪线仅能使用马兹神道之门，禁止误写其他神殿神道之门传送"
+  );
 });

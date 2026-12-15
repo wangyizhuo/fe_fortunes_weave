@@ -326,12 +326,14 @@
     const uy = dy / dist;
     // 法向量（确保向北偏上或交替方向柔和展开，不遮挡节点）
     const isTeleport = seg.travelMode === "teleport";
+    const isCarriage = seg.travelMode === "carriage";
+    const isFast = isTeleport || isCarriage;
     const idx = Number(o.index) || 0;
-    const sign = isTeleport ? (dx >= 0 ? -1 : 1) : (idx % 2 === 0 ? -1 : 1);
+    const sign = isFast ? (dx >= 0 ? -1 : 1) : (idx % 2 === 0 ? -1 : 1);
     const nx = -uy * sign;
     const ny = ux * sign;
 
-    const bend = isTeleport
+    const bend = isFast
       ? Math.max(36, Math.min(150, dist * 0.16))
       : Math.max(14, Math.min(54, dist * 0.08));
 
@@ -355,6 +357,8 @@
       cx: Math.round(cx),
       cy: Math.round(cy),
       isTeleport,
+      isCarriage,
+      isFast,
     };
   }
 
@@ -640,9 +644,9 @@
 
     const segSvg = segments.map((s, idx) => {
       const geo = computeCurvedSegmentPath(s, { index: idx });
-      const dash = geo.isTeleport ? ` stroke-dasharray="16 11"` : "";
-      const wMain = geo.isTeleport ? 4.8 : 6.2;
-      const op = geo.isTeleport ? 0.85 : 0.96;
+      const dash = geo.isTeleport ? ` stroke-dasharray="16 10"` : (geo.isCarriage ? ` stroke-dasharray="8 8"` : "");
+      const wMain = geo.isFast ? 4.8 : 6.2;
+      const op = geo.isFast ? 0.85 : 0.96;
       return `<path d="${geo.d}" fill="none" stroke="#0f172a" stroke-width="${wMain + 5}" stroke-opacity="0.45" stroke-linecap="round"/>` +
         `<path d="${geo.d}" fill="none" stroke="${escHtml(s.color)}" stroke-width="${wMain}" stroke-opacity="${op}"${dash} stroke-linecap="round"/>`;
     }).join("");
@@ -690,7 +694,7 @@
 
     return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(title)}</title>
 <style>body{margin:0;background:#0f172a;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans SC",sans-serif}header{padding:12px 18px;background:#1e293b;border-bottom:1px solid #334155}header h1{margin:0;font-size:18px}svg{width:100%;height:auto;display:block;background:#020617}table{width:100%;border-collapse:collapse;font-size:13px;background:#0f172a}th,td{padding:8px 10px;border-bottom:1px solid #1e293b;text-align:left;vertical-align:top}th{background:#1e293b;color:#cbd5e1}</style></head>
-<body><header><h1>${escHtml(title)}（共 ${nodes.length} 处关键节点 · 虚线=神道之门传送 / 实线=顺路徒步）</h1></header>
+<body><header><h1>${escHtml(title)}（共 ${nodes.length} 处关键节点 · 虚线=马兹神道之门 / 点线=合乘马车 / 实线=顺路徒步）</h1></header>
 <svg viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid meet"><image href="${escHtml(mapImg)}" x="0" y="0" width="${mapW}" height="${mapH}" preserveAspectRatio="none"/>${segSvg}${stSvg}${pinSvg}${lblSvg}</svg>
 <table><thead><tr><th>步</th><th>阶段</th><th>地点与时机</th><th>类型</th><th>行动要点</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
   }
