@@ -108,7 +108,12 @@ def build_skills_catalog() -> dict[str, Any]:
         _load_json(four_routes_path) if four_routes_path.exists() else {"characters": {}, "source": ""}
     )
     four_routes_map: dict[str, dict[str, Any]] = four_routes_raw.get("characters") or {}
-    four_routes_source: str = four_routes_raw.get("source") or ""
+    fetop_path = ROOT / "config" / "fireemblem_top_recruitment.json"
+    fetop_raw: dict[str, Any] = (
+        _load_json(fetop_path) if fetop_path.exists() else {"characters": {}, "source": ""}
+    )
+    fetop_map: dict[str, dict[str, Any]] = fetop_raw.get("characters") or {}
+    four_routes_source: str = fetop_raw.get("source") or four_routes_raw.get("source") or ""
 
     recruited_list: list[str] = list(meal_cfg.get("recruited") or [])
     recruited_set = set(recruited_list)
@@ -120,6 +125,12 @@ def build_skills_catalog() -> dict[str, Any]:
     ratings_cfg: dict[str, dict[str, str]] = skills_cfg.get("ratings") or {}
     char_notes_cfg: dict[str, str] = skills_cfg.get("charNotes") or {}
     default_tier: str = skills_cfg.get("defaultTier") or "B"
+    univ_cfg: dict[str, Any] = skills_cfg.get("universalRankSkills") or {}
+    univ_rules: list[dict[str, Any]] = list(univ_cfg.get("rules") or [])
+    mount_exclude_set: set[str] = set(univ_cfg.get("mountRestrictedExclude") or [])
+    univ_by_name: dict[str, dict[str, Any]] = {
+        r["name"]: r for r in univ_rules if isinstance(r, dict) and r.get("name")
+    }
 
     # skill_name -> accumulator
     entries: dict[str, dict[str, Any]] = {}
@@ -255,6 +266,7 @@ def build_skills_catalog() -> dict[str, Any]:
             *(lr.get("arts") or []),
             *(lr.get("magic") or []),
         ]))
+        seen_disc_skill: set[tuple[str, str]] = set()
         for sk_name in all_learned:
             rk_info = ranks.get(sk_name) or {}
             disc = rk_info.get("sk") or ""
@@ -269,6 +281,18 @@ def build_skills_catalog() -> dict[str, Any]:
 
             if not disc:
                 disc = "白魔术" if cat == "白魔术" else ("黑魔术" if cat == "黑魔术" else "角色")
+
+            ur = univ_by_name.get(sk_name)
+            if ur:
+                if ur.get("mountRestricted") and ch_name in mount_exclude_set:
+                    continue
+                disc = ur.get("discipline") or disc
+                rk = ur.get("rank") or rk
+                cat = ur.get("category") or "熟练度特技"
+
+            if (disc, sk_name) in seen_disc_skill:
+                continue
+            seen_disc_skill.add((disc, sk_name))
 
             e = ensure_skill(sk_name, cat, disc)
             e["charSources"].append({
@@ -287,12 +311,42 @@ def build_skills_catalog() -> dict[str, Any]:
                     "rating": e["rating"],
                 })
 
-    # 3) 计算 scope（角色特有 / 稀有 / 全员通用·职业 / 角色表限定·多人熟练度）与排序
+        # 补全遗漏的全员通用熟练度特技（如马术/飞行术 C+~S+、体格/+、步行移动术/+、计略达人、7 系 S+ 奥妙）
+        for ur in univ_rules:
+            sk_name = ur.get("name") or ""
+            disc = ur.get("discipline") or ""
+            rk = ur.get("rank") or ""
+            cat = ur.get("category") or "熟练度特技"
+            if not sk_name or not disc:
+                continue
+            if ur.get("mountRestricted") and ch_name in mount_exclude_set:
+                continue
+            if (disc, sk_name) in seen_disc_skill:
+                continue
+            seen_disc_skill.add((disc, sk_name))
+            e = ensure_skill(sk_name, cat, disc)
+            e["charSources"].append({
+                "char": ch_name,
+                "recruited": is_rec,
+                "how": f"{disc} {rk}".strip(),
+                "discipline": disc,
+                "rank": rk,
+                "lv": None,
+            })
+            if disc in DISCIPLINES:
+                char_matrix_acc[ch_name][disc].append({
+                    "name": sk_name,
+                    "rank": rk,
+                    "category": cat,
+                    "rating": e["rating"],
+                })
+
+    # 3) 计算 scope（角色特有 / 稀有 / 全员通用·职业 / 全员通用·熟练度 / 角色表限定）与排序
     tiers_data = load_character_tiers()
     total_chars = len(chars_raw)
     skills_list: list[dict[str, Any]] = []
     for name, e in entries.items():
-        # 去重并排序角色来源（已招 9 人优先；同一角色多来源规范化空格后合并为一条）
+        # 去重并排序角色来源（已招角色优先；同一角色多来源规范化空格后合并为一条）
         dedup_chars: dict[str, dict[str, Any]] = {}
         for cs in e["charSources"]:
             norm_how = re.sub(r"([\u4e00-\u9fff])([A-Za-z])", r"\1 \2", str(cs.get("how") or "")).strip()
@@ -322,6 +376,7 @@ def build_skills_catalog() -> dict[str, Any]:
         rec_owners = [x for x in unique_owners if x in recruited_set]
         owner_cnt = len(unique_owners)
         has_class = len(e["classSources"]) > 0
+        ur = univ_by_name.get(name)
 
         if has_class and owner_cnt == 0:
             scope = "common_class"
@@ -329,6 +384,17 @@ def build_skills_catalog() -> dict[str, Any]:
         elif has_class and owner_cnt > 0:
             scope = "common_class"
             scope_label = f"全员通用（职业 + {owner_cnt}/{total_chars} 人习得）"
+        elif ur:
+            scope = "common_rank"
+            if ur.get("mountRestricted"):
+                scope_label = f"全员通用（熟练度 · 可骑乘 {owner_cnt}/{total_chars} 人）"
+            else:
+                scope_label = f"全员通用（全 {owner_cnt} 人熟练度）"
+            e["universalRank"] = {
+                "discipline": ur.get("discipline") or "",
+                "rank": ur.get("rank") or "",
+                "mountRestricted": bool(ur.get("mountRestricted")),
+            }
         elif owner_cnt <= 1:
             scope = "unique"
             scope_label = "角色特有（唯一）"
@@ -378,11 +444,13 @@ def build_skills_catalog() -> dict[str, Any]:
             enriched = []
             for it in items:
                 sc = scope_by_name.get(it["name"], "common_learn")
-                enriched.append({**it, "scope": sc})
-                if it["rating"] == "S" and it["name"] not in s_skills:
-                    s_skills.append(it["name"])
-                elif it["rating"] == "A" and it["name"] not in a_skills:
-                    a_skills.append(it["name"])
+                is_univ = sc == "common_rank"
+                enriched.append({**it, "scope": sc, "universal": is_univ})
+                if not is_univ:
+                    if it["rating"] == "S" and it["name"] not in s_skills:
+                        s_skills.append(it["name"])
+                    elif it["rating"] == "A" and it["name"] not in a_skills:
+                        a_skills.append(it["name"])
                 if sc in ("unique", "rare") and it["name"] not in unique_skills:
                     unique_skills.append(it["name"])
             if enriched:
@@ -408,17 +476,47 @@ def build_skills_catalog() -> dict[str, Any]:
         growth_obj = {k: int(raw_g.get(k) or 0) for k in GROWTH_KEYS}
         growth_tot = int(c.get("growthTotal") or sum(growth_obj.values()))
         fr_entry = four_routes_map.get(ch_name)
-        recruit_routes = (
-            {rt: fr_entry[rt] for rt in RECRUIT_ROUTES if rt in fr_entry}
-            if isinstance(fr_entry, dict) and fr_entry
-            else None
-        )
+        ft_entry = fetop_map.get(ch_name) or {}
+        ft_routes = ft_entry.get("routes") or {}
+        recruit_routes = None
+        if isinstance(fr_entry, dict) and fr_entry:
+            recruit_routes = {}
+            for rt in RECRUIT_ROUTES:
+                base_r = dict(fr_entry.get(rt) or {})
+                ft_r = ft_routes.get(rt)
+                if isinstance(ft_r, dict):
+                    merged_r = {
+                        **base_r,
+                        "status": ft_r.get("status", base_r.get("status", "")),
+                        "recruitable": bool(ft_r.get("recruitable")),
+                        "auto": bool(ft_r.get("auto")),
+                        "renown": ft_r.get("renown"),
+                        "support": ft_r.get("support"),
+                        "difficulty": ft_r.get("difficulty") or base_r.get("difficulty") or "",
+                        "condition": ft_r.get("condition") or base_r.get("condition") or "",
+                        "chapter": ft_r.get("chapter") or "",
+                        "joining": ft_r.get("joining") or "",
+                        "quest": ft_r.get("quest") or "",
+                        "negotiation": ft_r.get("negotiation") or "",
+                        "timeLimit": ft_r.get("timeLimit") or "",
+                    }
+                    recruit_routes[rt] = merged_r
+                elif base_r:
+                    recruit_routes[rt] = base_r
         recruit_note = str(c.get("scout") or c.get("recruit") or "").strip()
         story_join = dict(c.get("storyJoin") or {})
+        special_stages = ft_entry.get("specialStages") or []
+        join_equipment = [
+            {"item": eq.get("item", ""), "minLv": eq.get("minLv"), "maxLv": eq.get("maxLv"), "levelText": eq.get("levelText", "")}
+            for eq in (ft_entry.get("joinEquipment") or [])
+            if eq.get("item")
+        ]
+        join_loadouts = list(ft_entry.get("joinLoadouts") or [])
 
         characters_list.append({
             "name": ch_name,
             "enName": char_en_map.get(ch_name, ""),
+            "pid": ft_entry.get("pid") or "",
             "faction": c.get("faction") or "",
             "startClass": c.get("startClass") or "",
             "growth": growth_obj,
@@ -426,9 +524,13 @@ def build_skills_catalog() -> dict[str, Any]:
             "skillsGood": list(c.get("skillsGood") or []),
             "recruited": is_rec,
             "dietrichRoute": in_diet,
+            "mountRestricted": ch_name in mount_exclude_set,
             "recruitRoutes": recruit_routes,
             "recruitNote": recruit_note,
             "storyJoin": story_join,
+            "specialStages": special_stages,
+            "joinEquipment": join_equipment,
+            "joinLoadouts": join_loadouts,
             "strengthTier": ct["strengthTier"],
             "pserTier": ct["pserTier"],
             "role": ct["role"],
@@ -467,6 +569,7 @@ def build_skills_catalog() -> dict[str, Any]:
         "unique": sum(1 for s in skills_list if s["scope"] == "unique"),
         "rare": sum(1 for s in skills_list if s["scope"] == "rare"),
         "common_learn": sum(1 for s in skills_list if s["scope"] == "common_learn"),
+        "common_rank": sum(1 for s in skills_list if s["scope"] == "common_rank"),
         "common_class": sum(1 for s in skills_list if s["scope"] == "common_class"),
     }
     strength_counts = {
@@ -485,6 +588,7 @@ def build_skills_catalog() -> dict[str, Any]:
     return {
         "meta": skills_cfg["meta"],
         "tiers": skills_cfg["tiers"],
+        "universalRankSkills": univ_cfg,
         "characterTierScale": tiers_data.get("scale", []),
         "characterTierSource": tiers_data.get("source", ""),
         "priorityLinkNote": tiers_data.get("priorityLinkNote", ""),

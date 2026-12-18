@@ -299,12 +299,18 @@ class TestSkillsModule(unittest.TestCase):
         by_name = {s["name"]: s for s in d["skills"]}
         self.assertEqual(by_name["传送"]["rating"], "S")
         self.assertEqual(by_name["体格+"]["rating"], "S")
-        # 体格/体格+ 属于角色个人熟练度习得表，而非职业固有技能
-        self.assertEqual(by_name["体格"]["scope"], "common_learn")
-        self.assertIn("角色表限定", by_name["体格"]["scopeLabel"])
+        # 体格/体格+、步行移动术/+、计略达人、7 系 S+ 奥妙及马术/飞行术全 5 项均为全员通用熟练度特技（common_rank）
+        self.assertEqual(by_name["体格"]["scope"], "common_rank")
+        self.assertIn("全员通用", by_name["体格"]["scopeLabel"])
         self.assertEqual(len(by_name["体格"]["classSources"]), 0)
-        self.assertEqual(by_name["体格"]["ownerCount"], 39)
-        self.assertEqual(by_name["体格+"]["ownerCount"], 24)
+        self.assertEqual(by_name["体格"]["ownerCount"], 63)
+        self.assertEqual(by_name["体格+"]["ownerCount"], 63)
+        for univ_nm in ("骑士的感觉", "骑士先阵", "骑兵移动术", "骑士先阵+", "骑兵移动术+",
+                        "判读风向", "高速飞行术", "飞行战斗术", "高速飞行术+", "飞行战斗术+"):
+            self.assertEqual(by_name[univ_nm]["scope"], "common_rank", f"{univ_nm} 应为 common_rank")
+            self.assertEqual(by_name[univ_nm]["ownerCount"], 59, f"{univ_nm} 应为 59 名可骑乘角色通用")
+        self.assertEqual(by_name["传送"]["scope"], "common_learn")
+        self.assertIn("角色表限定", by_name["传送"]["scopeLabel"])
         self.assertEqual(by_name["秘传·落燕+"]["scope"], "unique")
         self.assertEqual(by_name["秘传·落燕+"]["charSources"][0]["char"], "迪托利希")
         self.assertEqual(by_name["大反击"]["scope"], "common_class")
@@ -325,7 +331,7 @@ class TestSkillsModule(unittest.TestCase):
         self.assertGreaterEqual(utc["骑兵"], 7)
         self.assertGreaterEqual(utc["飞行"], 4)
         self.assertGreaterEqual(utc["仅限本职业"], 45)
-        # 角色表已招 9 人排在最前面，且全部 63 人均配有 SS~D 综合强度评级
+        # 角色表已招 12 人排在最前面，且全部 63 人均配有 SS~D 综合强度评级
         self.assertTrue(all(c["recruited"] for c in d["characters"][:9]))
         valid_tiers = {"SS", "S", "A", "B", "C", "D"}
         self.assertTrue(all(c["strengthTier"] in valid_tiers for c in d["characters"]))
@@ -335,6 +341,25 @@ class TestSkillsModule(unittest.TestCase):
         self.assertEqual(c_by_name["蕾达"]["strengthTier"], "SS")
         self.assertEqual(c_by_name["伊欧"]["strengthTier"], "B")
         self.assertEqual(c_by_name["伊欧"]["dietrichPriority"], "P0")
+        # 露露蒂雅（Ludia）须含完整马术 D~S+（5 项）与飞行术 D~S+（5 项），且接入 fireemblem.top 迪线名声 9 与入队装备
+        ludia = c_by_name["露露蒂雅"]
+        self.assertEqual(
+            [(x["rank"], x["name"]) for x in ludia["matrix"]["马术"]],
+            [("D", "骑士的感觉"), ("C+", "骑士先阵"), ("A", "骑兵移动术"), ("S", "骑士先阵+"), ("S+", "骑兵移动术+")],
+        )
+        self.assertEqual(
+            [(x["rank"], x["name"]) for x in ludia["matrix"]["飞行术"]],
+            [("D", "判读风向"), ("C+", "高速飞行术"), ("A", "飞行战斗术"), ("S", "高速飞行术+"), ("S+", "飞行战斗术+")],
+        )
+        self.assertTrue(all(x["universal"] for x in ludia["matrix"]["马术"] + ludia["matrix"]["飞行术"]))
+        self.assertEqual(ludia["recruitRoutes"]["迪托利希"]["renown"], 9)
+        self.assertTrue(any(e["item"] == "铁剑" for e in ludia["joinEquipment"]))
+        self.assertTrue(any(e["item"] == "铁枪" for e in c_by_name["莱桑达"]["joinEquipment"]))
+        # 无法骑乘/锁定步兵的 4 位角色不应拥有马术/飞行术特技
+        for nm in ("哥莱亚斯", "欧露赫露", "塔霍尼雅", "库拉普卡"):
+            self.assertTrue(c_by_name[nm]["mountRestricted"], f"{nm} 应标记 mountRestricted")
+            self.assertNotIn("马术", c_by_name[nm]["matrix"])
+            self.assertNotIn("飞行术", c_by_name[nm]["matrix"])
         # 全量技能均应有非空中文效果与官方英文名，全 63 角色均应有官方英文名，不含占位血印「（隐藏）」，且每条技能角色来源不重复
         self.assertEqual([s["name"] for s in d["skills"] if not (s.get("effect") or "").strip()], [])
         self.assertEqual([s["name"] for s in d["skills"] if not (s.get("enName") or "").strip()], [])
@@ -359,7 +384,34 @@ class TestSkillsModule(unittest.TestCase):
         self.assertEqual(c_by_name["杨界"]["growth"]["str"], 35)
         self.assertEqual(c_by_name["杨界"]["growthTotal"], 330)
         self.assertEqual(c_by_name["乌尔坦德"]["recruitRoutes"]["迪托利希"]["renown"], 5)
-        self.assertIn("乌尔坦德的请求", c_by_name["乌尔坦德"]["recruitRoutes"]["迪托利希"]["condition"])
+        self.assertIn("乌尔坦德的委托", c_by_name["乌尔坦德"]["recruitRoutes"]["迪托利希"]["condition"])
+
+    def test_sqlite_db_structured_search(self):
+        import sqlite3
+        import tempfile
+        from pathlib import Path
+        from modules.db.build_db import build_sqlite_db
+
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "fefw.db"
+            counts = build_sqlite_db(db_path)
+            self.assertGreaterEqual(counts["characters"], 63)
+            self.assertGreaterEqual(counts["character_recruitment"], 250)
+            self.assertGreater(counts["character_join_equipment"], 300)
+            conn = sqlite3.connect(str(db_path))
+            # SQL 查询：迪线所有入队自带铁枪的角色（含名声门槛）
+            rows = conn.execute(
+                """
+                SELECT DISTINCT e.char_name, r.renown
+                FROM character_join_equipment e
+                JOIN character_recruitment r ON r.char_name = e.char_name AND r.route = '迪托利希'
+                WHERE e.item_name = '铁枪'
+                ORDER BY COALESCE(r.renown, 0), e.char_name
+                """
+            ).fetchall()
+            conn.close()
+            names = {r[0] for r in rows}
+            self.assertTrue({"伊欧", "莱桑达", "亚历珊德拉", "卡塔妮雅", "妮涅", "罗蕾塔", "盖茨", "艾丝梅拉尔达"} <= names)
 
 
 class TestExploreModule(unittest.TestCase):

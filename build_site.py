@@ -27,6 +27,7 @@ if str(ROOT) not in sys.path:
 
 from modules.affinity.service import build_affinity_data  # noqa: E402
 from modules.classes.service import build_classes_data  # noqa: E402
+from modules.db.build_db import build_sqlite_db  # noqa: E402
 from modules.explore.service import build_explore_data  # noqa: E402
 from modules.items.service import build_items_data  # noqa: E402
 from modules.route.service import build_route_data  # noqa: E402
@@ -82,6 +83,7 @@ MODULE_INPUT_PATHS: dict[str, tuple[str, ...]] = {
         "meals/meal_config.json",
         "meals/diet_tab.json",
         "meals/four_routes_recruit.json",
+        "config/fireemblem_top_recruitment.json",
         "config/skills_config.json",
         "config/community_skills_ref.json",
         "config/character_tiers.json",
@@ -295,6 +297,9 @@ def build_data(
     }
     with timing.timed("build_site.write:page_data.json"):
         _write_json(out_dir / "page_data.json", compat_page_data)
+
+    with timing.timed("build_site.write:fefw.db"):
+        build_sqlite_db(data_dir / "fefw.db")
 
     if (out_dir / "sw.js").exists() or (out_dir / "index.html").exists():
         with timing.timed("build_site.write:sw-assets.js"):

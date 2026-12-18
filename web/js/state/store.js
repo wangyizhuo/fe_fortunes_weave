@@ -68,6 +68,7 @@
       charsGroup: "recruited", // recruited | dietrich | all
       charsTier: "全部", // 全部 | SS | S | A | B | C | D
       charsQuery: "",
+      charsHideUniversal: false,
       exploreRoute: "dietrich",
       explorePriorities: ["P0"],
       exploreTypes: ["矿石", "道具", "鱼", "蔬菜"],

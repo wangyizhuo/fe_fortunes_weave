@@ -252,9 +252,52 @@ test("formatSkillParams, formatUnitTypeLabel, isDisplayableDiscipline and boiler
   // Searching "迪" must NOT match boilerplate "迪线" inside ch.note
   const chars = [
     { name: "迪托利希", recruited: true, note: "迪线主角", matrix: {} },
-    { name: "伊欧", recruited: true, note: "迪线高机动骑飞", matrix: {} },
+    { name: "伊欧", recruited: true, note: "迪线高机动骑飞", matrix: {}, joinEquipment: [{ item: "铁枪", levelText: "Lv12-29" }] },
   ];
   assert.deepEqual(SL.filterSkillChars(chars, { group: "recruited", query: "迪" }).map(c => c.name), ["迪托利希"]);
+  assert.deepEqual(SL.filterSkillChars(chars, { group: "recruited", query: "铁枪" }).map(c => c.name), ["伊欧"]);
 });
+
+test("common_rank universal helpers filterCharMatrix and getCharHighlightSkills work accurately", () => {
+  const mixedSkills = [
+    ...SAMPLE_SKILLS,
+    {
+      name: "骑士的感觉", enName: "Knightly Senses", category: "熟练度特技", categories: ["熟练度特技"],
+      discipline: "马术", disciplines: ["马术"], scope: "common_rank", scopeLabel: "全员通用（熟练度 · 可骑乘 59/63 人）",
+      rating: "C", effect: "敌方使用枪时回避+10", classSources: [], charSources: [{ char: "露露蒂雅", recruited: false, how: "马术 D" }],
+      recruitedOwners: [],
+    },
+  ];
+  assert.equal(SL.filterSkills(mixedSkills, { scope: "common_rank" }).map(s => s.name).join(","), "骑士的感觉");
+  assert.equal(SL.filterSkills(mixedSkills, { scope: "common" }).length, 6);
+  assert.equal(SL.summarizeSkills(mixedSkills).byScope.common_rank, 1);
+
+  const ludiaMatrix = {
+    剑术: [
+      { name: "刚击", rank: "D", rating: "B", scope: "common_learn", universal: false },
+      { name: "剑术的奥妙", rank: "S+", rating: "S", scope: "common_rank", universal: true },
+    ],
+    黑魔术: [
+      { name: "托隆", rank: "A", rating: "S", scope: "common_learn", universal: false },
+    ],
+    马术: [
+      { name: "骑士的感觉", rank: "D", rating: "C", scope: "common_rank", universal: true },
+      { name: "骑士先阵", rank: "C+", rating: "C", scope: "common_rank", universal: true },
+    ],
+  };
+  const shownAll = SL.filterCharMatrix(ludiaMatrix, ["剑术", "黑魔术", "马术"], { hideUniversal: false });
+  assert.deepEqual(shownAll.activeDiscs, ["剑术", "黑魔术", "马术"]);
+  assert.equal(shownAll.universalCount, 3);
+  assert.equal(shownAll.uniqueCount, 2);
+
+  const onlyDiff = SL.filterCharMatrix(ludiaMatrix, ["剑术", "黑魔术", "马术"], { hideUniversal: true });
+  assert.deepEqual(onlyDiff.activeDiscs, ["剑术", "黑魔术"]);
+  assert.deepEqual(onlyDiff.filteredMatrix["剑术"].map(x => x.name), ["刚击"]);
+  assert.equal(onlyDiff.filteredMatrix["马术"], undefined);
+
+  const hi = SL.getCharHighlightSkills(ludiaMatrix, ["剑术", "黑魔术", "马术"]);
+  assert.deepEqual(hi.map(x => x.name), ["托隆"]);
+});
+
 
 

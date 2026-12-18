@@ -20,7 +20,7 @@
     const o = opts || {};
     const q = norm(o.query);
     const rating = o.rating || "全部";
-    const scope = o.scope || "全部"; // 全部 | unique | rare | common | common_class | common_learn
+    const scope = o.scope || "全部"; // 全部 | unique | rare | common | common_class | common_rank | common_learn
     const category = o.category || "全部";
     const discipline = o.discipline || "全部";
     const onlyRecruited = !!o.onlyRecruited;
@@ -30,7 +30,7 @@
       if (rating !== "全部" && sk.rating !== rating) return false;
       if (scope !== "全部") {
         if (scope === "common") {
-          if (sk.scope !== "common_class" && sk.scope !== "common_learn") return false;
+          if (sk.scope !== "common_class" && sk.scope !== "common_rank" && sk.scope !== "common_learn") return false;
         } else if (scope === "exclusive") {
           if (sk.scope !== "unique" && sk.scope !== "rare") return false;
         } else if (sk.scope !== scope) {
@@ -51,7 +51,10 @@
         if (!hit) return false;
       }
       if (onlyRecruited) {
-        const hasRec = (sk.recruitedOwners && sk.recruitedOwners.length > 0) || sk.scope === "common_class";
+        const hasRec =
+          (sk.recruitedOwners && sk.recruitedOwners.length > 0) ||
+          sk.scope === "common_class" ||
+          sk.scope === "common_rank";
         if (!hasRec) return false;
       }
       if (q) {
@@ -130,10 +133,10 @@
     const condClean = diff === "很易" && condRaw.startsWith("很易") ? condRaw.replace(/^很易\s*/, "") : condRaw;
     if (condClean) detailParts.push(condClean);
     const tone =
-      diff === "易" || diff === "很易" ? "easy"
+      diff === "易" || diff === "很易" || diff === "低" ? "easy"
         : diff === "中" ? "mid"
-          : diff === "难" ? "hard"
-            : diff === "极难" ? "vhard"
+          : diff === "难" || diff === "高" ? "hard"
+            : diff === "极难" || diff === "超高" ? "vhard"
               : "mid";
     return {
       badge: parts.join("·") || "可招",
@@ -162,14 +165,20 @@
         for (const list of Object.values(ch.matrix || {})) {
           for (const it of list || []) matNames.push(it.name);
         }
+        const eqNames = (ch.joinEquipment || []).map(e => `${e.item || ""} ${e.levelText || ""}`);
         const recTexts = [];
         if (q.length >= 2) {
           if (ch.recruitRoutes) {
             for (const info of Object.values(ch.recruitRoutes)) {
-              if (info && info.condition) recTexts.push(`${info.difficulty || ""} ${info.condition}`);
+              if (info) {
+                recTexts.push(`${info.difficulty || ""} ${info.condition || ""} ${info.chapter || ""} ${info.joining || ""}`);
+              }
             }
           }
           if (ch.recruitNote) recTexts.push(ch.recruitNote);
+          for (const st of (ch.specialStages || [])) {
+            recTexts.push(`${st.chapter || ""} ${st.condition || ""} ${st.joining || ""}`);
+          }
         }
         const hay = [
           ch.name,
@@ -183,6 +192,7 @@
           ...(ch.lvSkills || []).map(x => x.name),
           ...(ch.bloodMarks || []).map(x => x.name),
           ...matNames,
+          ...eqNames,
           ...recTexts,
         ].join(" ").toLowerCase();
         if (!hay.includes(q)) return false;
@@ -196,7 +206,7 @@
    */
   function summarizeSkills(skills) {
     const byRating = { S: 0, A: 0, B: 0, C: 0 };
-    const byScope = { unique: 0, rare: 0, common_learn: 0, common_class: 0 };
+    const byScope = { unique: 0, rare: 0, common_learn: 0, common_rank: 0, common_class: 0 };
     const byUnitType = Object.fromEntries(UNIT_TYPE_ORDER.map(u => [u, 0]));
     for (const sk of skills || []) {
       if (byRating[sk.rating] != null) byRating[sk.rating] += 1;
@@ -313,6 +323,61 @@
     return Boolean(d && d !== "职业" && d !== "角色");
   }
 
+  function isUniversalRankItem(it) {
+    return Boolean(it && (it.universal || it.scope === "common_rank"));
+  }
+
+  function filterCharMatrix(matrix, disciplines, opts) {
+    const o = opts || {};
+    const hideUniversal = !!o.hideUniversal;
+    const mat = matrix && typeof matrix === "object" ? matrix : {};
+    const discs = Array.isArray(disciplines) && disciplines.length ? disciplines : Object.keys(mat);
+    const filteredMatrix = {};
+    const activeDiscs = [];
+    let universalCount = 0;
+    let uniqueCount = 0;
+
+    for (const d of discs) {
+      const list = Array.isArray(mat[d]) ? mat[d] : [];
+      if (!list.length) continue;
+      const kept = [];
+      for (const it of list) {
+        if (isUniversalRankItem(it)) {
+          universalCount += 1;
+          if (!hideUniversal) kept.push(it);
+        } else {
+          uniqueCount += 1;
+          kept.push(it);
+        }
+      }
+      if (kept.length) {
+        filteredMatrix[d] = kept;
+        activeDiscs.push(d);
+      }
+    }
+    return { activeDiscs, filteredMatrix, universalCount, uniqueCount };
+  }
+
+  function getCharHighlightSkills(matrix, disciplines) {
+    const mat = matrix && typeof matrix === "object" ? matrix : {};
+    const discs = Array.isArray(disciplines) && disciplines.length ? disciplines : Object.keys(mat);
+    const out = [];
+    for (const d of discs) {
+      for (const it of (mat[d] || [])) {
+        if (isUniversalRankItem(it)) continue;
+        if (it.rating === "S" || it.rating === "A" || it.scope === "unique") {
+          out.push({ ...it, disc: d });
+        }
+      }
+    }
+    out.sort((a, b) => {
+      const ra = a.rating === "S" ? 0 : a.rating === "A" ? 1 : 2;
+      const rb = b.rating === "S" ? 0 : b.rating === "A" ? 1 : 2;
+      return ra - rb || (a.scope === "unique" ? -1 : 1);
+    });
+    return out;
+  }
+
   return {
     UNIT_TYPE_ORDER,
     STRENGTH_TIERS,
@@ -336,5 +401,8 @@
     formatSkillParams,
     formatUnitTypeLabel,
     isDisplayableDiscipline,
+    isUniversalRankItem,
+    filterCharMatrix,
+    getCharHighlightSkills,
   };
 });

@@ -29,6 +29,9 @@ NON_ROUTE_DATA_PREFIXES: tuple[tuple[str, str], ...] = (
     ("config/explore_map_ref.json", "explore"),
     ("config/weapon_tier_ref.json", "explore"),
     ("config/items_config.json", "items"),
+    ("config/skills_config.json", "skills"),
+    ("config/community_skills_ref.json", "skills"),
+    ("config/fireemblem_top_recruitment.json", "skills"),
     ("dietrich/shops-src/", "items"),
     ("meals/", "affinity"),
 )

@@ -9,6 +9,7 @@
     ["unique", "角色特有（唯一）"],
     ["rare", "稀有习得（≤5人）"],
     ["common_class", "全员通用（职业获取）"],
+    ["common_rank", "全员通用（熟练度）"],
     ["common_learn", "角色表限定（>5人熟练度）"],
   ];
 
@@ -23,11 +24,12 @@
       sk.scope === "unique" ? "sc-unique"
       : sk.scope === "rare" ? "sc-rare"
       : sk.scope === "common_class" ? "sc-cls"
+      : sk.scope === "common_rank" ? "sc-rank"
       : "sc-learn";
     return `<span class="sk-scope ${cls}">${U.esc(sk.scopeLabel)}</span>`;
   }
 
-  function renderOwners(sk, reg) {
+  function renderOwners(sk, reg, univMeta) {
     const list = sk.charSources || [];
     if (!list.length) return "";
     const groups = SL.groupCharSourcesByCondition(list);
@@ -38,6 +40,26 @@
         className: `sk-owner sk-char-link${cs.recruited ? " rec" : ""}`,
         title: `查看「${cs.char}」角色图鉴（${cs.how}）`,
       });
+
+    if (sk.scope === "common_rank" && groups.length === 1) {
+      const g = groups[0];
+      const ur = sk.universalRank || {};
+      const excl = (univMeta && univMeta.mountRestrictedExclude) || [];
+      const summaryTxt = ur.mountRestricted
+        ? `全员可骑乘/转职角色通用（${g.chars.length} 人；${excl.length ? `不含 ${excl.join("、")}` : "限可骑乘"}）`
+        : `全员通用（全部 ${g.chars.length} 位角色达到熟练度即自动习得）`;
+      const recChips = g.chars.filter(c => c.recruited).map(renderChip).join("");
+      return `<div class="sk-cond-list">
+        <div class="sk-cond-row">
+          <span class="sk-cond-lbl">${U.esc(g.condition)}</span>
+          <div class="sk-cond-chars">
+            <span class="sk-univ-summary">${U.esc(summaryTxt)}</span>
+            ${recChips ? `<div class="sk-more-box">${recChips}</div>` : ""}
+            <details class="sk-more"><summary>展开全部 ${g.chars.length} 位角色</summary><div class="sk-more-box">${g.chars.map(renderChip).join("")}</div></details>
+          </div>
+        </div>
+      </div>`;
+    }
 
     const rowsHtml = groups.map(g => {
       const head = g.chars.slice(0, limitPerGroup).map(renderChip).join("");
@@ -184,7 +206,7 @@
         </td>
         <td class="sk-c-src">
           ${renderClassSources(sk, reg)}
-          ${renderOwners(sk, reg)}
+          ${renderOwners(sk, reg, data.universalRankSkills)}
         </td>
       </tr>`;
     }).join("");
@@ -194,7 +216,7 @@
       : "";
 
     return `
-      <p class="lede">技能图鉴：收录全 <b>${data.summary.skillCount}</b> 项技能/战技/魔法/职业精通/个人特技，全部效果与数值已汉化，按习得条件整理角色并清晰区分「全员通用（职业获取）」「角色表限定」「稀有习得」与「角色特有」。点击任意<b>职业</b>或<b>角色</b>可直接跳转对应图鉴页（全 <b>${charCount}</b> 位角色总览请见 <a href="#chars" class="ent-link">角色图鉴 →</a>）。</p>
+      <p class="lede">技能图鉴：收录全 <b>${data.summary.skillCount}</b> 项技能/战技/魔法/职业精通/个人特技，全部效果与数值已汉化，按习得条件整理角色并清晰区分「全员通用（职业获取）」「全员通用（熟练度）」「角色表限定」「稀有习得」与「角色特有」。点击任意<b>职业</b>或<b>角色</b>可直接跳转对应图鉴页（全 <b>${charCount}</b> 位角色总览请见 <a href="#chars" class="ent-link">角色图鉴 →</a>）。</p>
       <section class="alerts">
         <div class="sk-legend">${tierLegend}</div>
         <p class="hint" style="margin:6px 0 0">${U.esc(meta.ratingNote || "")}<br>数据与参考来源：${srcLinks}</p>
@@ -205,13 +227,13 @@
         <select data-sk-disc class="sk-select">${discOpts}</select>
         <label class="chk"><input type="checkbox" data-sk-rec${state.skillsOnlyRecruited ? " checked" : ""}> 只看已招 ${recCount} 人可获取（含全员通用职业）</label>
         ${hasFilter ? `<button type="button" class="btn ghost" data-sk-clear>清空筛选</button>` : ""}
-        <span class="meta">命中 <b>${sum.total}</b> 项（S ${sum.byRating.S} · A ${sum.byRating.A} · B ${sum.byRating.B} · C ${sum.byRating.C}｜特有 ${sum.byScope.unique} · 稀有 ${sum.byScope.rare} · 职业通用 ${sum.byScope.common_class} · 角色表限定 ${sum.byScope.common_learn}）</span>
+        <span class="meta">命中 <b>${sum.total}</b> 项（S ${sum.byRating.S} · A ${sum.byRating.A} · B ${sum.byRating.B} · C ${sum.byRating.C}｜特有 ${sum.byScope.unique} · 稀有 ${sum.byScope.rare} · 职业通用 ${sum.byScope.common_class} · 熟练度通用 ${sum.byScope.common_rank} · 角色表限定 ${sum.byScope.common_learn}）</span>
       </div>
       <div class="sk-filter-row"><span class="sk-flbl">评级</span><div class="pills">${ratingBtns}</div></div>
       <div class="sk-filter-row"><span class="sk-flbl">获取范围</span><div class="pills">${scopeBtns}</div></div>
       <div class="sk-filter-row"><span class="sk-flbl">分类</span><div class="pills">${catBtns}</div></div>
       <div class="sk-filter-row"><span class="sk-flbl">生效兵种</span><div class="skill-cbs">${utChecks}</div></div>
-      <div class="sk-callout"><b>获取范围 &amp; 生效兵种说明：</b>「<b>全员通用（职业获取）</b>」指任意角色转职该职业即可获得的职业固有/精通技能；「<b>角色表限定（N/${charCount} 人熟练度）</b>」指仅写在对应角色个人熟练度习得表里的技能（如 <b>体格 / 体格+</b> 不在习得名单内练满重装术也学不到）。<b>生效兵种</b>按自身兵种条件标注（如 <code>【重装】</code>、<code>【步兵】</code>、<code>【骑兵】</code>、<code>【飞行】</code>；<b>体格 / 体格+ / 大防御</b> 虽属重装术习得但<b>无兵种限制</b>，任意职业都能生效；「对重装特攻」等对敌特攻也不计入自身兵种限制）。</div>
+      <div class="sk-callout"><b>获取范围 &amp; 生效兵种说明：</b>「<b>全员通用（职业获取）</b>」指任意角色转职该职业即可获得的职业固有/精通技能；「<b>全员通用（熟练度）</b>」指全员练到对应熟练度即自动习得的通用特技（含<b>马术 / 飞行术 D~S+ 全 5 项</b>（限可骑乘/转职 59 人）、<b>步兵术 A/S+ 步行移动术/+</b>、<b>重装术 A/S+ 体格/+</b>、<b>指挥术 S+ 计略达人</b>与 <b>7 系 S+ 奥妙</b>）；「<b>角色表限定（N/${charCount} 人熟练度）</b>」指仅部分角色个人熟练度表才有的差异化技能（如<b>传送</b>、<b>重装移动术+1</b>、<b>穿行</b>）。<b>生效兵种</b>按自身兵种条件标注（如 <code>【重装】</code>、<code>【步兵】</code>、<code>【骑兵】</code>、<code>【飞行】</code>；<b>体格 / 体格+ / 大防御</b> 虽属重装术习得但<b>无兵种限制</b>，任意职业都能生效）。</div>
       ${shown.length ? `<div class="scroll"><table class="sk-tbl"><colgroup><col class="sk-col-tier"><col class="sk-col-name"><col class="sk-col-scope"><col class="sk-col-eff"><col class="sk-col-src"></colgroup><thead><tr><th class="sk-c-tier">评级</th><th>技能名</th><th>获取范围</th><th>效果与数值</th><th>习得途径（按习得条件整理）</th></tr></thead><tbody>${rows}</tbody></table></div>${moreBtn}` : `<section class="alerts"><p class="txt">没有符合条件的技能，试试放宽筛选或清空搜索词。</p></section>`}
     `;
   }

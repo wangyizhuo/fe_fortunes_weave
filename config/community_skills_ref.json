@@ -186,13 +186,13 @@
     },
     "体格": {
       "enName": "Build",
-      "effect": "体格+5（+版为 +10）。",
-      "effectEn": "Grants Bld+5 (+10)."
+      "effect": "体格+5。",
+      "effectEn": "Grants Bld+5."
     },
     "体格+": {
       "enName": "Build+",
-      "effect": "体格+5（+版为 +10）。",
-      "effectEn": "Grants Bld+5 (+10)."
+      "effect": "体格+10。",
+      "effectEn": "Grants Bld+10."
     },
     "佯攻": {
       "enName": "Distraction",
@@ -1618,7 +1618,9 @@
       "effectEn": "Teleports nearby ally to a space adjacent to user."
     },
     "斧术的奥妙": {
-      "enName": "Axe Mastery"
+      "enName": "Axefaire",
+      "effect": "装备斧时，命中/回避 +10、攻击 +3。",
+      "effectEn": "When equipped with an axe, grants Hit/Avo+10, Atk+3."
     },
     "斧菜刀": {
       "enName": "Hatchet Man",
@@ -1853,13 +1855,13 @@
     },
     "步行移动术": {
       "enName": "Infantry Move",
-      "effect": "【步兵】地形移动消耗 -1（+版 -2，最低降至 1）。",
-      "effectEn": "[Infantry] Applies -1 (-2) to movement cost for terrain (cannot be reduced below 1)."
+      "effect": "【步兵】地形移动消耗 -1（最低降至 1）。",
+      "effectEn": "[Infantry] Applies -1 to movement cost for terrain (cannot be reduced below 1)."
     },
     "步行移动术+": {
       "enName": "Infantry Move+",
-      "effect": "【步兵】地形移动消耗 -1（+版 -2，最低降至 1）。",
-      "effectEn": "[Infantry] Applies -1 (-2) to movement cost for terrain (cannot be reduced below 1)."
+      "effect": "【步兵】地形移动消耗 -2（最低降至 1）。",
+      "effectEn": "[Infantry] Applies -2 to movement cost for terrain (cannot be reduced below 1)."
     },
     "武神": {
       "enName": "Divine Might",
@@ -2303,7 +2305,9 @@
       "effectEn": "Grants Hit/Avo+5 to unit for each adjacent ally."
     },
     "白魔术的奥妙": {
-      "enName": "White Magic Mastery"
+      "enName": "White-Magic Mastery",
+      "effect": "装备白魔术时，命中/回避 +10、攻击 +3。",
+      "effectEn": "When equipped with white magic, grants Hit/Avo+10, Atk+3."
     },
     "皮同的流仪": {
       "enName": "Python Technique",
@@ -2518,7 +2522,9 @@
       "effectEn": "When using Charge, grants Prt+10 until unit's next phase."
     },
     "箭术的奥妙": {
-      "enName": "Bow Mastery"
+      "enName": "Bowfaire",
+      "effect": "装备弓时，命中/回避 +10、攻击 +3。",
+      "effectEn": "When equipped with a bow, grants Hit/Avo+10, Atk+3."
     },
     "粉碎": {
       "enName": "Crash",
@@ -3285,13 +3291,13 @@
     },
     "飞行战斗术": {
       "enName": "Airfighter",
-      "effect": "【飞行】己方主动攻击时，战斗中命中+5（+版为 +10）。",
-      "effectEn": "[Flying] If unit attacks first, grants Hit+5 (+10) during combat."
+      "effect": "【飞行】己方主动攻击时，战斗中命中+5。",
+      "effectEn": "[Flying] If unit attacks first, grants Hit+5 during combat."
     },
     "飞行战斗术+": {
       "enName": "Airfighter+",
-      "effect": "【飞行】己方主动攻击时，战斗中命中+5（+版为 +10）。",
-      "effectEn": "[Flying] If unit attacks first, grants Hit+5 (+10) during combat."
+      "effect": "【飞行】己方主动攻击时，战斗中命中+10。",
+      "effectEn": "[Flying] If unit attacks first, grants Hit+10 during combat."
     },
     "驰骋": {
       "enName": "Overtake",
@@ -3300,23 +3306,23 @@
     },
     "骑兵移动术": {
       "enName": "Cavalry Move",
-      "effect": "【骑兵】地形移动消耗 -1（+版 -2，最低降至 1）。",
-      "effectEn": "[Cavalry] Applies -1 (-2) to movement cost for terrain (cannot be reduced below 1)."
+      "effect": "【骑兵】地形移动消耗 -1（最低降至 1）。",
+      "effectEn": "[Cavalry] Applies -1 to movement cost for terrain (cannot be reduced below 1)."
     },
     "骑兵移动术+": {
       "enName": "Cavalry Move+",
-      "effect": "【骑兵】地形移动消耗 -1（+版 -2，最低降至 1）。",
-      "effectEn": "[Cavalry] Applies -1 (-2) to movement cost for terrain (cannot be reduced below 1)."
+      "effect": "【骑兵】地形移动消耗 -2（最低降至 1）。",
+      "effectEn": "[Cavalry] Applies -2 to movement cost for terrain (cannot be reduced below 1)."
     },
     "骑士先阵": {
       "enName": "Vanguard",
-      "effect": "【骑兵】己方主动攻击时，战斗中双防减伤+2（+版为 +4）。",
-      "effectEn": "[Cavalry] If unit attacks first, grants Shld+2 (+4) during combat."
+      "effect": "【骑兵】己方主动攻击时，战斗中双防减伤+2。",
+      "effectEn": "[Cavalry] If unit attacks first, grants Shld+2 during combat."
     },
     "骑士先阵+": {
       "enName": "Vanguard+",
-      "effect": "【骑兵】己方主动攻击时，战斗中双防减伤+2（+版为 +4）。",
-      "effectEn": "[Cavalry] If unit attacks first, grants Shld+2 (+4) during combat."
+      "effect": "【骑兵】己方主动攻击时，战斗中双防减伤+4。",
+      "effectEn": "[Cavalry] If unit attacks first, grants Shld+4 during combat."
     },
     "骑士烈枪": {
       "enName": "Fierce Spear",
@@ -3337,13 +3343,13 @@
     },
     "高速飞行术": {
       "enName": "Flitting Flier",
-      "effect": "【飞行】己方主动攻击时，战斗中攻速+2（+版为 +4）。",
-      "effectEn": "[Flying] If unit attacks first, grants AS+2 (+4) during combat."
+      "effect": "【飞行】己方主动攻击时，战斗中攻速+2。",
+      "effectEn": "[Flying] If unit attacks first, grants AS+2 during combat."
     },
     "高速飞行术+": {
       "enName": "Flitting Flier+",
-      "effect": "【飞行】己方主动攻击时，战斗中攻速+2（+版为 +4）。",
-      "effectEn": "[Flying] If unit attacks first, grants AS+2 (+4) during combat."
+      "effect": "【飞行】己方主动攻击时，战斗中攻速+4。",
+      "effectEn": "[Flying] If unit attacks first, grants AS+4 during combat."
     },
     "魔刃": {
       "enName": "Hexblade",
@@ -3487,7 +3493,9 @@
       "effectEn": "Will make a follow-up regardless of AS during combat. Trigger % = Mag/2."
     },
     "黑魔术的奥妙": {
-      "enName": "Black Magic Mastery"
+      "enName": "Black-Magic Mastery",
+      "effect": "装备黑魔术时，命中/回避 +10、攻击 +3。",
+      "effectEn": "When equipped with black magic, grants Hit/Avo+10, Atk+3."
     },
     "黑魔术的探究": {
       "enName": "Black-Magic Seeker",

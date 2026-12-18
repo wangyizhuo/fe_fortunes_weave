@@ -1713,6 +1713,11 @@
         render();
         return;
       }
+      if (e.target.matches("[data-ch-hide-univ]")) {
+        store.state.charsHideUniversal = !!e.target.checked;
+        render();
+        return;
+      }
       if (e.target.matches("[data-sk-rec]")) {
         clearEntityFocusFor("skills");
         store.state.skillsOnlyRecruited = e.target.checked;

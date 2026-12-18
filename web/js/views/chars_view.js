@@ -169,40 +169,65 @@
             }
           }
           const condTxt = (entry && entry.condition) || (entry && entry.recruitable ? "—" : "不可招募");
+          const whereTxt = [entry && entry.chapter, entry && entry.joining].filter(Boolean).join(" · ");
           return `<tr class="${isDiet ? "is-diet-row" : ""}">
             <td class="ch-rc-rt"><b>${U.esc(rk)}篇</b>${isDiet ? ` <span class="ch-good-tag">当前主线</span>` : ""}</td>
             <td><span class="ch-rc-chip tone-${fmt.tone}"><b>${U.esc(statusLbl)}</b></span></td>
             <td class="n">${U.esc(renTxt)}</td>
             <td class="n">${supHtml}</td>
-            <td>${U.esc(condTxt)}</td>
+            <td>${U.esc(condTxt)}${whereTxt ? `<div class="hint" style="margin-top:2px">📍 ${U.esc(whereTxt)}</div>` : ""}</td>
           </tr>`;
         }).join("");
         return `<div class="ch-sub-box" data-ch-recruit-detail="${U.esc(ch.name)}">
           <div class="ch-sub-hd"><span>🧭 不同主角线招募条件</span><small class="hint">${U.esc(skillsData.recruitSource || "四线招募表")}</small></div>
           <div class="scroll"><table class="ch-rc-tbl">
-            <thead><tr><th>路线</th><th>难度 / 状态</th><th class="n">名声</th><th class="n">支援</th><th>具体招募条件</th></tr></thead>
+            <thead><tr><th>路线</th><th>难度 / 状态</th><th class="n">名声</th><th class="n">支援</th><th>具体招募条件 / 出现位置</th></tr></thead>
             <tbody>${trs}</tbody>
           </table></div>
           ${ch.recruitNote ? `<div class="hint" style="margin-top:6px">补充说明：${U.esc(ch.recruitNote)}</div>` : ""}
           ${favLine}
         </div>`;
       }
-      if (ch.recruitNote || (ch.storyJoin && Object.keys(ch.storyJoin).length)) {
+      if (ch.recruitNote || (ch.storyJoin && Object.keys(ch.storyJoin).length) || (ch.specialStages && ch.specialStages.length)) {
         const sj = ch.storyJoin && Object.keys(ch.storyJoin).length
           ? Object.entries(ch.storyJoin).map(([k, v]) => `${k}：${v}`).join("；")
           : "";
+        const stagesHtml = (ch.specialStages || []).length
+          ? `<div class="scroll" style="margin-top:6px"><table class="ch-rc-tbl">
+              <thead><tr><th>阶段</th><th>等级</th><th>加入条件 / 说明</th></tr></thead>
+              <tbody>${ch.specialStages.map(st => `<tr>
+                <td class="ch-rc-rt"><b>${U.esc(st.chapter || "")}</b></td>
+                <td class="n">${U.esc(st.levelText || "—")}</td>
+                <td>${U.esc([st.condition, st.joining].filter(Boolean).join(" · "))}</td>
+              </tr>`).join("")}</tbody>
+            </table></div>`
+          : "";
         return `<div class="ch-sub-box" data-ch-recruit-detail="${U.esc(ch.name)}">
-          <div class="ch-sub-hd"><span>🧭 招募 / 剧情加入条件</span><small class="hint">第 2 / 3 部或隐藏角色</small></div>
+          <div class="ch-sub-hd"><span>🧭 招募 / 剧情加入条件</span><small class="hint">${U.esc(skillsData.recruitSource || "第 2 / 3 部或隐藏角色")}</small></div>
           ${sj ? `<div class="sk-ch-line"><b>加入阶段：</b><span>${U.esc(sj)}</span></div>` : ""}
           ${ch.recruitNote ? `<div class="sk-ch-line"><b>加入条件：</b><span>${U.esc(ch.recruitNote)}</span></div>` : ""}
+          ${stagesHtml}
           ${favLine}
         </div>`;
       }
       return "";
     };
 
+    const renderJoinEquipmentBox = ch => {
+      const eq = ch.joinEquipment || [];
+      if (!eq.length) return "";
+      const chips = eq.map(e =>
+        `<span class="ch-sk-chip tier-B" title="${U.esc(ch.name)} 入队携带 ${U.esc(e.item)}（${U.esc(e.levelText || "")}）"><span>${U.esc(e.item)}</span><small class="ch-sk-rk">${U.esc(e.levelText || "")}</small></span>`
+      ).join("");
+      return `<div class="ch-sub-box" data-ch-join-eq="${U.esc(ch.name)}">
+        <div class="ch-sub-hd"><span>🎒 入队自带装备（按入队等级）</span><small class="hint">可在角色图鉴搜索栏直接搜武器名（如 铁枪 / 雷电剑）</small></div>
+        <div class="ch-hi-list">${chips}</div>
+      </div>`;
+    };
+
     const renderSkillChip = (it, curRank, compact = false) => {
       const unlocked = curRank ? SL.isRankUnlocked(curRank, it.rank) : false;
+      const isUniv = SL.isUniversalRankItem(it);
       const showExactRank = it.rank && !["D", "C", "B", "A", "S", "S+"].includes(String(it.rank).toUpperCase());
       const badge = it.rating === "S"
         ? `<i class="ch-sk-rt rt-S">S</i>`
@@ -210,16 +235,20 @@
           ? `<i class="ch-sk-rt rt-A">A</i>`
           : "";
       const uniq = it.scope === "unique" ? `<i class="sk-star" title="角色唯一特有">★</i>` : "";
+      const univTag = isUniv ? `<i class="ch-sk-univ" title="全员通用熟练度特技">通用</i>` : "";
       const rkTag = compact
         ? (it.rank ? `<small>${U.esc(it.rank)}</small>` : "")
         : (showExactRank ? `<small class="ch-sk-rk">${U.esc(it.rank)}</small>` : "");
       const okTag = unlocked ? `<i class="ch-sk-ok" title="当前快照熟练度已达标">✓</i>` : "";
-      const inner = `${badge}<span>${U.esc(it.name)}</span>${rkTag}${uniq}${okTag}`;
+      const inner = `${badge}<span>${U.esc(it.name)}</span>${rkTag}${univTag}${uniq}${okTag}`;
       return LL.renderEntityLink(reg, "skill", it.name, {
-        className: `ch-sk-chip tier-${it.rating}${unlocked ? " unlocked" : ""}${it.scope === "unique" ? " is-uniq" : ""}`,
+        className: `ch-sk-chip tier-${it.rating}${unlocked ? " unlocked" : ""}${it.scope === "unique" ? " is-uniq" : ""}${isUniv ? " is-univ" : ""}`,
         innerHtml: inner,
       });
     };
+
+    const univMeta = skillsData.universalRankSkills || {};
+    const hideUniv = !!state.charsHideUniversal;
 
     const renderDetailCard = ch => {
       const rt = routeByName.get(ch.name);
@@ -227,23 +256,11 @@
       const goodSet = new Set(ch.skillsGood || []);
       const curSkills = (rt && rt.skills) || {};
 
-      // 核心亮点技能（S 级 / A 级 / ★特有）按评级汇总在最上方
-      const hiSkills = [];
-      for (const d of discs) {
-        for (const it of (ch.matrix[d] || [])) {
-          if (it.rating === "S" || it.rating === "A" || it.scope === "unique") {
-            hiSkills.push({ ...it, disc: d });
-          }
-        }
-      }
-      hiSkills.sort((a, b) => {
-        const ra = a.rating === "S" ? 0 : a.rating === "A" ? 1 : 2;
-        const rb = b.rating === "S" ? 0 : b.rating === "A" ? 1 : 2;
-        return ra - rb || (a.scope === "unique" ? -1 : 1);
-      });
+      // 核心差异化亮点技能（个人 S 级 / A 级 / ★特有，不含全员通用熟练度特技）
+      const hiSkills = SL.getCharHighlightSkills(ch.matrix, discs);
       const hiHtml = hiSkills.length
         ? `<div class="ch-hi-box">
-            <span class="ch-hi-lab">✨ 核心习得技能（S / A / 特有 · 悬停看详情）</span>
+            <span class="ch-hi-lab">✨ 核心差异化习得技能（个人 S / A / 特有 · 不含全员通用 · 悬停看详情）</span>
             <div class="ch-hi-list">${hiSkills.map(it => {
               const inner = `${it.rating === "S" ? `<i class="ch-sk-rt rt-S">S</i>` : it.rating === "A" ? `<i class="ch-sk-rt rt-A">A</i>` : ""}<span>${U.esc(it.name)}</span><small>${U.esc(it.disc.replace(/术$/, ""))}${U.esc(it.rank || "")}</small>${it.scope === "unique" ? `<i class="sk-star">★</i>` : ""}`;
               return LL.renderEntityLink(reg, "skill", it.name, {
@@ -254,10 +271,19 @@
           </div>`
         : "";
 
-      // 6 档对齐的清晰习得表格（学科 | D | C | B | A | S | S+）
-      const activeDiscs = discs.filter(d => (ch.matrix[d] || []).length);
+      // 6 档对齐的清晰习得表格（学科 | D | C | B | A | S | S+），支持一键隐藏全员通用特技
+      const matInfo = SL.filterCharMatrix(ch.matrix, discs, { hideUniversal: hideUniv });
+      const activeDiscs = matInfo.activeDiscs;
+      const matHeadHtml = matInfo.universalCount > 0 || activeDiscs.length
+        ? `<div class="ch-mat-hd">
+            <span class="ch-mat-title">📚 熟练度习得表（D → S+）</span>
+            ${matInfo.universalCount > 0 ? `<label class="chk ch-univ-toggle"><input type="checkbox" data-ch-hide-univ${hideUniv ? " checked" : ""}> 只看角色差异化特技（隐藏 ${matInfo.universalCount} 项全员通用）</label>` : ""}
+          </div>
+          ${univMeta.summaryNote ? `<div class="hint ch-mat-note">${U.esc(univMeta.summaryNote)}</div>` : ""}
+          ${ch.mountRestricted ? `<div class="hint ch-mat-note ch-mount-note">🐴 注：本角色无法转职骑兵/飞行（${U.esc(univMeta.mountRestrictedReason || "职业/个人特技限制")}），因此不习得马术与飞行术的通用特技。</div>` : ""}`
+        : "";
       const matTableHtml = activeDiscs.length
-        ? `<div class="scroll"><table class="ch-sk-tbl">
+        ? `${matHeadHtml}<div class="scroll"><table class="ch-sk-tbl">
             <thead>
               <tr>
                 <th class="ch-sk-disc-th">熟练度学科</th>
@@ -267,15 +293,16 @@
             <tbody>
               ${activeDiscs.map(d => {
                 const buckets = Object.fromEntries(RANK_COLS.map(rk => [rk, []]));
-                for (const it of (ch.matrix[d] || [])) {
+                for (const it of (matInfo.filteredMatrix[d] || [])) {
                   const bk = SL.bucketSkillRank(it.rank);
                   (buckets[bk] || buckets.D).push(it);
                 }
                 const isGood = goodSet.has(d);
                 const curRk = curSkills[d] || "";
-                return `<tr class="${isGood ? "is-good-disc" : ""}">
+                const allUnivRow = (matInfo.filteredMatrix[d] || []).length > 0 && (matInfo.filteredMatrix[d] || []).every(it => SL.isUniversalRankItem(it));
+                return `<tr class="${isGood ? "is-good-disc" : ""}${allUnivRow ? " is-univ-disc" : ""}">
                   <td class="ch-sk-disc">
-                    <b>${U.esc(d)}</b>${isGood ? ` <span class="ch-good-tag" title="该角色擅长此技能">★擅长</span>` : ""}
+                    <b>${U.esc(d)}</b>${isGood ? ` <span class="ch-good-tag" title="该角色擅长此技能">★擅长</span>` : ""}${allUnivRow ? ` <span class="ch-univ-disc-tag" title="本学科全部特技为全员通用，无角色差异">全员相同</span>` : ""}
                     ${curRk ? `<span class="ch-cur-rk" title="当前快照熟练度">现 ${U.esc(curRk)}</span>` : ""}
                   </td>
                   ${RANK_COLS.map(rk => {
@@ -286,7 +313,7 @@
               }).join("")}
             </tbody>
           </table></div>`
-        : `<span class="hint">暂无熟练度习得数据</span>`;
+        : `${matHeadHtml}<span class="hint">暂无熟练度习得数据</span>`;
 
       const psHtml = ch.personalSkill
         ? `<div class="sk-ch-line"><b>个人特技：</b>${LL.renderEntityLink(reg, "skill", ch.personalSkill.name, {
@@ -319,6 +346,7 @@
 
       const growthBoxHtml = renderGrowthDetailBox(ch);
       const recruitBoxHtml = renderRecruitDetailBox(ch, ros);
+      const joinEqBoxHtml = renderJoinEquipmentBox(ch);
 
       const prioTag = ch.dietrichPriority
         ? `<span class="rec ${ch.dietrichPriority === "P0" ? "r1" : ch.dietrichPriority === "P1" ? "r2" : "r3"}" title="${U.esc(ch.priorityNote || "")}">迪线 ${U.esc(ch.dietrichPriority)}</span>`
@@ -357,6 +385,7 @@
           ${ch.note ? `<p class="hint" style="margin:0 0 8px">技能要点：${U.esc(ch.note)}</p>` : ""}
           ${growthBoxHtml}
           ${recruitBoxHtml}
+          ${joinEqBoxHtml}
           ${ownedHtml}${psHtml}${lvHtml}${bmHtml}
           ${hiHtml}
           <div style="margin-top:8px">${matTableHtml}</div>
