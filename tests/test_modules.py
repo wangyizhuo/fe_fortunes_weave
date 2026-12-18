@@ -247,7 +247,7 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["迪托利希"]["strengthTier"], "S")
         self.assertEqual(by_name["哥莱亚斯"]["tier"], "P1")
         self.assertEqual(by_name["诺克裘拉"]["tier"], "P1")
-        # 其余 9 人新旧完全一致；伊欧已拍板确认 Lv25 考战车兵 + Lv27 考恶棍 + 跳过 1 次；诺克裘拉新推算待用户确认（Lv30 猎兵 vs Lv22 弓箭手）
+        # 其余 9 人新旧完全一致；伊欧已拍板确认 Lv25 考战车兵 + Lv27 考恶棍 + 跳过 1 次；诺克裘拉已拍板确认 Lv22 考弓箭手（实测 0 训练可通过，净值 215.0 > 猎兵 210.8）
         for p in props:
             if p["name"] == "伊欧":
                 self.assertEqual(p["status"], "confirmed_default")
@@ -256,11 +256,11 @@ class TestClassesModule(unittest.TestCase):
                 self.assertEqual(io_opts["old_baseline"]["title"], "Lv25 考战车兵 + Lv27 考恶棍 + 跳过 1 次")
                 self.assertEqual(io_opts["new_best"]["title"], "Lv25 考恶棍 + Lv28 考战车兵 + 跳过 1 次")
             elif p["name"] == "诺克裘拉":
-                self.assertEqual(p["status"], "pending")
-                self.assertIsNone(p["defaultPick"])
+                self.assertEqual(p["status"], "confirmed_default")
+                self.assertEqual(p["defaultPick"], "old_baseline")
                 noc_opts = {o["id"]: o for o in p["options"]}
-                self.assertEqual(noc_opts["new_best"]["title"], "Lv30 考猎兵")
                 self.assertEqual(noc_opts["old_baseline"]["title"], "Lv22 考弓箭手")
+                self.assertEqual(noc_opts["new_best"]["title"], "Lv30 考猎兵")
             else:
                 self.assertEqual(p["status"], "identical", f"{p['name']} 应已新旧一致")
                 self.assertEqual(p["defaultPick"], "new_best", f"{p['name']} 应默认确认 new_best")
