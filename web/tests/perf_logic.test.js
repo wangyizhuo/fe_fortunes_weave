@@ -41,6 +41,11 @@ test("createCollector aggregates boot, network, renders, and budget warnings", (
   assert.equal(rep.render.byView[0].count, 2);
   assert.equal(rep.render.byView[0].avgMs, 58);
   assert.equal(rep.counters["render.calls"], 3);
+  assert.equal(rep.hotspots.byPhase.networkMs, 70.3);
+  assert.equal(rep.hotspots.byPhase.computeMs, 84.6);
+  assert.equal(rep.hotspots.byPhase.domMs, 42.9);
+  assert.equal(rep.hotspots.slowestViews[0].view, "plan");
+  assert.equal(rep.hotspots.slowestFetches[0].name, "route.json");
   assert.equal(rep.warnings.length, 2);
   assert.match(rep.warnings[0], /解码体积/);
   assert.match(rep.warnings[1], /#plan/);

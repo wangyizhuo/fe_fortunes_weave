@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import dataclasses
 import functools
 import json
 import os
@@ -27,7 +28,8 @@ import run_plans as R
 from run_plans import ORDER, TARGET, MAX_EXAMS
 from fe_growth import STATS, level_up
 from timing import timed
-from planner import plan_all, _TIER, _TIER_RANK, plan_gold
+from planner import Plan, PlanRow, plan_all, _TIER, _TIER_RANK, plan_gold
+import rng_cache
 
 OUT_DIR = os.environ.get("FE_OUT_DIR") or os.path.join(HERE, "..", "..", "out")
 GOLDEN = os.path.join(HERE, "tests", "golden_plans.json")
@@ -45,10 +47,74 @@ def check(cid, desc):
 @functools.lru_cache(None)
 def plan(name):
     p = R.make_planner(name, TARGET[name])
-    plans, k = plan_all(p, MAX_EXAMS)
-    return p, plans[k]
+
+    def _build_best():
+        plans, k = plan_all(p, MAX_EXAMS)
+        best = plans[k]
+        return {
+            "exams": best.exams,
+            "total": best.total,
+            "rows": [dataclasses.asdict(r) for r in best.rows],
+            "raw_actions": [list(x) for x in getattr(best, "raw_actions", ())],
+            "gold": getattr(best, "gold", 0),
+            "targets": list(getattr(best, "targets", [])),
+            "stop_adv": getattr(best, "stop_adv", None),
+            "why": dict(getattr(best, "why", None) or {}),
+            "planner_state": {
+                "window": getattr(p, "window", p.n_seeds),
+                "exam_at": ({str(k2): v2 for k2, v2 in p.exam_at.items()}
+                            if getattr(p, "exam_at", None) is not None else None),
+                "first_bad_info": getattr(p, "first_bad_info", None),
+                "no_skip_seeds": sorted(getattr(p, "no_skip_seeds", ()) or ()),
+                "mid_trained": getattr(p, "mid_trained", None),
+                "mid_dropped": bool(getattr(p, "mid_dropped", False)),
+                "mid_missing": bool(getattr(p, "mid_missing", False)),
+                "require_mid": bool(getattr(p, "require_mid", False)),
+                "_mid_patched": sorted(getattr(p, "_mid_patched", set()) or set()),
+                "exam_req": {k2: list(v2) for k2, v2 in (p.exam_req or {}).items()},
+                "exam_train_ranks": dict(getattr(p, "exam_train_ranks", None) or {}),
+                "exam_chance": dict(p.exam_chance or {}),
+            },
+        }
+
+    cached = rng_cache.cached_char_build(
+        "checks_plan_v2",
+        name,
+        ("levelup/rng/planner.py", "levelup/rng/fe_growth.py", "levelup/rng/run_plans.py"),
+        _build_best,
+        extra_inputs={"target": TARGET[name], "max_exams": MAX_EXAMS},
+    )
+    rows = []
+    for rd in cached["rows"]:
+        rd_copy = dict(rd)
+        if rd_copy.get("floor") is not None:
+            rd_copy["floor"] = [tuple(x) for x in rd_copy["floor"]]
+        rows.append(PlanRow(**rd_copy))
+    pl = Plan(exams=cached["exams"], total=cached["total"], rows=rows)
+    pl.raw_actions = tuple(tuple(x) for x in cached["raw_actions"])
+    pl.gold = cached["gold"]
+    pl.targets = list(cached["targets"])
+    pl.stop_adv = cached.get("stop_adv")
+    pl.why = {int(k2): v2 for k2, v2 in (cached.get("why") or {}).items()}
+
+    ps = cached["planner_state"]
+    p.window = ps["window"]
+    p.exam_at = ({int(k2): v2 for k2, v2 in ps["exam_at"].items()}
+                 if ps.get("exam_at") is not None else None)
+    p.first_bad_info = ps.get("first_bad_info")
+    p.no_skip_seeds = set(ps.get("no_skip_seeds") or ())
+    p.mid_trained = ps.get("mid_trained")
+    p.mid_dropped = bool(ps.get("mid_dropped", False))
+    p.mid_missing = bool(ps.get("mid_missing", False))
+    p.require_mid = bool(ps.get("require_mid", False))
+    p._mid_patched = set(ps.get("_mid_patched") or ())
+    p.exam_req = {k2: tuple(v2) for k2, v2 in (ps.get("exam_req") or {}).items()}
+    p.exam_train_ranks = dict(ps.get("exam_train_ranks") or {})
+    p.exam_chance = dict(ps.get("exam_chance") or {})
+    return p, pl
 
 
+@functools.lru_cache(None)
 def page():
     path = os.path.join(OUT_DIR, "page_data.json")
     return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else None
@@ -858,7 +924,13 @@ def run(ids=None):
         if ids and cid not in ids:
             continue
         t0 = time.perf_counter()
-        with timed(f"检查 {cid}"):
+        with timed(
+            f"检查 {cid}",
+            module="checks",
+            phase="verify",
+            nature="verify_check",
+            purpose=f"check_{cid[:1].upper()}",
+        ):
             probs = f()
         dt = time.perf_counter() - t0
         print((f"[{dt:5.1f}s] " if dt >= 1 else "") + ("✗ " if probs else "✓ ") + cid + " " + desc.split("（")[0])

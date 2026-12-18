@@ -117,12 +117,17 @@ def _git_short_version() -> str:
 
 
 def _write_json(path: Path, payload: Any) -> int:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-    sz = path.stat().st_size
-    timing.metric(f"bytes.{path.name}", sz)
+    sz, _ = _write_json_raw(path, payload)
     return sz
+
+
+def _write_json_raw(path: Path, payload: Any) -> tuple[int, str]:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    txt = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    path.write_text(txt, encoding="utf-8")
+    sz = len(txt.encode("utf-8"))
+    timing.metric(f"bytes.{path.name}", sz)
+    return sz, txt
 
 
 def _iter_input_files(rel_paths: tuple[str, ...]) -> list[Path]:
@@ -142,6 +147,28 @@ def module_fingerprint(mod: str) -> str:
     """计算单个模块全部输入文件内容的 SHA-256 指纹，用于 --incremental 精准跳过未改动模块。"""
     h = hashlib.sha256()
     for p in _iter_input_files(MODULE_INPUT_PATHS[mod]):
+        rel = str(p.relative_to(ROOT))
+        h.update(rel.encode("utf-8"))
+        h.update(b"\0")
+        h.update(p.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def _fefw_db_fingerprint(cur_fps: dict[str, str]) -> str:
+    h = hashlib.sha256()
+    for m in ("skills", "classes", "items", "explore"):
+        h.update(f"mod:{m}={cur_fps.get(m, '')}\0".encode("utf-8"))
+    db_inputs = (
+        "modules/db",
+        "config/explore_map_ref.json",
+        "config/explore_config.json",
+        "config/chapter_plan.json",
+        "config/fireemblem_top_recruitment.json",
+        "config/sidequests_data.json",
+        "config/metadata",
+    )
+    for p in _iter_input_files(db_inputs):
         rel = str(p.relative_to(ROOT))
         h.update(rel.encode("utf-8"))
         h.update(b"\0")
@@ -176,11 +203,12 @@ def build_data(
     data_dir.mkdir(parents=True, exist_ok=True)
     cache_path = data_dir / ".build_cache.json"
     prev_fps = _load_cache_meta(cache_path)
-    with timing.timed("build_site.fingerprints"):
+    with timing.timed("build_site.fingerprints", module="build_site", phase="build", nature="io_disk", purpose="fingerprint"):
         cur_fps = {m: module_fingerprint(m) for m in ALL_DATA_MODULES}
 
     only_set = set(only_modules) if only_modules else None
     payloads: dict[str, dict[str, Any]] = {}
+    raw_texts: dict[str, str] = {}
     rebuilt: list[str] = []
     reused: list[str] = []
 
@@ -193,15 +221,17 @@ def build_data(
             should_rebuild = (not mod_file.exists()) or (prev_fps.get(mod) != cur_fps[mod])
 
         if should_rebuild:
-            with timing.timed(f"build_site.mod:{mod}"):
+            with timing.timed(f"build_site.mod:{mod}", module="build_site", phase="compute", nature="compute_plan", purpose=f"build_{mod}"):
                 payloads[mod] = MODULE_BUILDERS[mod]()
-            with timing.timed(f"build_site.write:{mod}"):
-                _write_json(mod_file, payloads[mod])
+            with timing.timed(f"build_site.write:{mod}", module="build_site", phase="build", nature="serialize_build", purpose=f"write_{mod}"):
+                _, raw_texts[mod] = _write_json_raw(mod_file, payloads[mod])
             rebuilt.append(mod)
             timing.count("build_site.rebuilt_modules")
         else:
-            with timing.timed(f"build_site.reuse:{mod}"):
-                payloads[mod] = json.loads(mod_file.read_text(encoding="utf-8"))
+            with timing.timed(f"build_site.reuse:{mod}", module="build_site", phase="build", nature="io_disk", purpose=f"reuse_{mod}"):
+                raw_txt = mod_file.read_text(encoding="utf-8")
+                raw_texts[mod] = raw_txt
+                payloads[mod] = json.loads(raw_txt)
             reused.append(mod)
             timing.count("build_site.reused_modules")
 
@@ -218,7 +248,6 @@ def build_data(
         new_fps[mod] = cur_fps[mod]
     for mod in reused:
         new_fps.setdefault(mod, cur_fps[mod])
-    _write_json(cache_path, new_fps)
 
     manifest = {
         "schemaVersion": 2,
@@ -258,24 +287,30 @@ def build_data(
         },
     }
 
-    _write_json(data_dir / "manifest.json", manifest)
+    _, manifest_txt = _write_json_raw(data_dir / "manifest.json", manifest)
 
-    # file:// 离线打开回退用的纯数据脚本（仍在 out/data/ 下，不注入 HTML）
-    bundle_payload = {
-        "manifest": manifest,
-        "affinity": affinity,
-        "items": items,
-        "explore": explore,
-        "classes": classes,
-        "skills": skills,
-        "route": route,
-    }
+    # file:// 离线打开回退用的纯数据脚本：直接拼接已序列化的各模块 raw JSON，避免二次 json.dump 全量对象
     bundle_path = data_dir / "bundle_data.js"
-    with timing.timed("build_site.write:bundle_data.js"):
-        with open(bundle_path, "w", encoding="utf-8") as f:
-            f.write("window.FE_BUNDLE_DATA = ")
-            json.dump(bundle_payload, f, ensure_ascii=False, separators=(",", ":"))
-            f.write(";\n")
+    with timing.timed("build_site.write:bundle_data.js", module="build_site", phase="build", nature="serialize_build", purpose="bundle_data"):
+        parts = [
+            "window.FE_BUNDLE_DATA = {\"manifest\":",
+            manifest_txt,
+            ",\"affinity\":",
+            raw_texts["affinity"],
+            ",\"items\":",
+            raw_texts["items"],
+            ",\"explore\":",
+            raw_texts["explore"],
+            ",\"classes\":",
+            raw_texts["classes"],
+            ",\"skills\":",
+            raw_texts["skills"],
+            ",\"route\":",
+            raw_texts["route"],
+            "};\n",
+        ]
+        bundle_txt = "".join(parts)
+        bundle_path.write_text(bundle_txt, encoding="utf-8")
         timing.metric("bytes.bundle_data.js", bundle_path.stat().st_size)
 
     # 兼容 checks.py 的 page_data.json（保留旧字段，同时新增 items / explore / classes / skillsCatalog / manifest）
@@ -295,14 +330,24 @@ def build_data(
         "decisions": route["decisions"],
         "rulesMeta": route["rulesMeta"],
     }
-    with timing.timed("build_site.write:page_data.json"):
+    with timing.timed("build_site.write:page_data.json", module="build_site", phase="build", nature="serialize_build", purpose="compat_page_data"):
         _write_json(out_dir / "page_data.json", compat_page_data)
 
-    with timing.timed("build_site.write:fefw.db"):
-        build_sqlite_db(data_dir / "fefw.db")
+    db_path = data_dir / "fefw.db"
+    db_fp = _fefw_db_fingerprint(cur_fps)
+    use_cache = os.environ.get("FE_NO_CACHE") != "1"
+    if use_cache and db_path.exists() and prev_fps.get("__fefw_db__") == db_fp:
+        timing.count("build_site.fefw_db_cache_hit")
+    else:
+        with timing.timed("build_site.write:fefw.db", module="build_site", phase="index", nature="io_disk", purpose="sqlite_index"):
+            build_sqlite_db(db_path)
+        new_fps["__fefw_db__"] = db_fp
+        timing.count("build_site.fefw_db_rebuilt")
+
+    _write_json(cache_path, new_fps)
 
     if (out_dir / "sw.js").exists() or (out_dir / "index.html").exists():
-        with timing.timed("build_site.write:sw-assets.js"):
+        with timing.timed("build_site.write:sw-assets.js", module="build_site", phase="build", nature="io_disk", purpose="sw_assets"):
             write_sw_assets_manifest(out_dir)
 
     dt = time.perf_counter() - t0
@@ -316,7 +361,15 @@ def build_data(
         f"skills:{skills['summary']['skillCount']} skills/{skills['summary']['charCount']} chars, "
         f"route:{len(route['chars'])} chars"
     )
-    return bundle_payload
+    return {
+        "manifest": manifest,
+        "affinity": affinity,
+        "items": items,
+        "explore": explore,
+        "classes": classes,
+        "skills": skills,
+        "route": route,
+    }
 
 
 def write_sw_assets_manifest(out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:

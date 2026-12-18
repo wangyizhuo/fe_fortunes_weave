@@ -3,10 +3,18 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[2]
+RNG_DIR = ROOT / "levelup" / "rng"
+if str(RNG_DIR) not in sys.path:
+    sys.path.insert(0, str(RNG_DIR))
+
+import timing  # noqa: E402
+
 DEFAULT_DB_PATH = ROOT / "out" / "data" / "fefw.db"
 
 
@@ -30,6 +38,17 @@ DROP TABLE IF EXISTS classes;
 DROP TABLE IF EXISTS town_shop_items;
 DROP TABLE IF EXISTS barter_items;
 DROP TABLE IF EXISTS sidequests;
+DROP TABLE IF EXISTS world_map_pins;
+DROP TABLE IF EXISTS world_map_materials;
+DROP TABLE IF EXISTS dungeon_chests;
+DROP TABLE IF EXISTS archives_guide;
+DROP TABLE IF EXISTS story_chapters;
+DROP TABLE IF EXISTS paralogues;
+DROP TABLE IF EXISTS game_items;
+DROP TABLE IF EXISTS mounts;
+DROP TABLE IF EXISTS weekly_activities;
+DROP TABLE IF EXISTS chapter_plan_trips;
+DROP TABLE IF EXISTS chapter_weekly_cycles;
 
 CREATE TABLE characters (
     name TEXT PRIMARY KEY,
@@ -154,6 +173,155 @@ CREATE TABLE sidequests (
     deadline TEXT,
     reward TEXT,
     done INTEGER
+);
+
+CREATE TABLE world_map_pins (
+    pin_key TEXT PRIMARY KEY,
+    source TEXT NOT NULL,
+    route TEXT NOT NULL,
+    route_zh TEXT,
+    pin_id TEXT,
+    name_zh TEXT,
+    name_jp TEXT,
+    pin_type TEXT,
+    pin_group TEXT,
+    x REAL,
+    y REAL,
+    region TEXT,
+    lv INTEGER,
+    items_json TEXT,
+    desc TEXT,
+    fetop_key TEXT,
+    fetop_url TEXT,
+    fw_url TEXT
+);
+CREATE INDEX idx_wmp_route_type ON world_map_pins (route, pin_type);
+CREATE INDEX idx_wmp_name_route ON world_map_pins (name_zh, route);
+CREATE INDEX idx_wmp_type ON world_map_pins (pin_type);
+
+CREATE TABLE world_map_materials (
+    material_zh TEXT NOT NULL,
+    route TEXT NOT NULL,
+    pin_key TEXT NOT NULL,
+    pin_name TEXT,
+    pin_type TEXT,
+    source_kind TEXT
+);
+CREATE INDEX idx_wmm_mat_route ON world_map_materials (material_zh, route);
+CREATE INDEX idx_wmm_route_name ON world_map_materials (route, pin_name);
+
+CREATE TABLE dungeon_chests (
+    place TEXT NOT NULL,
+    part INTEGER NOT NULL,
+    lv INTEGER,
+    item_name TEXT NOT NULL,
+    is_rare INTEGER,
+    is_archive INTEGER
+);
+CREATE INDEX idx_dc_item ON dungeon_chests (item_name);
+CREATE INDEX idx_dc_place_part ON dungeon_chests (place, part);
+CREATE INDEX idx_dc_arch ON dungeon_chests (is_archive);
+
+CREATE TABLE archives_guide (
+    id TEXT PRIMARY KEY,
+    wiki_id TEXT,
+    name TEXT NOT NULL,
+    spell TEXT,
+    tier TEXT,
+    barter_place TEXT,
+    barter_cost TEXT,
+    dungeon_place TEXT,
+    dungeon_part INTEGER,
+    dungeon_lv INTEGER,
+    dietrich_ok INTEGER,
+    kai_ok INTEGER,
+    theodora_ok INTEGER,
+    leda_ok INTEGER,
+    wiki_url TEXT
+);
+
+CREATE TABLE story_chapters (
+    part_key TEXT NOT NULL,
+    part_title TEXT,
+    chapter_idx INTEGER NOT NULL,
+    chapter_title TEXT NOT NULL,
+    free_turns INTEGER,
+    battle TEXT,
+    phase_count INTEGER,
+    phases_json TEXT
+);
+CREATE INDEX idx_story_part_idx ON story_chapters (part_key, chapter_idx);
+
+CREATE TABLE paralogues (
+    id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    route TEXT NOT NULL,
+    window_text TEXT,
+    place TEXT,
+    cond TEXT,
+    rewards_json TEXT
+);
+CREATE INDEX idx_para_route_name ON paralogues (route, name);
+
+CREATE TABLE game_items (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    category TEXT,
+    name TEXT NOT NULL,
+    rank TEXT,
+    might TEXT,
+    hit TEXT,
+    crit TEXT,
+    range TEXT,
+    weight TEXT,
+    dur TEXT,
+    text TEXT,
+    obtain_json TEXT,
+    wiki_url TEXT
+);
+CREATE INDEX idx_gi_name ON game_items (name);
+CREATE INDEX idx_gi_cat ON game_items (category);
+CREATE INDEX idx_gi_kind ON game_items (kind);
+
+CREATE TABLE mounts (
+    name TEXT PRIMARY KEY,
+    mount_type TEXT,
+    bonus TEXT,
+    food TEXT,
+    growth TEXT,
+    where_text TEXT,
+    obtain TEXT
+);
+
+CREATE TABLE weekly_activities (
+    name TEXT PRIMARY KEY,
+    text TEXT,
+    note TEXT
+);
+
+CREATE TABLE chapter_plan_trips (
+    chapter_id TEXT NOT NULL,
+    trip_id TEXT NOT NULL,
+    trip_order INTEGER NOT NULL,
+    badge TEXT,
+    title TEXT,
+    est_turns INTEGER,
+    depart_date TEXT,
+    return_by_date TEXT,
+    weekly_cycle TEXT,
+    nodes_json TEXT
+);
+
+CREATE TABLE chapter_weekly_cycles (
+    chapter_id TEXT NOT NULL,
+    cycle_id TEXT NOT NULL,
+    week_label TEXT,
+    date_span TEXT,
+    hub_window TEXT,
+    depart_window TEXT,
+    return_window TEXT,
+    focus TEXT,
+    trips_json TEXT
 );
 """
 
@@ -360,6 +528,330 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
             ),
         )
 
+    # 6. world_map_pins & world_map_materials & dungeon_chests & archives_guide
+    with timing.timed("index map & archives", module="db", phase="index", nature="io_disk", purpose="sqlite_index"):
+        map_ref = _load_json(ROOT / "config" / "explore_map_ref.json") or {}
+        explore_cfg = _load_json(ROOT / "config" / "explore_config.json") or {}
+        meta_dir = ROOT / "config" / "metadata"
+        wm_fetop = _load_json(meta_dir / "world_map_fetop.json") or {}
+        fw_story = _load_json(meta_dir / "fw_story.json") or {}
+        fw_paras = _load_json(meta_dir / "fw_paralogues.json") or []
+        fw_items = _load_json(meta_dir / "fw_items.json") or {}
+        fw_misc = _load_json(meta_dir / "fw_misc.json") or {}
+        ch_plan_cfg = _load_json(ROOT / "config" / "chapter_plan.json") or {}
+
+        fetop_ch_map = {
+            "dietrich": "ディートリヒ",
+            "kai": "カイ",
+            "theodora": "セオドラ",
+            "leda": "レダ",
+            "salvation": "救世編",
+        }
+        route_zh_map = {
+            "dietrich": "迪托利希",
+            "kai": "凯伊",
+            "theodora": "赛奥朵拉",
+            "leda": "蕾达",
+            "salvation": "救世",
+        }
+        chest_by_place = {c.get("place"): c for c in (map_ref.get("chests") or []) if c.get("place")}
+
+        pin_rows: list[tuple[Any, ...]] = []
+        mat_rows: list[tuple[Any, ...]] = []
+
+        for p in map_ref.get("pins") or []:
+            rk = p.get("r") or ""
+            pid = str(p.get("id") or "")
+            pname = p.get("n") or ""
+            ptype = p.get("t") or ""
+            pk = f"fw:{rk}:{pid}:{pname}"
+            ch_jp = fetop_ch_map.get(rk, "")
+            fk = f"{ch_jp}|{pid}" if (ch_jp and pid) else ""
+            f_url = f"https://fireemblem.top/maps?chapter={quote(ch_jp)}&focus={quote(fk)}" if fk else ""
+            fw_url = f"https://fire-emblem-fw.site/map.html#{rk}:{pid}" if pid else ""
+            chest = chest_by_place.get(pname) if ptype == "迷宫" else None
+            lv = chest.get("lv") if chest else None
+            items_list = p.get("items") or []
+            pin_rows.append((
+                pk,
+                "fw_map",
+                rk,
+                route_zh_map.get(rk, rk),
+                pid,
+                pname,
+                "",
+                ptype,
+                "",
+                float(p.get("x") or 0),
+                float(p.get("y") or 0),
+                "",
+                lv,
+                json.dumps(items_list, ensure_ascii=False),
+                " · ".join(p.get("d") or []),
+                fk,
+                f_url,
+                fw_url,
+            ))
+            for it_name in items_list:
+                mat_rows.append((str(it_name), rk, pk, pname, ptype, "fw_gather"))
+
+        jp_type_to_zh = {t.get("jp"): t.get("zh") for t in (wm_fetop.get("types") or []) if t.get("jp")}
+        jp_type_to_grp: dict[str, str] = {}
+        for grp in wm_fetop.get("groups") or []:
+            gzh = grp.get("zh") or ""
+            for jt in grp.get("types") or []:
+                jp_type_to_grp[jt] = gzh
+
+        fetop_pin_lookup: dict[str, tuple[str, str, str]] = {}
+        slug_by_jp_ch = {m.get("id"): m.get("slug") for m in (wm_fetop.get("maps") or []) if m.get("id")}
+        for m in wm_fetop.get("maps") or []:
+            ch_id = m.get("id") or ""
+            slug = m.get("slug") or ch_id
+            rzh = m.get("zh") or route_zh_map.get(slug, slug)
+            for p in m.get("pins") or []:
+                pid = str(p.get("id") or "")
+                fk = str(p.get("k") or f"{ch_id}|{pid}")
+                pk = f"fetop:{fk}"
+                pname = p.get("n") or ""
+                jtype = p.get("t") or ""
+                ptype_zh = jp_type_to_zh.get(jtype, jtype)
+                pgroup = jp_type_to_grp.get(jtype, "")
+                f_url = f"https://fireemblem.top/maps?chapter={quote(ch_id)}&focus={quote(fk)}"
+                bx_list = p.get("bx") or []
+                pin_rows.append((
+                    pk,
+                    "fetop",
+                    slug,
+                    rzh,
+                    pid,
+                    pname,
+                    p.get("j") or "",
+                    ptype_zh,
+                    pgroup,
+                    float(p.get("x") or 0),
+                    float(p.get("y") or 0),
+                    "",
+                    None,
+                    json.dumps(bx_list, ensure_ascii=False),
+                    p.get("d") or "",
+                    fk,
+                    f_url,
+                    "",
+                ))
+                fetop_pin_lookup[fk] = (pk, pname, ptype_zh)
+
+        for mt in wm_fetop.get("mats") or []:
+            mzh = mt.get("zh") or ""
+            if not mzh:
+                continue
+            for atk in mt.get("at") or []:
+                parts = str(atk).split("|", 1)
+                if len(parts) != 2:
+                    continue
+                ch_jp, _pid = parts
+                slug = slug_by_jp_ch.get(ch_jp, ch_jp)
+                pk, pname, ptype_zh = fetop_pin_lookup.get(atk, (f"fetop:{atk}", "", ""))
+                mat_rows.append((mzh, slug, pk, pname, ptype_zh, "fetop_mat"))
+
+        cur.executemany(
+            "INSERT OR REPLACE INTO world_map_pins VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            pin_rows,
+        )
+        cur.executemany("INSERT INTO world_map_materials VALUES (?,?,?,?,?,?)", mat_rows)
+
+        chest_rows: list[tuple[Any, ...]] = []
+        for c in map_ref.get("chests") or []:
+            pl = c.get("place") or ""
+            rare1 = set(c.get("rare") or [])
+            for b in c.get("boxes") or []:
+                bname = str(b)
+                chest_rows.append((
+                    pl,
+                    1,
+                    c.get("lv"),
+                    bname,
+                    1 if bname in rare1 else 0,
+                    1 if ("档案" in bname or "之书" in bname) else 0,
+                ))
+            p3 = c.get("p3") or {}
+            for b in p3.get("boxes") or []:
+                bname = str(b)
+                chest_rows.append((
+                    pl,
+                    3,
+                    p3.get("lv"),
+                    bname,
+                    0,
+                    1 if ("档案" in bname or "之书" in bname) else 0,
+                ))
+        cur.executemany("INSERT INTO dungeon_chests VALUES (?,?,?,?,?,?)", chest_rows)
+
+        ag_rows: list[tuple[Any, ...]] = []
+        for ag in explore_cfg.get("archiveGuide") or []:
+            rt = ag.get("routes") or {}
+            cost_str = " + ".join(f"{x.get('mat')}×{x.get('qty')}" for x in (ag.get("barterCost") or []))
+            ag_rows.append((
+                ag.get("id") or "",
+                ag.get("wikiId") or "",
+                ag.get("name") or "",
+                ag.get("spell") or "",
+                ag.get("tier") or "P0",
+                ag.get("barterPlace") or "",
+                cost_str,
+                ag.get("dungeonPlace") or "",
+                ag.get("dungeonPart"),
+                ag.get("dungeonLv"),
+                1 if (rt.get("dietrich") or {}).get("reachable") else 0,
+                1 if (rt.get("kai") or {}).get("reachable") else 0,
+                1 if (rt.get("theodora") or {}).get("reachable") else 0,
+                1 if (rt.get("leda") or {}).get("reachable") else 0,
+                ag.get("wikiUrl") or "",
+            ))
+        cur.executemany("INSERT OR REPLACE INTO archives_guide VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", ag_rows)
+
+    # 7. story_chapters & paralogues & game_items & mounts & weekly_activities
+    with timing.timed("index story, items, misc", module="db", phase="index", nature="io_disk", purpose="sqlite_index"):
+        story_rows: list[tuple[Any, ...]] = []
+        for part in fw_story.get("parts") or []:
+            pkey = part.get("key") or ""
+            ptitle = part.get("title") or ""
+            for idx, ch in enumerate(part.get("chapters") or []):
+                story_rows.append((
+                    pkey,
+                    ptitle,
+                    idx,
+                    ch.get("title") or "",
+                    ch.get("free"),
+                    ch.get("battle") or "",
+                    len(ch.get("chart") or []),
+                    json.dumps(
+                        {
+                            "summary": ch.get("summary") or "",
+                            "chart": ch.get("chart") or [],
+                            "tips": ch.get("tips") or [],
+                            "paras": ch.get("paras") or [],
+                        },
+                        ensure_ascii=False,
+                    ),
+                ))
+        cur.executemany("INSERT INTO story_chapters VALUES (?,?,?,?,?,?,?,?)", story_rows)
+
+        para_rows: list[tuple[Any, ...]] = []
+        for p in fw_paras if isinstance(fw_paras, list) else []:
+            rw_json = json.dumps(p.get("rewards") or [], ensure_ascii=False)
+            for rk, win in (p.get("heroes") or {}).items():
+                if not win or str(win).strip() == "-":
+                    continue
+                para_rows.append((
+                    str(p.get("id") or ""),
+                    p.get("name") or "",
+                    rk,
+                    str(win),
+                    p.get("place") or "",
+                    str(p.get("cond") or ""),
+                    rw_json,
+                ))
+        cur.executemany("INSERT INTO paralogues VALUES (?,?,?,?,?,?,?)", para_rows)
+
+        gi_rows: list[tuple[Any, ...]] = []
+        for w in fw_items.get("weapons") or []:
+            wid = str(w.get("id") or "")
+            gi_rows.append((
+                wid,
+                "weapon",
+                w.get("type") or "",
+                w.get("name") or "",
+                str(w.get("rank") or ""),
+                str(w.get("might") or ""),
+                str(w.get("hit") or ""),
+                str(w.get("crit") or ""),
+                str(w.get("range") or ""),
+                str(w.get("weight") or ""),
+                str(w.get("dur") or ""),
+                w.get("text") or "",
+                json.dumps(w.get("obtain") or [], ensure_ascii=False),
+                f"https://fire-emblem-fw.site/items.html#{wid}" if wid else "",
+            ))
+        for it in fw_items.get("items") or []:
+            iid = str(it.get("id") or "")
+            gi_rows.append((
+                iid,
+                "item",
+                it.get("cat") or "",
+                it.get("name") or "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                str(it.get("dur") or ""),
+                it.get("text") or "",
+                json.dumps(it.get("obtain") or [], ensure_ascii=False),
+                f"https://fire-emblem-fw.site/items.html#{iid}" if iid else "",
+            ))
+        cur.executemany("INSERT OR REPLACE INTO game_items VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", gi_rows)
+
+        cur.executemany(
+            "INSERT OR REPLACE INTO mounts VALUES (?,?,?,?,?,?,?)",
+            [
+                (
+                    m.get("name") or "",
+                    m.get("type") or "",
+                    m.get("bonus") or "",
+                    m.get("food") or "",
+                    m.get("growth") or "",
+                    m.get("where") or "",
+                    m.get("obtain") or "",
+                )
+                for m in (fw_misc.get("mounts") or [])
+                if m.get("name")
+            ],
+        )
+        cur.executemany(
+            "INSERT OR REPLACE INTO weekly_activities VALUES (?,?,?)",
+            [
+                (w.get("name") or "", w.get("text") or "", w.get("note") or "")
+                for w in (fw_misc.get("weekly") or [])
+                if w.get("name")
+            ],
+        )
+
+    # 8. chapter_plan_trips & chapter_weekly_cycles
+    with timing.timed("index chapter_plan", module="db", phase="index", nature="io_disk", purpose="sqlite_index"):
+        trip_rows: list[tuple[Any, ...]] = []
+        wk_rows: list[tuple[Any, ...]] = []
+        for chp in ch_plan_cfg.get("chapters") or []:
+            cid = chp.get("id") or ""
+            for tr in chp.get("trips") or []:
+                trip_rows.append((
+                    cid,
+                    tr.get("id") or "",
+                    int(tr.get("order") or 0),
+                    tr.get("code") or "",
+                    tr.get("title") or "",
+                    int(tr.get("estTurns") or 0),
+                    tr.get("departDate") or "",
+                    tr.get("returnByDate") or "",
+                    tr.get("weeklyCycleTag") or "",
+                    json.dumps(tr.get("nodeIds") or [], ensure_ascii=False),
+                ))
+            wk_obj = chp.get("weeklySchedule") or {}
+            for cy in wk_obj.get("cycles") or []:
+                wk_rows.append((
+                    cid,
+                    cy.get("id") or "",
+                    cy.get("weekLabel") or "",
+                    cy.get("dateSpan") or "",
+                    cy.get("hubWindow") or "",
+                    cy.get("departWindow") or "",
+                    cy.get("returnWindow") or "",
+                    cy.get("focus") or "",
+                    json.dumps(cy.get("tripIds") or [], ensure_ascii=False),
+                ))
+        cur.executemany("INSERT INTO chapter_plan_trips VALUES (?,?,?,?,?,?,?,?,?,?)", trip_rows)
+        cur.executemany("INSERT INTO chapter_weekly_cycles VALUES (?,?,?,?,?,?,?,?,?)", wk_rows)
+
     conn.commit()
     counts: dict[str, int] = {}
     for tbl in (
@@ -372,6 +864,17 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
         "town_shop_items",
         "barter_items",
         "sidequests",
+        "world_map_pins",
+        "world_map_materials",
+        "dungeon_chests",
+        "archives_guide",
+        "story_chapters",
+        "paralogues",
+        "game_items",
+        "mounts",
+        "weekly_activities",
+        "chapter_plan_trips",
+        "chapter_weekly_cycles",
     ):
         counts[tbl] = cur.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
     conn.close()

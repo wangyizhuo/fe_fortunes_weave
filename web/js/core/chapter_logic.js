@@ -504,6 +504,19 @@
     return [Math.round(x), Math.round(y), Math.round(w), Math.round(h)];
   }
 
+  function summarizeWeeklySchedule(weeklySchedule, doneMap) {
+    const dm = doneMap || {};
+    const cycles = (weeklySchedule && weeklySchedule.cycles) || [];
+    let done = 0;
+    const items = cycles.map(cy => {
+      const key = `week:${cy.id}`;
+      const isDone = isChapterItemDone(key, dm, !!cy.defaultDone);
+      if (isDone) done += 1;
+      return { ...cy, doneKey: key, done: isDone };
+    });
+    return { total: items.length, done, cycles: items };
+  }
+
   /**
    * 生成当前章节纯文本 / Markdown 行动清单（含分趟次实操路线与当前勾选进度，支持一键复制离线查看）。
    */
@@ -533,6 +546,9 @@
       lines.push(`## 一、分趟次实操路线规划（前 4 趟实操约 ${budget.actionTurns} 回合，余约 ${budget.bufferTurns} 回合缓冲）`);
       for (const tr of cp.trips) {
         lines.push(`### ${tr.code} · ${tr.title}（${tr.window}｜${tr.estTurnsLabel || `${tr.estTurns} 回合`}）`);
+        if (tr.departDate || tr.returnByDate) {
+          lines.push(`- **出回窗口**：出发 ${tr.departDate || "—"} → 回城 ${tr.returnByDate || "—"}${tr.weeklyCycleTag ? `（${tr.weeklyCycleTag}）` : ""}`);
+        }
         if (tr.departure) lines.push(`- **出发方式**：${tr.departure}`);
         if (tr.prepInTown && tr.prepInTown.length) {
           lines.push(`- **出发前帝都准备**：${tr.prepInTown.join("；")}`);
@@ -550,6 +566,16 @@
       if (cp.levelingMilestones && cp.levelingMilestones.length) {
         lines.push("### 本章主力升级与转职卡点");
         for (const m of cp.levelingMilestones) lines.push(`- ${m}`);
+      }
+      lines.push("");
+    }
+
+    const wk = cp.weeklySchedule;
+    if (wk && Array.isArray(wk.cycles) && wk.cycles.length) {
+      lines.push("## 1.5、每周六/周日半价训练与 13 天周六回城排期（周日 06:00 刷新）");
+      if (wk.headline) lines.push(wk.headline);
+      for (const cy of wk.cycles) {
+        lines.push(`- ${chk(`week:${cy.id}`, !!cy.defaultDone)} **${cy.weekLabel}** [${cy.dateSpan}] 回城枢纽：${cy.hubWindow}｜出发 ${cy.departWindow} → 回城 ${cy.returnWindow}｜半价：${(cy.halfPriceChecklist || []).join("；")}｜重点：${cy.focus}`);
       }
       lines.push("");
     }
@@ -710,6 +736,7 @@
     computeCurvedSegmentPath,
     summarizeTurnBudget,
     summarizeTripProgress,
+    summarizeWeeklySchedule,
     summarizeChapterProgress,
     groupRecruits,
     computeChapterFitViewBox,

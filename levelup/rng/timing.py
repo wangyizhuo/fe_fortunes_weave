@@ -57,11 +57,51 @@ def _pct(sorted_vals: list[float], q: float) -> float:
     return sorted_vals[idx]
 
 
-class timed(ContextDecorator):
-    """计时：同一个 label 多次调用会累加并记录 max / p50 / p95，退出时每个 label 记一条。"""
+def _infer_span_meta(script: str, label: str, module: str, phase: str, nature: str, purpose: str) -> dict[str, str]:
+    s_low = (script or "").lower()
+    l_low = (label or "").lower()
+    mod = module or script or "python"
+    if not phase:
+        if any(k in s_low or k in l_low for k in ("sync", "fetch", "download")):
+            phase = "ingest"
+        elif any(k in s_low or k in l_low for k in ("db", "sqlite", "index")):
+            phase = "index"
+        elif any(k in s_low or k in l_low for k in ("query", "sql")):
+            phase = "query"
+        elif any(k in s_low or k in l_low for k in ("check", "verify")):
+            phase = "verify"
+        elif any(k in s_low or k in l_low for k in ("build", "export", "bundle", "copy", "write")):
+            phase = "build"
+        elif any(k in s_low or k in l_low for k in ("plan", "option", "reason", "detail", "summary", "choice", "long", "sheet")):
+            phase = "compute"
+        else:
+            phase = "other"
+    if not nature:
+        if phase == "ingest" or "http" in l_low or "curl" in l_low:
+            nature = "io_network"
+        elif phase == "index" or "sqlite" in l_low or "file" in l_low or "copy" in l_low or "disk" in l_low:
+            nature = "io_disk"
+        elif phase == "query":
+            nature = "compute_query"
+        elif phase == "verify":
+            nature = "verify_check"
+        elif phase == "build" or "json" in l_low or "bundle" in l_low:
+            nature = "serialize_build"
+        elif phase == "compute":
+            nature = "compute_plan"
+        else:
+            nature = "other"
+    purp = purpose or phase or "general"
+    return {"module": mod, "phase": phase, "nature": nature, "purpose": purp}
 
-    def __init__(self, label: str):
+
+class timed(ContextDecorator):
+    """计时：同一个 (label, module, phase, nature, purpose) 多次调用会累加并记录 max / p50 / p95。"""
+
+    def __init__(self, label: str, *, module: str = "", phase: str = "", nature: str = "", purpose: str = ""):
         self.label = label
+        self.meta = _infer_span_meta(_SCRIPT, label, module, phase, nature, purpose)
+        self._key = (label, self.meta["module"], self.meta["phase"], self.meta["nature"], self.meta["purpose"])
         self._t = 0.0
 
     def __enter__(self):
@@ -70,9 +110,9 @@ class timed(ContextDecorator):
 
     def __exit__(self, *exc):
         dt = time.perf_counter() - self._t
-        slot = _SPANS.get(self.label)
+        slot = _SPANS.get(self._key)
         if slot is None:
-            _SPANS[self.label] = [dt, 1, dt, [dt]]
+            _SPANS[self._key] = [dt, 1, dt, [dt], self.meta]
         else:
             slot[0] += dt
             slot[1] += 1
@@ -81,7 +121,8 @@ class timed(ContextDecorator):
             if len(slot[3]) < _SPAN_SAMPLES_CAP:
                 slot[3].append(dt)
         if _ECHO:
-            print(f"[计时] {_SCRIPT} {self.label} {dt:.3f}s", file=sys.stderr)
+            m = self.meta
+            print(f"[计时] {m['module']}[{m['phase']}/{m['nature']}] {self.label} {dt:.3f}s", file=sys.stderr)
         return False
 
 
@@ -103,12 +144,17 @@ def _flush() -> None:
     pid = os.getpid()
 
     rows: list[dict[str, Any]] = []
-    for k, (tot, calls, mx, samples) in _SPANS.items():
+    for key, (tot, calls, mx, samples, meta) in _SPANS.items():
+        lbl = key[0]
         s_sorted = sorted(samples)
         rows.append({
             "script": _SCRIPT,
             "pid": pid,
-            "label": k,
+            "label": lbl,
+            "module": meta["module"],
+            "phase": meta["phase"],
+            "nature": meta["nature"],
+            "purpose": meta["purpose"],
             "sec": round(tot, 4),
             "calls": calls,
             "max_sec": round(mx, 4),
@@ -146,7 +192,7 @@ atexit.register(_flush)
 
 
 def parse_log(path: str) -> dict[str, Any]:
-    """解析 JSONL 遥测日志为按脚本聚合的结构化报告（含并发墙钟跨度、CPU 合计与所有计数器）。"""
+    """解析 JSONL 遥测日志为按脚本、阶段(phase)、性质(nature)、目的(purpose)、模块与 Hotspot 聚合的结构化报告。"""
     by_script: dict[str, list[dict[str, Any]]] = defaultdict(list)
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -162,6 +208,12 @@ def parse_log(path: str) -> dict[str, Any]:
     sum_wall = 0.0
     sum_cpu = 0.0
     total_counters: dict[str, int] = defaultdict(int)
+
+    phase_acc: dict[str, dict[str, Any]] = defaultdict(lambda: {"sec": 0.0, "calls": 0})
+    nature_acc: dict[str, dict[str, Any]] = defaultdict(lambda: {"sec": 0.0, "calls": 0})
+    purpose_acc: dict[str, dict[str, Any]] = defaultdict(lambda: {"sec": 0.0, "calls": 0})
+    module_acc: dict[str, dict[str, Any]] = {}
+    all_hotspots: dict[tuple[str, str, str, str, str], dict[str, Any]] = {}
 
     for s, rows in by_script.items():
         tot_rows = [r for r in rows if r["label"] == "总时间"]
@@ -195,20 +247,65 @@ def parse_log(path: str) -> dict[str, Any]:
                 mname = lbl[1:] if lbl.startswith("@") else lbl
                 metrics[mname] = r["metric"]
             elif "sec" in r:
+                meta = _infer_span_meta(
+                    s,
+                    lbl,
+                    str(r.get("module") or ""),
+                    str(r.get("phase") or ""),
+                    str(r.get("nature") or ""),
+                    str(r.get("purpose") or ""),
+                )
+                r_sec = float(r["sec"])
+                r_calls = int(r.get("calls", 1))
                 cur = spans.get(lbl)
                 if cur is None:
                     spans[lbl] = {
-                        "sec": round(r["sec"], 4),
-                        "calls": int(r.get("calls", 1)),
-                        "max_sec": round(r.get("max_sec", r["sec"]), 4),
-                        "p50_sec": round(r.get("p50_sec", r["sec"]), 4),
-                        "p95_sec": round(r.get("p95_sec", r["sec"]), 4),
+                        "sec": round(r_sec, 4),
+                        "calls": r_calls,
+                        "max_sec": round(r.get("max_sec", r_sec), 4),
+                        "p50_sec": round(r.get("p50_sec", r_sec), 4),
+                        "p95_sec": round(r.get("p95_sec", r_sec), 4),
+                        "module": meta["module"],
+                        "phase": meta["phase"],
+                        "nature": meta["nature"],
+                        "purpose": meta["purpose"],
                     }
                 else:
-                    cur["sec"] = round(cur["sec"] + r["sec"], 4)
-                    cur["calls"] += int(r.get("calls", 1))
-                    cur["max_sec"] = max(cur["max_sec"], round(r.get("max_sec", r["sec"]), 4))
-                    cur["p95_sec"] = max(cur["p95_sec"], round(r.get("p95_sec", r["sec"]), 4))
+                    cur["sec"] = round(cur["sec"] + r_sec, 4)
+                    cur["calls"] += r_calls
+                    cur["max_sec"] = max(cur["max_sec"], round(r.get("max_sec", r_sec), 4))
+                    cur["p95_sec"] = max(cur["p95_sec"], round(r.get("p95_sec", r_sec), 4))
+
+                phase_acc[meta["phase"]]["sec"] += r_sec
+                phase_acc[meta["phase"]]["calls"] += r_calls
+                nature_acc[meta["nature"]]["sec"] += r_sec
+                nature_acc[meta["nature"]]["calls"] += r_calls
+                purpose_acc[meta["purpose"]]["sec"] += r_sec
+                purpose_acc[meta["purpose"]]["calls"] += r_calls
+
+                mod_slot = module_acc.setdefault(meta["module"], {"sec": 0.0, "calls": 0, "_spans": defaultdict(float)})
+                mod_slot["sec"] += r_sec
+                mod_slot["calls"] += r_calls
+                mod_slot["_spans"][lbl] += r_sec
+
+                h_key = (meta["module"], lbl, meta["phase"], meta["nature"], meta["purpose"])
+                hs = all_hotspots.get(h_key)
+                if hs is None:
+                    all_hotspots[h_key] = {
+                        "script": s,
+                        "module": meta["module"],
+                        "label": lbl,
+                        "phase": meta["phase"],
+                        "nature": meta["nature"],
+                        "purpose": meta["purpose"],
+                        "sec": r_sec,
+                        "calls": r_calls,
+                        "p95_sec": round(float(r.get("p95_sec", r_sec)), 4),
+                    }
+                else:
+                    hs["sec"] += r_sec
+                    hs["calls"] += r_calls
+                    hs["p95_sec"] = max(hs["p95_sec"], round(float(r.get("p95_sec", r_sec)), 4))
 
         scripts[s] = {
             "sec": sec,
@@ -221,6 +318,38 @@ def parse_log(path: str) -> dict[str, Any]:
             "metrics": dict(sorted(metrics.items())),
         }
 
+    total_span_sec = sum(v["sec"] for v in phase_acc.values()) or 0.0
+    def _finalize_group(acc: dict[str, dict[str, Any]]) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for k, v in sorted(acc.items(), key=lambda kv: -kv[1]["sec"]):
+            pct = round((v["sec"] / total_span_sec) * 100, 1) if total_span_sec > 0 else 0.0
+            out[k] = {"sec": round(v["sec"], 4), "pct": pct, "calls": v["calls"]}
+        return out
+
+    by_module: dict[str, Any] = {}
+    for mod, mv in sorted(module_acc.items(), key=lambda kv: -kv[1]["sec"]):
+        top_lbl, top_sec = max(mv["_spans"].items(), key=lambda kv: kv[1], default=("", 0.0))
+        mod_sec = mv["sec"]
+        by_module[mod] = {
+            "sec": round(mod_sec, 4),
+            "pct": round((mod_sec / total_span_sec) * 100, 1) if total_span_sec > 0 else 0.0,
+            "calls": mv["calls"],
+            "topHotspot": {
+                "label": top_lbl,
+                "sec": round(top_sec, 4),
+                "pctOfModule": round((top_sec / mod_sec) * 100, 1) if mod_sec > 0 else 0.0,
+            },
+        }
+
+    top_hotspots = []
+    for hs in sorted(all_hotspots.values(), key=lambda x: -x["sec"])[:12]:
+        pct = round((hs["sec"] / total_span_sec) * 100, 1) if total_span_sec > 0 else 0.0
+        top_hotspots.append({
+            **hs,
+            "sec": round(hs["sec"], 4),
+            "pct": pct,
+        })
+
     wall_span = round(max_end - min_start, 3) if (min_start is not None and max_end is not None) else round(sum_wall, 3)
     ordered_scripts = dict(sorted(scripts.items(), key=lambda kv: -kv[1]["sec"]))
     return {
@@ -228,8 +357,31 @@ def parse_log(path: str) -> dict[str, Any]:
         "sumScriptWallSec": round(sum_wall, 3),
         "sumCpuSec": round(sum_cpu, 3),
         "totalCounters": dict(sorted(total_counters.items())),
+        "byPhase": _finalize_group(phase_acc),
+        "byNature": _finalize_group(nature_acc),
+        "byPurpose": _finalize_group(purpose_acc),
+        "byModule": by_module,
+        "topHotspots": top_hotspots,
         "scripts": ordered_scripts,
     }
+
+
+def append_perf_ledger(report: dict[str, Any], ledger_path: str | os.PathLike[str], tag: str = "") -> None:
+    """将结构化性能与 Hotspot 摘要追加记录到持续优化台账 JSONL。"""
+    entry = {
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "tag": tag or _SCRIPT,
+        "wallSpanSec": report.get("wallSpanSec"),
+        "sumScriptWallSec": report.get("sumScriptWallSec"),
+        "sumCpuSec": report.get("sumCpuSec"),
+        "byPhase": report.get("byPhase") or {},
+        "byNature": report.get("byNature") or {},
+        "topHotspots": (report.get("topHotspots") or [])[:5],
+        "totalCounters": report.get("totalCounters") or {},
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(str(ledger_path))), exist_ok=True)
+    with open(ledger_path, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
 def summary(path: str) -> str:
@@ -244,6 +396,17 @@ def summary(path: str) -> str:
             out.append(f"    {lbl:<32} {sp['sec']:7.2f}s  ×{sp['calls']}{p95_tag}")
         for ck, cv in info["counters"].items():
             out.append(f"    #{ck:<31} {cv:>9}")
+    if rep["byPhase"]:
+        out.append("-" * 60)
+        out.append("按阶段(phase) / 性质(nature) 分解：")
+        for ph, pv in rep["byPhase"].items():
+            out.append(f"  phase:{ph:<16} {pv['sec']:7.2f}s ({pv['pct']:4.1f}%) ×{pv['calls']}")
+        for nt, nv in rep["byNature"].items():
+            out.append(f"  nature:{nt:<15} {nv['sec']:7.2f}s ({nv['pct']:4.1f}%) ×{nv['calls']}")
+    if rep["topHotspots"]:
+        out.append("Top Hotspots:")
+        for hs in rep["topHotspots"][:5]:
+            out.append(f"  * {hs['module']}:{hs['label']} [{hs['phase']}/{hs['nature']}] {hs['sec']:.3f}s ({hs['pct']}%)")
     if rep["totalCounters"]:
         out.append("-" * 60)
         out.append(
@@ -292,7 +455,13 @@ if __name__ == "__main__":
                 f.write(txt + "\n")
         else:
             print(txt)
+    elif len(args) >= 3 and args[0] == "--record-ledger":
+        rep = parse_log(args[1])
+        tag = args[4] if len(args) >= 5 and args[3] == "--tag" else ""
+        append_perf_ledger(rep, args[2], tag=tag)
+        print(f"recorded ledger -> {args[2]} ({len(rep['topHotspots'])} hotspots)")
     elif len(args) >= 3 and args[0] == "--diff":
         print(diff_logs(args[1], args[2]))
     elif args:
         print(summary(args[0]))
+

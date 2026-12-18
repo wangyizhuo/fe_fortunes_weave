@@ -87,81 +87,148 @@
     });
   }
 
-  async function loadModuleData() {
-    perfMark("fetchStart");
-    const fetchJson = async url => {
-      let lastErr = null;
-      const shortName = url.split("/").pop() || url;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const tFetch0 = perfNow();
-        try {
-          const r = await fetch(url, { cache: "no-cache" });
-          if (!r.ok) throw new Error(`HTTP ${r.status}: ${url}`);
-          const text = await r.text();
-          const tFetch1 = perfNow();
-          const parsed = JSON.parse(text);
-          const tParse1 = perfNow();
-          if (perfCol) {
-            let transferBytes = 0;
-            let fromCache = false;
-            try {
-              const absUrl = new URL(url, location.href).href;
-              const entries = performance.getEntriesByName ? performance.getEntriesByName(absUrl) : [];
-              const lastEnt = entries && entries.length ? entries[entries.length - 1] : null;
-              if (lastEnt) {
-                transferBytes = Number(lastEnt.transferSize) || 0;
-                fromCache = transferBytes === 0 && Number(lastEnt.decodedBodySize) > 0;
-              }
-            } catch (_) { /* ignore */ }
-            const decodedBytes = typeof TextEncoder !== "undefined" ? new TextEncoder().encode(text).length : text.length;
-            perfCol.recordFetch({
-              name: shortName,
-              url,
-              fetchMs: tFetch1 - tFetch0,
-              parseMs: tParse1 - tFetch1,
-              totalMs: tParse1 - tFetch0,
-              transferBytes: transferBytes || decodedBytes,
-              decodedBytes,
-              ok: true,
-              fromCache,
-            });
-          }
-          return parsed;
-        } catch (err) {
-          lastErr = err;
-          if (attempt === 0) await new Promise(res => setTimeout(res, 150));
-        }
-      }
-      if (perfCol) perfCol.recordFetch({ name: shortName, url, ok: false });
-      throw lastErr;
-    };
-    if (location.protocol === "http:" || location.protocol === "https:") {
+  const ALL_MODULE_NAMES = ["route", "affinity", "items", "explore", "classes", "skills"];
+  const MODULE_PROMISES = {};
+  let manifestPromise = null;
+  let routeReconciled = false;
+
+  function requiredModulesForView(view) {
+    if (view === "explore" || view === "chapter" || view === "quests") return ["explore"];
+    if (view === "items") return ["items"];
+    if (view === "meal") return ["affinity"];
+    if (view === "classes") return ["classes", "skills", "route"];
+    if (view === "skills") return ["skills", "classes"];
+    if (view === "chars") return ["route", "classes", "skills", "affinity"];
+    return ["route", "classes", "skills"];
+  }
+
+  function missingModulesForView(view) {
+    return requiredModulesForView(view).filter(m => !DATA[m]);
+  }
+
+  const fetchJson = async url => {
+    let lastErr = null;
+    const shortName = url.split("/").pop() || url;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const tFetch0 = perfNow();
       try {
-        const [manifest, affinity, items, explore, classes, skills, route] = await Promise.all([
-          fetchJson("./data/manifest.json"),
-          fetchJson("./data/affinity.json"),
-          fetchJson("./data/items.json"),
-          fetchJson("./data/explore.json"),
-          fetchJson("./data/classes.json"),
-          fetchJson("./data/skills.json"),
-          fetchJson("./data/route.json"),
-        ]);
-        perfMark("dataReady");
-        MANIFEST = manifest;
-        DATA = { affinity, items, explore, classes, skills, route };
+        const r = await fetch(url, { cache: "no-cache" });
+        if (!r.ok) throw new Error(`HTTP ${r.status}: ${url}`);
+        const text = await r.text();
+        const tFetch1 = perfNow();
+        const parsed = JSON.parse(text);
+        const tParse1 = perfNow();
+        if (perfCol) {
+          let transferBytes = 0;
+          let fromCache = false;
+          try {
+            const absUrl = new URL(url, location.href).href;
+            const entries = performance.getEntriesByName ? performance.getEntriesByName(absUrl) : [];
+            const lastEnt = entries && entries.length ? entries[entries.length - 1] : null;
+            if (lastEnt) {
+              transferBytes = Number(lastEnt.transferSize) || 0;
+              fromCache = transferBytes === 0 && Number(lastEnt.decodedBodySize) > 0;
+            }
+          } catch (_) { /* ignore */ }
+          const decodedBytes = typeof TextEncoder !== "undefined" ? new TextEncoder().encode(text).length : text.length;
+          perfCol.recordFetch({
+            name: shortName,
+            url,
+            fetchMs: tFetch1 - tFetch0,
+            parseMs: tParse1 - tFetch1,
+            totalMs: tParse1 - tFetch0,
+            transferBytes: transferBytes || decodedBytes,
+            decodedBytes,
+            ok: true,
+            fromCache,
+          });
+        }
+        return parsed;
+      } catch (err) {
+        lastErr = err;
+        if (attempt === 0) await new Promise(res => setTimeout(res, 150));
+      }
+    }
+    if (perfCol) perfCol.recordFetch({ name: shortName, url, ok: false });
+    throw lastErr;
+  };
+
+  async function ensureManifest() {
+    if (MANIFEST) return MANIFEST;
+    if (!manifestPromise) {
+      manifestPromise = fetchJson("./data/manifest.json").then(m => {
+        MANIFEST = m;
+        return m;
+      });
+    }
+    return manifestPromise;
+  }
+
+  function reconcileRouteSnapshotOnce() {
+    if (routeReconciled || !DATA.route) return;
+    routeReconciled = true;
+    const shotKey = (DATA.route && DATA.route.rulesMeta && DATA.route.rulesMeta.shotKey) || "";
+    store.reconcileSnapshot((DATA.route && DATA.route.chars) || [], shotKey);
+    store.loadFocus((DATA.route && DATA.route.chars) || []);
+  }
+
+  async function ensureModules(mods) {
+    const list = (mods || []).filter(Boolean);
+    if (!list.length) return;
+    if (location.protocol !== "http:" && location.protocol !== "https:") {
+      const b = await loadBundleScript().catch(() => null);
+      if (b) {
+        MANIFEST = MANIFEST || b.manifest;
+        DATA = b;
         refreshRegistry();
         return;
-      } catch (err) {
-        const b = await loadBundleScript().catch(() => null);
-        if (b) {
-          perfMark("dataReady");
-          MANIFEST = b.manifest;
-          DATA = b;
-          refreshRegistry();
-          return;
-        }
-        throw err;
       }
+      throw new Error("未找到模块数据（请通过本地 HTTP 服务打开，或先运行 build_site.py 生成 out/data/）");
+    }
+    try {
+      let needRegistry = false;
+      await Promise.all(
+        list.map(mod => {
+          if (DATA[mod]) return Promise.resolve(DATA[mod]);
+          if (!MODULE_PROMISES[mod]) {
+            MODULE_PROMISES[mod] = fetchJson(`./data/${mod}.json`).then(d => {
+              DATA[mod] = d;
+              if (mod === "classes" || mod === "skills") needRegistry = true;
+              if (mod === "route") reconcileRouteSnapshotOnce();
+              return d;
+            });
+          }
+          return MODULE_PROMISES[mod];
+        })
+      );
+      if (needRegistry) refreshRegistry();
+    } catch (err) {
+      const b = await loadBundleScript().catch(() => null);
+      if (b) {
+        MANIFEST = MANIFEST || b.manifest;
+        DATA = b;
+        refreshRegistry();
+        return;
+      }
+      throw err;
+    }
+  }
+
+  function prefetchRemainingModules() {
+    const rem = ALL_MODULE_NAMES.filter(m => !DATA[m] && !MODULE_PROMISES[m]);
+    if (!rem.length) return Promise.resolve();
+    // 后台静默预取剩余 JSON 与更新 ENTITY_REGISTRY，严禁触发第二次 render()
+    return ensureModules(rem).catch(() => {});
+  }
+
+  async function loadModuleData(initialView) {
+    perfMark("fetchStart");
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      const reqMods = requiredModulesForView(initialView);
+      await Promise.all([ensureManifest(), ensureModules(reqMods)]);
+      perfMark("dataReady");
+      refreshRegistry();
+      return;
     }
     const b = await loadBundleScript().catch(() => null);
     if (b) {
@@ -452,8 +519,17 @@
     }
   }
 
-  function setViewFromHash() {
+  async function setViewFromHash(opts) {
     const parsed = LL.parseRouteHash(location.hash, ALL_VIEWS, "next");
+    const missing = (opts && opts.skipEnsure) ? [] : missingModulesForView(parsed.view);
+    if (missing.length) {
+      const viewEl = document.getElementById("view");
+      if (viewEl) viewEl.innerHTML = `<p class="lede">加载中…</p>`;
+      await ensureModules(missing);
+      if (LL.parseRouteHash(location.hash, ALL_VIEWS, "next").view !== parsed.view) {
+        return;
+      }
+    }
     store.state.view = parsed.view;
     store.state.entityFocus = parsed.target ? { view: parsed.view, target: parsed.target } : null;
     render();
@@ -521,12 +597,12 @@
     }
 
     document.addEventListener("focusout", () => { if (pending) setTimeout(render, 0); });
-    addEventListener("hashchange", () => {
+    addEventListener("hashchange", async () => {
       setCodexSheetOpen(false);
       if (store.state.commentDraft && !(store.state.commentDraft.text || "").trim()) {
         store.state.commentDraft = null;
       }
-      setViewFromHash();
+      await setViewFromHash();
       if (!store.state.entityFocus) scrollTo(0, 0);
     });
 
@@ -737,6 +813,7 @@
           store.state.explorePriorities = [...pr.priorities];
           store.state.exploreTypes = [...pr.types];
           store.state.exploreOnlyBarterLack = !!pr.onlyBarterLack;
+          store.state.exploreOnlyArchives = !!pr.onlyArchives;
           store.state.exploreQuery = "";
           store.state.exploreViewBox = null;
           store.state.exploreFeedback = "";
@@ -753,6 +830,7 @@
           store.state.explorePriorities = ["P0", "P1", "P2"];
           store.state.exploreTypes = ["矿石", "道具", "鱼", "蔬菜"];
           store.state.exploreOnlyBarterLack = false;
+          store.state.exploreOnlyArchives = false;
           const rObj = DATA.explore.routes[store.state.exploreRoute || DATA.explore.defaultRoute];
           const hits = EL.filterExploreSpots((rObj && rObj.spots) || [], {
             priorities: store.state.explorePriorities,
@@ -770,6 +848,7 @@
           );
         } else {
           store.state.explorePriorities = ["P0"];
+          store.state.exploreOnlyArchives = false;
           store.state.exploreViewBox = null;
         }
         render();
@@ -797,6 +876,9 @@
           store.state.exploreTypes = [...tpSet];
           if (store.state.exploreOnlyBarterLack && !sp.hasBarterLack) {
             store.state.exploreOnlyBarterLack = false;
+          }
+          if (store.state.exploreOnlyArchives && !EL.isArchiveSpot(sp)) {
+            store.state.exploreOnlyArchives = false;
           }
           if (store.state.exploreHideVisited && store.state.exploreVisited && store.state.exploreVisited[sp.id]) {
             store.state.exploreHideVisited = false;
@@ -1763,6 +1845,7 @@
         else if (opt === "arrows") store.state.exploreShowArrows = e.target.checked;
         else if (opt === "hideVisited") store.state.exploreHideVisited = e.target.checked;
         else if (opt === "onlyBarterLack") store.state.exploreOnlyBarterLack = e.target.checked;
+        else if (opt === "onlyArchives") store.state.exploreOnlyArchives = e.target.checked;
         render();
         return;
       }
@@ -1956,18 +2039,23 @@
         })
       : null;
     try {
-      await loadModuleData();
-      if (offlineCtrl) offlineCtrl.render();
+      const initParsed = LL.parseRouteHash(location.hash, ALL_VIEWS, "next");
       store.loadLocal();
-      const shotKey = (DATA.route && DATA.route.rulesMeta && DATA.route.rulesMeta.shotKey) || "";
-      store.reconcileSnapshot((DATA.route && DATA.route.chars) || [], shotKey);
-      store.loadFocus((DATA.route && DATA.route.chars) || []);
-      setViewFromHash();
-      await store.initSync({ skipLocalRender: true });
-      if (store.state.db && store.reconcileSnapshot((DATA.route && DATA.route.chars) || [], shotKey)) {
-        render();
-      }
+      await loadModuleData(initParsed.view);
+      if (offlineCtrl) offlineCtrl.render();
+      reconcileRouteSnapshotOnce();
+      await setViewFromHash({ skipEnsure: true });
       perfMark("bootDone");
+      await store.initSync({ skipLocalRender: true });
+      if (DATA.route && store.state.db) {
+        const shotKey = (DATA.route.rulesMeta && DATA.route.rulesMeta.shotKey) || "";
+        if (store.reconcileSnapshot(DATA.route.chars || [], shotKey)) {
+          render();
+        }
+      }
+      setTimeout(() => {
+        prefetchRemainingModules();
+      }, 20);
     } catch (err) {
       setStatus("加载失败", "warn");
       document.getElementById("view").innerHTML = `<section class="alerts"><h2>数据加载失败</h2><p class="txt">${U.esc(err && err.message ? err.message : String(err))}</p></section>`;

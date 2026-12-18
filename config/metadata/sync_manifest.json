@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "syncedAt": "2026-12-18T08:57:04Z",
+  "fetchedCount": 7,
+  "localCachedCount": 0,
+  "sources": {
+    "world_map_fetop": {
+      "file": "world_map_fetop.json",
+      "url": "https://fireemblem.top/api/world-map",
+      "desc": "5主角全量世界地图坐标/点位/nativePins/type图标/material索引",
+      "status": "downloaded",
+      "httpStatus": 200,
+      "bytes": 557359,
+      "sha256": "b70a7a672667a7e15d79b1c6a3bd69f4706fa142392db81eaef253e7ae216ea8",
+      "durationMs": 1646.77,
+      "ok": true
+    },
+    "fw_story": {
+      "file": "fw_story.json",
+      "url": "https://fire-emblem-fw.site/data/story.json",
+      "desc": "全篇章/各章节阶段/自由回合数与主线战元数据",
+      "status": "downloaded",
+      "httpStatus": 200,
+      "bytes": 104186,
+      "sha256": "6f62103a5cfc58ce2efc0b028c28a2f23d628bacd4a0d68d622d5b474ab7ad26",
+      "durationMs": 126.55,
+      "ok": true
+    },
+    "fw_paralogues": {
+      "file": "fw_paralogues.json",
+      "url": "https://fire-emblem-fw.site/data/paralogues.json",
+      "desc": "全外传（四线时间窗/前置条件/地点/奖励）元数据",
+      "status": "downloaded",
+      "httpStatus": 200,
+      "bytes": 7827,
+      "sha256": "fb821668492d6dda133e471b7fb663d3511538a82eb02c8bd3c4d698cf10a7f3",
+      "durationMs": 78.09,
+      "ok": true
+    },
+    "fw_items": {
+      "file": "fw_items.json",
+      "url": "https://fire-emblem-fw.site/data/items.json",
+      "desc": "全武器与全道具/档案元数据（ID/属性/效果/获取途径）",
+      "status": "downloaded",
+      "httpStatus": 200,
+      "bytes": 323175,
+      "sha256": "6000e3668cea67206616a2fd1b0ba0c732ef443cd80dd78f58be66933920a41c",
+      "durationMs": 113.34,
+      "ok": true
+    },
+    "fw_misc": {
+      "file": "fw_misc.json",
+      "url": "https://fire-emblem-fw.site/data/misc.json",
+      "desc": "坐骑/礼物/每周活动/指导/加护/温泉/熟练度公式元数据",
+      "status": "downloaded",
+      "httpStatus": 200,
+      "bytes": 108856,
+      "sha256": "499a810d7daa284128189516ac69d43cecbcce0e2dd421f2d07a7b9c64d604e4",
+      "durationMs": 98.34,
+      "ok": true
+    },
+    "fw_supports": {
+      "file": "fw_supports.json",
+      "url": "https://fire-emblem-fw.site/data/supports.json",
+      "desc": "全支援组合与等级上限元数据",
+      "status": "downloaded",
+      "httpStatus": 200,
+      "bytes": 23402,
+      "sha256": "023909a22794dc381ef66f27fdc7e66dd1cf56bdc6f7065b650c6c4d0194c2b5",
+      "durationMs": 67.75,
+      "ok": true
+    },
+    "fw_quests": {
+      "file": "fw_quests.json",
+      "url": "https://fire-emblem-fw.site/data/quests.json",
+      "desc": "全支线/委托元数据",
+      "status": "downloaded",
+      "httpStatus": 200,
+      "bytes": 101633,
+      "sha256": "656e1e6c6e0d0013960f0432bcb3b5932be89c74f0515219f59ec93ed47dbb4b",
+      "durationMs": 80.12,
+      "ok": true
+    }
+  }
+}

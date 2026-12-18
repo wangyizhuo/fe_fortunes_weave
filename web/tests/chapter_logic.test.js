@@ -253,6 +253,7 @@ test("源配置 config/chapter_plan.json 结构完整、160 回合分趟严丝�
     criticalAlerts: cp.criticalAlerts,
     levelingMilestones: cp.levelingMilestones,
     trips: cp.trips,
+    weeklySchedule: cp.weeklySchedule,
     calendarMarks: cp.calendarMarks,
     paralogues: cp.paralogues,
     quests: cp.quests,
@@ -264,4 +265,24 @@ test("源配置 config/chapter_plan.json 结构完整、160 回合分趟严丝�
     false,
     "第 1 部迪线仅能使用马兹神道之门，禁止误写其他神殿神道之门传送"
   );
+
+  // 第 9 章每周半价训练与周日出发->13天周六回城排期 & 招募/成长纪律校验
+  assert.ok(cp.weeklySchedule && Array.isArray(cp.weeklySchedule.cycles));
+  assert.equal(cp.weeklySchedule.cycles.length, 7);
+  const wkSum = CL.summarizeWeeklySchedule(cp.weeklySchedule, { "week:w0_open": true });
+  assert.equal(wkSum.total, 7);
+  assert.equal(wkSum.done, 1);
+
+  const recNames = cp.recruitTargets.map(r => r.name);
+  assert.equal(recNames.includes("绯亚娜"), false, "迪线不招募绯亚娜");
+  assert.equal(recNames.includes("希蒙"), false, "迪线不招募希蒙");
+  assert.ok(recNames.indexOf("奥琳琵娅") < recNames.indexOf("穆"), "奥琳琵娅优先级应在穆之前");
+  assert.ok(recNames.indexOf("奥琳琵娅") < recNames.indexOf("杰斯塔"), "杰斯塔不着急应排在奥琳琵娅之后");
+  const southOrder = cp.trips.findIndex(t => t.id === "trip_3_south");
+  const dadaOrder = cp.trips.findIndex(t => t.id === "trip_2a_dada");
+  assert.ok(southOrder > 0 && southOrder < dadaOrder, "南线高优采集招募应排在杰斯塔之前");
+  assert.ok(cp.levelingMilestones.some(m => m.includes("迪托利希") && m.includes("0 考试")), "迪托利希里程碑应写明 0 考试");
+
+  const plainWithWeek = CL.buildChapterPlainText({ ...SAMPLE_CP, weeklySchedule: cp.weeklySchedule }, { "week:w0_open": true });
+  assert.match(plainWithWeek, /\[x\] \*\*W0 开章周\*\*/);
 });

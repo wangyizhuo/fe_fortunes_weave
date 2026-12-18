@@ -32,6 +32,19 @@
     }[m]));
   }
 
+  function isArchiveSpot(sp) {
+    if (!sp) return false;
+    if (sp.hasArchive) return true;
+    if (Array.isArray(sp.p3Archives) && sp.p3Archives.length > 0) return true;
+    return (sp.items || []).some(it => {
+      const hay = `${it.name || ""} ${it.tag || ""} ${it.reason || ""}`;
+      if (/档案|阿格尼亚|芬布尔/.test(hay)) return true;
+      if (it.name === "佳兰" || it.name === "炼狱草") return true;
+      if (it.name === "蓬葛" && (it.lackP0 > 0 || it.shortageTier === "P0")) return true;
+      return false;
+    });
+  }
+
   /**
    * 按优先级多选、类型多选、已采集过滤与关键词（地名/素材/兑换物/方位/驿站）筛选探索点位。
    */
@@ -42,12 +55,14 @@
     const q = norm(o.query);
     const hideVisited = !!o.hideVisited;
     const onlyBarterLack = !!o.onlyBarterLack;
+    const onlyArchives = !!o.onlyArchives;
     const visitedMap = o.visitedMap || {};
 
     return (spots || []).filter(sp => {
       if (priorities.length && !priorities.includes(sp.priority)) return false;
       if (types.length && !types.includes(sp.type)) return false;
       if (onlyBarterLack && !sp.hasBarterLack) return false;
+      if (onlyArchives && !isArchiveSpot(sp)) return false;
       if (hideVisited && visitedMap[sp.id]) return false;
       if (q) {
         const itemHay = (sp.items || []).map(it => {
@@ -289,6 +304,7 @@
     TIER_META,
     TYPE_SHORT,
     FETOP_CHAPTER_BY_ROUTE,
+    isArchiveSpot,
     filterExploreSpots,
     summarizeExplore,
     extractFwCollectItems,

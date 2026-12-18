@@ -48,6 +48,12 @@
    - **所有外部链接写入代码或发给用户前必须实测可用**：任何外部 URL（包括 `https://fireemblem.top/`、`https://fire-emblem-fw.site/`、攻略 Wiki、视频链接等），在写入代码/文档或发给用户前**必须先用 `curl -s -o /dev/null -w "%{http_code}" -L` 实测确认返回 2xx/3xx**，严禁盲猜路径或语言前缀（例如 `fireemblem.top` 的简体中文互动地图规范路径为 **`https://fireemblem.top/maps`**，`/zh-CN/maps` 返回 404）。
    - **核对 SPA 精确参数与点位 key**：构造 `fireemblem.top/maps` 深链时，必须对照实机接口 `https://fireemblem.top/api/world-map` 确认 `chapter`（`カイ` / `ディートリヒ` / `セオドラ` / `レダ` / `救世編`，注意是日文汉字 `編`）与点位 key `k`（如 `ディートリヒ|2036`、`ディートリヒ|custom-alecto-20261029`），禁止拿其他站的 pin ID 直接硬拼不验证。
    - **大地图地点附带 `fireemblem.top/maps` 深链**：对话中提及任意城镇、港口、关隘、采集点、迷宫或驿站（如帕恩朵拉港都、王都美盖拉、海都阿雷库托等）时，自动附带基于用户当前主角篇章与名声等级的**实测可用** `https://fireemblem.top/maps?...` 地图深链；若当前主角地图无独立 pin，则给对应篇章 pin 或 `q=<地名>&scope=all` 检索深链并注明。
+9. **全链路分层 Instrumentation 与持续优化铁律（详见 skill `fe-perf-optimization`）**：
+   - 任何流水线/查询/前端关键路径必须按 **`phase`（阶段）/ `nature`（性质）/ `purpose`（目的）/ `module`（模块）** 打点计时并能产出 **`topHotspots`**：后端统一通过 `levelup/rng/timing.py`（写入 `out/perf_ledger.jsonl`），前端统一通过 `web/js/core/perf_logic.js`（`window.__FE_PERF__.report().hotspots`）。
+   - 优化必须以实测遥测前/后对比为依据，禁止为了“缓存”破坏 `FE_NO_CACHE=1` 零误差复现性与前端单次冷启动渲染约束。
+10. **本机优先结构化元数据同步与 SQL 查询铁律（详见 skill `fe-local-structured-query`）**：
+   - 所有事实类检索（世界地图点位/材料分布、四主角章节与阶段、外传时间窗、魔法档案、角色招募/自带装备/技能/职业/商店）**一律优先本机 SQLite (`out/data/fefw.db`) + `scripts/query_db.py` 进行毫秒级程序化查询**，禁止通过自然语言攻略或大模型记忆直接凑答案。
+   - 仅从外部网站下载原始结构化 JSON 元数据（`scripts/sync_metadata.py` → `config/metadata/`），不拉取或依赖外部非结构化结论文本；新增维度须先建表与索引于 `modules/db/build_db.py`。
 
 ---
 
@@ -59,6 +65,8 @@
 - `fe-affinity-meals`：修改吃饭配置、招募/支援状态与验证 perfect 组合的标准流程。
 - `fe-items-materials`：维护城镇商店、以物易物与材料反查数据的标准流程。
 - `fe-web-architecture`：修改前端页面、拆分核心 JS 逻辑与执行前后端分离构建的标准流程。
+- `fe-perf-optimization`：**全链路 phase/nature/purpose/module Instrumentation、Hotspot 定位与持续性能优化闭环**。
+- `fe-local-structured-query`：**本机优先原始结构化元数据同步（`config/metadata/`）与 `fefw.db` 毫秒级 SQL 程序化查询规范**。
 
 ---
 

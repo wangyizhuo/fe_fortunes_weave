@@ -76,6 +76,7 @@
       exploreVisited: {},
       exploreHideVisited: false,
       exploreOnlyBarterLack: false,
+      exploreOnlyArchives: false,
       exploreShowLabels: true,
       exploreShowStations: true,
       exploreShowArrows: false,

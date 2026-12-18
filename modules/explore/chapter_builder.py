@@ -261,6 +261,9 @@ def build_chapter_plan(
             "phase": raw_t.get("phase", ""),
             "color": raw_t.get("color") or ph.get("color", "#0284c7"),
             "window": raw_t.get("window", ""),
+            "departDate": raw_t.get("departDate", ""),
+            "returnByDate": raw_t.get("returnByDate", ""),
+            "weeklyCycleTag": raw_t.get("weeklyCycleTag", ""),
             "estTurns": int(raw_t.get("estTurns", 0)),
             "estTurnsLabel": raw_t.get("estTurnsLabel", ""),
             "estLevels": raw_t.get("estLevels", ""),
@@ -367,6 +370,36 @@ def build_chapter_plan(
             "feMapUrl": nd["feMapUrl"] if nd else "",
         })
 
+    trips_by_id = {t["id"]: t for t in resolved_trips}
+    raw_wk = ch.get("weeklySchedule") or {}
+    wk_cycles: list[dict[str, Any]] = []
+    for cy in raw_wk.get("cycles") or []:
+        t_ids = [tid for tid in (cy.get("tripIds") or []) if tid in trips_by_id]
+        t_badges = [
+            {
+                "id": tid,
+                "code": trips_by_id[tid]["code"],
+                "shortLabel": trips_by_id[tid]["shortLabel"],
+                "color": trips_by_id[tid]["color"],
+            }
+            for tid in t_ids
+        ]
+        wk_cycles.append({
+            **cy,
+            "tripIds": t_ids,
+            "tripBadges": t_badges,
+        })
+    resolved_weekly = (
+        {
+            "headline": raw_wk.get("headline", ""),
+            "rulePoints": list(raw_wk.get("rulePoints") or []),
+            "specialDays": list(raw_wk.get("specialDays") or []),
+            "cycles": wk_cycles,
+        }
+        if raw_wk
+        else {}
+    )
+
     cur_para_count = sum(1 for p in paralogues_out if p.get("scope") == "current")
     ready_rec_count = sum(1 for r in resolved_recruits if r["statusCode"] == "ready")
 
@@ -387,6 +420,7 @@ def build_chapter_plan(
         "criticalAlerts": ch.get("criticalAlerts") or [],
         "phases": ch.get("phases") or [],
         "trips": resolved_trips,
+        "weeklySchedule": resolved_weekly,
         "levelingMilestones": list(ch.get("levelingMilestones") or []),
         "mapNodes": resolved_nodes,
         "routeSegments": resolved_segments,
@@ -400,6 +434,7 @@ def build_chapter_plan(
         "summaryCounts": {
             "nodeCount": len(resolved_nodes),
             "tripCount": len(resolved_trips),
+            "weeklyCycleCount": len(wk_cycles),
             "currentParalogues": cur_para_count,
             "upcomingParalogues": len(paralogues_out) - cur_para_count,
             "questCount": len(quests_out),

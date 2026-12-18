@@ -82,8 +82,11 @@
 
     function findScrollWrapper(table, viewRoot) {
       let cur = table.parentElement;
-      let fallback = table.parentElement;
+      const fallback = table.parentElement;
       for (let depth = 0; depth < 3 && cur && cur !== viewRoot && cur !== document.body; depth++) {
+        if (cur.classList && (cur.classList.contains("scroll") || cur.classList.contains("mx-table-wrap") || cur.classList.contains("au-tbl-wrap"))) {
+          return { wrap: cur, overflowX: null, overflowY: null };
+        }
         const cs = getComputedStyle(cur);
         const ox = cs.overflowX;
         if (ox === "auto" || ox === "scroll" || ox === "clip") {
@@ -92,8 +95,7 @@
         cur = cur.parentElement;
       }
       if (!fallback) return null;
-      const fcs = getComputedStyle(fallback);
-      return { wrap: fallback, overflowX: fcs.overflowX, overflowY: fcs.overflowY };
+      return { wrap: fallback, overflowX: null, overflowY: null };
     }
 
     function hideHost() {
@@ -195,11 +197,15 @@
 
     function syncNow() {
       rafId = 0;
-      const topInfo = measureStickyTop();
       if (!entries.length) {
         hideHost();
         return;
       }
+      const winY = window.scrollY || window.pageYOffset || 0;
+      if (winY <= 1 && !activeEntry && host.hidden && entries.every(e => !e.wrap || e.wrap.scrollTop === 0)) {
+        return;
+      }
+      const topInfo = measureStickyTop();
 
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -212,11 +218,15 @@
         const thead = entry.thead;
         if (!table.isConnected || !wrap.isConnected || table.offsetParent === null || isInsideClosedDetails(table)) continue;
 
-        const wcs = getComputedStyle(wrap);
+        if (entry.ox == null || entry.oy == null) {
+          const wcs = getComputedStyle(wrap);
+          entry.ox = wcs.overflowX;
+          entry.oy = wcs.overflowY;
+        }
         const needMirror = SL.needsFloatingMirror({
           hasTable: true,
-          wrapOverflowX: wcs.overflowX,
-          wrapOverflowY: wcs.overflowY,
+          wrapOverflowX: entry.ox,
+          wrapOverflowY: entry.oy,
           wrapScrollHeight: wrap.scrollHeight,
           wrapClientHeight: wrap.clientHeight,
           wrapScrollWidth: wrap.scrollWidth,
@@ -326,14 +336,15 @@
         if (!thead) continue;
         const wInfo = findScrollWrapper(tbl, viewRoot);
         if (!wInfo || !wInfo.wrap) continue;
-        entries.push({ table: tbl, wrap: wInfo.wrap, thead });
+        entries.push({ table: tbl, wrap: wInfo.wrap, thead, ox: wInfo.overflowX, oy: wInfo.overflowY });
         if (!seenWraps.has(wInfo.wrap)) {
           seenWraps.add(wInfo.wrap);
           wInfo.wrap.addEventListener("scroll", onWrapScroll, { passive: true });
           boundWraps.push(wInfo.wrap);
         }
       }
-      syncNow();
+      hideHost();
+      scheduleUpdate();
     }
 
     function onWinScroll() {
@@ -342,6 +353,10 @@
 
     function onWinResize() {
       lastTableWidth = 0;
+      for (let i = 0; i < entries.length; i++) {
+        entries[i].ox = null;
+        entries[i].oy = null;
+      }
       scheduleUpdate();
     }
 

@@ -584,5 +584,11 @@
   "scope": "诺克裘拉",
   "rule": "玩家实机确认诺克裘拉 Lv22（第 2 颗乱数，判定 14.55%，0 训练）考弓箭手可以通过，正式拍板选择「Lv22 考弓箭手」路线（config/route_config.json confirmedBaseline 加入诺克裘拉）：同等 16 颗乱数均升至 Lv36，比两阶段不赌低率备选「Lv30 考猎兵」多 +4 点 / +9.0 加权分 / +4.2 净值（215.0 vs 210.8，9 项能力差 HP+1、力-1、技+1、防+1、幸+1、魅+1，手形 500G vs 300G，0 训练）；至此有种子 11 人全部拍板确认无待选择项",
   "where": "modules/route/choice_builder.py#_load_confirmed_baseline"
+ },
+ {
+  "date": "2026-12-18",
+  "scope": "迪托利希",
+  "rule": "取消迪托利希 Lv31 必考恶棍与 examAtOverride，并将 Lv31 乱数 2066637942（魔/防/魔防/幸/魅 5点/10分）加入 noSkipSeeds，改为 0 考试、0 跳过、0G 路线，完整保留 31 级 5 点升级。",
+  "where": "run_plans.NO_SKIP_SEEDS"
  }
 ]

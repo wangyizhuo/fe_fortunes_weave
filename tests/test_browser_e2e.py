@@ -364,11 +364,11 @@ class TestBrowserE2E(unittest.TestCase):
             return { hidden: h.hidden, txt: (h.innerText || '').trim() };
         }""")
         self.assertNotIn("行动摘要", phantom_chk["txt"], f"闭合 <details> 表格不应劫持 #sec-chp-calendar 吸顶表头: {phantom_chk}")
-        # 按趟次聚焦路线图（第 2C 趟 东北芙托娜四清）并校验横幅、零重叠与恢复全图
+        # 按趟次聚焦路线图（第 3 趟：东北迷宫 + 8/25 周六归）并校验横幅、零重叠与恢复全图
         page.click('button[data-chp-trip="trip_2c_ne"]')
         page.wait_for_timeout(20)
         self.assertEqual(page.locator(".chp-trip-banner").count(), 1)
-        self.assertIn("第 2C 趟", page.inner_text(".chp-trip-banner"))
+        self.assertIn("第 3 趟", page.inner_text(".chp-trip-banner"))
         self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 6)
         page.click('button[data-chp-trip="all"]')
         page.wait_for_timeout(20)
@@ -382,7 +382,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.locator('#sec-chp-itinerary button[data-chp-trip-jump="trip_3_south"]').first.click()
         page.wait_for_timeout(20)
         self.assertEqual(page.locator("#sec-chapter-map").count(), 1)
-        self.assertIn("第 3 趟", page.inner_text(".chp-trip-banner"))
+        self.assertIn("第 2 趟", page.inner_text(".chp-trip-banner"))
         page.click('button[data-chp-trip="all"]')
         page.wait_for_timeout(20)
         # 在纯文字版中点「📍 地图定位」应自动切回双显模式并居中对应节点
@@ -401,6 +401,14 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 9)
         page.click('button[data-chp-phase="all"]')
         page.click('button[data-chp-mode="both"]')
+        page.wait_for_timeout(20)
+        # 校验 #sec-chp-weekly 七周周日重置/周末半价排期与勾选持久化
+        self.assertEqual(page.locator("#sec-chp-weekly .chp-wk-card").count(), 7)
+        page.locator('input[data-chp-done="week:w0_open"]').check()
+        page.wait_for_timeout(20)
+        stored_wk = page.evaluate("""() => (JSON.parse(localStorage.getItem("route-state2") || "{}").chapterDone || {})["week:w0_open"] === true""")
+        self.assertTrue(stored_wk, "半价排期周次勾选应持久化到 localStorage")
+        page.locator('input[data-chp-done="week:w0_open"]').uncheck()
         page.wait_for_timeout(20)
         # 勾选完成项应写入 localStorage，并同步更新核心进度计数
         page.locator('input[data-chp-done="quest:q_god_food"]').check()
@@ -452,6 +460,16 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('button[data-exp-preset="dungeons"]')
         page.wait_for_timeout(20)
         self.assertIn("迦连堡垒残迹", page.inner_text("#view"))
+        # 验证 #sec-exp-archives 全部 7 本 P0 魔法档案与「仅看地图档案相关点位」筛选
+        self.assertEqual(page.locator("#sec-exp-archives table.exp-arch-tbl tbody tr").count(), 7)
+        arch_txt = page.inner_text("#sec-exp-archives")
+        self.assertIn("档案Γ（死神Γ）", arch_txt)
+        self.assertIn("阿格尼亚之书", arch_txt)
+        page.locator('#sec-exp-archives button[data-exp-preset="archives"]').click()
+        page.wait_for_timeout(20)
+        self.assertIn("地图上没有的岛", page.inner_text("#view"))
+        page.locator('button[data-exp-preset="p0_gather"]').first.click()
+        page.wait_for_timeout(20)
         # 点击缺口表中的可点击地点按钮（如「戈拉草原带」）-> 自动跳转选中并居中对应商会点位
         place_btn = page.locator('button.exp-place-btn[data-exp-focus="dietrich-mer-戈拉草原带"]').first
         place_btn.click()
@@ -903,7 +921,7 @@ class TestBrowserE2E(unittest.TestCase):
         next_names = [r["name"] for r in next_rows]
         self.assertEqual(
             next_names,
-            ["杨界", "努蒂奴", "乌尔坦德", "诺克裘拉", "伊欧", "迪托利希", "奇洛伊卡", "哥莱亚斯", "艾丝梅拉尔达", "法毕欧", "米迦艾拉"],
+            ["杨界", "努蒂奴", "乌尔坦德", "诺克裘拉", "伊欧", "奇洛伊卡", "哥莱亚斯", "艾丝梅拉尔达", "迪托利希", "法毕欧", "米迦艾拉"],
             f"#next 应按距下次必须行动等级升序 → 当前等级升序排列，实际: {next_rows}",
         )
         yokai_row = next(r for r in next_rows if r["name"] == "杨界")
@@ -1043,7 +1061,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("1 级后", next_txt)
         self.assertIn("下次行动（转职 / 考试 / 跳过）", next_txt)
         self.assertNotIn("下一次跳过", next_txt)
-        self.assertIn("用 剑客 升级到 Lv31 停下", next_txt)
+        self.assertIn("用 剑客 升级到 Lv32 停下", next_txt)
         michaela_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="米迦艾拉"]').split())
         self.assertIn("必须 · 转职 士兵 → 斗士", michaela_tr_txt, "米迦艾拉 Lv28 士兵→斗士 应明确标注必须转职")
         self.assertIn("+速", michaela_tr_txt)
@@ -1091,8 +1109,8 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(30)
         exam_sec_txt = page.inner_text("#view")
         self.assertIn("迪托利希 Dietrich", exam_sec_txt)
-        altmid_char = next((c for c in self.route_data["chars"] if c.get("altMid")), None)
-        self.assertIsNotNone(altmid_char, "应至少存在 1 位带 altMid 改考对比表的角色")
+        altmid_char = next((c for c in self.route_data["chars"] if c.get("altMid") and any(a.get("used") for a in c["altMid"])), None)
+        self.assertIsNotNone(altmid_char, "应至少存在 1 位带 altMid 且有用新职业升级的改考对比角色")
         altmid_txt = page.text_content(f'[data-cmt-label="{altmid_char["name"]}（改考其他单中级对比）"]') or page.inner_text("#view")
         self.assertIn(f"替换 {altmid_char['altMid'][0]['replaces']}", altmid_txt)
         self.assertIn("相对原已有职业", altmid_txt)
@@ -1186,17 +1204,32 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('.plan-sec-bar button[data-plan-sec="steps"]')
         page.wait_for_timeout(20)
 
-        # 聚焦迪托利希：验证 9 维属性逐级矩阵表格、转职数据一览、表头滚屏吸顶、已有/要先考试独立分行与阶级排序
+        # 先在伊欧卡片验证考试机会成本行(step-opp)与考试行展开 0px 列宽重排，再切回迪托利希验证 0 考试 Lv38 路线与逐级矩阵
+        page.click('#who button[data-who="io"]')
+        page.wait_for_timeout(20)
+        self.assertGreater(page.locator("#sec-steps-io table.plan-matrix tr.step-opp").count(), 0, "考试行下方应常驻对齐的「↳ 若升级」9 维机会成本行")
+        self.assertGreater(page.locator("#sec-steps-io table.mx-sum-tbl").count(), 0)
+        self.assertIn("转职与考试数据一览", page.inner_text("#sec-steps-io"))
+        io_w_before = page.evaluate("""() => {
+          const tbl = document.querySelector('#sec-steps-io table.plan-matrix');
+          return [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
+        }""")
+        page.locator("#sec-steps-io tbody.step-grp.isx [data-step-toggle]").first.click()
+        page.wait_for_timeout(20)
+        io_w_after = page.evaluate("""() => {
+          const tbl = document.querySelector('#sec-steps-io table.plan-matrix');
+          return [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
+        }""")
+        self.assertEqual(io_w_after, io_w_before, f"点击伊欧考试行展开后 table.plan-matrix 不得重排: {io_w_after} vs {io_w_before}")
+
+        # 聚焦迪托利希：验证 9 维属性逐级矩阵表格、终点 Lv38（0 考试）、表头滚屏吸顶、已有/要先考试独立分行与阶级排序
         page.click('#who button[data-who="dietrich"]')
         page.wait_for_timeout(20)
         self.assertGreater(page.locator("table.plan-matrix").count(), 0)
-        self.assertGreater(page.locator("table.mx-sum-tbl").count(), 0)
         self.assertGreater(page.locator("table.plan-matrix tr.step-base").count(), 0)
-        self.assertGreater(page.locator("table.plan-matrix tr.step-opp").count(), 0, "考试行下方应常驻对齐的「↳ 若升级」9 维机会成本行")
-        self.assertIn("转职与考试数据一览", page.inner_text("#sec-steps-dietrich"))
         self.assertIn("剩余升级合计", page.inner_text("#sec-steps-dietrich"))
-        self.assertIn("终点 Lv37", page.inner_text("#sec-steps-dietrich"))
-        # 验证「▸ 其他职业 / 转职」位于职业列左侧，且点击单行（升级步 / Lv31 考试步）与一键展开后 16 列列宽零重排（0px 变化）
+        self.assertIn("终点 Lv38", page.inner_text("#sec-steps-dietrich"))
+        # 验证「▸ 其他职业 / 转职」位于职业列左侧，且点击单行与一键展开后 16 列列宽零重排（0px 变化）
         pos_and_widths_before = page.evaluate("""() => {
           const tbl = document.querySelector('#sec-steps-dietrich table.plan-matrix');
           const ths = [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')];
@@ -1211,13 +1244,13 @@ class TestBrowserE2E(unittest.TestCase):
         }""")
         self.assertEqual(len(pos_and_widths_before["widths"]), 16)
         self.assertLess(pos_and_widths_before["togLeft"], pos_and_widths_before["clsLeft"], "展开按钮应位于职业列左侧")
-        page.locator("#sec-steps-dietrich tbody.step-grp.isx [data-step-toggle]").first.click()
+        page.locator("#sec-steps-dietrich tbody.step-grp:not(.done) [data-step-toggle]").first.click()
         page.wait_for_timeout(20)
-        widths_after_exam = page.evaluate("""() => {
+        widths_after_step = page.evaluate("""() => {
           const tbl = document.querySelector('#sec-steps-dietrich table.plan-matrix');
           return [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
         }""")
-        self.assertEqual(widths_after_exam, pos_and_widths_before["widths"], f"点击考试行展开后 table.plan-matrix 不得重排: {widths_after_exam} vs {pos_and_widths_before['widths']}")
+        self.assertEqual(widths_after_step, pos_and_widths_before["widths"], f"点击升级行展开后 table.plan-matrix 不得重排: {widths_after_step} vs {pos_and_widths_before['widths']}")
         page.click('button[data-expand-all]')
         page.wait_for_timeout(20)
         widths_after_all = page.evaluate("""() => {
@@ -1364,7 +1397,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("415%", dt_stats_txt)
         self.assertIn("单项最高（已有+已规划）", dt_stats_txt)
         self.assertIn("单项最高（理论上限）", dt_stats_txt)
-        self.assertIn("≤Lv37 含上级", dt_stats_txt)
+        self.assertIn("≤Lv38 含上级", dt_stats_txt)
         self.assertIn("勇士", dt_stats_txt)
         self.assertIn("狙击手", dt_stats_txt)
         # 法毕欧终点 Lv34（stop_adv），理论上限不应计入 Lv35 上级职业狙击手

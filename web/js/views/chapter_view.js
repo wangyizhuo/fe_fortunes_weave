@@ -434,6 +434,9 @@
           </div>
           <div class="chp-tc-meta">
             <span class="cat-pill">🗓 ${U.esc(tr.window)}</span>
+            ${tr.departDate ? `<span class="cat-pill">🚀 出发 ${U.esc(tr.departDate)}</span>` : ""}
+            ${tr.returnByDate ? `<span class="cat-pill">🏠 回城 ${U.esc(tr.returnByDate)}</span>` : ""}
+            ${tr.weeklyCycleTag ? `<span class="cat-pill">${U.esc(tr.weeklyCycleTag)}</span>` : ""}
             <span class="cat-pill">⏱ ${U.esc(tr.estTurnsLabel || `${tr.estTurns} 回合`)}</span>
             ${tr.estLevels ? `<span class="cat-pill">✨ ${U.esc(tr.estLevels)}</span>` : ""}
             <span class="cat-pill${prog.isAllDone ? " chp-pill-ok" : ""}">进度 ${prog.done}/${prog.total}</span>
@@ -634,12 +637,59 @@
         </div>`
       : "";
 
+    function renderWeeklyScheduleSection(cpObj, dm) {
+      const wk = cpObj && cpObj.weeklySchedule;
+      if (!wk || !Array.isArray(wk.cycles) || !wk.cycles.length) return "";
+      const summary = CL.summarizeWeeklySchedule(wk, dm);
+      const rulesHtml = (wk.rulePoints || []).length
+        ? `<ul class="chp-wk-rules">${wk.rulePoints.map(r => `<li>${U.esc(r)}</li>`).join("")}</ul>`
+        : "";
+      const specialHtml = (wk.specialDays || []).length
+        ? `<div class="chp-wk-special">${wk.specialDays.map(d => `<span class="cat-pill">⭐ ${U.esc(d)}</span>`).join("")}</div>`
+        : "";
+      const cardsHtml = summary.cycles.map(cy => {
+        const tripBtns = (cy.tripBadges || []).map(tb =>
+          `<button type="button" class="exp-spot-chip" data-chp-trip-jump="${U.esc(tb.id)}" style="border-left:3px solid ${U.esc(tb.color)}">${U.esc(tb.code)}</button>`
+        ).join("");
+        const checklist = (cy.halfPriceChecklist || []).map(x => `<li>${U.esc(x)}</li>`).join("");
+        return `<article class="chp-wk-card${cy.done ? " is-done" : ""}">
+          <header class="chp-wk-hd">
+            <label class="chk"><input type="checkbox" data-chp-done="week:${U.esc(cy.id)}" data-chp-default="${cy.defaultDone ? "1" : "0"}"${cy.done ? " checked" : ""}> <b>${U.esc(cy.weekLabel)}</b></label>
+            <span class="cat-pill">${U.esc(cy.dateSpan)}</span>
+          </header>
+          <div class="chp-wk-dates">
+            <span class="cat-pill">🏛 枢纽：${U.esc(cy.hubWindow)}</span>
+            <span class="cat-pill">🚀 ${U.esc(cy.departWindow)}</span>
+            <span class="cat-pill">🏠 ${U.esc(cy.returnWindow)}</span>
+          </div>
+          ${checklist ? `<ul class="chp-wk-list">${checklist}</ul>` : ""}
+          <footer class="chp-wk-foot">
+            <span class="hint">${U.esc(cy.focus)}</span>
+            ${tripBtns ? `<div class="chp-wk-trips">${tripBtns}</div>` : ""}
+          </footer>
+        </article>`;
+      }).join("");
+      return `<section class="card" id="sec-chp-weekly" style="margin-top:12px">
+        <div class="ch"><div class="ct">
+          <h3>📆 1.5、每周半价训练 &amp; 周日出发→13天周六回城排期（共 ${summary.total} 周 · 已清 ${summary.done}/${summary.total}）</h3>
+          <span class="r"><span class="hint">周日 06:00 刷新｜周六/日半价训练｜周日半价吃饭</span></span>
+        </div></div>
+        <div class="sec">
+          ${wk.headline ? `<div class="chp-wk-banner"><b>${U.esc(wk.headline)}</b>${rulesHtml}</div>` : ""}
+          ${specialHtml}
+          <div class="chp-wk-grid">${cardsHtml}</div>
+        </div>
+      </section>`;
+    }
+
     const boss = cp.bossPrep || {};
     const routineHtml = (cp.weeklyRoutine || []).map(x => `<li>${U.esc(x)}</li>`).join("");
     const bossTipsHtml = (boss.tips || []).map(x => `<li>${U.esc(x)}</li>`).join("");
 
     return `<div class="chp-text-wrap" id="sec-chapter-text">
       ${renderItinerarySection(cp, doneMap)}
+
+      ${renderWeeklyScheduleSection(cp, doneMap)}
 
       <section class="card" id="sec-chp-calendar" style="margin-top:12px">
         <div class="ch"><div class="ct">
@@ -761,6 +811,7 @@
     if (mode === "both" || mode === "map") jumpLinks.push({ id: "sec-chapter-map", label: "🗺 路线图" });
     if (mode === "both" || mode === "text") {
       if ((cp.trips || []).length) jumpLinks.push({ id: "sec-chp-itinerary", label: "🧭 分趟路线" });
+      if (cp.weeklySchedule && (cp.weeklySchedule.cycles || []).length) jumpLinks.push({ id: "sec-chp-weekly", label: "📆 半价排期" });
       jumpLinks.push(
         { id: "sec-chp-calendar", label: "📅 9月日历" },
         { id: "sec-chp-paralogues", label: "⚔️ 外传" },

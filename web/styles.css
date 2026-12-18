@@ -2410,7 +2410,41 @@ tr.st-growth-row.st-g-theo td { background: color-mix(in srgb, var(--tint) 36%, 
   .au-badge { white-space: normal; }
 }
 
+/* ===== 探索 4 线可达性 & 魔法档案 P0 核对 ===== */
+.exp-route-pills { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.exp-route-pill {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--line); background: var(--bg); color: var(--muted); white-space: nowrap;
+}
+.exp-route-pill.ok { background: var(--good-bg); color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, var(--line)); }
+.exp-route-pill.warn { background: var(--exam-bg); color: var(--accent-ink); border-color: color-mix(in srgb, var(--exam) 40%, var(--line)); }
+.exp-route-pill.off { opacity: .65; }
+.exp-route-pill.cur { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+.exp-arch-cur { background: color-mix(in srgb, var(--tint) 65%, var(--panel)) !important; color: var(--accent-ink) !important; }
+.exp-arch-sum { font-size: 11.5px; line-height: 1.45; margin-top: 3px; max-width: 190px; }
 
-
-
-
+/* ===== 第 9 章 每周半价训练 & 13 天周六回城排期 (#chapter) ===== */
+.chp-wk-banner {
+  padding: 10px 12px; border-radius: 9px; margin-bottom: 10px;
+  background: color-mix(in srgb, var(--tint) 58%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-left: 4px solid var(--accent); font-size: 13px; line-height: 1.55;
+}
+.chp-wk-rules { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 3px; font-size: 12.5px; }
+.chp-wk-special { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.chp-wk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.chp-wk-card {
+  border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px;
+  background: var(--bg); display: grid; gap: 6px; align-content: start;
+}
+.chp-wk-card.is-done { opacity: .75; background: color-mix(in srgb, var(--good-bg) 28%, var(--bg)); }
+.chp-wk-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.chp-wk-dates { display: flex; flex-wrap: wrap; gap: 5px; font-size: 12px; }
+.chp-wk-list { margin: 0; padding-left: 17px; font-size: 12px; line-height: 1.5; color: var(--ink); }
+.chp-wk-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.chp-wk-trips { display: flex; flex-wrap: wrap; gap: 4px; }
+@media (max-width: 768px) {
+  .chp-wk-grid { grid-template-columns: 1fr; }
+  .exp-arch-sum { max-width: none; }
+}

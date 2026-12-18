@@ -201,6 +201,18 @@
       }
     }
 
+    const totalComputeMs = roundMs(renders.reduce((acc, r) => acc + (r.computeMs || 0), 0));
+    const totalDomMs = roundMs(renders.reduce((acc, r) => acc + (r.domMs || 0), 0));
+    const hotspots = {
+      byPhase: {
+        networkMs: roundMs(totalFetchMs + totalParseMs),
+        computeMs: totalComputeMs,
+        domMs: totalDomMs,
+      },
+      slowestViews: viewStats.slice(0, 6),
+      slowestFetches: slowestFetches.slice(0, 6),
+    };
+
     return {
       boot: {
         dataLoadMs,
@@ -230,6 +242,7 @@
         count: interactions.length,
         p95Ms: percentile(interactions.map(x => x.ms), 0.95),
       },
+      hotspots,
       counters: Object.assign({}, st.counters || {}),
       warnings,
     };

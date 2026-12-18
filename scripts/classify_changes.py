@@ -26,6 +26,7 @@ NON_ROUTE_DATA_PREFIXES: tuple[tuple[str, str], ...] = (
     ("config/explore_config.json", "explore"),
     ("config/chapter_plan.json", "explore"),
     ("config/sidequests_data.json", "explore"),
+    ("config/metadata/", "explore"),
     ("config/explore_map_ref.json", "explore"),
     ("config/weapon_tier_ref.json", "explore"),
     ("config/items_config.json", "items"),

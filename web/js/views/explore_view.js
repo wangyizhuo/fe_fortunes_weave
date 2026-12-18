@@ -10,6 +10,16 @@
       priorities: ["P0"],
       types: ["矿石", "道具", "鱼", "蔬菜"],
       onlyBarterLack: false,
+      onlyArchives: false,
+    },
+    {
+      id: "archives",
+      label: "📚 P0 档案（商会+迷宫+素材）",
+      desc: "高亮全魔法档案商会兑换点、迷宫宝箱与 佳兰/炼狱草/蓬葛 采集点",
+      priorities: ["P0", "P1", "P2"],
+      types: ["迷宫", "商会", "蔬菜", "道具", "矿石", "鱼"],
+      onlyBarterLack: false,
+      onlyArchives: true,
     },
     {
       id: "barter_p0",
@@ -17,6 +27,7 @@
       priorities: ["P0"],
       types: ["矿石", "道具", "鱼", "蔬菜"],
       onlyBarterLack: true,
+      onlyArchives: false,
     },
     {
       id: "barter_p01",
@@ -24,6 +35,7 @@
       priorities: ["P0", "P1"],
       types: ["矿石", "道具", "鱼", "蔬菜"],
       onlyBarterLack: true,
+      onlyArchives: false,
     },
     {
       id: "p01_gather",
@@ -31,6 +43,7 @@
       priorities: ["P0", "P1"],
       types: ["矿石", "道具", "鱼", "蔬菜"],
       onlyBarterLack: false,
+      onlyArchives: false,
     },
     {
       id: "ores",
@@ -38,6 +51,7 @@
       priorities: ["P0", "P1", "P2"],
       types: ["矿石"],
       onlyBarterLack: false,
+      onlyArchives: false,
     },
     {
       id: "dungeons",
@@ -45,6 +59,7 @@
       priorities: ["P0", "P1"],
       types: ["迷宫"],
       onlyBarterLack: false,
+      onlyArchives: false,
     },
     {
       id: "p0_barter",
@@ -52,6 +67,7 @@
       priorities: ["P0"],
       types: ["矿石", "道具", "鱼", "蔬菜", "商会"],
       onlyBarterLack: true,
+      onlyArchives: false,
     },
   ];
 
@@ -298,17 +314,42 @@
       metP0Mats.length ? `P0 库存已够的 <b>${U.esc(metP0Mats.join(" / "))}</b> 自动移出地图红标` : "",
     ].filter(Boolean).join("；");
 
+    const ROUTE_SHORT_META = [
+      ["dietrich", "迪"],
+      ["kai", "凯"],
+      ["theodora", "赛"],
+      ["leda", "蕾"],
+    ];
+
+    function renderRouteAvailPills(avail) {
+      if (!avail) return `<span class="hint">—</span>`;
+      return `<div class="exp-route-pills">${ROUTE_SHORT_META.map(([rk, ch]) => {
+        const ra = avail[rk];
+        if (!ra) return `<span class="exp-route-pill off">${ch}—</span>`;
+        if (ra.status === "ok") {
+          const cntStr = Object.entries(ra.matCounts || {}).map(([m, c]) => `${m}:${c}`).join(",");
+          return `<span class="exp-route-pill ok" title="${U.esc(ch)}线直达（${U.esc(cntStr)}）">${ch}✓</span>`;
+        }
+        if (ra.status === "cultivate") {
+          return `<span class="exp-route-pill warn" title="${U.esc(ch)}线无野生${U.esc((ra.missingMats || []).join("/"))}，需栽培/旅行商人">${ch}栽</span>`;
+        }
+        return `<span class="exp-route-pill off" title="${U.esc(ch)}线第1部无该据点">${ch}—</span>`;
+      }).join("")}</div>`;
+    }
+
     const rows = (bs.entries || []).map(e => {
       const pCls = e.done ? "" : `t-${U.esc(e.priority)}`;
       const wBadge = e.weaponTier ? `<span class="ctier ctier-${U.esc(e.weaponTier)}">${U.esc(e.weaponTier)}</span> ` : "";
       const chgBadge = e.changed ? `<span class="cat-pill exp-chg-pill">${U.esc(e.origPriority)}→${U.esc(e.priority)}</span>` : "";
       const costStr = (e.cost || []).map(c => `${c.mat}×${c.qty}（有${c.have}）`).join("；");
+      const wikiHtml = e.wikiUrl ? ` <a class="exp-ext-mini" href="${U.esc(e.wikiUrl)}" target="_blank" rel="noopener">图鉴↗</a>` : "";
       return `<tr class="${e.done ? "exp-row vis" : ""}">
         <td>${e.done ? `<span class="cat-pill">已换</span>` : `<span class="exp-tier ${pCls}">${U.esc(e.priority)}</span>`} ${chgBadge}</td>
-        <td>${wBadge}<b>${U.esc(e.item)}</b> <span class="hint">${U.esc(e.type)}</span></td>
+        <td>${wBadge}<b>${U.esc(e.item)}</b> <span class="hint">${U.esc(e.type)}</span>${wikiHtml}</td>
         <td>${renderPlaceJumpHtml(allSpots, e.place)}</td>
         <td>${U.esc(costStr)}</td>
         <td><b>${U.esc(e.lackText)}</b></td>
+        <td>${renderRouteAvailPills(e.routeAvailability)}</td>
         <td class="hint">${U.esc(e.note)}</td>
       </tr>`;
     }).join("");
@@ -345,14 +386,82 @@
           </table>
         </div>
         <details class="more" style="margin-top:10px">
-          <summary>展开完整 ${bs.entries.length} 项商会置换重整表（含武器评级、实测库存与缺口）</summary>
+          <summary>展开完整 ${bs.entries.length} 项商会置换重整表（含武器评级、实测库存、缺口与四线可达）</summary>
           <div class="scroll" style="margin-top:8px">
             <table class="exp-tbl">
-              <thead><tr><th>新优先级</th><th>道具（武器榜评级）</th><th>地点</th><th>配方（有/需）</th><th>缺口状态</th><th>理由与来源</th></tr></thead>
+              <thead><tr><th>新优先级</th><th>道具（武器榜评级）</th><th>地点</th><th>配方（有/需）</th><th>缺口状态</th><th>四线可达（迪/凯/赛/蕾）</th><th>理由与来源</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
           </div>
         </details>
+      </div>
+    </section>`;
+  }
+
+  function renderArchiveGuideSection(data, routeKey, allSpots, state) {
+    const list = (data && data.archiveGuide) || [];
+    if (!list.length) return "";
+    const ROUTE_COLS = [
+      ["dietrich", "迪托利希", "迪"],
+      ["kai", "凯伊", "凯"],
+      ["theodora", "赛奥朵拉", "赛"],
+      ["leda", "蕾达", "蕾"],
+    ];
+    const rows = list.map(ag => {
+      const costText = (ag.barterCost || []).map(c => `${c.mat}×${c.qty}`).join(" + ");
+      const barterCell = ag.barterPlace
+        ? `${renderPlaceJumpHtml(allSpots, ag.barterPlace)}<div class="hint">${U.esc(costText)}</div>`
+        : `<span class="hint">无商会兑换</span>`;
+      const dungeonCell = ag.dungeonPlace
+        ? `${renderPlaceJumpHtml(allSpots, ag.dungeonPlace)}<div class="hint">第${U.esc(ag.dungeonPart)}部 · Lv${U.esc(ag.dungeonLv)}</div>`
+        : `<span class="hint">${ag.id === "book_fimbul" ? "茱拉神殿神官事件" : "暂无第1部迷宫"}</span>`;
+      const routeCells = ROUTE_COLS.map(([rk, rname]) => {
+        const rm = (ag.routes && ag.routes[rk]) || {};
+        const viaTxt = (rm.via || []).join("+") || "暂不可达";
+        const cls = rm.reachable ? "ok" : (viaTxt.includes("第3部") || viaTxt.includes("神官") || viaTxt.includes("补录") ? "warn" : "off");
+        const icon = rm.reachable ? "✓" : (cls === "warn" ? "延" : "✕");
+        const curBadge = rk === routeKey ? " cur" : "";
+        return `<td>
+          <span class="exp-route-pill ${cls}${curBadge}" title="${U.esc(rname)}：${U.esc(rm.summary || "")}">${icon} ${U.esc(viaTxt)}</span>
+          <div class="hint exp-arch-sum">${U.esc(rm.summary || "")}</div>
+        </td>`;
+      }).join("");
+      return `<tr>
+        <td><span class="exp-tier t-P0">${U.esc(ag.tier || "P0")}</span></td>
+        <td><b>${U.esc(ag.name)}</b> <a class="exp-ext-mini" href="${U.esc(ag.wikiUrl)}" target="_blank" rel="noopener">资料站↗</a><div class="hint">${U.esc(ag.spell || "")}</div></td>
+        <td>${barterCell}</td>
+        <td>${dungeonCell}</td>
+        ${routeCells}
+      </tr>`;
+    }).join("");
+
+    const PM = root.FE.ui && root.FE.ui.planMode;
+    const cmtBtn = PM ? PM.renderCommentBtn(state, "explore:archives", "探索规划 · 全魔法档案 P0 收集与四线核对", { compact: true }) : "";
+    return `<section class="card" id="sec-exp-archives" style="margin-top:12px" data-cmt-target="explore:archives" data-cmt-label="探索规划 · 全魔法档案 P0 收集与四线核对">
+      <div class="ch"><div class="ct">
+        <h3>📚 全魔法档案 P0 收集与四主角路线核对（共 ${list.length} 本）</h3>
+        <span class="r">
+          <span class="exp-tier t-P0">全部 P0</span>
+          <button type="button" class="pill" data-exp-preset="archives">🗺 仅看地图档案相关点位</button>
+          ${cmtBtn}
+        </span>
+      </div></div>
+      <div class="sec">
+        <p class="hint" style="margin:0 0 8px">帝都范达尔商会 <b>档案Γ（死神Γ）</b>、<b>档案B（史莱姆B）</b> 与迷宫/剧情档案（<b>档案Z / 档案Θ / 档案T / 阿格尼亚之书 / 芬布尔之书</b>）已全部升为 <b>P0</b>；当前高亮列为 <b>${U.esc((data.routes && data.routes[routeKey] && data.routes[routeKey].name) || routeKey)}</b>，点地名即可在地图定位。</p>
+        <div class="scroll">
+          <table class="exp-tbl exp-arch-tbl">
+            <thead>
+              <tr>
+                <th>优先级</th>
+                <th>档案 / 魔法效果</th>
+                <th>范达尔商会</th>
+                <th>迷宫宝箱 / 事件</th>
+                ${ROUTE_COLS.map(([rk, rname]) => `<th class="${rk === routeKey ? "exp-arch-cur" : ""}">${U.esc(rname)}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
       </div>
     </section>`;
   }
@@ -369,6 +478,7 @@
     const query = state.exploreQuery || "";
     const hideVisited = !!state.exploreHideVisited;
     const onlyBarterLack = !!state.exploreOnlyBarterLack;
+    const onlyArchives = !!state.exploreOnlyArchives;
     const showLabels = state.exploreShowLabels !== false;
     const showStations = state.exploreShowStations !== false;
     const showArrows = !!state.exploreShowArrows;
@@ -380,6 +490,7 @@
       query,
       hideVisited,
       onlyBarterLack,
+      onlyArchives,
       visitedMap,
     });
     const sum = EL.summarizeExplore(filtered, visitedMap);
@@ -407,6 +518,7 @@
     const presetBtns = PRESETS.map(pr => {
       const active =
         !!pr.onlyBarterLack === onlyBarterLack &&
+        !!pr.onlyArchives === onlyArchives &&
         pr.priorities.length === priorities.length &&
         pr.priorities.every(x => priorities.includes(x)) &&
         pr.types.length === types.length &&
@@ -547,6 +659,7 @@
         <div class="toolbar" style="margin:6px 0 0">
           <input type="search" id="expSearch" data-exp-q value="${U.esc(query)}" placeholder="搜地名、素材（尤那魅 / 挪亚果 / 恩黎艾特 / 亚尔玛梅托 / 奥利哈钢）或目标（雷电剑 / 伏力萨 / 屠马弓 / 指南书）…">
           <label class="chk"><input type="checkbox" data-exp-opt="onlyBarterLack"${onlyBarterLack ? " checked" : ""}> 只看商会实测缺口</label>
+          <label class="chk"><input type="checkbox" data-exp-opt="onlyArchives"${onlyArchives ? " checked" : ""}> 只看档案相关点位</label>
           <label class="chk"><input type="checkbox" data-exp-opt="labels"${showLabels ? " checked" : ""}> 常驻醒目标签</label>
           <label class="chk"><input type="checkbox" data-exp-opt="stations"${showStations ? " checked" : ""}> 驿站路标</label>
           <label class="chk"><input type="checkbox" data-exp-opt="arrows"${showArrows ? " checked" : ""}> 通行箭头</label>
@@ -598,6 +711,8 @@
       </section>
 
       ${renderBarterBoard(data.barterSummary, query, allSpots, state, routeKey)}
+
+      ${renderArchiveGuideSection(data, routeKey, allSpots, state)}
 
       <section class="card" style="margin-top:12px" data-cmt-target="explore:spots:${U.esc(routeKey)}" data-cmt-label="探索规划 · ${U.esc(routeObj.name)}优先级清单">
         <div class="ch"><div class="ct">

@@ -60,12 +60,18 @@ def _build_barter_summary(
     weapon_tiers: dict[str, dict[str, Any]],
     dietrich_spots_by_mat: dict[str, list[str]],
     canon,
+    route_spots_by_mat: dict[str, dict[str, list[str]]] | None = None,
+    route_pin_by_place: dict[str, dict[str, str]] | None = None,
+    route_order: list[str] | None = None,
 ) -> tuple[dict[str, Any], dict[str, dict[str, Any]], dict[str, list[dict[str, Any]]]]:
     """根据 PR #31 武器评级（SS/S→P0, A→P1, B→P2）与实测库存重整 Google Sheet 置换优先级与材料缺口。"""
     bp = cfg.get("barterPlan") or {}
     inv: dict[str, int] = {canon(k): int(v) for k, v in (bp.get("inventory") or {}).items()}
     free_credits: dict[str, dict[str, Any]] = bp.get("freeBarterCredits") or {}
     buy_notes: dict[str, str] = bp.get("buyNotes") or {}
+    r_order = list(route_order or ["dietrich", "kai", "theodora", "leda"])
+    r_spots_map = route_spots_by_mat or {"dietrich": dietrich_spots_by_mat}
+    r_pins_map = route_pin_by_place or {}
 
     resolved_entries: list[dict[str, Any]] = []
     mat_uses: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -119,6 +125,37 @@ def _build_barter_summary(
             else:
                 mat_uses[m].append(use_rec)
 
+        place_name = raw.get("place", "")
+        route_avail: dict[str, dict[str, Any]] = {}
+        for rkey in r_order:
+            r_pins = r_pins_map.get(rkey, {})
+            place_pin = r_pins.get(place_name, "")
+            has_place = bool(place_pin) or (not r_pins)
+            mat_counts: dict[str, int] = {}
+            missing_mats: list[str] = []
+            for cf in costs:
+                mname = cf["mat"]
+                cnt = len((r_spots_map.get(rkey) or {}).get(mname, []))
+                mat_counts[mname] = cnt
+                can_buy_oasis = (mname == "炼狱草") and ("拜纳绿洲" in r_pins)
+                if cnt == 0 and not can_buy_oasis:
+                    missing_mats.append(mname)
+            reachable = bool(has_place and not missing_mats)
+            if not has_place:
+                st = "missing_place"
+            elif missing_mats:
+                st = "cultivate"
+            else:
+                st = "ok"
+            route_avail[rkey] = {
+                "reachable": reachable,
+                "hasPlace": bool(has_place),
+                "placePin": place_pin,
+                "matCounts": mat_counts,
+                "missingMats": missing_mats,
+                "status": st,
+            }
+
         entry_obj = {
             "priority": new_p,
             "origPriority": orig_p,
@@ -127,14 +164,16 @@ def _build_barter_summary(
             "item": item,
             "weaponTier": wtier,
             "type": raw.get("type", ""),
-            "place": raw.get("place", ""),
+            "place": place_name,
             "stock": raw.get("stock", ""),
             "done": done,
             "cost": costs,
             "canExchangeNow": (not done) and len(lack_parts) == 0,
             "lackText": "已换" if done else ("✅ 可换" if not lack_parts else "、".join(lack_parts)),
             "source": raw.get("source", ""),
+            "wikiUrl": raw.get("wikiUrl", ""),
             "note": raw.get("note", ""),
+            "routeAvailability": route_avail,
         }
         resolved_entries.append(entry_obj)
         if not done and raw.get("place"):
@@ -243,6 +282,8 @@ def _build_barter_summary(
             "lackP01": lack_p01,
             "buyNote": buy_notes.get(m, ""),
             "dietrichSpots": dietrich_spots_by_mat.get(m, []),
+            "routeSpots": {r: (r_spots_map.get(r) or {}).get(m, []) for r in r_order},
+            "routeSpotCounts": {r: len((r_spots_map.get(r) or {}).get(m, [])) for r in r_order},
             "uses": uses,
             "doneUses": done_uses,
             "tag": tag,
@@ -406,18 +447,33 @@ def build_explore_plan(
 
     all_pins = ref.get("pins") or []
 
-    # 预统计迪托利希篇每个素材の采集点列表（供 barterSummary 展示 & 稀缺度计算）
-    dietrich_spots_by_mat: dict[str, list[str]] = defaultdict(list)
+    # 预统计各主角篇每个素材的采集点列表与各据点/迷宫 Pin ID（供 barterSummary 与 archiveGuide 展示）
+    route_spots_by_mat: dict[str, dict[str, list[str]]] = {r: defaultdict(list) for r in route_order}
+    route_pin_by_place: dict[str, dict[str, str]] = {r: {} for r in route_order}
     for p in all_pins:
-        if p.get("r") == "dietrich" and p.get("t") in ("矿石", "道具", "鱼", "蔬菜"):
+        r = p.get("r")
+        if r not in route_spots_by_mat:
+            continue
+        pname = p.get("n") or ""
+        pid = str(p.get("id") or "").strip()
+        if pname and pid and pname not in route_pin_by_place[r]:
+            route_pin_by_place[r][pname] = pid
+        if p.get("t") in ("矿石", "道具", "鱼", "蔬菜"):
             for it in p.get("items") or []:
                 m = canon(it)
-                if p["n"] not in dietrich_spots_by_mat[m]:
-                    dietrich_spots_by_mat[m].append(p["n"])
+                if pname and pname not in route_spots_by_mat[r][m]:
+                    route_spots_by_mat[r][m].append(pname)
+    dietrich_spots_by_mat = route_spots_by_mat.get("dietrich", defaultdict(list))
 
     # 1) 重整 Google Sheet 置换优先级与真实缺口
     barter_summary, mat_override, sheet_merchant_by_place = _build_barter_summary(
-        cfg, weapon_tiers, dietrich_spots_by_mat, canon
+        cfg,
+        weapon_tiers,
+        dietrich_spots_by_mat,
+        canon,
+        route_spots_by_mat=route_spots_by_mat,
+        route_pin_by_place=route_pin_by_place,
+        route_order=route_order,
     )
 
     # 2) 索引全部旺达尔商会以物易物关系（Sheet 实测优先，其次资料站补充）
@@ -579,6 +635,12 @@ def build_explore_plan(
                     45,
                 )
                 highlights = [it["name"] for it in item_objs if it["tier"] == best_tier][:3]
+                p3 = chest.get("p3") or {}
+                p3_archives = [canon(b) for b in (p3.get("boxes") or []) if ("档案" in str(b) or "之书" in str(b))]
+                has_arch = bool(p3_archives) or any(("档案" in b or "之书" in b) for b in boxes)
+                desc_txt = f"推荐 Lv{chest.get('lv', '?')} 迷宫宝箱"
+                if p3_archives:
+                    desc_txt += f"｜第3部 Lv{p3.get('lv', '?')} 宝箱含：{'、'.join(p3_archives)}"
                 spots.append({
                     "id": str(p.get("id") or f"{rkey}-dg-{pname}"),
                     "fetopPinId": pin_id,
@@ -592,9 +654,11 @@ def build_explore_plan(
                     "score": spot_score,
                     "hasBarterLack": False,
                     "barterLackTier": "",
+                    "hasArchive": has_arch,
+                    "p3Archives": p3_archives,
                     "highlights": highlights,
                     "items": item_objs,
-                    "desc": f"推荐 Lv{chest.get('lv', '?')} 迷宫宝箱",
+                    "desc": desc_txt,
                     "region": region,
                     "nearestStation": st_info["name"] if st_info else "",
                     "stationDist": st_info["dist"] if st_info else None,
@@ -715,6 +779,26 @@ def build_explore_plan(
         shot_key=shot_key,
     )
 
+    archive_guide: list[dict[str, Any]] = []
+    for raw_ag in cfg.get("archiveGuide") or []:
+        ag = dict(raw_ag)
+        b_place = str(ag.get("barterPlace") or "")
+        d_place = str(ag.get("dungeonPlace") or "")
+        ag_mats = [canon(m) for m in (ag.get("materials") or [])]
+        enriched_routes: dict[str, Any] = {}
+        for rkey in route_order:
+            r_meta = dict((ag.get("routes") or {}).get(rkey) or {})
+            r_pins = route_pin_by_place.get(rkey, {})
+            r_meta["barterPinId"] = r_pins.get(b_place, "") if b_place else ""
+            r_meta["dungeonPinId"] = r_pins.get(d_place, "") if d_place else ""
+            r_meta["matSpotCounts"] = {
+                m: len((route_spots_by_mat.get(rkey) or {}).get(m, []))
+                for m in ag_mats
+            }
+            enriched_routes[rkey] = r_meta
+        ag["routes"] = enriched_routes
+        archive_guide.append(ag)
+
     return {
         "module": "explore",
         "schemaVersion": cfg.get("schemaVersion", 2),
@@ -732,6 +816,7 @@ def build_explore_plan(
         "externalMaps": cfg.get("externalMaps") or [],
         "notes": cfg.get("notes") or [],
         "barterSummary": barter_summary,
+        "archiveGuide": archive_guide,
         "chapterPlan": chapter_plan,
         "sidequests": sidequests_data,
         "routes": routes_out,

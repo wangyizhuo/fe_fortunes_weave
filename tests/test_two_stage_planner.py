@@ -94,7 +94,7 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(DEFAULT_TIER_POLICIES["P2"].mastery_pts_per_lv, 0.0)
         self.assertGreater(DEFAULT_TIER_POLICIES["P2"].min_marginal_gain, DEFAULT_TIER_POLICIES["P0"].min_marginal_gain)
 
-        # 迪托利希（2026-12-12 升至 Lv30 起，seed_index 15→17）：目标级封顶 Lv37，s0 恶棍 0 跳过（119分）；纯净值最高为 s1 Lv31 恶棍（129分）
+        # 迪托利希（2026-12-18 改为不考恶棍、保留 Lv31 五点升级）：0 考试 0 跳过纯能力最高 139 分；保留 s0 恶棍试算校验
         p_di, t_di = prepare_goal_first_planner("迪托利希")
         self.assertEqual(p_di.no_skip_seeds, set())
         ev_s0 = simulate_fixed_exams(p_di, {0: "恶棍"}, DEFAULT_TIER_POLICIES[t_di], ("恶棍",))
@@ -103,9 +103,9 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(ev_s0.breakdown.pure_stat_score, 119)
 
         r_di = plan_two_stage(p_di, t_di)
-        self.assertEqual(r_di.best.exam_at, {1: "恶棍"})
+        self.assertEqual(r_di.best.exam_at, {})
         self.assertEqual(r_di.best.breakdown.skips, 0)
-        self.assertEqual(r_di.best.breakdown.pure_stat_score, 129)
+        self.assertEqual(r_di.best.breakdown.pure_stat_score, 139)
 
         # 伊欧（2026-12-12 推进至 Lv24 轻骑兵，seed_index 2→3）：P0 必考恶棍 + 战车兵，两阶段最优净值 209（不扣金币）
         p_io, t_io = prepare_goal_first_planner("伊欧")

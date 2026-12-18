@@ -182,3 +182,37 @@ test("zoomViewBoxAtPoint zooms around cursor focus and clamps within map bounds"
   assert.ok(zmax[0] >= 0 && zmax[1] >= 0);
   assert.ok(zmax[0] + zmax[2] <= 3328 && zmax[1] + zmax[3] <= 2560);
 });
+
+test("isArchiveSpot and onlyArchives filter highlight P0 archive dungeons, shops, and materials", () => {
+  const spots = [
+    { id: "dg1", name: "地图上没有的岛", type: "迷宫", priority: "P1", p3Archives: ["档案T"], items: [{ name: "苦闷之盾", tier: "P1" }] },
+    { id: "dg2", name: "阿帝堤洞窟", type: "迷宫", priority: "P0", hasArchive: true, items: [{ name: "档案Γ", tier: "P0" }] },
+    { id: "sp1", name: "巨人之丘", type: "蔬菜", priority: "P0", items: [{ name: "佳兰", tier: "P0" }] },
+    { id: "sp2", name: "焚草沙丘", type: "道具", priority: "P0", items: [{ name: "炼狱草", tier: "P0" }] },
+    { id: "sp3", name: "普通点", type: "蔬菜", priority: "P2", items: [{ name: "萝卜", tier: "P2" }] },
+  ];
+  assert.equal(EL.isArchiveSpot(spots[0]), true);
+  assert.equal(EL.isArchiveSpot(spots[1]), true);
+  assert.equal(EL.isArchiveSpot(spots[2]), true);
+  assert.equal(EL.isArchiveSpot(spots[3]), true);
+  assert.equal(EL.isArchiveSpot(spots[4]), false);
+
+  const filtered = EL.filterExploreSpots(spots, {
+    priorities: ["P0", "P1", "P2"],
+    types: ["迷宫", "商会", "蔬菜", "道具", "矿石", "鱼"],
+    onlyArchives: true,
+  });
+  assert.deepEqual(filtered.map(s => s.id), ["dg1", "dg2", "sp1", "sp2"]);
+
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const expCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "../../config/explore_config.json"), "utf8"));
+  for (const k of ["档案Γ", "档案B", "档案Z", "档案Θ", "档案T", "阿格尼亚之书", "芬布尔之书"]) {
+    assert.equal(expCfg.itemPriorities[k]?.tier, "P0", `${k} 必须为 P0`);
+  }
+  assert.equal(expCfg.archiveGuide.length, 7);
+  for (const ag of expCfg.archiveGuide) {
+    assert.equal(ag.tier, "P0");
+    assert.deepEqual(Object.keys(ag.routes).sort(), ["dietrich", "kai", "leda", "theodora"]);
+  }
+});

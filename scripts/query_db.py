@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""本地结构化数据 SQL 极速查询 CLI（基于 out/data/fefw.db）。
+"""本地结构化数据 SQL 极速查询 CLI（基于 out/data/fefw.db，优先本机结构化索引与毫秒级计时）。
 
 用法示例：
-  # 1) 直接执行任意只读 SQL
   python3 scripts/query_db.py "SELECT name, strength_tier, growth_total FROM characters WHERE dietrich_route=1 ORDER BY growth_total DESC LIMIT 10"
-
-  # 2) 按入队携带装备 + 路线 + 名声上限查询（如：迪线名声≤7谁入队自带铁枪）
   python3 scripts/query_db.py --item 铁枪 --route 迪托利希 --max-renown 9
-
-  # 3) 按角色名查完整招募/入队装备/技能
   python3 scripts/query_db.py --char 露露蒂雅
+  python3 scripts/query_db.py --material 佳兰 --profile
+  python3 scripts/query_db.py --archive --profile
+  python3 scripts/query_db.py --map-pin 帝都 --route dietrich --profile
+  python3 scripts/query_db.py --chapter 9 --profile
+  python3 scripts/query_db.py --tables
 """
 from __future__ import annotations
 
@@ -17,21 +17,49 @@ import argparse
 import json
 import sqlite3
 import sys
+import time
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+RNG_DIR = ROOT / "levelup" / "rng"
+for p in (str(ROOT), str(RNG_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
-from modules.db.build_db import DEFAULT_DB_PATH, build_sqlite_db
+import timing  # noqa: E402
+from modules.db.build_db import DEFAULT_DB_PATH, build_sqlite_db  # noqa: E402
+
+ROUTE_ZH_TO_SLUG = {
+    "迪托利希": "dietrich",
+    "迪": "dietrich",
+    "凯伊": "kai",
+    "凯": "kai",
+    "赛奥朵拉": "theodora",
+    "赛": "theodora",
+    "蕾达": "leda",
+    "蕾": "leda",
+    "救世": "salvation",
+    "救世编": "salvation",
+    "救世編": "salvation",
+}
 
 
-def _ensure_db(db_path: Path, rebuild: bool = False) -> sqlite3.Connection:
+def _norm_route_slug(route: str) -> str:
+    r = (route or "").strip()
+    if not r:
+        return ""
+    return ROUTE_ZH_TO_SLUG.get(r, r.lower())
+
+
+def _ensure_db(db_path: Path, rebuild: bool = False) -> tuple[sqlite3.Connection, float]:
+    t0 = time.perf_counter()
     if rebuild or not db_path.exists():
-        build_sqlite_db(db_path)
+        with timing.timed("rebuild fefw.db", module="query_db", phase="index", nature="io_disk", purpose="sqlite_index"):
+            build_sqlite_db(db_path)
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
-    return conn
+    return conn, round((time.perf_counter() - t0) * 1000, 3)
 
 
 def _print_rows(rows: list[sqlite3.Row], as_json: bool = False) -> None:
@@ -49,76 +77,242 @@ def _print_rows(rows: list[sqlite3.Row], as_json: bool = False) -> None:
         print(" | ".join(str(r[c] if r[c] is not None else "").ljust(widths[c]) for c in cols))
 
 
+def _print_profile(timings_ms: dict[str, float]) -> None:
+    print(f"[query_db profile] {json.dumps(timings_ms, ensure_ascii=False)}", file=sys.stderr)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="万紫千红本地结构化 SQLite 极速查询工具")
     ap.add_argument("sql", nargs="?", help="直接执行的只读 SQL 语句")
     ap.add_argument("--db", default=str(DEFAULT_DB_PATH), help="SQLite 数据库路径")
     ap.add_argument("--rebuild", action="store_true", help="先重建数据库再查询")
     ap.add_argument("--json", action="store_true", help="以 JSON 输出")
+    ap.add_argument("--profile", action="store_true", help="在 stderr 打印各阶段耗时（ms）")
+    ap.add_argument("--tables", action="store_true", help="列出全部表名与行数")
     ap.add_argument("--item", help="查入队自带该道具的角色及商店/商会来源")
-    ap.add_argument("--route", default="迪托利希", help="主角线过滤（默认 迪托利希）")
+    ap.add_argument("--route", default="", help="主角线过滤（如 迪托利希 / dietrich / kai / theodora / leda / salvation）")
     ap.add_argument("--max-renown", type=int, default=None, help="名声上限过滤（如 7）")
     ap.add_argument("--level", type=int, default=None, help="入队等级过滤（如 22）")
     ap.add_argument("--char", help="查指定角色的招募条件与入队装备")
+    ap.add_argument("--material", help="跨四线/五线查询采集素材点位、商会用途与迷宫获取")
+    ap.add_argument("--archive", nargs="?", const="*", default=None, help="查询 P0 魔法档案与四主角路线可达性（可选名称关键词）")
+    ap.add_argument("--map-pin", help="按地名/类型查询世界地图 pin（含 fireemblem.top/maps 与 fw 链接）")
+    ap.add_argument("--chapter", help="按章节关键词（如 9 / 昆仑）查主线章节、外传与第9章每周/分趟计划")
+    ap.add_argument("--part", default="", help="配合 --chapter 过滤部/篇关键词")
     args = ap.parse_args()
 
-    conn = _ensure_db(Path(args.db), rebuild=args.rebuild)
+    t_start = time.perf_counter()
+    conn, open_ms = _ensure_db(Path(args.db), rebuild=args.rebuild)
+    t_sql0 = time.perf_counter()
+    payload_out: dict[str, Any] = {}
 
-    if args.sql:
-        rows = conn.execute(args.sql).fetchall()
-        _print_rows(rows, as_json=args.json)
+    def finish(t_fmt0: float) -> int:
+        total_ms = round((time.perf_counter() - t_start) * 1000, 3)
+        sql_ms = round((t_fmt0 - t_sql0) * 1000, 3)
+        fmt_ms = round((time.perf_counter() - t_fmt0) * 1000, 3)
+        if args.profile:
+            _print_profile({"open_db_ms": open_ms, "sql_exec_ms": sql_ms, "format_ms": fmt_ms, "total_ms": total_ms})
         return 0
 
-    if args.item:
-        clauses = ["e.item_name LIKE ?"]
-        params: list[object] = [f"%{args.item}%"]
-        if args.route:
-            clauses.append("r.route = ?")
-            params.append(args.route)
-        if args.max_renown is not None:
-            clauses.append("(r.renown IS NULL OR r.renown <= ?)")
-            params.append(args.max_renown)
-        if args.level is not None:
-            clauses.append("e.min_lv <= ? AND e.max_lv >= ?")
-            params.extend([args.level, args.level])
-        sql = f"""
-            SELECT c.name AS 角色, c.recruited AS 已招, r.status AS 状态,
-                   r.renown AS 名声, r.support AS 支援,
-                   GROUP_CONCAT(DISTINCT e.item_name || '(Lv' || e.min_lv || '-' || e.max_lv || ')') AS 入队携带,
-                   r.condition AS 招募条件
-            FROM character_join_equipment e
-            JOIN characters c ON c.name = e.char_name
-            LEFT JOIN character_recruitment r ON r.char_name = c.name
-            WHERE {' AND '.join(clauses)}
-            GROUP BY c.name, r.route
-            ORDER BY c.recruited DESC, COALESCE(r.renown, 0), c.name
-        """
-        rows = conn.execute(sql, params).fetchall()
-        print(f"=== 入队自带「{args.item}」（路线：{args.route}）===")
-        _print_rows(rows, as_json=args.json)
-        shop_rows = conn.execute(
-            "SELECT town_cn AS 城镇, item_cn AS 物品, price AS 价格, stock AS 库存, note AS 备注 FROM town_shop_items WHERE item_cn LIKE ? ORDER BY price",
-            (f"%{args.item}%",),
-        ).fetchall()
-        if shop_rows:
-            print(f"\n=== 城镇商店售卖「{args.item}」===")
-            _print_rows(shop_rows, as_json=args.json)
-        return 0
+    with timing.timed("sql query", module="query_db", phase="query", nature="compute_query", purpose="local_sql_lookup"):
+        if args.tables:
+            tbls = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()]
+            rows = []
+            for t in tbls:
+                cnt = conn.execute(f"SELECT COUNT(*) FROM [{t}]").fetchone()[0]
+                rows.append({"table": t, "rows": cnt})
+            t_fmt0 = time.perf_counter()
+            if args.json:
+                print(json.dumps(rows, ensure_ascii=False, indent=2))
+            else:
+                for r in rows:
+                    print(f"{r['table']:<28} {r['rows']:>6}")
+            return finish(t_fmt0)
 
-    if args.char:
-        print(f"=== 角色「{args.char}」四线招募 ===")
-        r_rows = conn.execute(
-            "SELECT route AS 路线, status AS 状态, renown AS 名声, support AS 支援, difficulty AS 难度, chapter AS 章节, condition AS 条件 FROM character_recruitment WHERE char_name = ?",
-            (args.char,),
-        ).fetchall()
-        _print_rows(r_rows, as_json=args.json)
-        print(f"\n=== 角色「{args.char}」入队自带装备 ===")
-        e_rows = conn.execute(
-            "SELECT item_name AS 装备, MIN(min_lv) AS 起始Lv, MAX(max_lv) AS 最高Lv FROM character_join_equipment WHERE char_name = ? GROUP BY item_name ORDER BY MIN(min_lv)",
-            (args.char,),
-        ).fetchall()
-        _print_rows(e_rows, as_json=args.json)
-        return 0
+        if args.sql:
+            rows = conn.execute(args.sql).fetchall()
+            t_fmt0 = time.perf_counter()
+            _print_rows(rows, as_json=args.json)
+            return finish(t_fmt0)
+
+        if args.item:
+            route_zh = args.route or "迪托利希"
+            clauses = ["e.item_name LIKE ?"]
+            params: list[object] = [f"%{args.item}%"]
+            if route_zh:
+                clauses.append("r.route = ?")
+                params.append(route_zh)
+            if args.max_renown is not None:
+                clauses.append("(r.renown IS NULL OR r.renown <= ?)")
+                params.append(args.max_renown)
+            if args.level is not None:
+                clauses.append("e.min_lv <= ? AND e.max_lv >= ?")
+                params.extend([args.level, args.level])
+            sql = f"""
+                SELECT c.name AS 角色, c.recruited AS 已招, r.status AS 状态,
+                       r.renown AS 名声, r.support AS 支援,
+                       GROUP_CONCAT(DISTINCT e.item_name || '(Lv' || e.min_lv || '-' || e.max_lv || ')') AS 入队携带,
+                       r.condition AS 招募条件
+                FROM character_join_equipment e
+                JOIN characters c ON c.name = e.char_name
+                LEFT JOIN character_recruitment r ON r.char_name = c.name
+                WHERE {' AND '.join(clauses)}
+                GROUP BY c.name, r.route
+                ORDER BY c.recruited DESC, COALESCE(r.renown, 0), c.name
+            """
+            rows = conn.execute(sql, params).fetchall()
+            shop_rows = conn.execute(
+                "SELECT town_cn AS 城镇, item_cn AS 物品, price AS 价格, stock AS 库存, note AS 备注 FROM town_shop_items WHERE item_cn LIKE ? ORDER BY price",
+                (f"%{args.item}%",),
+            ).fetchall()
+            t_fmt0 = time.perf_counter()
+            if args.json:
+                print(json.dumps({"join": [dict(r) for r in rows], "shops": [dict(r) for r in shop_rows]}, ensure_ascii=False, indent=2))
+            else:
+                print(f"=== 入队自带「{args.item}」（路线：{route_zh}）===")
+                _print_rows(rows)
+                if shop_rows:
+                    print(f"\n=== 城镇商店售卖「{args.item}」===")
+                    _print_rows(shop_rows)
+            return finish(t_fmt0)
+
+        if args.char:
+            r_rows = conn.execute(
+                "SELECT route AS 路线, status AS 状态, renown AS 名声, support AS 支援, difficulty AS 难度, chapter AS 章节, condition AS 条件 FROM character_recruitment WHERE char_name = ?",
+                (args.char,),
+            ).fetchall()
+            e_rows = conn.execute(
+                "SELECT item_name AS 装备, MIN(min_lv) AS 起始Lv, MAX(max_lv) AS 最高Lv FROM character_join_equipment WHERE char_name = ? GROUP BY item_name ORDER BY MIN(min_lv)",
+                (args.char,),
+            ).fetchall()
+            t_fmt0 = time.perf_counter()
+            if args.json:
+                print(json.dumps({"recruitment": [dict(r) for r in r_rows], "equipment": [dict(r) for r in e_rows]}, ensure_ascii=False, indent=2))
+            else:
+                print(f"=== 角色「{args.char}」四线招募 ===")
+                _print_rows(r_rows)
+                print(f"\n=== 角色「{args.char}」入队自带装备 ===")
+                _print_rows(e_rows)
+            return finish(t_fmt0)
+
+        if args.material:
+            slug = _norm_route_slug(args.route)
+            m_sql = """
+                SELECT m.route AS 路线, COUNT(DISTINCT m.pin_key) AS 点位数,
+                       GROUP_CONCAT(DISTINCT m.pin_name || '(' || COALESCE(m.pin_type, m.source_kind) || ')') AS 点位
+                FROM world_map_materials m
+                WHERE m.material_zh LIKE ?
+            """
+            m_params: list[object] = [f"%{args.material}%"]
+            if slug:
+                m_sql += " AND m.route = ?"
+                m_params.append(slug)
+            m_sql += " GROUP BY m.route ORDER BY m.route"
+            mat_rows = conn.execute(m_sql, m_params).fetchall()
+            barter_rows = conn.execute(
+                "SELECT item_cn AS 兑换物, item_type AS 类型, cost AS 所需素材, location AS 地点, done AS 已换, note AS 备注 FROM barter_items WHERE cost LIKE ? OR item_cn LIKE ?",
+                (f"%{args.material}%", f"%{args.material}%"),
+            ).fetchall()
+            chest_rows = conn.execute(
+                "SELECT place AS 迷宫, part AS 部, lv AS 推荐Lv, item_name AS 物品, is_rare AS 稀有, is_archive AS 档案 FROM dungeon_chests WHERE item_name LIKE ?",
+                (f"%{args.material}%",),
+            ).fetchall()
+            t_fmt0 = time.perf_counter()
+            if args.json:
+                print(json.dumps({"materials": [dict(r) for r in mat_rows], "barter": [dict(r) for r in barter_rows], "dungeons": [dict(r) for r in chest_rows]}, ensure_ascii=False, indent=2))
+            else:
+                print(f"=== 素材「{args.material}」分线地图产出 ===")
+                _print_rows(mat_rows)
+                if barter_rows:
+                    print(f"\n=== 范达尔商会关联「{args.material}」===")
+                    _print_rows(barter_rows)
+                if chest_rows:
+                    print(f"\n=== 迷宫宝箱包含「{args.material}」===")
+                    _print_rows(chest_rows)
+            return finish(t_fmt0)
+
+        if args.archive is not None:
+            kw = "" if args.archive == "*" else args.archive
+            arch_rows = conn.execute(
+                """SELECT id, name AS 档案, tier AS 评级, spell AS 习得魔法, barter_place AS 商会地点,
+                          barter_cost AS 商会消耗, dungeon_place AS 迷宫, dungeon_part AS 部, dungeon_lv AS Lv,
+                          dietrich_ok AS 迪, kai_ok AS 凯, theodora_ok AS 赛, leda_ok AS 蕾, wiki_url AS 链接
+                   FROM archives_guide
+                   WHERE name LIKE ? OR spell LIKE ? OR id LIKE ?
+                   ORDER BY rowid""",
+                (f"%{kw}%", f"%{kw}%", f"%{kw}%"),
+            ).fetchall()
+            chest_rows = conn.execute(
+                "SELECT place AS 迷宫, part AS 部, lv AS Lv, item_name AS 物品 FROM dungeon_chests WHERE is_archive=1 ORDER BY part, lv"
+            ).fetchall()
+            t_fmt0 = time.perf_counter()
+            if args.json:
+                print(json.dumps({"archives": [dict(r) for r in arch_rows], "dungeonChests": [dict(r) for r in chest_rows]}, ensure_ascii=False, indent=2))
+            else:
+                print("=== P0 全魔法档案与四主角路线可达性 ===")
+                _print_rows(arch_rows)
+                print("\n=== 迷宫档案宝箱位置 ===")
+                _print_rows(chest_rows)
+            return finish(t_fmt0)
+
+        if args.map_pin:
+            slug = _norm_route_slug(args.route)
+            clauses = ["(name_zh LIKE ? OR pin_type LIKE ? OR desc LIKE ?)"]
+            params = [f"%{args.map_pin}%", f"%{args.map_pin}%", f"%{args.map_pin}%"]
+            if slug:
+                clauses.append("route = ?")
+                params.append(slug)
+            pin_rows = conn.execute(
+                f"""SELECT source AS 来源, route AS 路线, pin_id AS PinID, name_zh AS 地点, pin_type AS 类型,
+                           lv AS Lv, region AS 方位, fetop_key AS FetopKey, fetop_url AS Fetop地图链接, fw_url AS FW地图链接
+                    FROM world_map_pins
+                    WHERE {' AND '.join(clauses)}
+                    ORDER BY CASE source WHEN 'fetop' THEN 0 ELSE 1 END, route, name_zh
+                    LIMIT 40""",
+                params,
+            ).fetchall()
+            t_fmt0 = time.perf_counter()
+            _print_rows(pin_rows, as_json=args.json)
+            return finish(t_fmt0)
+
+        if args.chapter:
+            ch_kw = args.chapter.strip()
+            ch_alt = ch_kw.lstrip("第").rstrip("章")
+            clauses = [
+                "(chapter_title LIKE ? OR part_title LIKE ? OR battle LIKE ? OR phases_json LIKE ? OR chapter_title = ?)"
+            ]
+            params = [f"%{ch_kw}%", f"%{ch_kw}%", f"%{ch_kw}%", f"%{ch_kw}%", f"{ch_alt}章"]
+            if ch_alt and ch_alt != ch_kw:
+                clauses[0] = "(chapter_title LIKE ? OR part_title LIKE ? OR battle LIKE ? OR phases_json LIKE ? OR chapter_title LIKE ?)"
+                params[4] = f"%{ch_alt}章%"
+            if args.part:
+                clauses.append("(part_key LIKE ? OR part_title LIKE ?)")
+                params.extend([f"%{args.part}%", f"%{args.part}%"])
+            st_rows = conn.execute(
+                f"SELECT part_title AS 篇章, chapter_title AS 章节, free_turns AS 自由回合, battle AS 主线战, phase_count AS 阶段数 FROM story_chapters WHERE {' AND '.join(clauses)} ORDER BY rowid",
+                params,
+            ).fetchall()
+            trip_rows = conn.execute(
+                "SELECT trip_order AS 序号, badge AS 趟次, title AS 路线标题, est_turns AS 回合, depart_date AS 出发, return_by_date AS 回城, weekly_cycle AS 周排期 FROM chapter_plan_trips ORDER BY trip_order"
+            ).fetchall()
+            wk_rows = conn.execute(
+                "SELECT week_label AS 周次, date_span AS 日期范围, hub_window AS 回城枢纽, depart_window AS 出发窗, return_window AS 回城窗, focus AS 重点 FROM chapter_weekly_cycles ORDER BY rowid"
+            ).fetchall()
+            t_fmt0 = time.perf_counter()
+            if args.json:
+                print(json.dumps({
+                    "storyChapters": [dict(r) for r in st_rows],
+                    "chapterTrips": [dict(r) for r in trip_rows],
+                    "weeklyCycles": [dict(r) for r in wk_rows],
+                }, ensure_ascii=False, indent=2))
+            else:
+                print(f"=== 剧情章节元数据匹配「{args.chapter}」===")
+                _print_rows(st_rows)
+                print("\n=== 第 9 章迪线分趟次实操计划 ===")
+                _print_rows(trip_rows)
+                print("\n=== 第 9 章每周六/周日半价 & 13 天周六回城排期 ===")
+                _print_rows(wk_rows)
+            return finish(t_fmt0)
 
     ap.print_help()
     return 0

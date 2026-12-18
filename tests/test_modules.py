@@ -264,7 +264,7 @@ class TestClassesModule(unittest.TestCase):
             else:
                 self.assertEqual(p["status"], "identical", f"{p['name']} 应已新旧一致")
                 self.assertEqual(p["defaultPick"], "new_best", f"{p['name']} 应默认确认 new_best")
-        self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "Lv31 考恶棍")
+        self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "不考新职业")
@@ -664,6 +664,131 @@ class TestWebMobilePwaRegressions(unittest.TestCase):
             sw_txt = sw_assets.read_text(encoding="utf-8")
             self.assertIn("sticky_header_logic.js", sw_txt)
             self.assertIn("sticky_table_ui.js", sw_txt)
+
+
+class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
+    """魔法档案 P0 与四线可达性、Ch.9 周目排期重构、20 表 SQLite 查询与结构化遥测回归校验。"""
+
+    def test_explore_archives_and_chapter_weekly_schedule(self):
+        from modules.explore.service import build_explore_data
+
+        d = build_explore_data()
+        ag = d.get("archiveGuide") or []
+        self.assertEqual(len(ag), 7)
+        for item in ag:
+            self.assertEqual(item.get("tier"), "P0", f"档案 {item.get('name')} 应为 P0")
+            self.assertEqual(
+                set((item.get("routes") or {}).keys()),
+                {"dietrich", "kai", "theodora", "leda"},
+                f"档案 {item.get('name')} 应覆盖四主角路线",
+            )
+
+        bs = d["barterSummary"]
+        by_entry = {(e["item"], e["place"]): e for e in bs["entries"]}
+        gamma = by_entry[("档案Γ（死神Γ）", "帝都鞑古席翁")]
+        self.assertEqual(gamma["priority"], "P0")
+        self.assertEqual(gamma["wikiUrl"], "https://fire-emblem-fw.site/items.html#it-296")
+        self.assertEqual(
+            set((gamma.get("routeAvailability") or {}).keys()),
+            {"dietrich", "kai", "theodora", "leda"},
+        )
+        b_arc = by_entry[("档案B（史莱姆B）", "帝都鞑古席翁")]
+        self.assertEqual(b_arc["priority"], "P0")
+        self.assertEqual(b_arc["wikiUrl"], "https://fire-emblem-fw.site/items.html#it-164")
+        self.assertEqual(
+            set((b_arc.get("routeAvailability") or {}).keys()),
+            {"dietrich", "kai", "theodora", "leda"},
+        )
+
+        for mat in bs["materials"]:
+            self.assertEqual(
+                set((mat.get("routeSpotCounts") or {}).keys()),
+                {"dietrich", "kai", "theodora", "leda"},
+                f"材料 {mat.get('material')} 缺少四线点位统计",
+            )
+
+        dt_spots = {s["name"]: s for s in d["routes"]["dietrich"]["spots"]}
+        self.assertIn("档案T", dt_spots["地图上没有的岛"].get("p3Archives") or [])
+        self.assertTrue(dt_spots["地图上没有的岛"].get("hasArchive"))
+
+        cp = d["chapterPlan"]
+        ws = cp.get("weeklySchedule") or {}
+        cycles = ws.get("cycles") or []
+        self.assertEqual(len(cycles), 7)
+        self.assertEqual(
+            [c["id"] for c in cycles],
+            ["w0_open", "w1_south", "w2_ne_return", "w3_north_jester", "w4_para1", "w5_para2", "w6_final"],
+        )
+        rec_names = [r["name"] for r in cp["recruits"]]
+        self.assertNotIn("绯亚娜", rec_names)
+        self.assertNotIn("希蒙", rec_names)
+        self.assertLess(rec_names.index("奥琳琵娅"), rec_names.index("穆"))
+        self.assertLess(rec_names.index("奥琳琵娅"), rec_names.index("杰斯塔"))
+        self.assertTrue(
+            any("0 考试" in m and "31" in m for m in (cp.get("levelingMilestones") or [])),
+            "Ch.9 升级卡点应反映迪托利希 0 考试保留 Lv31 五点升级",
+        )
+
+    def test_sqlite_20_tables_and_query_cli(self):
+        import subprocess
+        from modules.db.build_db import build_sqlite_db
+
+        new_tables = (
+            "world_map_pins",
+            "world_map_materials",
+            "dungeon_chests",
+            "archives_guide",
+            "story_chapters",
+            "paralogues",
+            "game_items",
+            "mounts",
+            "weekly_activities",
+            "chapter_plan_trips",
+            "chapter_weekly_cycles",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "fefw_20.db"
+            counts = build_sqlite_db(db_path)
+            self.assertEqual(len(counts), 20)
+            for tbl in new_tables:
+                self.assertGreater(counts.get(tbl, 0), 0, f"新表 {tbl} 行数应 > 0")
+
+            cli = str(ROOT / "scripts" / "query_db.py")
+            for args, check_fn in (
+                (["--tables", "--json"], lambda res: len(res) == 20 and {r["table"] for r in res} >= set(new_tables)),
+                (["--material", "佳兰", "--json"], lambda res: isinstance(res, dict) and len(res.get("materials") or []) > 0),
+                (["--archive", "--json"], lambda res: isinstance(res, dict) and len(res.get("archives") or []) == 7 and len(res.get("dungeonChests") or []) >= 5),
+                (["--map-pin", "帝都", "--route", "dietrich", "--json"], lambda res: len(res) > 0),
+                (["--chapter", "第9章", "--json"], lambda res: isinstance(res, dict) and len(res.get("storyChapters") or []) >= 4),
+            ):
+                proc = subprocess.run(
+                    [sys.executable, cli, "--db", str(db_path), *args],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                parsed = json.loads(proc.stdout)
+                self.assertTrue(check_fn(parsed), f"query_db {' '.join(args)} 返回异常: {parsed}")
+
+    def test_timing_parse_log_structured_telemetry(self):
+        import timing
+
+        sample_rows = [
+            {"script": "build_site.py", "pid": 1, "label": "build_site/explore", "module": "explore", "phase": "build", "nature": "serialize_build", "purpose": "explore_json", "sec": 0.42, "calls": 1, "max_sec": 0.42, "p50_sec": 0.42, "p95_sec": 0.42},
+            {"script": "build_site.py", "pid": 1, "label": "build_sqlite_db", "module": "db", "phase": "index", "nature": "io_disk", "purpose": "sqlite_index", "sec": 0.18, "calls": 1, "max_sec": 0.18, "p50_sec": 0.18, "p95_sec": 0.18},
+            {"script": "build_site.py", "pid": 1, "label": "总时间", "sec": 0.65, "cpu_sec": 0.60, "rss_kb": 12345, "ts_start": 100.0, "ts_end": 100.65, "calls": 1},
+        ]
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".jsonl") as tf:
+            for r in sample_rows:
+                tf.write(json.dumps(r, ensure_ascii=False) + "\n")
+            tf.flush()
+            rep = timing.parse_log(tf.name)
+        for key in ("byPhase", "byNature", "byPurpose", "byModule", "topHotspots"):
+            self.assertIn(key, rep, f"parse_log 缺少 {key}")
+        self.assertIn("build", rep["byPhase"])
+        self.assertIn("serialize_build", rep["byNature"])
+        self.assertEqual(rep["byModule"]["explore"]["topHotspot"]["label"], "build_site/explore")
+        self.assertEqual(rep["topHotspots"][0]["label"], "build_site/explore")
 
 
 if __name__ == "__main__":

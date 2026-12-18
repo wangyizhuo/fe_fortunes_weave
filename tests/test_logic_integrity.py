@@ -178,14 +178,14 @@ class TestRouteDataIntegrity(unittest.TestCase):
     def test_comparison_fields_returns_level_diff_and_extra_seeds_with_groups(self):
         from compare import comparison_fields
 
-        # 迪托利希主路线含 Lv31 考恶棍（消耗 1 颗乱数），与同等乱数全升级对照形成 levelDiff = -1
-        p = R.make_planner("迪托利希", R.TARGET["迪托利希"])
+        # 伊欧主路线含考试/跳过（消耗乱数不升级），与同等乱数全轻骑兵升级对照形成负 levelDiff
+        p = R.make_planner("伊欧", R.TARGET["伊欧"])
         pl = p.rule_plan()
         acts_a = list(pl.raw_actions)
-        acts_b = [("升级", "剑客")] * len(acts_a)
+        acts_b = [("升级", "轻骑兵")] * len(acts_a)
         self.assertEqual(len(acts_a), len(acts_b))
 
-        cf = comparison_fields(p, acts_a, acts_b, "现路线", "全剑客升级")
+        cf = comparison_fields(p, acts_a, acts_b, "现路线", "全轻骑兵升级")
         self.assertIn("levelDiff", cf)
         self.assertIn("extraSeeds", cf)
         self.assertIsInstance(cf["levelDiff"], int)
