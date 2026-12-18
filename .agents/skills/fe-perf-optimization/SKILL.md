@@ -1,41 +1,39 @@
 ---
 name: fe-perf-optimization
-description: 进行《火焰纹章：万紫千红》性能优化、排查前端渲染/网络或后端构建/规划耗时热点、维护全链路阶段（phase/nature/purpose/module）Instrumentation 与性能台账（perf_ledger.jsonl）时使用。
+description: 进行《火焰纹章：万紫千红》网站与 Agent 命令/Prompt 全链路性能优化、分析历史 Trajectory 瓶颈、使用分层并行验证（fast_verify.py）、维护 phase/nature/purpose/module Instrumentation 与每轮耗时分布复盘（turn_timer.py / perf_ledger.jsonl）时使用。
 ---
+# 网站 + 命令/Prompt 全链路 Instrumentation、轨迹挖掘与持续优化（fe-perf-optimization）
 
-# 全链路分层 Instrumentation 与持续性能优化（fe-perf-optimization）
+## 1. 统一遥测分类维度（覆盖网站构建/渲染 + Agent 命令/Prompt 全链路）
 
-## 1. 统一遥测分类维度（禁止只打印裸耗时）
-
-任何新增或改造的构建脚本、数据同步、SQL 查询、路线计算或前端渲染环节，必须按以下维度打点记录：
+任何构建流水线、数据同步、SQL 查询、测试验证、前端渲染以及单轮 Prompt 执行步骤，必须按以下四维分类记录：
 
 | 维度 | 允许取值 | 说明 |
 |---|---|---|
-| `phase` | `ingest` / `index` / `query` / `compute` / `build` / `verify` / `render` | 请求/流水线所处阶段 |
-| `nature` | `io_network` / `io_disk` / `compute_query` / `compute_plan` / `serialize_build` / `verify_check` / `render_dom` | 开销本质属性 |
-| `purpose` | 如 `metadata_sync` / `sqlite_index` / `local_sql_lookup` / `build_explore` / `bundle_data` / `check_D` | 业务目的标识 |
-| `module` | 对应业务模块或脚本名（`route` / `explore` / `items` / `db` / `checks` / `build_site` / `query_db` / `sync_metadata`） | 归属模块 |
+| `phase` | `ingest` / `index` / `query` / `edit` / `compute` / `build` / `verify` / `render` / `deploy` | 请求/流水线所处阶段 |
+| `nature` | `io_network` / `io_disk` / `io_wait` / `compute_query` / `compute_plan` / `code_edit` / `serialize_build` / `verify_unit` / `verify_check` / `verify_e2e` / `render_dom` | 开销本质属性 |
+| `purpose` | 如 `trajectory_mining` / `metadata_sync` / `sqlite_index` / `local_sql_lookup` / `mc_expect` / `bundle_data` / `parallel_e2e` | 业务目的标识 |
+| `module` | 对应业务模块或脚本名（`route` / `explore` / `items` / `db` / `checks` / `build_site` / `query_db` / `browser_e2e` / `trajectory`） | 归属模块 |
 
-## 2. 后端 Instrumentation API（`levelup/rng/timing.py`）
+## 2. 四套核心工具命令
 
-- Python 使用 `timing.timed(label, module=..., phase=..., nature=..., purpose=...)` 包裹阶段与 Hotspot。
-- 产出 JSONL 日志后解析：
-  - `python3 levelup/rng/timing.py --json <log.jsonl>` 输出 `byPhase`、`byNature`、`byPurpose`、`byModule`（含各模块头号 `topHotspot`）及全局 `topHotspots`。
-  - `python3 levelup/rng/timing.py --record-ledger <log.jsonl> out/perf_ledger.jsonl --tag <标签>` 追加记录性能台账。
+1. **历史轨迹瓶颈挖掘**（`scripts/analyze_trajectory.py`）：
+   - `python3 scripts/analyze_trajectory.py`：扫描全部历史后台任务日志、`out/build_history.tsv`、`out/perf_ledger.jsonl` 与 `out/turn_telemetry.jsonl`，自动量化各类命令的累计耗时、失败率、连续重试链（如单体 E2E 6 连重跑）与 Top 反模式。
+2. **智能分层并行验证**（`scripts/fast_verify.py`）：
+   - `python3 scripts/fast_verify.py --auto`：按 `git status` 自动裁切最小验证集并行执行。
+   - `python3 scripts/fast_verify.py --fast`：并行跑 JS 单测 + Python 非浏览器单测 + 39 项 `checks.py`（<10s）。
+   - `python3 scripts/fast_verify.py --e2e <domain>`：仅跑单域 Playwright E2E（`affinity` / `codex` / `route` / `all_tabs` / `pwa` / `sticky` / `unequal`，单域 ~8~15s）。
+   - `python3 scripts/fast_verify.py --all --workers 2 --record-ledger`：全量并行验证（双进程均衡分桶 E2E）并将耗时与 Top Hotspots 写入 `out/perf_ledger.jsonl`。
+3. **单轮 Prompt 耗时记录与复盘**（`scripts/turn_timer.py`）：
+   - 每轮执行结束记录步骤耗时到 `out/turn_telemetry.jsonl` 并输出标准 **「⏱ 本次执行耗时分布与分析」**（阶段占比 + Top Hotspots + 返工次数 + 下步优化建议）。
+4. **全链路基线与网页遥测**（`scripts/bench_telemetry.py` & `levelup/rng/timing.py` & `window.__FE_PERF__`）：
+   - `python3 scripts/bench_telemetry.py --skip-tests --warm-build --out /tmp/tel_after.json`
+   - `python3 levelup/rng/timing.py --record-ledger /tmp/build_timings.jsonl out/perf_ledger.jsonl --tag <标签>`
 
-## 3. 前端 Instrumentation API（`web/js/core/perf_logic.js` + `window.__FE_PERF__`）
+## 3. 从 531 条历史 Trajectory 提炼的 5 条必守提速铁律
 
-- `window.__FE_PERF__.report()` 提供：
-  - `boot`（`dataLoadMs` / `bootToFirstRenderMs` / `bootTotalMs`）
-  - `network`（分文件 `fetchMs` / `parseMs` / `transferBytes` / `decodedBytes` / `fromCache`）
-  - `render`（`p50Ms` / `p95Ms` / `maxMs` / `byView` 拆解 `computeMs` vs `domMs`）
-  - `hotspots`（`byPhase.{networkMs, computeMs, domMs}`、`slowestViews`、`slowestFetches`）
-
-## 4. 持续优化标准闭环
-
-1. **基线采样**：`python3 scripts/bench_telemetry.py --skip-tests --warm-build --out /tmp/tel_before.json`。
-2. **定位头号 Hotspot**：按 `topHotspots` / `hotspots.slowestViews` / `slowestFetches` 定位最高占比瓶颈（如同步布局重排 `getComputedStyle` / `getBoundingClientRect`、重复 `json.dumps`、全量首屏阻断拉取、无缓存 DP 重算）。
-3. **实施纯逻辑 / 缓存 / 按需加载优化**，保证：
-   - 缓存可旁路（`FE_NO_CACHE=1` 必须与缓存结果 100% 一致）。
-   - 冷启动不触发双渲染（`perf_rep.render.count == len(ALL_TABS)`）。
-4. **对比复测与入账**：`python3 scripts/bench_telemetry.py --skip-tests --warm-build --out /tmp/tel_after.json && python3 scripts/bench_telemetry.py --compare /tmp/tel_before.json /tmp/tel_after.json`，并将真实对比数写入 `out/perf_ledger.jsonl`。
+1. **绝不在排错迭代期跑 80s 串行全量 E2E**：先用 `--fast` 或 `--e2e <单域>` 秒级定位，全部修完后再用 `fast_verify.py --all --workers 2` 并行验收。
+2. **零 Schema 盲猜**：写 SQL 前先 `query_db.py --schema [表]`（~1ms）；做角色等乱数对比直接 `query_db.py --route-diff <角色> --exam <步:职业>`，杜绝 `python3 -c` 反复报错返工。
+3. **零 `sleep` 轮询空转**：后台长任务交给系统 reactive wakeup 或并行处理独立文件，严禁多轮 `sleep 9` 空等。
+4. **按变更类型分层构建**：纯数据改动用 `build_site.py --data-only --only <mod>`（<1s），纯前端用 `--web-only`（<0.1s），仅路线算法/快照改动跑 `build.sh`（已对 `make_summary` 蒙特卡洛与 `checks.py` 启用 `rng_cache`，`FE_NO_CACHE=1` 保证 100% 零误差复现）。
+5. **每轮交付必附耗时分布与优化分析**：在回复末尾明确列出本轮 `phase`/`nature` 耗时占比、头号 Hotspot、返工次数及针对性优化建议。

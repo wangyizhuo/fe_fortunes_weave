@@ -89,6 +89,9 @@ def main() -> int:
     ap.add_argument("--json", action="store_true", help="以 JSON 输出")
     ap.add_argument("--profile", action="store_true", help="在 stderr 打印各阶段耗时（ms）")
     ap.add_argument("--tables", action="store_true", help="列出全部表名与行数")
+    ap.add_argument("--schema", nargs="?", const="*", default=None, help="查看全部或指定表的精确列名与类型（防盲猜字段）")
+    ap.add_argument("--route-diff", metavar="CHAR", help="按路线比较铁律输出指定角色的等乱数差（levelDiff + extraSeeds 全职业排列）")
+    ap.add_argument("--exam", default="", help="配合 --route-diff 指定对比考试（格式 步号(1起):职业，如 2:恶棍）")
     ap.add_argument("--item", help="查入队自带该道具的角色及商店/商会来源")
     ap.add_argument("--route", default="", help="主角线过滤（如 迪托利希 / dietrich / kai / theodora / leda / salvation）")
     ap.add_argument("--max-renown", type=int, default=None, help="名声上限过滤（如 7）")
@@ -102,6 +105,57 @@ def main() -> int:
     args = ap.parse_args()
 
     t_start = time.perf_counter()
+    if args.route_diff:
+        import compare as C
+        from modules.route.objective import DEFAULT_TIER_POLICIES
+        from modules.route.two_stage_planner import prepare_goal_first_planner, simulate_fixed_exams
+
+        t_sql0 = time.perf_counter()
+        char_name = args.route_diff
+        p_c, t_c = prepare_goal_first_planner(char_name)
+        ev0 = simulate_fixed_exams(p_c, {}, DEFAULT_TIER_POLICIES[t_c], ())
+        out_diff: dict[str, Any] = {
+            "char": char_name,
+            "tier": t_c,
+            "fromLevel": p_c.level,
+            "seeds": p_c.n_seeds,
+            "zeroExam": {
+                "score": ev0.breakdown.pure_stat_score if ev0 else None,
+                "gold": ev0.breakdown.gold if ev0 else None,
+                "actions": [list(a) for a in (ev0.actions if ev0 else ())],
+            },
+        }
+        if args.exam and ":" in args.exam and ev0 is not None:
+            st_s, cls_name = args.exam.split(":", 1)
+            st_idx = max(0, int(st_s) - 1)
+            ev_alt = simulate_fixed_exams(p_c, {st_idx: cls_name}, DEFAULT_TIER_POLICIES[t_c], (cls_name,))
+            if ev_alt is not None:
+                sd = C.seed_diff(p_c, ev_alt.actions, ev0.actions)
+                cf = C.comparison_fields(p_c, ev_alt.actions, ev0.actions, f"第{st_idx+1}步考{cls_name}", "0考试基准")
+                out_diff["compare"] = {
+                    "altScore": ev_alt.breakdown.pure_stat_score,
+                    "altGold": ev_alt.breakdown.gold,
+                    "statDiff": sd["total"],
+                    **cf,
+                }
+        t_fmt0 = time.perf_counter()
+        if args.json:
+            print(json.dumps(out_diff, ensure_ascii=False, indent=2))
+        else:
+            print(f"=== {char_name}（{t_c}｜起点 Lv{p_c.level}｜同 {p_c.n_seeds} 颗乱数）===")
+            print(f"0 考试基准：加权分 {out_diff['zeroExam']['score']} | 手形 {out_diff['zeroExam']['gold']}G")
+            if "compare" in out_diff:
+                cmp = out_diff["compare"]
+                print(f"对比 {args.exam}：加权分 {cmp['altScore']} | 手形 {cmp['altGold']}G | levelDiff={cmp['levelDiff']} (Lv{cmp['endA']} vs Lv{cmp['endB']})")
+                print(f"能力差：{cmp['statDiff']}")
+                for ex in cmp.get("extraSeeds") or []:
+                    print("  •", ex["line"])
+                    for grp in ex.get("groups") or []:
+                        print(f"      - {grp['pts']}点/{grp['w']}分（{' '.join(grp['stats'])}）：{'/'.join(grp['classes'])}")
+        if args.profile:
+            _print_profile({"open_db_ms": 0.0, "sql_exec_ms": round((t_fmt0 - t_sql0) * 1000, 3), "format_ms": round((time.perf_counter() - t_fmt0) * 1000, 3), "total_ms": round((time.perf_counter() - t_start) * 1000, 3)})
+        return 0
+
     conn, open_ms = _ensure_db(Path(args.db), rebuild=args.rebuild)
     t_sql0 = time.perf_counter()
     payload_out: dict[str, Any] = {}
@@ -115,6 +169,25 @@ def main() -> int:
         return 0
 
     with timing.timed("sql query", module="query_db", phase="query", nature="compute_query", purpose="local_sql_lookup"):
+        if args.schema is not None:
+            tbls = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()]
+            if args.schema != "*":
+                kw = args.schema.lower()
+                tbls = [t for t in tbls if kw in t.lower()]
+            schema_out = []
+            for t in tbls:
+                cnt = conn.execute(f"SELECT COUNT(*) FROM [{t}]").fetchone()[0]
+                cols = [{"name": r[1], "type": r[2]} for r in conn.execute(f"PRAGMA table_info([{t}])").fetchall()]
+                schema_out.append({"table": t, "rows": cnt, "columns": cols})
+            t_fmt0 = time.perf_counter()
+            if args.json:
+                print(json.dumps(schema_out, ensure_ascii=False, indent=2))
+            else:
+                for it in schema_out:
+                    c_str = ", ".join(f"{c['name']}:{c['type']}" for c in it["columns"])
+                    print(f"{it['table']} ({it['rows']} rows): {c_str}")
+            return finish(t_fmt0)
+
         if args.tables:
             tbls = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()]
             rows = []

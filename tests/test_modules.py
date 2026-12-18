@@ -790,6 +790,73 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual(rep["byModule"]["explore"]["topHotspot"]["label"], "build_site/explore")
         self.assertEqual(rep["topHotspots"][0]["label"], "build_site/explore")
 
+    def test_trajectory_fast_verify_turn_timer_and_schema_cli(self):
+        import subprocess
+        from scripts.analyze_trajectory import analyze_trajectory, classify_task_log
+        from scripts.fast_verify import _partition_e2e_into_buckets, build_verify_plan, discover_e2e_methods
+        from scripts.turn_timer import format_turn_markdown, summarize_turn
+
+        # 1) 轨迹分类与聚合（使用临时样例日志目录）
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            (td / "task-1.log").write_text("Ran 44 tests in 78.500s\nFAILED (failures=1)\nFAIL: test_x (test_browser_e2e.TestBrowserE2E.test_x)\n", encoding="utf-8")
+            (td / "task-2.log").write_text("ok make_detail 1.5s\n==== 计时（总 13.1 秒，并行）====\n", encoding="utf-8")
+            (td / "task-3.log").write_text("completed success Deploy GitHub Pages\n", encoding="utf-8")
+            rep = analyze_trajectory(tasks_dirs=[td], build_history_path=td / "none.tsv", perf_ledger_path=td / "none.jsonl", turn_ledger_path=td / "none2.jsonl")
+            self.assertEqual(rep["scannedTasks"], 3)
+            self.assertEqual(rep["byCategory"]["unittest_e2e"]["fails"], 1)
+            self.assertAlmostEqual(rep["byCategory"]["unittest_e2e"]["sumSec"], 78.5, places=1)
+            self.assertEqual(rep["byCategory"]["build_sh"]["runs"], 1)
+            self.assertEqual(rep["byCategory"]["gh_ci_wait"]["runs"], 1)
+            self.assertEqual(classify_task_log("Ran 19 tests in 2.1s")["category"], "unittest_py")
+
+        # 2) fast_verify 分层计划与 7 个分域 E2E 均衡分桶
+        e2e_methods = discover_e2e_methods()
+        self.assertGreaterEqual(len(e2e_methods), 7)
+        self.assertIn("test_interactive_affinity_items_explore", e2e_methods)
+        self.assertIn("test_interactive_codex_classes_skills_chars", e2e_methods)
+        self.assertIn("test_interactive_route_plan_opts_mine", e2e_methods)
+        buckets = _partition_e2e_into_buckets(e2e_methods, 2)
+        self.assertEqual(len(buckets), 2)
+        self.assertEqual(sorted(m for b in buckets for m in b), sorted(e2e_methods))
+
+        plan_data = build_verify_plan("auto", dirty_files=["config/explore_config.json"])
+        self.assertEqual(plan_data["e2eMethods"], [])
+        self.assertEqual(plan_data["classification"]["category"], "data-only")
+
+        plan_fast = build_verify_plan("fast")
+        self.assertEqual(plan_fast["e2eMethods"], [])
+        self.assertGreaterEqual(len(plan_fast["fastJobs"]), 5)
+
+        # 3) turn_timer 聚合与 Markdown 输出
+        trec = summarize_turn(
+            "测试本轮任务",
+            [
+                {"label": "SQL 查询", "phase": "query", "nature": "compute_query", "module": "query_db", "sec": 0.2},
+                {"label": "并行验证", "phase": "verify", "nature": "verify_e2e", "module": "fast_verify", "sec": 18.0},
+            ],
+            wall_sec=18.2,
+            wasted_calls=0,
+            note="零返工",
+        )
+        self.assertEqual(trec["topHotspots"][0]["label"], "并行验证")
+        md = format_turn_markdown(trec)
+        self.assertIn("本次执行耗时分布与分析", md)
+        self.assertIn("`verify`", md)
+
+        # 4) query_db --schema 与 --route-diff CLI 零报错
+        cli = str(ROOT / "scripts" / "query_db.py")
+        sc_proc = subprocess.run([sys.executable, cli, "--schema", "chapter_weekly_cycles", "--json"], capture_output=True, text=True, check=True)
+        sc_data = json.loads(sc_proc.stdout)
+        self.assertEqual(len(sc_data), 1)
+        self.assertIn("cycle_id", {c["name"] for c in sc_data[0]["columns"]})
+
+        rd_proc = subprocess.run([sys.executable, cli, "--route-diff", "迪托利希", "--exam", "2:恶棍", "--json"], capture_output=True, text=True, check=True)
+        rd_data = json.loads(rd_proc.stdout)
+        self.assertEqual(rd_data["zeroExam"]["score"], 139)
+        self.assertEqual(rd_data["compare"]["levelDiff"], -1)
+        self.assertEqual(len(rd_data["compare"]["extraSeeds"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -176,3 +176,44 @@ def cached_char_build(
     except OSError:
         pass
     return val
+
+
+def cached_kv(
+    scope: str,
+    key_obj: Any,
+    builder: Callable[[], Any],
+) -> Any:
+    """通用确定性纯函数结果磁盘缓存（如 make_summary 蒙特卡洛期望表）。FE_NO_CACHE=1 时严格绕过。"""
+    if not cache_enabled():
+        timing.count(f"rng_cache.{scope}_bypass")
+        return builder()
+
+    raw = json.dumps(key_obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    key = hashlib.sha256(f"{SCHEMA_VER}|{scope}|{raw}".encode("utf-8")).hexdigest()[:24]
+    sub = CACHE_DIR / scope
+    path = sub / f"{key}.json"
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            timing.count(f"rng_cache.{scope}_hit")
+            return data
+        except Exception:
+            pass
+
+    timing.count(f"rng_cache.{scope}_miss")
+    val = builder()
+    try:
+        sub.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(prefix=".tmp_", suffix=".json", dir=str(sub))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(val, f, ensure_ascii=False, separators=(",", ":"))
+            os.replace(tmp_name, path)
+        except Exception:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+    except OSError:
+        pass
+    return val

@@ -2,25 +2,40 @@
 import json, os, random
 from fe_growth import STATS, level_up_gains
 from run_plans import data, W
+import rng_cache
 import timing
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(os.path.join(HERE, "detail.json"), encoding="utf-8"))
-random.seed(1)
-SEEDS = [random.getrandbits(31) for _ in range(1500)]
+MC_SEED = 1
+MC_N = 1500
+_SEEDS = None
 _cache = {}
+
+
+def _get_seeds():
+    global _SEEDS
+    if _SEEDS is None:
+        rng = random.Random(MC_SEED)
+        _SEEDS = [rng.getrandbits(31) for _ in range(MC_N)]
+    return _SEEDS
+
+
 def expect(name, cls, lv):
     g = tuple(data.growth(name, cls, lv))
     hit = _cache.get(g)
     if hit is None:
-        timing.count("make_summary.mc_miss")
-        with timing.timed("make_summary.expect_mc"):
-            tot = [0, 0, 0, 0, 0, 0, 0, 0, 0]
-            for s in SEEDS:
-                gs = level_up_gains(s, g, 2)
-                for i in range(9):
-                    tot[i] += gs[i]
-            n_seeds = len(SEEDS)
-            hit = _cache[g] = [t / n_seeds for t in tot]
+        def _sim_mc():
+            timing.count("make_summary.mc_miss")
+            with timing.timed("make_summary.expect_mc", module="make_summary", phase="compute", nature="compute_plan", purpose="mc_expect"):
+                seeds = _get_seeds()
+                tot = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+                for s in seeds:
+                    gs = level_up_gains(s, g, 2)
+                    for i in range(9):
+                        tot[i] += gs[i]
+                n_seeds = len(seeds)
+                return [t / n_seeds for t in tot]
+        hit = _cache[g] = rng_cache.cached_kv("mc_expect_v1", {"g": list(g), "seed": MC_SEED, "n": MC_N, "min": 2}, _sim_mc)
     else:
         timing.count("make_summary.mc_hit")
     return hit

@@ -219,7 +219,7 @@ class TestBrowserE2E(unittest.TestCase):
             f"未检测到独立 JSON 加载，实际加载: {fetched_json}",
         )
 
-    def test_interactive_flows_across_three_domains(self):
+    def test_interactive_affinity_items_explore(self):
         ctx, page = self._new_ctx_page(1200, 900)
         page_errors = []
         page.on("pageerror", lambda err: page_errors.append(str(err)))
@@ -614,9 +614,21 @@ class TestBrowserE2E(unittest.TestCase):
         page.locator("button[data-q-jump-spot]").first.click()
         page.wait_for_selector("#expCanvasWrap")
         self.assertEqual(page.evaluate("() => location.hash"), "#explore")
+        self.assertEqual(page_errors, [])
+        page.close()
+        ctx.close()
+
+    def test_interactive_codex_classes_skills_chars(self):
+        ctx, page = self._new_ctx_page(1200, 900)
+        page_errors = []
+        page.on("pageerror", lambda err: page_errors.append(str(err)))
+
+        def on_err(pg):
+            page_errors.clear()
+            pg.on("pageerror", lambda err: page_errors.append(str(err)))
 
         # 3) 职业图鉴：统一单表 + 坐骑/亲密度双倍战车奖励 + 左侧按阶段合并列 + 固有特技/精通分列 + 兵系/可用技能/优势属性筛选 + 阶段内排序
-        page.click('#domains a[data-domain="classes"]')
+        page = self._goto_safe(ctx, page, f"{self.base_url}#classes", on_err)
         page.wait_for_selector("#clsQuery")
         self.assertEqual(page.locator("section[data-cls-unified]").count(), 1)
         self.assertEqual(page.locator("section[data-cls-unified] table.cls-tbl").count(), 1)
@@ -889,9 +901,21 @@ class TestBrowserE2E(unittest.TestCase):
         for top3 in ("救世主", "蕾达", "赛奥朵拉"):
             self.assertIn(top3, ss_txt)
         self.assertIn("展示 3 位角色", ss_txt)
+        self.assertEqual(page_errors, [])
+        page.close()
+        ctx.close()
+
+    def test_interactive_route_plan_opts_mine(self):
+        ctx, page = self._new_ctx_page(1200, 900)
+        page_errors = []
+        page.on("pageerror", lambda err: page_errors.append(str(err)))
+
+        def on_err(pg):
+            page_errors.clear()
+            pg.on("pageerror", lambda err: page_errors.append(str(err)))
 
         # 5) 路线规划：验证顶部 #who 分列 P0/P1/P2 且当前主角首位，#next「升级前先看」置顶、分表严格互斥、先转职与先考试同色、完成操作需显式确认
-        page.click('#domains a[data-domain="route"]')
+        page = self._goto_safe(ctx, page, f"{self.base_url}#next", on_err)
         page.wait_for_selector('tr[data-next-row]')
         who_tiers = page.evaluate("""() => [...document.querySelectorAll('#who [data-who-tier]')].map(e => e.dataset.whoTier)""")
         self.assertEqual(who_tiers, ["P0", "P1", "P2"])
@@ -2232,15 +2256,8 @@ class TestBrowserE2E(unittest.TestCase):
             self.assertFalse(cls_chk["hidden"], f"{vw}px #classes 手机端滚屏应吸顶: {cls_chk}")
             self.assertEqual(cls_chk["rows"], 2, f"{vw}px #classes 应保留双行表头结构: {cls_chk}")
 
-            # 2.6 全站 17 视图手机端零水平溢出 + 底部导航触控尺寸 + 切走非表页自动隐藏镜像
+            # 2.6 切走至非表页 #next 自动隐藏镜像 + 底部 5 键触控尺寸 + main 防遮挡留白（17 视图 390px 零溢出已由 test_all_tabs 覆盖）
             if vw == 390:
-                for tab in ALL_TABS:
-                    page.evaluate(f"() => {{ location.hash = '#{tab}'; window.scrollTo(0, 0); }}")
-                    page.wait_for_selector("#view > *")
-                    page.wait_for_timeout(20)
-                    ov = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
-                    self.assertLessEqual(ov, 1, f"390px 手机端 #{tab} 不应存在任何水平溢出（实测 {ov}px）")
-                # 验证切到 #next 后无冗余镜像残留，且底栏 5 键触控 >= 44px、main 底部有防遮挡留白
                 page.evaluate("() => { location.hash = '#next'; window.scrollTo(0, 0); }")
                 page.wait_for_selector("#sec-next-overview")
                 mob_ergo = page.evaluate(

@@ -54,6 +54,11 @@
 10. **本机优先结构化元数据同步与 SQL 查询铁律（详见 skill `fe-local-structured-query`）**：
    - 所有事实类检索（世界地图点位/材料分布、四主角章节与阶段、外传时间窗、魔法档案、角色招募/自带装备/技能/职业/商店）**一律优先本机 SQLite (`out/data/fefw.db`) + `scripts/query_db.py` 进行毫秒级程序化查询**，禁止通过自然语言攻略或大模型记忆直接凑答案。
    - 仅从外部网站下载原始结构化 JSON 元数据（`scripts/sync_metadata.py` → `config/metadata/`），不拉取或依赖外部非结构化结论文本；新增维度须先建表与索引于 `modules/db/build_db.py`。
+11. **Prompt 与命令全链路提速、轨迹复盘与每轮耗时分布铁律（详见 skill `fe-perf-optimization`）**：
+   - **禁止盲猜字段与返工**：查表结构先跑 `python3 scripts/query_db.py --schema [表名]`（~1ms），查角色路线等乱数差先跑 `python3 scripts/query_db.py --route-diff <角色> --exam <步:职业>`，严禁反复写一次性 `python3 -c` 撞 `KeyError`/`no such column`。
+   - **分层并行验证，严禁调试期全量串行重跑**：改完单点/修单测先用 `python3 scripts/fast_verify.py --fast`（<10s）或 `--e2e <域关键词>`（~8~15s）快速闭环，收尾再用 `python3 scripts/fast_verify.py --all --workers 2` 并发跑完全套验证，绝不在迭代排错期连续重跑 80s 串行 `unittest discover`。
+   - **零 `sleep` 轮询空转**：后台长任务一律依赖系统 reactive wakeup 或并行处理其他独立步骤，严禁反复 `sleep 9` 空等；推送后仅做一次简洁非阻塞状态确认。
+   - **每次执行完毕必附耗时分布与优化分析**：每轮非平凡任务收尾时，用 `scripts/turn_timer.py --record` 记录本轮步骤耗时并向用户输出 **「⏱ 本次执行耗时分布与分析」**（按 `phase` / `nature` 拆解占比、头号 Hotspot、返工次数及基于历史轨迹 `scripts/analyze_trajectory.py` 的持续优化项）。
 
 ---
 
@@ -65,35 +70,33 @@
 - `fe-affinity-meals`：修改吃饭配置、招募/支援状态与验证 perfect 组合的标准流程。
 - `fe-items-materials`：维护城镇商店、以物易物与材料反查数据的标准流程。
 - `fe-web-architecture`：修改前端页面、拆分核心 JS 逻辑与执行前后端分离构建的标准流程。
-- `fe-perf-optimization`：**全链路 phase/nature/purpose/module Instrumentation、Hotspot 定位与持续性能优化闭环**。
+- `fe-perf-optimization`：**网站 + Prompt/命令全链路 Instrumentation、历史轨迹挖掘、并行验证与持续性能优化闭环**。
 - `fe-local-structured-query`：**本机优先原始结构化元数据同步（`config/metadata/`）与 `fefw.db` 毫秒级 SQL 程序化查询规范**。
 
 ---
 
 ## 4. 按变更类型分层的构建与验证清单（区分纯数据记录 vs 纯前端 vs 路线/代码改动）
 
-仓库提供 `scripts/classify_changes.py` 与 `build_site.py --incremental / --only`，**严禁为了记录单条纯数据（如材料库存、吃饭状态、商店价格）触发全量路线重算**：
+仓库提供 `scripts/classify_changes.py`、`scripts/fast_verify.py` 与 `build_site.py --incremental / --only`，**严禁为了记录单条纯数据（如材料库存、吃饭状态、商店价格）触发全量路线重算**：
 
 | 变更类型 | 典型文件 | 本地构建与验证（极速） | GitHub CI / Pages |
 |---|---|---|---|
-| **① 纯非路线数据记录** | `config/explore_config.json`、`config/items_config.json`、`meals/meal_config.json` | `python3 build_site.py --data-only --only <mod>`（或 `--incremental`，<1s）+ `python3 -m unittest tests.test_modules` | 仅增量重建受影响 JSON + 模块单测，跳过路线规划器 |
-| **② 纯前端修改** | `web/**` | `node --test web/tests/*.test.js` + `python3 build_site.py --web-only` + `python3 levelup/rng/checks.py A1 A2 A3` | 仅跑 JS 单测 + `--web-only` 部署 |
-| **③ 路线数据 / 算法 / 核心代码改动** | `config/route_config.json`、`levelup/rng/**`、`modules/**`、`build_site.py`、`tests/**` | 按下方完整 4 步全量验证 | 跑全套单测 + 全量构建 + 39 项 checks |
+| **① 纯非路线数据记录** | `config/explore_config.json`、`config/items_config.json`、`meals/meal_config.json`、`config/metadata/**` | `python3 build_site.py --data-only --only <mod>`（<1s）+ `python3 scripts/fast_verify.py --auto` | 仅增量重建受影响 JSON + 模块单测，跳过路线规划器 |
+| **② 纯前端修改** | `web/**` | `python3 build_site.py --web-only` + `python3 scripts/fast_verify.py --auto`（或 `--e2e <域>`） | 仅跑 JS 单测 + `--web-only` 部署 |
+| **③ 路线数据 / 算法 / 核心代码改动** | `config/route_config.json`、`levelup/rng/**`、`modules/**`、`build_site.py`、`tests/**` | `bash levelup/rng/build.sh`（或 `python3 build_site.py`）+ `python3 scripts/fast_verify.py --all --workers 2 --record-ledger` | 跑全套单测 + 全量构建 + 39 项 checks |
 
-涉及路线快照、规划规则或核心代码改动时，按顺序运行完整验证并确认全部通过：
+涉及路线快照、规划规则或核心代码改动时，推荐一键分层并行验证（等价覆盖全部 JS 单测 + Python 单测 + 39 项 checks + 7 个分域并行 Playwright E2E，并自动输出耗时分布）：
 
 ```bash
-# 1. 前端纯逻辑单元测试（Node.js 内置 test runner，零外部依赖）
-node --test web/tests/*.test.js
-
-# 2. 完整重建数据与网页（改了路线快照/规则需先重跑 bash levelup/rng/build.sh；只改前端只需 --web-only；单改某模块只需 --incremental）
+# 1. 重建数据与网页（改了路线快照/规则需先跑 bash levelup/rng/build.sh；只改前端用 --web-only；单改某模块用 --only <mod>）
 python3 build_site.py
 
-# 3. Python 模块单元测试 + 全链路逻辑完整性 + 真实 Chromium 浏览器 E2E 校验
-python3 -m unittest discover -s tests -v
+# 2. 迭代期极速验证（<10s，不含浏览器）或单域 E2E（~10s）
+python3 scripts/fast_verify.py --fast
+python3 scripts/fast_verify.py --e2e route
 
-# 4. 全部自动检查（D 数据 / P 规划 / U 页面 / E 公式 / A 架构守卫 / G 快照）
-python3 levelup/rng/checks.py
+# 3. 提交前全量并行验证（同时记录性能台账）
+python3 scripts/fast_verify.py --all --workers 2 --record-ledger
 ```
 
 若有意修改了规划规则或推进了角色实机快照导致 `G1` 快照变化：

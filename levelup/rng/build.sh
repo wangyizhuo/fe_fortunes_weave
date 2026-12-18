@@ -12,13 +12,13 @@ ROOT="$(cd ../.. && pwd)"
 LOG=${TMPDIR:-/tmp}
 export FE_TIMING_LOG=$LOG/build_timings.jsonl
 : > "$FE_TIMING_LOG"
-T0=$(python3 -c 'import time; print(time.perf_counter())')
+T0=${EPOCHREALTIME}
 mkdir -p "${FE_OUT_DIR:-$ROOT/out}"
 STEPS_LOG=$LOG/build_steps.tsv
 : > "$STEPS_LOG"
 
-now() { python3 -c 'import time; print(time.perf_counter())'; }
-elapsed() { python3 -c "print(f'{$2 - $1:.1f}')"; }
+now() { printf '%s\n' "${EPOCHREALTIME}"; }
+elapsed() { awk -v a="$1" -v b="$2" 'BEGIN { printf "%.1f\n", b - a }'; }
 
 step() {
   local s=$1 a b i dt ok=0
