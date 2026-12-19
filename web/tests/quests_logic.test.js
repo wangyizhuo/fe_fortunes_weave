@@ -25,8 +25,12 @@ test("config/sidequests_data.json 第 1 线过滤后共 72 个（迪线1线56+DL
   assert.equal(sum.urgent919Total, 8);
   assert.equal(sum.urgent1004Total, 4);
   assert.equal(sum.readyInBagTodo, 1);
-  // 乌尔坦德已入队（1）+ 挑战书 1~5 已清（5）+ 奥琳琵娅 1~2 已清（2）= 8 自动计入 doneCount
-  assert.equal(sum.doneCount, 8);
+  // 乌尔坦德已入队（1）+ 挑战书 1~5 已清（5）+ 奥琳琵娅 #1 已清（1）= 7 自动计入 doneCount（#2 拜纳绿洲待做）
+  assert.equal(sum.doneCount, 7);
+  const olympia1 = sampleQuests.find(q => q.id === "SQID_オリンピア交渉1");
+  const olympia2 = sampleQuests.find(q => q.id === "SQID_オリンピア交渉2");
+  assert.equal(QL.isQuestDone(olympia1, {}), true);
+  assert.equal(QL.isQuestDone(olympia2, {}), false);
   const dione = sampleQuests.find(q => q.name === "寻求挑战者！飞枪的伊尔·伊拉");
   assert.equal(QL.isQuestDone(dione, {}), true);
   assert.equal(QL.isQuestDone(dione, { [dione.id]: false }), false);
