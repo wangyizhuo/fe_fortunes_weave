@@ -100,6 +100,7 @@ def main() -> int:
     ap.add_argument("--material", help="跨四线/五线查询采集素材点位、商会用途与迷宫获取")
     ap.add_argument("--archive", nargs="?", const="*", default=None, help="查询 P0 魔法档案与四主角路线可达性（可选名称关键词）")
     ap.add_argument("--map-pin", help="按地名/类型查询世界地图 pin（含 fireemblem.top/maps 与 fw 链接）")
+    ap.add_argument("--unlock", nargs="?", const="*", default=None, help="查询地图开路/单向通道/探索显形/关卡名声/驿站网/神道之门规则（可选地名或类别关键词）")
     ap.add_argument("--chapter", help="按章节关键词（如 9 / 昆仑）查主线章节、外传与第9章每周/分趟计划")
     ap.add_argument("--part", default="", help="配合 --chapter 过滤部/篇关键词")
     args = ap.parse_args()
@@ -346,6 +347,67 @@ def main() -> int:
             ).fetchall()
             t_fmt0 = time.perf_counter()
             _print_rows(pin_rows, as_json=args.json)
+            return finish(t_fmt0)
+
+        if args.unlock is not None:
+            kw = "" if args.unlock == "*" else args.unlock.strip()
+            like = f"%{kw}%"
+            rule_rows = conn.execute(
+                """SELECT id, target_name AS 地点, category AS 类型, prereq_renown AS 名声,
+                          first_visit_from AS 首次起点, first_visit_path AS 首次走法,
+                          opens_connection AS 打通连接, pitfall AS 避坑提示
+                   FROM map_unlock_rules
+                   WHERE target_name LIKE ? OR target_jp LIKE ? OR category LIKE ?
+                         OR first_visit_from LIKE ? OR first_visit_path LIKE ?
+                         OR opens_connection LIKE ? OR pitfall LIKE ?
+                   ORDER BY rowid""",
+                (like, like, like, like, like, like, like),
+            ).fetchall()
+            cp_rows = conn.execute(
+                """SELECT name AS 关卡, name_jp AS 日文, renown_req AS 名声, unlock_type AS 类型,
+                          region AS 区域, routes_json AS 路线, note AS 说明
+                   FROM map_checkpoints
+                   WHERE name LIKE ? OR name_jp LIKE ? OR region LIKE ? OR note LIKE ?
+                   ORDER BY COALESCE(renown_req, 99), name""",
+                (like, like, like, like),
+            ).fetchall()
+            st_rows = conn.execute(
+                """SELECT name AS 车站, network AS 线网, destinations_json AS 可直达站, unlock_note AS 说明
+                   FROM map_stations
+                   WHERE name LIKE ? OR network LIKE ? OR destinations_json LIKE ? OR unlock_note LIKE ?
+                   ORDER BY network, name""",
+                (like, like, like, like),
+            ).fetchall()
+            sg_rows = conn.execute(
+                """SELECT name AS 神殿, p1_route AS 第1部专属, p1_chapter AS 解锁章, p3_unlock AS 第3部解锁, note AS 说明
+                   FROM map_shrine_gates
+                   WHERE name LIKE ? OR p1_route LIKE ? OR note LIKE ?
+                   ORDER BY rowid""",
+                (like, like, like),
+            ).fetchall()
+            t_fmt0 = time.perf_counter()
+            if args.json:
+                print(json.dumps({
+                    "unlockRules": [dict(r) for r in rule_rows],
+                    "checkpoints": [dict(r) for r in cp_rows],
+                    "stations": [dict(r) for r in st_rows],
+                    "shrineGates": [dict(r) for r in sg_rows],
+                }, ensure_ascii=False, indent=2))
+            else:
+                if rule_rows:
+                    print(f"=== 地图开路/特殊连接规则（匹配「{kw or '全部'}」：{len(rule_rows)} 条）===")
+                    _print_rows(rule_rows)
+                if cp_rows:
+                    print(f"\n=== 关卡名声要求（匹配「{kw or '全部'}」：{len(cp_rows)} 座）===")
+                    _print_rows(cp_rows)
+                if st_rows:
+                    print(f"\n=== 合乘马车站网（匹配「{kw or '全部'}」：{len(st_rows)} 座）===")
+                    _print_rows(st_rows)
+                if sg_rows:
+                    print(f"\n=== 神道之门（匹配「{kw or '全部'}」：{len(sg_rows)} 座）===")
+                    _print_rows(sg_rows)
+                if not (rule_rows or cp_rows or st_rows or sg_rows):
+                    print("(0 rows)")
             return finish(t_fmt0)
 
         if args.chapter:

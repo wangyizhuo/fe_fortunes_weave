@@ -745,21 +745,32 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
             "weekly_activities",
             "chapter_plan_trips",
             "chapter_weekly_cycles",
+            "map_checkpoints",
+            "map_unlock_rules",
+            "map_stations",
+            "map_shrine_gates",
         )
         with tempfile.TemporaryDirectory() as tmp:
-            db_path = Path(tmp) / "fefw_20.db"
+            db_path = Path(tmp) / "fefw_24.db"
             counts = build_sqlite_db(db_path)
-            self.assertEqual(len(counts), 20)
+            self.assertEqual(len(counts), 24)
             for tbl in new_tables:
                 self.assertGreater(counts.get(tbl, 0), 0, f"新表 {tbl} 行数应 > 0")
+            self.assertEqual(counts.get("map_checkpoints"), 28)
+            self.assertGreaterEqual(counts.get("map_unlock_rules", 0), 20)
+            self.assertEqual(counts.get("map_stations"), 11)
+            self.assertEqual(counts.get("map_shrine_gates"), 7)
 
             cli = str(ROOT / "scripts" / "query_db.py")
             for args, check_fn in (
-                (["--tables", "--json"], lambda res: len(res) == 20 and {r["table"] for r in res} >= set(new_tables)),
+                (["--tables", "--json"], lambda res: len(res) == 24 and {r["table"] for r in res} >= set(new_tables)),
                 (["--material", "佳兰", "--json"], lambda res: isinstance(res, dict) and len(res.get("materials") or []) > 0),
                 (["--archive", "--json"], lambda res: isinstance(res, dict) and len(res.get("archives") or []) == 7 and len(res.get("dungeonChests") or []) >= 5),
                 (["--map-pin", "帝都", "--route", "dietrich", "--json"], lambda res: len(res) > 0),
                 (["--chapter", "第9章", "--json"], lambda res: isinstance(res, dict) and len(res.get("storyChapters") or []) >= 4),
+                (["--unlock", "拜纳绿洲", "--json"], lambda res: isinstance(res, dict) and any("塔尔伯斯南道" in (r.get("首次起点") or "") for r in (res.get("unlockRules") or []))),
+                (["--unlock", "碧晶洞穴", "--json"], lambda res: isinstance(res, dict) and any("城塞都市蒙思" in (r.get("首次起点") or "") for r in (res.get("unlockRules") or []))),
+                (["--unlock", "封咒祭坛", "--json"], lambda res: isinstance(res, dict) and any("费罗尼亚站" in (r.get("首次起点") or "") for r in (res.get("unlockRules") or []))),
             ):
                 proc = subprocess.run(
                     [sys.executable, cli, "--db", str(db_path), *args],

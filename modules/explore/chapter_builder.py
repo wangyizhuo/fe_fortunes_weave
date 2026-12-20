@@ -403,6 +403,17 @@ def build_chapter_plan(
     cur_para_count = sum(1 for p in paralogues_out if p.get("scope") == "current")
     ready_rec_count = sum(1 for r in resolved_recruits if r["statusCode"] == "ready")
 
+    unlocks_path = ROOT / "config" / "metadata" / "map_unlocks.json"
+    map_unlock_rules: dict[str, Any] = {}
+    if unlocks_path.exists():
+        raw_ul = _load_json(unlocks_path)
+        map_unlock_rules = {
+            "connections": raw_ul.get("connections") or [],
+            "checkpoints": raw_ul.get("checkpoints") or [],
+            "stations": raw_ul.get("stations") or [],
+            "shrineGates": raw_ul.get("shrine_gates") or [],
+        }
+
     return {
         "schemaVersion": cfg.get("schemaVersion", 1),
         "id": ch["id"],
@@ -431,6 +442,7 @@ def build_chapter_plan(
         "readyBarterNow": ready_barter_now,
         "weeklyRoutine": ch.get("weeklyRoutine") or [],
         "bossPrep": ch.get("bossPrep") or {},
+        "mapUnlockRules": map_unlock_rules,
         "summaryCounts": {
             "nodeCount": len(resolved_nodes),
             "tripCount": len(resolved_trips),
@@ -441,5 +453,7 @@ def build_chapter_plan(
             "recruitReadyCount": ready_rec_count,
             "recruitTotalCount": len(resolved_recruits),
             "readyBarterCount": len(ready_barter_now),
+            "unlockRuleCount": len(map_unlock_rules.get("connections") or []),
+            "checkpointCount": len(map_unlock_rules.get("checkpoints") or []),
         },
     }

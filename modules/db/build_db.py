@@ -49,6 +49,10 @@ DROP TABLE IF EXISTS mounts;
 DROP TABLE IF EXISTS weekly_activities;
 DROP TABLE IF EXISTS chapter_plan_trips;
 DROP TABLE IF EXISTS chapter_weekly_cycles;
+DROP TABLE IF EXISTS map_checkpoints;
+DROP TABLE IF EXISTS map_unlock_rules;
+DROP TABLE IF EXISTS map_stations;
+DROP TABLE IF EXISTS map_shrine_gates;
 
 CREATE TABLE characters (
     name TEXT PRIMARY KEY,
@@ -323,6 +327,67 @@ CREATE TABLE chapter_weekly_cycles (
     focus TEXT,
     trips_json TEXT
 );
+
+CREATE TABLE map_checkpoints (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_jp TEXT,
+    fe_key_dt TEXT,
+    x REAL,
+    y REAL,
+    renown_req INTEGER,
+    unlock_type TEXT,
+    routes_json TEXT,
+    region TEXT,
+    note TEXT
+);
+CREATE INDEX idx_mcp_name ON map_checkpoints (name);
+CREATE INDEX idx_mcp_renown ON map_checkpoints (renown_req);
+
+CREATE TABLE map_unlock_rules (
+    id TEXT PRIMARY KEY,
+    target_name TEXT NOT NULL,
+    target_jp TEXT,
+    target_key TEXT,
+    category TEXT NOT NULL,
+    part TEXT,
+    routes_allowed_json TEXT,
+    routes_blocked_json TEXT,
+    prereq_renown INTEGER,
+    prereq_action TEXT,
+    first_visit_from TEXT,
+    first_visit_path TEXT,
+    opens_connection TEXT,
+    oneway_exit TEXT,
+    est_turns_hint TEXT,
+    pitfall TEXT
+);
+CREATE INDEX idx_mur_target ON map_unlock_rules (target_name);
+CREATE INDEX idx_mur_cat ON map_unlock_rules (category);
+
+CREATE TABLE map_stations (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_jp TEXT,
+    network TEXT NOT NULL,
+    fe_key_dt TEXT,
+    x REAL,
+    y REAL,
+    destinations_json TEXT,
+    unlock_note TEXT
+);
+CREATE INDEX idx_mst_net ON map_stations (network, name);
+
+CREATE TABLE map_shrine_gates (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_jp TEXT,
+    fe_key_dt TEXT,
+    p1_route TEXT,
+    p1_chapter TEXT,
+    p3_unlock TEXT,
+    note TEXT
+);
 """
 
 
@@ -512,18 +577,20 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
 
     # 5. sidequests
     for q in sidequests_data.get("quests") or []:
+        rews = q.get("rewards")
+        rew_str = q.get("reward") or (", ".join(str(x) for x in rews) if isinstance(rews, list) else str(rews or ""))
         cur.execute(
             "INSERT OR REPLACE INTO sidequests VALUES (?,?,?,?,?,?,?,?,?,?)",
             (
-                str(q.get("id") or q.get("title") or ""),
-                q.get("title") or "",
-                q.get("part") or "",
-                str(q.get("chapter") or ""),
-                q.get("route") or "",
-                q.get("giver") or "",
-                q.get("location") or "",
+                str(q.get("id") or q.get("title") or q.get("name") or ""),
+                q.get("title") or q.get("name") or "",
+                str(q.get("part") or ""),
+                str(q.get("chapter") or q.get("startChapter") or ""),
+                q.get("route") or q.get("group") or "",
+                q.get("giver") or q.get("npc") or "",
+                q.get("location") or q.get("dest") or "",
                 q.get("deadline") or "",
-                q.get("reward") or "",
+                rew_str,
                 1 if q.get("done") else 0,
             ),
         )
@@ -852,6 +919,90 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
         cur.executemany("INSERT INTO chapter_plan_trips VALUES (?,?,?,?,?,?,?,?,?,?)", trip_rows)
         cur.executemany("INSERT INTO chapter_weekly_cycles VALUES (?,?,?,?,?,?,?,?,?)", wk_rows)
 
+    # 9. map_checkpoints, map_unlock_rules, map_stations, map_shrine_gates
+    with timing.timed("index map_unlocks", module="db", phase="index", nature="io_disk", purpose="sqlite_index"):
+        ul_data = _load_json(ROOT / "config" / "metadata" / "map_unlocks.json") or {}
+        cur.executemany(
+            "INSERT OR REPLACE INTO map_checkpoints VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            [
+                (
+                    cp.get("id") or "",
+                    cp.get("name") or "",
+                    cp.get("name_jp") or "",
+                    cp.get("fe_key_dt") or "",
+                    cp.get("x"),
+                    cp.get("y"),
+                    cp.get("renown_req"),
+                    cp.get("unlock_type") or "",
+                    json.dumps(cp.get("routes") or [], ensure_ascii=False),
+                    cp.get("region") or "",
+                    cp.get("note") or "",
+                )
+                for cp in (ul_data.get("checkpoints") or [])
+                if cp.get("id")
+            ],
+        )
+        cur.executemany(
+            "INSERT OR REPLACE INTO map_unlock_rules VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            [
+                (
+                    r.get("id") or "",
+                    r.get("target_name") or "",
+                    r.get("target_jp") or "",
+                    r.get("target_key") or "",
+                    r.get("category") or "",
+                    r.get("part") or "",
+                    json.dumps(r.get("routes_allowed") or [], ensure_ascii=False),
+                    json.dumps(r.get("routes_blocked") or [], ensure_ascii=False),
+                    r.get("prereq_renown"),
+                    r.get("prereq_action") or "",
+                    r.get("first_visit_from") or "",
+                    r.get("first_visit_path") or "",
+                    r.get("opens_connection") or "",
+                    r.get("oneway_exit") or "",
+                    r.get("est_turns_hint") or "",
+                    r.get("pitfall") or "",
+                )
+                for r in (ul_data.get("connections") or [])
+                if r.get("id")
+            ],
+        )
+        cur.executemany(
+            "INSERT OR REPLACE INTO map_stations VALUES (?,?,?,?,?,?,?,?,?)",
+            [
+                (
+                    s.get("id") or "",
+                    s.get("name") or "",
+                    s.get("name_jp") or "",
+                    s.get("network") or "",
+                    s.get("fe_key_dt") or "",
+                    s.get("x"),
+                    s.get("y"),
+                    json.dumps(s.get("destinations") or [], ensure_ascii=False),
+                    s.get("unlock_note") or "",
+                )
+                for s in (ul_data.get("stations") or [])
+                if s.get("id")
+            ],
+        )
+        cur.executemany(
+            "INSERT OR REPLACE INTO map_shrine_gates VALUES (?,?,?,?,?,?,?,?)",
+            [
+                (
+                    sg.get("id") or "",
+                    sg.get("name") or "",
+                    sg.get("name_jp") or "",
+                    sg.get("fe_key_dt") or "",
+                    sg.get("p1_route") or "",
+                    sg.get("p1_chapter") or "",
+                    sg.get("p3_unlock") or "",
+                    sg.get("note") or "",
+                )
+                for sg in (ul_data.get("shrine_gates") or [])
+                if sg.get("id")
+            ],
+        )
+
     conn.commit()
     counts: dict[str, int] = {}
     for tbl in (
@@ -875,6 +1026,10 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
         "weekly_activities",
         "chapter_plan_trips",
         "chapter_weekly_cycles",
+        "map_checkpoints",
+        "map_unlock_rules",
+        "map_stations",
+        "map_shrine_gates",
     ):
         counts[tbl] = cur.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
     conn.close()
