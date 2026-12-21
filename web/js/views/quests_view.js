@@ -42,7 +42,9 @@
     return out.join("");
   }
 
-  function renderQuestRow(q, done, state) {
+  function renderQuestRow(q, done, state, plReg) {
+    const PL = root.FE.placeLinksLogic;
+    const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "explore" }) : U.esc(txt));
     const PM = root.FE && root.FE.ui && root.FE.ui.planMode;
     const cmtBtn = PM && typeof PM.renderCommentBtn === "function"
       ? PM.renderCommentBtn(state, `quest:${q.id}`, `支线：${q.name}`, { compact: true })
@@ -51,12 +53,34 @@
     const acceptText = q.acceptAt || "—";
     const showNpcLine = q.npc && !acceptText.includes(q.npc);
 
+    const destPlace = PL && plReg ? PL.resolvePlace(plReg, q.dest || "") : null;
+    const thumbTarget = destPlace || (
+      Number.isFinite(Number(q.destX)) && Number.isFinite(Number(q.destY))
+        ? {
+            name: q.dest || q.name,
+            x: Number(q.destX),
+            y: Number(q.destY),
+            feMapUrl: q.destUrl || "",
+            exploreSpotId: q.exploreSpotId || "",
+            chapterNodeId: "",
+            kind: "支线地",
+            region: "",
+            nearestStation: "",
+          }
+        : null
+    );
+    const destThumbHtml = PL && thumbTarget
+      ? PL.renderLocalThumbButton(plReg, thumbTarget, { width: 58, height: 40, scope: "explore", className: "q-dest-thumb" })
+      : "";
+
     const destLinks = [];
     if (q.destUrl) {
-      destLinks.push(`<a class="q-mini-link" href="${U.esc(q.destUrl)}" target="_blank" rel="noopener">大地图 ↗</a>`);
+      destLinks.push(`<a class="q-mini-link" href="${U.esc(q.destUrl)}" target="_blank" rel="noopener">fireemblem.top ↗</a>`);
     }
     if (q.exploreSpotId) {
-      destLinks.push(`<button type="button" class="q-mini-btn" data-q-jump-spot="${U.esc(q.exploreSpotId)}">🗺 探索图</button>`);
+      destLinks.push(`<button type="button" class="q-mini-btn" data-q-jump-spot="${U.esc(q.exploreSpotId)}">📍 本站地图</button>`);
+    } else if (thumbTarget) {
+      destLinks.push(`<button type="button" class="q-mini-btn" data-pl-jump="explore" data-pl-name="${U.esc(thumbTarget.name)}" data-pl-x="${U.esc(String(thumbTarget.x))}" data-pl-y="${U.esc(String(thumbTarget.y))}" data-pl-node="${U.esc(thumbTarget.chapterNodeId || "")}" data-pl-spot="${U.esc(thumbTarget.exploreSpotId || "")}" data-pl-fe="${U.esc(thumbTarget.feMapUrl || q.destUrl || "")}">📍 本站地图</button>`);
     }
 
     const ic = q.inventoryCheck;
@@ -68,13 +92,13 @@
       ? `<div class="q-meta-line"><b>奖励：</b>${U.esc(q.rewards.join("、"))}</div>`
       : "";
     const prereqsHtml = (q.prereqs && q.prereqs.length)
-      ? `<div class="q-meta-line"><b>前置：</b>${U.esc(q.prereqs.join("；"))}</div>`
+      ? `<div class="q-meta-line"><b>前置：</b>${lp(q.prereqs.join("；"))}</div>`
       : "";
     const mutexHtml = q.mutex
-      ? `<div class="q-meta-line q-warn-txt"><b>互斥：</b>${U.esc(q.mutex)}</div>`
+      ? `<div class="q-meta-line q-warn-txt"><b>互斥：</b>${lp(q.mutex)}</div>`
       : "";
     const noteHtml = q.note
-      ? `<div class="q-meta-line q-note-txt">${U.esc(q.note)}</div>`
+      ? `<div class="q-meta-line q-note-txt">${lp(q.note)}</div>`
       : "";
 
     const spanText = QL.formatQuestSpan(q);
@@ -85,7 +109,7 @@
 
     const turnsMain = q.readyInBag
       ? `<b>0 回合</b><div class="hint">背包已有，城内直交（原估 ${U.esc(q.turnsText || "")}）</div>`
-      : `<b>${U.esc(q.turnsText || "—")}</b>${q.via ? `<div class="hint">${U.esc(q.via)}</div>` : ""}`;
+      : `<b>${U.esc(q.turnsText || "—")}</b>${q.via ? `<div class="hint">${lp(q.via)}</div>` : ""}`;
 
     const rowCls = [
       "q-row",
@@ -109,16 +133,21 @@
         <div class="q-badges">${renderBadges(q)}</div>
       </td>
       <td class="q-td-acc" data-lbl="接取地点">
-        <div>${U.esc(acceptText)}</div>
+        <div>${lp(acceptText)}</div>
         ${showNpcLine ? `<div class="hint">NPC：${U.esc(q.npc)}</div>` : ""}
       </td>
       <td class="q-td-dest" data-lbl="完成地点">
-        <div class="q-dest-name"><b>${U.esc(q.dest || "—")}</b></div>
-        ${destLinks.length ? `<div class="q-dest-acts">${destLinks.join("")}</div>` : ""}
-        ${q.destNote ? `<div class="hint">${U.esc(q.destNote)}</div>` : ""}
+        <div class="q-dest-wrap">
+          ${destThumbHtml}
+          <div class="q-dest-info">
+            <div class="q-dest-name"><b>${U.esc(q.dest || "—")}</b></div>
+            ${destLinks.length ? `<div class="q-dest-acts">${destLinks.join("")}</div>` : ""}
+            ${q.destNote ? `<div class="hint">${lp(q.destNote)}</div>` : ""}
+          </div>
+        </div>
       </td>
       <td class="q-td-cond" data-lbl="条件与奖励">
-        <div class="q-cond-main">${U.esc(q.cond || "—")}</div>
+        <div class="q-cond-main">${lp(q.cond || "—")}</div>
         ${invHtml}
         ${rewardsHtml}
         ${prereqsHtml}
@@ -140,6 +169,10 @@
     if (!sq || !Array.isArray(sq.quests)) {
       return `<section class="card"><div class="sec"><p class="txt">暂未生成全支线任务数据，请运行 <code>python3 build_site.py --only explore</code> 构建。</p></div></section>`;
     }
+
+    const PL = root.FE.placeLinksLogic;
+    const plReg = PL ? PL.buildPlaceRegistry(exploreData, sq.currentRoute || "dietrich") : null;
+    const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "explore" }) : U.esc(txt));
 
     const st = state || {};
     const doneMap = st.questDone || {};
@@ -164,7 +197,7 @@
       curScope !== "active" || curFilter !== "all" || curStatus !== "all" || Boolean(curQuery.trim());
 
     const turnRulesHtml = (mech.turnRules || []).map(r =>
-      `<div class="q-rule-item"><b>${U.esc(r.title)}</b><p>${U.esc(r.detail)}</p></div>`
+      `<div class="q-rule-item"><b>${U.esc(r.title)}</b><p>${lp(r.detail)}</p></div>`
     ).join("");
 
     const scopeBtns = QL.QUEST_SCOPES.map(sc =>
@@ -182,7 +215,7 @@
     const groupsHtml = groups.length
       ? groups.map(g => {
           const gDone = g.items.filter(q => QL.isQuestDone(q, doneMap)).length;
-          const rowsHtml = g.items.map(q => renderQuestRow(q, QL.isQuestDone(q, doneMap), st)).join("");
+          const rowsHtml = g.items.map(q => renderQuestRow(q, QL.isQuestDone(q, doneMap), st, plReg)).join("");
           return `<section class="card q-grp-card tone-${U.esc(g.tone || "info")}" id="sec-qgrp-${U.esc(g.key)}">
             <div class="ch"><div class="ct">
               <h3>${U.esc(g.title)}</h3>
@@ -190,7 +223,7 @@
                 <span class="q-grp-cnt">已完成 ${gDone} / ${g.items.length}</span>
               </span>
             </div>
-            ${g.subtitle ? `<p class="q-grp-sub">${U.esc(g.subtitle)}</p>` : ""}
+            ${g.subtitle ? `<p class="q-grp-sub">${lp(g.subtitle)}</p>` : ""}
             </div>
             <div class="sec q-tbl-sec">
               <div class="q-tbl-wrap">
@@ -237,7 +270,7 @@
               ${hiddenMultiRouteCard}
               ${(sq.otherRoutes || []).map(r => `<div class="q-other-card">
                 <div class="q-other-hd"><b>${U.esc(r.route)}</b><span class="cat-pill">${U.esc(String(r.count))} 个</span></div>
-                <p>${U.esc(r.summary)}</p>
+                <p>${lp(r.summary)}</p>
               </div>`).join("")}
             </div>
             ${sq.sourceNote ? `<p class="hint" style="margin-top:10px">ℹ️ ${U.esc(sq.sourceNote)}</p>` : ""}
@@ -258,8 +291,8 @@
         <div class="sec">
           <div class="q-answer-box">
             <div class="q-answer-hd">❓ 每个支线任务都只需要当章回合吗？ <span class="q-badge ok">✅ 不需要！第 1 线 ${sum.crossChapterP1}/${sum.p1Total} 支持跨章保留</span></div>
-            <p>${U.esc(mech.crossChapterAnswer || "")}</p>
-            ${mech.realTightWindows ? `<p class="q-answer-warn">⚠️ ${U.esc(mech.realTightWindows)}</p>` : ""}
+            <p>${lp(mech.crossChapterAnswer || "")}</p>
+            ${mech.realTightWindows ? `<p class="q-answer-warn">⚠️ ${lp(mech.realTightWindows)}</p>` : ""}
           </div>
 
           <div class="chp-kpi-row">
@@ -294,8 +327,8 @@
             <summary data-q-rules-sum>⏱ 展开查看：回合消耗换算规则 · 第 9 章省回合打包路线 · 多线继承与补做机制</summary>
             <div class="q-rules-body">
               <div class="q-rules-grid">${turnRulesHtml}</div>
-              ${mech.ch9BatchTip ? `<div class="q-tip-box"><b>🚀 第 9 章省回合打包建议：</b>${U.esc(mech.ch9BatchTip)}</div>` : ""}
-              ${mech.multiRouteNote ? `<p class="hint" style="margin:8px 0 0">🔁 ${U.esc(mech.multiRouteNote)}</p>` : ""}
+              ${mech.ch9BatchTip ? `<div class="q-tip-box"><b>🚀 第 9 章省回合打包建议：</b>${lp(mech.ch9BatchTip)}</div>` : ""}
+              ${mech.multiRouteNote ? `<p class="hint" style="margin:8px 0 0">🔁 ${lp(mech.multiRouteNote)}</p>` : ""}
             </div>
           </details>
         </div>

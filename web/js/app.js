@@ -643,10 +643,113 @@
       getCurrentView: () => store.state.view,
     });
 
+    function jumpToPlace(info) {
+      if (!info || !DATA.explore) return;
+      const x = Number(info.x);
+      const y = Number(info.y);
+      const mw = DATA.explore.mapWidth || 3328;
+      const mh = DATA.explore.mapHeight || 2560;
+      const zw = 1040, zh = 780;
+      const makeBox = (cx, cy) => [
+        Math.max(0, Math.min(mw - zw, Math.round(cx - zw / 2))),
+        Math.max(0, Math.min(mh - zh, Math.round(cy - zh / 2))),
+        zw,
+        zh,
+      ];
+      const targetScope = info.scope || (store.state.view === "chapter" ? "chapter" : "explore");
+
+      if (targetScope === "chapter" && DATA.explore.chapterPlan) {
+        const cp = DATA.explore.chapterPlan;
+        if (store.state.view !== "chapter") {
+          store.state.view = "chapter";
+          if (location.hash !== "#chapter") history.pushState(null, "", "#chapter");
+        }
+        if (store.state.chapterMode === "text") store.state.chapterMode = "both";
+        const nd = info.chapterNodeId ? (cp.mapNodes || []).find(n => n.id === info.chapterNodeId) : null;
+        if (nd) {
+          const visibleNow = CHL.filterChapterNodes(cp.mapNodes || [], {
+            tripId: store.state.chapterTrip,
+            trips: cp.trips,
+            phase: store.state.chapterPhase,
+            kind: store.state.chapterKind,
+            query: store.state.chapterQuery,
+            hideDone: store.state.chapterHideDone,
+            doneMap: store.state.chapterDone,
+          });
+          if (!visibleNow.some(n => n.id === nd.id)) {
+            store.state.chapterTrip = "all";
+            store.state.chapterPhase = "all";
+            store.state.chapterKind = "all";
+            store.state.chapterQuery = "";
+            store.state.chapterHideDone = false;
+          }
+          store.state.chapterSelectedId = nd.id;
+          store.state.chapterFocusPlace = null;
+          store.state.chapterViewBox = makeBox(nd.x, nd.y);
+        } else if (Number.isFinite(x) && Number.isFinite(y)) {
+          store.state.chapterFocusPlace = {
+            name: info.name || "",
+            x,
+            y,
+            feMapUrl: info.feMapUrl || "",
+          };
+          store.state.chapterViewBox = makeBox(x, y);
+        }
+        render();
+        const stg = document.getElementById("chCanvasWrap");
+        if (stg) stg.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      // 探索地图定位（支持 #explore 与 #quests 一键跳回本地大地图）
+      const rk = store.state.exploreRoute || DATA.explore.defaultRoute || "dietrich";
+      const rObj = (DATA.explore.routes && DATA.explore.routes[rk]) || (DATA.explore.routes && DATA.explore.routes.dietrich);
+      const sp = info.exploreSpotId && rObj ? (rObj.spots || []).find(s => s.id === info.exploreSpotId) : null;
+      if (store.state.view !== "explore") {
+        store.state.view = "explore";
+        if (location.hash !== "#explore") history.pushState(null, "", "#explore");
+      }
+      if (sp) {
+        const prSet = new Set(store.state.explorePriorities || ["P0"]);
+        if (sp.priority) prSet.add(sp.priority);
+        store.state.explorePriorities = [...prSet];
+        const tpSet = new Set(store.state.exploreTypes || []);
+        if (sp.type) tpSet.add(sp.type);
+        store.state.exploreTypes = [...tpSet];
+        if (store.state.exploreOnlyBarterLack && !sp.hasBarterLack) store.state.exploreOnlyBarterLack = false;
+        if (store.state.exploreHideVisited && store.state.exploreVisited && store.state.exploreVisited[sp.id]) {
+          store.state.exploreHideVisited = false;
+        }
+        store.state.exploreQuery = "";
+        store.state.exploreSelectedId = sp.id;
+        store.state.exploreFocusPlace = null;
+        store.state.exploreViewBox = makeBox(sp.x, sp.y);
+      } else if (Number.isFinite(x) && Number.isFinite(y)) {
+        store.state.exploreFocusPlace = {
+          name: info.name || "",
+          x,
+          y,
+          feMapUrl: info.feMapUrl || "",
+        };
+        store.state.exploreViewBox = makeBox(x, y);
+      }
+      render();
+      const stg = document.getElementById("expCanvasWrap");
+      if (stg) stg.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
     // 绑定探索地图拖拽平移、仅缩放地图（捏合 / Ctrl+滚轮 / 双击）与点位 Hover 详情卡
     EM.bindExploreMapInteraction(viewEl, store, {
       getExploreData: () => DATA.explore,
     });
+
+    // 绑定全站地点缩略图高清悬浮预览卡片（本地裁剪缩略图 + 本地定位 + fireemblem.top 外链）
+    if (root.FE && root.FE.ui && typeof root.FE.ui.bindPlaceThumbHover === "function") {
+      root.FE.ui.bindPlaceThumbHover(viewEl, {
+        getExploreData: () => DATA.explore,
+        onJump: jumpToPlace,
+      });
+    }
 
     // 绑定离线观星算乱数与多核 Web Worker 求解控制器
     if (root.FE && root.FE.ui && root.FE.ui.stargaze) {
@@ -917,6 +1020,7 @@
         const cur = Array.isArray(store.state.exploreViewBox) ? store.state.exploreViewBox : defVb;
         if (act === "reset") {
           store.state.exploreViewBox = defVb.slice();
+          store.state.exploreFocusPlace = null;
         } else if (act === "fit") {
           const ctxInfo = EM.getExploreExportContext(DATA.explore, store.state);
           store.state.exploreViewBox = EL.computeFitViewBox(ctxInfo ? ctxInfo.spots : [], defVb, mw, mh);
@@ -936,34 +1040,28 @@
         render();
         return;
       }
-      if (e.target.closest("[data-exp-fwcopy]") && DATA.explore) {
-        const ctxInfo = EM.getExploreExportContext(DATA.explore, store.state);
-        if (!ctxInfo) return;
-        const info = EL.extractFwCollectItems(ctxInfo.spots, ctxInfo.rk);
-        const script =
-          `localStorage.setItem("map:route",${JSON.stringify(info.routeKey)});` +
-          `localStorage.setItem("collect:v1",JSON.stringify(${JSON.stringify(info.items)}));` +
-          `location.hash="#c";location.reload();`;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(script).then(() => {
-            store.state.exploreFeedback = `✓ 已复制同步脚本（含 ${info.items.length} 种高优先素材）：打开 fire-emblem-fw.site/map.html 按 F12 在 Console 粘贴回车即可批量写入原站「收集清单」`;
-            render();
-          }).catch(() => {
-            store.state.exploreFeedback = `同步脚本（${info.items.length} 种素材）：${script}`;
-            render();
-          });
-        } else {
-          store.state.exploreFeedback = `同步脚本（${info.items.length} 种素材）：${script}`;
-          render();
-        }
-        return;
-      }
       if (e.target.closest("[data-exp-png]") && DATA.explore) {
         EM.exportExplorePng(DATA.explore, store.state, render);
         return;
       }
       if (e.target.closest("[data-exp-html]") && DATA.explore) {
         EM.exportExploreHtml(DATA.explore, store.state, render);
+        return;
+      }
+
+      // --- 全站任意地点本地缩略图 / 行内双链定位跳转 ---
+      const plJump = e.target.closest("[data-pl-jump]");
+      if (plJump && DATA.explore) {
+        const src = plJump.dataset.plName ? plJump : (plJump.closest(".pl-ref") || plJump);
+        jumpToPlace({
+          scope: plJump.dataset.plJump || src.dataset.plScope || (store.state.view === "chapter" ? "chapter" : "explore"),
+          name: src.dataset.plName || "",
+          x: src.dataset.plX,
+          y: src.dataset.plY,
+          chapterNodeId: src.dataset.plNode || "",
+          exploreSpotId: src.dataset.plSpot || "",
+          feMapUrl: src.dataset.plFe || "",
+        });
         return;
       }
 
@@ -998,6 +1096,7 @@
         store.state.chapterKind = "all";
         store.state.chapterQuery = "";
         store.state.chapterFeedback = "";
+        store.state.chapterFocusPlace = null;
         if (tid === "all") {
           store.state.chapterSelectedId = "";
           store.state.chapterViewBox = defVb.slice();

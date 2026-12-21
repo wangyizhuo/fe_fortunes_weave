@@ -48,21 +48,25 @@ def _nearest_station(x: float, y: float, stations: list[dict[str, Any]]) -> tupl
     return str(best["n"]), round(math.hypot(float(best["x"]) - x, float(best["y"]) - y))
 
 
-def _build_fetop_url(fe_chapter: str, fe_key: str, fallback_name: str) -> str:
+def _build_fetop_url(
+    fe_chapter: str,
+    fe_key: str,
+    fallback_name: str,
+    fame: int | None = None,
+) -> str:
+    params: list[str] = []
+    if fe_chapter:
+        params.append("chapter=" + quote(fe_chapter, safe=""))
+    if isinstance(fame, int) and 1 <= fame <= 12:
+        params.append(f"fame={fame}")
     if fe_chapter and fe_key:
-        return (
-            "https://fireemblem.top/maps?chapter="
-            + quote(fe_chapter, safe="")
-            + "&focus="
-            + quote(fe_key, safe="")
-        )
+        params.append("focus=" + quote(fe_key, safe=""))
+        return "https://fireemblem.top/maps?" + "&".join(params)
     if fallback_name:
-        return (
-            "https://fireemblem.top/maps?q="
-            + quote(fallback_name, safe="")
-            + "&scope=all"
-        )
-    return "https://fireemblem.top/maps"
+        params.append("q=" + quote(fallback_name, safe=""))
+        params.append("scope=all")
+        return "https://fireemblem.top/maps?" + "&".join(params)
+    return "https://fireemblem.top/maps" + (("?" + "&".join(params)) if params else "")
 
 
 def _load_recruit_context() -> tuple[set[str], set[str], set[str], dict[str, dict[str, Any]], dict[str, int]]:
@@ -177,12 +181,7 @@ def build_chapter_plan(
         region = _compass_region(x, y, cx, cy)
         fe_ch = str(raw.get("feChapter") or fe_ch_default)
         fe_key = str(raw.get("feKey") or "")
-        fe_url = _build_fetop_url(fe_ch, fe_key, raw.get("name", ""))
-        fw_url = (
-            f"https://fire-emblem-fw.site/map.html#{rkey}:{ref_id}"
-            if ref_id
-            else f"https://fire-emblem-fw.site/map.html#n:{quote(str(raw.get('name', '')), safe='')}"
-        )
+        fe_url = _build_fetop_url(fe_ch, fe_key, raw.get("name", ""), fame=current_renown)
         ph = phase_map.get(raw.get("phase", ""), {})
         node_obj = {
             "id": raw["id"],
@@ -204,9 +203,9 @@ def build_chapter_plan(
             "region": region,
             "nearestStation": st_name,
             "stationDist": st_dist,
+            "feKey": fe_key,
             "feMapUrl": fe_url,
             "feNote": raw.get("feNote", ""),
-            "fwMapUrl": fw_url,
             "readyBarter": ready_by_place.get(raw["name"], []),
         }
         resolved_nodes.append(node_obj)
@@ -249,6 +248,8 @@ def build_chapter_plan(
                 "name": nd["name"] if nd else st.get("name", ""),
                 "kind": nd["kind"] if nd else "",
                 "defaultDone": bool(nd.get("defaultDone", False)) if nd else False,
+                "x": nd["x"] if nd else None,
+                "y": nd["y"] if nd else None,
                 "feMapUrl": nd["feMapUrl"] if nd else "",
                 "action": st.get("action", ""),
             })

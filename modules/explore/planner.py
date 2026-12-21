@@ -540,7 +540,108 @@ def build_explore_plan(
         c["place"]: c for c in (ref.get("chests") or []) if c.get("place")
     }
 
-    # 4) 按路线组装点位（采集点 + 迷宫宝箱 + 旺达尔商会）
+    # 3.5) 读取当前名声与快照标识 + 加载 fireemblem.top 世界地图点位索引
+    default_route = cfg.get("defaultRoute", "dietrich")
+    current_renown: int | None = None
+    shot_key = ""
+    route_cfg_path = ROOT / "config" / "route_config.json"
+    if route_cfg_path.exists():
+        try:
+            with open(route_cfg_path, encoding="utf-8") as rf:
+                rcfg = json.load(rf)
+                current_renown = rcfg.get("renown")
+                shot_key = str(rcfg.get("shotKey") or "")
+        except Exception:
+            current_renown = None
+
+    fetop_ch_by_route = {
+        "kai": "カイ",
+        "cai": "カイ",
+        "dietrich": "ディートリヒ",
+        "theodora": "セオドラ",
+        "leda": "レダ",
+        "salvation": "救世編",
+    }
+    fetop_by_ch_id: dict[tuple[str, str], str] = {}
+    fetop_by_ch_name: dict[tuple[str, str], str] = {}
+    fetop_by_ch_pin: dict[tuple[str, str], dict[str, Any]] = {}
+    fetop_salv_by_name: dict[str, str] = {}
+    fetop_salv_pin: dict[str, dict[str, Any]] = {}
+    fetop_path = ROOT / "config" / "metadata" / "world_map_fetop.json"
+    if fetop_path.exists():
+        try:
+            with open(fetop_path, encoding="utf-8") as ff:
+                wm_fetop = json.load(ff)
+            for m in wm_fetop.get("maps") or []:
+                ch_id = str(m.get("id") or "")
+                if not ch_id:
+                    continue
+                for fp in m.get("pins") or []:
+                    fk = str(fp.get("k") or f"{ch_id}|{fp.get('id')}")
+                    tail = fk.split("|", 1)[1] if "|" in fk else str(fp.get("id") or "")
+                    if tail:
+                        fetop_by_ch_id[(ch_id, tail)] = fk
+                        fetop_by_ch_pin[(ch_id, tail)] = fp
+                    fn = str(fp.get("n") or "").strip()
+                    if fn:
+                        fetop_by_ch_name.setdefault((ch_id, fn), fk)
+                        if ch_id == "救世編":
+                            fetop_salv_by_name.setdefault(fn, fk)
+                            fetop_salv_pin.setdefault(fn, fp)
+        except Exception:
+            pass
+
+    def _norm_place_spell(nm: str) -> list[str]:
+        base = str(nm or "").strip()
+        if not base:
+            return []
+        cands = [base]
+        swaps = [
+            ("奥加斯", "欧加斯"),
+            ("欧加斯", "奥加斯"),
+            ("塔尔博斯", "塔尔伯斯"),
+            ("塔尔伯斯", "塔尔博斯"),
+            ("索尔特", "索鲁特"),
+            ("索鲁特", "索尔特"),
+            ("雷利亚", "雷里亚"),
+            ("雷里亚", "雷利亚"),
+            ("穆斯塔", "姆斯特"),
+            ("姆斯特", "穆斯塔"),
+            ("昆仑之里", "昆仑之乡"),
+            ("昆仑之乡", "昆仑之里"),
+            (" 主殿", ""),
+        ]
+        for a, b in swaps:
+            if a in base:
+                v = base.replace(a, b).strip()
+                if v and v not in cands:
+                    cands.append(v)
+        return cands
+
+    def _resolve_fetop_url(rkey: str, pin_id: str, pname: str) -> tuple[str, str]:
+        ch_jp = fetop_ch_by_route.get(rkey, "ディートリヒ")
+        fame_part = f"&fame={current_renown}" if isinstance(current_renown, int) and 1 <= current_renown <= 12 else ""
+        # 1) Exact match by (chapter, pin_id)
+        if pin_id and (ch_jp, pin_id) in fetop_by_ch_id:
+            fk = fetop_by_ch_id[(ch_jp, pin_id)]
+            return fk, f"https://fireemblem.top/maps?chapter={quote(ch_jp, safe='')}{fame_part}&focus={quote(fk, safe='')}"
+        # 2) Match by place name (including minor spelling variants) in current chapter
+        for cand in _norm_place_spell(pname):
+            if (ch_jp, cand) in fetop_by_ch_name:
+                fk = fetop_by_ch_name[(ch_jp, cand)]
+                return fk, f"https://fireemblem.top/maps?chapter={quote(ch_jp, safe='')}{fame_part}&focus={quote(fk, safe='')}"
+        # 3) Fallback to 救世編 pin key if absent in Part 1 route (e.g., 不归之森 / 碧晶洞穴 / 禊祭坛)
+        for cand in _norm_place_spell(pname):
+            if cand in fetop_salv_by_name:
+                fk = fetop_salv_by_name[cand]
+                salv = "救世編"
+                return fk, f"https://fireemblem.top/maps?chapter={quote(salv, safe='')}{fame_part}&focus={quote(fk, safe='')}"
+        # 4) Fallback to fireemblem.top/maps keyword search
+        if pname:
+            return "", f"https://fireemblem.top/maps?chapter={quote(ch_jp, safe='')}{fame_part}&q={quote(pname, safe='')}&scope=all"
+        return "", f"https://fireemblem.top/maps?chapter={quote(ch_jp, safe='')}{fame_part}"
+
+    # 4) 按路线组装点位（采集点 + 迷宫宝箱 + 范达尔商会）
     maps_meta = ref.get("maps") or {}
     routes_out: dict[str, Any] = {}
 
@@ -565,11 +666,7 @@ def build_explore_plan(
             st_info = _nearest_station(px, py, stations)
             region = _compass_region(px, py, cx, cy)
             pin_id = str(p.get("id") or "").strip()
-            fw_url = (
-                f"https://fire-emblem-fw.site/map.html#{rkey}:{pin_id}"
-                if pin_id
-                else f"https://fire-emblem-fw.site/map.html#n:{quote(pname)}"
-            )
+            fe_key, fe_url = _resolve_fetop_url(rkey, pin_id, pname)
 
             if ptype in ("矿石", "道具", "鱼", "蔬菜"):
                 raw_items = [canon(i) for i in (p.get("items") or []) if str(i).strip()]
@@ -601,6 +698,7 @@ def build_explore_plan(
                 spots.append({
                     "id": str(p.get("id") or f"{rkey}-{pname}"),
                     "fetopPinId": pin_id,
+                    "feKey": fe_key,
                     "route": rkey,
                     "name": pname,
                     "type": ptype,
@@ -616,7 +714,7 @@ def build_explore_plan(
                     "region": region,
                     "nearestStation": st_info["name"] if st_info else "",
                     "stationDist": st_info["dist"] if st_info else None,
-                    "fwMapUrl": fw_url,
+                    "feMapUrl": fe_url,
                 })
 
             elif ptype == "迷宫":
@@ -644,6 +742,7 @@ def build_explore_plan(
                 spots.append({
                     "id": str(p.get("id") or f"{rkey}-dg-{pname}"),
                     "fetopPinId": pin_id,
+                    "feKey": fe_key,
                     "route": rkey,
                     "name": pname,
                     "type": "迷宫",
@@ -662,7 +761,7 @@ def build_explore_plan(
                     "region": region,
                     "nearestStation": st_info["name"] if st_info else "",
                     "stationDist": st_info["dist"] if st_info else None,
-                    "fwMapUrl": fw_url,
+                    "feMapUrl": fe_url,
                 })
 
             if pname in merchant_by_place and pname not in seen_merchant_places:
@@ -695,6 +794,7 @@ def build_explore_plan(
                 spots.append({
                     "id": f"{rkey}-mer-{pname}",
                     "fetopPinId": pin_id,
+                    "feKey": fe_key,
                     "route": rkey,
                     "name": f"{pname}（范达尔商会）",
                     "placeName": pname,
@@ -711,7 +811,7 @@ def build_explore_plan(
                     "region": region,
                     "nearestStation": st_info["name"] if st_info else "",
                     "stationDist": st_info["dist"] if st_info else None,
-                    "fwMapUrl": fw_url,
+                    "feMapUrl": fe_url,
                 })
 
         type_rank = {t: i for i, t in enumerate(cfg["pinTypes"])}
@@ -740,29 +840,27 @@ def build_explore_plan(
                 "stationCount": len(stations),
             },
             "stations": [
-                {"name": s["n"], "x": round(float(s["x"]), 1), "y": round(float(s["y"]), 1)}
+                {
+                    "name": s["n"],
+                    "x": round(float(s["x"]), 1),
+                    "y": round(float(s["y"]), 1),
+                    "feMapUrl": _resolve_fetop_url(rkey, str(s.get("id") or ""), str(s.get("n") or ""))[1],
+                }
                 for s in stations
             ],
             "hubs": [
-                {"name": h["n"], "x": round(float(h["x"]), 1), "y": round(float(h["y"]), 1)}
+                {
+                    "name": h["n"],
+                    "x": round(float(h["x"]), 1),
+                    "y": round(float(h["y"]), 1),
+                    "feMapUrl": _resolve_fetop_url(rkey, str(h.get("id") or ""), str(h.get("n") or ""))[1],
+                }
                 for h in hubs
             ],
             "spots": spots,
         }
 
-    default_route = cfg.get("defaultRoute", "dietrich")
     default_sum = routes_out[default_route]["summary"] if default_route in routes_out else {}
-    current_renown = None
-    shot_key = ""
-    route_cfg_path = ROOT / "config" / "route_config.json"
-    if route_cfg_path.exists():
-        try:
-            with open(route_cfg_path, encoding="utf-8") as rf:
-                rcfg = json.load(rf)
-                current_renown = rcfg.get("renown")
-                shot_key = str(rcfg.get("shotKey") or "")
-        except Exception:
-            current_renown = None
 
     from .chapter_builder import build_chapter_plan
     from .quests_builder import build_sidequests_data
@@ -773,10 +871,149 @@ def build_explore_plan(
         current_renown=current_renown,
         shot_key=shot_key,
     )
+
+    # 5) 构造全量结构化地点索引 placeIndex（供全站描述文本自动注入本地缩略图 + 本地定位 + fireemblem.top/maps 外链）
+    def_rkey = default_route
+    def_ch_jp = fetop_ch_by_route.get(def_rkey, "ディートリヒ")
+    def_pins = [p for p in all_pins if p.get("r") == def_rkey]
+    def_stations = [p for p in def_pins if p.get("t") == "驿站"]
+    def_hubs = [p for p in def_pins if p.get("t") == "据点"]
+    def_cap = next((p for p in def_hubs if "帝都" in p.get("n", "")), None)
+    def_cx = float(def_cap["x"]) if def_cap else ref.get("mapWidth", 3328) / 2
+    def_cy = float(def_cap["y"]) if def_cap else ref.get("mapHeight", 2560) / 2
+
+    # 拟合 fetop -> local(3328x2560) 仿射换算（中位误差 <3px），供救世篇独有/额外点位精准定位
+    aff_pairs: list[tuple[float, float, float, float]] = []
+    for p in def_pins:
+        fp = fetop_by_ch_pin.get((def_ch_jp, str(p.get("id") or "")))
+        if fp and fp.get("x") and fp.get("y"):
+            aff_pairs.append((float(fp["x"]), float(fp["y"]), float(p["x"]), float(p["y"])))
+    if len(aff_pairs) >= 10:
+        nn = len(aff_pairs)
+        mx = sum(a for a, _, _, _ in aff_pairs) / nn
+        my = sum(b for _, b, _, _ in aff_pairs) / nn
+        mc = sum(c for _, _, c, _ in aff_pairs) / nn
+        md = sum(d for _, _, _, d in aff_pairs) / nn
+        ax = sum((a - mx) * (c - mc) for a, _, c, _ in aff_pairs) / max(1e-6, sum((a - mx) ** 2 for a, _, _, _ in aff_pairs))
+        bx = mc - ax * mx
+        ay = sum((b - my) * (d - md) for _, b, _, d in aff_pairs) / max(1e-6, sum((b - my) ** 2 for _, b, _, _ in aff_pairs))
+        by = md - ay * my
+    else:
+        ax, bx, ay, by = 1.08728, -43.84, 1.08376, 88.35
+
+    place_map: dict[str, dict[str, Any]] = {}
+    def_spots_by_place: dict[str, str] = {}
+    for sp in (routes_out.get(def_rkey) or {}).get("spots") or []:
+        sid = str(sp.get("id") or "")
+        nm = str(sp.get("name") or "").strip()
+        pl_nm = str(sp.get("placeName") or "").strip()
+        if nm and nm not in def_spots_by_place:
+            def_spots_by_place[nm] = sid
+        if pl_nm and pl_nm not in def_spots_by_place:
+            def_spots_by_place[pl_nm] = sid
+
+    # 5.1) 先写入默认路线全部 283 个 ref pins（据点/小据点/迷宫/驿站/神殿/28关卡/采集点全覆盖）
+    for p in def_pins:
+        nm = str(p.get("n") or "").strip()
+        if not nm:
+            continue
+        px, py = round(float(p.get("x") or 0), 1), round(float(p.get("y") or 0), 1)
+        pid = str(p.get("id") or "").strip()
+        fk, furl = _resolve_fetop_url(def_rkey, pid, nm)
+        st_info = _nearest_station(px, py, def_stations)
+        rec = {
+            "name": nm,
+            "kind": str(p.get("t") or ""),
+            "x": px,
+            "y": py,
+            "region": _compass_region(px, py, def_cx, def_cy),
+            "nearestStation": st_info["name"] if st_info else "",
+            "feKey": fk,
+            "feMapUrl": furl,
+            "chapterNodeId": "",
+            "exploreSpotId": def_spots_by_place.get(nm, ""),
+        }
+        place_map.setdefault(nm, rec)
+
+    # 5.2) 合并章节规划节点（关联 chapterNodeId 并补充 碧晶洞穴 / 禊祭坛 等节点坐标与链接）
+    for nd in (chapter_plan or {}).get("mapNodes") or []:
+        nm = str(nd.get("name") or "").strip()
+        if not nm:
+            continue
+        if nm in place_map:
+            place_map[nm]["chapterNodeId"] = nd["id"]
+            if nd.get("feMapUrl"):
+                place_map[nm]["feMapUrl"] = nd["feMapUrl"]
+        else:
+            place_map[nm] = {
+                "name": nm,
+                "kind": str(nd.get("kind") or "关键点"),
+                "x": round(float(nd.get("x") or def_cx), 1),
+                "y": round(float(nd.get("y") or def_cy), 1),
+                "region": str(nd.get("region") or ""),
+                "nearestStation": str(nd.get("nearestStation") or ""),
+                "feKey": str(nd.get("feKey") or ""),
+                "feMapUrl": str(nd.get("feMapUrl") or ""),
+                "chapterNodeId": nd["id"],
+                "exploreSpotId": def_spots_by_place.get(nm, ""),
+            }
+
+    # 5.3) 补充 fetop 独有关键地标（帕恩朵拉鱼巢 / 希帕提娅 / 麦哲伦 / 托勒密 / 观日岭等若 ref 缺席）
+    extra_fetop_names = [
+        "帕恩朵拉鱼巢", "希帕提娅", "麦哲伦", "托勒密", "碧晶洞穴", "禊祭坛",
+        "塔尔伯斯南道", "塔尔伯斯北道", "欧加斯山道", "索鲁特南关", "索鲁特北关",
+        "雷里亚关", "姆斯特桥关", "里贝鲁塔斯关",
+    ]
+    for enm in extra_fetop_names:
+        if enm in place_map:
+            continue
+        # 若只是拼写别名（如 塔尔伯斯南道 <-> 塔尔博斯南道），直接复用精确 ref 坐标
+        alias_hit = None
+        for cand in _norm_place_spell(enm):
+            if cand in place_map:
+                alias_hit = place_map[cand]
+                break
+        if alias_hit:
+            place_map[enm] = {**alias_hit, "name": enm}
+            continue
+        # 否则从 fetop（迪线或救世篇）换算本地精确坐标
+        fp = None
+        src_ch = def_ch_jp
+        for (cid, _tail), p_obj in fetop_by_ch_pin.items():
+            if cid == def_ch_jp and str(p_obj.get("n") or "").strip() == enm:
+                fp = p_obj
+                src_ch = def_ch_jp
+                break
+        if not fp and enm in fetop_salv_pin:
+            fp = fetop_salv_pin[enm]
+            src_ch = "救世編"
+        if fp and fp.get("x") and fp.get("y"):
+            lx = round(ax * float(fp["x"]) + bx, 1)
+            ly = round(ay * float(fp["y"]) + by, 1)
+            fk = str(fp.get("k") or "")
+            fame_part = f"&fame={current_renown}" if isinstance(current_renown, int) and 1 <= current_renown <= 12 else ""
+            furl = f"https://fireemblem.top/maps?chapter={quote(src_ch, safe='')}{fame_part}&focus={quote(fk, safe='')}" if fk else ""
+            st_info = _nearest_station(lx, ly, def_stations)
+            place_map[enm] = {
+                "name": enm,
+                "kind": "地标",
+                "x": lx,
+                "y": ly,
+                "region": _compass_region(lx, ly, def_cx, def_cy),
+                "nearestStation": st_info["name"] if st_info else "",
+                "feKey": fk,
+                "feMapUrl": furl,
+                "chapterNodeId": "",
+                "exploreSpotId": def_spots_by_place.get(enm, ""),
+            }
+
+    place_index = sorted(place_map.values(), key=lambda r: r["name"])
+
     sidequests_data = build_sidequests_data(
         routes_out=routes_out,
         current_renown=current_renown,
         shot_key=shot_key,
+        place_index=place_index,
     )
 
     archive_guide: list[dict[str, Any]] = []
@@ -815,6 +1052,7 @@ def build_explore_plan(
         "arrows": ref.get("arrows") or [],
         "externalMaps": cfg.get("externalMaps") or [],
         "notes": cfg.get("notes") or [],
+        "placeIndex": place_index,
         "barterSummary": barter_summary,
         "archiveGuide": archive_guide,
         "chapterPlan": chapter_plan,

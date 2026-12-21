@@ -32,6 +32,7 @@ def build_sidequests_data(
     routes_out: dict[str, Any],
     current_renown: int | None = None,
     shot_key: str = "",
+    place_index: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     raw = _load_json(SIDEQUESTS_PATH)
     if not raw:
@@ -58,6 +59,16 @@ def build_sidequests_data(
         if pl and pl not in spot_by_place:
             spot_by_place[pl] = sid
 
+    coords_by_name: dict[str, tuple[float, float]] = {}
+    for pl_item in place_index or []:
+        nm = str(pl_item.get("name") or "").strip()
+        if nm and nm not in coords_by_name and pl_item.get("x") is not None and pl_item.get("y") is not None:
+            coords_by_name[nm] = (float(pl_item["x"]), float(pl_item["y"]))
+    for s in dt_spots:
+        nm = str(s.get("placeName") or s.get("name") or "").strip()
+        if nm and nm not in coords_by_name and s.get("x") is not None and s.get("y") is not None:
+            coords_by_name[nm] = (float(s["x"]), float(s["y"]))
+
     cur_renown = int(current_renown) if current_renown is not None else 7
     quests_enriched: list[dict[str, Any]] = []
 
@@ -65,6 +76,13 @@ def build_sidequests_data(
         item = dict(q)
         dest = str(item.get("dest") or "")
         item["exploreSpotId"] = spot_by_exact.get(dest) or spot_by_place.get(dest) or ""
+        if dest in coords_by_name:
+            item["destX"], item["destY"] = coords_by_name[dest]
+        elif dest:
+            for k, xy in coords_by_name.items():
+                if len(k) >= 2 and k in dest:
+                    item["destX"], item["destY"] = xy
+                    break
 
         # 名声是否达标
         req_r = item.get("renownReq")

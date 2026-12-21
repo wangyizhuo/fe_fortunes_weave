@@ -176,9 +176,12 @@
     render();
   }
 
-  function renderPinHoverCardHtml(sp, visited) {
+  function renderPinHoverCardHtml(sp, visited, exploreData) {
     const U = root.FE.utils;
-    const fwItemUrl = name => "https://fire-emblem-fw.site/map.html#q:" + encodeURIComponent(name);
+    const rk = sp.route || (exploreData && exploreData.defaultRoute) || "dietrich";
+    const fame = exploreData && exploreData.currentRenown;
+    const feMatUrl = name => EL.buildFetopMapUrl({ routeKey: rk, fame, query: name, scope: "current" });
+    const extSpotUrl = sp.feMapUrl || EL.buildFetopMapUrl({ routeKey: rk, fame, spotId: sp.fetopPinId || "", query: sp.name, scope: "all" });
     const items = sp.items || [];
     const itemsHtml = items.map(it => {
       const cls = it.tier === "P0" ? "t-P0" : (it.tier === "P1" ? "t-P1" : "t-P2");
@@ -186,7 +189,7 @@
         ? `<span class="exp-ex">⇄ ${U.esc(it.exchanges.map(e => `${e.reward}（${e.place}）`).join(" / "))}</span>`
         : "";
       const extMini = sp.type !== "商会" && sp.type !== "迷宫"
-        ? ` <a class="exp-ext-mini" href="${fwItemUrl(it.name)}" target="_blank" rel="noopener">外图↗</a>`
+        ? ` <a class="exp-ext-mini" href="${U.esc(feMatUrl(it.name))}" target="_blank" rel="noopener" title="在 fireemblem.top 交互地图搜索「${U.esc(it.name)}」">fireemblem.top↗</a>`
         : "";
       return `<div class="exph-item">
         <span class="exp-tier ${cls}">${U.esc(it.tier || "P2")}</span>
@@ -213,7 +216,7 @@
       <div class="exph-items">${itemsHtml}</div>
       <div class="exph-foot">
         <span>点击地图标记可固定到下方详情</span>
-        ${sp.fwMapUrl ? `<a class="exp-ext-mini" href="${U.esc(sp.fwMapUrl)}" target="_blank" rel="noopener">交互地图定位 ↗</a>` : ""}
+        ${extSpotUrl ? `<a class="exp-ext-mini" href="${U.esc(extSpotUrl)}" target="_blank" rel="noopener">交互地图定位（fireemblem.top）↗</a>` : ""}
       </div>`;
   }
 
@@ -285,7 +288,7 @@
       hoverAnchor = pinEl;
       const vis = !!(store.state.exploreVisited && store.state.exploreVisited[sp.id]);
       hoverEl.dataset.spotId = String(sp.id);
-      hoverEl.innerHTML = renderPinHoverCardHtml(sp, vis);
+      hoverEl.innerHTML = renderPinHoverCardHtml(sp, vis, getExploreData());
       hoverEl.hidden = false;
       positionHoverCard(pinEl);
     }

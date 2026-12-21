@@ -39,12 +39,23 @@ from scripts.classify_changes import classify_paths  # noqa: E402
 
 
 def discover_e2e_methods() -> list[str]:
-    """发现 tests.test_browser_e2e.TestBrowserE2E 下的全部测试方法名。"""
+    """发现 tests.test_browser_e2e.TestBrowserE2E 下的全部测试方法名（AST 静态解析，无需安装 Playwright）。"""
+    import ast
+
+    e2e_file = ROOT / "tests" / "test_browser_e2e.py"
+    if e2e_file.exists():
+        tree = ast.parse(e2e_file.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef) and node.name == "TestBrowserE2E":
+                names = [
+                    item.name
+                    for item in node.body
+                    if isinstance(item, ast.FunctionDef) and item.name.startswith("test_")
+                ]
+                if names:
+                    return sorted(names)
     suite = unittest.defaultTestLoader.loadTestsFromName("tests.test_browser_e2e.TestBrowserE2E")
-    names: list[str] = []
-    for t in suite:
-        names.append(t._testMethodName)
-    return sorted(names)
+    return sorted(t._testMethodName for t in suite)
 
 
 def detect_dirty_files() -> list[str]:

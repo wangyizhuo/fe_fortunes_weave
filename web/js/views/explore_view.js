@@ -71,12 +71,33 @@
     },
   ];
 
-  function fwItemUrl(name) {
-    return "https://fire-emblem-fw.site/map.html#q:" + encodeURIComponent(name);
+  function feItemUrl(name, routeKey, fame) {
+    return EL.buildFetopMapUrl({
+      routeKey: routeKey || "dietrich",
+      fame,
+      query: name,
+      scope: "current",
+    });
   }
 
-  function fwPlaceUrl(place) {
-    return "https://fire-emblem-fw.site/map.html#n:" + encodeURIComponent(place);
+  function fePlaceUrl(place, routeKey, fame) {
+    return EL.buildFetopMapUrl({
+      routeKey: routeKey || "dietrich",
+      fame,
+      query: place,
+      scope: "all",
+    });
+  }
+
+  function spotFeUrl(sp, routeKey, fame) {
+    if (sp && sp.feMapUrl) return sp.feMapUrl;
+    return EL.buildFetopMapUrl({
+      routeKey: (sp && sp.route) || routeKey || "dietrich",
+      fame,
+      spotId: (sp && sp.fetopPinId) || "",
+      query: (sp && (sp.placeName || sp.name)) || "",
+      scope: "all",
+    });
   }
 
   function renderSpotPinSvg(sp, selectedId, visited, showLabels) {
@@ -135,16 +156,17 @@
     </g>`;
   }
 
-  function renderSelectedCard(sp, visited, pendingConfirm) {
+  function renderSelectedCard(sp, visited, pendingConfirm, plReg, routeKey, fame) {
+    const PL = root.FE.placeLinksLogic;
     if (!sp) {
-      return `<div class="exp-detail empty">👆 点击地图上任意彩色标记（或下方清单/置换表任意地点），即可查看完整产出素材、优先级理由、最近驿站，并一键跳转 <code>fire-emblem-fw.site</code> 交互大地图定位。</div>`;
+      return `<div class="exp-detail empty">👆 点击地图上任意彩色标记（或下方清单/置换表任意地点），即可查看完整产出素材、优先级理由、最近驿站、本地局部缩略图，并一键跳转 <code>fireemblem.top</code> 交互大地图定位。</div>`;
     }
     const itemsHtml = (sp.items || []).map(it => {
       const exHtml = (it.exchanges || []).length
         ? ` <span class="exp-ex">⇄ ${U.esc(it.exchanges.map(e => `${e.reward}（${e.place}）`).join(" / "))}</span>`
         : "";
       const linkHtml = sp.type !== "商会" && sp.type !== "迷宫"
-        ? ` <a class="exp-ext-mini" href="${fwItemUrl(it.name)}" target="_blank" rel="noopener" title="在 fire-emblem-fw.site 搜索该素材全部产出点">外图搜素材↗</a>`
+        ? ` <a class="exp-ext-mini" href="${U.esc(feItemUrl(it.name, routeKey, fame))}" target="_blank" rel="noopener" title="在 fireemblem.top 交互地图搜索该素材全部产出点">fireemblem.top搜素材↗</a>`
         : "";
       return `<div class="exp-item-row">
         <span class="exp-tier t-${U.esc(it.tier)}">${U.esc(it.tier)}</span>
@@ -156,9 +178,24 @@
     }).join("");
     const isPending = pendingConfirm && pendingConfirm.kind === "explore-visit" && pendingConfirm.spotId === sp.id && pendingConfirm.scope === "detail";
     const checkedVal = isPending ? pendingConfirm.nextChecked : visited;
+    const extUrl = spotFeUrl(sp, routeKey, fame);
+    const thumbHtml = PL && Number.isFinite(Number(sp.x)) && Number.isFinite(Number(sp.y))
+      ? PL.renderLocalThumbButton(plReg, {
+          name: sp.name,
+          x: sp.x,
+          y: sp.y,
+          kind: sp.type,
+          region: sp.region || "",
+          nearestStation: sp.nearestStation || "",
+          feMapUrl: extUrl,
+          exploreSpotId: sp.id,
+          chapterNodeId: "",
+        }, { width: 82, height: 56, scope: "explore", className: "exp-det-thumb" })
+      : "";
 
     return `<div class="exp-detail active">
       <div class="exp-det-head">
+        ${thumbHtml}
         <span class="exp-rank-big t-${U.esc(sp.priority)}">#${sp.rank}</span>
         <span class="exp-tier t-${U.esc(sp.priority)}">${U.esc(sp.priority)}</span>
         <span class="cat-pill">${U.esc(sp.type)}</span>
@@ -167,7 +204,7 @@
         <span class="r">
           <label class="chk"><input type="checkbox" data-exp-visit="${U.esc(sp.id)}" data-visit-scope="detail"${checkedVal ? " checked" : ""}> 已采集</label>
           ${isPending ? `<span class="confirm-inline"><button type="button" class="btn pri" data-confirm-ok>✓ 确认</button><button type="button" class="btn ghost" data-confirm-cancel>取消</button></span>` : ""}
-          <a class="btn pri" href="${U.esc(sp.fwMapUrl)}" target="_blank" rel="noopener" title="在 fire-emblem-fw.site 交互地图定位该点位">交互地图定位 ↗</a>
+          <a class="btn pri" href="${U.esc(extUrl)}" target="_blank" rel="noopener" title="在 fireemblem.top 交互地图定位该点位">fireemblem.top 定位 ↗</a>
           <button type="button" class="btn ghost" data-exp-focus="${U.esc(sp.id)}">地图居中</button>
         </span>
       </div>
@@ -189,14 +226,31 @@
     return spotsByMat;
   }
 
-  function renderPlaceJumpHtml(allSpots, place) {
+  function renderPlaceJumpHtml(allSpots, place, plReg, routeKey, fame) {
+    const PL = root.FE.placeLinksLogic;
     const sp = EL.findSpotByPlace(allSpots, place, true);
-    if (!sp) return `<span class="hint">${U.esc(place || "—")}</span>`;
-    const extUrl = sp.fwMapUrl || fwPlaceUrl(place);
-    return `<button type="button" class="exp-place-btn" data-exp-focus="${U.esc(sp.id)}" title="点击在本站地图居中并选中「${U.esc(sp.name)}」">📍 ${U.esc(place)}</button> <a class="exp-ext-mini" href="${U.esc(extUrl)}" target="_blank" rel="noopener" title="在 fire-emblem-fw.site 交互地图定位「${U.esc(place)}」">外图↗</a>`;
+    if (!sp) {
+      const regPlace = PL && plReg ? PL.resolvePlace(plReg, place) : null;
+      if (regPlace) return PL.renderPlaceChipHtml(plReg, regPlace, place, { scope: "explore" });
+      return `<span class="hint">${U.esc(place || "—")}</span>`;
+    }
+    const extUrl = spotFeUrl(sp, routeKey, fame);
+    let miniThumb = "";
+    if (PL && Number.isFinite(Number(sp.x)) && Number.isFinite(Number(sp.y))) {
+      const crop = PL.computeMapThumbCrop(sp.x, sp.y, {
+        mapWidth: (plReg && plReg.mapWidth) || 3328,
+        mapHeight: (plReg && plReg.mapHeight) || 2560,
+        width: 24,
+        height: 16,
+        cropWidth: 720,
+      });
+      const mapImg = (plReg && plReg.mapImage) || "./assets/world_map.jpg";
+      miniThumb = `<span class="pl-mini-thumb" style="width:24px;height:16px;background-image:url('${U.esc(mapImg)}');background-size:${crop.bgWidth}px ${crop.bgHeight}px;background-position:${crop.bgPosX}px ${crop.bgPosY}px" aria-hidden="true"><i class="pl-dot" style="left:${crop.dotX}px;top:${crop.dotY}px"></i></span>`;
+    }
+    return `<span class="pl-ref pl-ref-spot" data-pl-name="${U.esc(sp.name)}" data-pl-x="${U.esc(String(sp.x))}" data-pl-y="${U.esc(String(sp.y))}" data-pl-spot="${U.esc(sp.id)}" data-pl-fe="${U.esc(extUrl)}" data-pl-kind="${U.esc(sp.type || "")}" data-pl-region="${U.esc(sp.region || "")}" data-pl-stn="${U.esc(sp.nearestStation || "")}" data-pl-scope="explore"><button type="button" class="exp-place-btn" data-exp-focus="${U.esc(sp.id)}" title="点击在本站地图居中并选中「${U.esc(sp.name)}」｜悬停查看高清局部缩略图">${miniThumb}📍 ${U.esc(place)}</button><a class="exp-ext-mini" href="${U.esc(extUrl)}" target="_blank" rel="noopener" title="在 fireemblem.top 交互地图定位「${U.esc(place)}」">外图↗</a></span>`;
   }
 
-  function renderQuickActionStrip(bs, query, allSpots, routeKey) {
+  function renderQuickActionStrip(bs, query, allSpots, routeKey, plReg, fame) {
     if (!bs || !bs.entries || !bs.entries.length) return "";
     const spotsByMat = buildSpotsByMat(allSpots);
     const mats = bs.materials || [];
@@ -209,7 +263,7 @@
           <span class="exp-ready-tag">✅ 现可直接兑换（材料已够）</span>
           <div class="exp-ready-list">${readyNow.map(e => {
             const costStr = (e.cost || []).map(c => `${c.mat} ${c.have}/${c.qty}`).join(" + ");
-            return `<span class="exp-ready-item"><span class="exp-tier t-${U.esc(e.priority)}">${U.esc(e.priority)}</span> <b>${U.esc(e.item)}</b>（${U.esc(costStr)}）@ ${renderPlaceJumpHtml(allSpots, e.place)}</span>`;
+            return `<span class="exp-ready-item"><span class="exp-tier t-${U.esc(e.priority)}">${U.esc(e.priority)}</span> <b>${U.esc(e.item)}</b>（${U.esc(costStr)}）@ ${renderPlaceJumpHtml(allSpots, e.place, plReg, routeKey, fame)}</span>`;
           }).join("")}</div>
         </div>`
       : "";
@@ -242,8 +296,10 @@
     </section>`;
   }
 
-  function renderBarterBoard(bs, query, allSpots, state, routeKey) {
+  function renderBarterBoard(bs, query, allSpots, state, routeKey, plReg, fame) {
     if (!bs || !bs.entries || !bs.entries.length) return "";
+    const PL = root.FE.placeLinksLogic;
+    const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "explore" }) : U.esc(txt));
     const mats = bs.materials || [];
     const curQ = String(query || "").trim();
     const spotsByMat = buildSpotsByMat(allSpots);
@@ -274,24 +330,37 @@
       const usesHtml = (m.uses || []).map(u => {
         const pBadge = `<span class="exp-tier t-${U.esc(u.priority)}">${U.esc(u.priority)}</span>`;
         const wBadge = u.weaponTier ? ` <span class="ctier ctier-${U.esc(u.weaponTier)}">${U.esc(u.weaponTier)}</span>` : "";
-        return `<div class="exp-use-line">${pBadge}${wBadge} <b>${U.esc(u.item)}</b> ×${u.qty} <span class="hint">@</span> ${renderPlaceJumpHtml(allSpots, u.place)}</div>`;
+        return `<div class="exp-use-line">${pBadge}${wBadge} <b>${U.esc(u.item)}</b> ×${u.qty} <span class="hint">@</span> ${renderPlaceJumpHtml(allSpots, u.place, plReg, routeKey, fame)}</div>`;
       }).join("") || `<span class="hint">—</span>`;
 
       const spotHits = spotsByMat.get(m.material) || [];
-      const spotBtns = spotHits.slice(0, 6).map(sp =>
-        `<button type="button" class="exp-spot-chip${curQ === m.material ? " on" : ""}" data-exp-focus="${U.esc(sp.id)}" title="点击在上方地图居中并选中「${U.esc(sp.name)}」">📍 #${sp.rank} ${U.esc(sp.name)}</button>`
-      ).join("");
+      const spotBtns = spotHits.slice(0, 6).map(sp => {
+        const extUrl = spotFeUrl(sp, routeKey, fame);
+        let miniThumb = "";
+        if (PL && Number.isFinite(Number(sp.x)) && Number.isFinite(Number(sp.y))) {
+          const crop = PL.computeMapThumbCrop(sp.x, sp.y, {
+            mapWidth: (plReg && plReg.mapWidth) || 3328,
+            mapHeight: (plReg && plReg.mapHeight) || 2560,
+            width: 22,
+            height: 15,
+            cropWidth: 720,
+          });
+          const mapImg = (plReg && plReg.mapImage) || "./assets/world_map.jpg";
+          miniThumb = `<span class="pl-mini-thumb" style="width:22px;height:15px;background-image:url('${U.esc(mapImg)}');background-size:${crop.bgWidth}px ${crop.bgHeight}px;background-position:${crop.bgPosX}px ${crop.bgPosY}px" aria-hidden="true"><i class="pl-dot" style="left:${crop.dotX}px;top:${crop.dotY}px"></i></span>`;
+        }
+        return `<span class="pl-ref pl-ref-spot" data-pl-name="${U.esc(sp.name)}" data-pl-x="${U.esc(String(sp.x))}" data-pl-y="${U.esc(String(sp.y))}" data-pl-spot="${U.esc(sp.id)}" data-pl-fe="${U.esc(extUrl)}" data-pl-kind="${U.esc(sp.type || "")}" data-pl-region="${U.esc(sp.region || "")}" data-pl-stn="${U.esc(sp.nearestStation || "")}" data-pl-scope="explore"><button type="button" class="exp-spot-chip${curQ === m.material ? " on" : ""}" data-exp-focus="${U.esc(sp.id)}" title="点击在上方地图居中并选中「${U.esc(sp.name)}」｜悬停看缩略图">${miniThumb}#${sp.rank} ${U.esc(sp.name)}</button><a class="pl-ext" href="${U.esc(extUrl)}" target="_blank" rel="noopener" title="在 fireemblem.top 定位「${U.esc(sp.name)}」">↗</a></span>`;
+      }).join("");
       const moreSpots = spotHits.length > 6
         ? ` <button type="button" class="exp-spot-chip" data-exp-mat="${U.esc(m.material)}">地图筛全 ${spotHits.length} 处…</button>`
         : "";
-      const buyHtml = m.buyNote ? `<div class="hint" style="margin-top:3px">💡 ${U.esc(m.buyNote)}</div>` : "";
+      const buyHtml = m.buyNote ? `<div class="hint" style="margin-top:3px">💡 ${lp(m.buyNote)}</div>` : "";
       const noSpotHint = !spotHits.length ? `<span class="hint">${m.buyNote ? "直接商会/商人获取" : "非本线采集点（外图搜素材将切其他主角线）"}</span>` : "";
 
       return `<tr class="${isP0Lack ? "exp-gap-p0" : isP1Lack ? "exp-gap-p1" : ""}">
         <td>${badge}</td>
         <td>
           <button type="button" class="exp-mat-link" data-exp-mat="${U.esc(m.material)}" title="点击在本站地图只筛选「${U.esc(m.material)}」产出点"><b>${U.esc(m.material)}</b></button>
-          <div style="margin-top:3px"><a class="exp-ext-mini" href="${U.esc(fwItemUrl(m.material))}" target="_blank" rel="noopener" title="在 fire-emblem-fw.site 交互地图搜索「${U.esc(m.material)}」全部产出点">🗺 外图搜素材↗</a></div>
+          <div style="margin-top:3px"><a class="exp-ext-mini" href="${U.esc(feItemUrl(m.material, routeKey, fame))}" target="_blank" rel="noopener" title="在 fireemblem.top 交互地图搜索「${U.esc(m.material)}」全部产出点">🗺 fireemblem.top搜素材↗</a></div>
         </td>
         <td class="n">
           <b>现有 ${m.have}</b>${creditHtml}<br>
@@ -346,11 +415,11 @@
       return `<tr class="${e.done ? "exp-row vis" : ""}">
         <td>${e.done ? `<span class="cat-pill">已换</span>` : `<span class="exp-tier ${pCls}">${U.esc(e.priority)}</span>`} ${chgBadge}</td>
         <td>${wBadge}<b>${U.esc(e.item)}</b> <span class="hint">${U.esc(e.type)}</span>${wikiHtml}</td>
-        <td>${renderPlaceJumpHtml(allSpots, e.place)}</td>
+        <td>${renderPlaceJumpHtml(allSpots, e.place, plReg, routeKey, fame)}</td>
         <td>${U.esc(costStr)}</td>
         <td><b>${U.esc(e.lackText)}</b></td>
         <td>${renderRouteAvailPills(e.routeAvailability)}</td>
-        <td class="hint">${U.esc(e.note)}</td>
+        <td class="hint">${lp(e.note)}</td>
       </tr>`;
     }).join("");
 
@@ -379,7 +448,7 @@
                 <th>采集材料（点此筛图）</th>
                 <th class="n">现有 / 需要</th>
                 <th>要换什么（优先级 · 数量 @ 兑换地点）</th>
-                <th>去哪里探索 / 下一步（点地名直达地图）</th>
+                <th>去哪里探索 / 下一步（带缩略图 · 点地名直达地图）</th>
               </tr>
             </thead>
             <tbody>${matGapRows}</tbody>
@@ -398,7 +467,9 @@
     </section>`;
   }
 
-  function renderArchiveGuideSection(data, routeKey, allSpots, state) {
+  function renderArchiveGuideSection(data, routeKey, allSpots, state, plReg, fame) {
+    const PL = root.FE.placeLinksLogic;
+    const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "explore" }) : U.esc(txt));
     const list = (data && data.archiveGuide) || [];
     if (!list.length) return "";
     const ROUTE_COLS = [
@@ -410,11 +481,11 @@
     const rows = list.map(ag => {
       const costText = (ag.barterCost || []).map(c => `${c.mat}×${c.qty}`).join(" + ");
       const barterCell = ag.barterPlace
-        ? `${renderPlaceJumpHtml(allSpots, ag.barterPlace)}<div class="hint">${U.esc(costText)}</div>`
+        ? `${renderPlaceJumpHtml(allSpots, ag.barterPlace, plReg, routeKey, fame)}<div class="hint">${U.esc(costText)}</div>`
         : `<span class="hint">无商会兑换</span>`;
       const dungeonCell = ag.dungeonPlace
-        ? `${renderPlaceJumpHtml(allSpots, ag.dungeonPlace)}<div class="hint">第${U.esc(ag.dungeonPart)}部 · Lv${U.esc(ag.dungeonLv)}</div>`
-        : `<span class="hint">${ag.id === "book_fimbul" ? "茱拉神殿神官事件" : "暂无第1部迷宫"}</span>`;
+        ? `${renderPlaceJumpHtml(allSpots, ag.dungeonPlace, plReg, routeKey, fame)}<div class="hint">第${U.esc(ag.dungeonPart)}部 · Lv${U.esc(ag.dungeonLv)}</div>`
+        : `<span class="hint">${ag.id === "book_fimbul" ? lp("茱拉神殿神官事件") : "暂无第1部迷宫"}</span>`;
       const routeCells = ROUTE_COLS.map(([rk, rname]) => {
         const rm = (ag.routes && ag.routes[rk]) || {};
         const viaTxt = (rm.via || []).join("+") || "暂不可达";
@@ -423,7 +494,7 @@
         const curBadge = rk === routeKey ? " cur" : "";
         return `<td>
           <span class="exp-route-pill ${cls}${curBadge}" title="${U.esc(rname)}：${U.esc(rm.summary || "")}">${icon} ${U.esc(viaTxt)}</span>
-          <div class="hint exp-arch-sum">${U.esc(rm.summary || "")}</div>
+          <div class="hint exp-arch-sum">${lp(rm.summary || "")}</div>
         </td>`;
       }).join("");
       return `<tr>
@@ -447,7 +518,7 @@
         </span>
       </div></div>
       <div class="sec">
-        <p class="hint" style="margin:0 0 8px">帝都范达尔商会 <b>档案Γ（死神Γ）</b>、<b>档案B（史莱姆B）</b> 与迷宫/剧情档案（<b>档案Z / 档案Θ / 档案T / 阿格尼亚之书 / 芬布尔之书</b>）已全部升为 <b>P0</b>；当前高亮列为 <b>${U.esc((data.routes && data.routes[routeKey] && data.routes[routeKey].name) || routeKey)}</b>，点地名即可在地图定位。</p>
+        <p class="hint" style="margin:0 0 8px">帝都范达尔商会 <b>档案Γ（死神Γ）</b>、<b>档案B（史莱姆B）</b> 与迷宫/剧情档案（<b>档案Z / 档案Θ / 档案T / 阿格尼亚之书 / 芬布尔之书</b>）已全部升为 <b>P0</b>；当前高亮列为 <b>${U.esc((data.routes && data.routes[routeKey] && data.routes[routeKey].name) || routeKey)}</b>，点地名即可在本站地图定位或直达 <code>fireemblem.top</code>。</p>
         <div class="scroll">
           <table class="exp-tbl exp-arch-tbl">
             <thead>
@@ -468,9 +539,13 @@
 
   function renderExploreView(data, state) {
     if (!data) return `<p class="lede">探索规划数据加载中…</p>`;
+    const PL = root.FE.placeLinksLogic;
     const routeKey = state.exploreRoute || data.defaultRoute || "dietrich";
     const routeObj = (data.routes && data.routes[routeKey]) || Object.values(data.routes || {})[0];
     if (!routeObj) return `<p class="lede">未找到探索路线数据。</p>`;
+    const fame = data.currentRenown;
+    const plReg = PL ? PL.buildPlaceRegistry(data, routeKey) : null;
+    const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "explore" }) : U.esc(txt));
 
     const visitedMap = state.exploreVisited || {};
     const priorities = state.explorePriorities || ["P0"];
@@ -580,22 +655,52 @@
     });
     const pinsSvg = drawOrder.map(sp => renderSpotPinSvg(sp, selId, !!visitedMap[sp.id], showLabels)).join("");
 
+    // 通用地点定位高亮标（用户点击任意行内关卡/城镇/驿站本地链接时高亮其精确坐标）
+    const fp = state.exploreFocusPlace;
+    const focusBeaconSvg = fp && Number.isFinite(Number(fp.x)) && Number.isFinite(Number(fp.y))
+      ? `<g class="pl-focus-beacon" transform="translate(${fp.x},${fp.y})" pointer-events="none">
+          <circle class="exp-pulse" r="44" fill="none" stroke="#facc15" stroke-width="6"/>
+          <circle r="18" fill="#ef4444" stroke="#ffffff" stroke-width="4"/>
+          <rect x="24" y="-18" width="${Math.max(120, String(fp.name || "").length * 19 + 28)}" height="36" rx="8" fill="rgba(15,23,42,0.95)" stroke="#facc15" stroke-width="3"/>
+          <text x="36" y="6" fill="#fef08a" font-size="18" font-weight="800">📍 ${U.esc(fp.name)}</text>
+        </g>`
+      : "";
+
     // 6) 下方按优先级排序的探索路线清单表
     const tableRows = filtered.map(sp => {
       const vis = !!visitedMap[sp.id];
       const isSel = sp.id === selId;
+      const extUrl = spotFeUrl(sp, routeKey, fame);
       const chips = (sp.items || []).slice(0, 7).map(it => {
         const cls = it.tier === "P0" ? "t-P0" : (it.tier === "P1" ? "t-P1" : "t-P2");
         const ex = (it.exchanges || []).length ? `→${it.exchanges[0].reward}` : (it.tag ? `·${it.tag}` : "");
         return `<span class="exp-ichip ${cls}" title="${U.esc(it.reason || it.name)}">${U.esc(it.name)}${ex ? `<small>${U.esc(ex)}</small>` : ""}</span>`;
       }).join("");
       const moreCnt = (sp.items || []).length > 7 ? ` <span class="hint">+${sp.items.length - 7}</span>` : "";
+      const rowThumb = PL && Number.isFinite(Number(sp.x)) && Number.isFinite(Number(sp.y))
+        ? PL.renderLocalThumbButton(plReg, {
+            name: sp.name,
+            x: sp.x,
+            y: sp.y,
+            kind: sp.type,
+            region: sp.region || "",
+            nearestStation: sp.nearestStation || "",
+            feMapUrl: extUrl,
+            exploreSpotId: sp.id,
+            chapterNodeId: "",
+          }, { width: 52, height: 36, scope: "explore", className: "exp-row-thumb" })
+        : "";
       return `<tr class="exp-row${isSel ? " on" : ""}${vis ? " vis" : ""}" data-exp-row="${U.esc(sp.id)}">
         <td class="n"><b>#${sp.rank}</b></td>
         <td><span class="exp-tier t-${U.esc(sp.priority)}">${U.esc(sp.priority)}</span></td>
         <td>
-          <b>${U.esc(sp.name)}</b>
-          <div class="hint">${U.esc(sp.region || "")}${sp.nearestStation ? ` · 近 ${U.esc(sp.nearestStation)}` : ""}${sp.lv ? ` · 推荐 Lv${sp.lv}` : ""}</div>
+          <div class="exp-row-pl">
+            ${rowThumb}
+            <div>
+              <b>${U.esc(sp.name)}</b>
+              <div class="hint">${U.esc(sp.region || "")}${sp.nearestStation ? ` · 近 ${U.esc(sp.nearestStation)}` : ""}${sp.lv ? ` · 推荐 Lv${sp.lv}` : ""}</div>
+            </div>
+          </div>
         </td>
         <td><span class="cat-pill">${U.esc(sp.type)}</span></td>
         <td><div class="exp-chips">${chips}${moreCnt}</div></td>
@@ -611,11 +716,12 @@
         </td>
         <td style="white-space:nowrap">
           <button type="button" class="btn ghost" data-exp-focus="${U.esc(sp.id)}">本站定位</button>
-          <a class="btn ghost" href="${U.esc(sp.fwMapUrl)}" target="_blank" rel="noopener" title="在 fire-emblem-fw.site 交互地图定位该地点">外图↗</a>
+          <a class="btn ghost" href="${U.esc(extUrl)}" target="_blank" rel="noopener" title="在 fireemblem.top 交互地图定位该地点">fireemblem.top↗</a>
         </td>
       </tr>`;
     }).join("");
 
+    const topFetopUrl = EL.buildFetopMapUrl({ routeKey, fame });
     const extLinks = (data.externalMaps || []).slice(1).map(m =>
       `<a class="btn ghost" href="${U.esc(m.url)}" target="_blank" rel="noopener">${U.esc(m.name)} ↗</a>`
     ).join(" ");
@@ -641,7 +747,7 @@
       ? `<div class="chp-link-banner">
           <div>
             <b>📌 当前章节具体规划：${U.esc(chp.routeName)} · ${U.esc(chp.part)} ${U.esc(chp.title)}（${U.esc(chp.dateRange)}，${U.esc(chp.freeTurns)} 回合）</b>
-            <div class="hint">含分阶段互动路线地图 + 日历必标日期 + 外传 / 招募 / 支线 / 挑战状文字版清单</div>
+            <div class="hint">含分阶段互动路线地图 + 日历必标日期 + 外传 / 招募 / 支线 / 挑战状文字版清单（全地点带本地缩略图与 fireemblem.top 外链）</div>
           </div>
           <a class="btn pri" href="#chapter">打开当前章节规划（文字版 + 地图版）→</a>
         </div>`
@@ -649,7 +755,7 @@
 
     return `
       ${chpBanner}
-      <p class="lede">在本站高清大地图上叠加<b>P0 必抢孤品 → P1 强力兑换/矿 → P2 常规食材</b>标记（在地图内双指捏合 / Ctrl+滚轮 / 双击 / ＋－按钮<b>仅缩放地图、不缩放整页</b>，普通滚轮正常滚页）；<b>鼠标悬停地图数字标记即可直接展开与下方表格一致的详情卡片</b>，点击可固定到下方并支持外链 <code>fire-emblem-fw.site</code> 路线锁定点位（<code>#&lt;route&gt;:&lt;id&gt;</code>）与离线导出（当前名声 Lv${U.esc(data.currentRenown || "?")}）。</p>
+      <p class="lede">在本站高清大地图上叠加<b>P0 必抢孤品 → P1 强力兑换/矿 → P2 常规食材</b>标记（在地图内双指捏合 / Ctrl+滚轮 / 双击 / ＋－按钮<b>仅缩放地图、不缩放整页</b>，普通滚轮正常滚页）；<b>所有地点均带本地局部地图缩略图（悬停放大预览）</b>，点击可在本站地图居中并支持外链 <code>fireemblem.top/maps</code> 精准点位定位与离线导出（当前名声 Lv${U.esc(data.currentRenown || "?")}）。</p>
 
       <section class="alerts exp-ctrl">
         <div class="sk-filter-row"><span class="sk-flbl">主角路线</span><div class="pills">${routeBtns}</div></div>
@@ -657,7 +763,7 @@
         <div class="sk-filter-row"><span class="sk-flbl">优先级</span><div class="skill-cbs">${tierChecks}</div></div>
         <div class="sk-filter-row"><span class="sk-flbl">点位类型</span><div class="skill-cbs">${typeChecks}</div></div>
         <div class="toolbar" style="margin:6px 0 0">
-          <input type="search" id="expSearch" data-exp-q value="${U.esc(query)}" placeholder="搜地名、素材（尤那魅 / 挪亚果 / 恩黎艾特 / 亚尔玛梅托 / 奥利哈钢）或目标（雷电剑 / 伏力萨 / 屠马弓 / 指南书）…">
+          <input type="search" id="expSearch" data-exp-q value="${U.esc(query)}" placeholder="搜地名、素材（尤那魅 / 挪亚果 / 佳兰 / 炼狱草 / 奥利哈钢）或目标（雷电剑 / 伏力萨 / 档案Γ / 指南书）…">
           <label class="chk"><input type="checkbox" data-exp-opt="onlyBarterLack"${onlyBarterLack ? " checked" : ""}> 只看商会实测缺口</label>
           <label class="chk"><input type="checkbox" data-exp-opt="onlyArchives"${onlyArchives ? " checked" : ""}> 只看档案相关点位</label>
           <label class="chk"><input type="checkbox" data-exp-opt="labels"${showLabels ? " checked" : ""}> 常驻醒目标签</label>
@@ -667,16 +773,15 @@
           <span class="meta">当前地图显示 <b>${sum.total}</b> 处（🔴P0 ${sum.byTier.P0} · 🟠P1 ${sum.byTier.P1} · 🔵P2 ${sum.byTier.P2}｜已采 ${sum.visited}/${sum.total}）</span>
         </div>
         <div class="exp-actions">
-          <a class="btn pri" href="https://fire-emblem-fw.site/map.html" target="_blank" rel="noopener">🗺 打开交互世界地图（fire-emblem-fw.site）↗</a>
+          <a class="btn pri" href="${U.esc(topFetopUrl)}" target="_blank" rel="noopener">🗺 打开交互世界地图（fireemblem.top）↗</a>
           <button type="button" class="btn" data-exp-png>📥 下载高清标记地图 PNG</button>
           <button type="button" class="btn" data-exp-html>📄 下载独立标记地图 HTML</button>
-          <button type="button" class="btn" data-exp-fwcopy>📋 复制 fire-emblem-fw.site 收集清单同步脚本</button>
           ${extLinks}
         </div>
         ${feedback}
       </section>
 
-      ${renderQuickActionStrip(data.barterSummary, query, allSpots, routeKey)}
+      ${renderQuickActionStrip(data.barterSummary, query, allSpots, routeKey, plReg, fame)}
 
       <section class="exp-stage">
         <div class="exp-hud">
@@ -705,30 +810,31 @@
             <g class="exp-hubs">${hubsSvg}</g>
             <g class="exp-stations">${stationsSvg}</g>
             <g class="exp-pins">${pinsSvg}</g>
+            ${focusBeaconSvg}
           </svg>
         </div>
-        ${renderSelectedCard(selectedSpot, !!(selectedSpot && visitedMap[selectedSpot.id]), state.pendingConfirm)}
+        ${renderSelectedCard(selectedSpot, !!(selectedSpot && visitedMap[selectedSpot.id]), state.pendingConfirm, plReg, routeKey, fame)}
       </section>
 
-      ${renderBarterBoard(data.barterSummary, query, allSpots, state, routeKey)}
+      ${renderBarterBoard(data.barterSummary, query, allSpots, state, routeKey, plReg, fame)}
 
-      ${renderArchiveGuideSection(data, routeKey, allSpots, state)}
+      ${renderArchiveGuideSection(data, routeKey, allSpots, state, plReg, fame)}
 
       <section class="card" style="margin-top:12px" data-cmt-target="explore:spots:${U.esc(routeKey)}" data-cmt-label="探索规划 · ${U.esc(routeObj.name)}优先级清单">
         <div class="ch"><div class="ct">
           <h3>${U.esc(routeObj.name)} · 按采集优先级排序清单（共 ${filtered.length} 处）</h3>
-          <span class="r"><span class="hint">点击任意行可在上方地图立刻高亮定位 · 已采进度保存在当前浏览器</span> ${root.FE.ui && root.FE.ui.planMode ? root.FE.ui.planMode.renderCommentBtn(state, `explore:spots:${routeKey}`, `探索规划 · ${routeObj.name}优先级清单`, { compact: true }) : ""}</span>
+          <span class="r"><span class="hint">点击任意行或缩略图可在上方地图立刻高亮定位 · 已采进度保存在当前浏览器</span> ${root.FE.ui && root.FE.ui.planMode ? root.FE.ui.planMode.renderCommentBtn(state, `explore:spots:${routeKey}`, `探索规划 · ${routeObj.name}优先级清单`, { compact: true }) : ""}</span>
         </div></div>
         <div class="sec">
           ${filtered.length ? `<div class="scroll"><table class="exp-tbl">
-            <thead><tr><th>#</th><th>优先级</th><th>地点与最近驿站</th><th>类型</th><th>核心产出与兑换用途</th><th>进度</th><th>定位</th></tr></thead>
+            <thead><tr><th>#</th><th>优先级</th><th>地点与本地缩略图</th><th>类型</th><th>核心产出与兑换用途</th><th>进度</th><th>定位</th></tr></thead>
             <tbody>${tableRows}</tbody>
           </table></div>` : emptySpotMsg}
         </div>
       </section>
 
       <section class="alerts" style="margin-top:12px">
-        <p class="hint" style="margin:0;line-height:1.65"><b>说明：</b>${(data.notes || []).map(n => U.esc(n)).join("<br>")}</p>
+        <p class="hint" style="margin:0;line-height:1.65"><b>说明：</b>${(data.notes || []).map(n => lp(n)).join("<br>")}</p>
       </section>
     `;
   }

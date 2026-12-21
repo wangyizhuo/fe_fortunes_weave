@@ -477,7 +477,22 @@ class TestExploreModule(unittest.TestCase):
         # 巨人戒指已换完且辉光鱼 2/1 已够招募妮涅，布隆提斯湖保持 P2
         self.assertEqual(by_name["布隆提斯湖"]["priority"], "P2")
         self.assertTrue(by_name["亚特拉山顶"]["nearestStation"])
-        self.assertTrue(by_name["亚特拉山顶"]["fwMapUrl"].startswith("https://fire-emblem-fw.site/map.html#dietrich:"))
+        self.assertTrue(
+            by_name["亚特拉山顶"]["feMapUrl"].startswith("https://fireemblem.top/maps?chapter="),
+            f"探索点位外链应指向 fireemblem.top/maps: {by_name['亚特拉山顶'].get('feMapUrl')}",
+        )
+        self.assertTrue(
+            all("fire-emblem-fw.site/map.html" not in str(s.get("feMapUrl") or "") and "fwMapUrl" not in s for s in dt["spots"]),
+            "探索点位不得残留 fire-emblem-fw.site 地图链接",
+        )
+        pi = d.get("placeIndex") or []
+        self.assertGreaterEqual(len(pi), 280, "placeIndex 应覆盖全图 280+ 地标供描述自动双链与缩略图使用")
+        pi_by_name = {p["name"]: p for p in pi}
+        for must_pl in ("帝都鞑古席翁", "马兹神殿 主殿", "费扎恩关", "后山道", "奥加斯山道", "不归之森", "拜纳绿洲", "塔尔伯斯南道", "凯隆站", "碧晶洞穴", "巨人之丘", "封咒祭坛", "乌尔卡站"):
+            self.assertIn(must_pl, pi_by_name, f"placeIndex 缺失关键地点: {must_pl}")
+            self.assertGreater(pi_by_name[must_pl]["x"], 0)
+            self.assertGreater(pi_by_name[must_pl]["y"], 0)
+            self.assertTrue(pi_by_name[must_pl]["feMapUrl"].startswith("https://fireemblem.top/maps"))
 
         # 验证当前章节具体规划（文字版 + 地图版）数据完整性、实时招募联动与零日文假名展示文案
         import re as _re
@@ -488,6 +503,10 @@ class TestExploreModule(unittest.TestCase):
         self.assertGreaterEqual(len(cp["routeSegments"]), 17)
         self.assertGreaterEqual(len(cp.get("trips") or []), 7)
         self.assertEqual(sum(int(t.get("estTurns") or 0) for t in cp["trips"]), cp["freeTurns"])
+        t1 = next(t for t in cp["trips"] if t["id"] == "trip_1_west")
+        t1_txt = json.dumps(t1, ensure_ascii=False)
+        for jl_spot in ("后山道", "奥加斯山道", "不归之森", "拜纳绿洲"):
+            self.assertIn(jl_spot, t1_txt, f"第 1 趟应顺路涵盖马兹主殿南侧佳兰点与沙漠开路: {jl_spot}")
         self.assertTrue(all(s.get("travelMode") in ("teleport", "carriage", "walk") and s.get("tripId") for s in cp["routeSegments"]))
         self.assertIsNone(
             _re.search(r"神道之门\s*[→\->传]+\s*(卡拉|芙托娜|柯雷尔|茱拉|史米尔诺斯|欧若拉)", json.dumps(cp, ensure_ascii=False)),

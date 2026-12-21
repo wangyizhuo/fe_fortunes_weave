@@ -417,6 +417,15 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertTrue(stored_chp, "章节清单勾选应持久化到 localStorage")
         page.locator('input[data-chp-done="quest:q_god_food"]').uncheck()
         page.wait_for_timeout(20)
+        # 校验 #chapter 描述内所有地点均带本地缩略图 + fireemblem.top 外链 + 点击非节点地点（如「后山道」）在本地大地图精准打点居中
+        self.assertEqual(page.locator('a[href^="https://fire-emblem-fw.site/map.html"]').count(), 0)
+        self.assertGreaterEqual(page.locator('#sec-chapter-text .pl-mini-thumb').count(), 25, "章节描述应为提及的所有地点渲染本地地图微缩略图")
+        self.assertGreaterEqual(page.locator('#sec-chapter-text .pl-ext[href^="https://fireemblem.top/maps"]').count(), 25, "章节描述应为提及的所有地点渲染 fireemblem.top 外链")
+        self.assertGreaterEqual(page.locator('.chp-step-thumb').count(), 10, "分趟步骤应渲染本地地图缩略图")
+        page.locator('#sec-chapter-text .pl-ref[data-pl-name="后山道"] .pl-loc-btn').first.click()
+        page.wait_for_timeout(20)
+        self.assertEqual(page.locator('#chMapSvg .pl-focus-beacon').count(), 1, "点击描述内非节点地点「后山道」应在本站地图打点高亮")
+        self.assertIn("后山道", page.locator('#chMapSvg .pl-focus-beacon').text_content() or "")
         # 切回全图素材与商会（#explore）继续探索地图交互验证
         page.click('#exploreTabs a[data-v="explore"]')
         page.wait_for_selector("#expMapSvg")
@@ -546,21 +555,26 @@ class TestBrowserE2E(unittest.TestCase):
         }""")
         page.wait_for_timeout(200)
         self.assertTrue(page.evaluate("() => document.getElementById('expPinHoverCard')?.hidden === true"))
-        # 外部地图深链应指向可用的 fire-emblem-fw.site (#q: 素材 / #dietrich:<id> 路线锁定点位)，且零失效 fireemblem.top 链接
+        # 外部地图深链应全部指向 fireemblem.top/maps，且零 fire-emblem-fw.site/map.html 地图链接；同时展示本地地图缩略图与行内地点双链
         self.assertEqual(
-            page.locator('a[href^="https://fireemblem.top"]').count(),
+            page.locator('a[href^="https://fire-emblem-fw.site/map.html"]').count(),
             0,
-            "不应生成不可达的 fireemblem.top 链接",
+            "探索页不得生成 fire-emblem-fw.site 地图链接，应全部切换为 fireemblem.top/maps",
         )
         self.assertGreaterEqual(
-            page.locator('a[href^="https://fire-emblem-fw.site/map.html#q:"]').count(),
-            4,
-            "缺口材料表应生成 fire-emblem-fw.site 素材检索直达链接",
+            page.locator('a[href^="https://fireemblem.top/maps"]').count(),
+            15,
+            "探索页顶部入口、缺口素材表、商会表与点位清单应生成 fireemblem.top/maps 定位链接",
         )
         self.assertGreaterEqual(
-            page.locator('a[href^="https://fire-emblem-fw.site/map.html#dietrich:"]').count(),
-            8,
-            "商会置换表与点位清单应生成路线锁定的 fire-emblem-fw.site #<route>:<id> 定位链接",
+            page.locator(".pl-card-thumb").count(),
+            6,
+            "探索页详情卡与点位清单应展示本地裁剪地图缩略图",
+        )
+        self.assertGreaterEqual(
+            page.locator(".pl-mini-thumb").count(),
+            6,
+            "探索页缺口表与描述地点应附带行内本地地图微缩略图",
         )
         page.click('button[data-exp-preset="p0_gather"]')
         page.wait_for_timeout(20)
@@ -572,7 +586,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(20)
         self.assertEqual(page.locator('table.exp-tbl button[data-confirm-ok]').count(), 0)
 
-        # 2.5) 全支线任务规划 (#quests)：跨章机制说明、背包秒交/招募联动、范围切换、搜索、离线勾选持久化与探索图一键跳转
+        # 2.5) 全支线任务规划 (#quests)：跨章机制说明、背包秒交/招募联动、范围切换、搜索、离线勾选持久化、本地地图缩略图与探索图一键跳转
         page.click('#exploreTabs a[data-v="quests"]')
         page.wait_for_selector("#questQuery")
         q_txt = page.inner_text("#view")
@@ -581,6 +595,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("神明吃的东西", q_txt)
         self.assertIn("背包秒交", q_txt)
         self.assertGreaterEqual(page.locator('a[href^="https://fireemblem.top/maps"]').count(), 10)
+        self.assertGreaterEqual(page.locator(".q-dest-thumb").count(), 10, "支线表目的地应展示本地地图缩略图")
+        self.assertGreaterEqual(page.locator(".pl-mini-thumb").count(), 10, "支线描述中提及的地点应展示本地微缩略图与双链")
         # 切换至 9 张凶战士挑战书 -> 精确 9 条且含秘传·必杀碎
         page.click('button[data-q-scope="challenge"]')
         page.wait_for_timeout(20)

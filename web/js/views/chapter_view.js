@@ -65,34 +65,50 @@
     }).join("");
   }
 
-  function renderSelectedNodeCard(nd, done) {
+  function renderSelectedNodeCard(nd, done, plReg) {
+    const PL = root.FE.placeLinksLogic;
+    const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "chapter" }) : U.esc(txt));
     if (!nd) {
-      return `<div class="exp-detail empty">👆 点击章节路线图上的任意编号节点（或下方文字版任意趟次/任务的「📍 定位」按钮），即可查看该地点的行动清单、时机窗口、最近驿站与外部互动地图深链。</div>`;
+      return `<div class="exp-detail empty">👆 点击章节路线图上的任意编号节点（或下方文字版任意地点缩略图/「📍 定位」按钮），即可查看该地点的行动清单、时机窗口、最近驿站与 <code>fireemblem.top</code> 交互地图深链。</div>`;
     }
     const actionsHtml = (nd.actions || []).length
-      ? `<ul class="chp-act-list">${nd.actions.map(a => `<li>${U.esc(a)}</li>`).join("")}</ul>`
+      ? `<ul class="chp-act-list">${nd.actions.map(a => `<li>${lp(a)}</li>`).join("")}</ul>`
       : "";
     const barterHtml = (nd.readyBarter || []).length
       ? `<div class="chp-barter-inline"><span class="tag ok">✅ 本点立换</span> ${nd.readyBarter.map(b =>
           `<span class="chp-bchip"><span class="exp-tier t-${U.esc(b.priority)}">${U.esc(b.priority)}</span> <b>${U.esc(b.item)}</b>（${U.esc(b.costText)}）</span>`
         ).join("")}</div>`
       : "";
-    const feNoteHtml = nd.feNote ? `<div class="hint" style="margin-top:4px">ℹ️ ${U.esc(nd.feNote)}</div>` : "";
+    const feNoteHtml = nd.feNote ? `<div class="hint" style="margin-top:4px">ℹ️ ${lp(nd.feNote)}</div>` : "";
+    const thumbHtml = PL && Number.isFinite(Number(nd.x)) && Number.isFinite(Number(nd.y))
+      ? PL.renderLocalThumbButton(plReg, {
+          name: nd.name,
+          x: nd.x,
+          y: nd.y,
+          kind: nd.kind,
+          region: nd.region || "",
+          nearestStation: nd.nearestStation || "",
+          feMapUrl: nd.feMapUrl || "",
+          chapterNodeId: nd.id,
+          exploreSpotId: "",
+        }, { width: 84, height: 58, scope: "chapter", className: "chp-det-thumb" })
+      : "";
 
     return `<div class="exp-detail active chp-node-detail">
       <div class="exp-det-head">
+        ${thumbHtml}
         <span class="exp-rank-big" style="background:${U.esc(done ? "#64748b" : (nd.phaseColor || "#0284c7"))}">${done ? "✓" : `#${nd.step}`}</span>
         <span class="exp-tier t-${U.esc(nd.priority)}">${U.esc(nd.priority)}</span>
         <span class="cat-pill">${U.esc(nd.kind)}</span>
         <h3>${U.esc(nd.name)}</h3>
-        <span class="hint">${U.esc(nd.window || "")}${nd.nearestStation ? ` · 近驿站 <b>${U.esc(nd.nearestStation)}</b>` : ""} · ${U.esc(nd.region || "")}</span>
+        <span class="hint">${U.esc(nd.window || "")}${nd.nearestStation ? ` · 近驿站 ${lp(nd.nearestStation)}` : ""} · ${U.esc(nd.region || "")}</span>
         <span class="r">
           <label class="chk"><input type="checkbox" data-chp-done="node:${U.esc(nd.id)}" data-chp-default="${nd.defaultDone ? "1" : "0"}"${done ? " checked" : ""}> 本点已完成</label>
-          ${nd.feMapUrl ? `<a class="btn pri" href="${U.esc(nd.feMapUrl)}" target="_blank" rel="noopener">大地图深链 ↗</a>` : ""}
+          ${nd.feMapUrl ? `<a class="btn pri" href="${U.esc(nd.feMapUrl)}" target="_blank" rel="noopener">fireemblem.top 定位 ↗</a>` : ""}
           <button type="button" class="btn ghost" data-chp-focus="${U.esc(nd.id)}">地图居中</button>
         </span>
       </div>
-      <p class="chp-node-sum">${U.esc(nd.summary)}</p>
+      <p class="chp-node-sum">${lp(nd.summary)}</p>
       ${barterHtml}
       ${actionsHtml}
       ${feNoteHtml}
@@ -124,7 +140,9 @@
     </div>`;
   }
 
-  function renderMapSection(cp, exploreData, state, doneMap) {
+  function renderMapSection(cp, exploreData, state, doneMap, plReg) {
+    const PL = root.FE.placeLinksLogic;
+    const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "chapter" }) : U.esc(txt));
     const phases = cp.phases || [];
     const trips = cp.trips || [];
     const allNodes = cp.mapNodes || [];
@@ -267,23 +285,52 @@
       : {};
     const labelsSvg = showLabels ? renderLabelsLayerSvg(filteredNodes, labelMap, selId, doneMap) : "";
 
+    // 通用地点定位高亮标（点击任意描述里的关卡/城镇/蔬菜点/驿站时精准标注）
+    const fp = state.chapterFocusPlace;
+    const focusBeaconSvg = fp && Number.isFinite(Number(fp.x)) && Number.isFinite(Number(fp.y))
+      ? `<g class="pl-focus-beacon" transform="translate(${fp.x},${fp.y})" pointer-events="none">
+          <circle class="exp-pulse" r="44" fill="none" stroke="#facc15" stroke-width="6"/>
+          <circle r="18" fill="#ef4444" stroke="#ffffff" stroke-width="4"/>
+          <rect x="24" y="-18" width="${Math.max(120, String(fp.name || "").length * 19 + 28)}" height="36" rx="8" fill="rgba(15,23,42,0.95)" stroke="#facc15" stroke-width="3"/>
+          <text x="36" y="6" fill="#fef08a" font-size="18" font-weight="800">📍 ${U.esc(fp.name)}</text>
+        </g>`
+      : "";
+
     const stepRowsHtml = filteredNodes.map(nd => {
       const done = CL.isChapterItemDone(`node:${nd.id}`, doneMap, nd.defaultDone);
       const isSel = nd.id === selId;
+      const ndThumb = PL && Number.isFinite(Number(nd.x)) && Number.isFinite(Number(nd.y))
+        ? PL.renderLocalThumbButton(plReg, {
+            name: nd.name,
+            x: nd.x,
+            y: nd.y,
+            kind: nd.kind,
+            region: nd.region || "",
+            nearestStation: nd.nearestStation || "",
+            feMapUrl: nd.feMapUrl || "",
+            chapterNodeId: nd.id,
+            exploreSpotId: "",
+          }, { width: 52, height: 36, scope: "chapter", className: "chp-row-thumb" })
+        : "";
       return `<tr class="exp-row${isSel ? " on" : ""}${done ? " vis" : ""}" data-chp-row="${U.esc(nd.id)}">
         <td class="n"><span class="chp-step-pill" style="background:${U.esc(done ? "#64748b" : nd.phaseColor)}">${done ? "✓" : `#${nd.step}`}</span></td>
         <td><span class="cat-pill">${U.esc(nd.kind)}</span></td>
         <td>
-          <b>${U.esc(nd.name)}</b>
-          <div class="hint">${U.esc(nd.window)}${nd.nearestStation ? ` · 近 ${U.esc(nd.nearestStation)}` : ""}</div>
+          <div class="exp-row-pl">
+            ${ndThumb}
+            <div>
+              <b>${U.esc(nd.name)}</b>
+              <div class="hint">${U.esc(nd.window)}${nd.nearestStation ? ` · 近 ${U.esc(nd.nearestStation)}` : ""}</div>
+            </div>
+          </div>
         </td>
-        <td>${U.esc(nd.summary)}</td>
+        <td>${lp(nd.summary)}</td>
         <td style="white-space:nowrap">
           <label class="chk"><input type="checkbox" data-chp-done="node:${U.esc(nd.id)}" data-chp-default="${nd.defaultDone ? "1" : "0"}"${done ? " checked" : ""}> 已清</label>
         </td>
         <td style="white-space:nowrap">
           <button type="button" class="btn ghost" data-chp-focus="${U.esc(nd.id)}">定位</button>
-          ${nd.feMapUrl ? `<a class="btn ghost" href="${U.esc(nd.feMapUrl)}" target="_blank" rel="noopener">外图↗</a>` : ""}
+          ${nd.feMapUrl ? `<a class="btn ghost" href="${U.esc(nd.feMapUrl)}" target="_blank" rel="noopener">fireemblem.top↗</a>` : ""}
         </td>
       </tr>`;
     }).join("");
@@ -324,7 +371,7 @@
             </span>
           </div>
           <div class="chp-map-tip-strip">
-            <span>💡 <b>看图诀窍</b>：点上方「按趟聚焦」按钮可自动放大单趟片区并展示详细行动标签；总览图自动防重叠避让，点任意点位或标签查看详情。</span>
+            <span>💡 <b>看图诀窍</b>：点上方「按趟聚焦」可自动放大单趟片区；下方文字版中<b>每个地点都自带本地缩略图（悬停放大）+ 本站定位 + fireemblem.top 外链</b>！</span>
           </div>
           <div class="exp-canvas-wrap chp-canvas-wrap" id="chCanvasWrap">
             <svg id="chMapSvg" class="exp-svg" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid meet" data-map-w="${mapW}" data-map-h="${mapH}">
@@ -338,16 +385,17 @@
               <g class="exp-stations">${stationsSvg}</g>
               <g class="chp-pins">${pinsSvg}</g>
               <g class="chp-labels">${labelsSvg}</g>
+              ${focusBeaconSvg}
             </svg>
           </div>
-          ${renderSelectedNodeCard(selectedNode, !!(selectedNode && CL.isChapterItemDone(`node:${selectedNode.id}`, doneMap, selectedNode.defaultDone)))}
+          ${renderSelectedNodeCard(selectedNode, !!(selectedNode && CL.isChapterItemDone(`node:${selectedNode.id}`, doneMap, selectedNode.defaultDone)), plReg)}
         </div>
 
         <details class="more" style="margin-top:10px"${state.chapterMode === "map" ? " open" : ""}>
-          <summary>展开按顺序排列的 ${filteredNodes.length} 个章节地图节点速查表（点击即可地图定位 / 勾选）</summary>
+          <summary>展开按顺序排列的 ${filteredNodes.length} 个章节地图节点速查表（含本地缩略图 · 点击即可地图定位 / 勾选）</summary>
           <div class="scroll" style="margin-top:8px">
             <table class="exp-tbl chp-tbl">
-              <thead><tr><th>步</th><th>类型</th><th>地点与时机</th><th>行动摘要</th><th>进度</th><th>定位</th></tr></thead>
+              <thead><tr><th>步</th><th>类型</th><th>地点与本地缩略图</th><th>行动摘要</th><th>进度</th><th>定位</th></tr></thead>
               <tbody>${stepRowsHtml || `<tr><td colspan="6" class="hint">当前筛选无匹配节点。</td></tr>`}</tbody>
             </table>
           </div>
@@ -356,7 +404,9 @@
     </section>`;
   }
 
-  function renderItinerarySection(cp, doneMap) {
+  function renderItinerarySection(cp, doneMap, plReg) {
+    const PL = root.FE.placeLinksLogic;
+    const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "chapter" }) : U.esc(txt));
     const trips = cp.trips || [];
     if (!trips.length) return "";
     const nodesById = {};
@@ -392,7 +442,7 @@
       const prepHtml = (tr.prepInTown || []).length
         ? `<div class="chp-tc-block">
             <div class="chp-tc-blbl">🎒 出发前（帝都准备）</div>
-            <ul class="chp-tc-prep">${tr.prepInTown.map(x => `<li>${U.esc(x)}</li>`).join("")}</ul>
+            <ul class="chp-tc-prep">${tr.prepInTown.map(x => `<li>${lp(x)}</li>`).join("")}</ul>
           </div>`
         : "";
 
@@ -400,19 +450,33 @@
         const nd = nodesById[st.nodeId];
         const defDone = nd ? !!nd.defaultDone : !!st.defaultDone;
         const done = CL.isChapterItemDone(`node:${st.nodeId}`, doneMap, defDone);
+        const stThumb = PL && nd && Number.isFinite(Number(nd.x)) && Number.isFinite(Number(nd.y))
+          ? PL.renderLocalThumbButton(plReg, {
+              name: nd.name,
+              x: nd.x,
+              y: nd.y,
+              kind: nd.kind,
+              region: nd.region || "",
+              nearestStation: nd.nearestStation || "",
+              feMapUrl: nd.feMapUrl || st.feMapUrl || "",
+              chapterNodeId: nd.id,
+              exploreSpotId: "",
+            }, { width: 58, height: 40, scope: "chapter", className: "chp-step-thumb" })
+          : "";
         return `<li class="chp-tstep${done ? " is-done" : ""}">
           <div class="chp-tstep-idx" style="background:${U.esc(done ? "#64748b" : tr.color)}">${done ? "✓" : (nd ? `#${nd.step}` : idx + 1)}</div>
+          ${stThumb}
           <div class="chp-tstep-body">
             <div class="chp-tstep-top">
               <label class="chk"><input type="checkbox" data-chp-done="node:${U.esc(st.nodeId)}" data-chp-default="${defDone ? "1" : "0"}"${done ? " checked" : ""}> <b>${U.esc(nd ? nd.name : st.name)}</b></label>
               ${nd && nd.kind ? `<span class="cat-pill">${U.esc(nd.kind)}</span>` : ""}
               ${done ? `<span class="tag ok">已清</span>` : ""}
               <span class="chp-tstep-acts">
-                <button type="button" class="exp-place-btn" data-chp-jump="${U.esc(st.nodeId)}">📍 定位</button>
-                ${st.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(st.feMapUrl)}" target="_blank" rel="noopener">外图↗</a>` : ""}
+                <button type="button" class="exp-place-btn" data-chp-jump="${U.esc(st.nodeId)}">📍 本站定位</button>
+                ${st.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(st.feMapUrl)}" target="_blank" rel="noopener">fireemblem.top↗</a>` : ""}
               </span>
             </div>
-            <div class="chp-tstep-desc">${U.esc(st.action)}</div>
+            <div class="chp-tstep-desc">${lp(st.action)}</div>
           </div>
         </li>`;
       }).join("");
@@ -420,17 +484,17 @@
       const rewardsHtml = (tr.rewards || []).length
         ? `<div class="chp-tc-rewards">
             <span class="chp-tc-rlbl">🏆 本趟收获</span>
-            ${tr.rewards.map(r => `<span class="chp-rchip">${U.esc(r)}</span>`).join("")}
+            ${tr.rewards.map(r => `<span class="chp-rchip">${lp(r)}</span>`).join("")}
           </div>`
         : "";
 
-      const tipHtml = tr.tip ? `<div class="chp-tc-tip">💡 ${U.esc(tr.tip)}</div>` : "";
+      const tipHtml = tr.tip ? `<div class="chp-tc-tip">💡 ${lp(tr.tip)}</div>` : "";
 
       return `<article class="chp-trip-card${prog.isAllDone ? " is-all-done" : ""}" id="chp-trip-${U.esc(tr.id)}" style="--trip-c:${U.esc(tr.color)}">
         <header class="chp-tc-head">
           <div class="chp-tc-title-row">
             <span class="chp-trip-code" style="background:${U.esc(tr.color)}">${U.esc(tr.code)}</span>
-            <h4>${U.esc(tr.title)}</h4>
+            <h4>${lp(tr.title)}</h4>
           </div>
           <div class="chp-tc-meta">
             <span class="cat-pill">🗓 ${U.esc(tr.window)}</span>
@@ -445,7 +509,7 @@
         </header>
         <div class="chp-tc-dep">
           <span class="chp-tm-tag ${tm.cls}">${tm.icon} ${tm.label}</span>
-          <span class="chp-tc-deptxt">${U.esc(tr.departure)}</span>
+          <span class="chp-tc-deptxt">${lp(tr.departure)}</span>
         </div>
         ${prepHtml}
         <div class="chp-tc-block">
@@ -477,7 +541,27 @@
     </section>`;
   }
 
-  function renderTextSection(cp, state, doneMap) {
+  function renderTextSection(cp, state, doneMap, plReg) {
+    const PL = root.FE.placeLinksLogic;
+    const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "chapter" }) : U.esc(txt));
+    const nodesById = {};
+    for (const n of cp.mapNodes || []) nodesById[n.id] = n;
+    const nodeThumb = (nodeId) => {
+      const nd = nodeId ? nodesById[nodeId] : null;
+      if (!PL || !nd || !Number.isFinite(Number(nd.x)) || !Number.isFinite(Number(nd.y))) return "";
+      return PL.renderLocalThumbButton(plReg, {
+        name: nd.name,
+        x: nd.x,
+        y: nd.y,
+        kind: nd.kind,
+        region: nd.region || "",
+        nearestStation: nd.nearestStation || "",
+        feMapUrl: nd.feMapUrl || "",
+        chapterNodeId: nd.id,
+        exploreSpotId: "",
+      }, { width: 52, height: 36, scope: "chapter", className: "chp-tbl-thumb" });
+    };
+
     const allCal = cp.calendarMarks || [];
     const curCal = allCal.filter(c => c.markLevel !== "preview");
     const preCal = allCal.filter(c => c.markLevel === "preview");
@@ -507,14 +591,19 @@
           <div style="margin-top:3px"><span class="sev ${U.esc(mm.tone)}">${U.esc(mm.label)}</span> <span class="cat-pill">${U.esc(item.chapterTag || "")}</span></div>
         </td>
         <td>
-          <b>${U.esc(item.title)}</b>
-          ${item.detail ? `<div class="hint" style="margin-top:3px;line-height:1.55">${U.esc(item.detail)}</div>` : ""}
+          <b>${lp(item.title)}</b>
+          ${item.detail ? `<div class="hint" style="margin-top:3px;line-height:1.55">${lp(item.detail)}</div>` : ""}
         </td>
-        <td style="white-space:nowrap">
-          <div>${U.esc(item.where || "")}</div>
-          <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
-            ${item.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(item.nodeId)}">📍 地图定位</button>` : ""}
-            ${item.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(item.feMapUrl)}" target="_blank" rel="noopener">外图↗</a>` : ""}
+        <td>
+          <div class="exp-row-pl">
+            ${nodeThumb(item.nodeId)}
+            <div>
+              <div>${lp(item.where || "")}</div>
+              <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
+                ${item.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(item.nodeId)}">📍 地图定位</button>` : ""}
+                ${item.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(item.feMapUrl)}" target="_blank" rel="noopener">fireemblem.top↗</a>` : ""}
+              </div>
+            </div>
           </div>
         </td>
       </tr>`;
@@ -538,18 +627,23 @@
           <div class="chp-tip-line">${U.esc(p.calendarTip)}</div>
         </td>
         <td>
-          <div>接取：${U.esc(p.npcAndPlace)}</div>
-          <div>战斗：<b>${U.esc(p.battlePlace)}</b></div>
-          <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
-            ${p.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(p.nodeId)}">📍 地图</button>` : ""}
-            ${p.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(p.feMapUrl)}" target="_blank" rel="noopener">外图↗</a>` : ""}
+          <div class="exp-row-pl">
+            ${nodeThumb(p.nodeId)}
+            <div>
+              <div>接取：${lp(p.npcAndPlace)}</div>
+              <div>战斗：<b>${lp(p.battlePlace)}</b></div>
+              <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
+                ${p.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(p.nodeId)}">📍 地图</button>` : ""}
+                ${p.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(p.feMapUrl)}" target="_blank" rel="noopener">fireemblem.top↗</a>` : ""}
+              </div>
+              ${p.feNote ? `<div class="hint">${lp(p.feNote)}</div>` : ""}
+            </div>
           </div>
-          ${p.feNote ? `<div class="hint">${U.esc(p.feNote)}</div>` : ""}
         </td>
         <td>
           <div>${U.esc(p.rewards)}</div>
           <div class="hint">解锁：<b>${U.esc(p.unlocks)}</b></div>
-          <div class="hint">策略：${U.esc(p.planAction)}</div>
+          <div class="hint">策略：${lp(p.planAction)}</div>
         </td>
       </tr>`;
     }).join("");
@@ -592,10 +686,14 @@
             <span class="exp-tier ${tierCls}" style="margin-left:4px">${U.esc(r.tier)}</span>
           </td>
           <td style="white-space:nowrap"><span class="sev ${sevTone}">${U.esc(r.statusLabel)}</span></td>
-          <td><b>${reqHtml}</b><div class="hint">附加条件：${U.esc(r.cond)}</div></td>
-          <td>${U.esc(r.note)}</td>
+          <td><b>${reqHtml}</b><div class="hint">附加条件：${lp(r.cond)}</div></td>
+          <td>${lp(r.note)}</td>
           <td style="white-space:nowrap">
-            ${r.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(r.nodeId)}">📍 地图</button>` : ""}
+            <div style="display:flex;align-items:center;gap:4px">
+              ${nodeThumb(r.nodeId)}
+              ${r.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(r.nodeId)}">📍 地图</button>` : ""}
+              ${r.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(r.feMapUrl)}" target="_blank" rel="noopener">外图↗</a>` : ""}
+            </div>
           </td>
         </tr>`;
       }).join("");
@@ -617,14 +715,19 @@
           <div><span class="cat-pill">${U.esc(q.kind)}</span> <span class="hint">期限 ${U.esc(q.deadline)}</span></div>
         </td>
         <td>
-          <div>接取：${U.esc(q.acceptAt)}</div>
-          <div>目的地：<b>${U.esc(q.place)}</b></div>
-          <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
-            ${q.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(q.nodeId)}">📍 地图定位</button>` : ""}
-            ${q.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(q.feMapUrl)}" target="_blank" rel="noopener">外图↗</a>` : ""}
+          <div class="exp-row-pl">
+            ${nodeThumb(q.nodeId)}
+            <div>
+              <div>接取：${lp(q.acceptAt)}</div>
+              <div>目的地：<b>${lp(q.place)}</b></div>
+              <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
+                ${q.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(q.nodeId)}">📍 地图定位</button>` : ""}
+                ${q.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(q.feMapUrl)}" target="_blank" rel="noopener">fireemblem.top↗</a>` : ""}
+              </div>
+            </div>
           </div>
         </td>
-        <td><b>${U.esc(q.rewards)}</b><div class="hint">${U.esc(q.note)}</div></td>
+        <td><b>${U.esc(q.rewards)}</b><div class="hint">${lp(q.note)}</div></td>
       </tr>`;
     }).join("");
 
@@ -632,7 +735,7 @@
       ? `<div class="exp-ready-bar" style="margin-bottom:10px">
           <span class="exp-ready-tag">✅ 库存已齐 · 本章立换范达尔商会道具（实时联动探索库存）</span>
           <div class="exp-ready-list">${cp.readyBarterNow.map(b =>
-            `<span class="exp-ready-item"><span class="exp-tier t-${U.esc(b.priority)}">${U.esc(b.priority)}</span> ${b.weaponTier ? `<span class="ctier ctier-${U.esc(b.weaponTier)}">${U.esc(b.weaponTier)}</span> ` : ""}<b>${U.esc(b.item)}</b>（${U.esc(b.costText)}）@ ${U.esc(b.place)}</span>`
+            `<span class="exp-ready-item"><span class="exp-tier t-${U.esc(b.priority)}">${U.esc(b.priority)}</span> ${b.weaponTier ? `<span class="ctier ctier-${U.esc(b.weaponTier)}">${U.esc(b.weaponTier)}</span> ` : ""}<b>${U.esc(b.item)}</b>（${U.esc(b.costText)}）@ ${lp(b.place)}</span>`
           ).join("")}</div>
         </div>`
       : "";
@@ -642,29 +745,29 @@
       if (!wk || !Array.isArray(wk.cycles) || !wk.cycles.length) return "";
       const summary = CL.summarizeWeeklySchedule(wk, dm);
       const rulesHtml = (wk.rulePoints || []).length
-        ? `<ul class="chp-wk-rules">${wk.rulePoints.map(r => `<li>${U.esc(r)}</li>`).join("")}</ul>`
+        ? `<ul class="chp-wk-rules">${wk.rulePoints.map(r => `<li>${lp(r)}</li>`).join("")}</ul>`
         : "";
       const specialHtml = (wk.specialDays || []).length
-        ? `<div class="chp-wk-special">${wk.specialDays.map(d => `<span class="cat-pill">⭐ ${U.esc(d)}</span>`).join("")}</div>`
+        ? `<div class="chp-wk-special">${wk.specialDays.map(d => `<span class="cat-pill">⭐ ${lp(d)}</span>`).join("")}</div>`
         : "";
       const cardsHtml = summary.cycles.map(cy => {
         const tripBtns = (cy.tripBadges || []).map(tb =>
           `<button type="button" class="exp-spot-chip" data-chp-trip-jump="${U.esc(tb.id)}" style="border-left:3px solid ${U.esc(tb.color)}">${U.esc(tb.code)}</button>`
         ).join("");
-        const checklist = (cy.halfPriceChecklist || []).map(x => `<li>${U.esc(x)}</li>`).join("");
+        const checklist = (cy.halfPriceChecklist || []).map(x => `<li>${lp(x)}</li>`).join("");
         return `<article class="chp-wk-card${cy.done ? " is-done" : ""}">
           <header class="chp-wk-hd">
             <label class="chk"><input type="checkbox" data-chp-done="week:${U.esc(cy.id)}" data-chp-default="${cy.defaultDone ? "1" : "0"}"${cy.done ? " checked" : ""}> <b>${U.esc(cy.weekLabel)}</b></label>
             <span class="cat-pill">${U.esc(cy.dateSpan)}</span>
           </header>
           <div class="chp-wk-dates">
-            <span class="cat-pill">🏛 枢纽：${U.esc(cy.hubWindow)}</span>
-            <span class="cat-pill">🚀 ${U.esc(cy.departWindow)}</span>
-            <span class="cat-pill">🏠 ${U.esc(cy.returnWindow)}</span>
+            <span class="cat-pill">🏛 枢纽：${lp(cy.hubWindow)}</span>
+            <span class="cat-pill">🚀 ${lp(cy.departWindow)}</span>
+            <span class="cat-pill">🏠 ${lp(cy.returnWindow)}</span>
           </div>
           ${checklist ? `<ul class="chp-wk-list">${checklist}</ul>` : ""}
           <footer class="chp-wk-foot">
-            <span class="hint">${U.esc(cy.focus)}</span>
+            <span class="hint">${lp(cy.focus)}</span>
             ${tripBtns ? `<div class="chp-wk-trips">${tripBtns}</div>` : ""}
           </footer>
         </article>`;
@@ -683,11 +786,11 @@
     }
 
     const boss = cp.bossPrep || {};
-    const routineHtml = (cp.weeklyRoutine || []).map(x => `<li>${U.esc(x)}</li>`).join("");
-    const bossTipsHtml = (boss.tips || []).map(x => `<li>${U.esc(x)}</li>`).join("");
+    const routineHtml = (cp.weeklyRoutine || []).map(x => `<li>${lp(x)}</li>`).join("");
+    const bossTipsHtml = (boss.tips || []).map(x => `<li>${lp(x)}</li>`).join("");
 
     return `<div class="chp-text-wrap" id="sec-chapter-text">
-      ${renderItinerarySection(cp, doneMap)}
+      ${renderItinerarySection(cp, doneMap, plReg)}
 
       ${renderWeeklyScheduleSection(cp, doneMap)}
 
@@ -699,13 +802,13 @@
         <div class="sec">
           ${calStripHtml}
           <div class="scroll"><table class="exp-tbl chp-tbl">
-            <thead><tr><th>关键日期与标记级别</th><th>必做事项与防坑说明</th><th>地点与定位</th></tr></thead>
+            <thead><tr><th>关键日期与标记级别</th><th>必做事项与防坑说明</th><th>地点与本地缩略图</th></tr></thead>
             <tbody>${renderCalRows(curCal)}</tbody>
           </table></div>
           ${preCal.length ? `<details class="more" style="margin-top:10px">
             <summary>展开下章（第 10~11 章）${preCal.length} 条提前标记日历预告</summary>
             <div class="scroll" style="margin-top:8px"><table class="exp-tbl chp-tbl">
-              <thead><tr><th>关键日期与标记级别</th><th>必做事项与防坑说明</th><th>地点与定位</th></tr></thead>
+              <thead><tr><th>关键日期与标记级别</th><th>必做事项与防坑说明</th><th>地点与本地缩略图</th></tr></thead>
               <tbody>${renderCalRows(preCal)}</tbody>
             </table></div>
           </details>` : ""}
@@ -719,13 +822,13 @@
         </div></div>
         <div class="sec">
           <div class="scroll"><table class="exp-tbl chp-tbl">
-            <thead><tr><th>外传与主角</th><th>接受窗口与日历标记</th><th>接取与战斗地</th><th>报酬、解锁与策略</th></tr></thead>
+            <thead><tr><th>外传与主角</th><th>接受窗口与日历标记</th><th>接取与战斗地（含缩略图）</th><th>报酬、解锁与策略</th></tr></thead>
             <tbody>${renderParaRows(curParas)}</tbody>
           </table></div>
           ${upParas.length ? `<details class="more" style="margin-top:10px">
             <summary>展开后续章节 ${upParas.length} 场外传提前标记日历（${U.esc(upPreviewText)}）</summary>
             <div class="scroll" style="margin-top:8px"><table class="exp-tbl chp-tbl">
-              <thead><tr><th>外传与主角</th><th>接受窗口与日历标记</th><th>接取与战斗地</th><th>报酬、解锁与策略</th></tr></thead>
+              <thead><tr><th>外传与主角</th><th>接受窗口与日历标记</th><th>接取与战斗地（含缩略图）</th><th>报酬、解锁与策略</th></tr></thead>
               <tbody>${renderParaRows(upParas)}</tbody>
             </table></div>
           </details>` : ""}
@@ -755,7 +858,7 @@
         <div class="sec">
           ${barterBarHtml}
           <div class="scroll"><table class="exp-tbl chp-tbl">
-            <thead><tr><th>任务 / 挑战状与期限</th><th>接取与目的地</th><th>报酬与说明</th></tr></thead>
+            <thead><tr><th>任务 / 挑战状与期限</th><th>接取与目的地（含缩略图）</th><th>报酬与说明</th></tr></thead>
             <tbody>${questRows}</tbody>
           </table></div>
         </div>
@@ -763,7 +866,7 @@
 
       <section class="card" id="sec-chp-prep" style="margin-top:12px">
         <div class="ch"><div class="ct">
-          <h3>🛡 六、${U.esc(cp.freeTurns)} 回合每周例行 &amp; 主线终战备战（${U.esc(boss.battleName || "")}）</h3>
+          <h3>🛡 六、${U.esc(cp.freeTurns)} 回合每周例行 &amp; 主线终战备战（${lp(boss.battleName || "")}）</h3>
           <span class="r"><a class="btn pri" href="#next">核对全员下一步转职 →</a></span>
         </div></div>
         <div class="sec chp-prep-grid">
@@ -785,6 +888,9 @@
     if (!cp) {
       return `<p class="lede">当前章节规划数据加载中…</p>`;
     }
+    const PL = root.FE.placeLinksLogic;
+    const plReg = PL ? PL.buildPlaceRegistry(exploreData, cp.routeKey || "dietrich") : null;
+    const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "chapter" }) : U.esc(txt));
     const doneMap = (state && state.chapterDone) || {};
     const mode = (state && state.chapterMode) || "both"; // both | map | text
     const prog = CL.summarizeChapterProgress(cp, doneMap);
@@ -794,10 +900,10 @@
     const alertsHtml = (cp.criticalAlerts || []).map(a => `
       <div class="chp-alert sev-${U.esc(a.severity || "soon")}">
         <div class="chp-alert-hd">
-          <b>${U.esc(a.title)}</b>
+          <b>${lp(a.title)}</b>
           ${a.nodeId ? `<button type="button" class="btn ghost" data-chp-jump="${U.esc(a.nodeId)}">📍 在地图查看</button>` : ""}
         </div>
-        <p>${U.esc(a.body)}</p>
+        <p>${lp(a.body)}</p>
       </div>
     `).join("");
 
@@ -849,7 +955,7 @@
           </span>
         </div></div>
         <div class="sec">
-          <p class="chp-hero-sum">${U.esc(cp.summary)}</p>
+          <p class="chp-hero-sum">${lp(cp.summary)}</p>
           <div class="chp-kpi-row">
             <div class="chp-kpi"><span>核心进度</span><b>${prog.coreDone} / ${prog.coreTotal}</b><small>${prog.pct}%</small></div>
             <div class="chp-kpi"><span>本章外传</span><b>${prog.paralogues.done} / ${prog.paralogues.total}</b><small>${upParaCount ? `另有 ${upParaCount} 场后续预告` : "全清必做"}</small></div>
@@ -871,8 +977,8 @@
 
       ${alertsHtml ? `<section class="chp-alerts-wrap" id="sec-chapter-alerts">${alertsHtml}</section>` : ""}
 
-      ${(mode === "both" || mode === "map") ? renderMapSection(cp, exploreData, state, doneMap) : ""}
-      ${(mode === "both" || mode === "text") ? renderTextSection(cp, state, doneMap) : ""}
+      ${(mode === "both" || mode === "map") ? renderMapSection(cp, exploreData, state, doneMap, plReg) : ""}
+      ${(mode === "both" || mode === "text") ? renderTextSection(cp, state, doneMap, plReg) : ""}
     `;
   }
 
