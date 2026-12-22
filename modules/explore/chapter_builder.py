@@ -235,23 +235,92 @@ def build_chapter_plan(
             "label": seg.get("label", ""),
         })
 
-    # 构建分趟次实操路线（供文字版分趟卡片与地图一键聚焦联动）
+    # 构建分趟次实操路线（供逐阶段图文一体卡片、T数缩略表与地图一键聚焦联动）
+    pins_by_name: dict[str, dict[str, Any]] = {}
+    for _p in all_pins:
+        _nm = str(_p.get("n") or "").strip()
+        if _nm and _nm not in pins_by_name:
+            pins_by_name[_nm] = _p
+    for _p in ref.get("pins") or []:
+        _nm = str(_p.get("n") or "").strip()
+        if _nm and _nm not in pins_by_name:
+            pins_by_name[_nm] = _p
+    nodes_by_name: dict[str, dict[str, Any]] = {str(n["name"]): n for n in resolved_nodes}
+
+    def _resolve_stage_wp(wp_raw: dict[str, Any]) -> dict[str, Any] | None:
+        nm = str(wp_raw.get("name") or "").strip()
+        nid = str(wp_raw.get("nodeId") or "").strip()
+        nd = nodes_by_id.get(nid) if nid else nodes_by_name.get(nm)
+        pin = pins_by_name.get(nm)
+        x = y = None
+        fe_url = ""
+        if nd is not None:
+            x, y = nd["x"], nd["y"]
+            fe_url = nd.get("feMapUrl", "")
+            nid = nid or nd["id"]
+        elif pin is not None:
+            x = round(float(pin["x"]), 1)
+            y = round(float(pin["y"]), 1)
+            fe_url = _build_fetop_url(fe_ch_default, "", nm, fame=current_renown)
+        if x is None or y is None:
+            return None
+        return {
+            "name": nm or (nd["name"] if nd else ""),
+            "tag": str(wp_raw.get("tag") or ""),
+            "nodeId": nid,
+            "step": nd["step"] if nd else None,
+            "primary": bool(wp_raw.get("primary", False)),
+            "x": x,
+            "y": y,
+            "feMapUrl": fe_url,
+        }
+
     resolved_trips: list[dict[str, Any]] = []
     for raw_t in ch.get("trips") or []:
         ph = phase_map.get(raw_t.get("phase", ""), {})
         t_steps = []
         for st in raw_t.get("steps") or []:
             nd = nodes_by_id.get(st.get("nodeId", ""))
+            st_turns = st.get("estTurns")
             t_steps.append({
                 "nodeId": st.get("nodeId", ""),
                 "step": nd["step"] if nd else None,
-                "name": nd["name"] if nd else st.get("name", ""),
+                "name": st.get("name") or (nd["name"] if nd else ""),
                 "kind": nd["kind"] if nd else "",
                 "defaultDone": bool(nd.get("defaultDone", False)) if nd else False,
                 "x": nd["x"] if nd else None,
                 "y": nd["y"] if nd else None,
                 "feMapUrl": nd["feMapUrl"] if nd else "",
+                "estTurns": int(st_turns) if isinstance(st_turns, (int, float)) else None,
+                "turnsLabel": str(st.get("turnsLabel") or (f"{int(st_turns)}T" if isinstance(st_turns, (int, float)) else "")),
                 "action": st.get("action", ""),
+            })
+        # 解析每阶段专属小地图（stageRoute）
+        raw_sr = raw_t.get("stageRoute") or {}
+        sr_wps: list[dict[str, Any]] = []
+        wp_by_name: dict[str, dict[str, Any]] = {}
+        for idx_wp, rwp in enumerate(raw_sr.get("waypoints") or [], start=1):
+            res_wp = _resolve_stage_wp(rwp)
+            if res_wp:
+                res_wp["seq"] = idx_wp
+                sr_wps.append(res_wp)
+                wp_by_name[res_wp["name"]] = res_wp
+        sr_segs: list[dict[str, Any]] = []
+        for rseg in raw_sr.get("segments") or []:
+            wf = wp_by_name.get(str(rseg.get("from") or "").strip())
+            wt = wp_by_name.get(str(rseg.get("to") or "").strip())
+            if not wf or not wt:
+                continue
+            sr_segs.append({
+                "from": wf["name"],
+                "to": wt["name"],
+                "x1": wf["x"],
+                "y1": wf["y"],
+                "x2": wt["x"],
+                "y2": wt["y"],
+                "travelMode": rseg.get("travelMode", "walk"),
+                "label": str(rseg.get("label") or ""),
+                "color": raw_t.get("color") or ph.get("color", "#0284c7"),
             })
         resolved_trips.append({
             "id": raw_t["id"],
@@ -273,6 +342,7 @@ def build_chapter_plan(
             "prepInTown": list(raw_t.get("prepInTown") or []),
             "nodeIds": [nid for nid in (raw_t.get("nodeIds") or []) if nid in nodes_by_id],
             "focusNodeIds": [nid for nid in (raw_t.get("focusNodeIds") or raw_t.get("nodeIds") or []) if nid in nodes_by_id],
+            "stageRoute": {"waypoints": sr_wps, "segments": sr_segs},
             "steps": t_steps,
             "rewards": list(raw_t.get("rewards") or []),
             "tip": raw_t.get("tip", ""),

@@ -335,6 +335,28 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertGreater(page.locator("#chMapSvg .chp-seg.is-car").count(), 0, "应区分渲染驿站合乘马车点线")
         self.assertGreater(page.locator("#chMapSvg .chp-seg.is-walk").count(), 0, "应区分渲染顺路徒步实线")
         self.assertGreaterEqual(page.locator("#sec-chp-itinerary .chp-trip-card").count(), 8)
+        self.assertEqual(page.locator("#chpTurnSummaryTable tbody tr").count(), 8, "160T 缩略总表应展示全部 8 个阶段")
+        self.assertIn("22T", page.inner_text("#chpTurnSummaryTable"))
+        self.assertIn("59T", page.inner_text("#chpTurnSummaryTable"))
+        self.assertGreaterEqual(page.locator("#sec-chp-itinerary .chp-step-t").count(), 12, "每步文字应显式展示 T 数徽标")
+        self.assertNotIn("Lv31 恶棍", chp_txt, "章节文字版不应残留过期 Lv31 恶棍表述")
+        self.assertIn("按选择跳过", chp_txt, "安娜外传应遵循用户选择标注跳过")
+        # 验证逐阶段图文一体：每张阶段卡片均包含内嵌 .chp-stage-svg 且图片严格位于文字步骤之前
+        interleave_chk = page.evaluate("""() => {
+            const cards = [...document.querySelectorAll('#sec-chp-itinerary .chp-trip-card')];
+            return cards.map(c => {
+                const m = c.querySelector('.chp-stage-svg');
+                const t = c.querySelector('.chp-tc-text-body');
+                return {
+                    id: c.id,
+                    hasMap: !!m,
+                    hasText: !!t,
+                    mapBeforeText: !!(m && t && (m.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)),
+                };
+            });
+        }""")
+        self.assertEqual(len(interleave_chk), 8)
+        self.assertTrue(all(x["hasMap"] and x["hasText"] and x["mapBeforeText"] for x in interleave_chk), f"每个阶段应严格呈现「图→文」顺序: {interleave_chk}")
         self.assertTrue(page.locator('input[data-chp-done="quest:q_chal_lv6"]').is_checked(), "已完成的名声 6 挑战状应默认勾选")
         # 验证全图常驻标签零重叠
         ov_lbls = page.evaluate("""() => {
@@ -364,14 +386,16 @@ class TestBrowserE2E(unittest.TestCase):
             return { hidden: h.hidden, txt: (h.innerText || '').trim() };
         }""")
         self.assertNotIn("行动摘要", phantom_chk["txt"], f"闭合 <details> 表格不应劫持 #sec-chp-calendar 吸顶表头: {phantom_chk}")
-        # 按趟次聚焦路线图（第 3 趟：东北迷宫 + 8/25 周六归）并校验横幅、零重叠与恢复全图
+        # 按趟次聚焦路线图（第 3 趟：东北迷宫 + 8/25 周六归）并校验图文同步筛选、横幅、零重叠与恢复全图
         page.click('button[data-chp-trip="trip_2c_ne"]')
         page.wait_for_timeout(20)
+        self.assertEqual(page.locator("#sec-chp-itinerary .chp-trip-card").count(), 1, "顶部按趟筛选时文字版阶段卡片应同步过滤")
         self.assertEqual(page.locator(".chp-trip-banner").count(), 1)
         self.assertIn("第 3 趟", page.inner_text(".chp-trip-banner"))
         self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 6)
         page.click('button[data-chp-trip="all"]')
         page.wait_for_timeout(20)
+        self.assertEqual(page.locator("#sec-chp-itinerary .chp-trip-card").count(), 8)
         self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 21)
         # 切换「仅看文字版」与「仅看地图版」再切回「地图 + 文字总览」
         page.click('button[data-chp-mode="text"]')
@@ -999,6 +1023,9 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("哥莱亚斯", next_gains)
         self.assertIn("诺克裘拉", next_gains)
         self.assertEqual(len(next_gains), 11, f"shot_1214 全员 11 位当级均为升级，均应展示升级数值，实际: {next_gains}")
+        # 验证 #next 总览表与卡片高亮 <20% 低转职乱数（如 伊欧 15.2% / 米迦艾拉 10.7% / 哥莱亚斯 9.78%）
+        self.assertGreaterEqual(page.locator('#sec-next-overview [data-low-exam-roll="1"]').count(), 3, "#next 总览表应高亮当级转职乱数 <20% 的角色")
+        self.assertGreaterEqual(page.locator('#view .grid li.is-low-roll').count(), 3, "#next 下方步骤卡片应高亮 <20% 低转职乱数步骤")
         # 回归守卫 1：验证路线规划职业阶级色标图例、升级与考试职业均着区分色，且每个阶级徽章及可选徽章满足 WCAG AA >= 4.5:1 对比度
         tier_audit = page.evaluate("""() => {
             const parseRgb = s => {
@@ -1185,6 +1212,14 @@ class TestBrowserE2E(unittest.TestCase):
         for item in adv_audit["items"]:
             self.assertGreaterEqual(item["contrast"], 4.5, f"上级职业色标对比度不足 4.5:1: {item}")
         self.assertNotEqual(adv_audit["paladin"]["color"], tier_audit["byTier"]["中级"]["color"])
+        # 验证迪托利希 Lv35→45 未来上级转职全景优化默认展开、展示 17 上级职业收益与 <20% 偷考乱数高亮
+        fa_box = page.locator('[data-future-adv="迪托利希"]')
+        self.assertEqual(fa_box.count(), 1, "#l45 应为迪托利希默认渲染 Lv35→45 未来上级转职优化面板")
+        fa_txt = fa_box.inner_text()
+        for kw in ("舞者", "巨型重甲兵", "勇士", "游侠", "卫士", "刀剑将领", "19.45%", "19.47%"):
+            self.assertIn(kw, fa_txt, f"迪托利希 futureAdv 面板缺少关键内容: {kw}")
+        self.assertEqual(fa_box.locator(".l45-adv-tbl").first.locator("tbody tr").count(), 17, "迪托利希 futureAdv 应列出全部 17 个上级职业对比")
+        self.assertGreaterEqual(fa_box.locator('[data-low-exam-roll="1"]').count(), 2, "#l45 应高亮迪托利希 <20% 低转职乱数")
 
         # 验证 #long（长线观星）：按真实当前职业成长率推演（去除虚构 +15%），并可实时切换基准职业且保持卡片展开
         page.click('#routeTabs a[data-v="long"]')
@@ -1250,6 +1285,9 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertGreater(page.locator("#sec-steps-io table.plan-matrix tr.step-opp").count(), 0, "考试行下方应常驻对齐的「↳ 若升级」9 维机会成本行")
         self.assertGreater(page.locator("#sec-steps-io table.mx-sum-tbl").count(), 0)
         self.assertIn("转职与考试数据一览", page.inner_text("#sec-steps-io"))
+        self.assertEqual(page.locator("#sec-steps-io .low-roll-banner").count(), 1, "#plan 应展示未来 <20% 低转职乱数汇总提示条")
+        self.assertGreaterEqual(page.locator("#sec-steps-io tr.step-main.is-low-roll").count(), 4, "伊欧 #plan 应高亮全部 4 步 <20% 低转职乱数行")
+        self.assertIn("15.2%", page.inner_text("#sec-steps-io .low-roll-banner"))
         io_w_before = page.evaluate("""() => {
           const tbl = document.querySelector('#sec-steps-io table.plan-matrix');
           return [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);

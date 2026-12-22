@@ -14,7 +14,7 @@
       "freeTurns": 160,
       "dateRange": "8/10（五）→ 9/19（三）",
       "deployLimit": 7,
-      "summary": "本章共 160 回合自由行动（周日 06:00 刷新，周六/周日斗技场半价训练 + 周日旅馆半价吃饭；最佳节奏为【周日出发 → 13 天后（52回合）周六回城】吃满 7 周半价，无特殊原因不漏周！）。真实地形开路与顺路优化铁律：① 8/12 周日第 1 趟经马兹神道之门 0 回合传「马兹神殿主殿」向北踩「费扎恩关」绿勾返主殿后，紧贴主殿正南/西南（零关卡！）就有全图 4 处「佳兰」中的 3 处（「后山道」「奥加斯山道」「不归之森」），顺脚南下仅 3~4 步一次扫光再 0 回合传回帝都当场招募「穆」（+余1留档案Γ），无需等到第 2 趟！② 沙漠无法从费扎恩关东穿，须从东侧「塔尔伯斯南道」（经赞塔关Lv2→凯恩关Lv5）逐格向西抵「拜纳绿洲」完奥琳琵娅 #2 并永久打通沙漠南北大道（顺南出踩亮凯隆站回城）；③「碧晶洞穴（奥琳 #3）」首次须由「城塞都市蒙思 → 南 → 西 → 北」绕行才打通北往凯隆站的道路（巨人之丘作第 4 处佳兰备份）；④「封咒祭坛」被伊杜伊亚山脉隔断，须由「费罗尼亚站 → 地平交叉点 → 北上踩亮乌尔卡站 → 欧连斯镇 → 艾基纳山」绕行；⑤「希蒙/绯亚娜」迪线不招，「杰斯塔」延后收；9 月严守 9/2 蕾达 → 9/3~8 赛奥朵拉（帝都或马兹门直走17步）→ 9/9 蕾达 → 9/16 回城 → 9/17 贝特兰。",
+      "summary": "本章共 160 回合自由行动（周日 06:00 刷新，周六/周日斗技场半价训练 + 周日旅馆半价吃饭；最佳节奏为【周日出发 → 13 天后（52回合）周六回城】吃满 7 周半价，无特殊原因不漏周！）。真实地形开路与顺路优化铁律：① 8/12 周日第 1 趟经马兹神道之门 0 回合传「马兹神殿主殿」向北踩「费扎恩关」绿勾返主殿后，紧贴主殿正南/西南（零关卡！）就有全图 4 处「佳兰」中的 3 处（「后山道」「奥加斯山道」「不归之森」），顺脚南下仅 3~4 步一次扫光再 0 回合传回帝都当场招募「穆」（+余1留档案Γ），无需等到第 2 趟！② 沙漠无法从费扎恩关东穿，须从东侧「塔尔伯斯南道」（经赞塔关Lv2→凯恩关Lv5）逐格向西抵「拜纳绿洲」完奥琳琵娅 #2 并永久打通沙漠南北大道（顺南出踩亮凯隆站回城）；③「碧晶洞穴（奥琳 #3）」首次须由「城塞都市蒙思 → 南 → 西 → 北」绕行才打通北往凯隆站的道路（巨人之丘作第 4 处佳兰备份）；④「封咒祭坛」被伊杜伊亚山脉隔断，须由「费罗尼亚站 → 地平线交汇点 → 北上踩亮乌尔卡站 → 欧连斯镇 → 艾基纳山」绕行；⑤「希蒙/绯亚娜」迪线不招，「杰斯塔」延后收；9 月严守 9/2 蕾达 → 9/3~8 赛奥朵拉（帝都或马兹门直走17步）→ 9/9 蕾达 → 9/16 回城 → 9/17 贝特兰。",
       "criticalAlerts": [
         {
           "id": "alert_fezzan",
@@ -61,7 +61,7 @@
           "label": "阶段 3 · 东线南北分清（避山脉隔断）+ 8/25 周六回城 · 后收杰斯塔",
           "window": "8/21 → 9/1",
           "color": "#ea580c",
-          "desc": "伊杜伊亚州山脉隔断南北，第 3 趟东线分两段：①东站→艾欧希德站清瀑布内侧洞窟(P0档案B，穿出开希帕提娅)+观日岭(挪亚果)；②东站→费罗尼亚站→地平交叉点北上踩亮乌尔卡站→欧连斯镇→艾基纳山→封咒祭坛(名声7挑战)→乌尔卡站1T马车，正好 22+15+15=52 回合(13天)于 8/25 周六回城！8/26~9/1 再从容清杰斯塔 #1/#2 + 达玛先 + 菲那礁岩，9/1 周六归。"
+          "desc": "伊杜伊亚州山脉隔断南北，第 3 趟东线分两段：①东站→艾欧希德站清瀑布内侧洞窟(P0档案B，穿出开希帕提娅)+观日岭(挪亚果)；②东站→费罗尼亚站→里贝鲁塔斯关→地平线交汇点北上踩亮乌尔卡站→欧连斯镇→艾基纳山→封咒祭坛(名声7挑战)→乌尔卡站1T马车，正好 22+15+15=52 回合(13天)于 8/25 周六回城！8/26~9/1 再从容清杰斯塔 #1/#2 + 达玛先 + 菲那礁岩，9/1 周六归。"
         },
         {
           "id": "p4_para",
@@ -197,12 +197,12 @@
           "phase": "p2_ne",
           "kind": "招募支线",
           "priority": "P0",
-          "window": "8 月中旬（杰斯塔 #3 · 期限 11/27）",
+          "window": "9/10~14 第 7 趟收尾（杰斯塔 #3 · 期限 11/27）",
           "shortTag": "杰斯塔#3→入队",
-          "summary": "「杰斯塔的要求 3」最终步：在帝都东口「东阿玛尔忒娅站」坐合乘马车（1 回合）直达「艾欧希德站」即在低语岩旁！顺路扫荡地图上没有的岛、帕恩朵拉港都与南侧封咒祭坛后，从乌尔卡站坐马车回城立刻招募必招角色「杰斯塔」！",
+          "summary": "「杰斯塔的要求 3」最终步（不着急，延后至 9/10~14 第 7 趟从容补收）：在帝都东口「东阿玛尔忒娅站」坐合乘马车（1 回合）直达「艾欧希德站」即在低语岩旁，清完回城立刻招募「杰斯塔」！注：第 3 趟经艾欧希德站只清瀑布内侧洞窟（P0 档案B）+ 观日岭，且山脉隔断南北不能由本区直接南下封咒祭坛。",
           "actions": [
-            "清完 #2 回帝都接杰斯塔 #3，出东口于「东阿玛尔忒娅站」坐合乘马车→「艾欧希德站」抵达低语岩完成",
-            "随后顺路东北登岛 + 帕恩朵拉港都 + 南下封咒祭坛清名声 7 挑战状，从乌尔卡站坐马车 1 回合回城收编杰斯塔"
+            "第 3 趟经艾欧希德站时专心拿瀑布内侧洞窟（P0 档案B）+ 观日岭挪亚果；杰斯塔 #3 留待清完 #1/#2 后于 9/10~14 第 7 趟从容收尾",
+            "东阿玛尔忒娅站坐合乘马车（1 回合）→ 艾欧希德站直抵低语岩完成 #3，回城立刻招募杰斯塔（赶 9/15 周六前回帝都）"
           ]
         },
         {
@@ -216,10 +216,10 @@
           "priority": "P0",
           "window": "名声7已可立接（须从费罗尼亚站南绕！）",
           "shortTag": "名声7挑战·南绕乌尔卡",
-          "summary": "前置迪欧涅堡垒已清，现可接名声 Lv7 挑战状「猎剑骑士卡巴伊艾」（10,000G + 名声 150 + 秘传·必杀碎）。避坑：伊杜伊亚州中部山脉隔断南北，无法从艾欧希德站/帕恩朵拉港都南下！首次必须由「东阿玛尔忒娅站 → 费罗尼亚站 → 东过里贝鲁塔斯关(Lv6)抵地平交叉点 → 沿海岸北上踩亮乌尔卡站 → 欧连斯镇 → 艾基纳山 → 西进封咒祭坛」；通关从未达出口出图还能打通「黑翼之谷」！",
+          "summary": "前置迪欧涅堡垒已清，现可接名声 Lv7 挑战状「猎剑骑士卡巴伊艾」（10,000G + 名声 150 + 秘传·必杀碎）。避坑：伊杜伊亚州中部山脉隔断南北，无法从艾欧希德站/帕恩朵拉港都南下！首次必须由「东阿玛尔忒娅站 → 费罗尼亚站 → 东过里贝鲁塔斯关(Lv6)抵地平线交汇点 → 沿海岸北上踩亮乌尔卡站 → 欧连斯镇 → 艾基纳山 → 西进封咒祭坛」；通关从未达出口出图还能打通「黑翼之谷」！",
           "actions": [
             "先在帝都中层悬赏屋接下挑战状（前置迪欧涅已清 ✓）",
-            "切勿从艾欧希德站南下！改从东站坐马车→「费罗尼亚站」→地平交叉点向北沿海岸踩亮「乌尔卡站」→欧连斯镇→艾基纳山→封咒祭坛",
+            "切勿从艾欧希德站南下！改从东站坐马车→「费罗尼亚站」→里贝鲁塔斯关→地平线交汇点向北沿海岸踩亮「乌尔卡站」→欧连斯镇→艾基纳山→封咒祭坛",
             "通关时顺便从未达出口打通「黑翼之谷」，随后在刚踩亮的「乌尔卡站」坐 1 回合马车回帝都"
           ]
         },
@@ -449,32 +449,31 @@
           "shortTag": "9/19 主线终战",
           "summary": "9/19 到期后经费扎恩关自动进入迷宫「南侧通道」（收刮宝箱与热素矿/阿加尔金属），抵达最深处开启「昆仑之乡之战」（击破泽农，可出击 7 人）。",
           "actions": [
-            "战前准备：给艾丝梅拉尔达配好枪、备好达·米纳系武器；法毕欧/乌尔坦德/杨界中级考试已全清，重点核对迪托利希 Lv31 恶棍、伊欧 Lv25 战车兵、诺克裘拉 Lv22 弓箭手等下一步路线",
+            "战前准备：给艾丝梅拉尔达配好枪、备好达·米纳系武器；法毕欧/乌尔坦德/杨界中级考试已全清，重点核对迪托利希全程 0 考试 0 跳过（保留 Lv31→32 五点）、伊欧 Lv25 战车兵、诺克裘拉 Lv22 弓箭手（已拍板）",
             "战场要点：沙漠地形拖慢步兵移动，每 2 回合可用一次「除沙暴装置」开视野",
             "优先击破北/中西/中东 3 名召唤师（未击杀前会持续召唤泰坦尼斯援军），再合围 Boss 泽农；前后剧情选项均无分支影响"
           ]
         }
       ],
       "routeSegments": [
-        { "phase": "p1_west", "tripId": "trip_1_west", "travelMode": "teleport", "from": "ch9_dagsion", "to": "ch9_fezzan", "label": "马兹神道之门(0T免费)→北踩绿勾" },
-        { "phase": "p2_ne", "tripId": "trip_2a_dada", "travelMode": "walk", "from": "ch9_dagsion", "to": "ch9_dada", "label": "帝都南出步行 → 杰斯塔#1" },
-        { "phase": "p2_ne", "tripId": "trip_2b_north", "travelMode": "walk", "from": "ch9_dagsion", "to": "ch9_sedo", "label": "帝都北出步行 → 杰斯塔#2" },
-        { "phase": "p2_ne", "tripId": "trip_2b_north", "travelMode": "walk", "from": "ch9_sedo", "to": "ch9_damasen", "label": "顺路 → 天下无双2" },
-        { "phase": "p2_ne", "tripId": "trip_2b_north", "travelMode": "walk", "from": "ch9_damasen", "to": "ch9_fina_reef", "label": "换追击宝珠 → 艾欧站马车回" },
-        { "phase": "p2_ne", "tripId": "trip_2c_ne", "travelMode": "carriage", "from": "ch9_dagsion", "to": "ch9_whisper_rock", "label": "马车(东站→艾欧希德站)" },
-        { "phase": "p2_ne", "tripId": "trip_2c_ne", "travelMode": "walk", "from": "ch9_whisper_rock", "to": "ch9_uncharted", "label": "顺路 → Lv30迷宫" },
-        { "phase": "p2_ne", "tripId": "trip_2c_ne", "travelMode": "walk", "from": "ch9_uncharted", "to": "ch9_pandora", "label": "顺路 → 逛港补给" },
-        { "phase": "p2_ne", "tripId": "trip_2c_ne", "travelMode": "walk", "from": "ch9_pandora", "to": "ch9_seal_altar", "label": "名声7挑战 → 乌尔卡站回" },
-        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "carriage", "from": "ch9_dagsion", "to": "ch9_crystal_cave", "label": "马车(西站→凯隆站 / 马兹门东进)" },
-        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "walk", "from": "ch9_crystal_cave", "to": "ch9_giants_hill", "label": "顺路 → 采佳兰×3" },
-        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "walk", "from": "ch9_giants_hill", "to": "ch9_arcane_altar", "label": "顺路 → 失窃咒术道具" },
-        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "walk", "from": "ch9_arcane_altar", "to": "ch9_axion", "label": "必做 → 亡妹的饰物" },
-        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "walk", "from": "ch9_axion", "to": "ch9_faunus", "label": "失踪之森 → 萨拉基亚站回" },
-        { "phase": "p4_para", "tripId": "trip_4_para", "travelMode": "walk", "from": "ch9_dagsion", "to": "ch9_misogi", "label": "9/3~8 赛奥朵拉外传(西出/凯隆站)" },
-        { "phase": "p4_para", "tripId": "trip_4_para", "travelMode": "carriage", "from": "ch9_dagsion", "to": "ch9_dragden", "label": "9/17接 · 10章马车→卡尔门塔站" },
-        { "phase": "p5_adv", "tripId": "trip_5_final", "travelMode": "walk", "from": "ch9_fezzan", "to": "ch9_kunlun", "label": "9/19 自动进主线终战" },
-        { "phase": "p5_adv", "tripId": "trip_5_final", "travelMode": "carriage", "from": "ch9_dagsion", "to": "ch9_aditi", "label": "马车(西站→亚拉格纳站)·名声8" },
-        { "phase": "p5_adv", "tripId": "trip_5_final", "travelMode": "teleport", "from": "ch9_dagsion", "to": "ch9_nemea", "label": "马兹神道之门(0T)·名声9(留10章)" }
+        { "phase": "p1_west", "tripId": "trip_1_west", "travelMode": "teleport", "from": "ch9_dagsion", "to": "ch9_fezzan", "label": "0T 马兹门→北踩绿勾+南扫3佳兰(12T)→西出开拜纳(10T)" },
+        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "carriage", "from": "ch9_dagsion", "to": "ch9_crystal_cave", "label": "1T 马车→卡利斯托→蒙思南绕开碧晶(7T)" },
+        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "walk", "from": "ch9_crystal_cave", "to": "ch9_giants_hill", "label": "顺过佳兰第4处备份(0~1T)" },
+        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "walk", "from": "ch9_giants_hill", "to": "ch9_arcane_altar", "label": "东返 → 失窃咒术道具(2T)" },
+        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "walk", "from": "ch9_arcane_altar", "to": "ch9_axion", "label": "必做 → 亡妹的饰物(3T)" },
+        { "phase": "p3_south", "tripId": "trip_3_south", "travelMode": "walk", "from": "ch9_axion", "to": "ch9_faunus", "label": "失踪之森→萨拉基亚站1T回(2T)" },
+        { "phase": "p2_ne", "tripId": "trip_2c_ne", "travelMode": "carriage", "from": "ch9_dagsion", "to": "ch9_whisper_rock", "label": "北段1T马车→艾欧站清瀑布档案B(5T)" },
+        { "phase": "p2_ne", "tripId": "trip_2c_ne", "travelMode": "walk", "from": "ch9_whisper_rock", "to": "ch9_pandora", "label": "逛港显形无名岛→艾欧站1T回(2T)" },
+        { "phase": "p2_ne", "tripId": "trip_2c_ne", "travelMode": "carriage", "from": "ch9_dagsion", "to": "ch9_seal_altar", "label": "南段避山脉！费罗尼亚→乌尔卡站绕清封咒(8T)" },
+        { "phase": "p2_ne", "tripId": "trip_2a_dada", "travelMode": "walk", "from": "ch9_dagsion", "to": "ch9_dada", "label": "帝都南出步行 → 杰斯塔#1+蓬葛(6T)" },
+        { "phase": "p2_ne", "tripId": "trip_2b_north", "travelMode": "walk", "from": "ch9_dagsion", "to": "ch9_sedo", "label": "帝都北出经卡塔莉娜 → 杰斯塔#2(7T)" },
+        { "phase": "p2_ne", "tripId": "trip_2b_north", "travelMode": "walk", "from": "ch9_sedo", "to": "ch9_damasen", "label": "顺路 → 天下无双2(6T)" },
+        { "phase": "p2_ne", "tripId": "trip_2b_north", "travelMode": "walk", "from": "ch9_damasen", "to": "ch9_fina_reef", "label": "换追击宝珠 → 艾欧站1T回(5T)" },
+        { "phase": "p4_para", "tripId": "trip_4_para", "travelMode": "teleport", "from": "ch9_dagsion", "to": "ch9_misogi", "label": "9/3~8 赛奥朵拉外传(帝都步行或马兹门17步·11T)" },
+        { "phase": "p4_para", "tripId": "trip_4_para", "travelMode": "carriage", "from": "ch9_dagsion", "to": "ch9_dragden", "label": "9/17仅接 · 留10章清(0T)" },
+        { "phase": "p5_adv", "tripId": "trip_5_final", "travelMode": "carriage", "from": "ch9_dagsion", "to": "ch9_aditi", "label": "凯隆站→拜纳绿洲→单向入阿帝堤(12T)" },
+        { "phase": "p5_adv", "tripId": "trip_5_final", "travelMode": "teleport", "from": "ch9_dagsion", "to": "ch9_nemea", "label": "马兹门(0T)·名声9留10章" },
+        { "phase": "p5_adv", "tripId": "trip_5_final", "travelMode": "walk", "from": "ch9_fezzan", "to": "ch9_kunlun", "label": "9/19 自动传费扎恩关→主线终战" }
       ],
       "levelingMilestones": [
         "预计全章实战升 3~5 级/主力，以下卡点升级前先切职业再进图：",
@@ -490,62 +489,99 @@
           "order": 0,
           "code": "第 0 趟",
           "shortLabel": "⓪ 城内秒清",
-          "title": "帝都城内 0 回合秒清 & 接齐 8 月任务",
+          "title": "帝都城内 0T 秒清 & 接齐 8 月任务（8/11 周六稳吃半价训练）",
           "phase": "p1_west",
           "color": "#0d9488",
-          "window": "8/10 开章第一步",
+          "window": "8/10 → 8/11（周六半价）",
           "departDate": "8/10（周五开章）",
-          "returnByDate": "8/10 城内",
-          "weeklyCycleTag": "W0 开章周",
+          "returnByDate": "8/11（周六留城半价训练）",
+          "weeklyCycleTag": "W0 开章周 · 0T",
           "estTurns": 0,
-          "estTurnsLabel": "0 回合",
+          "estTurnsLabel": "0T（城内 0 回合）",
           "estLevels": "无战斗",
           "travelMode": "town",
-          "departure": "帝都鞑古席翁城内办理（不消耗大地图移动回合）",
+          "departure": "帝都鞑古席翁城内办理（0T 不消耗大地图移动回合），8/11 周六吃完半价训练、8/12 周日半价吃饭后再出发",
           "prepInTown": [
-            "上层茱拉神殿：交背包已有拉朗×1 → 秒清「神明吃的东西」",
-            "上层剧场：完成名声 7 引导「在剧场享受感动的时光」",
+            "上层茱拉神殿：交背包已有拉朗×1 → 0T 秒清「神明吃的东西」（6,000G + 东方漆黑绢）",
+            "上层剧场：0T 完成名声 7 引导「在剧场享受感动的时光」",
             "范达尔商会立换：S 战锤 / 猎人戒指 / 破剑者护符（雷电剑/伏力萨/净化剑/封魔盾#1 已换完）",
             "带铁枪×5 立挖「莱桑达」（名声 6 & 支援 3 已达标，无需任务）；希蒙与绯亚娜迪线不招募（留蕾达线）",
             "一口气接齐：确认已接「奥琳琵娅 #2（沙漠拜纳绿洲）」，再接亡妹的饰物、失窃咒术道具、失踪之森、名声 7 挑战状（封咒祭坛）与杰斯塔 #1（先不急打）"
           ],
           "nodeIds": ["ch9_dagsion"],
           "focusNodeIds": ["ch9_dagsion"],
+          "stageRoute": {
+            "waypoints": [
+              { "name": "帝都鞑古席翁", "tag": "大本营 · 0T秒清/立换/招莱桑达", "nodeId": "ch9_dagsion", "primary": true },
+              { "name": "西阿玛尔忒娅站", "tag": "西行马车起点" },
+              { "name": "东阿玛尔忒娅站", "tag": "东行马车起点" }
+            ],
+            "segments": []
+          },
           "steps": [
-            { "nodeId": "ch9_dagsion", "action": "城内秒交拉朗 + 剧场引导 + 商会立换 + 招莱桑达 + 接齐 8 月任务（含奥琳琵娅 #2），8/11 周六稳吃 W0 半价训练" }
+            { "nodeId": "ch9_dagsion", "estTurns": 0, "turnsLabel": "0T", "action": "帝都城内 0T 秒交拉朗 + 剧场引导 + 商会立换 + 招莱桑达 + 接齐 8 月任务（含奥琳琵娅 #2），8/11 周六稳吃 W0 半价训练" }
           ],
           "rewards": ["6,000G + 东方漆黑绢 + 名声 50", "立刻招募「莱桑达」入队", "装备补强到位 + 稳吃 8/11 周六半价训练"],
-          "tip": "第 1 部迪线仅能使用「马兹神殿」1 座神道之门（进门 0 回合传主殿，但主殿→费扎恩关步行需 4~5 步且无法东穿沙漠）；8/10~11 先留城稳吃 W0 周六半价训练，8/12 周日半价吃饭后再出发！"
+          "tip": "第 1 部迪线仅能使用「马兹神殿」1 座神道之门（进门 0T 传主殿，但主殿→费扎恩关步行需 4~5 步且无法东穿沙漠）；8/10~11 先留城稳吃 W0 周六半价训练，8/12 周日半价吃饭后再出发！"
         },
         {
           "id": "trip_1_west",
           "order": 1,
           "code": "第 1 趟",
           "shortLabel": "① 费扎恩关+马兹南3佳兰+拜纳绿洲",
-          "title": "8/12 周日出发！①马兹门踩「费扎恩关」+顺扫主殿南侧 3 处「佳兰」（回城立招穆） ②西出经「塔尔伯斯南道」开「拜纳绿洲（奥琳#2）」",
+          "title": "8/12 周日出发！1A 马兹门踩「费扎恩关」+顺扫主殿南 3 处「佳兰」（回城立招穆）· 1B「塔尔伯斯南道」开「拜纳绿洲（奥琳#2）」",
           "phase": "p1_west",
           "color": "#dc2626",
-          "window": "8/12 周日出发 → ~8/17 回城招穆 & 交 #2 接 #3",
+          "window": "8/12 周日 → ~8/17（52T闭环第1段）",
           "departDate": "8/12（周日吃完半价餐出发）",
           "returnByDate": "~8/17（1A回城立招穆 → 1B回城交奥琳#2接#3）",
-          "weeklyCycleTag": "W1 周日出发 52 回合(13天)闭环（第 1 段 · 22T）",
+          "weeklyCycleTag": "W1 13天(52T)闭环第 1 段 · 22T",
           "estTurns": 22,
-          "estTurnsLabel": "~22 回合",
+          "estTurnsLabel": "22T（1A 12T + 1B 10T）",
           "estLevels": "无强制战（顺采佳兰+买炼狱草）",
           "travelMode": "teleport",
-          "departure": "两段连跑：①马兹分殿0T传马兹神殿主殿→北走4~5步踩费扎恩关绿勾→回马兹神殿主殿顺脚南下1~3步扫「后山道→奥加斯山道→不归之森」3处佳兰(零关卡!)→回主殿0T返帝都立招穆（~12T）；②出西口赞塔关(Lv2)→凯恩关(Lv5)→塔尔伯斯南道一路向西入单向沙漠抵拜纳绿洲（永久打通南北大道！）→南出踩亮凯隆站1T回城（~10T）",
+          "departure": "两段连跑（共 22T）：1A 马兹分殿 0T 传马兹神殿主殿 → 北走 4~5 步踩费扎恩关绿勾 → 返主殿顺脚南下 1~3 步扫「后山道→奥加斯山道→不归之森」3 处佳兰(零关卡!) → 返主殿 0T 返帝都立招穆（12T）；1B 出西口赞塔关(Lv2)→凯恩关(Lv5)→塔尔伯斯南道一路向西入单向沙漠抵拜纳绿洲（永久打通南北大道！）→ 南出踩亮凯隆站 1T 马车回城（10T）",
           "prepInTown": [
             "8/11（周六）吃满 W0 半价训练，8/12（周日）吃满 W1 半价大餐回满干劲再出发",
-            "【顺路优化】全图 4 处「佳兰」有 3 处紧贴「马兹神殿主殿」正南/西南且零关卡（「后山道」「奥加斯山道」「不归之森」），踩完费扎恩关回主殿前花 ~3~4 回合一次扫光，0T 传回帝都就能立刻交佳兰×3 招募「穆」（多1个留 P0 档案Γ）！",
+            "【顺路优化】全图 4 处「佳兰」有 3 处紧贴「马兹神殿主殿」正南/西南且零关卡（「后山道」「奥加斯山道」「不归之森」），踩完费扎恩关回主殿前花 ~6T 顺扫一圈再 0T 传回帝都，落地就能交佳兰×3 立刻招募「穆」（余 1 留 P0 档案Γ）！",
             "【避坑】费扎恩关东侧无路通沙漠！0T 返帝都招完穆后立刻走东侧「塔尔伯斯南道」（比北道近）入沙；备好 ≥3,000G（拜纳绿洲 1,800G 买奥拉姆萝丝×1 + 1,000G 买 P0 炼狱草）"
           ],
           "nodeIds": ["ch9_dagsion", "ch9_fezzan"],
           "focusNodeIds": ["ch9_dagsion", "ch9_fezzan"],
+          "stageRoute": {
+            "waypoints": [
+              { "name": "帝都鞑古席翁", "tag": "出发 / 0T回城招穆", "nodeId": "ch9_dagsion", "primary": true },
+              { "name": "马兹神殿 主殿", "tag": "0T传送枢纽", "primary": true },
+              { "name": "费扎恩关", "tag": "1A北踩绿勾", "nodeId": "ch9_fezzan", "primary": true },
+              { "name": "后山道", "tag": "佳兰#1(南1步)" },
+              { "name": "奥加斯山道", "tag": "佳兰#2(东南1步)" },
+              { "name": "不归之森", "tag": "佳兰#3→返主殿0T回" },
+              { "name": "赞塔关", "tag": "1B西出Lv2" },
+              { "name": "凯恩关", "tag": "Lv5关口" },
+              { "name": "塔尔伯斯南道", "tag": "东入沙漠口" },
+              { "name": "拜纳绿洲", "tag": "奥琳#2·开南北道", "primary": true },
+              { "name": "凯隆站", "tag": "踩站1T马车回城" }
+            ],
+            "segments": [
+              { "from": "帝都鞑古席翁", "to": "马兹神殿 主殿", "travelMode": "teleport", "label": "0T 马兹门" },
+              { "from": "马兹神殿 主殿", "to": "费扎恩关", "travelMode": "walk", "label": "~6T 往返踩绿勾" },
+              { "from": "马兹神殿 主殿", "to": "后山道", "travelMode": "walk", "label": "~2T" },
+              { "from": "后山道", "to": "奥加斯山道", "travelMode": "walk", "label": "~2T" },
+              { "from": "奥加斯山道", "to": "不归之森", "travelMode": "walk", "label": "~2T→返主殿0T回" },
+              { "from": "帝都鞑古席翁", "to": "赞塔关", "travelMode": "walk", "label": "1B 西出" },
+              { "from": "赞塔关", "to": "凯恩关", "travelMode": "walk", "label": "" },
+              { "from": "凯恩关", "to": "塔尔伯斯南道", "travelMode": "walk", "label": "~4T 入沙" },
+              { "from": "塔尔伯斯南道", "to": "拜纳绿洲", "travelMode": "walk", "label": "~3T 开南北道" },
+              { "from": "拜纳绿洲", "to": "凯隆站", "travelMode": "walk", "label": "~3T 踩站→1T回" }
+            ]
+          },
           "steps": [
-            { "nodeId": "ch9_fezzan", "action": "① 马兹神殿分殿 0T 传马兹神殿主殿 → 向北步行 4~5 步踩费扎恩关（触发对话后再次踏格选「继续移动」拿绿勾）→ 原路回马兹神殿主殿 → 顺脚向南 1~3 步（零关卡！）连扫 3 处「佳兰」点：后山道（正南1步）→ 奥加斯山道（东南1步）→ 不归之森（西南2步）→ 回马兹神殿主殿 0T 传回帝都当场招募「穆」（~12T）；② 立刻出帝都西口经赞塔关(Lv2)→凯恩关(Lv5)抵塔尔伯斯南道入沙，逐格一路向西抵拜纳绿洲买奥拉姆萝丝×1(奥琳#2)+炼狱草×1 → 首次抵达永久打通沙漠南北大道！随即南出踩亮凯隆站坐马车 1T 回帝都交 #2 接 #3（~10T）" }
+            { "nodeId": "ch9_fezzan", "estTurns": 6, "turnsLabel": "~6T", "action": "【1A-1 踩绿勾】马兹神殿分殿 0T 传马兹神殿主殿 → 向北步行 4~5 步踩费扎恩关（首次触发法毕欧对话退一格，务必再踏格选「继续移动」亮绿勾）→ 折返马兹神殿主殿" },
+            { "nodeId": "ch9_fezzan", "name": "马兹主殿南侧 3 处佳兰", "estTurns": 6, "turnsLabel": "~6T", "action": "【1A-2 顺路采佳兰招穆】从马兹神殿主殿顺脚向南 1~3 步（零关卡！）连扫 3 处「佳兰」野生点：后山道（正南1步）→ 奥加斯山道（东南1步）→ 不归之森（西南2步）→ 返马兹神殿主殿 0T 免费传回帝都，落地交佳兰×3 当场招募「穆」（余 1 留档案Γ）！" },
+            { "nodeId": "ch9_fezzan", "name": "塔尔伯斯南道 → 拜纳绿洲", "estTurns": 10, "turnsLabel": "~10T", "action": "【1B 东入沙漠开拜纳】招完穆立刻出帝都西口，经赞塔关(Lv2)→凯恩关(Lv5)→塔尔伯斯南道一路向西穿单向沙漠抵拜纳绿洲买奥拉姆萝丝×1（奥琳 #2）+ 炼狱草×1 → 首次抵达永久打通沙漠南北大道！随即南出踩亮凯隆站坐马车 1T 回帝都交 #2 接 #3" }
           ],
           "rewards": ["锁定 9/19 自动传送绿勾 + 顺路扫光马兹南侧 3 处佳兰当场招募「穆」（+余1留档案Γ）", "完成「奥琳琵娅 #2」解锁 #3 + 永久打通「拜纳绿洲」南北沙漠双向大道 + 踩亮「凯隆站」", "顺购 P0「炼狱草」（档案B 史莱姆B）"],
-          "tip": "踩费扎恩关必经马兹神殿主殿往返，而 4 处佳兰里有 3 处（「后山道」「奥加斯山道」「不归之森」）就贴在主殿正南脚下零关卡！顺手一圈直接把穆招进队，比等第 2 趟再去最南端省心太多；沙漠则走东侧「塔尔伯斯南道」最快开拜纳绿洲！"
+          "tip": "踩费扎恩关必经马兹神殿主殿往返，而 4 处佳兰里有 3 处（「后山道」「奥加斯山道」「不归之森」）就贴在主殿正南脚下零关卡！顺手一圈直接把穆招进队；沙漠则走东侧「塔尔伯斯南道」最快开拜纳绿洲！"
         },
         {
           "id": "trip_3_south",
@@ -555,15 +591,15 @@
           "title": "交完 #2 立发！卡利斯托站→城塞都市蒙思【南→西→北】绕行开「碧晶洞穴（奥琳#3）」+ 巨人之丘备份 + 亡妹饰物",
           "phase": "p3_south",
           "color": "#7c3aed",
-          "window": "~8/17 → 8/21（13天窗口第 2 段 · 15T）",
+          "window": "~8/17 → 8/21（52T闭环第2段）",
           "departDate": "~8/17（回城交奥琳 #2 接 #3 后即发）",
           "returnByDate": "~8/21（招奥琳后衔接第 3 趟，守 8/25 周六归）",
-          "weeklyCycleTag": "W1~W2 周日出发 52 回合(13天)闭环（第 2 段 · 15T）",
+          "weeklyCycleTag": "W1~W2 13天(52T)闭环第 2 段 · 15T",
           "estTurns": 15,
-          "estTurnsLabel": "~15 回合",
+          "estTurnsLabel": "15T（累计 37/160T）",
           "estLevels": "+1~2 级",
           "travelMode": "carriage",
-          "departure": "西阿玛尔忒娅站合乘马车(1T)→卡利斯托站→过禄·蒙提关(Lv4)抵城塞都市蒙思→首次必须【南→西→北】绕海岸进碧晶洞穴（打通北往王都布雷斯顿→凯隆站通路！）→顺经巨人之丘(第4处佳兰备份)→秘奥祭坛→亚库席翁溪谷→法乌努斯之森→萨拉基亚站回城",
+          "departure": "西阿玛尔忒娅站合乘马车(1T)→卡利斯托站→过禄·蒙提关(Lv4)抵城塞都市蒙思→首次必须【南→西(里斯南关)→北】绕海岸进碧晶洞穴（打通北往王都布雷斯顿→凯隆站道路！）→顺经巨人之丘(第4处佳兰备份)→秘奥祭坛→亚库席翁溪谷→法乌努斯之森→萨拉基亚站 1T 回城",
           "prepInTown": [
             "前置确认：先向奥琳琵娅交「奥拉姆萝丝×1」完成 #2，并当场接好「奥琳琵娅的要求 3（碧晶洞穴）」再出门！",
             "【避坑】碧晶洞穴首次绝不能从凯隆站/王都布雷斯顿南下（北路是断的）！必须经「城塞都市蒙思 → 南 → 西（过里斯南关Lv6）→ 北」绕行探索拿蓝色心脏×1",
@@ -571,49 +607,101 @@
           ],
           "nodeIds": ["ch9_dagsion", "ch9_crystal_cave", "ch9_giants_hill", "ch9_arcane_altar", "ch9_axion", "ch9_faunus"],
           "focusNodeIds": ["ch9_crystal_cave", "ch9_giants_hill", "ch9_arcane_altar", "ch9_axion", "ch9_faunus"],
+          "stageRoute": {
+            "waypoints": [
+              { "name": "帝都鞑古席翁", "tag": "西站出发", "nodeId": "ch9_dagsion" },
+              { "name": "卡利斯托站", "tag": "1T马车落点" },
+              { "name": "城塞都市蒙思", "tag": "绕行起点", "primary": true },
+              { "name": "里斯南关", "tag": "向西南过关Lv6" },
+              { "name": "碧晶洞穴", "tag": "奥琳#3·开北路", "nodeId": "ch9_crystal_cave", "primary": true },
+              { "name": "巨人之丘", "tag": "佳兰#4备份", "nodeId": "ch9_giants_hill" },
+              { "name": "秘奥祭坛", "tag": "失窃咒术道具", "nodeId": "ch9_arcane_altar" },
+              { "name": "亚库席翁溪谷", "tag": "必做·亡妹饰物", "nodeId": "ch9_axion", "primary": true },
+              { "name": "法乌努斯之森", "tag": "失踪之森", "nodeId": "ch9_faunus" },
+              { "name": "萨拉基亚站", "tag": "1T马车回城" }
+            ],
+            "segments": [
+              { "from": "帝都鞑古席翁", "to": "卡利斯托站", "travelMode": "carriage", "label": "1T 马车" },
+              { "from": "卡利斯托站", "to": "城塞都市蒙思", "travelMode": "walk", "label": "~2T" },
+              { "from": "城塞都市蒙思", "to": "里斯南关", "travelMode": "walk", "label": "~2T 南→西" },
+              { "from": "里斯南关", "to": "碧晶洞穴", "travelMode": "walk", "label": "~2T 北绕开路" },
+              { "from": "碧晶洞穴", "to": "巨人之丘", "travelMode": "walk", "label": "0~1T" },
+              { "from": "巨人之丘", "to": "秘奥祭坛", "travelMode": "walk", "label": "~2T" },
+              { "from": "秘奥祭坛", "to": "亚库席翁溪谷", "travelMode": "walk", "label": "~3T" },
+              { "from": "亚库席翁溪谷", "to": "法乌努斯之森", "travelMode": "walk", "label": "~1T" },
+              { "from": "法乌努斯之森", "to": "萨拉基亚站", "travelMode": "walk", "label": "~1T→1T回" }
+            ]
+          },
           "steps": [
-            { "nodeId": "ch9_crystal_cave", "action": "【第一顺位 · 首次南绕开路】西阿玛尔忒娅站马车→卡利斯托站→城塞都市蒙思→按【南→西→北】绕海岸进入碧晶洞穴（探索点，非迷宫战斗），探索取得「蓝色心脏×1」并永久打通北连王都布雷斯顿→凯隆站道路！" },
-            { "nodeId": "ch9_giants_hill", "action": "【第 4 处佳兰顺路备份】经过巨人之丘：若第 1 趟马兹南 3 处已采满 4 个佳兰（招穆×3+档案Γ×1）直接跳过省回合，差 1 个在此顺手补齐" },
-            { "nodeId": "ch9_arcane_altar", "action": "向东经卡利斯托站旁顺清「失窃的咒术道具」" },
-            { "nodeId": "ch9_axion", "action": "南下必做「亡妹的饰物」拿紫罗兰胸针（锁死第 2 部奇里克 & 内森！）" },
-            { "nodeId": "ch9_faunus", "action": "清「失踪之森」→ 萨拉基亚站合乘马车 1 回合回城（交蓝色心脏立刻招「奥琳琵娅」，衔接第 3 趟赶 8/25 周六回城）" }
+            { "nodeId": "ch9_crystal_cave", "estTurns": 7, "turnsLabel": "~7T", "action": "【第一顺位 · 首次南绕开路】西阿玛尔忒娅站马车(1T)→卡利斯托站→城塞都市蒙思→按【南→西(里斯南关)→北】绕海岸进入碧晶洞穴（探索点，非迷宫战斗），探索取得「蓝色心脏×1」并永久打通北连王都布雷斯顿→凯隆站道路！" },
+            { "nodeId": "ch9_giants_hill", "estTurns": 1, "turnsLabel": "0~1T", "action": "【第 4 处佳兰顺路备份】经过巨人之丘：若第 1 趟马兹南 3 处已采满 4 个佳兰（招穆×3+档案Γ×1）直接跳过省 1T，差 1 个在此顺手补齐" },
+            { "nodeId": "ch9_arcane_altar", "estTurns": 2, "turnsLabel": "~2T", "action": "向东经卡利斯托站旁顺清「失窃的咒术道具」" },
+            { "nodeId": "ch9_axion", "estTurns": 3, "turnsLabel": "~3T", "action": "南下必做「亡妹的饰物」拿紫罗兰胸针（锁死第 2 部奇里克 & 内森！）" },
+            { "nodeId": "ch9_faunus", "estTurns": 2, "turnsLabel": "~2T", "action": "清「失踪之森」→ 萨拉基亚站合乘马车 1T 回城（交蓝色心脏立刻招「奥琳琵娅」，衔接第 3 趟赶 8/25 周六回城）" }
           ],
           "rewards": ["立刻招募「奥琳琵娅」（+ 补齐档案Γ所需第 4 份佳兰）", "永久打通「碧晶洞穴 ↔ 王都布雷斯顿 ↔ 凯隆站」北向通道", "亡妹饰物（第 2 部奇里克）+ 7,000G+ + 名声 150+"],
-          "tip": "第 1 趟已把佳兰前置扫完，本趟专心蒙思南绕开碧晶洞穴 + 顺清南线三支线，节奏更紧凑省回合！"
+          "tip": "第 1 趟已把佳兰前置扫完，本趟专心蒙思南绕开碧晶洞穴 + 顺清南线三支线，15T 紧凑高效！"
         },
         {
           "id": "trip_2c_ne",
           "order": 3,
           "code": "第 3 趟",
           "shortLabel": "③ 东线南北分清+8/25周六归",
-          "title": "东线两段清（避山脉隔断！①艾欧希德站瀑布洞窟档案B ②费罗尼亚站南绕乌尔卡站→封咒祭坛）→ 8/25 周六归",
+          "title": "东线两段清（避山脉隔断！北段艾欧希德站瀑布洞窟档案B · 南段费罗尼亚站绕乌尔卡站→封咒祭坛）→ 8/25 周六归",
           "phase": "p2_ne",
           "color": "#ea580c",
-          "window": "~8/21 → 8/25（卡准 52 回合 / 13 天周六回城！）",
+          "window": "~8/21 → 8/25（卡准 52T / 13 天周六回城！）",
           "departDate": "~8/21（招完奥琳后发东线）",
           "returnByDate": "8/25（13天后周六必回帝都！）",
-          "weeklyCycleTag": "W2 周日出发 52 回合(13天)闭环（第 3 段 · 15T 收官）",
+          "weeklyCycleTag": "W2 13天(52T)闭环第 3 段 · 15T 收官",
           "estTurns": 15,
-          "estTurnsLabel": "~15 回合",
+          "estTurnsLabel": "15T（累计 52/160T · 精准13天！）",
           "estLevels": "+1~2 级",
           "travelMode": "carriage",
-          "departure": "因伊杜伊亚山脉南北隔断，分两小段马车高效直达：①东阿玛尔忒娅站→艾欧希德站收瀑布内侧洞窟(P0档案B/穿出开希帕提娅)+观日岭(挪亚果)回东站；②东阿玛尔忒娅站→费罗尼亚站→地平交叉点北上踩亮乌尔卡站→欧连斯镇→艾基纳山→封咒祭坛→乌尔卡站 1T 回城！",
+          "departure": "因伊杜伊亚山脉南北隔断，分两小段马车高效直达（共 15T）：北段 东阿玛尔忒娅站→艾欧希德站收瀑布内侧洞窟(P0档案B/穿出开希帕提娅)+观日岭(挪亚果)回东站（7T）；南段 东阿玛尔忒娅站→费罗尼亚站→里贝鲁塔斯关→地平线交汇点北上踩亮乌尔卡站→欧连斯镇→艾基纳山→封咒祭坛→乌尔卡站 1T 回城（8T）！",
           "prepInTown": [
             "接好中层悬赏屋名声 7 挑战状「猎剑骑士卡巴伊艾」（封咒祭坛）",
-            "【避坑】绝不可从艾欧希德站/帕恩朵拉港都直接南下封咒祭坛（山脉不通）！必须由费罗尼亚站经地平交叉点沿海北上并顺脚踩亮「乌尔卡站」",
+            "【避坑】绝不可从艾欧希德站/帕恩朵拉港都直接南下封咒祭坛（山脉不通）！必须由费罗尼亚站经里贝鲁塔斯关→地平线交汇点沿海北上并顺脚踩亮「乌尔卡站」",
             "东北「瀑布内侧洞窟」Lv22 宝箱必拿 P0 档案B，顺手穿出迷宫解锁古代转送装置「希帕提娅」；无名岛若第9章无船则先在港对话+鱼巢探索留第3部登岛"
           ],
           "nodeIds": ["ch9_dagsion", "ch9_whisper_rock", "ch9_uncharted", "ch9_dione", "ch9_pandora", "ch9_seal_altar"],
           "focusNodeIds": ["ch9_whisper_rock", "ch9_uncharted", "ch9_pandora", "ch9_seal_altar"],
+          "stageRoute": {
+            "waypoints": [
+              { "name": "帝都鞑古席翁", "tag": "东站分两段发车", "nodeId": "ch9_dagsion" },
+              { "name": "艾欧希德站", "tag": "北段1T马车" },
+              { "name": "瀑布内侧洞窟", "tag": "P0档案B+开希帕提娅", "primary": true },
+              { "name": "帕恩朵拉港都", "tag": "对话显形无名岛", "nodeId": "ch9_pandora" },
+              { "name": "费罗尼亚站", "tag": "南段1T马车" },
+              { "name": "里贝鲁塔斯关", "tag": "Lv6关口" },
+              { "name": "地平线交汇点", "tag": "东端转北绕山" },
+              { "name": "乌尔卡站", "tag": "踩站1T回城", "primary": true },
+              { "name": "欧连斯镇", "tag": "沿海北进" },
+              { "name": "艾基纳山", "tag": "西转进祭坛" },
+              { "name": "封咒祭坛", "tag": "名声7挑战状", "nodeId": "ch9_seal_altar", "primary": true }
+            ],
+            "segments": [
+              { "from": "帝都鞑古席翁", "to": "艾欧希德站", "travelMode": "carriage", "label": "北段 1T马车" },
+              { "from": "艾欧希德站", "to": "瀑布内侧洞窟", "travelMode": "walk", "label": "~4T 档案B" },
+              { "from": "瀑布内侧洞窟", "to": "帕恩朵拉港都", "travelMode": "walk", "label": "~2T→艾欧1T回" },
+              { "from": "帝都鞑古席翁", "to": "费罗尼亚站", "travelMode": "carriage", "label": "南段 1T马车(避山脉)" },
+              { "from": "费罗尼亚站", "to": "里贝鲁塔斯关", "travelMode": "walk", "label": "~2T" },
+              { "from": "里贝鲁塔斯关", "to": "地平线交汇点", "travelMode": "walk", "label": "" },
+              { "from": "地平线交汇点", "to": "乌尔卡站", "travelMode": "walk", "label": "~2T 踩亮站" },
+              { "from": "乌尔卡站", "to": "欧连斯镇", "travelMode": "walk", "label": "" },
+              { "from": "欧连斯镇", "to": "艾基纳山", "travelMode": "walk", "label": "" },
+              { "from": "艾基纳山", "to": "封咒祭坛", "travelMode": "walk", "label": "~3T 挑战→乌尔卡1T回" }
+            ]
+          },
           "steps": [
-            { "nodeId": "ch9_whisper_rock", "action": "【北段】东阿玛尔忒娅站马车→艾欧希德站：清瀑布内侧洞窟 Lv22 拿 P0 档案B（穿出开希帕提娅转送装置）+观日岭采挪亚果换第2面封魔盾（低语岩杰斯塔#3留第7趟收）" },
-            { "nodeId": "ch9_pandora", "action": "顺路进帕恩朵拉港都与「眺望大海的男人」对话显形无名岛（亲赴帕恩朵拉鱼巢探索开路，勿派遣），随后回艾欧希德站 1T 马车返东阿玛尔忒娅站" },
-            { "nodeId": "ch9_uncharted", "action": "地图上没有的岛：第 9 章若已无船只则留第 3 部第 2 区分免费登岛拿 P0 档案T，不耗本章回合" },
-            { "nodeId": "ch9_dione", "action": "迪欧涅堡垒（名声 6 挑战已清 ✓）" },
-            { "nodeId": "ch9_seal_altar", "action": "【南段】东阿玛尔忒娅站马车→费罗尼亚站 → 过里贝鲁塔斯关(Lv6)抵地平交叉点向北 → 沿海岸踩亮乌尔卡站→欧连斯镇→艾基纳山→西抵封咒祭坛清名声 7 挑战（从未达出口顺开黑翼之谷）→ 乌尔卡站马车 1T 准时于 8/25（周六）回到帝都！" }
+            { "nodeId": "ch9_whisper_rock", "name": "艾欧希德站 → 瀑布内侧洞窟(档案B)", "estTurns": 5, "turnsLabel": "~5T", "action": "【北段】东阿玛尔忒娅站马车(1T)→艾欧希德站：清瀑布内侧洞窟 Lv22 拿 P0 档案B（穿出开希帕提娅转送装置）+ 观日岭采挪亚果换第 2 面封魔盾（低语岩杰斯塔 #3 留第 7 趟收）" },
+            { "nodeId": "ch9_pandora", "estTurns": 2, "turnsLabel": "~2T", "action": "顺路进帕恩朵拉港都与「眺望大海的男人」对话显形无名岛（亲赴帕恩朵拉鱼巢探索开路，勿派遣），回艾欧希德站 1T 马车返东阿玛尔忒娅站" },
+            { "nodeId": "ch9_uncharted", "estTurns": 0, "turnsLabel": "0T", "action": "地图上没有的岛：第 9 章若已无船只则留第 3 部第 2 区分免费登岛拿 P0 档案T，不耗本章回合" },
+            { "nodeId": "ch9_dione", "estTurns": 0, "turnsLabel": "0T 已清", "action": "迪欧涅堡垒（名声 6 挑战已清 ✓，跳过 0T）" },
+            { "nodeId": "ch9_seal_altar", "estTurns": 8, "turnsLabel": "~8T", "action": "【南段绕山】东阿玛尔忒娅站马车(1T)→费罗尼亚站 → 过里贝鲁塔斯关(Lv6)抵地平线交汇点向北 → 沿海岸踩亮乌尔卡站→欧连斯镇→艾基纳山→西抵封咒祭坛清名声 7 挑战（从未达出口顺开黑翼之谷）→ 乌尔卡站马车 1T 准时于 8/25（周六）回到帝都！" }
           ],
-          "rewards": ["10,000G + 名声 150 + 秘传·必杀碎 + 永久点亮「乌尔卡站」与「希帕提娅」", "P0 档案B（瀑布内侧洞窟）+ 挪亚果（第2面封魔盾）", "第 1~3 趟合计 22+15+15 = 52 回合，精准 13.0 天于 8/25 周六回城吃满半价！"],
-          "tip": "8/12（周日）出发经过 52 回合（刚好 13 天）于 8/25（周六）回到帝都：8/25 周六半价训练耗干劲，8/26（周日）06:00 刷新后半价训练+半价吃饭满干劲再出发！"
+          "rewards": ["10,000G + 名声 150 + 秘传·必杀碎 + 永久点亮「乌尔卡站」与「希帕提娅」", "P0 档案B（瀑布内侧洞窟）+ 挪亚果（第2面封魔盾）", "第 1~3 趟合计 22T+15T+15T = 52T，精准 13.0 天于 8/25 周六回城吃满半价！"],
+          "tip": "8/12（周日）出发经过 52T（刚好 13.0 天）于 8/25（周六）回到帝都：8/25 周六半价训练耗干劲，8/26（周日）06:00 刷新后再半价训练+半价吃饭满干劲出发！"
         },
         {
           "id": "trip_2a_dada",
@@ -624,25 +712,34 @@
           "phase": "p2_ne",
           "color": "#ea580c",
           "window": "8/26 周日（杰斯塔延后启动）",
-          "departDate": "8/26（周日出发）",
+          "departDate": "8/26（周日吃完半价餐出发）",
           "returnByDate": "8/26~8/27（回城换接 #2 并衔接北线）",
-          "weeklyCycleTag": "W3 杰斯塔不着急·采集招募全清后启动",
+          "weeklyCycleTag": "W3 采集招募全清后启动 · 6T",
           "estTurns": 6,
-          "estTurnsLabel": "~6 回合",
+          "estTurnsLabel": "6T（累计 58/160T）",
           "estLevels": "+0.5 级",
           "travelMode": "walk",
-          "departure": "8/26 周日吃完半价餐再出城向南步行 → 达妲平原（清杰斯塔 #1 顺手采蓬葛×10供档案Γ）→ 立刻回城接 #2",
+          "departure": "8/26 周日吃完半价餐再出城向南步行 → 达妲平原（清杰斯塔 #1 顺手采蓬葛×10供档案Γ）→ 立刻回城接 #2（共 6T）",
           "prepInTown": [
             "确认奥琳琵娅与穆均已招入队，再去接「杰斯塔的要求 1」",
             "帝都范达尔商会检查「档案Γ（死神Γ）」（蓬葛×10 + 佳兰×1）是否还缺蓬葛"
           ],
           "nodeIds": ["ch9_dagsion", "ch9_dada"],
           "focusNodeIds": ["ch9_dagsion", "ch9_dada"],
+          "stageRoute": {
+            "waypoints": [
+              { "name": "帝都鞑古席翁", "tag": "8/26周日出发·回城接#2", "nodeId": "ch9_dagsion", "primary": true },
+              { "name": "达妲平原", "tag": "杰斯塔#1 + 蓬葛", "nodeId": "ch9_dada", "primary": true }
+            ],
+            "segments": [
+              { "from": "帝都鞑古席翁", "to": "达妲平原", "travelMode": "walk", "label": "~6T 往返清#1" }
+            ]
+          },
           "steps": [
-            { "nodeId": "ch9_dada", "action": "清杰斯塔 #1 并顺采达妲平原「蓬葛」，回帝都交任务立刻接杰斯塔 #2（塞多堡垒）" }
+            { "nodeId": "ch9_dada", "estTurns": 6, "turnsLabel": "~6T", "action": "南出步行抵达妲平原清杰斯塔 #1 并顺采「蓬葛」，回帝都交任务立刻接杰斯塔 #2（塞多堡垒）" }
           ],
           "rewards": ["解锁「杰斯塔的要求 2」", "补充 P0「档案Γ」核心素材蓬葛"],
-          "tip": "杰斯塔 1→2→3 不急着在开章争回合；放到南线/东北高优采集与奥琳琵娅/穆全收后再花 6 回合短平快解决最舒服！"
+          "tip": "杰斯塔 1→2→3 不急着在开章争回合；放到高优采集与奥琳琵娅/穆全收后再花 6T 短平快解决最舒服！"
         },
         {
           "id": "trip_2b_north",
@@ -655,56 +752,86 @@
           "window": "8/27 → 9/1 周六回城",
           "departDate": "8/27（周一）",
           "returnByDate": "9/1（周六必回帝都！）",
-          "weeklyCycleTag": "W3 → W4 9/1周六回城衔接9/2蕾达",
+          "weeklyCycleTag": "W3 → W4 9/1周六归城 · 18T",
           "estTurns": 18,
-          "estTurnsLabel": "~18 回合",
+          "estTurnsLabel": "18T（累计 76/160T）",
           "estLevels": "+1 级",
           "travelMode": "walk",
-          "departure": "帝都北出步行经卡塔莉娜直达塞多堡垒 → 达玛先海岬 → 菲那礁岩 → 艾欧希德站马车 1 回合于 9/1（周六）回到帝都",
+          "departure": "帝都北出步行经卡塔莉娜直达塞多堡垒（7T）→ 达玛先海岬（6T）→ 菲那礁岩（4T）→ 艾欧希德站马车 1T 于 9/1（周六）回到帝都（共 18T）",
           "prepInTown": [
             "已接「杰斯塔的要求 2」与中层广场「天下无双的战帖 2」",
             "背包带驱虫菊×1（菲那礁岩立换追击宝珠）"
           ],
           "nodeIds": ["ch9_dagsion", "ch9_sedo", "ch9_damasen", "ch9_fina_reef"],
           "focusNodeIds": ["ch9_sedo", "ch9_damasen", "ch9_fina_reef"],
+          "stageRoute": {
+            "waypoints": [
+              { "name": "帝都鞑古席翁", "tag": "北出步行", "nodeId": "ch9_dagsion" },
+              { "name": "卡塔莉娜", "tag": "北行中继" },
+              { "name": "塞多堡垒", "tag": "杰斯塔#2", "nodeId": "ch9_sedo", "primary": true },
+              { "name": "达玛先海岬", "tag": "天下无双2", "nodeId": "ch9_damasen", "primary": true },
+              { "name": "菲那礁岩", "tag": "换追击宝珠", "nodeId": "ch9_fina_reef", "primary": true },
+              { "name": "艾欧希德站", "tag": "1T马车9/1回城" }
+            ],
+            "segments": [
+              { "from": "帝都鞑古席翁", "to": "卡塔莉娜", "travelMode": "walk", "label": "~3T" },
+              { "from": "卡塔莉娜", "to": "塞多堡垒", "travelMode": "walk", "label": "~4T 杰斯塔#2" },
+              { "from": "塞多堡垒", "to": "达玛先海岬", "travelMode": "walk", "label": "~6T 天下无双2" },
+              { "from": "达玛先海岬", "to": "菲那礁岩", "travelMode": "walk", "label": "~4T 换宝珠" },
+              { "from": "菲那礁岩", "to": "艾欧希德站", "travelMode": "walk", "label": "1T马车9/1回" }
+            ]
+          },
           "steps": [
-            { "nodeId": "ch9_sedo", "action": "帝都北出步行完成杰斯塔 #2（第 1 部迪线不可用卡拉神道之门）" },
-            { "nodeId": "ch9_damasen", "action": "顺路东北击破天下无双真剑众（2,000G + 名声 50）" },
-            { "nodeId": "ch9_fina_reef", "action": "换「追击宝珠」→ 艾欧希德站马车 1 回合于 9/1（周六）回到帝都吃半价训练！" }
+            { "nodeId": "ch9_sedo", "estTurns": 7, "turnsLabel": "~7T", "action": "帝都北出步行经卡塔莉娜抵塞多堡垒完成杰斯塔 #2（第 1 部迪线不可用卡拉神道之门）" },
+            { "nodeId": "ch9_damasen", "estTurns": 6, "turnsLabel": "~6T", "action": "顺路东北抵玛先海岬击破天下无双真剑众（2,000G + 名声 50）" },
+            { "nodeId": "ch9_fina_reef", "estTurns": 5, "turnsLabel": "~5T", "action": "菲那礁岩换「追击宝珠」→ 艾欧希德站马车 1T 于 9/1（周六）准时回到帝都吃半价训练！" }
           ],
           "rewards": ["解锁杰斯塔 #3（低语岩）", "追击宝珠 + 2,000G + 名声 50", "9/1 周六回城完美对齐 9/2 周日接蕾达外传"],
-          "tip": "9/1（周六）回城做半价训练，次日 9/2（周日）吃半价大餐的同时直接在下参道接蕾达外传！"
+          "tip": "W3 两趟合计 6T+18T=24T（6.0天），9/1（周六）回城半价训练，次日 9/2（周日）吃半价大餐并直接在下参道接蕾达外传！"
         },
         {
           "id": "trip_4_para",
           "order": 6,
           "code": "第 6 趟",
           "shortLabel": "⑥ 9月四大外传",
-          "title": "9 月四大外传时间锁连打（9/2 周日接蕾达 → 9/15~16 周末回城 → 9/17 贝特兰）",
+          "title": "9 月四大外传时间锁连打（9/2 接蕾达 → 9/3~8 赛奥朵拉 → 9/9 蕾达 → 9/17 贝特兰）",
           "phase": "p4_para",
           "color": "#0284c7",
-          "window": "9/2 → 9/17（严守日期）",
+          "window": "9/2 → 9/17（严守日期 · 安娜外传按选择跳过）",
           "departDate": "9/2（周日接外传）",
           "returnByDate": "9/15~9/16（周六/日回帝都守 9/17 死线）",
-          "weeklyCycleTag": "W4~W5 九月时间锁双周末全覆盖",
+          "weeklyCycleTag": "W4~W5 九月时间锁双周末全覆盖 · 25T",
           "estTurns": 25,
-          "estTurnsLabel": "~25 回合",
+          "estTurnsLabel": "25T（累计 101/160T）",
           "estLevels": "+1~2 级",
-          "travelMode": "walk",
-          "departure": "9/2~9/17 按外传日期锁驻守帝都周边（9/2 周日、9/9 周日、9/15 周六~9/16 周日均稳吃帝都半价）",
+          "travelMode": "teleport",
+          "departure": "9/2~9/17 按外传日期锁驻守帝都周边（共 25T）：9/3~8 赴禊祭坛（帝都步行或马兹门 0T 传主殿后走 17 步最省，11T），9/9 蕾达强开（含周中缓冲 7T），9/17 唯一日贝特兰（7T）+ 港接谭利穆恩（0T 留 10 章）；安娜外传按选择不在迪线打",
           "prepInTown": [
             "提前在日历标红 9/2（接蕾达）、9/3（赛奥朵拉）、9/8~9（W4/W5周末）、9/15~16（回城吃半价+待命）、9/17（贝特兰唯一日）",
             "备好高防前排（哥莱亚斯/迪托利希）应对 9/9 毒熊",
-            "切忌在 9/17 先打谭利穆恩外传（会挤掉仅 1 天的贝特兰外传！）"
+            "切忌在 9/17 先打谭利穆恩外传（会挤掉仅 1 天的贝特兰外传！）；注：安娜外传已按你的决定跳过不在迪线打"
           ],
           "nodeIds": ["ch9_dagsion", "ch9_misogi", "ch9_dragden"],
           "focusNodeIds": ["ch9_dagsion", "ch9_misogi", "ch9_dragden"],
+          "stageRoute": {
+            "waypoints": [
+              { "name": "帝都鞑古席翁", "tag": "9/2接蕾达·9/9战·9/17贝特兰", "nodeId": "ch9_dagsion", "primary": true },
+              { "name": "马兹神殿 主殿", "tag": "0T传送东走17步" },
+              { "name": "禊祭坛", "tag": "9/3~8 赛奥朵拉外传", "nodeId": "ch9_misogi", "primary": true },
+              { "name": "朵拉古丹岭", "tag": "9/17仅接·留10章打", "nodeId": "ch9_dragden" }
+            ],
+            "segments": [
+              { "from": "帝都鞑古席翁", "to": "马兹神殿 主殿", "travelMode": "teleport", "label": "0T 马兹门" },
+              { "from": "马兹神殿 主殿", "to": "禊祭坛", "travelMode": "walk", "label": "~11T 往返(17步)" },
+              { "from": "帝都鞑古席翁", "to": "朵拉古丹岭", "travelMode": "carriage", "label": "0T(仅接留10章)" }
+            ]
+          },
           "steps": [
-            { "nodeId": "ch9_dagsion", "action": "9/2（周日半价吃饭后）下参道接「蕾达外传」（锁定 9/9 强开）→ 9/3 上参道接「赛奥朵拉外传」" },
-            { "nodeId": "ch9_misogi", "action": "9/3~9/8 赴禊祭坛通关迪线独占「赛奥朵拉外传」（投枪 + 20,000G + 名声 150），9/8 周六提前回城做半价训练" },
-            { "nodeId": "ch9_dagsion", "action": "9/9（周日）半价吃饭+白鸦羁绊 → 自动进并通关「蕾达外传」（银盾 + 20,000G）" },
-            { "nodeId": "ch9_dagsion", "action": "9/15（周六）~9/16（周日）在帝都吃满本周半价并红标待命 → 9/17 唯一日通关「贝特兰外传」" },
-            { "nodeId": "ch9_dragden", "action": "9/17 打完贝特兰后再去帝都港接「谭利穆恩外传」，留第 10 章 10/1~12 清朵拉古丹岭招乌修拉" }
+            { "nodeId": "ch9_dagsion", "estTurns": 0, "turnsLabel": "0T", "action": "9/2（周日半价吃饭后）下参道接「蕾达外传」（锁定 9/9 强开）→ 9/3 上参道接「赛奥朵拉外传」" },
+            { "nodeId": "ch9_misogi", "estTurns": 11, "turnsLabel": "~11T", "action": "9/3~9/8 赴禊祭坛通关迪线独占「赛奥朵拉外传」（帝都步行或马兹门 0T 传主殿后走 17 步最省！报酬投枪 + 20,000G + 名声 150），9/8 周六提前回城做半价训练" },
+            { "nodeId": "ch9_dagsion", "estTurns": 7, "turnsLabel": "~7T", "action": "9/9（周日）半价吃饭+白鸦羁绊 → 自动进入并通关「蕾达外传」（银盾 + 20,000G，含战后衔接时间）" },
+            { "nodeId": "ch9_dagsion", "estTurns": 7, "turnsLabel": "~7T", "action": "9/15（周六）~9/16（周日）在帝都吃满本周半价并红标待命 → 9/17 唯一日通关「贝特兰外传」（推进至当日 21 时）" },
+            { "nodeId": "ch9_dragden", "estTurns": 0, "turnsLabel": "0T(留10章)", "action": "9/17 打完贝特兰后再去帝都港接「谭利穆恩外传」，留第 10 章 10/1~12 清朵拉古丹岭招乌修拉（安娜外传按选择不在迪线打）" }
           ],
           "rewards": ["60,000G + 名声 450（冲名声 Lv8）", "银盾 / 投枪 / 巨大金块", "锁齐盖茨 / 佩佩 / 巴卡尼亚 / 乌修拉前置"],
           "tip": "9/8 周六回城做训练 + 9/9 周日吃饭接强制战 + 9/15 周六与 9/16 周日待命正好连拿两周半价，彻底避免 9/17 错过！"
@@ -713,33 +840,55 @@
           "id": "trip_5_final",
           "order": 7,
           "code": "第 7 趟",
-          "shortLabel": "⑦ 收尾+档案Γ/Θ+终战",
-          "title": "杰斯塔 #3 收尾 + 档案Γ/Θ（阿帝堤/伊亚佩托斯）+ 剩余机动 → 9/19 昆仑之乡终战",
+          "shortLabel": "⑦ 杰斯塔#3+档案Γ/Θ+终战",
+          "title": "杰斯塔 #3 收尾 + 档案Γ/Θ（阿帝堤/伊亚佩托斯）+ 剩余机动缓冲 → 9/19 昆仑之乡终战",
           "phase": "p5_adv",
           "color": "#0f766e",
-          "window": "9/10~18 机动 · 9/19 终战",
+          "window": "9/10~18 机动（余 59T 缓冲）· 9/19 终战",
           "departDate": "9/10~9/18（机动窗口）",
           "returnByDate": "9/19（自动传终战）",
-          "weeklyCycleTag": "W5~W6 杰斯塔收尾 + P0 档案箱 + 终战",
+          "weeklyCycleTag": "W5~W6 杰斯塔收尾 + P0 档案箱 + 终战 · 59T",
           "estTurns": 59,
-          "estTurnsLabel": "余 ~59 回合缓冲",
+          "estTurnsLabel": "59T（实操 28T + 机动 31T = 满 160T）",
           "estLevels": "稳步补级（迪0考保Lv31）",
           "travelMode": "carriage",
-          "departure": "机动清低语岩（杰斯塔 #3 收尾）→ 名声 8 赴阿帝堤洞窟（P0 档案Γ）与伊亚佩托斯大洞窟（P0 档案Θ）→ 9/19 自动传费扎恩关",
+          "departure": "9/10~9/14 周中东站→艾欧希德站清低语岩（杰斯塔 #3，6T）→ 名声 8 由凯隆站→拜纳绿洲单向进阿帝堤洞窟（P0 档案Γ，12T）→ 机动清伊亚佩托斯大洞窟（P0 档案Θ，10T）→ 余 31T 缓冲至 9/19 自动传费扎恩关",
           "prepInTown": [
             "核对主力转职：迪托利希全程 0 考试保留 Lv31→32 五点；杨界 Lv25→26 切牧师 / 伊欧 Lv25 战车 / 诺克 Lv22 弓（已选定）",
-            "杰斯塔 #3（低语岩）：若前面尚未打，在 9/10~9/14 周中从容跑一趟东站→艾欧希德站补收即可（务必赶 9/15 周六前回帝都！）",
+            "杰斯塔 #3（低语岩）：9/10~9/14 周中从容跑一趟东站→艾欧希德站收编即可（务必赶 9/15 周六前回帝都！）",
             "给艾丝梅拉尔达配枪，备齐雷电剑 / 伏力萨 / 净化剑 / 封魔盾 / S 战锤 / 帝都所换档案Γ·B"
           ],
-          "nodeIds": ["ch9_dagsion", "ch9_aditi", "ch9_nemea", "ch9_fezzan", "ch9_kunlun"],
-          "focusNodeIds": ["ch9_aditi", "ch9_nemea", "ch9_kunlun"],
+          "nodeIds": ["ch9_dagsion", "ch9_whisper_rock", "ch9_aditi", "ch9_nemea", "ch9_fezzan", "ch9_kunlun"],
+          "focusNodeIds": ["ch9_whisper_rock", "ch9_aditi", "ch9_nemea", "ch9_kunlun"],
+          "stageRoute": {
+            "waypoints": [
+              { "name": "帝都鞑古席翁", "tag": "机动枢纽", "nodeId": "ch9_dagsion" },
+              { "name": "艾欧希德站", "tag": "1T马车" },
+              { "name": "低语岩", "tag": "杰斯塔#3收尾", "nodeId": "ch9_whisper_rock", "primary": true },
+              { "name": "凯隆站", "tag": "1T马车进沙" },
+              { "name": "拜纳绿洲", "tag": "西→北→东单向入" },
+              { "name": "阿帝堤洞窟", "tag": "名声8挑战+档案Γ", "nodeId": "ch9_aditi", "primary": true },
+              { "name": "伊亚佩托斯大洞窟", "tag": "P0档案Θ(机动)" },
+              { "name": "费扎恩关", "tag": "9/19自动传送", "nodeId": "ch9_fezzan" },
+              { "name": "南侧通道 → 昆仑之乡", "tag": "档案Z + 主线终战", "nodeId": "ch9_kunlun", "primary": true }
+            ],
+            "segments": [
+              { "from": "帝都鞑古席翁", "to": "艾欧希德站", "travelMode": "carriage", "label": "1T 马车" },
+              { "from": "艾欧希德站", "to": "低语岩", "travelMode": "walk", "label": "~5T 杰斯塔#3" },
+              { "from": "帝都鞑古席翁", "to": "凯隆站", "travelMode": "carriage", "label": "1T 马车" },
+              { "from": "凯隆站", "to": "拜纳绿洲", "travelMode": "walk", "label": "~3T" },
+              { "from": "拜纳绿洲", "to": "阿帝堤洞窟", "travelMode": "walk", "label": "~8T 单向入沙" },
+              { "from": "费扎恩关", "to": "南侧通道 → 昆仑之乡", "travelMode": "walk", "label": "9/19 自动传终战" }
+            ]
+          },
           "steps": [
-            { "nodeId": "ch9_aditi", "action": "（升名声 Lv8 后）经已开通南北大道的「凯隆站→拜纳绿洲→西(流沙之路)→北→东」单向进阿帝堤洞窟 Lv28（切勿从北侧亚拉格纳站逆行！）：拿挑战状+第 2 本 P0「档案Γ」，单向北出白鸦之台/亚拉格纳站回城" },
-            { "nodeId": "ch9_nemea", "action": "（留 10~11 章）名声 Lv9 涅梅亚大洞窟；余力可顺清伊亚佩托斯大洞窟 Lv32 拿 P0「档案Θ」" },
-            { "nodeId": "ch9_kunlun", "action": "9/19 自动传费扎恩关 → 迷宫「南侧通道」拿 P0「档案Z（蠕虫Z★）」→ 昆仑之乡之战（7 人出击秒 3 召唤师！）" }
+            { "nodeId": "ch9_whisper_rock", "estTurns": 6, "turnsLabel": "~6T", "action": "【9/10~14 周中收杰斯塔】东站马车(1T)→艾欧希德站清低语岩完成「杰斯塔 #3」立刻招杰斯塔入队，赶 9/15 周六前回城" },
+            { "nodeId": "ch9_aditi", "estTurns": 12, "turnsLabel": "~12T", "action": "（升名声 Lv8 后）经已开通南北大道的「凯隆站→拜纳绿洲→西(流沙之路)→北→东」单向进阿帝堤洞窟 Lv28（切勿从北侧亚拉格纳站逆行！）：拿挑战状+第 2 本 P0「档案Γ」，单向北出白鸦之台/亚拉格纳站回城" },
+            { "nodeId": "ch9_nemea", "estTurns": 10, "turnsLabel": "~10T", "action": "（机动）顺清伊亚佩托斯大洞窟 Lv32 拿 P0「档案Θ」；名声 Lv9 涅梅亚大洞窟留第 10~11 章" },
+            { "nodeId": "ch9_kunlun", "estTurns": 31, "turnsLabel": "余~31T缓冲", "action": "剩余 ~31T 自由机动（补采素材/刃鸣刷名声/收尾未清支线）→ 9/19 自动传费扎恩关 → 迷宫「南侧通道」拿 P0「档案Z（蠕虫Z★）」→ 昆仑之乡之战（7 人出击秒 3 召唤师！）" }
           ],
           "rewards": ["招募「杰斯塔」收尾", "P0 档案Γ / 档案Θ / 档案Z 全入账 + 通关第 9 章"],
-          "tip": "所有主线/支线/周半价窗口外余出 ~59 回合，刚好用来在 9/10~9/14 把杰斯塔 #3（低语岩）与阿帝堤洞窟稳稳收官，9/15~16 准时回城过周末！"
+          "tip": "前 6 趟（第 0~6 趟）共 101T，第 7 趟实操约 28T + 富裕 ~31T 机动缓冲（合计精准 160T），所有高优目标与 7 周半价全覆盖！"
         }
       ],
       "calendarMarks": [
@@ -761,7 +910,7 @@
           "title": "第 2 趟蒙思绕南开碧晶洞穴(奥琳#3)+巨人之丘备份 → 第 3 趟东线分清瀑布内侧洞窟/封咒祭坛，8/25 周六卡准 52 回合(13天)回城！",
           "where": "卡利斯托站→城塞都市蒙思南绕碧晶洞穴 → 艾欧希德站 / 费罗尼亚站南绕乌尔卡站 → 8/25 回帝都",
           "nodeId": "ch9_seal_altar",
-          "detail": "避开两大地形死路：① 碧晶洞穴首次须由城塞都市蒙思【南→西→北】绕海岸进入（不能从凯隆站/王都布雷斯顿南下），打通北路后再顺过巨人之丘（第4处佳兰备份，第1趟已满4个可跳过）与亚库席翁溪谷亡妹饰物；② 封咒祭坛被山脉阻断，不可从艾欧希德站南下，须经费罗尼亚站→地平交叉点沿海北上踩亮乌尔卡站绕行！三趟合计 22+15+15=52 回合（精准 13 天）于 8/25 周六回帝都吃半价训练，8/26 周日半价吃饭后再缓收杰斯塔 #1/#2！"
+          "detail": "避开两大地形死路：① 碧晶洞穴首次须由城塞都市蒙思【南→西→北】绕海岸进入（不能从凯隆站/王都布雷斯顿南下），打通北路后再顺过巨人之丘（第4处佳兰备份，第1趟已满4个可跳过）与亚库席翁溪谷亡妹饰物；② 封咒祭坛被山脉阻断，不可从艾欧希德站南下，须经费罗尼亚站→地平线交汇点沿海北上踩亮乌尔卡站绕行！三趟合计 22+15+15=52 回合（精准 13 天）于 8/25 周六回帝都吃半价训练，8/26 周日半价吃饭后再缓收杰斯塔 #1/#2！"
         },
         {
           "id": "cal_0902",
@@ -825,13 +974,13 @@
         },
         {
           "id": "cal_0929",
-          "date": "9/24 ~ 10/5（下章预告标日历）",
+          "date": "10/1 ~ 10/12（下章预告标日历）",
           "markLevel": "preview",
-          "chapterTag": "第 10~11 章",
-          "title": "外传 #05 安娜《黄金色的秘密》（迪线 9/29~10/5，帝都鞑古席翁神殿前）+ 二期通关谭利穆恩外传（10/1~10/12）",
-          "where": "帝都神殿前 / 朵拉古丹岭",
+          "chapterTag": "第 10 章",
+          "title": "二期通关谭利穆恩外传（10/1~10/12 朵拉古丹岭 → 立招乌修拉；注：安娜外传按选择不在迪线打）",
+          "where": "朵拉古丹岭 / 帝都鞑古席翁",
           "nodeId": "ch9_dragden",
-          "detail": "安娜外传报酬奥利哈刚 + 20,000G + 名声 150 + 解锁安娜夜店（注意 11 章 10/5 当天只剩 2 回合，务必在第 10 章 10/4 前打完！）；10/1~10/12 清完谭利穆恩外传即可秒挖必招「乌修拉」。"
+          "detail": "10/1~10/12 清完第 9 章 9/17 接下的谭利穆恩外传即可秒挖必招「乌修拉」（支援 3 已达标）。另确认：外传 #05 安娜《黄金色的秘密》（9/29~10/5）已按你的选择跳过，不在迪托利希篇打（留其他主角线）。"
         },
         {
           "id": "cal_1005",
@@ -926,18 +1075,20 @@
         {
           "id": "para_05_anna",
           "code": "#05",
-          "title": "黄金色的秘密",
-          "owner": "安娜",
+          "title": "黄金色的秘密（⏭ 迪线按选择跳过）",
+          "owner": "安娜（留其他主角线）",
           "chapter": "第 10~11 章",
-          "acceptWindow": "9/29 ~ 10/5（部分源 9/24 起）",
-          "deadline": "10/5（11 章仅剩 2 回合）",
-          "calendarTip": "9/29 标日历，务必在第 10 章 10/4 前打完",
+          "acceptWindow": "9/29 ~ 10/5（迪线已跳过）",
+          "deadline": "已按选择跳过",
+          "calendarTip": "⏭ 迪哥线不打（留其他线）",
           "npcAndPlace": "安娜 @ 帝都鞑古席翁神殿前",
           "battlePlace": "帝都鞑古席翁",
           "nodeId": "ch9_dagsion",
           "rewards": "奥利哈刚×1、20,000G、名声 150",
           "unlocks": "解锁安娜夜间商店",
-          "planAction": "第 10 章优先清掉，勿拖到 10/5",
+          "planAction": "已按你的决定跳过：迪线不打安娜外传，省下回合给其他主角线完成",
+          "defaultDone": true,
+          "skippedByChoice": true,
           "scope": "upcoming"
         },
         {
@@ -1027,7 +1178,7 @@
           "place": "拜纳绿洲（市场买奥拉姆萝丝×1，1,800G）",
           "nodeId": "ch9_fezzan",
           "rewards": "回帝都交差解锁「奥琳琵娅 #3」+ 首次抵达永久打通沙漠南北大道",
-          "note": "避坑：费扎恩关无法东穿沙漠！8/12 周日第 1 趟踩完费扎恩关返帝都后，出西口经赞塔关(Lv2)→凯恩关(Lv5)→「塔尔伯斯南道」逐格向西穿单向沙漠抵拜纳绿洲（顺买炼狱草），永久打通南北大道后南出踩亮凯隆站 1T 马车回城交差接 #3"
+          "note": "避坑：费扎恩关无法东穿沙漠！8/12 周日第 1 趟 1A 踩完费扎恩关+顺扫马兹神殿主殿正南 3 处佳兰（后山道/奥加斯山道/不归之森）0T 返帝都立招穆后，1B 立刻出西口经赞塔关(Lv2)→凯恩关(Lv5)→塔尔伯斯南道逐格向西抵拜纳绿洲（顺买炼狱草），永久打通南北大道并南出踩亮凯隆站 1T 回城交 #2 接 #3（1B 约 10T）"
         },
         {
           "id": "q_olympia_3",
@@ -1039,7 +1190,7 @@
           "place": "碧晶洞穴（探索点取得蓝色心脏×1）",
           "nodeId": "ch9_crystal_cave",
           "rewards": "回帝都交差立刻招募「奥琳琵娅」+ 永久打通北往王都布雷斯顿→凯隆站道路",
-          "note": "避坑：首次不能从凯隆站/王都布雷斯顿南下！交完 #2 接 #3 发第 2 趟：西站马车→卡利斯托站→城塞都市蒙思→按【南→西→北】绕海岸探索碧晶洞穴拿蓝色心脏×1（打通北路），紧邻巨人之丘采佳兰×4与亡妹的饰物一趟打包"
+          "note": "避坑：首次不能从凯隆站/王都布雷斯顿南下！交完 #2 接 #3 发第 2 趟（15T）：西站马车→卡利斯托站→城塞都市蒙思→按【南→西(里斯南关)→北】绕海岸探索碧晶洞穴拿蓝色心脏×1（打通北路），顺过巨人之丘（第 4 处佳兰备份，第 1 趟已满 4 个可跳过省回合）与亚库席翁溪谷亡妹饰物一趟打包"
         },
         {
           "id": "q_jester_1",
@@ -1160,7 +1311,7 @@
           "place": "封咒祭坛",
           "nodeId": "ch9_seal_altar",
           "rewards": "10,000G、名声 150、秘传·必杀碎",
-          "note": "避坑：伊杜伊亚山脉阻断南北，不能从艾欧希德站南下！须东站→费罗尼亚站→地平交叉点沿海北上踩亮「乌尔卡站」→欧连斯镇→艾基纳山→封咒祭坛（从未达出口顺开黑翼之谷），乌尔卡站 1T 回城"
+          "note": "避坑：伊杜伊亚山脉阻断南北，不能从艾欧希德站南下！须东站→费罗尼亚站→地平线交汇点沿海北上踩亮「乌尔卡站」→欧连斯镇→艾基纳山→封咒祭坛（从未达出口顺开黑翼之谷），乌尔卡站 1T 回城"
         },
         {
           "id": "q_chal_lv8",
@@ -1228,78 +1379,92 @@
             "id": "w0_open",
             "weekLabel": "W0 开章周",
             "dateSpan": "8/10（五）~ 8/11（六）",
+            "estTurns": 0,
+            "turnsLabel": "0T（城内备战 · 累计 0/160T）",
             "hubWindow": "8/10~8/11（留在帝都）",
             "departWindow": "8/10~8/11 城内备战（不出远门防漏周六）",
             "returnWindow": "8/11（周六在帝都）",
             "halfPriceChecklist": ["8/11 周六斗技场半价训练消耗干劲", "招莱桑达 + 交拉朗×1 + 商会立换 + 确认接奥琳琵娅 #2"],
             "tripIds": ["trip_0_town"],
-            "focus": "0 回合城内扫尾并稳吃 8/11 周六 W0 半价训练（因费扎恩关+马兹南采佳兰往返需 ~12 回合，留待 8/12 周日再发！）"
+            "focus": "0T 城内扫尾并稳吃 8/11 周六 W0 半价训练（因费扎恩关+马兹南采佳兰往返需 ~12T，留待 8/12 周日再发！）"
           },
           {
             "id": "w1_south",
             "weekLabel": "W1 第 1 整周",
             "dateSpan": "8/12（日）~ 8/18（六）",
+            "estTurns": 37,
+            "turnsLabel": "37T（第1趟22T + 第2趟15T · 累计 37/160T）",
             "hubWindow": "8/12（周日出发前在帝都）",
             "departWindow": "8/12（周日出发）",
             "returnWindow": "~8/17 凯隆站回城交#2接#3 → 续发第2趟（52T/13天窗内）",
             "halfPriceChecklist": ["8/12 周日 06:00 刷新：半价吃饭+斗技场训练", "每周白鸦羁绊 & 神殿奉仕"],
             "tripIds": ["trip_1_west", "trip_3_south"],
-            "focus": "第 1 趟(22T)：马兹门踩费扎恩关+顺扫主殿正南「后山道/奥加斯山道/不归之森」3处佳兰0T返城立招穆(~12T) + 西出经塔尔伯斯南道入沙开拜纳绿洲(奥琳#2，永久打通南北大道)+南出凯隆站回城交#2接#3(~10T)；第 2 趟(15T)：卡利斯托站→城塞都市蒙思【南→西→北】绕开碧晶洞穴(奥琳#3，打通北路)+巨人之丘备份+亡妹饰物！"
+            "focus": "第 1 趟(22T)：马兹门踩费扎恩关+顺扫主殿正南「后山道/奥加斯山道/不归之森」3处佳兰0T返城立招穆(12T) + 西出经塔尔伯斯南道入沙开拜纳绿洲(奥琳#2，永久打通南北大道)+南出凯隆站回城交#2接#3(10T)；第 2 趟(15T)：卡利斯托站→城塞都市蒙思【南→西→北】绕开碧晶洞穴(奥琳#3，打通北路)+巨人之丘备份+亡妹饰物！"
           },
           {
             "id": "w2_ne_return",
             "weekLabel": "W2 第 2 整周",
             "dateSpan": "8/19（日）~ 8/25（六）",
-            "hubWindow": "8/25（周六 52 回合/13 天闭环回帝都）",
+            "estTurns": 15,
+            "turnsLabel": "15T（第3趟 · 累计 52/160T = 精准13.0天！）",
+            "hubWindow": "8/25（周六 52T / 13 天闭环回帝都）",
             "departWindow": "~8/21（招完奥琳后发东线）",
             "returnWindow": "8/25（周六必回帝都！）",
             "halfPriceChecklist": ["8/25 周六回城先半价训练消耗干劲（确保下周日吃饭不溢出）", "确认已招募奥琳琵娅 & 穆 + 拿齐瀑布内侧洞窟档案B"],
             "tripIds": ["trip_2c_ne"],
-            "focus": "东线南北分清(15T)：北段艾欧希德站清瀑布内侧洞窟(档案B+开希帕提娅)+观日岭(挪亚果)；南段费罗尼亚站→地平交叉点北上踩亮乌尔卡站→封咒祭坛(名声7挑战)→乌尔卡站 1T 马车精准于 8/25 周六归城！"
+            "focus": "东线南北分清(15T)：北段艾欧希德站清瀑布内侧洞窟(档案B+开希帕提娅)+观日岭(挪亚果)；南段费罗尼亚站→地平线交汇点北上踩亮乌尔卡站→封咒祭坛(名声7挑战)→乌尔卡站 1T 马车精准于 8/25 周六归城！"
           },
           {
             "id": "w3_north_jester",
             "weekLabel": "W3 第 3 整周",
             "dateSpan": "8/26（日）~ 9/1（六）",
+            "estTurns": 24,
+            "turnsLabel": "24T（第4趟6T + 第5趟18T · 累计 76/160T）",
             "hubWindow": "8/26（周日）→ 9/1（周六回帝都）",
             "departWindow": "8/26（周日出发）",
             "returnWindow": "9/1（周六必回帝都！）",
             "halfPriceChecklist": ["8/26 周日半价吃饭(回满干劲)+半价训练+白鸦羁绊", "9/1 周六回城半价训练，次日直接接外传"],
             "tripIds": ["trip_2a_dada", "trip_2b_north"],
-            "focus": "高优采集招募清完后才启动杰斯塔 #1（达妲+蓬葛）→ #2（塞多）+ 达玛先 + 菲那礁岩，9/1 周六回城备战 9 月"
+            "focus": "高优采集招募清完后才启动杰斯塔 #1（达妲+蓬葛 6T）→ #2（塞多 7T）+ 达玛先(6T) + 菲那礁岩(5T)，9/1 周六回城备战 9 月"
           },
           {
             "id": "w4_para1",
             "weekLabel": "W4 第 4 整周",
             "dateSpan": "9/2（日）~ 9/8（六）",
+            "estTurns": 11,
+            "turnsLabel": "11T（赛奥朵拉外传 · 累计 87/160T）",
             "hubWindow": "9/2（周日）& 9/8（周六）",
             "departWindow": "9/2（接外传）→ 9/3 禊祭坛",
             "returnWindow": "9/8（周六回帝都待命）",
             "halfPriceChecklist": ["9/2 周日半价吃饭+训练+白鸦羁绊", "9/8 周六半价训练清干劲准备 9/9 强开战"],
             "tripIds": ["trip_4_para"],
-            "focus": "9/2 下参道接蕾达外传 → 9/3~9/8 通关迪线独占赛奥朵拉外传（禊祭坛），9/8 周六稳回帝都"
+            "focus": "9/2 下参道接蕾达外传(0T) → 9/3~9/8 通关迪线独占赛奥朵拉外传（禊祭坛 11T），9/8 周六稳回帝都"
           },
           {
             "id": "w5_para2",
             "weekLabel": "W5 第 5 整周",
             "dateSpan": "9/9（日）~ 9/15（六）",
+            "estTurns": 25,
+            "turnsLabel": "25T（蕾达7T + 杰斯塔#3 6T + 阿帝堤12T · 累计 112/160T）",
             "hubWindow": "9/9（周日）& 9/15（周六回帝都）",
             "departWindow": "9/10~9/14（周中机动短出）",
             "returnWindow": "9/15（周六必回守 9/17 死线）",
             "halfPriceChecklist": ["9/9 周日半价吃饭+白鸦羁绊（同日强开蕾达外传）", "9/15 周六回城半价训练 + 红标待命"],
             "tripIds": ["trip_4_para", "trip_5_final"],
-            "focus": "9/9 通关蕾达外传 → 9/10~9/14 周中从容收尾杰斯塔 #3（低语岩）与阿帝堤洞窟（档案Γ），9/15 周六必回！"
+            "focus": "9/9 通关蕾达外传(7T) → 9/10~9/14 周中从容收尾杰斯塔 #3（低语岩 6T）与阿帝堤洞窟（档案Γ 12T），9/15 周六必回！"
           },
           {
             "id": "w6_final",
             "weekLabel": "W6 终战收官",
             "dateSpan": "9/16（日）~ 9/19（三）",
+            "estTurns": 48,
+            "turnsLabel": "48T（贝特兰7T + 伊亚佩托斯10T + 缓冲31T = 160/160T）",
             "hubWindow": "9/16（周日全章最后一次半价）",
             "departWindow": "9/17（贝特兰）→ 9/18 整备",
             "returnWindow": "9/19（主线自动传送结算）",
             "halfPriceChecklist": ["9/16 周日最终半价训练+半价吃饭+白鸦羁绊", "核对迪 0 考试（保留 Lv31→32 五点）与伊欧/诺克/杨界转职"],
             "tripIds": ["trip_4_para", "trip_5_final"],
-            "focus": "9/17 唯一日通关贝特兰 + 港接谭利穆恩 → 9/18 补充清伊亚佩托斯（档案Θ）→ 9/19 南侧通道（档案Z）+ 昆仑之乡终战"
+            "focus": "9/17 唯一日通关贝特兰(7T) + 港接谭利穆恩(0T留10章) → 9/18 补充清伊亚佩托斯(档案Θ 10T) + 余 ~31T 自由缓冲 → 9/19 南侧通道(档案Z) + 昆仑之乡终战"
           }
         ]
       },

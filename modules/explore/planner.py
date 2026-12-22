@@ -1016,6 +1016,75 @@ def build_explore_plan(
         place_index=place_index,
     )
 
+    # 用全量 place_index 为每阶段专属地图航点补齐坐标与精确 fireemblem.top/maps 深链（兼容别名如 塔尔伯斯南道）
+    if chapter_plan and isinstance(chapter_plan.get("trips"), list):
+        _raw_ch_cfg = _load_json(ROOT / "config" / "chapter_plan.json")
+        _raw_trips_by_id = {
+            t["id"]: t
+            for ch_i in (_raw_ch_cfg.get("chapters") or [])
+            for t in (ch_i.get("trips") or [])
+        }
+        _pi_by_name = {p["name"]: p for p in place_index if p.get("name")}
+        _nodes_by_id = {n["id"]: n for n in (chapter_plan.get("mapNodes") or [])}
+        for _tr in chapter_plan["trips"]:
+            _raw_sr = (_raw_trips_by_id.get(_tr["id"]) or {}).get("stageRoute") or {}
+            _raw_wps = _raw_sr.get("waypoints") or []
+            _sr = _tr.get("stageRoute") or {}
+            _cur_wps = _sr.get("waypoints") or []
+            if len(_cur_wps) < len(_raw_wps):
+                _rebuilt_wps: list[dict[str, Any]] = []
+                _wp_by_nm: dict[str, dict[str, Any]] = {}
+                for _i, _rwp in enumerate(_raw_wps, start=1):
+                    _nm = str(_rwp.get("name") or "").strip()
+                    _nid = str(_rwp.get("nodeId") or "").strip()
+                    _nd = _nodes_by_id.get(_nid) if _nid else None
+                    _hit = _pi_by_name.get(_nm)
+                    if _nd is not None:
+                        _x, _y = _nd["x"], _nd["y"]
+                        _furl = (_hit or {}).get("feMapUrl") or _nd.get("feMapUrl", "")
+                    elif _hit is not None:
+                        _x, _y = _hit["x"], _hit["y"]
+                        _furl = _hit.get("feMapUrl", "")
+                        _nid = _nid or _hit.get("chapterNodeId", "")
+                    else:
+                        continue
+                    _wobj = {
+                        "seq": _i,
+                        "name": _nm,
+                        "tag": str(_rwp.get("tag") or ""),
+                        "nodeId": _nid,
+                        "step": _nd["step"] if _nd else None,
+                        "primary": bool(_rwp.get("primary", False)),
+                        "x": _x,
+                        "y": _y,
+                        "feMapUrl": _furl,
+                    }
+                    _rebuilt_wps.append(_wobj)
+                    _wp_by_nm[_nm] = _wobj
+                _rebuilt_segs: list[dict[str, Any]] = []
+                for _rseg in _raw_sr.get("segments") or []:
+                    _wf = _wp_by_nm.get(str(_rseg.get("from") or "").strip())
+                    _wt = _wp_by_nm.get(str(_rseg.get("to") or "").strip())
+                    if not _wf or not _wt:
+                        continue
+                    _rebuilt_segs.append({
+                        "from": _wf["name"],
+                        "to": _wt["name"],
+                        "x1": _wf["x"],
+                        "y1": _wf["y"],
+                        "x2": _wt["x"],
+                        "y2": _wt["y"],
+                        "travelMode": _rseg.get("travelMode", "walk"),
+                        "label": str(_rseg.get("label") or ""),
+                        "color": _tr.get("color", "#0284c7"),
+                    })
+                _tr["stageRoute"] = {"waypoints": _rebuilt_wps, "segments": _rebuilt_segs}
+            else:
+                for _wp in _cur_wps:
+                    _hit = _pi_by_name.get(_wp.get("name", ""))
+                    if _hit and _hit.get("feMapUrl"):
+                        _wp["feMapUrl"] = _hit["feMapUrl"]
+
     archive_guide: list[dict[str, Any]] = []
     for raw_ag in cfg.get("archiveGuide") or []:
         ag = dict(raw_ag)

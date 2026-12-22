@@ -404,7 +404,8 @@
       "幸",
       "魅"
      ],
-     "score": 15
+     "score": 15,
+     "roll": 6.15
     },
     {
      "lv": 20,
@@ -415,7 +416,8 @@
       "防",
       "魔防"
      ],
-     "score": 13
+     "score": 13,
+     "roll": 70.66
     },
     {
      "lv": 21,
@@ -426,7 +428,8 @@
       "魔防",
       "幸"
      ],
-     "score": 14
+     "score": 14,
+     "roll": 64.07
     },
     {
      "lv": 22,
@@ -438,7 +441,8 @@
       "幸",
       "魅"
      ],
-     "score": 16
+     "score": 16,
+     "roll": 76.04
     },
     {
      "lv": 23,
@@ -451,7 +455,8 @@
       "魔防",
       "幸"
      ],
-     "score": 18
+     "score": 18,
+     "roll": 17.66
     },
     {
      "lv": 24,
@@ -462,7 +467,8 @@
       "魔防",
       "魅"
      ],
-     "score": 13
+     "score": 13,
+     "roll": 88.67
     },
     {
      "lv": 25,
@@ -475,7 +481,8 @@
       "幸",
       "魅"
      ],
-     "score": 17
+     "score": 17,
+     "roll": 77.39
     },
     {
      "lv": 26,
@@ -486,7 +493,8 @@
       "魔防",
       "幸"
      ],
-     "score": 12
+     "score": 12,
+     "roll": 78.02
     },
     {
      "lv": 27,
@@ -499,7 +507,8 @@
       "幸",
       "魅"
      ],
-     "score": 18
+     "score": 18,
+     "roll": 97.82
     },
     {
      "lv": 28,
@@ -511,7 +520,8 @@
       "魔防",
       "幸"
      ],
-     "score": 17
+     "score": 17,
+     "roll": 35.1
     },
     {
      "lv": 29,
@@ -522,7 +532,8 @@
       "防",
       "魔防"
      ],
-     "score": 13
+     "score": 13,
+     "roll": 55.85
     },
     {
      "lv": 30,
@@ -535,7 +546,8 @@
       "幸",
       "魅"
      ],
-     "score": 18
+     "score": 18,
+     "roll": 46.77
     },
     {
      "lv": 31,
@@ -546,7 +558,8 @@
       "技",
       "幸"
      ],
-     "score": 14
+     "score": 14,
+     "roll": 84.66
     },
     {
      "lv": 32,
@@ -559,7 +572,8 @@
       "幸",
       "魅"
      ],
-     "score": 18
+     "score": 18,
+     "roll": 85.87
     },
     {
      "lv": 33,
@@ -570,7 +584,8 @@
       "魔防",
       "魅"
      ],
-     "score": 10
+     "score": 10,
+     "roll": 56.71
     },
     {
      "lv": 34,
@@ -580,7 +595,8 @@
       "力",
       "幸"
      ],
-     "score": 9
+     "score": 9,
+     "roll": 30.74
     },
     {
      "lv": 35,
@@ -592,7 +608,8 @@
       "魔防",
       "幸"
      ],
-     "score": 15
+     "score": 15,
+     "roll": 17.56
     },
     {
      "lv": 36,
@@ -604,7 +621,8 @@
       "幸",
       "魅"
      ],
-     "score": 14
+     "score": 14,
+     "roll": 88.27
     },
     {
      "lv": 37,
@@ -614,7 +632,8 @@
       "幸",
       "魅"
      ],
-     "score": 6
+     "score": 6,
+     "roll": 97.02
     },
     {
      "lv": 38,
@@ -627,7 +646,8 @@
       "魔防",
       "魅"
      ],
-     "score": 16
+     "score": 16,
+     "roll": 31.43
     },
     {
      "lv": 39,
@@ -637,7 +657,8 @@
       "魔防",
       "魅"
      ],
-     "score": 10
+     "score": 10,
+     "roll": 90.28
     },
     {
      "lv": 40,
@@ -648,7 +669,8 @@
       "技",
       "幸"
      ],
-     "score": 10
+     "score": 10,
+     "roll": 39.72
     },
     {
      "lv": 41,
@@ -659,7 +681,8 @@
       "魔防",
       "幸"
      ],
-     "score": 12
+     "score": 12,
+     "roll": 80.67
     },
     {
      "lv": 42,
@@ -671,7 +694,8 @@
       "魔防",
       "魅"
      ],
-     "score": 13
+     "score": 13,
+     "roll": 15.57
     },
     {
      "lv": 43,
@@ -683,7 +707,8 @@
       "技",
       "幸"
      ],
-     "score": 18
+     "score": 18,
+     "roll": 29.72
     },
     {
      "lv": 44,
@@ -696,7 +721,8 @@
       "防",
       "魔防"
      ],
-     "score": 19
+     "score": 19,
+     "roll": 80.48
     },
     {
      "lv": 45,
@@ -709,7 +735,8 @@
       "防",
       "魔防"
      ],
-     "score": 18
+     "score": 18,
+     "roll": 34.01
     }
    ],
    "adv": null,
@@ -735,7 +762,8 @@
        "幸",
        "魅"
       ],
-      "score": 15
+      "score": 15,
+      "roll": 6.15
      },
      {
       "lv": 20,
@@ -746,7 +774,8 @@
        "防",
        "魔防"
       ],
-      "score": 13
+      "score": 13,
+      "roll": 70.66
      },
      {
       "lv": 21,
@@ -757,7 +786,8 @@
        "魔防",
        "幸"
       ],
-      "score": 14
+      "score": 14,
+      "roll": 64.07
      },
      {
       "lv": 22,
@@ -769,7 +799,8 @@
        "幸",
        "魅"
       ],
-      "score": 16
+      "score": 16,
+      "roll": 76.04
      },
      {
       "lv": 23,
@@ -782,7 +813,8 @@
        "魔防",
        "幸"
       ],
-      "score": 18
+      "score": 18,
+      "roll": 17.66
      },
      {
       "lv": 24,
@@ -793,7 +825,8 @@
        "魔防",
        "魅"
       ],
-      "score": 13
+      "score": 13,
+      "roll": 88.67
      },
      {
       "lv": 25,
@@ -806,7 +839,8 @@
        "幸",
        "魅"
       ],
-      "score": 17
+      "score": 17,
+      "roll": 77.39
      },
      {
       "lv": 26,
@@ -817,7 +851,8 @@
        "魔防",
        "幸"
       ],
-      "score": 12
+      "score": 12,
+      "roll": 78.02
      },
      {
       "lv": 27,
@@ -830,7 +865,8 @@
        "幸",
        "魅"
       ],
-      "score": 18
+      "score": 18,
+      "roll": 97.82
      },
      {
       "lv": 28,
@@ -842,7 +878,8 @@
        "魔防",
        "幸"
       ],
-      "score": 17
+      "score": 17,
+      "roll": 35.1
      },
      {
       "lv": 29,
@@ -853,7 +890,8 @@
        "防",
        "魔防"
       ],
-      "score": 13
+      "score": 13,
+      "roll": 55.85
      },
      {
       "lv": 30,
@@ -866,7 +904,8 @@
        "幸",
        "魅"
       ],
-      "score": 18
+      "score": 18,
+      "roll": 46.77
      },
      {
       "lv": 31,
@@ -877,7 +916,8 @@
        "技",
        "幸"
       ],
-      "score": 14
+      "score": 14,
+      "roll": 84.66
      },
      {
       "lv": 32,
@@ -890,7 +930,8 @@
        "幸",
        "魅"
       ],
-      "score": 18
+      "score": 18,
+      "roll": 85.87
      },
      {
       "lv": 33,
@@ -901,7 +942,8 @@
        "魔防",
        "魅"
       ],
-      "score": 10
+      "score": 10,
+      "roll": 56.71
      },
      {
       "lv": 34,
@@ -911,7 +953,8 @@
        "力",
        "幸"
       ],
-      "score": 9
+      "score": 9,
+      "roll": 30.74
      },
      {
       "lv": 35,
@@ -923,7 +966,8 @@
        "魔防",
        "幸"
       ],
-      "score": 15
+      "score": 15,
+      "roll": 17.56
      },
      {
       "lv": 36,
@@ -935,7 +979,8 @@
        "幸",
        "魅"
       ],
-      "score": 14
+      "score": 14,
+      "roll": 88.27
      },
      {
       "lv": 37,
@@ -945,7 +990,8 @@
        "幸",
        "魅"
       ],
-      "score": 6
+      "score": 6,
+      "roll": 97.02
      },
      {
       "lv": 38,
@@ -958,7 +1004,8 @@
        "魔防",
        "魅"
       ],
-      "score": 16
+      "score": 16,
+      "roll": 31.43
      },
      {
       "lv": 39,
@@ -968,7 +1015,8 @@
        "魔防",
        "魅"
       ],
-      "score": 10
+      "score": 10,
+      "roll": 90.28
      },
      {
       "lv": 40,
@@ -979,7 +1027,8 @@
        "技",
        "幸"
       ],
-      "score": 10
+      "score": 10,
+      "roll": 39.72
      },
      {
       "lv": 41,
@@ -990,7 +1039,8 @@
        "魔防",
        "幸"
       ],
-      "score": 12
+      "score": 12,
+      "roll": 80.67
      },
      {
       "lv": 42,
@@ -1002,7 +1052,8 @@
        "魔防",
        "魅"
       ],
-      "score": 13
+      "score": 13,
+      "roll": 15.57
      },
      {
       "lv": 43,
@@ -1014,7 +1065,8 @@
        "技",
        "幸"
       ],
-      "score": 18
+      "score": 18,
+      "roll": 29.72
      },
      {
       "lv": 44,
@@ -1027,7 +1079,8 @@
        "防",
        "魔防"
       ],
-      "score": 19
+      "score": 19,
+      "roll": 80.48
      },
      {
       "lv": 45,
@@ -1040,7 +1093,8 @@
        "防",
        "魔防"
       ],
-      "score": 18
+      "score": 18,
+      "roll": 34.01
      }
     ],
     "adv": null
@@ -1049,6 +1103,6754 @@
    "loss": 0.0,
    "plan35": {
     "total": 250
+   },
+   "futureAdv": {
+    "fromLv": 35,
+    "toLv": 45,
+    "seeds": 11,
+    "curClass": "牧师",
+    "ownedAt35": [
+     "诅咒师",
+     "牧师",
+     "平民"
+    ],
+    "bareAt35": [
+     44,
+     15,
+     35,
+     13,
+     22,
+     16,
+     29,
+     29,
+     24
+    ],
+    "lowRollSteps": [
+     {
+      "step": 1,
+      "lvIfNoExam": 35,
+      "roll": 17.56,
+      "isLowRoll": true,
+      "ownedBestCls": "诅咒师",
+      "ownedBestPts": 5,
+      "ownedBestW": 15,
+      "ownedBestGains": [
+       "HP",
+       "力",
+       "魔",
+       "魔防",
+       "幸"
+      ],
+      "bestAdvCls": "舞者",
+      "bestAdvPts": 6,
+      "bestAdvW": 16,
+      "bestAdvDeltaW": 1,
+      "groups": [
+       {
+        "pts": 6,
+        "w": 16,
+        "stats": [
+         "HP",
+         "力",
+         "魔",
+         "魔防",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "舞者"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 15,
+        "stats": [
+         "HP",
+         "力",
+         "魔",
+         "魔防",
+         "幸"
+        ],
+        "classes": [
+         "诅咒师",
+         "牧师",
+         "侍道",
+         "勇士",
+         "狙击手",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "先知",
+         "主教",
+         "神鸵兵",
+         "驭龙兵",
+         "游唱诗人",
+         "卫士",
+         "锻造师",
+         "铁甲骑兵",
+         "游侠",
+         "战象兵"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 13,
+        "stats": [
+         "力",
+         "魔",
+         "魔防",
+         "幸"
+        ],
+        "classes": [
+         "平民"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 8,
+      "lvIfNoExam": 42,
+      "roll": 15.57,
+      "isLowRoll": true,
+      "ownedBestCls": "诅咒师",
+      "ownedBestPts": 5,
+      "ownedBestW": 13,
+      "ownedBestGains": [
+       "力",
+       "魔",
+       "防",
+       "魔防",
+       "魅"
+      ],
+      "bestAdvCls": "先知",
+      "bestAdvPts": 5,
+      "bestAdvW": 13,
+      "bestAdvDeltaW": 0,
+      "groups": [
+       {
+        "pts": 5,
+        "w": 13,
+        "stats": [
+         "力",
+         "魔",
+         "防",
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "诅咒师",
+         "牧师",
+         "先知",
+         "主教",
+         "神鸵兵",
+         "游唱诗人",
+         "锻造师"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 8,
+        "stats": [
+         "力",
+         "防",
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "平民",
+         "侍道",
+         "勇士",
+         "狙击手",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "驭龙兵",
+         "卫士",
+         "铁甲骑兵",
+         "游侠",
+         "舞者",
+         "战象兵"
+        ]
+       }
+      ]
+     }
+    ],
+    "stepRolls": [
+     {
+      "step": 1,
+      "lvIfNoExam": 35,
+      "roll": 17.56,
+      "isLowRoll": true,
+      "ownedBestCls": "诅咒师",
+      "ownedBestPts": 5,
+      "ownedBestW": 15,
+      "ownedBestGains": [
+       "HP",
+       "力",
+       "魔",
+       "魔防",
+       "幸"
+      ],
+      "bestAdvCls": "舞者",
+      "bestAdvPts": 6,
+      "bestAdvW": 16,
+      "bestAdvDeltaW": 1,
+      "groups": [
+       {
+        "pts": 6,
+        "w": 16,
+        "stats": [
+         "HP",
+         "力",
+         "魔",
+         "魔防",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "舞者"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 15,
+        "stats": [
+         "HP",
+         "力",
+         "魔",
+         "魔防",
+         "幸"
+        ],
+        "classes": [
+         "诅咒师",
+         "牧师",
+         "侍道",
+         "勇士",
+         "狙击手",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "先知",
+         "主教",
+         "神鸵兵",
+         "驭龙兵",
+         "游唱诗人",
+         "卫士",
+         "锻造师",
+         "铁甲骑兵",
+         "游侠",
+         "战象兵"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 13,
+        "stats": [
+         "力",
+         "魔",
+         "魔防",
+         "幸"
+        ],
+        "classes": [
+         "平民"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 2,
+      "lvIfNoExam": 36,
+      "roll": 88.27,
+      "isLowRoll": false,
+      "ownedBestCls": "诅咒师",
+      "ownedBestPts": 5,
+      "ownedBestW": 14,
+      "ownedBestGains": [
+       "HP",
+       "魔",
+       "技",
+       "幸",
+       "魅"
+      ],
+      "bestAdvCls": "先知",
+      "bestAdvPts": 5,
+      "bestAdvW": 14,
+      "bestAdvDeltaW": 0,
+      "groups": [
+       {
+        "pts": 5,
+        "w": 14,
+        "stats": [
+         "HP",
+         "魔",
+         "技",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "诅咒师",
+         "先知",
+         "主教",
+         "游唱诗人"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 11,
+        "stats": [
+         "HP",
+         "技",
+         "防",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "巨型重甲兵",
+         "神鸵兵",
+         "驭龙兵",
+         "卫士",
+         "锻造师",
+         "铁甲骑兵",
+         "战象兵"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 9,
+        "stats": [
+         "HP",
+         "技",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "牧师",
+         "平民",
+         "侍道",
+         "勇士",
+         "狙击手",
+         "森林骑士",
+         "荣光骑士",
+         "游侠",
+         "舞者"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 3,
+      "lvIfNoExam": 37,
+      "roll": 97.02,
+      "isLowRoll": false,
+      "ownedBestCls": "牧师",
+      "ownedBestPts": 3,
+      "ownedBestW": 6,
+      "ownedBestGains": [
+       "HP",
+       "幸",
+       "魅"
+      ],
+      "bestAdvCls": "先知",
+      "bestAdvPts": 4,
+      "bestAdvW": 13,
+      "bestAdvDeltaW": 7,
+      "groups": [
+       {
+        "pts": 4,
+        "w": 13,
+        "stats": [
+         "HP",
+         "魔",
+         "技",
+         "幸"
+        ],
+        "classes": [
+         "先知"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 9,
+        "stats": [
+         "HP",
+         "技",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "狙击手",
+         "战象兵"
+        ]
+       },
+       {
+        "pts": 3,
+        "w": 8,
+        "stats": [
+         "HP",
+         "技",
+         "幸"
+        ],
+        "classes": [
+         "游侠"
+        ]
+       },
+       {
+        "pts": 3,
+        "w": 6,
+        "stats": [
+         "HP",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "牧师",
+         "侍道",
+         "勇士",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "主教",
+         "神鸵兵",
+         "驭龙兵",
+         "游唱诗人",
+         "卫士",
+         "锻造师",
+         "铁甲骑兵",
+         "舞者"
+        ]
+       },
+       {
+        "pts": 2,
+        "w": 5,
+        "stats": [
+         "HP",
+         "幸"
+        ],
+        "classes": [
+         "诅咒师",
+         "平民"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 4,
+      "lvIfNoExam": 38,
+      "roll": 31.43,
+      "isLowRoll": false,
+      "ownedBestCls": "诅咒师",
+      "ownedBestPts": 6,
+      "ownedBestW": 16,
+      "ownedBestGains": [
+       "HP",
+       "力",
+       "魔",
+       "技",
+       "魔防",
+       "魅"
+      ],
+      "bestAdvCls": "先知",
+      "bestAdvPts": 6,
+      "bestAdvW": 16,
+      "bestAdvDeltaW": 0,
+      "groups": [
+       {
+        "pts": 6,
+        "w": 16,
+        "stats": [
+         "HP",
+         "力",
+         "魔",
+         "技",
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "诅咒师",
+         "牧师",
+         "先知",
+         "主教",
+         "神鸵兵",
+         "游唱诗人",
+         "锻造师"
+        ]
+       },
+       {
+        "pts": 6,
+        "w": 13,
+        "stats": [
+         "HP",
+         "力",
+         "技",
+         "防",
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "巨型重甲兵"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 11,
+        "stats": [
+         "HP",
+         "力",
+         "技",
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "平民",
+         "侍道",
+         "勇士",
+         "狙击手",
+         "森林骑士",
+         "荣光骑士",
+         "驭龙兵",
+         "卫士",
+         "铁甲骑兵",
+         "游侠",
+         "舞者",
+         "战象兵"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 5,
+      "lvIfNoExam": 39,
+      "roll": 90.28,
+      "isLowRoll": false,
+      "ownedBestCls": "诅咒师",
+      "ownedBestPts": 3,
+      "ownedBestW": 10,
+      "ownedBestGains": [
+       "魔",
+       "魔防",
+       "魅"
+      ],
+      "bestAdvCls": "神鸵兵",
+      "bestAdvPts": 4,
+      "bestAdvW": 12,
+      "bestAdvDeltaW": 2,
+      "groups": [
+       {
+        "pts": 4,
+        "w": 12,
+        "stats": [
+         "魔",
+         "防",
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "神鸵兵",
+         "游唱诗人",
+         "锻造师"
+        ]
+       },
+       {
+        "pts": 3,
+        "w": 10,
+        "stats": [
+         "魔",
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "诅咒师",
+         "牧师",
+         "先知",
+         "主教"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 9,
+        "stats": [
+         "HP",
+         "防",
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "勇士",
+         "战象兵"
+        ]
+       },
+       {
+        "pts": 3,
+        "w": 7,
+        "stats": [
+         "防",
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "狙击手",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "驭龙兵",
+         "卫士",
+         "铁甲骑兵"
+        ]
+       },
+       {
+        "pts": 2,
+        "w": 5,
+        "stats": [
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "平民",
+         "侍道",
+         "游侠",
+         "舞者"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 6,
+      "lvIfNoExam": 40,
+      "roll": 39.72,
+      "isLowRoll": false,
+      "ownedBestCls": "平民",
+      "ownedBestPts": 4,
+      "ownedBestW": 10,
+      "ownedBestGains": [
+       "力",
+       "速",
+       "技",
+       "幸"
+      ],
+      "bestAdvCls": "侍道",
+      "bestAdvPts": 4,
+      "bestAdvW": 10,
+      "bestAdvDeltaW": 0,
+      "groups": [
+       {
+        "pts": 4,
+        "w": 10,
+        "stats": [
+         "力",
+         "速",
+         "技",
+         "幸"
+        ],
+        "classes": [
+         "平民",
+         "侍道",
+         "勇士",
+         "狙击手",
+         "森林骑士",
+         "荣光骑士",
+         "神鸵兵",
+         "驭龙兵",
+         "游唱诗人",
+         "卫士",
+         "锻造师",
+         "游侠",
+         "舞者"
+        ]
+       },
+       {
+        "pts": 3,
+        "w": 9,
+        "stats": [
+         "速",
+         "技",
+         "幸"
+        ],
+        "classes": [
+         "诅咒师",
+         "牧师",
+         "先知",
+         "主教"
+        ]
+       },
+       {
+        "pts": 3,
+        "w": 7,
+        "stats": [
+         "力",
+         "技",
+         "幸"
+        ],
+        "classes": [
+         "巨型重甲兵",
+         "铁甲骑兵",
+         "战象兵"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 7,
+      "lvIfNoExam": 41,
+      "roll": 80.67,
+      "isLowRoll": false,
+      "ownedBestCls": "诅咒师",
+      "ownedBestPts": 4,
+      "ownedBestW": 12,
+      "ownedBestGains": [
+       "技",
+       "防",
+       "魔防",
+       "幸"
+      ],
+      "bestAdvCls": "侍道",
+      "bestAdvPts": 4,
+      "bestAdvW": 12,
+      "bestAdvDeltaW": 0,
+      "groups": [
+       {
+        "pts": 4,
+        "w": 12,
+        "stats": [
+         "技",
+         "防",
+         "魔防",
+         "幸"
+        ],
+        "classes": [
+         "诅咒师",
+         "牧师",
+         "平民",
+         "侍道",
+         "勇士",
+         "狙击手",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "先知",
+         "主教",
+         "神鸵兵",
+         "驭龙兵",
+         "游唱诗人",
+         "卫士",
+         "锻造师",
+         "铁甲骑兵",
+         "游侠",
+         "舞者",
+         "战象兵"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 8,
+      "lvIfNoExam": 42,
+      "roll": 15.57,
+      "isLowRoll": true,
+      "ownedBestCls": "诅咒师",
+      "ownedBestPts": 5,
+      "ownedBestW": 13,
+      "ownedBestGains": [
+       "力",
+       "魔",
+       "防",
+       "魔防",
+       "魅"
+      ],
+      "bestAdvCls": "先知",
+      "bestAdvPts": 5,
+      "bestAdvW": 13,
+      "bestAdvDeltaW": 0,
+      "groups": [
+       {
+        "pts": 5,
+        "w": 13,
+        "stats": [
+         "力",
+         "魔",
+         "防",
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "诅咒师",
+         "牧师",
+         "先知",
+         "主教",
+         "神鸵兵",
+         "游唱诗人",
+         "锻造师"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 8,
+        "stats": [
+         "力",
+         "防",
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "平民",
+         "侍道",
+         "勇士",
+         "狙击手",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "驭龙兵",
+         "卫士",
+         "铁甲骑兵",
+         "游侠",
+         "舞者",
+         "战象兵"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 9,
+      "lvIfNoExam": 43,
+      "roll": 29.72,
+      "isLowRoll": false,
+      "ownedBestCls": "诅咒师",
+      "ownedBestPts": 5,
+      "ownedBestW": 15,
+      "ownedBestGains": [
+       "力",
+       "魔",
+       "速",
+       "技",
+       "幸"
+      ],
+      "bestAdvCls": "侍道",
+      "bestAdvPts": 5,
+      "bestAdvW": 15,
+      "bestAdvDeltaW": 0,
+      "groups": [
+       {
+        "pts": 5,
+        "w": 15,
+        "stats": [
+         "力",
+         "魔",
+         "速",
+         "技",
+         "幸"
+        ],
+        "classes": [
+         "诅咒师",
+         "牧师",
+         "平民",
+         "侍道",
+         "勇士",
+         "狙击手",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "先知",
+         "主教",
+         "神鸵兵",
+         "驭龙兵",
+         "游唱诗人",
+         "卫士",
+         "锻造师",
+         "铁甲骑兵",
+         "游侠",
+         "舞者",
+         "战象兵"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 10,
+      "lvIfNoExam": 44,
+      "roll": 80.48,
+      "isLowRoll": false,
+      "ownedBestCls": "诅咒师",
+      "ownedBestPts": 6,
+      "ownedBestW": 19,
+      "ownedBestGains": [
+       "HP",
+       "魔",
+       "速",
+       "技",
+       "防",
+       "魔防"
+      ],
+      "bestAdvCls": "先知",
+      "bestAdvPts": 6,
+      "bestAdvW": 19,
+      "bestAdvDeltaW": 0,
+      "groups": [
+       {
+        "pts": 6,
+        "w": 19,
+        "stats": [
+         "HP",
+         "魔",
+         "速",
+         "技",
+         "防",
+         "魔防"
+        ],
+        "classes": [
+         "诅咒师",
+         "牧师",
+         "先知",
+         "主教",
+         "神鸵兵",
+         "游唱诗人",
+         "锻造师"
+        ]
+       },
+       {
+        "pts": 6,
+        "w": 15,
+        "stats": [
+         "HP",
+         "速",
+         "技",
+         "防",
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "舞者"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 14,
+        "stats": [
+         "HP",
+         "速",
+         "技",
+         "防",
+         "魔防"
+        ],
+        "classes": [
+         "平民",
+         "侍道",
+         "勇士",
+         "狙击手",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "驭龙兵",
+         "卫士",
+         "铁甲骑兵",
+         "游侠",
+         "战象兵"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 11,
+      "lvIfNoExam": 45,
+      "roll": 34.01,
+      "isLowRoll": false,
+      "ownedBestCls": "诅咒师",
+      "ownedBestPts": 6,
+      "ownedBestW": 18,
+      "ownedBestGains": [
+       "力",
+       "魔",
+       "速",
+       "技",
+       "防",
+       "魔防"
+      ],
+      "bestAdvCls": "先知",
+      "bestAdvPts": 6,
+      "bestAdvW": 18,
+      "bestAdvDeltaW": 0,
+      "groups": [
+       {
+        "pts": 6,
+        "w": 18,
+        "stats": [
+         "力",
+         "魔",
+         "速",
+         "技",
+         "防",
+         "魔防"
+        ],
+        "classes": [
+         "诅咒师",
+         "牧师",
+         "先知",
+         "主教",
+         "神鸵兵",
+         "游唱诗人",
+         "锻造师"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 13,
+        "stats": [
+         "力",
+         "速",
+         "技",
+         "防",
+         "魔防"
+        ],
+        "classes": [
+         "侍道",
+         "狙击手",
+         "森林骑士",
+         "卫士",
+         "游侠",
+         "舞者"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 10,
+        "stats": [
+         "力",
+         "技",
+         "防",
+         "魔防"
+        ],
+        "classes": [
+         "巨型重甲兵",
+         "战象兵"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 10,
+        "stats": [
+         "力",
+         "速",
+         "防",
+         "魔防"
+        ],
+        "classes": [
+         "平民",
+         "勇士",
+         "荣光骑士",
+         "驭龙兵"
+        ]
+       },
+       {
+        "pts": 3,
+        "w": 7,
+        "stats": [
+         "力",
+         "防",
+         "魔防"
+        ],
+        "classes": [
+         "铁甲骑兵"
+        ]
+       }
+      ]
+     }
+    ],
+    "baselines": {
+     "noExam": {
+      "endLv": 46,
+      "seeds": 11,
+      "pts": 52,
+      "total": 151,
+      "wStat": 148,
+      "tg": 3,
+      "g": [
+       5,
+       6,
+       8,
+       4,
+       7,
+       4,
+       7,
+       6,
+       5
+      ]
+     },
+     "oneSkip": {
+      "endLv": 45,
+      "seeds": 11,
+      "skipStep": 3,
+      "skipLv": 37,
+      "skipRoll": 97.02,
+      "pts": 49,
+      "total": 145,
+      "wStat": 142,
+      "tg": 3,
+      "g": [
+       4,
+       6,
+       8,
+       4,
+       7,
+       4,
+       7,
+       5,
+       4
+      ],
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        -1
+       ],
+       "statDiffText": "HP-1 幸-1 魅-1",
+       "pts": -3,
+       "w": -6,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 11,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 97.02,
+         "nonLevelLabel": "1跳(Lv45)",
+         "nonLevelLv": 37,
+         "nonLevelAction": "跳过",
+         "levelLabel": "0考(Lv46)",
+         "levelLv": 37,
+         "levelClass": "牧师",
+         "levelStats": [
+          "HP",
+          "幸",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 3,
+          "w": 6,
+          "stats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "牧师"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "魔",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（1跳(Lv45) Lv37 跳过，判定 97.02%）：0考(Lv46) Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+        }
+       ]
+      }
+     }
+    },
+    "candidates": [
+     {
+      "cls": "舞者",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "箭术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "蕾达篇：通关支线任务「舞者的继承人」（第 1 部第 9 章起）；救世篇中全员解锁",
+      "unlockTag": "救世篇全员解锁（蕾达篇Ch9起）",
+      "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "箭术 E+→B（5 段）（任选一项）"
+      ],
+      "trainRanks": 5,
+      "growth": [
+       15,
+       5,
+       0,
+       25,
+       10,
+       0,
+       5,
+       10,
+       20
+      ],
+      "growthTotal": 90,
+      "baseStatsDiff": "HP+4 魔-1 速+9 技+5 魔防-3 幸-2 魅+4",
+      "baseStatsDiffVec": [
+       4,
+       0,
+       -1,
+       9,
+       5,
+       0,
+       -3,
+       -2,
+       4
+      ],
+      "floorGains": [
+       "速 13→16"
+      ],
+      "innate": [
+       "战技装备+2",
+       "跳舞"
+      ],
+      "mastery": "特别舞蹈",
+      "masteryEffect": "使用「舞蹈」时，目标友军本回合技/速+3。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魅+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 52,
+       "total": 154,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         3,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "速+3",
+        "pts": 3,
+        "w": 9,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         3,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 速+3 幸-1 魅-1",
+        "pts": 0,
+        "w": 3,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转舞者",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 舞者",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转舞者 Lv37 考 舞者，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 52,
+       "total": 154,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         3,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "速+3",
+        "pts": 3,
+        "w": 9,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         3,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 速+3 幸-1 魅-1",
+        "pts": 0,
+        "w": 3,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转舞者",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 舞者",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转舞者 Lv37 考 舞者，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "游唱诗人",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "黑魔术",
+       "白魔术",
+       "马术"
+      ],
+      "renownReq": null,
+      "unlock": "篇 | 名声Lv.10时通关白发鬼的指导「来自白发鬼的委托」",
+      "unlockTag": "他线解锁（救世篇共通）",
+      "requirement": "主要 马术 D · 任选其一 白魔术 B 黑魔术 B · 推荐 Lv35",
+      "trainNeed": [
+       "马术 E→D（2 段）",
+       "白魔术 C→B（2 段）（任选一项）"
+      ],
+      "trainRanks": 4,
+      "growth": [
+       10,
+       0,
+       15,
+       0,
+       5,
+       5,
+       15,
+       15,
+       10
+      ],
+      "growthTotal": 75,
+      "baseStatsDiff": "速+1 技+1 防+1 魔防-1 幸-2 魅+2",
+      "baseStatsDiffVec": [
+       0,
+       0,
+       0,
+       1,
+       1,
+       1,
+       -1,
+       -2,
+       2
+      ],
+      "floorGains": [],
+      "innate": [
+       "乘降术",
+       "魔法回复+5",
+       "魔法命中+3"
+      ],
+      "mastery": "勇气之咒歌",
+      "masteryEffect": "范围内友军技/速+2，持续至己方下次行动开始。",
+      "potentialWins": [
+       {
+        "step": 5,
+        "lv": 39,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 50,
+       "total": 147,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "游唱诗人",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 防+1 幸-1 魅-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转游唱诗人",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游唱诗人",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转游唱诗人 Lv37 考 游唱诗人，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 50,
+       "total": 147,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "游唱诗人",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 防+1 幸-1 魅-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转游唱诗人",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游唱诗人",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转游唱诗人 Lv37 考 游唱诗人，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "锻造师",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "斧术",
+       "黑魔术",
+       "步兵术"
+      ],
+      "renownReq": null,
+      "unlock": "进行战技强化10次以上",
+      "unlockTag": "战技强化10次即开",
+      "requirement": "主要 黑魔术 D 斧术 C · 推荐 Lv35",
+      "trainNeed": [
+       "斧术 E→C（4 段）"
+      ],
+      "trainRanks": 4,
+      "growth": [
+       15,
+       10,
+       10,
+       0,
+       5,
+       10,
+       10,
+       0,
+       5
+      ],
+      "growthTotal": 65,
+      "baseStatsDiff": "HP+5 力+1 速+1 防+3 魔防-2 幸-2 魅-1",
+      "baseStatsDiffVec": [
+       5,
+       1,
+       0,
+       1,
+       0,
+       3,
+       -2,
+       -2,
+       -1
+      ],
+      "floorGains": [],
+      "innate": [
+       "黑魔术的探究",
+       "斧命中+5"
+      ],
+      "mastery": "即席修理",
+      "masteryEffect": "使用战技时，武器耐久消耗归 0（触发率 10%）。",
+      "potentialWins": [
+       {
+        "step": 5,
+        "lv": 39,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 50,
+       "total": 147,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "锻造师",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 防+1 幸-1 魅-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转锻造师",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 锻造师",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转锻造师 Lv37 考 锻造师，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 50,
+       "total": 147,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "锻造师",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 防+1 幸-1 魅-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转锻造师",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 锻造师",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转锻造师 Lv37 考 锻造师，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "神鸵兵",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "黑魔术",
+       "马术",
+       "飞行术"
+      ],
+      "renownReq": null,
+      "unlock": "在凯伊篇中通关卡司托尔的指导",
+      "unlockTag": "他线解锁（救世篇共通）",
+      "requirement": "主要 马术 D 黑魔术 B · 推荐 Lv35",
+      "trainNeed": [
+       "马术 E→D（2 段）",
+       "黑魔术 D+→B（3 段）"
+      ],
+      "trainRanks": 5,
+      "growth": [
+       15,
+       0,
+       10,
+       10,
+       5,
+       10,
+       10,
+       5,
+       5
+      ],
+      "growthTotal": 70,
+      "baseStatsDiff": "HP+2 速+3 防+1 魔防-1 幸-2 魅-1",
+      "baseStatsDiffVec": [
+       2,
+       0,
+       0,
+       3,
+       0,
+       1,
+       -1,
+       -2,
+       -1
+      ],
+      "floorGains": [],
+      "innate": [
+       "乘降术",
+       "黑魔术的探究",
+       "战技装备+1"
+      ],
+      "mastery": "驰骋",
+      "masteryEffect": "击败敌人后，移动力+1，持续至下回合结束（上限 +3）。",
+      "potentialWins": [
+       {
+        "step": 5,
+        "lv": 39,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 50,
+       "total": 147,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "神鸵兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 防+1 幸-1 魅-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转神鸵兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 神鸵兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转神鸵兵 Lv37 考 神鸵兵，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 50,
+       "total": 147,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "神鸵兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 防+1 幸-1 魅-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转神鸵兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 神鸵兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转神鸵兵 Lv37 考 神鸵兵，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "主教",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "斧术",
+       "格斗术",
+       "黑魔术",
+       "白魔术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 白魔术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "白魔术 C→B（2 段）"
+      ],
+      "trainRanks": 2,
+      "growth": [
+       10,
+       -5,
+       15,
+       0,
+       5,
+       -10,
+       20,
+       20,
+       10
+      ],
+      "growthTotal": 65,
+      "baseStatsDiff": "HP+1 魔+2 速+1 魔防+2 幸+1 魅+2",
+      "baseStatsDiffVec": [
+       1,
+       0,
+       2,
+       1,
+       0,
+       0,
+       2,
+       1,
+       2
+      ],
+      "floorGains": [],
+      "innate": [
+       "白魔术的探究",
+       "魔法回复+10"
+      ],
+      "mastery": "结界",
+      "masteryEffect": "令 1 名友军下次战斗中受到的伤害减半。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转主教",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 主教",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转主教 Lv37 考 主教，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转主教",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 主教",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转主教 Lv37 考 主教，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "先知",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "格斗术",
+       "黑魔术",
+       "白魔术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 黑魔术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "黑魔术 D+→B（3 段）"
+      ],
+      "trainRanks": 3,
+      "growth": [
+       10,
+       -5,
+       20,
+       5,
+       15,
+       -10,
+       15,
+       10,
+       0
+      ],
+      "growthTotal": 60,
+      "baseStatsDiff": "HP+1 魔+3 速+3 技+4 魔防+1 幸-2 魅-2",
+      "baseStatsDiffVec": [
+       1,
+       0,
+       3,
+       3,
+       4,
+       0,
+       1,
+       -2,
+       -2
+      ],
+      "floorGains": [],
+      "innate": [
+       "黑魔术的探究",
+       "魔法命中+5"
+      ],
+      "mastery": "速度咒缚",
+      "masteryEffect": "相邻敌人速-3。",
+      "potentialWins": [
+       {
+        "step": 3,
+        "lv": 37,
+        "deltaW": 7,
+        "deltaPts": 1,
+        "diffText": "魔+1 技+1 魅-1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转先知",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 先知",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转先知 Lv37 考 先知，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转先知",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 先知",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转先知 Lv37 考 先知，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "卫士",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "枪术",
+       "白魔术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "迪托利希篇：通关「寻求挑战者！飞枪伊尔·伊拉」",
+      "unlockTag": "迪线挑战已解锁 ✓（名声8转）",
+      "requirement": "主要 枪术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "枪术 D+→B（3 段）"
+      ],
+      "trainRanks": 3,
+      "growth": [
+       10,
+       10,
+       0,
+       0,
+       5,
+       10,
+       15,
+       5,
+       5
+      ],
+      "growthTotal": 60,
+      "baseStatsDiff": "HP+3 力+1 魔-1 速+1 防+3 魔防+1 幸-2 魅-1",
+      "baseStatsDiffVec": [
+       3,
+       1,
+       -1,
+       1,
+       0,
+       3,
+       1,
+       -2,
+       -1
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "魔法回复+10"
+      ],
+      "mastery": "绷紧神经",
+      "masteryEffect": "击败敌人后，物防减伤+3，持续至己方下次行动开始。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转卫士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 卫士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转卫士 Lv37 考 卫士，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转卫士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 卫士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转卫士 Lv37 考 卫士，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "战象兵",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "马术"
+      ],
+      "renownReq": null,
+      "unlock": "通关救世篇第1区分后解锁",
+      "unlockTag": "救世篇解锁",
+      "requirement": "主要 马术 C · 推荐 Lv35",
+      "trainNeed": [
+       "马术 E→C（4 段）"
+      ],
+      "trainRanks": 4,
+      "growth": [
+       20,
+       10,
+       -5,
+       -10,
+       20,
+       15,
+       -5,
+       5,
+       10
+      ],
+      "growthTotal": 60,
+      "baseStatsDiff": "HP+10 力+2 魔-1 速-5 技+3 防+7 魔防-3 幸-2 魅+2",
+      "baseStatsDiffVec": [
+       10,
+       2,
+       -1,
+       -5,
+       3,
+       7,
+       -3,
+       -2,
+       2
+      ],
+      "floorGains": [],
+      "innate": [
+       "战象装甲",
+       "战象兵的战术",
+       "战象兵之道"
+      ],
+      "mastery": "战象旗手",
+      "masteryEffect": "自身为战象骑乘职业时，命中+10。",
+      "potentialWins": [
+       {
+        "step": 3,
+        "lv": 37,
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转战象兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 战象兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转战象兵 Lv37 考 战象兵，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转战象兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 战象兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转战象兵 Lv37 考 战象兵，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "狙击手",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "箭术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 箭术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "箭术 E+→B（5 段）"
+      ],
+      "trainRanks": 5,
+      "growth": [
+       10,
+       5,
+       0,
+       10,
+       20,
+       5,
+       5,
+       5,
+       5
+      ],
+      "growthTotal": 65,
+      "baseStatsDiff": "HP+1 魔-1 速+5 技+5 魔防-3 幸-2 魅-1",
+      "baseStatsDiffVec": [
+       1,
+       0,
+       -1,
+       5,
+       5,
+       0,
+       -3,
+       -2,
+       -1
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "弓命中+10"
+      ],
+      "mastery": "射击专家",
+      "masteryEffect": "装备弓时，命中+15。",
+      "potentialWins": [
+       {
+        "step": 3,
+        "lv": 37,
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转狙击手",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 狙击手",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转狙击手 Lv37 考 狙击手，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转狙击手",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 狙击手",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转狙击手 Lv37 考 狙击手，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "游侠",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "箭术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "迪托利希篇：通关名声 LV10 的挑战书「寻求挑战者！必灭的奥科」 / 蕾达篇：酒馆表演「我想制作并推出新商品4」后解锁",
+      "unlockTag": "迪线名声Lv10挑战解锁",
+      "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "箭术 E+→B（5 段）（任选一项）"
+      ],
+      "trainRanks": 5,
+      "growth": [
+       10,
+       5,
+       0,
+       15,
+       15,
+       0,
+       10,
+       15,
+       0
+      ],
+      "growthTotal": 70,
+      "baseStatsDiff": "HP+1 魔-1 速+7 技+4 魔防-2 幸-1 魅-2",
+      "baseStatsDiffVec": [
+       1,
+       0,
+       -1,
+       7,
+       4,
+       0,
+       -2,
+       -1,
+       -2
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "开锁",
+       "上级探索术"
+      ],
+      "mastery": "反击射击",
+      "masteryEffect": "装备弓时可反击相邻敌人（近距离反击，触发率 50%）。",
+      "potentialWins": [
+       {
+        "step": 3,
+        "lv": 37,
+        "deltaW": 2,
+        "deltaPts": 0,
+        "diffText": "技+1 魅-1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转游侠",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游侠",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转游侠 Lv37 考 游侠，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转游侠",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游侠",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转游侠 Lv37 考 游侠，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "侍道",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 剑术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "剑术 E+→B（5 段）"
+      ],
+      "trainRanks": 5,
+      "growth": [
+       10,
+       5,
+       0,
+       15,
+       10,
+       0,
+       -5,
+       5,
+       5
+      ],
+      "growthTotal": 45,
+      "baseStatsDiff": "HP+3 魔-1 速+7 技+3 魔防-3 幸-2 魅-1",
+      "baseStatsDiffVec": [
+       3,
+       0,
+       -1,
+       7,
+       3,
+       0,
+       -3,
+       -2,
+       -1
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "剑必杀+5"
+      ],
+      "mastery": "残心",
+      "masteryEffect": "以必杀击败敌人后，自身恢复少量 HP。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转侍道",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 侍道",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转侍道 Lv37 考 侍道，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转侍道",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 侍道",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转侍道 Lv37 考 侍道，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "勇士",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "斧术",
+       "格斗术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "任选其一 剑术 B 斧术 B 格斗术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "剑术 E+→B（5 段）（任选一项）"
+      ],
+      "trainRanks": 5,
+      "growth": [
+       20,
+       20,
+       -5,
+       0,
+       0,
+       5,
+       -5,
+       0,
+       5
+      ],
+      "growthTotal": 40,
+      "baseStatsDiff": "HP+4 力+4 魔-1 速+1 魔防-3 幸-2 魅-1",
+      "baseStatsDiffVec": [
+       4,
+       4,
+       -1,
+       1,
+       0,
+       0,
+       -3,
+       -2,
+       -1
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "斧命中+5",
+       "格斗命中+5"
+      ],
+      "mastery": "熟练之技",
+      "masteryEffect": "使用战技攻击时，命中+10。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转勇士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 勇士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转勇士 Lv37 考 勇士，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转勇士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 勇士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转勇士 Lv37 考 勇士，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "巨型重甲兵",
+      "tier": "上级",
+      "move": 4,
+      "usableSkills": [
+       "枪术",
+       "斧术",
+       "步兵术",
+       "重装术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 重装术 D · 任选其一 枪术 B 斧术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "重装术 E→D（2 段）",
+       "枪术 D+→B（3 段）（任选一项）"
+      ],
+      "trainRanks": 5,
+      "growth": [
+       15,
+       15,
+       -5,
+       -10,
+       5,
+       30,
+       -10,
+       0,
+       5
+      ],
+      "growthTotal": 45,
+      "baseStatsDiff": "HP+5 力+3 魔-1 速-5 防+9 魔防-4 幸-2 魅-1",
+      "baseStatsDiffVec": [
+       5,
+       3,
+       -1,
+       -5,
+       0,
+       9,
+       -4,
+       -2,
+       -1
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "后攻防守+5"
+      ],
+      "mastery": "集中反击",
+      "masteryEffect": "敌方先攻时，战斗中自身命中+10。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转巨型重甲兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 巨型重甲兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转巨型重甲兵 Lv37 考 巨型重甲兵，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转巨型重甲兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 巨型重甲兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转巨型重甲兵 Lv37 考 巨型重甲兵，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "铁甲骑兵",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "马术",
+       "重装术"
+      ],
+      "renownReq": 8,
+      "unlock": "赛奥朵拉篇：完成第8章开始前的全部战备强化",
+      "unlockTag": "他线解锁（救世篇共通）",
+      "requirement": "主要 重装术 E+ 马术 D · 任选其一 斧术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "重装术 E→E+（1 段）",
+       "马术 E→D（2 段）",
+       "枪术 D+→B（3 段）（任选一项）"
+      ],
+      "trainRanks": 6,
+      "growth": [
+       15,
+       15,
+       -5,
+       -10,
+       0,
+       10,
+       -5,
+       0,
+       5
+      ],
+      "growthTotal": 25,
+      "baseStatsDiff": "HP+5 力+2 魔-1 速-1 防+5 魔防-3 幸-2 魅-1",
+      "baseStatsDiffVec": [
+       5,
+       2,
+       -1,
+       -1,
+       0,
+       5,
+       -3,
+       -2,
+       -1
+      ],
+      "floorGains": [],
+      "innate": [
+       "乘降术",
+       "战技装备+1",
+       "后攻防守+3"
+      ],
+      "mastery": "大盾",
+      "masteryEffect": "受到物理攻击时伤害减半（触发率 20%）。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转铁甲骑兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 铁甲骑兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转铁甲骑兵 Lv37 考 铁甲骑兵，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转铁甲骑兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 铁甲骑兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转铁甲骑兵 Lv37 考 铁甲骑兵，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "森林骑士",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "箭术",
+       "马术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 马术 D 箭术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "马术 E→D（2 段）",
+       "箭术 E+→B（5 段）"
+      ],
+      "trainRanks": 7,
+      "growth": [
+       10,
+       5,
+       0,
+       10,
+       10,
+       5,
+       5,
+       5,
+       5
+      ],
+      "growthTotal": 55,
+      "baseStatsDiff": "HP+1 魔-1 速+5 技+2 防+1 魔防-3 幸-2 魅-1",
+      "baseStatsDiffVec": [
+       1,
+       0,
+       -1,
+       5,
+       2,
+       1,
+       -3,
+       -2,
+       -1
+      ],
+      "floorGains": [],
+      "innate": [
+       "乘降术",
+       "战技装备+1",
+       "弓命中+5"
+      ],
+      "mastery": "猎人之眼",
+      "masteryEffect": "装备弓时，追击攻击+3。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转森林骑士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 森林骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转森林骑士 Lv37 考 森林骑士，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转森林骑士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 森林骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转森林骑士 Lv37 考 森林骑士，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "荣光骑士",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "马术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 马术 C · 任选其一 剑术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "马术 E→C（4 段）",
+       "枪术 D+→B（3 段）（任选一项）"
+      ],
+      "trainRanks": 7,
+      "growth": [
+       10,
+       10,
+       -5,
+       0,
+       0,
+       5,
+       10,
+       5,
+       10
+      ],
+      "growthTotal": 45,
+      "baseStatsDiff": "HP+3 魔-1 速+1 防+1 魔防-3 幸-2 魅+2",
+      "baseStatsDiffVec": [
+       3,
+       0,
+       -1,
+       1,
+       0,
+       1,
+       -3,
+       -2,
+       2
+      ],
+      "floorGains": [],
+      "innate": [
+       "乘降术",
+       "战技装备+2"
+      ],
+      "mastery": "圣盾",
+      "masteryEffect": "受到魔法攻击时伤害减半（触发率 20%）。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转荣光骑士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 荣光骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转荣光骑士 Lv37 考 荣光骑士，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转荣光骑士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 荣光骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转荣光骑士 Lv37 考 荣光骑士，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "驭龙兵",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "飞行术"
+      ],
+      "renownReq": null,
+      "unlock": "凯伊篇：通关欧若拉的指导「来自母亲的特别委托」（名声Lv8）；赛奥朵拉篇：战备增强「海星石」与「里尔鱼」（各缴纳35个）两项都通关（只交里尔鱼不够，网友实机反馈）",
+      "unlockTag": "他线解锁（救世篇共通）",
+      "requirement": "主要 飞行术 C · 任选其一 斧术 B 枪术 B · 推荐 Lv35",
+      "trainNeed": [
+       "飞行术 E→C（4 段）",
+       "枪术 D+→B（3 段）（任选一项）"
+      ],
+      "trainRanks": 7,
+      "growth": [
+       15,
+       5,
+       0,
+       5,
+       0,
+       10,
+       10,
+       10,
+       5
+      ],
+      "growthTotal": 60,
+      "baseStatsDiff": "HP+2 力+1 魔-1 速+3 技+1 防+1 魔防-3 幸-2 魅-1",
+      "baseStatsDiffVec": [
+       2,
+       1,
+       -1,
+       3,
+       1,
+       1,
+       -3,
+       -2,
+       -1
+      ],
+      "floorGains": [],
+      "innate": [
+       "乘降术",
+       "战技装备+1"
+      ],
+      "mastery": "突破围城",
+      "masteryEffect": "敌方处于有利地形时，战斗中命中 +20。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转驭龙兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 驭龙兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转驭龙兵 Lv37 考 驭龙兵，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 97.02,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 145,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         -1
+        ],
+        "statDiffText": "HP-1 幸-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 97.02,
+          "nonLevelLabel": "转驭龙兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 驭龙兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "牧师",
+          "levelStats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 3,
+           "w": 6,
+           "stats": [
+            "HP",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "牧师"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "魔",
+            "技",
+            "幸"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转驭龙兵 Lv37 考 驭龙兵，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "topPairs": [
+     {
+      "first": "游唱诗人",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 97.02,
+      "second": "战象兵",
+      "secondStep": 6,
+      "secondLv": 39,
+      "secondRoll": 39.72,
+      "endLv": 45,
+      "pts": 52,
+      "total": 153,
+      "strictWins": [
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "游唱诗人",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "战象兵",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        1,
+        0,
+        0,
+        -1,
+        -1,
+        1,
+        0,
+        -1,
+        0
+       ],
+       "statDiffText": "HP+1 速-1 技-1 防+1 幸-1",
+       "pts": -1,
+       "w": -5,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 6,
+         "roll": 39.72,
+         "nonLevelLabel": "游唱诗人+战象兵",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 39,
+         "levelClass": "平民",
+         "levelStats": [
+          "力",
+          "速",
+          "技",
+          "幸"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "平民",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 6 颗乱数（游唱诗人+战象兵 Lv39 考 战象兵，判定 39.72%）：1跳不转上级 Lv39 用 平民 升级涨 力 速 技 幸（4点/10分）；已有最佳 平民（4点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        1,
+        0,
+        -2,
+        -1
+       ],
+       "statDiffText": "速-1 技-1 防+1 幸-2 魅-1",
+       "pts": -4,
+       "w": -11,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 97.02,
+         "nonLevelLabel": "游唱诗人+战象兵",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游唱诗人",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "牧师",
+         "levelStats": [
+          "HP",
+          "幸",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 3,
+          "w": 6,
+          "stats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "牧师"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "魔",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（游唱诗人+战象兵 Lv37 考 游唱诗人，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+        },
+        {
+         "step": 6,
+         "roll": 39.72,
+         "nonLevelLabel": "游唱诗人+战象兵",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 40,
+         "levelClass": "平民",
+         "levelStats": [
+          "力",
+          "速",
+          "技",
+          "幸"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "平民",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 6 颗乱数（游唱诗人+战象兵 Lv39 考 战象兵，判定 39.72%）：0考不转上级 Lv40 用 平民 升级涨 力 速 技 幸（4点/10分）；已有最佳 平民（4点/10分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "锻造师",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 97.02,
+      "second": "战象兵",
+      "secondStep": 6,
+      "secondLv": 39,
+      "secondRoll": 39.72,
+      "endLv": 45,
+      "pts": 52,
+      "total": 153,
+      "strictWins": [
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "锻造师",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "战象兵",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        1,
+        0,
+        0,
+        -1,
+        -1,
+        1,
+        0,
+        -1,
+        0
+       ],
+       "statDiffText": "HP+1 速-1 技-1 防+1 幸-1",
+       "pts": -1,
+       "w": -5,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 6,
+         "roll": 39.72,
+         "nonLevelLabel": "锻造师+战象兵",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 39,
+         "levelClass": "平民",
+         "levelStats": [
+          "力",
+          "速",
+          "技",
+          "幸"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "平民",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 6 颗乱数（锻造师+战象兵 Lv39 考 战象兵，判定 39.72%）：1跳不转上级 Lv39 用 平民 升级涨 力 速 技 幸（4点/10分）；已有最佳 平民（4点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        1,
+        0,
+        -2,
+        -1
+       ],
+       "statDiffText": "速-1 技-1 防+1 幸-2 魅-1",
+       "pts": -4,
+       "w": -11,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 97.02,
+         "nonLevelLabel": "锻造师+战象兵",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "牧师",
+         "levelStats": [
+          "HP",
+          "幸",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 3,
+          "w": 6,
+          "stats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "牧师"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "魔",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（锻造师+战象兵 Lv37 考 锻造师，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+        },
+        {
+         "step": 6,
+         "roll": 39.72,
+         "nonLevelLabel": "锻造师+战象兵",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 40,
+         "levelClass": "平民",
+         "levelStats": [
+          "力",
+          "速",
+          "技",
+          "幸"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "平民",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 6 颗乱数（锻造师+战象兵 Lv39 考 战象兵，判定 39.72%）：0考不转上级 Lv40 用 平民 升级涨 力 速 技 幸（4点/10分）；已有最佳 平民（4点/10分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "主教",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 97.02,
+      "second": "战象兵",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 90.28,
+      "endLv": 45,
+      "pts": 52,
+      "total": 151,
+      "strictWins": [
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "战象兵",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        1,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        -1
+       ],
+       "statDiffText": "HP+1 力+1 魔-1 魔防-1 魅-1",
+       "pts": -1,
+       "w": -7,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 5,
+         "roll": 90.28,
+         "nonLevelLabel": "主教+战象兵",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 38,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "魔",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "魔",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "牧师"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "魔",
+           "防",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "神鸵兵",
+           "游唱诗人",
+           "锻造师"
+          ]
+         },
+         "line": "第 5 颗乱数（主教+战象兵 Lv38 考 战象兵，判定 90.28%）：1跳不转上级 Lv38 用 诅咒师 升级涨 魔 魔防 魅（3点/10分）；已有最佳 诅咒师/牧师（3点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        -2
+       ],
+       "statDiffText": "力+1 魔-1 魔防-1 幸-1 魅-2",
+       "pts": -4,
+       "w": -13,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 97.02,
+         "nonLevelLabel": "主教+战象兵",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 主教",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "牧师",
+         "levelStats": [
+          "HP",
+          "幸",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 3,
+          "w": 6,
+          "stats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "牧师"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "魔",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（主教+战象兵 Lv37 考 主教，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+        },
+        {
+         "step": 5,
+         "roll": 90.28,
+         "nonLevelLabel": "主教+战象兵",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "魔",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "魔",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "牧师"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "魔",
+           "防",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "神鸵兵",
+           "游唱诗人",
+           "锻造师"
+          ]
+         },
+         "line": "第 5 颗乱数（主教+战象兵 Lv38 考 战象兵，判定 90.28%）：0考不转上级 Lv39 用 诅咒师 升级涨 魔 魔防 魅（3点/10分）；已有最佳 诅咒师/牧师（3点/10分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "先知",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 97.02,
+      "second": "战象兵",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 90.28,
+      "endLv": 45,
+      "pts": 52,
+      "total": 151,
+      "strictWins": [
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "战象兵",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        1,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        -1
+       ],
+       "statDiffText": "HP+1 力+1 魔-1 魔防-1 魅-1",
+       "pts": -1,
+       "w": -7,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 5,
+         "roll": 90.28,
+         "nonLevelLabel": "先知+战象兵",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 38,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "魔",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "魔",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "牧师"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "魔",
+           "防",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "神鸵兵",
+           "游唱诗人",
+           "锻造师"
+          ]
+         },
+         "line": "第 5 颗乱数（先知+战象兵 Lv38 考 战象兵，判定 90.28%）：1跳不转上级 Lv38 用 诅咒师 升级涨 魔 魔防 魅（3点/10分）；已有最佳 诅咒师/牧师（3点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        -2
+       ],
+       "statDiffText": "力+1 魔-1 魔防-1 幸-1 魅-2",
+       "pts": -4,
+       "w": -13,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 97.02,
+         "nonLevelLabel": "先知+战象兵",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "牧师",
+         "levelStats": [
+          "HP",
+          "幸",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 3,
+          "w": 6,
+          "stats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "牧师"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "魔",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（先知+战象兵 Lv37 考 先知，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+        },
+        {
+         "step": 5,
+         "roll": 90.28,
+         "nonLevelLabel": "先知+战象兵",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "魔",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "魔",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "牧师"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "魔",
+           "防",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "神鸵兵",
+           "游唱诗人",
+           "锻造师"
+          ]
+         },
+         "line": "第 5 颗乱数（先知+战象兵 Lv38 考 战象兵，判定 90.28%）：0考不转上级 Lv39 用 诅咒师 升级涨 魔 魔防 魅（3点/10分）；已有最佳 诅咒师/牧师（3点/10分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "卫士",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 97.02,
+      "second": "战象兵",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 90.28,
+      "endLv": 45,
+      "pts": 52,
+      "total": 151,
+      "strictWins": [
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "战象兵",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        1,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        -1
+       ],
+       "statDiffText": "HP+1 力+1 魔-1 魔防-1 魅-1",
+       "pts": -1,
+       "w": -7,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 5,
+         "roll": 90.28,
+         "nonLevelLabel": "卫士+战象兵",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 38,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "魔",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "魔",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "牧师"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "魔",
+           "防",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "神鸵兵",
+           "游唱诗人",
+           "锻造师"
+          ]
+         },
+         "line": "第 5 颗乱数（卫士+战象兵 Lv38 考 战象兵，判定 90.28%）：1跳不转上级 Lv38 用 诅咒师 升级涨 魔 魔防 魅（3点/10分）；已有最佳 诅咒师/牧师（3点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        -2
+       ],
+       "statDiffText": "力+1 魔-1 魔防-1 幸-1 魅-2",
+       "pts": -4,
+       "w": -13,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 97.02,
+         "nonLevelLabel": "卫士+战象兵",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 卫士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "牧师",
+         "levelStats": [
+          "HP",
+          "幸",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 3,
+          "w": 6,
+          "stats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "牧师"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "魔",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（卫士+战象兵 Lv37 考 卫士，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+        },
+        {
+         "step": 5,
+         "roll": 90.28,
+         "nonLevelLabel": "卫士+战象兵",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "魔",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "魔",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "牧师"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "魔",
+           "防",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "神鸵兵",
+           "游唱诗人",
+           "锻造师"
+          ]
+         },
+         "line": "第 5 颗乱数（卫士+战象兵 Lv38 考 战象兵，判定 90.28%）：0考不转上级 Lv39 用 诅咒师 升级涨 魔 魔防 魅（3点/10分）；已有最佳 诅咒师/牧师（3点/10分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "游唱诗人",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 97.02,
+      "second": "卫士",
+      "secondStep": 6,
+      "secondLv": 39,
+      "secondRoll": 39.72,
+      "endLv": 45,
+      "pts": 51,
+      "total": 151,
+      "strictWins": [
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "游唱诗人",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "卫士",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        0,
+        -1,
+        -1,
+        1,
+        0,
+        -1,
+        0
+       ],
+       "statDiffText": "速-1 技-1 防+1 幸-1",
+       "pts": -2,
+       "w": -7,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 6,
+         "roll": 39.72,
+         "nonLevelLabel": "游唱诗人+卫士",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 卫士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 39,
+         "levelClass": "平民",
+         "levelStats": [
+          "力",
+          "速",
+          "技",
+          "幸"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "平民",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 6 颗乱数（游唱诗人+卫士 Lv39 考 卫士，判定 39.72%）：1跳不转上级 Lv39 用 平民 升级涨 力 速 技 幸（4点/10分）；已有最佳 平民（4点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        0,
+        -1,
+        -1,
+        1,
+        0,
+        -2,
+        -1
+       ],
+       "statDiffText": "HP-1 速-1 技-1 防+1 幸-2 魅-1",
+       "pts": -5,
+       "w": -13,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 97.02,
+         "nonLevelLabel": "游唱诗人+卫士",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游唱诗人",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "牧师",
+         "levelStats": [
+          "HP",
+          "幸",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 3,
+          "w": 6,
+          "stats": [
+           "HP",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "牧师"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "魔",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（游唱诗人+卫士 Lv37 考 游唱诗人，判定 97.02%）：0考不转上级 Lv37 用 牧师 升级涨 HP 幸 魅（3点/6分）；已有最佳 牧师（3点/6分）"
+        },
+        {
+         "step": 6,
+         "roll": 39.72,
+         "nonLevelLabel": "游唱诗人+卫士",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 卫士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 40,
+         "levelClass": "平民",
+         "levelStats": [
+          "力",
+          "速",
+          "技",
+          "幸"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "平民",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 6 颗乱数（游唱诗人+卫士 Lv39 考 卫士，判定 39.72%）：0考不转上级 Lv40 用 平民 升级涨 力 速 技 幸（4点/10分）；已有最佳 平民（4点/10分）"
+        }
+       ]
+      }
+     }
+    ],
+    "superPreview": [
+     {
+      "cls": "贤士",
+      "move": 5,
+      "usableSkills": [
+       "斧术",
+       "格斗术",
+       "白魔术",
+       "步兵术"
+      ],
+      "unlock": "通关救世篇第1区分后解锁",
+      "requirement": "主要 白魔术 A · 推荐 Lv45",
+      "trainNeed": [
+       "白魔术 C→A（4 段）"
+      ],
+      "trainRanks": 4,
+      "baseStatsDiff": "HP+4 魔+4 速+2 技+2 魔防+6 幸+2 魅+1",
+      "innate": [
+       "白魔术的探究",
+       "魔法回复+15"
+      ],
+      "mastery": "魔力掌握",
+      "masteryEffect": "敌方使用魔法时，战斗中不会受到反击（触发率 10%）。"
+     }
+    ]
    }
   }
  },

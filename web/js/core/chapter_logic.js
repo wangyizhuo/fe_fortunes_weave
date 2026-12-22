@@ -542,10 +542,12 @@
     }
 
     if (cp.trips && cp.trips.length) {
-      const budget = summarizeTurnBudget(cp.trips, cp.freeTurns);
-      lines.push(`## 一、分趟次实操路线规划（前 4 趟实操约 ${budget.actionTurns} 回合，余约 ${budget.bufferTurns} 回合缓冲）`);
+      const tbl = buildTurnScheduleTable(cp.trips, cp.freeTurns);
+      lines.push(`## 一、分趟次实操路线规划（前 ${tbl.actionTripCount} 趟实操约 ${tbl.actionTurns}T，余约 ${tbl.bufferTurns}T 缓冲，共 ${tbl.totalTurns}T）`);
       for (const tr of cp.trips) {
-        lines.push(`### ${tr.code} · ${tr.title}（${tr.window}｜${tr.estTurnsLabel || `${tr.estTurns} 回合`}）`);
+        const tRow = tbl.rows.find(r => r.id === tr.id);
+        const cumTxt = tRow ? `｜累计 ${tRow.cumTurns}/${tbl.totalTurns}T·余 ${tRow.remTurns}T` : "";
+        lines.push(`### ${tr.code} · ${tr.title}（${tr.window}｜${tr.estTurnsLabel || `${tr.estTurns}T`}${cumTxt}）`);
         if (tr.departDate || tr.returnByDate) {
           lines.push(`- **出回窗口**：出发 ${tr.departDate || "—"} → 回城 ${tr.returnByDate || "—"}${tr.weeklyCycleTag ? `（${tr.weeklyCycleTag}）` : ""}`);
         }
@@ -556,7 +558,8 @@
         for (const st of tr.steps || []) {
           const nd = nodesById[st.nodeId];
           const stepTag = nd ? `#${nd.step} ${nd.name}` : (st.name || st.nodeId);
-          lines.push(`  - ${chk(`node:${st.nodeId}`, nd ? nd.defaultDone : st.defaultDone)} **${stepTag}**：${st.action}`);
+          const stTurnTxt = st.turnsLabel ? ` [${st.turnsLabel}]` : (st.estTurns != null ? ` [${st.estTurns}T]` : "");
+          lines.push(`  - ${chk(`node:${st.nodeId}`, nd ? nd.defaultDone : st.defaultDone)} **${stepTag}**${stTurnTxt}：${st.action}`);
         }
         if (tr.rewards && tr.rewards.length) {
           lines.push(`- **本趟收获**：${tr.rewards.join(" ｜ ")}`);
@@ -575,7 +578,8 @@
       lines.push("## 1.5、每周六/周日半价训练与 13 天周六回城排期（周日 06:00 刷新）");
       if (wk.headline) lines.push(wk.headline);
       for (const cy of wk.cycles) {
-        lines.push(`- ${chk(`week:${cy.id}`, !!cy.defaultDone)} **${cy.weekLabel}** [${cy.dateSpan}] 回城枢纽：${cy.hubWindow}｜出发 ${cy.departWindow} → 回城 ${cy.returnWindow}｜半价：${(cy.halfPriceChecklist || []).join("；")}｜重点：${cy.focus}`);
+        const wkT = cy.turnsLabel || (cy.estTurns != null ? `${cy.estTurns}T` : "");
+        lines.push(`- ${chk(`week:${cy.id}`, !!cy.defaultDone)} **${cy.weekLabel}** [${cy.dateSpan}${wkT ? `｜${wkT}` : ""}] 回城枢纽：${cy.hubWindow}｜出发 ${cy.departWindow} → 回城 ${cy.returnWindow}｜半价：${(cy.halfPriceChecklist || []).join("；")}｜重点：${cy.focus}`);
       }
       lines.push("");
     }
@@ -583,7 +587,8 @@
     if (cp.calendarMarks && cp.calendarMarks.length) {
       lines.push("## 二、日历必标日期与行动时间轴");
       for (const c of cp.calendarMarks) {
-        lines.push(`- ${chk(`cal:${c.id}`, false)} **${c.date}** [${c.chapterTag}] ${c.title}（${c.where}）`);
+        const skipTxt = c.skippedByChoice ? " [按选择跳过]" : "";
+        lines.push(`- ${chk(`cal:${c.id}`, !!c.defaultDone)} **${c.date}** [${c.chapterTag}]${skipTxt} ${c.title}（${c.where}）`);
         if (c.detail) lines.push(`  - ${c.detail}`);
       }
       lines.push("");
@@ -594,7 +599,8 @@
     if (curParas.length) {
       lines.push("## 三、本章外传清单");
       for (const p of curParas) {
-        lines.push(`- ${chk(`para:${p.id}`, false)} ${p.code} 《${p.title}》（${p.owner}）｜窗口：${p.acceptWindow}｜截止：${p.deadline}｜接取：${p.npcAndPlace} → ${p.battlePlace}｜报酬：${p.rewards}｜解锁：${p.unlocks}`);
+        const skipTxt = p.skippedByChoice ? " [按选择跳过]" : "";
+        lines.push(`- ${chk(`para:${p.id}`, !!p.defaultDone)} ${p.code} 《${p.title}》（${p.owner}）${skipTxt}｜窗口：${p.acceptWindow}｜截止：${p.deadline}｜接取：${p.npcAndPlace} → ${p.battlePlace}｜报酬：${p.rewards}｜解锁：${p.unlocks}`);
       }
       lines.push("");
     }
@@ -725,21 +731,174 @@
 <table><thead><tr><th>步</th><th>阶段</th><th>地点与时机</th><th>类型</th><th>行动要点</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
   }
 
+  /**
+   * 生成 160T 全章分趟 T 数缩略总表（含累计 T、剩余 T、约合天数与实操/缓冲拆分）。
+   */
+  function buildTurnScheduleTable(trips, totalTurns) {
+    const total = Math.max(1, Number(totalTurns) || 160);
+    const list = (trips || []).filter(Boolean);
+    let cum = 0;
+    let actionTurns = 0;
+    let bufferTurns = 0;
+    let actionTripCount = 0;
+    const rows = list.map(tr => {
+      const t = Math.max(0, Number(tr.estTurns) || 0);
+      cum += t;
+      const isBuffer = tr.id === "trip_5_final" || String(tr.estTurnsLabel || "").includes("缓冲");
+      if (isBuffer) {
+        bufferTurns += t;
+      } else {
+        actionTurns += t;
+        actionTripCount += 1;
+      }
+      const stepTurns = (tr.steps || []).map(st => ({
+        name: st.name || "",
+        nodeId: st.nodeId || "",
+        estTurns: st.estTurns != null ? Number(st.estTurns) : null,
+        turnsLabel: st.turnsLabel || (st.estTurns != null ? `${st.estTurns}T` : ""),
+      }));
+      return {
+        id: tr.id,
+        order: tr.order ?? 0,
+        code: tr.code || "",
+        shortLabel: tr.shortLabel || tr.code || "",
+        title: tr.title || "",
+        phase: tr.phase || "",
+        color: tr.color || "#0284c7",
+        window: tr.window || "",
+        departDate: tr.departDate || "",
+        returnByDate: tr.returnByDate || "",
+        weeklyCycleTag: tr.weeklyCycleTag || "",
+        estTurns: t,
+        estTurnsLabel: tr.estTurnsLabel || `${t}T`,
+        cumTurns: cum,
+        remTurns: Math.max(0, total - cum),
+        estDays: Math.round((t / 4) * 10) / 10,
+        cumDays: Math.round((cum / 4) * 10) / 10,
+        pct: Math.round((t / total) * 1000) / 10,
+        isBuffer,
+        stepTurns,
+      };
+    });
+    return {
+      totalTurns: total,
+      allocatedTurns: cum,
+      actionTripCount,
+      actionTurns,
+      bufferTurns: bufferTurns || Math.max(0, total - actionTurns),
+      rows,
+    };
+  }
+
+  /**
+   * 按顶部筛选条件（趟次 / 阶段 / 类型 / 搜索关键词 / 隐藏已完成）同步筛选阶段卡片，
+   * 确保图文一体的文字版严格遵循顶部选择。
+   */
+  function filterChapterTrips(trips, opts) {
+    const o = opts || {};
+    const list = (trips || []).filter(Boolean);
+    const tripId = o.tripId && o.tripId !== "all" ? String(o.tripId) : "";
+    const phase = !tripId && o.phase && o.phase !== "all" ? String(o.phase) : "";
+    const kind = o.kind && o.kind !== "all" ? String(o.kind) : "";
+    const q = norm(o.query);
+    const hideDone = !!o.hideDone;
+    const doneMap = o.doneMap || {};
+    const nodesById = o.nodesById || {};
+
+    return list.filter(tr => {
+      if (tripId && tr.id !== tripId) return false;
+      if (phase && tr.phase !== phase) return false;
+      if (hideDone) {
+        const prog = summarizeTripProgress(tr, doneMap, nodesById);
+        if (prog.total > 0 && prog.isAllDone) return false;
+      }
+      if (kind) {
+        const hasKind = (tr.nodeIds || []).some(nid => nodesById[nid] && nodesById[nid].kind === kind)
+          || (tr.steps || []).some(st => (nodesById[st.nodeId] && nodesById[st.nodeId].kind === kind) || st.kind === kind);
+        if (!hasKind) return false;
+      }
+      if (q) {
+        const hay = [
+          tr.code,
+          tr.shortLabel,
+          tr.title,
+          tr.window,
+          tr.departDate,
+          tr.returnByDate,
+          tr.weeklyCycleTag,
+          tr.departure,
+          tr.tip,
+          ...(tr.prepInTown || []),
+          ...(tr.rewards || []),
+          ...((tr.steps || []).map(st => `${st.name || ""} ${st.action || ""}`)),
+          ...((tr.stageRoute && tr.stageRoute.waypoints) || []).map(w => `${w.name || ""} ${w.tag || ""}`),
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  /**
+   * 为单个阶段专属内嵌地图计算紧凑且带留白的 SVG viewBox（默认 16:9 宽屏视野）。
+   */
+  function computeStageMapViewBox(waypoints, opts) {
+    const o = opts || {};
+    const mapW = Number(o.mapWidth) || 3328;
+    const mapH = Number(o.mapHeight) || 2560;
+    const aspect = Number(o.aspect) || (16 / 9);
+    const minW = Number(o.minWidth) || 960;
+    const minH = Number(o.minHeight) || Math.round(minW / aspect);
+    const padX = Number(o.padX) || 230;
+    const padY = Number(o.padY) || 170;
+
+    const pts = (waypoints || []).filter(p => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)));
+    if (!pts.length) return [210, 230, 2900, 1630];
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const p of pts) {
+      const px = Number(p.x), py = Number(p.y);
+      if (px < minX) minX = px;
+      if (px > maxX) maxX = px;
+      if (py < minY) minY = py;
+      if (py > maxY) maxY = py;
+    }
+
+    let w = Math.max(minW, (maxX - minX) + padX * 2);
+    let h = Math.max(minH, (maxY - minY) + padY * 2);
+    if (w / h < aspect) {
+      w = h * aspect;
+    } else {
+      h = w / aspect;
+    }
+    w = Math.min(mapW, Math.round(w));
+    h = Math.min(mapH, Math.round(h));
+
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    const vx = Math.max(0, Math.min(mapW - w, Math.round(cx - w / 2)));
+    const vy = Math.max(0, Math.min(mapH - h, Math.round(cy - h / 2)));
+    return [vx, vy, w, h];
+  }
+
   return {
     MARK_META,
     KIND_ORDER,
     isChapterItemDone,
     filterChapterNodes,
     filterChapterSegments,
+    filterChapterTrips,
     measureLabelTextWidth,
     layoutChapterMapLabels,
     computeCurvedSegmentPath,
     summarizeTurnBudget,
+    buildTurnScheduleTable,
     summarizeTripProgress,
     summarizeWeeklySchedule,
     summarizeChapterProgress,
     groupRecruits,
     computeChapterFitViewBox,
+    computeStageMapViewBox,
     buildChapterPlainText,
     buildChapterStandaloneMapHtml,
   };

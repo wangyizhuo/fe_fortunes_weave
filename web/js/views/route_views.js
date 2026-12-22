@@ -719,6 +719,12 @@
         return v ? `<td class="n mx-cell-same">+${v}</td>` : `<td class="n"></td>`;
       }).join("");
 
+      const fmtLowRollBadge = (roll, compact = false) => {
+        if (!RL.isLowExamRoll(roll)) return "";
+        const txt = compact ? `⚡ 判定 ${roll}% (<20%)` : `⚡ 低转职乱数 ${roll}% (<20% 可低概率偷考)`;
+        return `<span class="low-roll-badge" data-low-exam-roll="1" title="本步转职判定乱数仅 ${roll}%（小于 20%）：即使跨系零训练或提前考上级，成功率高于 ${roll}% 即可偷渡过关！">${txt}</span>`;
+      };
+
       // 1) 转职与考试数据一览（本路线剩余考试/跳过总览，独立清晰呈现全部转职参数）
       const examSummaryHtml = mx.examSummary.length
         ? `<div class="mx-exam-summary">
@@ -754,11 +760,14 @@
                 const oppTxt = ex.oppBest
                   ? `${clsList(ex.oppBest.classes, " / ")}<br><small class="hint">${ex.oppBest.cnt}点·${ex.oppBest.score}分（${U.esc(ex.oppBest.gains.join(" ") || "—")}）</small>${ex.oppAllBest && (ex.oppAllBest.score > ex.oppBest.score || (ex.oppAllBest.score === ex.oppBest.score && ex.oppAllBest.cnt > ex.oppBest.cnt)) ? `<br><small class="hint">上限 ${clsList(ex.oppAllBest.classes, "/")} ${ex.oppAllBest.cnt}点·${ex.oppAllBest.score}分</small>` : ""}`
                   : "—";
-                return `<tr class="exam">
+                const rollCell = ex.roll != null
+                  ? (ex.isLowExamRoll ? fmtLowRollBadge(ex.roll, true) : `${ex.roll}%`)
+                  : "—";
+                return `<tr class="exam${ex.isLowExamRoll ? " is-low-roll" : ""}">
                   <td class="n mx-nowrap">Lv${ex.lv} 后</td>
                   <td class="mx-nowrap">${ex.cls ? `<span class="mx-ex-tag">${ex.tier ? U.esc(ex.tier) + "考" : "考试"}</span>` : `<span class="mx-sk-tag">跳过</span>`}</td>
                   <td class="mx-nowrap">${ex.cls ? clsLink(ex.cls) : "—"}</td>
-                  <td class="n mx-nowrap">${ex.roll != null ? ex.roll + "%" : "—"}</td>
+                  <td class="n mx-nowrap">${rollCell}</td>
                   <td>${rateTxt}</td>
                   <td class="note">${trainBits.join(" · ")}</td>
                   <td class="note">${floorTxt}</td>
@@ -770,7 +779,14 @@
           </div>`
         : "";
 
-      // 2) 工具栏与图例
+      // 2) 工具栏、图例与 <20% 低转职乱数速览条
+      const lrs = mx.lowRollSummary || { count: 0, steps: [] };
+      const lowRollBannerHtml = lrs.count > 0
+        ? `<div class="low-roll-banner" data-low-roll-summary="${lrs.count}">
+            <span class="low-roll-badge">⚡ 本角色未来 ${lrs.count} 步转职乱数 &lt; 20%</span>
+            <span class="hint">以下等级即使低成功率考试也可直接偷渡过关（升级前先确认是否要借机转职）：${lrs.steps.map(x => `<b>Lv${x.lv}${x.isExam ? `(${x.cls || "跳"})` : `→${x.to}`}</b> <code>${x.roll}%</code>`).join("、")}</span>
+          </div>`
+        : "";
       const toolbarHtml = `<div class="acts">
         <button type="button" class="btn ghost" data-expand-all>展开所有等级</button>
         ${nExamUndone ? `<button type="button" class="btn ghost" data-expand-exams>展开全部转职数据（${nExamUndone}）</button>` : ""}
@@ -783,7 +799,9 @@
         <span><i class="mx-sw dn"></i><b>0<sup>−1</sup></b> 该职业真实加点（角标为相对当前少涨）</span>
         <span><span class="mx-floor-chip">+1</span> 转职保底提升</span>
         <span><i class="mx-sw ex"></i> 考试 / 跳过（附「↳ 若升级」同列对照）</span>
-      </div>`;
+        <span><i class="mx-sw lr"></i>⚡ 转职乱数 &lt;20%（低概率偷考高亮）</span>
+      </div>
+      ${lowRollBannerHtml}`;
 
       // 3) 权重行 + 当前裸能力基线行
       const base = mx.baseRow;
@@ -822,7 +840,7 @@
 
       // 4) 逐级 tbody（每步一个 tbody[data-key]，展开按钮置于左侧固定列，横向空间高效分配且零重排）
       const stepTbodies = mx.stepRows.map(item => {
-        const { row, s, r, isRecord, isExam, exCls, isOrigExam, rateObj, floorList, floorPts, floorScore, vec, buildBonus, altGroups, altRows, ownedAltCount, needAltCount, bestOtherOwned, bestOtherUnowned, opp, passExams, failTargets } = item;
+        const { row, s, r, isRecord, isExam, exCls, isOrigExam, rateObj, rollVal, isLowExamRoll, floorList, floorPts, floorScore, vec, buildBonus, altGroups, altRows, ownedAltCount, needAltCount, bestOtherOwned, bestOtherUnowned, opp, passExams, failTargets } = item;
         const isMod = row.choice !== RL.recOf(s);
         const origName = s.exam ? (s.cls ? `考 ${s.cls}` : "跳过") : s.cls;
         const isTogglingDone = pc && pc.kind === "toggle-done" && pc.slug === sl && pc.key === s.key;
@@ -837,6 +855,7 @@
               : ` <button type="button" class="btn ghost step-reset-inline" data-reset-step>↩ 恢复</button>`)
           : "";
         const rowPromoFloorHtml = s.promoFloorVsLevel ? renderPromoFloorVsLevelHtml(s.promoFloorVsLevel, s.roll) : "";
+        const highlightLowRoll = Boolean(!isRecord && !row.done && isLowExamRoll);
 
         // 左侧固定列展开按钮 + 右侧精炼重点说明
         let expCellHtml = `<span class="hint">—</span>`;
@@ -845,7 +864,7 @@
           expCellHtml = `<span class="hint">已记录</span>`;
           const recHints = [];
           recHints.push(`<span class="hint">${s.hidden ? "未记录历史步" : "观星已记录"}</span>`);
-          if (s.roll != null) recHints.push(`<span class="mx-pill">判定 ${s.roll}%</span>`);
+          if (rollVal != null) recHints.push(isLowExamRoll ? fmtLowRollBadge(rollVal, true) : `<span class="mx-pill">判定 ${rollVal}%</span>`);
           if (isExam && exCls) recHints.push(floorBadgeOf(c.name, exCls, floorList));
           mainNote = `<div class="mx-note-row">${recHints.join(" ")}</div>`;
         } else if (isExam) {
@@ -853,7 +872,7 @@
             expCellHtml = `<button type="button" class="mx-tog" data-step-toggle aria-expanded="false" title="展开全职业成长（${ownedAltCount} 已有 / ${needAltCount} 未考）与 ${passExams.length} 个可考职业转职数据">▸ 全职(${ownedAltCount}/${needAltCount})·考${passExams.length}</button>`;
           }
           const pills = [];
-          if (s.roll != null) pills.push(`<span class="mx-pill">判定 ${s.roll}%</span>`);
+          if (rollVal != null) pills.push(isLowExamRoll ? fmtLowRollBadge(rollVal) : `<span class="mx-pill">判定 ${rollVal}%</span>`);
           if (exCls && rateObj && rateObj.pct != null) pills.push(`<span class="mx-pill">${fmtExamRate(rateObj, false)}</span>`);
           if (isOrigExam && s.skillSummary) pills.push(`<span class="hint">当前：${U.esc(s.skillSummary)}</span>`);
           if (isOrigExam && s.renown) pills.push(`<span class="mx-pill">名声 Lv${s.renown}</span>`);
@@ -880,6 +899,7 @@
             expCellHtml = `<button type="button" class="mx-tog" data-step-toggle aria-expanded="false" title="展开其他职业成长（${ownedAltCount} 已有 / ${needAltCount} 未考）与 ${passExams.length} 个可考职业转职数据">▸ ${ownedAltCount}已有/${needAltCount}未考${passExams.length ? `·考${passExams.length}` : ""}</button>`;
           }
           const hints = [];
+          if (isLowExamRoll) hints.push(fmtLowRollBadge(rollVal));
           if (buildBonus > 0) hints.push(`<span class="tag ok">体格+1（+${buildBonus}分）</span>`);
           if (bestOtherUnowned) {
             hints.push(`<span class="mx-pill up-pill">未考更优：${U.esc(bestOtherUnowned.need[0])} ${U.sgn(bestOtherUnowned.dScore)}分</span>`);
@@ -889,7 +909,7 @@
           } else if (bestOtherOwned) {
             hints.push(`<span class="hint">已有其他：${U.esc(bestOtherOwned.have[0])}（${U.sgn(bestOtherOwned.dScore)}分）</span>`);
           }
-          if (s.roll != null) hints.push(`<span class="hint">判定 ${s.roll}%</span>`);
+          if (rollVal != null && !isLowExamRoll) hints.push(`<span class="hint">判定 ${rollVal}%</span>`);
           mainNote = `<div class="mx-note-row">${hints.join(" ")}</div>`;
         }
 
@@ -905,7 +925,7 @@
           ? (floorScore ? `<span class="mx-floor-chip" title="转职保底加权分（独立统计）">+${floorScore}</span>` : "—")
           : `${r.score}${buildBonus ? `<small class="mx-tg" title="含体格阈值 +${buildBonus} 分">+${buildBonus}</small>` : ""}`;
 
-        const mainRowHtml = `<tr class="step-main${isExam ? " exam" : ""}">
+        const mainRowHtml = `<tr class="step-main${isExam ? " exam" : ""}${highlightLowRoll ? " is-low-roll" : ""}"${highlightLowRoll ? ` data-low-roll-row="${rollVal}"` : ""}>
           <td class="c-chk"><input type="checkbox" data-f="done" id="d-${U.keyOf(c, s)}"${checkedVal ? " checked" : ""} aria-label="已完成"></td>
           <td class="c-lv"><label for="d-${U.keyOf(c, s)}">${lvCell}</label></td>
           <td class="c-exp">${expCellHtml}</td>
@@ -944,7 +964,7 @@
             : "";
 
           const subHdrHtml = `<tr class="step-sub step-sub-hdr">
-            <td colspan="16">${modBarHtml}<div class="mx-subhdr-line"><b>其他职业成长对比</b><span class="hint">判定值 ${s.roll ?? "—"}% · 「已有职业（${ownedAltCount}行）」在前、「要先考试（${needAltCount}行）」在后，各行职业按阶级从高到低排序 · 点选任意选项后，点击出现的「✓ 确认」按钮才会生效。</span></div></td>
+            <td colspan="16">${modBarHtml}<div class="mx-subhdr-line"><b>其他职业成长对比</b>${isLowExamRoll ? ` ${fmtLowRollBadge(rollVal)}` : ""}<span class="hint">判定值 ${rollVal ?? "—"}% · 「已有职业（${ownedAltCount}行）」在前、「要先考试（${needAltCount}行）」在后，各行职业按阶级从高到低排序 · 点选任意选项后，点击出现的「✓ 确认」按钮才会生效。</span></div></td>
           </tr>`;
 
           let seenNeed = false;
@@ -1330,20 +1350,23 @@
         const lvGainHtml = Array.isArray(im.gains) && im.gains.length
           ? `<span class="next-sub" data-next-gains>升级数值：<b>${U.esc(im.gains.join(" "))}</b>（${U.PW(im.cnt, im.score)}）</span>`
           : "";
-        if (im.kind === "exam") return `<span class="sev warn">必须 · 先考试</span> <b>Lv${im.lv} 考 ${clsLink(im.cls)}</b>${im.roll != null ? `<span class="next-sub">判定 ${im.roll}%${im.pct != null ? ` / ${fmtExamRate(im, false)}` : ""}</span>` : ""}${sb}`;
-        if (im.kind === "skip") return `<span class="sev warn">必须 · 先跳过</span> <b>Lv${im.lv} 跳过</b>${im.roll != null ? `<span class="next-sub">任意初级考试（判定 ${im.roll}%）</span>` : ""}${sb}`;
+        const lowRollHtml = im.isLowExamRoll && im.roll != null
+          ? `<span class="next-sub"><span class="low-roll-badge" data-low-exam-roll="1" title="本步转职乱数 ${im.roll}% < 20%，低成功率考试可直接偷渡过关！">⚡ 低乱数 ${im.roll}% (&lt;20%偷考)</span></span>`
+          : "";
+        if (im.kind === "exam") return `<span class="sev warn">必须 · 先考试</span> <b>Lv${im.lv} 考 ${clsLink(im.cls)}</b>${im.roll != null ? `<span class="next-sub">${im.isLowExamRoll ? `<span class="low-roll-badge" data-low-exam-roll="1">⚡ 判定 ${im.roll}% (&lt;20%)</span>` : `判定 ${im.roll}%`}${im.pct != null ? ` / ${fmtExamRate(im, false)}` : ""}</span>` : ""}${sb}`;
+        if (im.kind === "skip") return `<span class="sev warn">必须 · 先跳过</span> <b>Lv${im.lv} 跳过</b>${im.roll != null ? `<span class="next-sub">任意初级考试（${im.isLowExamRoll ? `<span class="low-roll-badge" data-low-exam-roll="1">⚡ 判定 ${im.roll}% &lt;20%</span>` : `判定 ${im.roll}%`}）</span>` : ""}${sb}`;
         if (im.kind === "switch") {
           const swDiff = fmtSwitchDiffText(im.switchInfo);
-          return `<span class="sev warn">必须转职</span> <b>${clsLink(im.fromCls)} → ${clsLink(im.cls)}</b><span class="next-sub">转完升 Lv${im.lv}→${im.to}${swDiff ? ` · ${U.esc(swDiff)}` : ""}</span>${lvGainHtml}`;
+          return `<span class="sev warn">必须转职</span> <b>${clsLink(im.fromCls)} → ${clsLink(im.cls)}</b><span class="next-sub">转完升 Lv${im.lv}→${im.to}${swDiff ? ` · ${U.esc(swDiff)}` : ""}</span>${lvGainHtml}${lowRollHtml}`;
         }
-        if (im.kind === "missing") return `<span class="sev bad">缺职业</span> <b>需先考 ${clsLink(im.cls)}</b><span class="next-sub">用于 Lv${im.lv}→${im.to}</span>${lvGainHtml}`;
+        if (im.kind === "missing") return `<span class="sev bad">缺职业</span> <b>需先考 ${clsLink(im.cls)}</b><span class="next-sub">用于 Lv${im.lv}→${im.to}</span>${lvGainHtml}${lowRollHtml}`;
         if (im.kind === "level") {
           if (im.optionalSwitch) {
             const opt = im.optionalSwitch;
             const altHtml = opt.altClasses && opt.altClasses.length ? clsList(opt.altClasses, " / ") : clsLink(opt.toCls);
-            return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>（${clsLink(im.fromCls)}）<span class="next-sub" data-next-optional-switch><span class="sev opt">可选转职</span> 可切 ${altHtml}（同成长，不换不亏）</span>${lvGainHtml}`;
+            return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>（${clsLink(im.fromCls)}）<span class="next-sub" data-next-optional-switch><span class="sev opt">可选转职</span> 可切 ${altHtml}（同成长，不换不亏）</span>${lvGainHtml}${lowRollHtml}`;
           }
-          return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>（${clsText(im.cls)}）${lvGainHtml}`;
+          return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>（${clsText(im.cls)}）${lvGainHtml}${lowRollHtml}`;
         }
         return `<span class="hint">全部完成</span>`;
       };
@@ -1511,6 +1534,7 @@
             }
             body = `<div class="what"><b>升 Lv${row.frm}→${row.to}，用${clsText(RL.eqName(row))}</b>${swBadge}${changed}${row.missing ? ` <span class="changed">还没考到${clsLink(row.choice)}，这一级前要先考</span>` : ""}<span class="sc">${U.PW(r.cnt, r.score)} ${vsTag(r.score, s.es)}</span></div>
               <div class="chips">${r.gains.map(chip).join("") || '<span>—</span>'}</div>
+              ${RL.isLowExamRoll(s.roll) ? `<div style="margin-top:4px"><span class="low-roll-badge" data-low-exam-roll="1" title="本步转职乱数 ${s.roll}% < 20%，低成功率考试可直接偷渡过关！">⚡ 低转职乱数 ${s.roll}% (&lt;20% 可低概率偷考)</span></div>` : ""}
               ${swHint}
               ${s.why && !/^已有职业里分最高/.test(s.why) ? `<div class="hint">${U.esc(s.why)}</div>` : ""}
               ${r.classes && r.classes.length > 1 ? `<div class="hint">加点相同的职业：${clsList(r.classes.filter(x => x !== row.choice), " ")}</div>` : ""}`;
@@ -1518,8 +1542,9 @@
           const cardDoneLabel = r.exam
             ? `${U.shortName(c.name)} Lv${row.frm} ${RL.examName(s) ? "考 " + RL.examName(s) : "跳过"}`
             : `${U.shortName(c.name)} Lv${row.frm}→${row.to}（${row.choice}）`;
-          return `<li class="${r.exam ? "exam " : ""}${first ? "first" : ""}" data-key="${s.key}">
-            <div class="when"><span>${first ? "现在做" : i === 1 ? "然后" : "再然后"}</span><span class="src">${src}</span></div>
+          const isLowRollCard = RL.isLowExamRoll(s.roll);
+          return `<li class="${r.exam ? "exam " : ""}${first ? "first " : ""}${isLowRollCard ? "is-low-roll" : ""}" data-key="${s.key}">
+            <div class="when"><span>${first ? "现在做" : i === 1 ? "然后" : "再然后"}</span><span class="src">${src}${isLowRollCard ? ` · ⚡${s.roll}%` : ""}</span></div>
             ${body}${routesBox(c, w, row)}
             <div class="acts">${first ? renderDoneAction(sl, s.key, cardDoneLabel, "card", "✓ 做完了") : ""}
               <details class="more"><summary>换个选择（这一步所有职业）</summary>${lazySlot(() => optsHtml(c, s, row, "n", w))}</details></div>
@@ -1996,7 +2021,7 @@
       }).join("") + notesBox(["<b>裸能力</b> = 截图数值去掉职业补正和▲加成。", N_PTS]);
     }
 
-    // ---------- 4. 到 Lv45 ----------
+    // ---------- 4. 到 Lv45（含 Lv35~45 未来高级职业深度优化对比） ----------
     function viewL45() {
       const list = CH.filter(c => c.l45 && (!focus || U.slug(c) === focus));
       const advGold = (RM.permitGold && RM.permitGold["上级"]) || 3000;
@@ -2005,15 +2030,196 @@
           ? (x.exam === "跳过" ? `<span class="need">Lv${x.lv} 跳过</span>` : `<b>Lv${x.lv} 考试（到 ${clsLink(x.exam)}）</b>`)
           : `Lv${x.from}→${x.to} ${clsLink(x.cls)}`
       ).join(" → ");
+
+      const renderFutureAdvSection = (c, L, defaultOpen) => {
+        const fa = L && L.futureAdv;
+        if (!fa || !Array.isArray(fa.candidates) || !fa.candidates.length) return "";
+        const bl = fa.baselines || {};
+        const b0 = bl.noExam || {};
+        const bs = bl.oneSkip || {};
+        const stepRolls = fa.stepRolls || [];
+        const stepGroupsByStep = new Map(stepRolls.map(sr => [sr.step, sr.groups || []]));
+
+        const renderFaExtraSeeds = (diffObj, titleLbl) => {
+          const items = (diffObj && diffObj.extraSeeds) || [];
+          const lvDiff = diffObj ? (diffObj.levelDiff || 0) : 0;
+          if (!items.length && !lvDiff) return "";
+          const badge = lvDiff ? `${renderLevelDiffBadge(lvDiff, diffObj.endA, diffObj.endB)} ` : "";
+          const lines = items.map(it => {
+            const grps = stepGroupsByStep.get(it.step) || [];
+            return `<div style="margin-top:2px" data-extra-seed="${it.step}">• ${U.esc(it.line)}${renderSeedGroupsHtml(grps, `第 ${it.step} 颗乱数（${it.roll}%）完整职业排列（${grps.length} 组）`)}</div>`;
+          }).join("");
+          return `<div class="hint" style="margin-top:3px">${badge}${titleLbl ? `<b>${U.esc(titleLbl)}</b>：` : ""}${lines}</div>`;
+        };
+
+        // 1) Lv35~45 逐级种子与 <20% 偷考乱数速览条
+        const rollChips = stepRolls.map(sr => {
+          const isLow = RL.isLowExamRoll(sr.roll);
+          const isSkip = bs.skipStep === sr.step;
+          const advTag = sr.bestAdvDeltaW > 0
+            ? `<div class="l45-sr-adv up">上级最高：${U.esc(sr.bestAdvCls)} +${sr.bestAdvDeltaW}分</div>`
+            : `<div class="l45-sr-adv hint">已有已封顶</div>`;
+          return `<div class="l45-sr-chip${isLow ? " is-low-roll" : ""}${isSkip ? " is-skip" : ""}">
+            <div class="l45-sr-top"><b>S+${sr.step}</b> <span class="hint">Lv${sr.lvIfNoExam}→${sr.lvIfNoExam + 1}</span> ${isLow ? `<span class="low-roll-badge" data-low-exam-roll="1">⚡${sr.roll}%</span>` : `<span class="hint">${sr.roll}%</span>`}</div>
+            <div class="l45-sr-own">${U.esc(sr.ownedBestCls)} <b>${sr.ownedBestPts}点/${sr.ownedBestW}分</b></div>
+            <div class="l45-sr-gains">${U.esc((sr.ownedBestGains || []).join(" "))}</div>
+            ${advTag}
+            ${isSkip ? `<span class="tag warn" style="margin-top:2px">1跳点</span>` : ""}
+          </div>`;
+        }).join("");
+
+        // 2) 全上级职业核心收益对比表（按早转加权分排序，含 0 训/名声8/实战补正/移动/特技/完整等乱数差）
+        const candRows = fa.candidates.map(cd => {
+          const ee = cd.earlyExam || {};
+          const be = cd.bestExam || {};
+          const dSkip = ee.diffVsSkip || {};
+          const dNo = ee.diffVsNoExam || {};
+          const trHtml = cd.trainRanks === 0
+            ? `<span class="tag ok">0 训练 ✓</span>`
+            : `<span class="changed">${cd.trainRanks} 段</span><div class="hint">${U.esc((cd.trainNeed || []).join("、"))}</div>`;
+          const winsHtml = (cd.potentialWins || []).length
+            ? cd.potentialWins.map(w_ => `<div class="up"><b>S+${w_.step}(Lv${w_.lv})</b> ${U.esc(w_.diffText)}（+${w_.deltaW}分）</div>`).join("")
+            : `<span class="hint">成长与已有池持平（纯实战面板/特技收益）</span>`;
+          const examRollTag = ee.isLowRoll
+            ? `<span class="low-roll-badge" data-low-exam-roll="1">⚡${ee.examRoll}%</span>`
+            : `<small class="hint">判 ${ee.examRoll}%</small>`;
+          const bestHint = be.examStep !== ee.examStep && be.total > ee.total
+            ? `<div class="hint">晚转 S+${be.examStep}(Lv${be.examLv}) 可达 ${be.pts}点/${be.total}分</div>`
+            : "";
+          const flHtml = (cd.floorGains || []).length
+            ? `<div class="ok">保底：${U.esc(cd.floorGains.join("、"))}</div>`
+            : `<div class="hint">保底 +0（Lv${fa.fromLv} 裸值已达标）</div>`;
+          const skillLines = [
+            (cd.innate || []).length ? `<div><b>固有</b>：${U.esc(cd.innate.join("、"))}</div>` : "",
+            cd.mastery ? `<div><b>精通</b>：${LL.renderEntityLink(reg, "skill", cd.mastery)}${cd.masteryEffect ? `<small class="hint">（${U.esc(cd.masteryEffect)}）</small>` : ""}</div>` : "",
+          ].filter(Boolean).join("");
+          return `<tr class="${dSkip.w > 0 ? "cur" : ""}">
+            <td>
+              <b>${clsLink(cd.cls)}</b>
+              <div class="hint">${U.esc(cd.unlockTag || "")}</div>
+              <div class="hint">移动 <b>${cd.move ?? "?"}</b> · ${U.esc((cd.usableSkills || []).map(x => x.replace(/术$/, "")).join("/"))}</div>
+            </td>
+            <td>${trHtml}</td>
+            <td style="white-space:nowrap">
+              <b>Lv${ee.examLv}</b>（S+${ee.examStep}）<br>${examRollTag}${bestHint}
+            </td>
+            <td class="note">${winsHtml}${flHtml}</td>
+            <td class="note">
+              <div><b>${ee.pts}点 / ${ee.total}分</b>（Lv${ee.endLv}）</div>
+              <div class="hint">vs 1跳(同Lv${bs.endLv})：${fmtSignedNum(dSkip.w, "分")} / ${fmtSignedNum(dSkip.pts, "点")}（${fmtSignedStats(dSkip.g)}）</div>
+              <div class="hint">vs 0考(Lv${b0.endLv})：${renderLevelDiffBadge(dNo.levelDiff, dNo.endA, dNo.endB)} ${fmtSignedNum(dNo.w, "分")} / ${fmtSignedNum(dNo.pts, "点")}（${fmtSignedStats(dNo.g)}）</div>
+              <details class="more" style="margin-top:2px"><summary style="font-size:11px">查看消耗乱数与职业排列</summary>
+                ${renderFaExtraSeeds(dSkip, "与 1 跳置换的乱数")}
+                ${renderFaExtraSeeds(dNo, "比 0 考少升 1 级的消耗乱数")}
+              </details>
+            </td>
+            <td class="note">
+              <div><b>vs ${U.esc(fa.curClass)}</b>：${U.esc(cd.baseStatsDiff)}</div>
+              <div class="hint">成长修正和 ${cd.growthTotal >= 0 ? "+" : ""}${cd.growthTotal}%</div>
+            </td>
+            <td class="note">${skillLines || "—"}</td>
+          </tr>`;
+        }).join("");
+
+        // 3) 双上级最佳组合（同 12 乱数到 Lv45）
+        const pairRows = (fa.topPairs || []).map(pr => {
+          const d1 = pr.diffVsOneSkip || {};
+          const d0 = pr.diffVsNoExam || {};
+          return `<tr>
+            <td><b>${clsLink(pr.first)}</b>（S+${pr.firstStep} · Lv${pr.firstLv}）→ <b>${clsLink(pr.second)}</b>（S+${pr.secondStep} · Lv${pr.secondLv}）</td>
+            <td class="n"><b>${pr.pts}点 / ${pr.total}分</b><br><small class="hint">终点 Lv${pr.endLv}</small></td>
+            <td class="note">${(pr.strictWins || []).map(w_ => `${U.esc(w_.cls)} S+${w_.step}(${U.esc(w_.diffText)})`).join("、") || "—"}</td>
+            <td class="note">
+              <div>vs 1跳(Lv${d1.endB})：${renderLevelDiffBadge(d1.levelDiff, d1.endA, d1.endB)} ${fmtSignedNum(d1.w, "分")} / ${fmtSignedNum(d1.pts, "点")}（${fmtSignedStats(d1.g)}）</div>
+              <div class="hint">vs 0考(Lv${d0.endB})：${renderLevelDiffBadge(d0.levelDiff, d0.endA, d0.endB)} ${fmtSignedNum(d0.w, "分")} / ${fmtSignedNum(d0.pts, "点")}</div>
+              <details class="more" style="margin-top:2px"><summary style="font-size:11px">查看消耗乱数明细</summary>${renderFaExtraSeeds(d1, "vs 1跳消耗乱数")}</details>
+            </td>
+          </tr>`;
+        }).join("");
+
+        // 4) Lv45 最上级预告
+        const superHtml = (fa.superPreview || []).length
+          ? `<div class="l45-sub-block">
+              <h5>👑 Lv45 最上级终盘展望（当前技能差 ≤ 4 段）</h5>
+              <div class="scroll"><table class="l45-adv-tbl">
+                <thead><tr><th>最上级职业</th><th>所需训练</th><th>移动 / 武器</th><th>面板补正（vs ${U.esc(fa.curClass)}）</th><th>固有与精通特技</th><th>解锁途径</th></tr></thead>
+                <tbody>${fa.superPreview.map(sp => `<tr>
+                  <td><b>${clsLink(sp.cls)}</b></td>
+                  <td>${sp.trainRanks === 0 ? `<span class="tag ok">0 训练 ✓</span>` : `<span class="changed">${sp.trainRanks} 段</span><div class="hint">${U.esc((sp.trainNeed || []).join("、"))}</div>`}</td>
+                  <td>移动 <b>${sp.move ?? "?"}</b><div class="hint">${U.esc((sp.usableSkills || []).map(x => x.replace(/术$/, "")).join("/"))}</div></td>
+                  <td class="note">${U.esc(sp.baseStatsDiff)}</td>
+                  <td class="note">${(sp.innate || []).length ? `<div><b>固有</b>：${U.esc(sp.innate.join("、"))}</div>` : ""}${sp.mastery ? `<div><b>精通</b>：${LL.renderEntityLink(reg, "skill", sp.mastery)}${sp.masteryEffect ? `<small class="hint">（${U.esc(sp.masteryEffect)}）</small>` : ""}</div>` : ""}</td>
+                  <td class="note hint">${U.esc(sp.unlock || "—")}</td>
+                </tr>`).join("")}</tbody>
+              </table></div>
+            </div>`
+          : "";
+
+        const buildInner = () => `<div class="l45-future-box" data-future-adv="${U.esc(c.name)}">
+          <div class="l45-base-strip">
+            <span>🎯 <b>严格同乱数窗口</b>：Lv${fa.fromLv} 起 <b>${fa.seeds} 颗种子</b>（已有池：${clsList(fa.ownedAt35 || [], "、")}）</span>
+            <span>📊 <b>0 考试基准</b>（Lv${fa.fromLv}→${b0.endLv}）：<b>${b0.pts}点 / ${b0.total}分</b></span>
+            <span>⏭ <b>1 跳过基准</b>（跳 S+${bs.skipStep} Lv${bs.skipLv} 判${bs.skipRoll}% → Lv${bs.endLv}）：<b>${bs.pts}点 / ${bs.total}分</b></span>
+            ${(fa.lowRollSteps || []).length ? `<span class="low-roll-badge" data-low-exam-roll="1">⚡ 本段有 ${fa.lowRollSteps.length} 颗 &lt;20% 偷考乱数：${fa.lowRollSteps.map(x => `S+${x.step}(Lv${x.lvIfNoExam}·${x.roll}%)`).join("、")}</span>` : ""}
+          </div>
+          <div class="l45-sub-block">
+            <h5>🎲 Lv${fa.fromLv}→${fa.toLv} 逐颗种子情报与 &lt;20% 偷考窗口</h5>
+            <div class="l45-sr-grid">${rollChips}</div>
+          </div>
+          <div class="l45-sub-block">
+            <h5>⚔️ 全 ${fa.candidates.length} 个上级职业逐一优化对比（不限当前名声 Lv7 · 含早转成长 + 实战面板 + 移动 + 固有/精通特技）</h5>
+            <div class="scroll"><table class="l45-adv-tbl plan-sticky-tbl">
+              <thead><tr>
+                <th>上级职业 / 解锁 / 移动</th>
+                <th>需练技能</th>
+                <th>最佳早转时机<br><small>(Lv35~38)</small></th>
+                <th>Lv35~45 严格多涨 &amp; 保底</th>
+                <th>同 ${fa.seeds} 乱数数值对比<br><small>(含等级差 &amp; 消耗乱数)</small></th>
+                <th>实战面板补正<br><small>(vs ${U.esc(fa.curClass)})</small></th>
+                <th>固有 &amp; 精通特技</th>
+              </tr></thead>
+              <tbody>${candRows}</tbody>
+            </table></div>
+          </div>
+          ${pairRows ? `<div class="l45-sub-block">
+            <h5>✨ 双上级职业组合优选（同 ${fa.seeds + 1} 颗乱数 → Lv${fa.toLv}，兼顾早转实战与后期爆发）</h5>
+            <div class="scroll"><table class="l45-adv-tbl">
+              <thead><tr><th>双上级顺序与转职时机</th><th class="n">Lv35→45 总收益</th><th>严格多涨节点</th><th>同 ${fa.seeds + 1} 乱数对照（含等级差与消耗乱数）</th></tr></thead>
+              <tbody>${pairRows}</tbody>
+            </table></div>
+          </div>` : ""}
+          ${superHtml}
+        </div>`;
+
+        return `<div class="sec">
+          <details class="more l45-future-fold"${defaultOpen ? " open" : ""}>
+            <summary><b>🔮 Lv${fa.fromLv}~${fa.toLv} 未来上级职业深度优化与收益对比</b>（全部 ${fa.candidates.length} 个上级职业 · 成长 + 补正 + 特技 + 双职组合 + 最上级展望）</summary>
+            ${defaultOpen ? buildInner() : lazySlot(buildInner)}
+          </details>
+        </div>`;
+      };
+
       const rows = list.map(c => {
         const L = c.l45;
-        return `<tr><td><a href="#l45" data-go="${U.slug(c)}">${U.esc(U.shortName(c.name))}</a></td><td class="n">Lv${L.from}→45</td><td class="n">${L.pts}</td><td class="n"><b>${L.total}</b></td><td>${L.adv ? `${clsLink(L.adv.exam)}（Lv${L.adv.lv}）` : "不转上级更好"}</td><td class="n ${L.loss > 3 ? "dn" : ""}">${L.diffs.length ? L.loss : "—"}</td></tr>`;
+        const fa = L.futureAdv;
+        const topAdv = fa && fa.candidates && fa.candidates[0];
+        const lowCnt = fa && fa.lowRollSteps ? fa.lowRollSteps.length : 0;
+        return `<tr>
+          <td><a href="#l45" data-go="${U.slug(c)}">${U.esc(U.shortName(c.name))}</a></td>
+          <td class="n">Lv${L.from}→45</td>
+          <td class="n">${L.pts}</td>
+          <td class="n"><b>${L.total}</b></td>
+          <td>${L.adv ? `${clsLink(L.adv.exam)}（Lv${L.adv.lv}）` : (topAdv ? `<span class="hint">名声7不转 · </span>未来优选 ${clsLink(topAdv.cls)}` : "不转上级更好")}</td>
+          <td class="n">${lowCnt ? `<span class="low-roll-badge" data-low-exam-roll="1">⚡ ${lowCnt}步</span>` : "—"}</td>
+          <td class="n ${L.loss > 3 ? "dn" : ""}">${L.diffs.length ? L.loss : "—"}</td>
+        </tr>`;
       }).join("");
-      const cards = list.map(c => {
+      const cards = list.map((c, idx) => {
         const L = c.l45;
         const l45Tid = "l45:" + c.name;
         const l45Lbl = `${c.name}（到 Lv45）`;
         const tgtLv = c.planTo || 35;
+        const isLord = Boolean(c.isLord || (RM.currentLord && c.name === RM.currentLord));
         const reqAdvList = L.requiredAdv || [];
         const reqAdvHint = reqAdvList.length
           ? ` 目标上级：<b>${clsList(reqAdvList, "、")}</b>${reqAdvList.map(ac => {
@@ -2021,10 +2227,15 @@
               return tr.length ? `（Lv35 考前练：${U.esc(tr.join("、"))}）` : "";
             }).join("")}。`
           : "";
-        return `<article class="card" data-slug="${U.slug(c)}" id="${U.slug(c)}" data-cmt-target="${U.esc(l45Tid)}" data-cmt-label="${U.esc(l45Lbl)}"><div class="ch"><div class="ct"><h3>${chLink(c.name)}</h3><span class="lv">Lv${L.from}→45</span><span class="r">${U.PW(L.pts, L.total)} · 到目标级 Lv${tgtLv} ${L.plan35.total} 分 ${renderCommentBtn(l45Tid, l45Lbl, "批注")}</span></div></div>
+        const lowInSteps = (L.steps || []).filter(s => RL.isLowExamRoll(s.roll));
+        const lowInStepsHtml = lowInSteps.length
+          ? `<div class="low-roll-banner" style="margin-top:6px"><span class="low-roll-badge" data-low-exam-roll="1">⚡ Lv${L.from}→45 全程 ${lowInSteps.length} 步转职乱数 &lt;20%</span><span class="hint">${lowInSteps.map(s => `Lv${s.lv}${s.exam ? `(${s.exam})` : ""} <code>${s.roll}%</code>`).join("、")}</span></div>`
+          : "";
+        return `<article class="card" data-slug="${U.slug(c)}" id="${U.slug(c)}" data-cmt-target="${U.esc(l45Tid)}" data-cmt-label="${U.esc(l45Lbl)}"><div class="ch"><div class="ct"><h3>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${chLink(c.name)}</h3><span class="lv">Lv${L.from}→45</span><span class="r">${U.PW(L.pts, L.total)} · 到目标级 Lv${tgtLv} ${L.plan35.total} 分 ${renderCommentBtn(l45Tid, l45Lbl, "批注")}</span></div></div>
           ${renderCommentThread(l45Tid, l45Lbl)}
-          <div class="sec"><h4>上级职业</h4><p class="txt">${L.adv ? `转 <b>${clsLink(L.adv.exam)}</b>（Lv${L.adv.lv}）` : "最优路线里不转上级"}。${reqAdvHint} 当前名声 Lv${RM.renown ?? "?"} 下可选上级：${(L.advOptions || []).length ? clsList(L.advOptions, "、") : "无（需更高名声或技能达标）"}。</p></div>
-          <div class="sec"><h4>路线</h4><p class="txt">${fmtCompact(L.steps)}</p></div>
+          <div class="sec"><h4>当前名声（Lv${RM.renown ?? "?"}）约束结论</h4><p class="txt">${L.adv ? `转 <b>${clsLink(L.adv.exam)}</b>（Lv${L.adv.lv}）` : "仅限当前名声 Lv" + (RM.renown ?? "?") + " 时不转上级（完整名声 8+/救世篇未来上级方案见下方展开）"}。${reqAdvHint} 当前名声下可选上级：${(L.advOptions || []).length ? clsList(L.advOptions, "、") : "无（需名声 Lv8+ 解锁）"}。</p>${lowInStepsHtml}</div>
+          ${renderFutureAdvSection(c, L, Boolean(isLord || focus || idx === 0))}
+          <div class="sec"><h4>路线（Lv${L.from}→45）</h4><p class="txt">${fmtCompact(L.steps)}</p></div>
           <div class="sec"><h4>和到目标级（Lv${tgtLv}）的路线比</h4>${L.diffs.length ? `<p class="txt">目标级（Lv${tgtLv}）前安排不同。按目标级路线走、之后再最优：${U.PW(L.follow.pts, L.follow.total)}；扣手形后差 <b>${L.loss}</b> 分。</p>` : `<p class="txt">目标级（Lv${tgtLv}）前的考试安排一样，没影响。</p>`}</div>
           <div class="sec"><h4>Lv45 时比现在多</h4><p class="txt">${U.esc(L.add.map((v, i) => (v ? ST[i] + "+" + v : "")).filter(Boolean).join(" "))}</p></div>
         </article>`;
@@ -2038,10 +2249,10 @@
         hashNav: "#l45",
         showDoneCol: false,
       });
-      return `<p class="lede">到 Lv45 的最优路线，可转一次上级职业（按当前名声 Lv${RM.renown ?? "?"} 与技能差距约束，待名声升至 Lv8 后将解锁更多上级职业）。</p>
-        <section class="alerts"><h2>一览</h2><div class="scroll"><table><tr><th>角色</th><th class="n">等级</th><th class="n">点数</th><th class="n">加权分</th><th>上级</th><th class="n">按目标级走差几分</th></tr>${rows}</table></div></section>
+      return `<p class="lede">到 Lv45 的未来时期深度规划：除当前名声 Lv${RM.renown ?? "?"} 约束路线外，每人均提供<b>不截断名声 Lv8+/救世篇的 Lv35~45 全上级职业优化对比</b>（成长增量 + 实战面板补正 + 移动力 + 固有/精通特技 + 双上级组合 + Lv45 最上级展望），严格按同等乱数并列展示等级差与消耗乱数。</p>
+        <section class="alerts"><h2>一览</h2><div class="scroll"><table><tr><th>角色</th><th class="n">等级</th><th class="n">点数</th><th class="n">加权分</th><th>上级推荐</th><th class="n">Lv35~45 低乱数(&lt;20%)</th><th class="n">按目标级走差几分</th></tr>${rows}</table></div></section>
         ${l45PassBox}
-        <div class="grid one">${cards}</div>` + notesBox([N_PTS, `上级手形按 ${advGold}G 算，每人最多考一次上级，仅纳入当前名声（Lv${RM.renown ?? "?"}）已解锁的上级职业。`]);
+        <div class="grid one">${cards}</div>` + notesBox([N_PTS, `上级手形按 ${advGold}G 算；Lv35~45 未来对比按严格同等乱数窗口（11 颗种子对照 0 考 Lv46 与 1 跳 Lv45）客观列出数值差、等级差与消耗乱数，同时并列实战面板补正与固有/精通特技供决策。`]);
     }
 
     // ---------- 5. 长线观星 ----------

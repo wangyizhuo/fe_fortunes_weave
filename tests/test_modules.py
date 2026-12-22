@@ -887,6 +887,55 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual(rd_data["compare"]["levelDiff"], -1)
         self.assertEqual(len(rd_data["compare"]["extraSeeds"]), 1)
 
+    def test_plan45_future_adv_and_chapter_stage_routes(self):
+        # 1) Lv35->45 未来上级转职全景优化数据契约（迪托利希等全员 11 人）
+        p45 = json.loads((ROOT / "levelup" / "rng" / "plan45.json").read_text(encoding="utf-8"))
+        self.assertIn("迪托利希", p45)
+        fa = p45["迪托利希"].get("futureAdv")
+        self.assertIsInstance(fa, dict)
+        self.assertEqual(fa["seeds"], 11)
+        self.assertEqual(len(fa["stepRolls"]), 11)
+        self.assertEqual(len(fa["candidates"]), 17)
+        # 校验低乱数 (<20%) 自动识别（S+4 19.45% / S+5 19.47%）
+        low_steps = [x["step"] for x in fa["lowRollSteps"]]
+        self.assertIn(4, low_steps)
+        self.assertIn(5, low_steps)
+        by_cls = {c["cls"]: c for c in fa["candidates"]}
+        for must_cls in ("舞者", "巨型重甲兵", "勇士", "游侠", "卫士", "侍道"):
+            self.assertIn(must_cls, by_cls)
+            ee = by_cls[must_cls]["earlyExam"]
+            self.assertIn("levelDiff", ee["diffVsNoExam"])
+            self.assertIn("extraSeeds", ee["diffVsNoExam"])
+            self.assertGreaterEqual(len(ee["diffVsNoExam"]["extraSeeds"]), 1)
+        self.assertGreaterEqual(len(fa["topPairs"]), 3)
+        self.assertGreaterEqual(len(fa["superPreview"]), 3)
+        # 每步规划 steps 均带 roll，供 <20% 高亮
+        for st in p45["迪托利希"]["steps"]:
+            self.assertIsNotNone(st.get("roll"))
+
+        # 2) #chapter 章节规划：每阶段 stageRoute 坐标与 T 数守恒、且无过期矛盾文案
+        exp = json.loads((ROOT / "out" / "data" / "explore.json").read_text(encoding="utf-8"))
+        cp = exp["chapterPlan"]
+        trips = cp["trips"]
+        self.assertEqual(len(trips), 8)
+        self.assertEqual(sum(t["estTurns"] for t in trips), cp["freeTurns"])
+        for tr in trips:
+            sr = tr.get("stageRoute") or {}
+            wps = sr.get("waypoints") or []
+            self.assertGreaterEqual(len(wps), 2, f"{tr['id']} 缺少 stageRoute waypoints")
+            for wp in wps:
+                self.assertIsNotNone(wp.get("x"))
+                self.assertIsNotNone(wp.get("y"))
+                self.assertTrue(str(wp.get("feMapUrl") or "").startswith("https://fireemblem.top/maps"))
+            st_turns = [st["estTurns"] for st in tr.get("steps") or [] if st.get("estTurns") is not None]
+            self.assertEqual(sum(st_turns), tr["estTurns"], f"{tr['id']} 单步 T 数合计与本趟不符")
+        # 安娜外传遵循「不在迪哥打」且无过期「Lv31 恶棍」
+        anna = next(p for p in cp["paralogues"] if p["id"] == "para_05_anna")
+        self.assertTrue(anna.get("skippedByChoice"))
+        self.assertTrue(anna.get("defaultDone"))
+        self.assertNotIn("Lv31 恶棍", json.dumps(cp, ensure_ascii=False))
+
 
 if __name__ == "__main__":
     unittest.main()
+

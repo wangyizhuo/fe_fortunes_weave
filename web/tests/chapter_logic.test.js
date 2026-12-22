@@ -285,4 +285,33 @@ test("源配置 config/chapter_plan.json 结构完整、160 回合分趟严丝�
 
   const plainWithWeek = CL.buildChapterPlainText({ ...SAMPLE_CP, weeklySchedule: cp.weeklySchedule }, { "week:w0_open": true });
   assert.match(plainWithWeek, /\[x\] \*\*W0 开章周\*\*/);
+
+  // T 数缩略总表 & 逐步 T 数守恒 & 用户决策一致性（跳过安娜 / 迪 0 考试 / 每趟具备 stageRoute）
+  const tbl = CL.buildTurnScheduleTable(cp.trips, cp.freeTurns);
+  assert.equal(tbl.totalTurns, 160);
+  assert.equal(tbl.allocatedTurns, 160);
+  assert.equal(tbl.rows.length, 8);
+  assert.equal(tbl.rows[3].cumTurns, 52, "第 1~3 趟累计应精准等于 52T（13.0天 8/25 周六回城）");
+  assert.equal(tbl.rows[tbl.rows.length - 1].remTurns, 0);
+  for (const tr of cp.trips) {
+    assert.ok(tr.stageRoute && Array.isArray(tr.stageRoute.waypoints) && tr.stageRoute.waypoints.length >= 2, `${tr.id} 应配置 stageRoute 航点`);
+    const stepSum = (tr.steps || []).reduce((acc, st) => acc + (Number(st.estTurns) || 0), 0);
+    assert.equal(stepSum, tr.estTurns, `${tr.id} 逐步 T 数之和 (${stepSum}) 必须等于本趟 estTurns (${tr.estTurns})`);
+  }
+
+  const anna = cp.paralogues.find(p => p.id === "para_05_anna");
+  assert.ok(anna && anna.skippedByChoice === true, "安娜外传应按用户选择标记为迪线跳过");
+  const kunlun = cp.mapNodes.find(n => n.id === "ch9_kunlun");
+  assert.equal((kunlun.actions || []).join(" ").includes("Lv31 恶棍"), false, "昆仑之乡战前准备不应残留过时的 Lv31 恶棍");
+
+  // 顶部筛选同步作用于分趟图文卡片
+  const nodesById = Object.fromEntries(cp.mapNodes.map(n => [n.id, n]));
+  assert.equal(CL.filterChapterTrips(cp.trips, { tripId: "trip_1_west", nodesById }).length, 1);
+  assert.equal(CL.filterChapterTrips(cp.trips, { phase: "p2_ne", nodesById }).length, 3);
+  assert.ok(CL.filterChapterTrips(cp.trips, { query: "佳兰", nodesById }).some(t => t.id === "trip_1_west"));
+
+  // 单阶段专属地图自动视野裁切
+  const vb = CL.computeStageMapViewBox([{ x: 542.5, y: 1286 }, { x: 1595.4, y: 1134.2 }]);
+  assert.equal(vb.length, 4);
+  assert.ok(vb[2] >= 960 && vb[3] >= 500 && vb[0] >= 0 && vb[1] >= 0);
 });

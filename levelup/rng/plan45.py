@@ -59,13 +59,20 @@ def mk45(name):
 
 
 def steps_of(p, plan):
+    from fe_growth import exam_roll
     out, lv = [], p.level
     for r in plan.rows:
+        rl = round(exam_roll(r.seed) / 10000.0, 2)
         if r.action == "升级":
-            out.append({"lv": lv, "cls": r.cls, "gains": [STATS[i] for i, g in enumerate(r.gains) if g], "score": r.score + r.bonus})
+            out.append({
+                "lv": lv, "cls": r.cls,
+                "gains": [STATS[i] for i, g in enumerate(r.gains) if g],
+                "score": r.score + r.bonus,
+                "roll": rl,
+            })
             lv += 1
         else:
-            out.append({"lv": lv, "exam": r.cls})
+            out.append({"lv": lv, "exam": r.cls, "roll": rl})
     return out
 
 
@@ -75,6 +82,499 @@ def summary(p, plan):
         if r.action == "升级":
             add = [a + g for a, g in zip(add, r.gains)]
     return add
+
+
+_ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
+_SKILL_EFFECTS: dict[str, str] = {}
+_sk_ref_path = os.path.join(_ROOT, "config", "community_skills_ref.json")
+if os.path.exists(_sk_ref_path):
+    with open(_sk_ref_path, encoding="utf-8") as _sf:
+        _sk_raw = json.load(_sf).get("skills") or {}
+        _SKILL_EFFECTS = {k: str((v or {}).get("effect") or "") for k, v in _sk_raw.items()}
+
+_STAT_KEYS = ("hp", "str", "mag", "spd", "dex", "def", "res", "lck", "cha")
+_LOW_ROLL_THRESHOLD = 20.0
+
+
+def _unlock_tag(cls_obj: dict, rn: int | None) -> str:
+    nm = cls_obj.get("name") or ""
+    ul = str(cls_obj.get("unlock") or "").strip()
+    if nm == "卫士":
+        return "迪线挑战已解锁 ✓（名声8转）"
+    if not ul:
+        return f"名声 Lv{rn} 即开" if rn else "无额外限制"
+    if "战技强化" in ul:
+        return "战技强化10次即开"
+    if "舞者" in nm or "舞者的继承人" in ul:
+        return "救世篇全员解锁（蕾达篇Ch9起）"
+    if "迪托利希篇" in ul:
+        return "迪线名声Lv10挑战解锁" if "LV10" in ul.upper() else "迪线挑战解锁"
+    if "救世篇" in ul:
+        return "救世篇解锁"
+    return "他线解锁（救世篇共通）"
+
+
+def _class_groups_for_seed(name: str, sd: int, lv: int, classes: list[str], wt: list[int]) -> list[dict]:
+    from fe_growth import level_up
+    buckets: dict[tuple[int, ...], list[str]] = {}
+    for c in classes:
+        g = tuple(level_up(sd, R.data.growth(name, c, lv), 2).gains)
+        buckets.setdefault(g, []).append(c)
+    groups = []
+    for g, clist in buckets.items():
+        pts = sum(g)
+        w = sum(g[i] * wt[i] for i in range(9))
+        groups.append({
+            "pts": pts,
+            "w": w,
+            "stats": [STATS[i] for i, v in enumerate(g) if v],
+            "classes": clist,
+        })
+    groups.sort(key=lambda x: (-x["w"], -x["pts"], x["classes"][0]))
+    return groups
+
+
+def _build_future_adv(name: str, p35, plan35) -> dict | None:
+    """面向 Lv35~45 未来时期的全高级职业优化分析（不截断名声 Lv8+，严格同乱数对照，附实战面板与特技）。"""
+    from fe_growth import exam_roll, level_up, next_seed
+
+    # 定位到 Lv35 起点（沿用 plan35 到 Lv35 的已有职业与裸能力；若当前已 >= 35 则从当前起步）
+    owned35 = list(dict.fromkeys(list(p35.owned)))
+    bare35 = list(p35.stats)
+    lv = p35.level
+    sd = p35.seeds[0]
+    for r in plan35.rows:
+        if lv >= 35:
+            break
+        if r.action == "升级":
+            bare35 = [a + b for a, b in zip(bare35, r.gains)]
+            lv += 1
+        elif r.cls and r.cls != "跳过" and r.cls not in owned35:
+            owned35.append(r.cls)
+            fl = R.FLOORS.get(r.cls)
+            if fl:
+                bare35 = [max(a, b) for a, b in zip(bare35, fl)]
+        sd = next_seed(sd)
+    # 若 plan35 不足 Lv35（如低级角色仅到 Lv35），补齐推进
+    while lv < 35:
+        best_g = None
+        for oc in owned35:
+            g = list(level_up(sd, R.data.growth(name, oc, lv), 2).gains)
+            sc = sum(g[i] * R.W[name][i] for i in range(9))
+            if best_g is None or (sc, sum(g)) > best_g[:2]:
+                best_g = (sc, sum(g), g)
+        bare35 = [a + b for a, b in zip(bare35, best_g[2])]
+        lv += 1
+        sd = next_seed(sd)
+
+    from_lv = lv
+    to_lv = 45
+    if from_lv >= to_lv:
+        return None
+    n_levels_target = to_lv - from_lv  # 通常 10 级 (35->45)
+    S = n_levels_target + 1            # 严格同乱数窗口：11 颗种子（0考→Lv46，1考→Lv45）
+    S_pair = n_levels_target + 2       # 双上级同乱数窗口：12 颗种子（2考→Lv45）
+
+    seeds = []
+    cur_sd = sd
+    for _ in range(S_pair):
+        seeds.append(cur_sd)
+        cur_sd = next_seed(cur_sd)
+
+    wt = R.W[name]
+    sex = R._SEX.get(name)
+    cur_cls = R.shot(name).get("class") or owned35[0]
+    cur_cls_obj = R._CLASSES.get(cur_cls) or {}
+    cur_base = [(cur_cls_obj.get("baseStats") or {}).get(k, 0) for k in _STAT_KEYS]
+
+    adv_classes = [
+        c for c in R._RAW_CLASSES
+        if c.get("tier") == "上级" and (c.get("limit") != "女性" or sex == "女")
+    ]
+    super_classes = [
+        c for c in R._RAW_CLASSES
+        if c.get("tier") == "最上级" and (c.get("limit") != "女性" or sex == "女")
+    ]
+    all_adv_names = [c["name"] for c in adv_classes]
+    all_pool_names = list(dict.fromkeys(owned35 + all_adv_names))
+
+    # 预计算所有 (seed_idx, cls) 的升级结果，大幅提速
+    eval_cache: dict[tuple[int, str], tuple[list[int], int, int]] = {}
+
+    def eval_cls(si: int, cls_nm: str, lv_at: int = 35) -> tuple[list[int], int, int]:
+        key = (si, cls_nm)
+        hit = eval_cache.get(key)
+        if hit is not None:
+            return hit
+        g = list(level_up(seeds[si], R.data.growth(name, cls_nm, lv_at), 2).gains)
+        val = (g, sum(g), sum(g[i] * wt[i] for i in range(9)))
+        eval_cache[key] = val
+        return val
+
+    def sim(ex_map: dict[int, str], n_seeds: int) -> dict:
+        pool = list(owned35)
+        tot_g = [0] * 9
+        cur_bare = list(bare35)
+        str_v = cur_bare[1]
+        tg = 0
+        w_stat = 0
+        floor_g = [0] * 9
+        cur_lv = from_lv
+        strict_wins: list[dict] = []
+        rows_out = []
+        for i in range(n_seeds):
+            rl = round(exam_roll(seeds[i]) / 10000.0, 2)
+            if i in ex_map:
+                ex = ex_map[i]
+                fl_add = [0] * 9
+                if ex != "跳过" and ex not in pool:
+                    pool.append(ex)
+                    fl = R.FLOORS.get(ex) or [0] * 9
+                    fl_add = [max(0, fl[k] - cur_bare[k]) for k in range(9)]
+                    if any(fl_add):
+                        cur_bare = [cur_bare[k] + fl_add[k] for k in range(9)]
+                        floor_g = [floor_g[k] + fl_add[k] for k in range(9)]
+                        str_v = cur_bare[1]
+                rows_out.append({
+                    "step": i + 1, "lv": cur_lv, "exam": ex, "roll": rl,
+                    "floorAdd": fl_add,
+                })
+                continue
+            # 比较已有池最优 vs 扩展池最优
+            best_o = None
+            for oc in owned35:
+                g, pts, sc = eval_cls(i, oc, cur_lv)
+                b = 3 * ((str_v + g[1]) // 5 - str_v // 5)
+                cand = (sc + b, pts, sc, b, g, oc)
+                if best_o is None or cand[:2] > best_o[:2]:
+                    best_o = cand
+            best_p = None
+            for pc in pool:
+                g, pts, sc = eval_cls(i, pc, cur_lv)
+                b = 3 * ((str_v + g[1]) // 5 - str_v // 5)
+                cand = (sc + b, pts, 1 if pc not in owned35 else 0, sc, b, g, pc)
+                if best_p is None or cand[:3] > best_p[:3]:
+                    best_p = cand
+            _, pts, _, sc, b, g, c_pick = best_p
+            if c_pick not in owned35 and (sc + b, pts) > best_o[:2]:
+                dvec = [g[k] - best_o[4][k] for k in range(9)]
+                dtxt = " ".join(f"{STATS[k]}{v:+d}" for k, v in enumerate(dvec) if v)
+                strict_wins.append({
+                    "step": i + 1, "lv": cur_lv, "cls": c_pick,
+                    "deltaW": (sc + b) - best_o[0],
+                    "deltaPts": pts - best_o[1],
+                    "diffText": dtxt,
+                })
+            tot_g = [tot_g[k] + g[k] for k in range(9)]
+            cur_bare = [cur_bare[k] + g[k] for k in range(9)]
+            str_v += g[1]
+            tg += b
+            w_stat += sc
+            rows_out.append({
+                "step": i + 1, "lv": cur_lv, "cls": c_pick, "roll": rl,
+                "gains": [STATS[k] for k, v in enumerate(g) if v],
+                "pts": pts, "score": sc + b,
+            })
+            cur_lv += 1
+        comb_g = [tot_g[k] + floor_g[k] for k in range(9)]
+        fl_w = sum(floor_g[k] * wt[k] for k in range(9))
+        return {
+            "endLv": cur_lv, "seeds": n_seeds,
+            "g": comb_g, "pts": sum(comb_g),
+            "wStat": w_stat, "tg": tg, "floorW": fl_w, "floorPts": sum(floor_g),
+            "total": w_stat + tg + fl_w,
+            "strictWins": strict_wins, "rows": rows_out,
+        }
+
+    def build_extra_seed_item(si: int, non_lv: int, non_action: str, non_label: str, lv_row: dict, lv_label: str) -> dict:
+        rl = round(exam_roll(seeds[si]) / 10000.0, 2)
+        bo = step_groups_owned[si][0]
+        ba = step_groups_all[si][0]
+        lv_cls = lv_row.get("cls") or ""
+        lv_stats = lv_row.get("gains") or []
+        lv_pts = lv_row.get("pts") or 0
+        lv_w = lv_row.get("score") or 0
+        line = (
+            f"第 {si + 1} 颗乱数（{non_label} Lv{non_lv} {non_action}，判定 {rl}%）："
+            f"{lv_label} Lv{lv_row['lv']} 用 {lv_cls} 升级涨 {' '.join(lv_stats) or '无'}（{lv_pts}点/{lv_w}分）；"
+            f"已有最佳 {'/'.join(bo['classes'])}（{bo['pts']}点/{bo['w']}分）"
+        )
+        return {
+            "step": si + 1,
+            "roll": rl,
+            "nonLevelLabel": non_label,
+            "nonLevelLv": non_lv,
+            "nonLevelAction": non_action,
+            "levelLabel": lv_label,
+            "levelLv": lv_row["lv"],
+            "levelClass": lv_cls,
+            "levelStats": lv_stats,
+            "levelPts": lv_pts,
+            "levelW": lv_w,
+            "bestOwned": bo,
+            "bestAll": ba,
+            "line": line,
+        }
+
+    # 预计算每颗种子的已有池与全上级池分组（只算一次，前端通过 stepRolls[step-1].groups 复用，杜绝 JSON 重复膨胀）
+    step_groups_owned = [_class_groups_for_seed(name, seeds[i], from_lv + i, owned35, wt) for i in range(S_pair)]
+    step_groups_all = [_class_groups_for_seed(name, seeds[i], from_lv + i, all_pool_names, wt) for i in range(S_pair)]
+
+    def diff_runs(run_a: dict, label_a: str, run_b: dict, label_b: str) -> dict:
+        dg = [run_a["g"][k] - run_b["g"][k] for k in range(9)]
+        dtxt = " ".join(f"{STATS[k]}{v:+d}" for k, v in enumerate(dg) if v) or "相同"
+        lv_diff = run_a["endLv"] - run_b["endLv"]
+        extra_seeds = []
+        rows_a = run_a["rows"]
+        rows_b = run_b["rows"]
+        for si in range(min(len(rows_a), len(rows_b))):
+            ra, rb = rows_a[si], rows_b[si]
+            a_ex = "exam" in ra
+            b_ex = "exam" in rb
+            if a_ex and not b_ex:
+                act = f"考 {ra['exam']}" if ra["exam"] != "跳过" else "跳过"
+                extra_seeds.append(build_extra_seed_item(si, ra["lv"], act, label_a, rb, label_b))
+            elif b_ex and not a_ex:
+                act = f"考 {rb['exam']}" if rb["exam"] != "跳过" else "跳过"
+                extra_seeds.append(build_extra_seed_item(si, rb["lv"], act, label_b, ra, label_a))
+        return {
+            "g": dg,
+            "statDiffText": dtxt,
+            "pts": run_a["pts"] - run_b["pts"],
+            "w": run_a["total"] - run_b["total"],
+            "levelDiff": lv_diff,
+            "endA": run_a["endLv"],
+            "endB": run_b["endLv"],
+            "seeds": run_a["seeds"],
+            "extraSeeds": extra_seeds,
+        }
+
+    # 1) 基准方案（同 S=11 乱数）：0 考试（Lv35→46）与 1 跳过（Lv35→45）
+    base_no_exam = sim({}, S)
+    best_skip = max(
+        (dict(sim({idx: "跳过"}, S), skipIdx=idx) for idx in range(S)),
+        key=lambda x: (x["total"], x["pts"], -x["skipIdx"]),
+    )
+    skip_idx = best_skip["skipIdx"]
+    skip_roll = round(exam_roll(seeds[skip_idx]) / 10000.0, 2)
+
+    # 2) 逐颗种子情报（S 颗种子，含 <20% 偷考乱数标记与该种子完整职业排列）
+    step_rolls = []
+    for i in range(S):
+        rl = round(exam_roll(seeds[i]) / 10000.0, 2)
+        ob = max((eval_cls(i, oc, from_lv + i) + (oc,) for oc in owned35), key=lambda x: (x[2], x[1]))
+        ab = max((eval_cls(i, ac, from_lv + i) + (ac,) for ac in all_adv_names), key=lambda x: (x[2], x[1]))
+        step_rolls.append({
+            "step": i + 1,
+            "lvIfNoExam": from_lv + i,
+            "roll": rl,
+            "isLowRoll": rl < _LOW_ROLL_THRESHOLD,
+            "ownedBestCls": ob[3],
+            "ownedBestPts": ob[1],
+            "ownedBestW": ob[2],
+            "ownedBestGains": [STATS[k] for k, v in enumerate(ob[0]) if v],
+            "bestAdvCls": ab[3],
+            "bestAdvPts": ab[1],
+            "bestAdvW": ab[2],
+            "bestAdvDeltaW": ab[2] - ob[2],
+            "groups": step_groups_all[i][:6],
+        })
+
+    # 3) 全部上级职业逐一评估（早转 Lv35~38 实战方案 + 全窗口最优方案 + 面板/移动/武器/特技）
+    candidates = []
+    early_window = min(4, S)  # S+1..S+4 (Lv35~38)
+    for cobj in adv_classes:
+        nm = cobj["name"]
+        if nm in owned35:
+            continue
+        best_all = None
+        for idx in range(S):
+            r = sim({idx: nm}, S)
+            cand = {**r, "examIdx": idx}
+            if best_all is None or (cand["total"], cand["pts"], len(cand["strictWins"]), -idx) > (
+                best_all["total"], best_all["pts"], len(best_all["strictWins"]), -best_all["examIdx"]
+            ):
+                best_all = cand
+        best_early = None
+        for idx in range(early_window):
+            r = sim({idx: nm}, S)
+            cand = {**r, "examIdx": idx}
+            if best_early is None or (cand["total"], cand["pts"], len(cand["strictWins"]), -idx) > (
+                best_early["total"], best_early["pts"], len(best_early["strictWins"]), -best_early["examIdx"]
+            ):
+                best_early = cand
+
+        # 收集该职业在全部 S 颗种子上相对已有职业严格更优的每一级
+        potential_wins = []
+        for i in range(S):
+            ob = max((eval_cls(i, oc, from_lv + i) + (oc,) for oc in owned35), key=lambda x: (x[2], x[1]))
+            cg, cp, cw = eval_cls(i, nm, from_lv + i)
+            if (cw, cp) > (ob[2], ob[1]):
+                dv = [cg[k] - ob[0][k] for k in range(9)]
+                potential_wins.append({
+                    "step": i + 1, "lv": from_lv + i,
+                    "deltaW": cw - ob[2], "deltaPts": cp - ob[1],
+                    "diffText": " ".join(f"{STATS[k]}{v:+d}" for k, v in enumerate(dv) if v),
+                })
+
+        cbase = [(cobj.get("baseStats") or {}).get(k, 0) for k in _STAT_KEYS]
+        bdiff_vec = [cbase[k] - cur_base[k] for k in range(9)]
+        bdiff_txt = " ".join(f"{STATS[k]}{v:+d}" for k, v in enumerate(bdiff_vec) if v) or f"同{cur_cls}"
+        g_map = cobj.get("growth") or {}
+        g_vec = [int(g_map.get(k, 0)) for k in _STAT_KEYS]
+        fl_vec = R.FLOORS.get(nm) or [0] * 9
+        fl_gains = [f"{STATS[k]} {bare35[k]}→{fl_vec[k]}" for k in range(9) if fl_vec[k] > bare35[k]]
+        tr = R.train_need(name, nm)
+        req_info = R.exam_req(name, nm)
+        tr_ranks = req_info[1] if req_info else 0
+        rn = R.renown_req(nm)
+        mast = str(cobj.get("mastery") or "")
+
+        def pack_timing(run_obj: dict) -> dict:
+            eidx = run_obj["examIdx"]
+            erl = round(exam_roll(seeds[eidx]) / 10000.0, 2)
+            return {
+                "examStep": eidx + 1,
+                "examLv": from_lv + eidx,
+                "examRoll": erl,
+                "isLowRoll": erl < _LOW_ROLL_THRESHOLD,
+                "endLv": run_obj["endLv"],
+                "pts": run_obj["pts"],
+                "total": run_obj["total"],
+                "strictWins": run_obj["strictWins"],
+                "diffVsSkip": diff_runs(run_obj, f"转{nm}", best_skip, "1跳不转上级"),
+                "diffVsNoExam": diff_runs(run_obj, f"转{nm}", base_no_exam, "0考不转上级"),
+            }
+
+        candidates.append({
+            "cls": nm,
+            "tier": cobj.get("tier") or "上级",
+            "move": cobj.get("move"),
+            "usableSkills": list(cobj.get("usableSkills") or []),
+            "renownReq": rn,
+            "unlock": str(cobj.get("unlock") or ""),
+            "unlockTag": _unlock_tag(cobj, rn),
+            "requirement": str(cobj.get("requirement") or ""),
+            "trainNeed": tr,
+            "trainRanks": tr_ranks,
+            "growth": g_vec,
+            "growthTotal": sum(g_vec),
+            "baseStatsDiff": bdiff_txt,
+            "baseStatsDiffVec": bdiff_vec,
+            "floorGains": fl_gains,
+            "innate": list(cobj.get("innate") or []),
+            "mastery": mast,
+            "masteryEffect": _SKILL_EFFECTS.get(mast, ""),
+            "potentialWins": potential_wins,
+            "earlyExam": pack_timing(best_early),
+            "bestExam": pack_timing(best_all),
+        })
+
+    # 排序：先按早转加权分、再按全窗口加权分、再按少训练排序
+    candidates.sort(key=lambda x: (
+        -x["earlyExam"]["total"],
+        -x["bestExam"]["total"],
+        x["trainRanks"],
+        -len(x["potentialWins"]),
+    ))
+
+    # 4) 双上级组合优选（同 S+1=12 乱数 → Lv45；仅对前 8 个候选做两两组合，兼顾速度与完整性）
+    base12_no_exam = sim({}, S_pair)
+    base12_one_skip = sim({skip_idx: "跳过"}, S_pair)
+    top_pool = []
+    for c in candidates:
+        if c["trainRanks"] <= 4 or len(c["potentialWins"]) >= 2:
+            top_pool.append(c["cls"])
+        if len(top_pool) >= 8:
+            break
+    # 确保 0 训主流职业（如 侍道/勇士/游侠/舞者）都在候选里
+    for c in candidates:
+        if c["trainRanks"] == 0 and c["cls"] not in top_pool:
+            top_pool.append(c["cls"])
+    top_pairs = []
+    for i1 in range(len(top_pool)):
+        for i2 in range(i1 + 1, len(top_pool)):
+            c1, c2 = top_pool[i1], top_pool[i2]
+            bp = None
+            for s1 in range(min(4, S_pair - 2)):
+                for s2 in range(s1 + 1, S_pair - 1):
+                    for a, b in ((c1, c2), (c2, c1)):
+                        r = sim({s1: a, s2: b}, S_pair)
+                        cand = {**r, "first": a, "s1": s1, "second": b, "s2": s2}
+                        if bp is None or (cand["total"], cand["pts"]) > (bp["total"], bp["pts"]):
+                            bp = cand
+            if bp is not None:
+                top_pairs.append({
+                    "first": bp["first"],
+                    "firstStep": bp["s1"] + 1,
+                    "firstLv": from_lv + bp["s1"],
+                    "firstRoll": round(exam_roll(seeds[bp["s1"]]) / 10000.0, 2),
+                    "second": bp["second"],
+                    "secondStep": bp["s2"] + 1,
+                    "secondLv": from_lv + bp["s2"] - 1,  # 第一次考试消耗 1 颗乱数不升级
+                    "secondRoll": round(exam_roll(seeds[bp["s2"]]) / 10000.0, 2),
+                    "endLv": bp["endLv"],
+                    "pts": bp["pts"],
+                    "total": bp["total"],
+                    "strictWins": bp["strictWins"],
+                    "diffVsOneSkip": diff_runs(bp, f"{bp['first']}+{bp['second']}", base12_one_skip, "1跳不转上级"),
+                    "diffVsNoExam": diff_runs(bp, f"{bp['first']}+{bp['second']}", base12_no_exam, "0考不转上级"),
+                })
+    top_pairs.sort(key=lambda x: (-x["total"], -x["pts"]))
+
+    # 5) Lv45 最上级展望（筛选训练段 <= 4 的高匹配度职业）
+    super_preview = []
+    for sobj in super_classes:
+        snm = sobj["name"]
+        req_info = R.exam_req(name, snm)
+        tr_ranks = req_info[1] if req_info else 99
+        if tr_ranks > 4:
+            continue
+        cbase = [(sobj.get("baseStats") or {}).get(k, 0) for k in _STAT_KEYS]
+        bdiff_txt = " ".join(f"{STATS[k]}{cbase[k] - cur_base[k]:+d}" for k in range(9) if cbase[k] - cur_base[k]) or f"同{cur_cls}"
+        mast = str(sobj.get("mastery") or "")
+        super_preview.append({
+            "cls": snm,
+            "move": sobj.get("move"),
+            "usableSkills": list(sobj.get("usableSkills") or []),
+            "unlock": str(sobj.get("unlock") or ""),
+            "requirement": str(sobj.get("requirement") or ""),
+            "trainNeed": R.train_need(name, snm),
+            "trainRanks": tr_ranks,
+            "baseStatsDiff": bdiff_txt,
+            "innate": list(sobj.get("innate") or []),
+            "mastery": mast,
+            "masteryEffect": _SKILL_EFFECTS.get(mast, ""),
+        })
+    super_preview.sort(key=lambda x: (x["trainRanks"], x["cls"]))
+
+    return {
+        "fromLv": from_lv,
+        "toLv": to_lv,
+        "seeds": S,
+        "curClass": cur_cls,
+        "ownedAt35": owned35,
+        "bareAt35": bare35,
+        "lowRollSteps": [x for x in step_rolls if x["isLowRoll"]],
+        "stepRolls": step_rolls,
+        "baselines": {
+            "noExam": {
+                "endLv": base_no_exam["endLv"], "seeds": S,
+                "pts": base_no_exam["pts"], "total": base_no_exam["total"],
+                "wStat": base_no_exam["wStat"], "tg": base_no_exam["tg"], "g": base_no_exam["g"],
+            },
+            "oneSkip": {
+                "endLv": best_skip["endLv"], "seeds": S,
+                "skipStep": skip_idx + 1, "skipLv": from_lv + skip_idx, "skipRoll": skip_roll,
+                "pts": best_skip["pts"], "total": best_skip["total"],
+                "wStat": best_skip["wStat"], "tg": best_skip["tg"], "g": best_skip["g"],
+                "diffVsNoExam": diff_runs(best_skip, "1跳(Lv45)", base_no_exam, "0考(Lv46)"),
+            },
+        },
+        "candidates": candidates,
+        "topPairs": top_pairs[:6],
+        "superPreview": super_preview[:6],
+    }
 
 
 import timing
@@ -105,6 +605,8 @@ def _build_one(name):
             follow = best_net(p, MAX45)
         finally:
             p.forced = sv_forced
+    with timing.timed("plan45.future_adv"):
+        future_adv = _build_future_adv(name, p35, plan35)
     s35 = steps_of(p35, plan35)
     s45 = steps_of(p, best)
     sf = steps_of(p, follow)
@@ -128,6 +630,7 @@ def _build_one(name):
                    "steps": sf, "adv": fadv[0] if fadv else None},
         "diffs": diffs, "loss": round(net(p, best) - net(p, follow), 1),
         "plan35": {"total": plan35.total},
+        "futureAdv": future_adv,
     }
 
 
@@ -143,3 +646,4 @@ for name in R.OWNED:
 with timing.timed("plan45.json_dump"):
     with open(os.path.join(HERE, "plan45.json"), "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
+

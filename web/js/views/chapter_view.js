@@ -140,6 +140,310 @@
     </div>`;
   }
 
+  function renderChapterFilterBar(cp, state, doneMap, filteredTrips, filteredNodes) {
+    const trips = cp.trips || [];
+    const phases = cp.phases || [];
+    const allNodes = cp.mapNodes || [];
+    const nodesById = {};
+    for (const n of allNodes) nodesById[n.id] = n;
+
+    const mode = (state && state.chapterMode) || "both";
+    const curTrip = (state && state.chapterTrip) || "all";
+    const curPhase = curTrip !== "all" ? "all" : ((state && state.chapterPhase) || "all");
+    const curKind = (state && state.chapterKind) || "all";
+    const query = (state && state.chapterQuery) || "";
+    const hideDone = !!(state && state.chapterHideDone);
+    const showRoutes = state.chapterShowRoutes !== false;
+    const showLabels = state.chapterShowLabels !== false;
+    const showStations = state.chapterShowStations !== false;
+    const hasFilter = curTrip !== "all" || curPhase !== "all" || curKind !== "all" || Boolean(String(query).trim()) || hideDone;
+
+    const tripBtns = trips.length
+      ? [
+          `<button type="button" class="pill${curTrip === "all" && curPhase === "all" ? " on" : ""}" data-chp-trip="all">🗺 全部路线（${trips.length}段 · ${U.esc(cp.freeTurns || 160)}T）</button>`,
+          ...trips.map(tr => {
+            const tp = CL.summarizeTripProgress(tr, doneMap, nodesById);
+            const active = curTrip === tr.id;
+            const tTag = tr.estTurns > 0 ? `${tr.estTurns}T` : "0T";
+            return `<button type="button" class="pill${active ? " on" : ""}${tp.isAllDone ? " chp-pill-done" : ""}" data-chp-trip="${U.esc(tr.id)}" title="${U.esc(tr.title)}（${U.esc(tr.estTurnsLabel || tTag)}）"><i class="chp-pdot" style="background:${U.esc(tr.color)}"></i>${U.esc(tr.shortLabel || tr.code)}<span class="chp-pill-t">${U.esc(tTag)}</span></button>`;
+          }),
+        ].join("")
+      : "";
+
+    const phaseBtns = [
+      `<button type="button" class="pill${curPhase === "all" && curTrip === "all" ? " on" : ""}" data-chp-phase="all">全部阶段（${allNodes.length}）</button>`,
+      ...phases.map(ph => {
+        const cnt = allNodes.filter(n => n.phase === ph.id).length;
+        return `<button type="button" class="pill${curPhase === ph.id ? " on" : ""}" data-chp-phase="${U.esc(ph.id)}" title="${U.esc(ph.desc || "")}"><i class="chp-pdot" style="background:${U.esc(ph.color)}"></i>${U.esc(ph.label)}（${cnt}）</button>`;
+      }),
+    ].join("");
+
+    const kindsPresent = CL.KIND_ORDER.filter(k => allNodes.some(n => n.kind === k));
+    const kindBtns = [
+      `<button type="button" class="pill${curKind === "all" ? " on" : ""}" data-chp-kind="all">全部类型</button>`,
+      ...kindsPresent.map(k =>
+        `<button type="button" class="pill${curKind === k ? " on" : ""}" data-chp-kind="${U.esc(k)}">${U.esc(k)}</button>`
+      ),
+    ].join("");
+
+    const samplePlaces = allNodes.slice(0, 4).map(n => n.name).join(" / ");
+    const searchPlaceholder = samplePlaces
+      ? `搜地点、外传、支线或行动关键词（如 ${samplePlaces}）…`
+      : "搜地点、外传、支线或行动关键词…";
+
+    return `<section class="card chp-filter-card" id="sec-chapter-filters">
+      <div class="ch"><div class="ct">
+        <h3>🎛 统一筛选控制（逐阶段图文 &amp; 全章互动大图实时同步）</h3>
+        <span class="r">
+          <span class="cat-pill">命中 ${filteredTrips.length}/${trips.length} 阶段 · ${filteredNodes.length}/${allNodes.length} 点</span>
+          ${hasFilter ? `<button type="button" class="btn ghost" data-chp-trip="all">重置全部</button>` : ""}
+        </span>
+      </div></div>
+      <div class="sec">
+        ${tripBtns ? `<div class="sk-filter-row chp-trip-filter-row"><span class="sk-flbl">按趟聚焦</span><div class="pills">${tripBtns}</div></div>` : ""}
+        <div class="sk-filter-row"><span class="sk-flbl">按阶段看</span><div class="pills">${phaseBtns}</div></div>
+        <div class="sk-filter-row"><span class="sk-flbl">点位类型</span><div class="pills">${kindBtns}</div></div>
+        <div class="toolbar" style="margin:6px 0 0">
+          <input type="search" id="chpSearch" data-chp-q value="${U.esc(query)}" placeholder="${U.esc(searchPlaceholder)}">
+          <label class="chk"><input type="checkbox" data-chp-opt="hideDone"${hideDone ? " checked" : ""}> 隐藏已完成</label>
+          ${mode !== "text" ? `
+            <label class="chk"><input type="checkbox" data-chp-opt="routes"${showRoutes ? " checked" : ""}> 路线箭头</label>
+            <label class="chk"><input type="checkbox" data-chp-opt="labels"${showLabels ? " checked" : ""}> 零重叠标签</label>
+            <label class="chk"><input type="checkbox" data-chp-opt="stations"${showStations ? " checked" : ""}> 驿站路标</label>
+          ` : ""}
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function renderStageMapSvg(tr, exploreData, doneMap, plReg) {
+    const sr = tr.stageRoute || {};
+    const rawWps = Array.isArray(sr.waypoints) && sr.waypoints.length
+      ? sr.waypoints
+      : (tr.steps || [])
+          .filter(st => Number.isFinite(Number(st.x)) && Number.isFinite(Number(st.y)))
+          .map((st, idx) => ({
+            seq: idx + 1,
+            name: st.name || "",
+            tag: st.turnsLabel || "",
+            nodeId: st.nodeId || "",
+            step: st.step,
+            primary: true,
+            x: Number(st.x),
+            y: Number(st.y),
+            feMapUrl: st.feMapUrl || "",
+          }));
+    if (!rawWps.length) return "";
+
+    const mapW = (exploreData && exploreData.mapWidth) || 3328;
+    const mapH = (exploreData && exploreData.mapHeight) || 2560;
+    const safeId = String(tr.id || "stage").replace(/[^a-zA-Z0-9_-]/g, "_");
+    const markerId = `chStgArr_${safeId}`;
+
+    // 先用零重叠算法计算标签位置，再把所有点+标签外接盒合并进 16:9 viewBox，确保零裁切零重叠
+    const pseudoNodes = rawWps.map((wp, idx) => ({
+      id: `wp_${idx}_${wp.name}`,
+      step: wp.seq || (idx + 1),
+      name: wp.name,
+      shortTag: wp.tag || "",
+      priority: wp.primary ? "P0" : "P1",
+      x: Number(wp.x),
+      y: Number(wp.y),
+      defaultDone: false,
+    }));
+    const labelMap = CL.layoutChapterMapLabels(pseudoNodes, {
+      mode: "detail",
+      includeDone: true,
+      mapWidth: mapW,
+      mapHeight: mapH,
+      fontSize: 15,
+      boxHeight: 32,
+    });
+
+    const boxPts = rawWps.map(wp => ({ x: Number(wp.x), y: Number(wp.y) }));
+    for (const lb of Object.values(labelMap)) {
+      boxPts.push({ x: lb.x, y: lb.y }, { x: lb.x + lb.w, y: lb.y + lb.h });
+    }
+    const vb = CL.computeStageMapViewBox(boxPts, {
+      mapWidth: mapW,
+      mapHeight: mapH,
+      aspect: 2.2,
+      minWidth: 1060,
+      padX: 110,
+      padY: 85,
+    });
+
+    const segs = Array.isArray(sr.segments) ? sr.segments : [];
+    const segsSvg = segs.map((s, idx) => {
+      const geo = CL.computeCurvedSegmentPath(s, { index: idx, trimStart: 24, trimEnd: 30 });
+      const isTp = geo.isTeleport;
+      const isCar = geo.isCarriage;
+      const strokeW = isTp || isCar ? 5.2 : 6.4;
+      const dashAttr = isTp ? ` stroke-dasharray="16 10"` : (isCar ? ` stroke-dasharray="8 8"` : "");
+      const strokeCol = isTp ? "#38bdf8" : (isCar ? "#10b981" : (s.color || tr.color || "#0284c7"));
+      let segLbl = "";
+      if (s.label) {
+        const prefix = isTp ? "🌀 " : (isCar ? "🐎 " : "🚶 ");
+        const lblTxt = prefix + s.label;
+        const bw = CL.measureLabelTextWidth(lblTxt, 13);
+        const txtFill = isTp ? "#7dd3fc" : (isCar ? "#a7f3d0" : "#fef08a");
+        segLbl = `<g transform="translate(${geo.mx},${geo.my})" pointer-events="none">
+          <rect x="${-Math.round(bw / 2)}" y="-13" width="${bw}" height="25" rx="12" fill="rgba(15,23,42,0.92)" stroke="${U.esc(strokeCol)}" stroke-width="2"/>
+          <text y="4" text-anchor="middle" fill="${txtFill}" font-size="13" font-weight="800">${U.esc(lblTxt)}</text>
+        </g>`;
+      }
+      return `<g class="chp-stage-seg">
+        <path d="${geo.d}" fill="none" stroke="#0f172a" stroke-width="${strokeW + 5}" stroke-opacity="0.52" stroke-linecap="round"/>
+        <path d="${geo.d}" fill="none" stroke="${U.esc(strokeCol)}" stroke-width="${strokeW}" stroke-opacity="0.96"${dashAttr} stroke-linecap="round" marker-end="url(#${markerId})"/>
+        ${segLbl}
+      </g>`;
+    }).join("");
+
+    const wpPinsSvg = rawWps.map((wp, idx) => {
+      const seq = wp.seq || (idx + 1);
+      const isDone = wp.nodeId ? CL.isChapterItemDone(`node:${wp.nodeId}`, doneMap, false) : false;
+      const r = wp.primary ? 23 : 17;
+      const fill = isDone ? "#64748b" : (wp.primary ? (tr.color || "#0284c7") : "#334155");
+      const stroke = wp.primary ? "#ffffff" : "#fde047";
+      const clickAttr = wp.nodeId
+        ? `data-chp-jump="${U.esc(wp.nodeId)}"`
+        : `data-pl-jump="chapter" data-pl-name="${U.esc(wp.name)}" data-pl-x="${wp.x}" data-pl-y="${wp.y}" data-pl-fe="${U.esc(wp.feMapUrl || "")}"`;
+      return `<g class="chp-stage-pin${wp.primary ? " is-pri" : " is-pass"}" ${clickAttr} transform="translate(${wp.x},${wp.y})" style="cursor:pointer" role="button" tabindex="0" aria-label="${U.esc(`#${seq} ${wp.name}`)}">
+        <circle r="${r + 8}" fill="${U.esc(fill)}" fill-opacity="0.25"/>
+        <circle r="${r}" fill="${U.esc(fill)}" stroke="${U.esc(stroke)}" stroke-width="${wp.primary ? 4 : 3}"/>
+        <text y="${wp.primary ? 6 : 5}" text-anchor="middle" fill="#ffffff" font-size="${wp.primary ? 17 : 13}" font-weight="800">${U.esc(String(seq))}</text>
+      </g>`;
+    }).join("");
+
+    const wpLabelsSvg = pseudoNodes.map((pn, idx) => {
+      const lb = labelMap[pn.id];
+      if (!lb) return "";
+      const wp = rawWps[idx];
+      const stroke = wp.primary ? (tr.color || "#0284c7") : "#facc15";
+      const clickAttr = wp.nodeId
+        ? `data-chp-jump="${U.esc(wp.nodeId)}"`
+        : `data-pl-jump="chapter" data-pl-name="${U.esc(wp.name)}" data-pl-x="${wp.x}" data-pl-y="${wp.y}" data-pl-fe="${U.esc(wp.feMapUrl || "")}"`;
+      const leader = lb.needLeader
+        ? `<line x1="${lb.lineX1}" y1="${lb.lineY1}" x2="${lb.lineX2}" y2="${lb.lineY2}" stroke="#0f172a" stroke-width="4.5" stroke-opacity="0.6" stroke-linecap="round"/>` +
+          `<line x1="${lb.lineX1}" y1="${lb.lineY1}" x2="${lb.lineX2}" y2="${lb.lineY2}" stroke="${U.esc(stroke)}" stroke-width="2.2" stroke-linecap="round"/>`
+        : "";
+      return `<g class="chp-stage-lbl" ${clickAttr} style="cursor:pointer">
+        ${leader}
+        <rect x="${lb.x}" y="${lb.y}" width="${lb.w}" height="${lb.h}" rx="7" fill="rgba(15,23,42,0.92)" stroke="${U.esc(stroke)}" stroke-width="2.2"/>
+        <text x="${lb.x + 11}" y="${lb.y + 21}" fill="#ffffff" font-size="15" font-weight="700">${U.esc(lb.text)}</text>
+      </g>`;
+    }).join("");
+
+    const wpBarHtml = rawWps.map((wp, idx) => {
+      const seq = wp.seq || (idx + 1);
+      const jumpBtn = wp.nodeId
+        ? `<button type="button" class="chp-swp-btn" data-chp-jump="${U.esc(wp.nodeId)}" title="在全章互动大图定位 ${U.esc(wp.name)}"><span class="chp-swp-num" style="background:${U.esc(wp.primary ? tr.color : "#475569")}">${seq}</span><b>${U.esc(wp.name)}</b>${wp.tag ? `<small>${U.esc(wp.tag)}</small>` : ""}</button>`
+        : `<button type="button" class="chp-swp-btn" data-pl-jump="chapter" data-pl-name="${U.esc(wp.name)}" data-pl-x="${wp.x}" data-pl-y="${wp.y}" data-pl-fe="${U.esc(wp.feMapUrl || "")}" title="在全章互动大图打点定位 ${U.esc(wp.name)}"><span class="chp-swp-num" style="background:#475569">${seq}</span><b>${U.esc(wp.name)}</b>${wp.tag ? `<small>${U.esc(wp.tag)}</small>` : ""}</button>`;
+      const extUrl = wp.feMapUrl || (plReg && root.FE.placeLinksLogic ? (root.FE.placeLinksLogic.resolvePlace(plReg, wp.name) || {}).feMapUrl : "");
+      const extLink = extUrl
+        ? `<a class="chp-swp-ext" href="${U.esc(extUrl)}" target="_blank" rel="noopener" title="在 fireemblem.top 互动地图查看 ${U.esc(wp.name)}">↗</a>`
+        : "";
+      return `${idx > 0 ? `<span class="chp-swp-arr">→</span>` : ""}<span class="chp-swp-item${wp.primary ? " is-pri" : ""}">${jumpBtn}${extLink}</span>`;
+    }).join("");
+
+    return `<div class="chp-stage-map-wrap" data-stage-map="${U.esc(tr.id)}">
+      <div class="chp-stage-map-hd">
+        <span><b>🖼 本阶段路线图</b> · ${U.esc(tr.code)}（${U.esc(tr.estTurnsLabel || `${tr.estTurns}T`)}）</span>
+        <span class="chp-stage-leg">
+          <span class="chp-leg-line"><i class="chp-ll-dash"></i>0T传送</span>
+          <span class="chp-leg-line"><i class="chp-ll-dot"></i>1T马车</span>
+          <span class="chp-leg-line"><i class="chp-ll-solid"></i>步行</span>
+          <button type="button" class="btn ghost chp-stage-fullbtn" data-chp-trip-jump="${U.esc(tr.id)}">🔍 全图聚焦</button>
+        </span>
+      </div>
+      <div class="chp-stage-svg-box">
+        <svg class="chp-stage-svg" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${U.esc(`${tr.code} ${tr.title} 阶段路线图`)}">
+          <defs>
+            <marker id="${markerId}" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,1 L12,6 L0,11 L3,6 Z" fill="#fef08a" stroke="#0f172a" stroke-width="1"/>
+            </marker>
+          </defs>
+          <image href="${U.esc((exploreData && exploreData.mapImage) || "./assets/world_map.jpg")}" x="0" y="0" width="${mapW}" height="${mapH}" preserveAspectRatio="none"/>
+          <g class="chp-stage-segs">${segsSvg}</g>
+          <g class="chp-stage-pins">${wpPinsSvg}</g>
+          <g class="chp-stage-lbls">${wpLabelsSvg}</g>
+        </svg>
+      </div>
+      <div class="chp-stage-wp-bar">${wpBarHtml}</div>
+    </div>`;
+  }
+
+  function renderTurnSummaryTable(cp, state, doneMap, nodesById, tbl) {
+    const curTrip = (state && state.chapterTrip) || "all";
+    const curPhase = curTrip !== "all" ? "all" : ((state && state.chapterPhase) || "all");
+    const tripsById = {};
+    for (const tr of cp.trips || []) tripsById[tr.id] = tr;
+
+    const rowsHtml = tbl.rows.map(row => {
+      const tr = tripsById[row.id];
+      const prog = CL.summarizeTripProgress(tr, doneMap, nodesById);
+      const isHit = (curTrip !== "all" && curTrip === row.id) || (curTrip === "all" && curPhase !== "all" && curPhase === row.phase);
+      const isDim = (curTrip !== "all" && curTrip !== row.id) || (curTrip === "all" && curPhase !== "all" && curPhase !== row.phase);
+      const stepChips = (row.stepTurns || []).map(st =>
+        `<span class="chp-ts-chip">${U.esc(st.name)}${st.turnsLabel ? ` <b>${U.esc(st.turnsLabel)}</b>` : ""}</span>`
+      ).join("");
+      const dateSpan = row.departDate || row.returnByDate
+        ? `${row.departDate || "—"} → ${row.returnByDate || "—"}`
+        : row.window;
+      return `<tr class="chp-tt-row${isHit ? " is-hit" : ""}${isDim ? " is-dim" : ""}${row.isBuffer ? " is-buf" : ""}${prog.isAllDone ? " is-done" : ""}" data-turn-row="${U.esc(row.id)}">
+        <td class="chp-tt-stage">
+          <button type="button" class="chp-tt-codebtn" data-chp-scroll="chp-trip-${U.esc(row.id)}" title="滚到 ${U.esc(row.code)} 阶段图文卡片">
+            <span class="chp-trip-code" style="background:${U.esc(row.color)}">${U.esc(row.code)}</span>
+            <b>${U.esc(row.shortLabel)}</b>
+          </button>
+          ${row.weeklyCycleTag ? `<div class="hint">${U.esc(row.weeklyCycleTag)}</div>` : ""}
+        </td>
+        <td class="chp-tt-date">
+          <div><b>${U.esc(dateSpan)}</b></div>
+          <div class="hint">${U.esc(row.window)}</div>
+        </td>
+        <td class="chp-tt-t">
+          <span class="chp-t-badge${row.estTurns === 0 ? " is-zero" : ""}" style="--trip-c:${U.esc(row.color)}">${U.esc(`${row.estTurns}T`)}</span>
+          <div class="chp-t-days">${row.estTurns === 0 ? "城内 0 天" : `≈${row.estDays} 天（${row.pct}%）`}</div>
+        </td>
+        <td class="chp-tt-cum">
+          <div><b>${row.cumTurns}</b><span class="hint">/${tbl.totalTurns}T</span></div>
+          <div class="hint">余 <b>${row.remTurns}T</b> · ≈${row.cumDays}天</div>
+        </td>
+        <td class="chp-tt-steps">
+          <div class="chp-ts-wrap">${stepChips || `<span class="hint">${U.esc(row.title)}</span>`}</div>
+        </td>
+        <td class="chp-tt-act">
+          <span class="cat-pill${prog.isAllDone ? " chp-pill-ok" : ""}">${prog.done}/${prog.total}</span>
+          <button type="button" class="btn ghost chp-tt-btn" data-chp-scroll="chp-trip-${U.esc(row.id)}">看图文</button>
+          <button type="button" class="btn ghost chp-tt-btn" data-chp-trip-jump="${U.esc(row.id)}">🗺 全图</button>
+        </td>
+      </tr>`;
+    }).join("");
+
+    return `<div class="chp-turn-tbl-wrap" id="sec-chp-turn-table">
+      <div class="chp-turn-tbl-hd">
+        <b>⏱ 计划日数与 ${tbl.totalTurns}T 分阶段 T 数缩略总表（1 天 = 4T）</b>
+        <span class="hint">前 ${tbl.actionTripCount} 趟主线/支线实操 <b>${tbl.actionTurns}T</b>（约 ${(tbl.actionTurns / 4).toFixed(1)} 天）＋ 决战前缓冲 <b>${tbl.bufferTurns}T</b>（约 ${(tbl.bufferTurns / 4).toFixed(1)} 天）＝ <b>${tbl.allocatedTurns}T</b></span>
+      </div>
+      <div class="scroll">
+        <table class="exp-tbl chp-turn-tbl" id="chpTurnSummaryTable">
+          <thead>
+            <tr>
+              <th>阶段 / 趟次</th>
+              <th>日期与周循环</th>
+              <th>本趟 T 数</th>
+              <th>累计 / 剩余 T</th>
+              <th>沿途步骤 T 数拆分</th>
+              <th>进度 / 跳转</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
   function renderMapSection(cp, exploreData, state, doneMap, plReg) {
     const PL = root.FE.placeLinksLogic;
     const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "chapter" }) : U.esc(txt));
@@ -188,40 +492,6 @@
     const vb = Array.isArray(state.chapterViewBox) && state.chapterViewBox.length === 4
       ? state.chapterViewBox
       : ((exploreData && exploreData.defaultViewBox) || [210, 230, 2900, 2100]);
-
-    // 1) 按趟次一键聚焦胶囊（主筛选）
-    const tripBtns = trips.length
-      ? [
-          `<button type="button" class="pill${curTrip === "all" && curPhase === "all" ? " on" : ""}" data-chp-trip="all">🗺 全部路线（${allNodes.length}点）</button>`,
-          ...trips.map(tr => {
-            const tp = CL.summarizeTripProgress(tr, doneMap, nodesById);
-            const active = curTrip === tr.id;
-            return `<button type="button" class="pill${active ? " on" : ""}${tp.isAllDone ? " chp-pill-done" : ""}" data-chp-trip="${U.esc(tr.id)}" title="${U.esc(tr.title)}"><i class="chp-pdot" style="background:${U.esc(tr.color)}"></i>${U.esc(tr.shortLabel || tr.code)}${tr.estTurns > 0 ? `<small class="chp-pill-t"> ${U.esc(String(tr.estTurns))}T</small>` : ""}</button>`;
-          }),
-        ].join("")
-      : "";
-
-    // 2) 按阶段筛选（兼容旧逻辑 & 快速按大区看）
-    const phaseBtns = [
-      `<button type="button" class="pill${curPhase === "all" && curTrip === "all" ? " on" : ""}" data-chp-phase="all">全部阶段（${allNodes.length}）</button>`,
-      ...phases.map(ph => {
-        const cnt = allNodes.filter(n => n.phase === ph.id).length;
-        return `<button type="button" class="pill${curPhase === ph.id ? " on" : ""}" data-chp-phase="${U.esc(ph.id)}" title="${U.esc(ph.desc || "")}"><i class="chp-pdot" style="background:${U.esc(ph.color)}"></i>${U.esc(ph.label)}（${cnt}）</button>`;
-      }),
-    ].join("");
-
-    const kindsPresent = CL.KIND_ORDER.filter(k => allNodes.some(n => n.kind === k));
-    const kindBtns = [
-      `<button type="button" class="pill${curKind === "all" ? " on" : ""}" data-chp-kind="all">全部类型</button>`,
-      ...kindsPresent.map(k =>
-        `<button type="button" class="pill${curKind === k ? " on" : ""}" data-chp-kind="${U.esc(k)}">${U.esc(k)}</button>`
-      ),
-    ].join("");
-
-    const samplePlaces = allNodes.slice(0, 4).map(n => n.name).join(" / ");
-    const searchPlaceholder = samplePlaces
-      ? `搜地点、外传、支线或行动关键词（如 ${samplePlaces}）…`
-      : "搜地点、外传、支线或行动关键词…";
 
     // 路线弧线段（马兹神道之门虚线 vs 合乘马车点线 vs 徒步实线）
     const segsSvg = visibleSegments.map((s, idx) => {
@@ -335,25 +605,14 @@
       </tr>`;
     }).join("");
 
-    return `<section class="card chp-map-card" id="sec-chapter-map">
+    return `<section class="card chp-map-card" id="sec-chapter-map" style="margin-top:12px">
       <div class="ch"><div class="ct">
-        <h3>🗺 地图版 · ${U.esc(cp.title)}分趟次路线图（${filteredNodes.length}/${allNodes.length} 处关键点）</h3>
+        <h3>🗺 全章互动大地图 · ${U.esc(cp.title)}（${filteredNodes.length}/${allNodes.length} 处关键点 · 自由缩放与拖拽）</h3>
         <span class="r">
           <button type="button" class="btn" data-chp-export-html>📄 导出离线章节地图 HTML</button>
         </span>
       </div></div>
       <div class="sec">
-        ${tripBtns ? `<div class="sk-filter-row chp-trip-filter-row"><span class="sk-flbl">按趟聚焦</span><div class="pills">${tripBtns}</div></div>` : ""}
-        <div class="sk-filter-row"><span class="sk-flbl">按阶段看</span><div class="pills">${phaseBtns}</div></div>
-        <div class="sk-filter-row"><span class="sk-flbl">点位类型</span><div class="pills">${kindBtns}</div></div>
-        <div class="toolbar" style="margin:6px 0 10px">
-          <input type="search" id="chpSearch" data-chp-q value="${U.esc(query)}" placeholder="${U.esc(searchPlaceholder)}">
-          <label class="chk"><input type="checkbox" data-chp-opt="routes"${showRoutes ? " checked" : ""}> 路线箭头</label>
-          <label class="chk"><input type="checkbox" data-chp-opt="labels"${showLabels ? " checked" : ""}> 零重叠标签</label>
-          <label class="chk"><input type="checkbox" data-chp-opt="stations"${showStations ? " checked" : ""}> 驿站路标</label>
-          <label class="chk"><input type="checkbox" data-chp-opt="hideDone"${hideDone ? " checked" : ""}> 隐藏已完成</label>
-        </div>
-
         ${renderActiveTripBanner(activeTripObj, nodesById, doneMap)}
 
         <div class="exp-stage">
@@ -371,7 +630,7 @@
             </span>
           </div>
           <div class="chp-map-tip-strip">
-            <span>💡 <b>看图诀窍</b>：点上方「按趟聚焦」可自动放大单趟片区；下方文字版中<b>每个地点都自带本地缩略图（悬停放大）+ 本站定位 + fireemblem.top 外链</b>！</span>
+            <span>💡 <b>全局互动地图</b>：上方各阶段卡片已自带「本阶段路线图 → 文字」，这里用于自由缩放、对比跨趟动线，以及点击任意描述地点后的全图打点定位。</span>
           </div>
           <div class="exp-canvas-wrap chp-canvas-wrap" id="chCanvasWrap">
             <svg id="chMapSvg" class="exp-svg" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid meet" data-map-w="${mapW}" data-map-h="${mapH}">
@@ -404,23 +663,27 @@
     </section>`;
   }
 
-  function renderItinerarySection(cp, doneMap, plReg) {
+  function renderItinerarySection(cp, exploreData, state, doneMap, plReg, filteredTrips) {
     const PL = root.FE.placeLinksLogic;
     const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "chapter" }) : U.esc(txt));
-    const trips = cp.trips || [];
-    if (!trips.length) return "";
+    const allTrips = cp.trips || [];
+    if (!allTrips.length) return "";
+    const mode = (state && state.chapterMode) || "both";
     const nodesById = {};
     for (const n of cp.mapNodes || []) nodesById[n.id] = n;
-    const budget = CL.summarizeTurnBudget(trips, cp.freeTurns);
+    const tbl = CL.buildTurnScheduleTable(allTrips, cp.freeTurns);
+    const tblRowById = {};
+    for (const r of tbl.rows) tblRowById[r.id] = r;
+    const budget = CL.summarizeTurnBudget(allTrips, cp.freeTurns);
 
     const budgetSegmentsHtml = budget.items.filter(it => it.estTurns > 0).map(it =>
-      `<button type="button" class="chp-bbar-seg${it.isBuffer ? " is-buf" : ""}" data-chp-trip-jump="${U.esc(it.id)}" style="width:${it.pct}%;background:${U.esc(it.color)}" title="${U.esc(it.code)} · ${U.esc(it.shortLabel)}（${it.estTurns} 回合，占 ${it.pct}%）">
+      `<button type="button" class="chp-bbar-seg${it.isBuffer ? " is-buf" : ""}" data-chp-trip-jump="${U.esc(it.id)}" style="width:${it.pct}%;background:${U.esc(it.color)}" title="${U.esc(it.code)} · ${U.esc(it.shortLabel)}（${it.estTurns}T，占 ${it.pct}%）">
         <span>${it.pct >= 10 ? U.esc(`${it.code} ${it.estTurns}T`) : U.esc(`${it.estTurns}T`)}</span>
       </button>`
     ).join("");
 
     const budgetLegendHtml = budget.items.map(it =>
-      `<button type="button" class="chp-bleg-item" data-chp-trip-jump="${U.esc(it.id)}"><i class="chp-pdot" style="background:${U.esc(it.color)}"></i><b>${U.esc(it.shortLabel)}</b> <span>${it.estTurns === 0 ? "0 回合" : `${it.estTurns} 回合`}</span></button>`
+      `<button type="button" class="chp-bleg-item" data-chp-scroll="chp-trip-${U.esc(it.id)}"><i class="chp-pdot" style="background:${U.esc(it.color)}"></i><b>${U.esc(it.shortLabel)}</b> <span class="chp-bleg-t">${U.esc(`${it.estTurns}T`)}</span></button>`
     ).join("");
 
     const milestones = cp.levelingMilestones || [];
@@ -436,112 +699,135 @@
         </div>`
       : "";
 
-    const tripCardsHtml = trips.map(tr => {
-      const tm = TRAVEL_BADGE[tr.travelMode] || TRAVEL_BADGE.walk;
-      const prog = CL.summarizeTripProgress(tr, doneMap, nodesById);
-      const prepHtml = (tr.prepInTown || []).length
-        ? `<div class="chp-tc-block">
-            <div class="chp-tc-blbl">🎒 出发前（帝都准备）</div>
-            <ul class="chp-tc-prep">${tr.prepInTown.map(x => `<li>${lp(x)}</li>`).join("")}</ul>
-          </div>`
-        : "";
+    const isFiltered = filteredTrips.length < allTrips.length;
+    const filterBannerHtml = isFiltered
+      ? `<div class="chp-filter-banner">
+          <span>🎯 <b>已按上方选择同步筛选</b>：当前展示 <b>${filteredTrips.length} / ${allTrips.length}</b> 个阶段（与全章大地图完全一致）</span>
+          <button type="button" class="btn ghost" data-chp-trip="all">显示全部 ${allTrips.length} 个阶段</button>
+        </div>`
+      : "";
 
-      const stepsHtml = (tr.steps || []).map((st, idx) => {
-        const nd = nodesById[st.nodeId];
-        const defDone = nd ? !!nd.defaultDone : !!st.defaultDone;
-        const done = CL.isChapterItemDone(`node:${st.nodeId}`, doneMap, defDone);
-        const stThumb = PL && nd && Number.isFinite(Number(nd.x)) && Number.isFinite(Number(nd.y))
-          ? PL.renderLocalThumbButton(plReg, {
-              name: nd.name,
-              x: nd.x,
-              y: nd.y,
-              kind: nd.kind,
-              region: nd.region || "",
-              nearestStation: nd.nearestStation || "",
-              feMapUrl: nd.feMapUrl || st.feMapUrl || "",
-              chapterNodeId: nd.id,
-              exploreSpotId: "",
-            }, { width: 58, height: 40, scope: "chapter", className: "chp-step-thumb" })
-          : "";
-        return `<li class="chp-tstep${done ? " is-done" : ""}">
-          <div class="chp-tstep-idx" style="background:${U.esc(done ? "#64748b" : tr.color)}">${done ? "✓" : (nd ? `#${nd.step}` : idx + 1)}</div>
-          ${stThumb}
-          <div class="chp-tstep-body">
-            <div class="chp-tstep-top">
-              <label class="chk"><input type="checkbox" data-chp-done="node:${U.esc(st.nodeId)}" data-chp-default="${defDone ? "1" : "0"}"${done ? " checked" : ""}> <b>${U.esc(nd ? nd.name : st.name)}</b></label>
-              ${nd && nd.kind ? `<span class="cat-pill">${U.esc(nd.kind)}</span>` : ""}
-              ${done ? `<span class="tag ok">已清</span>` : ""}
-              <span class="chp-tstep-acts">
-                <button type="button" class="exp-place-btn" data-chp-jump="${U.esc(st.nodeId)}">📍 本站定位</button>
-                ${st.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(st.feMapUrl)}" target="_blank" rel="noopener">fireemblem.top↗</a>` : ""}
-              </span>
+    const tripCardsHtml = filteredTrips.length
+      ? filteredTrips.map(tr => {
+          const tm = TRAVEL_BADGE[tr.travelMode] || TRAVEL_BADGE.walk;
+          const prog = CL.summarizeTripProgress(tr, doneMap, nodesById);
+          const tRow = tblRowById[tr.id] || { estTurns: tr.estTurns || 0, cumTurns: 0, remTurns: 0, estDays: 0 };
+          const stageMapHtml = mode !== "text" ? renderStageMapSvg(tr, exploreData, doneMap, plReg) : "";
+
+          const prepHtml = (tr.prepInTown || []).length
+            ? `<div class="chp-tc-block">
+                <div class="chp-tc-blbl">🎒 出发前（帝都准备）</div>
+                <ul class="chp-tc-prep">${tr.prepInTown.map(x => `<li>${lp(x)}</li>`).join("")}</ul>
+              </div>`
+            : "";
+
+          const stepsHtml = (tr.steps || []).map((st, idx) => {
+            const nd = nodesById[st.nodeId];
+            const defDone = nd ? !!nd.defaultDone : !!st.defaultDone;
+            const done = CL.isChapterItemDone(`node:${st.nodeId}`, doneMap, defDone);
+            const stThumb = PL && nd && Number.isFinite(Number(nd.x)) && Number.isFinite(Number(nd.y))
+              ? PL.renderLocalThumbButton(plReg, {
+                  name: nd.name,
+                  x: nd.x,
+                  y: nd.y,
+                  kind: nd.kind,
+                  region: nd.region || "",
+                  nearestStation: nd.nearestStation || "",
+                  feMapUrl: nd.feMapUrl || st.feMapUrl || "",
+                  chapterNodeId: nd.id,
+                  exploreSpotId: "",
+                }, { width: 58, height: 40, scope: "chapter", className: "chp-step-thumb" })
+              : "";
+            const stTurnBadge = st.turnsLabel
+              ? `<span class="chp-step-t${st.estTurns === 0 ? " is-zero" : ""}">⏱ ${U.esc(st.turnsLabel)}</span>`
+              : (st.estTurns != null ? `<span class="chp-step-t${st.estTurns === 0 ? " is-zero" : ""}">⏱ ${U.esc(`${st.estTurns}T`)}</span>` : "");
+            return `<li class="chp-tstep${done ? " is-done" : ""}">
+              <div class="chp-tstep-idx" style="background:${U.esc(done ? "#64748b" : tr.color)}">${done ? "✓" : (nd ? `#${nd.step}` : idx + 1)}</div>
+              ${stThumb}
+              <div class="chp-tstep-body">
+                <div class="chp-tstep-top">
+                  <label class="chk"><input type="checkbox" data-chp-done="node:${U.esc(st.nodeId)}" data-chp-default="${defDone ? "1" : "0"}"${done ? " checked" : ""}> <b>${U.esc(st.name || (nd ? nd.name : ""))}</b></label>
+                  ${stTurnBadge}
+                  ${nd && nd.kind ? `<span class="cat-pill">${U.esc(nd.kind)}</span>` : ""}
+                  ${done ? `<span class="tag ok">已清</span>` : ""}
+                  <span class="chp-tstep-acts">
+                    <button type="button" class="exp-place-btn" data-chp-jump="${U.esc(st.nodeId)}">📍 本站定位</button>
+                    ${st.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(st.feMapUrl)}" target="_blank" rel="noopener">fireemblem.top↗</a>` : ""}
+                  </span>
+                </div>
+                <div class="chp-tstep-desc">${lp(st.action)}</div>
+              </div>
+            </li>`;
+          }).join("");
+
+          const rewardsHtml = (tr.rewards || []).length
+            ? `<div class="chp-tc-rewards">
+                <span class="chp-tc-rlbl">🏆 本趟收获</span>
+                ${tr.rewards.map(r => `<span class="chp-rchip">${lp(r)}</span>`).join("")}
+              </div>`
+            : "";
+
+          const tipHtml = tr.tip ? `<div class="chp-tc-tip">💡 ${lp(tr.tip)}</div>` : "";
+
+          return `<article class="chp-trip-card${prog.isAllDone ? " is-all-done" : ""}" id="chp-trip-${U.esc(tr.id)}" style="--trip-c:${U.esc(tr.color)}">
+            <header class="chp-tc-head">
+              <div class="chp-tc-title-row">
+                <span class="chp-trip-code" style="background:${U.esc(tr.color)}">${U.esc(tr.code)}</span>
+                <span class="chp-t-badge chp-t-badge-lg${tRow.estTurns === 0 ? " is-zero" : ""}" style="--trip-c:${U.esc(tr.color)}" title="本阶段耗时与累计 T 数">⏱ ${U.esc(`${tRow.estTurns}T`)}${tRow.estTurns > 0 ? ` · ≈${tRow.estDays}天` : " · 城内"}</span>
+                <h4>${lp(tr.title)}</h4>
+              </div>
+              <div class="chp-tc-meta">
+                <span class="cat-pill">📊 累计 ${tRow.cumTurns}/${tbl.totalTurns}T（余 ${tRow.remTurns}T）</span>
+                <span class="cat-pill">🗓 ${U.esc(tr.window)}</span>
+                ${tr.departDate ? `<span class="cat-pill">🚀 出发 ${U.esc(tr.departDate)}</span>` : ""}
+                ${tr.returnByDate ? `<span class="cat-pill">🏠 回城 ${U.esc(tr.returnByDate)}</span>` : ""}
+                ${tr.weeklyCycleTag ? `<span class="cat-pill">${U.esc(tr.weeklyCycleTag)}</span>` : ""}
+                ${tr.estLevels ? `<span class="cat-pill">✨ ${U.esc(tr.estLevels)}</span>` : ""}
+                <span class="cat-pill${prog.isAllDone ? " chp-pill-ok" : ""}">进度 ${prog.done}/${prog.total}</span>
+                <button type="button" class="btn pri chp-tc-mapbtn" data-chp-trip-jump="${U.esc(tr.id)}">🗺 全图看这趟</button>
+              </div>
+            </header>
+            ${stageMapHtml}
+            <div class="chp-tc-text-body">
+              <div class="chp-tc-dep">
+                <span class="chp-tm-tag ${tm.cls}">${tm.icon} ${tm.label}</span>
+                <span class="chp-tc-deptxt">${lp(tr.departure)}</span>
+              </div>
+              ${prepHtml}
+              <div class="chp-tc-block">
+                <div class="chp-tc-blbl">🧭 本阶段实操文字步骤（含每步 T 数）</div>
+                <ol class="chp-step-chain">${stepsHtml}</ol>
+              </div>
+              ${rewardsHtml}
+              ${tipHtml}
             </div>
-            <div class="chp-tstep-desc">${lp(st.action)}</div>
-          </div>
-        </li>`;
-      }).join("");
-
-      const rewardsHtml = (tr.rewards || []).length
-        ? `<div class="chp-tc-rewards">
-            <span class="chp-tc-rlbl">🏆 本趟收获</span>
-            ${tr.rewards.map(r => `<span class="chp-rchip">${lp(r)}</span>`).join("")}
-          </div>`
-        : "";
-
-      const tipHtml = tr.tip ? `<div class="chp-tc-tip">💡 ${lp(tr.tip)}</div>` : "";
-
-      return `<article class="chp-trip-card${prog.isAllDone ? " is-all-done" : ""}" id="chp-trip-${U.esc(tr.id)}" style="--trip-c:${U.esc(tr.color)}">
-        <header class="chp-tc-head">
-          <div class="chp-tc-title-row">
-            <span class="chp-trip-code" style="background:${U.esc(tr.color)}">${U.esc(tr.code)}</span>
-            <h4>${lp(tr.title)}</h4>
-          </div>
-          <div class="chp-tc-meta">
-            <span class="cat-pill">🗓 ${U.esc(tr.window)}</span>
-            ${tr.departDate ? `<span class="cat-pill">🚀 出发 ${U.esc(tr.departDate)}</span>` : ""}
-            ${tr.returnByDate ? `<span class="cat-pill">🏠 回城 ${U.esc(tr.returnByDate)}</span>` : ""}
-            ${tr.weeklyCycleTag ? `<span class="cat-pill">${U.esc(tr.weeklyCycleTag)}</span>` : ""}
-            <span class="cat-pill">⏱ ${U.esc(tr.estTurnsLabel || `${tr.estTurns} 回合`)}</span>
-            ${tr.estLevels ? `<span class="cat-pill">✨ ${U.esc(tr.estLevels)}</span>` : ""}
-            <span class="cat-pill${prog.isAllDone ? " chp-pill-ok" : ""}">进度 ${prog.done}/${prog.total}</span>
-            <button type="button" class="btn pri chp-tc-mapbtn" data-chp-trip-jump="${U.esc(tr.id)}">🗺 地图看这趟</button>
-          </div>
-        </header>
-        <div class="chp-tc-dep">
-          <span class="chp-tm-tag ${tm.cls}">${tm.icon} ${tm.label}</span>
-          <span class="chp-tc-deptxt">${lp(tr.departure)}</span>
-        </div>
-        ${prepHtml}
-        <div class="chp-tc-block">
-          <div class="chp-tc-blbl">🧭 路线执行顺序</div>
-          <ol class="chp-step-chain">${stepsHtml}</ol>
-        </div>
-        ${rewardsHtml}
-        ${tipHtml}
-      </article>`;
-    }).join("");
+          </article>`;
+        }).join("")
+      : `<div class="exp-detail empty">当前筛选条件没有匹配的阶段卡片。<button type="button" class="btn pri" data-chp-trip="all" style="margin-left:8px">重置显示全部 ${allTrips.length} 阶段</button></div>`;
 
     return `<section class="card chp-itin-card" id="sec-chp-itinerary">
       <div class="ch"><div class="ct">
-        <h3>🧭 一、文字版 · 分趟次实操路线规划（${U.esc(cp.freeTurns)} 回合照顺序走）</h3>
-        <span class="r"><span class="hint">前 4 趟实操约 <b>${budget.actionTurns}</b> 回合 · 剩余约 <b>${budget.bufferTurns}</b> 回合机动缓冲</span></span>
+        <h3>🧭 一、分趟次实操路线规划（逐阶段「路线图 → 文字」· 共 ${U.esc(tbl.totalTurns)}T）</h3>
+        <span class="r"><span class="hint">前 ${tbl.actionTripCount} 趟实操 <b>${tbl.actionTurns}T</b> · 缓冲 <b>${tbl.bufferTurns}T</b></span></span>
       </div></div>
       <div class="sec">
+        ${renderTurnSummaryTable(cp, state, doneMap, nodesById, tbl)}
         <div class="chp-budget-box">
           <div class="chp-budget-hd">
-            <b>⏱ ${U.esc(cp.freeTurns)} 回合全程预算分配</b>
-            <span class="hint">点击任意色块可直接聚焦对应趟次地图</span>
+            <b>📊 ${U.esc(tbl.totalTurns)}T 全程占比进度条</b>
+            <span class="hint">点色块聚焦全章大图，点下方图例直达对应阶段图文卡片</span>
           </div>
-          <div class="chp-bbar" role="img" aria-label="160 回合分趟预算条">${budgetSegmentsHtml}</div>
+          <div class="chp-bbar" role="img" aria-label="${U.esc(tbl.totalTurns)} 回合分趟预算条">${budgetSegmentsHtml}</div>
           <div class="chp-bleg">${budgetLegendHtml}</div>
         </div>
         ${milestoneHtml}
+        ${filterBannerHtml}
         <div class="chp-trip-list">${tripCardsHtml}</div>
       </div>
     </section>`;
   }
 
-  function renderTextSection(cp, state, doneMap, plReg) {
+  function renderTextSection(cp, exploreData, state, doneMap, plReg, filteredTrips) {
     const PL = root.FE.placeLinksLogic;
     const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "chapter" }) : U.esc(txt));
     const nodesById = {};
@@ -570,12 +856,12 @@
     const calStripHtml = curCal.length
       ? `<div class="chp-cal-strip">
           ${curCal.map(item => {
-            const done = !!doneMap[`cal:${item.id}`];
+            const done = CL.isChapterItemDone(`cal:${item.id}`, doneMap, !!item.defaultDone);
             const lvl = item.markLevel || "must";
             const shortDate = String(item.date || "").replace(/（.*）/, "").trim();
             const shortTitle = String(item.title || "").split("（")[0].slice(0, 26);
-            return `<button type="button" class="chp-cal-chip m-${U.esc(lvl)}${done ? " is-done" : ""}" ${item.nodeId ? `data-chp-jump="${U.esc(item.nodeId)}"` : ""} title="${U.esc(item.title)}">
-              <span class="chp-cc-date">${U.esc(shortDate)}</span>
+            return `<button type="button" class="chp-cal-chip m-${U.esc(lvl)}${done ? " is-done" : ""}${item.skippedByChoice ? " is-skipped" : ""}" ${item.nodeId ? `data-chp-jump="${U.esc(item.nodeId)}"` : ""} title="${U.esc(item.title)}">
+              <span class="chp-cc-date">${U.esc(shortDate)}${item.skippedByChoice ? " · 已跳过" : ""}</span>
               <span class="chp-cc-txt">${U.esc(shortTitle)}${String(item.title || "").split("（")[0].length > 26 ? "…" : ""}</span>
             </button>`;
           }).join("")}
@@ -583,12 +869,15 @@
       : "";
 
     const renderCalRows = list => list.map(item => {
-      const done = !!doneMap[`cal:${item.id}`];
+      const done = CL.isChapterItemDone(`cal:${item.id}`, doneMap, !!item.defaultDone);
       const mm = CL.MARK_META[item.markLevel] || CL.MARK_META.must;
-      return `<tr class="chp-cal-row m-${U.esc(item.markLevel || "must")}${done ? " vis" : ""}">
+      return `<tr class="chp-cal-row m-${U.esc(item.markLevel || "must")}${done ? " vis" : ""}${item.skippedByChoice ? " is-skipped" : ""}">
         <td style="white-space:nowrap">
-          <label class="chk"><input type="checkbox" data-chp-done="cal:${U.esc(item.id)}"${done ? " checked" : ""}> <b>${U.esc(item.date)}</b></label>
-          <div style="margin-top:3px"><span class="sev ${U.esc(mm.tone)}">${U.esc(mm.label)}</span> <span class="cat-pill">${U.esc(item.chapterTag || "")}</span></div>
+          <label class="chk"><input type="checkbox" data-chp-done="cal:${U.esc(item.id)}" data-chp-default="${item.defaultDone ? "1" : "0"}"${done ? " checked" : ""}> <b>${U.esc(item.date)}</b></label>
+          <div style="margin-top:3px">
+            ${item.skippedByChoice ? `<span class="tag opt">⏭ 按选择跳过</span>` : `<span class="sev ${U.esc(mm.tone)}">${U.esc(mm.label)}</span>`}
+            <span class="cat-pill">${U.esc(item.chapterTag || "")}</span>
+          </div>
         </td>
         <td>
           <b>${lp(item.title)}</b>
@@ -614,12 +903,12 @@
     const upParas = (cp.paralogues || []).filter(p => p.scope !== "current");
     const upPreviewText = upParas.map(p => `${p.owner}`).join(" / ");
     const renderParaRows = list => list.map(p => {
-      const done = !!doneMap[`para:${p.id}`];
-      const isOneDay = String(p.acceptWindow || "").includes("仅");
-      return `<tr class="${isOneDay ? "exp-gap-p0" : ""}${done ? " vis" : ""}">
+      const done = CL.isChapterItemDone(`para:${p.id}`, doneMap, !!p.defaultDone);
+      const isOneDay = !p.skippedByChoice && String(p.acceptWindow || "").includes("仅");
+      return `<tr class="${isOneDay ? "exp-gap-p0" : ""}${done ? " vis" : ""}${p.skippedByChoice ? " is-skipped" : ""}">
         <td style="white-space:nowrap">
-          <label class="chk"><input type="checkbox" data-chp-done="para:${U.esc(p.id)}"${done ? " checked" : ""}> <b>${U.esc(p.code)} 《${U.esc(p.title)}》</b></label>
-          <div class="hint">${U.esc(p.owner)} · ${U.esc(p.chapter)}</div>
+          <label class="chk"><input type="checkbox" data-chp-done="para:${U.esc(p.id)}" data-chp-default="${p.defaultDone ? "1" : "0"}"${done ? " checked" : ""}> <b>${U.esc(p.code)} 《${U.esc(p.title)}》</b></label>
+          <div class="hint">${U.esc(p.owner)} · ${U.esc(p.chapter)}${p.skippedByChoice ? ` · <span class="tag opt">⏭ 按选择跳过（迪哥线不打）</span>` : ""}</div>
         </td>
         <td>
           <div><b>${U.esc(p.acceptWindow)}</b></div>
@@ -744,6 +1033,7 @@
       const wk = cpObj && cpObj.weeklySchedule;
       if (!wk || !Array.isArray(wk.cycles) || !wk.cycles.length) return "";
       const summary = CL.summarizeWeeklySchedule(wk, dm);
+      const curTrip = (state && state.chapterTrip) || "all";
       const rulesHtml = (wk.rulePoints || []).length
         ? `<ul class="chp-wk-rules">${wk.rulePoints.map(r => `<li>${lp(r)}</li>`).join("")}</ul>`
         : "";
@@ -751,14 +1041,19 @@
         ? `<div class="chp-wk-special">${wk.specialDays.map(d => `<span class="cat-pill">⭐ ${lp(d)}</span>`).join("")}</div>`
         : "";
       const cardsHtml = summary.cycles.map(cy => {
+        const isFilterHit = curTrip !== "all" && (cy.tripIds || []).includes(curTrip);
+        const wkTurnTxt = cy.turnsLabel || (cy.estTurns != null ? `${cy.estTurns}T` : "");
         const tripBtns = (cy.tripBadges || []).map(tb =>
           `<button type="button" class="exp-spot-chip" data-chp-trip-jump="${U.esc(tb.id)}" style="border-left:3px solid ${U.esc(tb.color)}">${U.esc(tb.code)}</button>`
         ).join("");
         const checklist = (cy.halfPriceChecklist || []).map(x => `<li>${lp(x)}</li>`).join("");
-        return `<article class="chp-wk-card${cy.done ? " is-done" : ""}">
+        return `<article class="chp-wk-card${cy.done ? " is-done" : ""}${isFilterHit ? " is-filter-hit" : ""}">
           <header class="chp-wk-hd">
             <label class="chk"><input type="checkbox" data-chp-done="week:${U.esc(cy.id)}" data-chp-default="${cy.defaultDone ? "1" : "0"}"${cy.done ? " checked" : ""}> <b>${U.esc(cy.weekLabel)}</b></label>
-            <span class="cat-pill">${U.esc(cy.dateSpan)}</span>
+            <span class="chp-wk-meta">
+              ${wkTurnTxt ? `<span class="chp-t-badge chp-t-badge-sm">⏱ ${U.esc(wkTurnTxt)}</span>` : ""}
+              <span class="cat-pill">${U.esc(cy.dateSpan)}</span>
+            </span>
           </header>
           <div class="chp-wk-dates">
             <span class="cat-pill">🏛 枢纽：${lp(cy.hubWindow)}</span>
@@ -790,7 +1085,7 @@
     const bossTipsHtml = (boss.tips || []).map(x => `<li>${lp(x)}</li>`).join("");
 
     return `<div class="chp-text-wrap" id="sec-chapter-text">
-      ${renderItinerarySection(cp, doneMap, plReg)}
+      ${renderItinerarySection(cp, exploreData, state, doneMap, plReg, filteredTrips)}
 
       ${renderWeeklyScheduleSection(cp, doneMap)}
 
@@ -897,6 +1192,34 @@
     const PM = root.FE.ui && root.FE.ui.planMode;
     const cmtBtn = PM ? PM.renderCommentBtn(state, `chapter:${cp.id}`, `当前章节规划 · ${cp.title}`, { compact: true }) : "";
 
+    const allNodes = cp.mapNodes || [];
+    const nodesById = {};
+    for (const n of allNodes) nodesById[n.id] = n;
+    const curTrip = (state && state.chapterTrip) || "all";
+    const curPhase = curTrip !== "all" ? "all" : ((state && state.chapterPhase) || "all");
+    const curKind = (state && state.chapterKind) || "all";
+    const query = (state && state.chapterQuery) || "";
+    const hideDone = !!(state && state.chapterHideDone);
+
+    const filteredNodes = CL.filterChapterNodes(allNodes, {
+      tripId: curTrip,
+      trips: cp.trips || [],
+      phase: curPhase,
+      kind: curKind,
+      query,
+      hideDone,
+      doneMap,
+    });
+    const filteredTrips = CL.filterChapterTrips(cp.trips || [], {
+      tripId: curTrip,
+      phase: curPhase,
+      kind: curKind,
+      query,
+      hideDone,
+      doneMap,
+      nodesById,
+    });
+
     const alertsHtml = (cp.criticalAlerts || []).map(a => `
       <div class="chp-alert sev-${U.esc(a.severity || "soon")}">
         <div class="chp-alert-hd">
@@ -908,15 +1231,17 @@
     `).join("");
 
     const modeTabs = [
-      { id: "both", label: "⚡ 地图 + 文字总览" },
-      { id: "map", label: "🗺 仅看地图版" },
-      { id: "text", label: "📝 仅看文字版" },
+      { id: "both", label: "⚡ 逐阶段图文一体（图→文）" },
+      { id: "map", label: "🗺 仅看全章互动大图" },
+      { id: "text", label: "📝 仅看纯文字清单" },
     ].map(m => `<button type="button" class="pill${mode === m.id ? " on" : ""}" data-chp-mode="${m.id}" aria-pressed="${mode === m.id ? "true" : "false"}">${U.esc(m.label)}</button>`).join("");
 
     const jumpLinks = [];
-    if (mode === "both" || mode === "map") jumpLinks.push({ id: "sec-chapter-map", label: "🗺 路线图" });
     if (mode === "both" || mode === "text") {
-      if ((cp.trips || []).length) jumpLinks.push({ id: "sec-chp-itinerary", label: "🧭 分趟路线" });
+      if ((cp.trips || []).length) {
+        jumpLinks.push({ id: "sec-chp-turn-table", label: "⏱ T数总表" });
+        jumpLinks.push({ id: "sec-chp-itinerary", label: "🧭 逐阶段图文" });
+      }
       if (cp.weeklySchedule && (cp.weeklySchedule.cycles || []).length) jumpLinks.push({ id: "sec-chp-weekly", label: "📆 半价排期" });
       jumpLinks.push(
         { id: "sec-chp-calendar", label: "📅 9月日历" },
@@ -926,6 +1251,7 @@
         { id: "sec-chp-prep", label: "🛡 备战" }
       );
     }
+    if (mode === "both" || mode === "map") jumpLinks.push({ id: "sec-chapter-map", label: "🗺 全章大图" });
     const jumpBarHtml = jumpLinks.length
       ? `<div class="chp-jump-bar" aria-label="章节内快速定位">${jumpLinks.map(l =>
           `<button type="button" class="chp-jump-chip" data-chp-scroll="${U.esc(l.id)}">${U.esc(l.label)}</button>`
@@ -947,7 +1273,7 @@
         <div class="ch"><div class="ct">
           <h3>📌 ${U.esc(cp.routeName)} · ${U.esc(cp.part)} ${U.esc(cp.title)}</h3>
           <span class="r">
-            <span class="cat-pill">自由行动 ${U.esc(cp.freeTurns)} 回合</span>
+            <span class="cat-pill">自由行动 ${U.esc(cp.freeTurns)}T</span>
             <span class="cat-pill">${U.esc(cp.dateRange)}</span>
             <span class="cat-pill">当前名声 Lv${U.esc(cp.currentRenown ?? "?")}</span>
             <span class="cat-pill">出击 ${U.esc(cp.deployLimit)} 人</span>
@@ -961,7 +1287,7 @@
             <div class="chp-kpi"><span>本章外传</span><b>${prog.paralogues.done} / ${prog.paralogues.total}</b><small>${upParaCount ? `另有 ${upParaCount} 场后续预告` : "全清必做"}</small></div>
             <div class="chp-kpi"><span>支线与挑战状</span><b>${prog.quests.done} / ${prog.quests.total}</b><small>${p0QuestCount ? `含 ${p0QuestCount} 项 P0 必清` : "含名声挑战状"}</small></div>
             <div class="chp-kpi"><span>本章可挖角色</span><b>${prog.recruits.done} / ${prog.recruits.total}</b><small>立挖 ${sc.recruitReadyCount || 0} 人</small></div>
-            <div class="chp-kpi"><span>地图关键点</span><b>${prog.nodes.done} / ${prog.nodes.total}</b><small>${tripCount ? `${tripCount} 趟实操路线` : `${phaseCount} 阶段路线`}</small></div>
+            <div class="chp-kpi"><span>地图关键点</span><b>${prog.nodes.done} / ${prog.nodes.total}</b><small>${tripCount ? `${tripCount} 阶段图文实操` : `${phaseCount} 阶段路线`}</small></div>
           </div>
           <div class="chp-mode-bar">
             <div class="pills" role="group" aria-label="切换章节规划视图模式">${modeTabs}</div>
@@ -977,8 +1303,10 @@
 
       ${alertsHtml ? `<section class="chp-alerts-wrap" id="sec-chapter-alerts">${alertsHtml}</section>` : ""}
 
+      ${renderChapterFilterBar(cp, state, doneMap, filteredTrips, filteredNodes)}
+
+      ${(mode === "both" || mode === "text") ? renderTextSection(cp, exploreData, state, doneMap, plReg, filteredTrips) : ""}
       ${(mode === "both" || mode === "map") ? renderMapSection(cp, exploreData, state, doneMap, plReg) : ""}
-      ${(mode === "both" || mode === "text") ? renderTextSection(cp, state, doneMap, plReg) : ""}
     `;
   }
 

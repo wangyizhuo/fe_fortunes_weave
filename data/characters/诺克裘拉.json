@@ -318,11 +318,13 @@
       "幸",
       "魅"
      ],
-     "score": 12
+     "score": 12,
+     "roll": 99.65
     },
     {
      "lv": 22,
-     "exam": "弓箭手"
+     "exam": "弓箭手",
+     "roll": 14.55
     },
     {
      "lv": 22,
@@ -335,7 +337,8 @@
       "幸",
       "魅"
      ],
-     "score": 21
+     "score": 21,
+     "roll": 35.21
     },
     {
      "lv": 23,
@@ -345,7 +348,8 @@
       "力",
       "防"
      ],
-     "score": 14
+     "score": 14,
+     "roll": 43.2
     },
     {
      "lv": 24,
@@ -357,7 +361,8 @@
       "幸",
       "魅"
      ],
-     "score": 16
+     "score": 16,
+     "roll": 3.5
     },
     {
      "lv": 25,
@@ -370,7 +375,8 @@
       "技",
       "防"
      ],
-     "score": 22
+     "score": 22,
+     "roll": 15.71
     },
     {
      "lv": 26,
@@ -382,7 +388,8 @@
       "防",
       "魔防"
      ],
-     "score": 16
+     "score": 16,
+     "roll": 74.0
     },
     {
      "lv": 27,
@@ -393,7 +400,8 @@
       "速",
       "防"
      ],
-     "score": 16
+     "score": 16,
+     "roll": 15.49
     },
     {
      "lv": 28,
@@ -405,7 +413,8 @@
       "速",
       "防"
      ],
-     "score": 17
+     "score": 17,
+     "roll": 34.26
     },
     {
      "lv": 29,
@@ -415,7 +424,8 @@
       "防",
       "魅"
      ],
-     "score": 7
+     "score": 7,
+     "roll": 95.94
     },
     {
      "lv": 30,
@@ -426,7 +436,8 @@
       "速",
       "技"
      ],
-     "score": 21
+     "score": 21,
+     "roll": 30.88
     },
     {
      "lv": 31,
@@ -436,7 +447,8 @@
       "魔",
       "技"
      ],
-     "score": 11
+     "score": 11,
+     "roll": 60.43
     },
     {
      "lv": 32,
@@ -447,7 +459,8 @@
       "防",
       "幸"
      ],
-     "score": 13
+     "score": 13,
+     "roll": 59.24
     },
     {
      "lv": 33,
@@ -457,7 +470,8 @@
       "防",
       "幸"
      ],
-     "score": 10
+     "score": 10,
+     "roll": 84.96
     },
     {
      "lv": 34,
@@ -468,7 +482,8 @@
       "速",
       "技"
      ],
-     "score": 18
+     "score": 18,
+     "roll": 51.32
     },
     {
      "lv": 35,
@@ -479,7 +494,8 @@
       "防",
       "幸"
      ],
-     "score": 13
+     "score": 13,
+     "roll": 16.77
     },
     {
      "lv": 36,
@@ -489,11 +505,13 @@
       "力",
       "速"
      ],
-     "score": 13
+     "score": 13,
+     "roll": 29.05
     },
     {
      "lv": 37,
-     "exam": "跳过"
+     "exam": "跳过",
+     "roll": 89.79
     },
     {
      "lv": 37,
@@ -505,7 +523,8 @@
       "幸",
       "魅"
      ],
-     "score": 16
+     "score": 16,
+     "roll": 60.01
     },
     {
      "lv": 38,
@@ -515,7 +534,8 @@
       "魔",
       "速"
      ],
-     "score": 9
+     "score": 9,
+     "roll": 57.56
     },
     {
      "lv": 39,
@@ -527,7 +547,8 @@
       "魔防",
       "幸"
      ],
-     "score": 15
+     "score": 15,
+     "roll": 68.98
     },
     {
      "lv": 40,
@@ -538,7 +559,8 @@
       "幸",
       "魅"
      ],
-     "score": 14
+     "score": 14,
+     "roll": 44.68
     },
     {
      "lv": 41,
@@ -549,11 +571,13 @@
       "技",
       "防"
      ],
-     "score": 16
+     "score": 16,
+     "roll": 90.9
     },
     {
      "lv": 42,
-     "exam": "跳过"
+     "exam": "跳过",
+     "roll": 99.26
     },
     {
      "lv": 42,
@@ -564,7 +588,8 @@
       "防",
       "魅"
      ],
-     "score": 14
+     "score": 14,
+     "roll": 64.37
     }
    ],
    "adv": null,
@@ -589,11 +614,13 @@
        "幸",
        "魅"
       ],
-      "score": 12
+      "score": 12,
+      "roll": 99.65
      },
      {
       "lv": 22,
-      "exam": "弓箭手"
+      "exam": "弓箭手",
+      "roll": 14.55
      },
      {
       "lv": 22,
@@ -606,7 +633,8 @@
        "幸",
        "魅"
       ],
-      "score": 21
+      "score": 21,
+      "roll": 35.21
      },
      {
       "lv": 23,
@@ -616,7 +644,8 @@
        "力",
        "防"
       ],
-      "score": 14
+      "score": 14,
+      "roll": 43.2
      },
      {
       "lv": 24,
@@ -628,7 +657,8 @@
        "幸",
        "魅"
       ],
-      "score": 16
+      "score": 16,
+      "roll": 3.5
      },
      {
       "lv": 25,
@@ -641,7 +671,8 @@
        "技",
        "防"
       ],
-      "score": 22
+      "score": 22,
+      "roll": 15.71
      },
      {
       "lv": 26,
@@ -653,7 +684,8 @@
        "防",
        "魔防"
       ],
-      "score": 16
+      "score": 16,
+      "roll": 74.0
      },
      {
       "lv": 27,
@@ -664,7 +696,8 @@
        "速",
        "防"
       ],
-      "score": 16
+      "score": 16,
+      "roll": 15.49
      },
      {
       "lv": 28,
@@ -676,7 +709,8 @@
        "速",
        "防"
       ],
-      "score": 17
+      "score": 17,
+      "roll": 34.26
      },
      {
       "lv": 29,
@@ -686,7 +720,8 @@
        "防",
        "魅"
       ],
-      "score": 7
+      "score": 7,
+      "roll": 95.94
      },
      {
       "lv": 30,
@@ -697,7 +732,8 @@
        "速",
        "技"
       ],
-      "score": 21
+      "score": 21,
+      "roll": 30.88
      },
      {
       "lv": 31,
@@ -707,7 +743,8 @@
        "魔",
        "技"
       ],
-      "score": 11
+      "score": 11,
+      "roll": 60.43
      },
      {
       "lv": 32,
@@ -718,7 +755,8 @@
        "防",
        "幸"
       ],
-      "score": 13
+      "score": 13,
+      "roll": 59.24
      },
      {
       "lv": 33,
@@ -728,7 +766,8 @@
        "防",
        "幸"
       ],
-      "score": 10
+      "score": 10,
+      "roll": 84.96
      },
      {
       "lv": 34,
@@ -739,7 +778,8 @@
        "速",
        "技"
       ],
-      "score": 18
+      "score": 18,
+      "roll": 51.32
      },
      {
       "lv": 35,
@@ -750,7 +790,8 @@
        "防",
        "幸"
       ],
-      "score": 13
+      "score": 13,
+      "roll": 16.77
      },
      {
       "lv": 36,
@@ -760,11 +801,13 @@
        "力",
        "速"
       ],
-      "score": 13
+      "score": 13,
+      "roll": 29.05
      },
      {
       "lv": 37,
-      "exam": "跳过"
+      "exam": "跳过",
+      "roll": 89.79
      },
      {
       "lv": 37,
@@ -776,7 +819,8 @@
        "幸",
        "魅"
       ],
-      "score": 16
+      "score": 16,
+      "roll": 60.01
      },
      {
       "lv": 38,
@@ -786,7 +830,8 @@
        "魔",
        "速"
       ],
-      "score": 9
+      "score": 9,
+      "roll": 57.56
      },
      {
       "lv": 39,
@@ -798,7 +843,8 @@
        "魔防",
        "幸"
       ],
-      "score": 15
+      "score": 15,
+      "roll": 68.98
      },
      {
       "lv": 40,
@@ -809,7 +855,8 @@
        "幸",
        "魅"
       ],
-      "score": 14
+      "score": 14,
+      "roll": 44.68
      },
      {
       "lv": 41,
@@ -820,11 +867,13 @@
        "技",
        "防"
       ],
-      "score": 16
+      "score": 16,
+      "roll": 90.9
      },
      {
       "lv": 42,
-      "exam": "跳过"
+      "exam": "跳过",
+      "roll": 99.26
      },
      {
       "lv": 42,
@@ -835,7 +884,8 @@
        "防",
        "魅"
       ],
-      "score": 14
+      "score": 14,
+      "roll": 64.37
      }
     ],
     "adv": null
@@ -844,6 +894,7564 @@
    "loss": 0.0,
    "plan35": {
     "total": 227
+   },
+   "futureAdv": {
+    "fromLv": 35,
+    "toLv": 45,
+    "seeds": 11,
+    "curClass": "平民",
+    "ownedAt35": [
+     "斗拳手",
+     "平民",
+     "弓箭手"
+    ],
+    "bareAt35": [
+     47,
+     27,
+     11,
+     23,
+     21,
+     21,
+     7,
+     17,
+     13
+    ],
+    "lowRollSteps": [
+     {
+      "step": 1,
+      "lvIfNoExam": 35,
+      "roll": 16.77,
+      "isLowRoll": true,
+      "ownedBestCls": "斗拳手",
+      "ownedBestPts": 4,
+      "ownedBestW": 13,
+      "ownedBestGains": [
+       "HP",
+       "力",
+       "防",
+       "幸"
+      ],
+      "bestAdvCls": "狙击手",
+      "bestAdvPts": 5,
+      "bestAdvW": 18,
+      "bestAdvDeltaW": 5,
+      "groups": [
+       {
+        "pts": 5,
+        "w": 18,
+        "stats": [
+         "HP",
+         "力",
+         "技",
+         "防",
+         "幸"
+        ],
+        "classes": [
+         "狙击手",
+         "战象兵"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 18,
+        "stats": [
+         "HP",
+         "力",
+         "速",
+         "防",
+         "幸"
+        ],
+        "classes": [
+         "舞者"
+        ]
+       },
+       {
+        "pts": 6,
+        "w": 16,
+        "stats": [
+         "HP",
+         "力",
+         "魔",
+         "防",
+         "魔防",
+         "幸"
+        ],
+        "classes": [
+         "主教"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 14,
+        "stats": [
+         "HP",
+         "力",
+         "魔",
+         "防",
+         "幸"
+        ],
+        "classes": [
+         "先知",
+         "神鸵兵",
+         "游唱诗人",
+         "锻造师"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 13,
+        "stats": [
+         "HP",
+         "力",
+         "防",
+         "幸"
+        ],
+        "classes": [
+         "斗拳手",
+         "平民",
+         "弓箭手",
+         "侍道",
+         "勇士",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "驭龙兵",
+         "卫士",
+         "铁甲骑兵",
+         "游侠"
+        ]
+       }
+      ]
+     }
+    ],
+    "stepRolls": [
+     {
+      "step": 1,
+      "lvIfNoExam": 35,
+      "roll": 16.77,
+      "isLowRoll": true,
+      "ownedBestCls": "斗拳手",
+      "ownedBestPts": 4,
+      "ownedBestW": 13,
+      "ownedBestGains": [
+       "HP",
+       "力",
+       "防",
+       "幸"
+      ],
+      "bestAdvCls": "狙击手",
+      "bestAdvPts": 5,
+      "bestAdvW": 18,
+      "bestAdvDeltaW": 5,
+      "groups": [
+       {
+        "pts": 5,
+        "w": 18,
+        "stats": [
+         "HP",
+         "力",
+         "技",
+         "防",
+         "幸"
+        ],
+        "classes": [
+         "狙击手",
+         "战象兵"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 18,
+        "stats": [
+         "HP",
+         "力",
+         "速",
+         "防",
+         "幸"
+        ],
+        "classes": [
+         "舞者"
+        ]
+       },
+       {
+        "pts": 6,
+        "w": 16,
+        "stats": [
+         "HP",
+         "力",
+         "魔",
+         "防",
+         "魔防",
+         "幸"
+        ],
+        "classes": [
+         "主教"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 14,
+        "stats": [
+         "HP",
+         "力",
+         "魔",
+         "防",
+         "幸"
+        ],
+        "classes": [
+         "先知",
+         "神鸵兵",
+         "游唱诗人",
+         "锻造师"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 13,
+        "stats": [
+         "HP",
+         "力",
+         "防",
+         "幸"
+        ],
+        "classes": [
+         "斗拳手",
+         "平民",
+         "弓箭手",
+         "侍道",
+         "勇士",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "驭龙兵",
+         "卫士",
+         "铁甲骑兵",
+         "游侠"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 2,
+      "lvIfNoExam": 36,
+      "roll": 29.05,
+      "isLowRoll": false,
+      "ownedBestCls": "斗拳手",
+      "ownedBestPts": 3,
+      "ownedBestW": 13,
+      "ownedBestGains": [
+       "HP",
+       "力",
+       "速"
+      ],
+      "bestAdvCls": "狙击手",
+      "bestAdvPts": 4,
+      "bestAdvW": 18,
+      "bestAdvDeltaW": 5,
+      "groups": [
+       {
+        "pts": 4,
+        "w": 18,
+        "stats": [
+         "HP",
+         "力",
+         "速",
+         "技"
+        ],
+        "classes": [
+         "狙击手",
+         "战象兵"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 15,
+        "stats": [
+         "HP",
+         "力",
+         "速",
+         "魔防"
+        ],
+        "classes": [
+         "先知",
+         "主教",
+         "游唱诗人",
+         "卫士"
+        ]
+       },
+       {
+        "pts": 3,
+        "w": 13,
+        "stats": [
+         "HP",
+         "力",
+         "速"
+        ],
+        "classes": [
+         "斗拳手",
+         "平民",
+         "弓箭手",
+         "侍道",
+         "勇士",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "神鸵兵",
+         "驭龙兵",
+         "锻造师",
+         "铁甲骑兵",
+         "游侠",
+         "舞者"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 3,
+      "lvIfNoExam": 37,
+      "roll": 89.79,
+      "isLowRoll": false,
+      "ownedBestCls": "斗拳手",
+      "ownedBestPts": 2,
+      "ownedBestW": 4,
+      "ownedBestGains": [
+       "防",
+       "魅"
+      ],
+      "bestAdvCls": "先知",
+      "bestAdvPts": 3,
+      "bestAdvW": 5,
+      "bestAdvDeltaW": 1,
+      "groups": [
+       {
+        "pts": 3,
+        "w": 5,
+        "stats": [
+         "魔",
+         "防",
+         "魅"
+        ],
+        "classes": [
+         "先知"
+        ]
+       },
+       {
+        "pts": 2,
+        "w": 4,
+        "stats": [
+         "防",
+         "魅"
+        ],
+        "classes": [
+         "斗拳手",
+         "平民",
+         "弓箭手",
+         "侍道",
+         "勇士",
+         "狙击手",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "主教",
+         "神鸵兵",
+         "驭龙兵",
+         "游唱诗人",
+         "卫士",
+         "锻造师",
+         "铁甲骑兵",
+         "游侠",
+         "舞者",
+         "战象兵"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 4,
+      "lvIfNoExam": 38,
+      "roll": 60.01,
+      "isLowRoll": false,
+      "ownedBestCls": "斗拳手",
+      "ownedBestPts": 5,
+      "ownedBestW": 16,
+      "ownedBestGains": [
+       "HP",
+       "速",
+       "技",
+       "幸",
+       "魅"
+      ],
+      "bestAdvCls": "勇士",
+      "bestAdvPts": 6,
+      "bestAdvW": 21,
+      "bestAdvDeltaW": 5,
+      "groups": [
+       {
+        "pts": 6,
+        "w": 21,
+        "stats": [
+         "HP",
+         "力",
+         "速",
+         "技",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "勇士"
+        ]
+       },
+       {
+        "pts": 6,
+        "w": 19,
+        "stats": [
+         "HP",
+         "速",
+         "技",
+         "防",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "巨型重甲兵"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 16,
+        "stats": [
+         "HP",
+         "速",
+         "技",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "斗拳手",
+         "平民",
+         "弓箭手",
+         "侍道",
+         "狙击手",
+         "森林骑士",
+         "荣光骑士",
+         "先知",
+         "主教",
+         "神鸵兵",
+         "驭龙兵",
+         "游唱诗人",
+         "卫士",
+         "锻造师",
+         "铁甲骑兵",
+         "游侠",
+         "舞者",
+         "战象兵"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 5,
+      "lvIfNoExam": 39,
+      "roll": 57.56,
+      "isLowRoll": false,
+      "ownedBestCls": "斗拳手",
+      "ownedBestPts": 3,
+      "ownedBestW": 9,
+      "ownedBestGains": [
+       "HP",
+       "魔",
+       "速"
+      ],
+      "bestAdvCls": "勇士",
+      "bestAdvPts": 4,
+      "bestAdvW": 14,
+      "bestAdvDeltaW": 5,
+      "groups": [
+       {
+        "pts": 4,
+        "w": 14,
+        "stats": [
+         "HP",
+         "力",
+         "魔",
+         "速"
+        ],
+        "classes": [
+         "勇士"
+        ]
+       },
+       {
+        "pts": 3,
+        "w": 9,
+        "stats": [
+         "HP",
+         "力",
+         "魔"
+        ],
+        "classes": [
+         "巨型重甲兵",
+         "铁甲骑兵"
+        ]
+       },
+       {
+        "pts": 3,
+        "w": 9,
+        "stats": [
+         "HP",
+         "魔",
+         "速"
+        ],
+        "classes": [
+         "斗拳手",
+         "平民",
+         "弓箭手",
+         "侍道",
+         "狙击手",
+         "森林骑士",
+         "荣光骑士",
+         "先知",
+         "主教",
+         "神鸵兵",
+         "驭龙兵",
+         "游唱诗人",
+         "卫士",
+         "锻造师",
+         "游侠",
+         "舞者"
+        ]
+       },
+       {
+        "pts": 2,
+        "w": 4,
+        "stats": [
+         "HP",
+         "魔"
+        ],
+        "classes": [
+         "战象兵"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 6,
+      "lvIfNoExam": 40,
+      "roll": 68.98,
+      "isLowRoll": false,
+      "ownedBestCls": "斗拳手",
+      "ownedBestPts": 5,
+      "ownedBestW": 15,
+      "ownedBestGains": [
+       "HP",
+       "速",
+       "防",
+       "魔防",
+       "幸"
+      ],
+      "bestAdvCls": "狙击手",
+      "bestAdvPts": 5,
+      "bestAdvW": 15,
+      "bestAdvDeltaW": 0,
+      "groups": [
+       {
+        "pts": 5,
+        "w": 15,
+        "stats": [
+         "HP",
+         "速",
+         "防",
+         "魔防",
+         "幸"
+        ],
+        "classes": [
+         "斗拳手",
+         "平民",
+         "弓箭手",
+         "狙击手",
+         "森林骑士",
+         "荣光骑士",
+         "先知",
+         "主教",
+         "神鸵兵",
+         "驭龙兵",
+         "游唱诗人",
+         "卫士",
+         "锻造师",
+         "游侠",
+         "舞者"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 13,
+        "stats": [
+         "HP",
+         "速",
+         "防",
+         "幸"
+        ],
+        "classes": [
+         "侍道",
+         "勇士"
+        ]
+       },
+       {
+        "pts": 3,
+        "w": 8,
+        "stats": [
+         "HP",
+         "防",
+         "幸"
+        ],
+        "classes": [
+         "巨型重甲兵",
+         "铁甲骑兵",
+         "战象兵"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 7,
+      "lvIfNoExam": 41,
+      "roll": 44.68,
+      "isLowRoll": false,
+      "ownedBestCls": "斗拳手",
+      "ownedBestPts": 4,
+      "ownedBestW": 11,
+      "ownedBestGains": [
+       "力",
+       "防",
+       "幸",
+       "魅"
+      ],
+      "bestAdvCls": "勇士",
+      "bestAdvPts": 5,
+      "bestAdvW": 14,
+      "bestAdvDeltaW": 3,
+      "groups": [
+       {
+        "pts": 5,
+        "w": 14,
+        "stats": [
+         "HP",
+         "力",
+         "防",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "勇士",
+         "战象兵"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 12,
+        "stats": [
+         "力",
+         "魔",
+         "防",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "游唱诗人"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 11,
+        "stats": [
+         "力",
+         "防",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "斗拳手",
+         "平民",
+         "弓箭手",
+         "侍道",
+         "狙击手",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "神鸵兵",
+         "驭龙兵",
+         "卫士",
+         "锻造师",
+         "铁甲骑兵",
+         "游侠",
+         "舞者"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 7,
+        "stats": [
+         "魔",
+         "防",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "先知",
+         "主教"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 8,
+      "lvIfNoExam": 42,
+      "roll": 90.9,
+      "isLowRoll": false,
+      "ownedBestCls": "斗拳手",
+      "ownedBestPts": 4,
+      "ownedBestW": 16,
+      "ownedBestGains": [
+       "HP",
+       "速",
+       "技",
+       "防"
+      ],
+      "bestAdvCls": "先知",
+      "bestAdvPts": 5,
+      "bestAdvW": 17,
+      "bestAdvDeltaW": 1,
+      "groups": [
+       {
+        "pts": 5,
+        "w": 17,
+        "stats": [
+         "HP",
+         "魔",
+         "速",
+         "技",
+         "防"
+        ],
+        "classes": [
+         "先知",
+         "神鸵兵"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 16,
+        "stats": [
+         "HP",
+         "速",
+         "技",
+         "防"
+        ],
+        "classes": [
+         "斗拳手",
+         "弓箭手",
+         "侍道",
+         "狙击手",
+         "森林骑士",
+         "驭龙兵",
+         "游侠",
+         "舞者"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 12,
+        "stats": [
+         "HP",
+         "魔",
+         "技",
+         "防"
+        ],
+        "classes": [
+         "主教",
+         "游唱诗人",
+         "锻造师"
+        ]
+       },
+       {
+        "pts": 3,
+        "w": 11,
+        "stats": [
+         "HP",
+         "技",
+         "防"
+        ],
+        "classes": [
+         "勇士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "卫士",
+         "铁甲骑兵",
+         "战象兵"
+        ]
+       },
+       {
+        "pts": 2,
+        "w": 8,
+        "stats": [
+         "技",
+         "防"
+        ],
+        "classes": [
+         "平民"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 9,
+      "lvIfNoExam": 43,
+      "roll": 99.26,
+      "isLowRoll": false,
+      "ownedBestCls": "斗拳手",
+      "ownedBestPts": 2,
+      "ownedBestW": 6,
+      "ownedBestGains": [
+       "技",
+       "魅"
+      ],
+      "bestAdvCls": "狙击手",
+      "bestAdvPts": 3,
+      "bestAdvW": 8,
+      "bestAdvDeltaW": 2,
+      "groups": [
+       {
+        "pts": 3,
+        "w": 8,
+        "stats": [
+         "技",
+         "魔防",
+         "魅"
+        ],
+        "classes": [
+         "狙击手",
+         "森林骑士",
+         "荣光骑士",
+         "先知",
+         "主教",
+         "神鸵兵",
+         "驭龙兵",
+         "游唱诗人",
+         "卫士",
+         "锻造师",
+         "游侠",
+         "舞者"
+        ]
+       },
+       {
+        "pts": 2,
+        "w": 6,
+        "stats": [
+         "技",
+         "魅"
+        ],
+        "classes": [
+         "斗拳手",
+         "平民",
+         "弓箭手",
+         "侍道",
+         "勇士",
+         "巨型重甲兵",
+         "铁甲骑兵",
+         "战象兵"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 10,
+      "lvIfNoExam": 44,
+      "roll": 64.37,
+      "isLowRoll": false,
+      "ownedBestCls": "斗拳手",
+      "ownedBestPts": 4,
+      "ownedBestW": 14,
+      "ownedBestGains": [
+       "速",
+       "技",
+       "防",
+       "魅"
+      ],
+      "bestAdvCls": "勇士",
+      "bestAdvPts": 5,
+      "bestAdvW": 19,
+      "bestAdvDeltaW": 5,
+      "groups": [
+       {
+        "pts": 5,
+        "w": 19,
+        "stats": [
+         "力",
+         "速",
+         "技",
+         "防",
+         "魅"
+        ],
+        "classes": [
+         "勇士"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 16,
+        "stats": [
+         "速",
+         "技",
+         "防",
+         "幸",
+         "魅"
+        ],
+        "classes": [
+         "主教",
+         "游唱诗人",
+         "游侠"
+        ]
+       },
+       {
+        "pts": 4,
+        "w": 14,
+        "stats": [
+         "速",
+         "技",
+         "防",
+         "魅"
+        ],
+        "classes": [
+         "斗拳手",
+         "平民",
+         "弓箭手",
+         "侍道",
+         "狙击手",
+         "森林骑士",
+         "巨型重甲兵",
+         "荣光骑士",
+         "先知",
+         "神鸵兵",
+         "驭龙兵",
+         "卫士",
+         "锻造师",
+         "铁甲骑兵",
+         "舞者",
+         "战象兵"
+        ]
+       }
+      ]
+     },
+     {
+      "step": 11,
+      "lvIfNoExam": 45,
+      "roll": 25.25,
+      "isLowRoll": false,
+      "ownedBestCls": "斗拳手",
+      "ownedBestPts": 7,
+      "ownedBestW": 25,
+      "ownedBestGains": [
+       "HP",
+       "力",
+       "速",
+       "技",
+       "防",
+       "魔防",
+       "幸"
+      ],
+      "bestAdvCls": "神鸵兵",
+      "bestAdvPts": 8,
+      "bestAdvW": 26,
+      "bestAdvDeltaW": 1,
+      "groups": [
+       {
+        "pts": 8,
+        "w": 26,
+        "stats": [
+         "HP",
+         "力",
+         "魔",
+         "速",
+         "技",
+         "防",
+         "魔防",
+         "幸"
+        ],
+        "classes": [
+         "神鸵兵"
+        ]
+       },
+       {
+        "pts": 7,
+        "w": 25,
+        "stats": [
+         "HP",
+         "力",
+         "速",
+         "技",
+         "防",
+         "魔防",
+         "幸"
+        ],
+        "classes": [
+         "斗拳手",
+         "弓箭手",
+         "狙击手",
+         "森林骑士",
+         "游侠",
+         "舞者"
+        ]
+       },
+       {
+        "pts": 6,
+        "w": 23,
+        "stats": [
+         "HP",
+         "力",
+         "速",
+         "技",
+         "防",
+         "幸"
+        ],
+        "classes": [
+         "侍道"
+        ]
+       },
+       {
+        "pts": 7,
+        "w": 21,
+        "stats": [
+         "HP",
+         "力",
+         "魔",
+         "技",
+         "防",
+         "魔防",
+         "幸"
+        ],
+        "classes": [
+         "先知",
+         "主教",
+         "游唱诗人",
+         "锻造师"
+        ]
+       },
+       {
+        "pts": 6,
+        "w": 20,
+        "stats": [
+         "HP",
+         "力",
+         "技",
+         "防",
+         "魔防",
+         "幸"
+        ],
+        "classes": [
+         "平民",
+         "荣光骑士",
+         "驭龙兵",
+         "卫士",
+         "战象兵"
+        ]
+       },
+       {
+        "pts": 5,
+        "w": 18,
+        "stats": [
+         "HP",
+         "力",
+         "技",
+         "防",
+         "幸"
+        ],
+        "classes": [
+         "勇士",
+         "巨型重甲兵",
+         "铁甲骑兵"
+        ]
+       }
+      ]
+     }
+    ],
+    "baselines": {
+     "noExam": {
+      "endLv": 46,
+      "seeds": 11,
+      "pts": 43,
+      "total": 145,
+      "wStat": 142,
+      "tg": 3,
+      "g": [
+       7,
+       4,
+       1,
+       7,
+       5,
+       7,
+       2,
+       5,
+       5
+      ]
+     },
+     "oneSkip": {
+      "endLv": 45,
+      "seeds": 11,
+      "skipStep": 3,
+      "skipLv": 37,
+      "skipRoll": 89.79,
+      "pts": 41,
+      "total": 141,
+      "wStat": 138,
+      "tg": 3,
+      "g": [
+       7,
+       4,
+       1,
+       7,
+       5,
+       6,
+       2,
+       5,
+       4
+      ],
+      "diffVsNoExam": {
+       "g": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "防-1 魅-1",
+       "pts": -2,
+       "w": -4,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 11,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 89.79,
+         "nonLevelLabel": "1跳(Lv45)",
+         "nonLevelLv": 37,
+         "nonLevelAction": "跳过",
+         "levelLabel": "0考(Lv46)",
+         "levelLv": 37,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "防",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "魔",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（1跳(Lv45) Lv37 跳过，判定 89.79%）：0考(Lv46) Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+        }
+       ]
+      }
+     }
+    },
+    "candidates": [
+     {
+      "cls": "勇士",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "斧术",
+       "格斗术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "任选其一 剑术 B 斧术 B 格斗术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [],
+      "trainRanks": 0,
+      "growth": [
+       20,
+       20,
+       -5,
+       0,
+       0,
+       5,
+       -5,
+       0,
+       5
+      ],
+      "growthTotal": 40,
+      "baseStatsDiff": "HP+4 力+4 速+1",
+      "baseStatsDiffVec": [
+       4,
+       4,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "斧命中+5",
+       "格斗命中+5"
+      ],
+      "mastery": "熟练之技",
+      "masteryEffect": "使用战技攻击时，命中+10。",
+      "potentialWins": [
+       {
+        "step": 4,
+        "lv": 38,
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 5,
+        "lv": 39,
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 7,
+        "lv": 41,
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 10,
+        "lv": 44,
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 45,
+       "total": 159,
+       "strictWins": [
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "勇士",
+         "deltaW": 8,
+         "deltaPts": 1,
+         "diffText": "力+1"
+        },
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "勇士",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "力+1"
+        },
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "勇士",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "HP+1"
+        },
+        {
+         "step": 10,
+         "lv": 43,
+         "cls": "勇士",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "力+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         3,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP+1 力+3",
+        "pts": 4,
+        "w": 18,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         1,
+         3,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "HP+1 力+3 防-1 魅-1",
+        "pts": 2,
+        "w": 14,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转勇士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 勇士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转勇士 Lv37 考 勇士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 45,
+       "total": 159,
+       "strictWins": [
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "勇士",
+         "deltaW": 8,
+         "deltaPts": 1,
+         "diffText": "力+1"
+        },
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "勇士",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "力+1"
+        },
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "勇士",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "HP+1"
+        },
+        {
+         "step": 10,
+         "lv": 43,
+         "cls": "勇士",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "力+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         3,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP+1 力+3",
+        "pts": 4,
+        "w": 18,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         1,
+         3,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "HP+1 力+3 防-1 魅-1",
+        "pts": 2,
+        "w": 14,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转勇士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 勇士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转勇士 Lv37 考 勇士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "游唱诗人",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "黑魔术",
+       "白魔术",
+       "马术"
+      ],
+      "renownReq": null,
+      "unlock": "篇 | 名声Lv.10时通关白发鬼的指导「来自白发鬼的委托」",
+      "unlockTag": "他线解锁（救世篇共通）",
+      "requirement": "主要 马术 D · 任选其一 白魔术 B 黑魔术 B · 推荐 Lv35",
+      "trainNeed": [
+       "马术 E→D（2 段）",
+       "白魔术 E→B（6 段）（任选一项）"
+      ],
+      "trainRanks": 8,
+      "growth": [
+       10,
+       0,
+       15,
+       0,
+       5,
+       5,
+       15,
+       15,
+       10
+      ],
+      "growthTotal": 75,
+      "baseStatsDiff": "魔+1 速+1 技+1 防+1 魔防+2 魅+3",
+      "baseStatsDiffVec": [
+       0,
+       0,
+       1,
+       1,
+       1,
+       1,
+       2,
+       0,
+       3
+      ],
+      "floorGains": [
+       "魔 11→12",
+       "魔防 7→12"
+      ],
+      "innate": [
+       "乘降术",
+       "魔法回复+5",
+       "魔法命中+3"
+      ],
+      "mastery": "勇气之咒歌",
+      "masteryEffect": "范围内友军技/速+2，持续至己方下次行动开始。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       },
+       {
+        "step": 2,
+        "lv": 36,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 7,
+        "lv": 41,
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       },
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 10,
+        "lv": 44,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "幸+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 50,
+       "total": 157,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "游唱诗人",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "游唱诗人",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        },
+        {
+         "step": 10,
+         "lv": 43,
+         "cls": "游唱诗人",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         2,
+         0,
+         0,
+         0,
+         6,
+         1,
+         0
+        ],
+        "statDiffText": "魔+2 魔防+6 幸+1",
+        "pts": 9,
+        "w": 16,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         2,
+         0,
+         0,
+         -1,
+         6,
+         1,
+         -1
+        ],
+        "statDiffText": "魔+2 防-1 魔防+6 幸+1 魅-1",
+        "pts": 7,
+        "w": 12,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转游唱诗人",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游唱诗人",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转游唱诗人 Lv37 考 游唱诗人，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 50,
+       "total": 157,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "游唱诗人",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "游唱诗人",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        },
+        {
+         "step": 10,
+         "lv": 43,
+         "cls": "游唱诗人",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         2,
+         0,
+         0,
+         0,
+         6,
+         1,
+         0
+        ],
+        "statDiffText": "魔+2 魔防+6 幸+1",
+        "pts": 9,
+        "w": 16,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         2,
+         0,
+         0,
+         -1,
+         6,
+         1,
+         -1
+        ],
+        "statDiffText": "魔+2 防-1 魔防+6 幸+1 魅-1",
+        "pts": 7,
+        "w": 12,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转游唱诗人",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游唱诗人",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转游唱诗人 Lv37 考 游唱诗人，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "主教",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "斧术",
+       "格斗术",
+       "黑魔术",
+       "白魔术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 白魔术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "白魔术 E→B（6 段）"
+      ],
+      "trainRanks": 6,
+      "growth": [
+       10,
+       -5,
+       15,
+       0,
+       5,
+       -10,
+       20,
+       20,
+       10
+      ],
+      "growthTotal": 65,
+      "baseStatsDiff": "HP+1 魔+3 速+1 魔防+5 幸+3 魅+3",
+      "baseStatsDiffVec": [
+       1,
+       0,
+       3,
+       1,
+       0,
+       0,
+       5,
+       3,
+       3
+      ],
+      "floorGains": [
+       "魔 11→12",
+       "魔防 7→12"
+      ],
+      "innate": [
+       "白魔术的探究",
+       "魔法回复+10"
+      ],
+      "mastery": "结界",
+      "masteryEffect": "令 1 名友军下次战斗中受到的伤害减半。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "魔+1 魔防+1"
+       },
+       {
+        "step": 2,
+        "lv": 36,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 10,
+        "lv": 44,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "幸+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 156,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "主教",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        },
+        {
+         "step": 10,
+         "lv": 43,
+         "cls": "主教",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         1,
+         0,
+         0,
+         0,
+         6,
+         1,
+         0
+        ],
+        "statDiffText": "魔+1 魔防+6 幸+1",
+        "pts": 8,
+        "w": 15,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         1,
+         0,
+         0,
+         -1,
+         6,
+         1,
+         -1
+        ],
+        "statDiffText": "魔+1 防-1 魔防+6 幸+1 魅-1",
+        "pts": 6,
+        "w": 11,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转主教",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 主教",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转主教 Lv37 考 主教，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 156,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "主教",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        },
+        {
+         "step": 10,
+         "lv": 43,
+         "cls": "主教",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         1,
+         0,
+         0,
+         0,
+         6,
+         1,
+         0
+        ],
+        "statDiffText": "魔+1 魔防+6 幸+1",
+        "pts": 8,
+        "w": 15,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         1,
+         0,
+         0,
+         -1,
+         6,
+         1,
+         -1
+        ],
+        "statDiffText": "魔+1 防-1 魔防+6 幸+1 魅-1",
+        "pts": 6,
+        "w": 11,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转主教",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 主教",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转主教 Lv37 考 主教，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "驭龙兵",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "飞行术"
+      ],
+      "renownReq": null,
+      "unlock": "凯伊篇：通关欧若拉的指导「来自母亲的特别委托」（名声Lv8）；赛奥朵拉篇：战备增强「海星石」与「里尔鱼」（各缴纳35个）两项都通关（只交里尔鱼不够，网友实机反馈）",
+      "unlockTag": "他线解锁（救世篇共通）",
+      "requirement": "主要 飞行术 C · 任选其一 斧术 B 枪术 B · 推荐 Lv35",
+      "trainNeed": [
+       "飞行术 E→C（4 段）",
+       "斧术 D→B（4 段）（任选一项）"
+      ],
+      "trainRanks": 8,
+      "growth": [
+       15,
+       5,
+       0,
+       5,
+       0,
+       10,
+       10,
+       10,
+       5
+      ],
+      "growthTotal": 60,
+      "baseStatsDiff": "HP+2 力+1 速+3 技+1 防+1",
+      "baseStatsDiffVec": [
+       2,
+       1,
+       0,
+       3,
+       1,
+       1,
+       0,
+       0,
+       0
+      ],
+      "floorGains": [
+       "魔防 7→12"
+      ],
+      "innate": [
+       "乘降术",
+       "战技装备+1"
+      ],
+      "mastery": "突破围城",
+      "masteryEffect": "敌方处于有利地形时，战斗中命中 +20。",
+      "potentialWins": [
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 47,
+       "total": 153,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "驭龙兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         6,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+6",
+        "pts": 6,
+        "w": 12,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         6,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+6 魅-1",
+        "pts": 4,
+        "w": 8,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转驭龙兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 驭龙兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转驭龙兵 Lv37 考 驭龙兵，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 47,
+       "total": 153,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "驭龙兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         6,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+6",
+        "pts": 6,
+        "w": 12,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         6,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+6 魅-1",
+        "pts": 4,
+        "w": 8,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转驭龙兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 驭龙兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转驭龙兵 Lv37 考 驭龙兵，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "先知",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "格斗术",
+       "黑魔术",
+       "白魔术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 黑魔术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "黑魔术 E→B（6 段）"
+      ],
+      "trainRanks": 6,
+      "growth": [
+       10,
+       -5,
+       20,
+       5,
+       15,
+       -10,
+       15,
+       10,
+       0
+      ],
+      "growthTotal": 60,
+      "baseStatsDiff": "HP+1 魔+4 速+3 技+4 魔防+4 魅-1",
+      "baseStatsDiffVec": [
+       1,
+       0,
+       4,
+       3,
+       4,
+       0,
+       4,
+       0,
+       -1
+      ],
+      "floorGains": [
+       "魔 11→13",
+       "魔防 7→10"
+      ],
+      "innate": [
+       "黑魔术的探究",
+       "魔法命中+5"
+      ],
+      "mastery": "速度咒缚",
+      "masteryEffect": "相邻敌人速-3。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       },
+       {
+        "step": 2,
+        "lv": 36,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 3,
+        "lv": 37,
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       },
+       {
+        "step": 8,
+        "lv": 42,
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       },
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 48,
+       "total": 152,
+       "strictWins": [
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "先知",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "先知",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         3,
+         0,
+         0,
+         0,
+         4,
+         0,
+         0
+        ],
+        "statDiffText": "魔+3 魔防+4",
+        "pts": 7,
+        "w": 11,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         3,
+         0,
+         0,
+         -1,
+         4,
+         0,
+         -1
+        ],
+        "statDiffText": "魔+3 防-1 魔防+4 魅-1",
+        "pts": 5,
+        "w": 7,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转先知",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 先知",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转先知 Lv37 考 先知，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 48,
+       "total": 152,
+       "strictWins": [
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "先知",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "先知",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         3,
+         0,
+         0,
+         0,
+         4,
+         0,
+         0
+        ],
+        "statDiffText": "魔+3 魔防+4",
+        "pts": 7,
+        "w": 11,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         3,
+         0,
+         0,
+         -1,
+         4,
+         0,
+         -1
+        ],
+        "statDiffText": "魔+3 防-1 魔防+4 魅-1",
+        "pts": 5,
+        "w": 7,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转先知",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 先知",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转先知 Lv37 考 先知，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "神鸵兵",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "黑魔术",
+       "马术",
+       "飞行术"
+      ],
+      "renownReq": null,
+      "unlock": "在凯伊篇中通关卡司托尔的指导",
+      "unlockTag": "他线解锁（救世篇共通）",
+      "requirement": "主要 马术 D 黑魔术 B · 推荐 Lv35",
+      "trainNeed": [
+       "马术 E→D（2 段）",
+       "黑魔术 E→B（6 段）"
+      ],
+      "trainRanks": 8,
+      "growth": [
+       15,
+       0,
+       10,
+       10,
+       5,
+       10,
+       10,
+       5,
+       5
+      ],
+      "growthTotal": 70,
+      "baseStatsDiff": "HP+2 魔+1 速+3 防+1 魔防+2",
+      "baseStatsDiffVec": [
+       2,
+       0,
+       1,
+       3,
+       0,
+       1,
+       2,
+       0,
+       0
+      ],
+      "floorGains": [
+       "魔防 7→8"
+      ],
+      "innate": [
+       "乘降术",
+       "黑魔术的探究",
+       "战技装备+1"
+      ],
+      "mastery": "驰骋",
+      "masteryEffect": "击败敌人后，移动力+1，持续至下回合结束（上限 +3）。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       },
+       {
+        "step": 8,
+        "lv": 42,
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       },
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 11,
+        "lv": 45,
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 45,
+       "total": 147,
+       "strictWins": [
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "神鸵兵",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "神鸵兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        },
+        {
+         "step": 11,
+         "lv": 44,
+         "cls": "神鸵兵",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         2,
+         0,
+         0,
+         0,
+         2,
+         0,
+         0
+        ],
+        "statDiffText": "魔+2 魔防+2",
+        "pts": 4,
+        "w": 6,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         2,
+         0,
+         0,
+         -1,
+         2,
+         0,
+         -1
+        ],
+        "statDiffText": "魔+2 防-1 魔防+2 魅-1",
+        "pts": 2,
+        "w": 2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转神鸵兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 神鸵兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转神鸵兵 Lv37 考 神鸵兵，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 45,
+       "total": 147,
+       "strictWins": [
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "神鸵兵",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "神鸵兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        },
+        {
+         "step": 11,
+         "lv": 44,
+         "cls": "神鸵兵",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         2,
+         0,
+         0,
+         0,
+         2,
+         0,
+         0
+        ],
+        "statDiffText": "魔+2 魔防+2",
+        "pts": 4,
+        "w": 6,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         2,
+         0,
+         0,
+         -1,
+         2,
+         0,
+         -1
+        ],
+        "statDiffText": "魔+2 防-1 魔防+2 魅-1",
+        "pts": 2,
+        "w": 2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转神鸵兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 神鸵兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转神鸵兵 Lv37 考 神鸵兵，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "游侠",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "箭术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "迪托利希篇：通关名声 LV10 的挑战书「寻求挑战者！必灭的奥科」 / 蕾达篇：酒馆表演「我想制作并推出新商品4」后解锁",
+      "unlockTag": "迪线名声Lv10挑战解锁",
+      "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "剑术 D→B（4 段）（任选一项）"
+      ],
+      "trainRanks": 4,
+      "growth": [
+       10,
+       5,
+       0,
+       15,
+       15,
+       0,
+       10,
+       15,
+       0
+      ],
+      "growthTotal": 70,
+      "baseStatsDiff": "HP+1 速+7 技+4 魔防+1 幸+1 魅-1",
+      "baseStatsDiffVec": [
+       1,
+       0,
+       0,
+       7,
+       4,
+       0,
+       1,
+       1,
+       -1
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "开锁",
+       "上级探索术"
+      ],
+      "mastery": "反击射击",
+      "masteryEffect": "装备弓时可反击相邻敌人（近距离反击，触发率 50%）。",
+      "potentialWins": [
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 10,
+        "lv": 44,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "幸+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 43,
+       "total": 145,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "游侠",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        },
+        {
+         "step": 10,
+         "lv": 43,
+         "cls": "游侠",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "魔防+1 幸+1",
+        "pts": 2,
+        "w": 4,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         1,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+1 幸+1 魅-1",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转游侠",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游侠",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转游侠 Lv37 考 游侠，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 43,
+       "total": 145,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "游侠",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        },
+        {
+         "step": 10,
+         "lv": 43,
+         "cls": "游侠",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "魔防+1 幸+1",
+        "pts": 2,
+        "w": 4,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         1,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+1 幸+1 魅-1",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转游侠",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游侠",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转游侠 Lv37 考 游侠，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "卫士",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "枪术",
+       "白魔术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "迪托利希篇：通关「寻求挑战者！飞枪伊尔·伊拉」",
+      "unlockTag": "迪线挑战已解锁 ✓（名声8转）",
+      "requirement": "主要 枪术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "枪术 E→B（6 段）"
+      ],
+      "trainRanks": 6,
+      "growth": [
+       10,
+       10,
+       0,
+       0,
+       5,
+       10,
+       15,
+       5,
+       5
+      ],
+      "growthTotal": 60,
+      "baseStatsDiff": "HP+3 力+1 速+1 防+3 魔防+4",
+      "baseStatsDiffVec": [
+       3,
+       1,
+       0,
+       1,
+       0,
+       3,
+       4,
+       0,
+       0
+      ],
+      "floorGains": [
+       "魔防 7→8"
+      ],
+      "innate": [
+       "战技装备+2",
+       "魔法回复+10"
+      ],
+      "mastery": "绷紧神经",
+      "masteryEffect": "击败敌人后，物防减伤+3，持续至己方下次行动开始。",
+      "potentialWins": [
+       {
+        "step": 2,
+        "lv": 36,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 43,
+       "total": 145,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "卫士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         2,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+2",
+        "pts": 2,
+        "w": 4,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         2,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+2 魅-1",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转卫士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 卫士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转卫士 Lv37 考 卫士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 43,
+       "total": 145,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "卫士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         2,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+2",
+        "pts": 2,
+        "w": 4,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         2,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+2 魅-1",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转卫士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 卫士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转卫士 Lv37 考 卫士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "战象兵",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "马术"
+      ],
+      "renownReq": null,
+      "unlock": "通关救世篇第1区分后解锁",
+      "unlockTag": "救世篇解锁",
+      "requirement": "主要 马术 C · 推荐 Lv35",
+      "trainNeed": [
+       "马术 E→C（4 段）"
+      ],
+      "trainRanks": 4,
+      "growth": [
+       20,
+       10,
+       -5,
+       -10,
+       20,
+       15,
+       -5,
+       5,
+       10
+      ],
+      "growthTotal": 60,
+      "baseStatsDiff": "HP+10 力+2 速-5 技+3 防+7 魅+3",
+      "baseStatsDiffVec": [
+       10,
+       2,
+       0,
+       -5,
+       3,
+       7,
+       0,
+       0,
+       3
+      ],
+      "floorGains": [],
+      "innate": [
+       "战象装甲",
+       "战象兵的战术",
+       "战象兵之道"
+      ],
+      "mastery": "战象旗手",
+      "masteryEffect": "自身为战象骑乘职业时，命中+10。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 2,
+        "lv": 36,
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 7,
+        "lv": 41,
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 144,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "战象兵",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "HP+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP+1",
+        "pts": 1,
+        "w": 3,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "HP+1 防-1 魅-1",
+        "pts": -1,
+        "w": -1,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转战象兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 战象兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转战象兵 Lv37 考 战象兵，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 144,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "战象兵",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "HP+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP+1",
+        "pts": 1,
+        "w": 3,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "HP+1 防-1 魅-1",
+        "pts": -1,
+        "w": -1,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转战象兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 战象兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转战象兵 Lv37 考 战象兵，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "巨型重甲兵",
+      "tier": "上级",
+      "move": 4,
+      "usableSkills": [
+       "枪术",
+       "斧术",
+       "步兵术",
+       "重装术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 重装术 D · 任选其一 枪术 B 斧术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "重装术 E→D（2 段）",
+       "斧术 D→B（4 段）（任选一项）"
+      ],
+      "trainRanks": 6,
+      "growth": [
+       15,
+       15,
+       -5,
+       -10,
+       5,
+       30,
+       -10,
+       0,
+       5
+      ],
+      "growthTotal": 45,
+      "baseStatsDiff": "HP+5 力+3 速-5 防+9 魔防-1",
+      "baseStatsDiffVec": [
+       5,
+       3,
+       0,
+       -5,
+       0,
+       9,
+       -1,
+       0,
+       0
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "后攻防守+5"
+      ],
+      "mastery": "集中反击",
+      "masteryEffect": "敌方先攻时，战斗中自身命中+10。",
+      "potentialWins": [
+       {
+        "step": 4,
+        "lv": 38,
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 144,
+       "strictWins": [
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "巨型重甲兵",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        },
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "巨型重甲兵",
+         "deltaW": 3,
+         "deltaPts": 0,
+         "diffText": "力+1 速-1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         1,
+         0,
+         -1,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "力+1 速-1 防+1",
+        "pts": 1,
+        "w": 3,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         1,
+         0,
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "力+1 速-1 魅-1",
+        "pts": -1,
+        "w": -1,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转巨型重甲兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 巨型重甲兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转巨型重甲兵 Lv37 考 巨型重甲兵，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 144,
+       "strictWins": [
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "巨型重甲兵",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        },
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "巨型重甲兵",
+         "deltaW": 3,
+         "deltaPts": 0,
+         "diffText": "力+1 速-1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         1,
+         0,
+         -1,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "力+1 速-1 防+1",
+        "pts": 1,
+        "w": 3,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         1,
+         0,
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "力+1 速-1 魅-1",
+        "pts": -1,
+        "w": -1,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转巨型重甲兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 巨型重甲兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转巨型重甲兵 Lv37 考 巨型重甲兵，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "锻造师",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "斧术",
+       "黑魔术",
+       "步兵术"
+      ],
+      "renownReq": null,
+      "unlock": "进行战技强化10次以上",
+      "unlockTag": "战技强化10次即开",
+      "requirement": "主要 黑魔术 D 斧术 C · 推荐 Lv35",
+      "trainNeed": [
+       "黑魔术 E→D（2 段）",
+       "斧术 D→C（2 段）"
+      ],
+      "trainRanks": 4,
+      "growth": [
+       15,
+       10,
+       10,
+       0,
+       5,
+       10,
+       10,
+       0,
+       5
+      ],
+      "growthTotal": 65,
+      "baseStatsDiff": "HP+5 力+1 魔+1 速+1 防+3 魔防+1",
+      "baseStatsDiffVec": [
+       5,
+       1,
+       1,
+       1,
+       0,
+       3,
+       1,
+       0,
+       0
+      ],
+      "floorGains": [],
+      "innate": [
+       "黑魔术的探究",
+       "斧命中+5"
+      ],
+      "mastery": "即席修理",
+      "masteryEffect": "使用战技时，武器耐久消耗归 0（触发率 10%）。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       },
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 143,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "锻造师",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+1 魅-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转锻造师",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 锻造师",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转锻造师 Lv37 考 锻造师，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 143,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "锻造师",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+1 魅-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转锻造师",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 锻造师",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转锻造师 Lv37 考 锻造师，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "舞者",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "箭术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "蕾达篇：通关支线任务「舞者的继承人」（第 1 部第 9 章起）；救世篇中全员解锁",
+      "unlockTag": "救世篇全员解锁（蕾达篇Ch9起）",
+      "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "剑术 D→B（4 段）（任选一项）"
+      ],
+      "trainRanks": 4,
+      "growth": [
+       15,
+       5,
+       0,
+       25,
+       10,
+       0,
+       5,
+       10,
+       20
+      ],
+      "growthTotal": 90,
+      "baseStatsDiff": "HP+4 速+9 技+5 魅+5",
+      "baseStatsDiffVec": [
+       4,
+       0,
+       0,
+       9,
+       5,
+       0,
+       0,
+       0,
+       5
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "跳舞"
+      ],
+      "mastery": "特别舞蹈",
+      "masteryEffect": "使用「舞蹈」时，目标友军本回合技/速+3。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 143,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "舞者",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+1 魅-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转舞者",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 舞者",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转舞者 Lv37 考 舞者，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 143,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "舞者",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+1 魅-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转舞者",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 舞者",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转舞者 Lv37 考 舞者，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "狙击手",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "箭术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 箭术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "箭术 E+→B（5 段）"
+      ],
+      "trainRanks": 5,
+      "growth": [
+       10,
+       5,
+       0,
+       10,
+       20,
+       5,
+       5,
+       5,
+       5
+      ],
+      "growthTotal": 65,
+      "baseStatsDiff": "HP+1 速+5 技+5",
+      "baseStatsDiffVec": [
+       1,
+       0,
+       0,
+       5,
+       5,
+       0,
+       0,
+       0,
+       0
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "弓命中+10"
+      ],
+      "mastery": "射击专家",
+      "masteryEffect": "装备弓时，命中+15。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 2,
+        "lv": 36,
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 143,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "狙击手",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+1 魅-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转狙击手",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 狙击手",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转狙击手 Lv37 考 狙击手，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 143,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "狙击手",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+1 魅-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转狙击手",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 狙击手",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转狙击手 Lv37 考 狙击手，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "森林骑士",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "箭术",
+       "马术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 马术 D 箭术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "马术 E→D（2 段）",
+       "箭术 E+→B（5 段）"
+      ],
+      "trainRanks": 7,
+      "growth": [
+       10,
+       5,
+       0,
+       10,
+       10,
+       5,
+       5,
+       5,
+       5
+      ],
+      "growthTotal": 55,
+      "baseStatsDiff": "HP+1 速+5 技+2 防+1",
+      "baseStatsDiffVec": [
+       1,
+       0,
+       0,
+       5,
+       2,
+       1,
+       0,
+       0,
+       0
+      ],
+      "floorGains": [],
+      "innate": [
+       "乘降术",
+       "战技装备+1",
+       "弓命中+5"
+      ],
+      "mastery": "猎人之眼",
+      "masteryEffect": "装备弓时，追击攻击+3。",
+      "potentialWins": [
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 143,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "森林骑士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+1 魅-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转森林骑士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 森林骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转森林骑士 Lv37 考 森林骑士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 143,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "森林骑士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+1 魅-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转森林骑士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 森林骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转森林骑士 Lv37 考 森林骑士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "荣光骑士",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "马术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 马术 C · 任选其一 剑术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "马术 E→C（4 段）",
+       "剑术 D→B（4 段）（任选一项）"
+      ],
+      "trainRanks": 8,
+      "growth": [
+       10,
+       10,
+       -5,
+       0,
+       0,
+       5,
+       10,
+       5,
+       10
+      ],
+      "growthTotal": 45,
+      "baseStatsDiff": "HP+3 速+1 防+1 魅+3",
+      "baseStatsDiffVec": [
+       3,
+       0,
+       0,
+       1,
+       0,
+       1,
+       0,
+       0,
+       3
+      ],
+      "floorGains": [],
+      "innate": [
+       "乘降术",
+       "战技装备+2"
+      ],
+      "mastery": "圣盾",
+      "masteryEffect": "受到魔法攻击时伤害减半（触发率 20%）。",
+      "potentialWins": [
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 143,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "荣光骑士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+1 魅-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转荣光骑士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 荣光骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转荣光骑士 Lv37 考 荣光骑士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 143,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "荣光骑士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魔防+1 魅-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转荣光骑士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 荣光骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转荣光骑士 Lv37 考 荣光骑士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "侍道",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 即开",
+      "requirement": "主要 剑术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "剑术 D→B（4 段）"
+      ],
+      "trainRanks": 4,
+      "growth": [
+       10,
+       5,
+       0,
+       15,
+       10,
+       0,
+       -5,
+       5,
+       5
+      ],
+      "growthTotal": 45,
+      "baseStatsDiff": "HP+3 速+7 技+3",
+      "baseStatsDiffVec": [
+       3,
+       0,
+       0,
+       7,
+       3,
+       0,
+       0,
+       0,
+       0
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "剑必杀+5"
+      ],
+      "mastery": "残心",
+      "masteryEffect": "以必杀击败敌人后，自身恢复少量 HP。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 41,
+       "total": 141,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魅-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转侍道",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 侍道",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转侍道 Lv37 考 侍道，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 41,
+       "total": 141,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "防-1 魅-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转侍道",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 侍道",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转侍道 Lv37 考 侍道，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "铁甲骑兵",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "马术",
+       "重装术"
+      ],
+      "renownReq": 8,
+      "unlock": "赛奥朵拉篇：完成第8章开始前的全部战备强化",
+      "unlockTag": "他线解锁（救世篇共通）",
+      "requirement": "主要 重装术 E+ 马术 D · 任选其一 斧术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "重装术 E→E+（1 段）",
+       "马术 E→D（2 段）",
+       "斧术 D→B（4 段）（任选一项）"
+      ],
+      "trainRanks": 7,
+      "growth": [
+       15,
+       15,
+       -5,
+       -10,
+       0,
+       10,
+       -5,
+       0,
+       5
+      ],
+      "growthTotal": 25,
+      "baseStatsDiff": "HP+5 力+2 速-1 防+5",
+      "baseStatsDiffVec": [
+       5,
+       2,
+       0,
+       -1,
+       0,
+       5,
+       0,
+       0,
+       0
+      ],
+      "floorGains": [],
+      "innate": [
+       "乘降术",
+       "战技装备+1",
+       "后攻防守+3"
+      ],
+      "mastery": "大盾",
+      "masteryEffect": "受到物理攻击时伤害减半（触发率 20%）。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 41,
+       "total": 141,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "铁甲骑兵",
+         "deltaW": 3,
+         "deltaPts": 0,
+         "diffText": "力+1 速-1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         1,
+         0,
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "力+1 速-1",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         1,
+         0,
+         -1,
+         0,
+         -1,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "力+1 速-1 防-1 魅-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转铁甲骑兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 铁甲骑兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转铁甲骑兵 Lv37 考 铁甲骑兵，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 89.79,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 41,
+       "total": 141,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "铁甲骑兵",
+         "deltaW": 3,
+         "deltaPts": 0,
+         "diffText": "力+1 速-1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         1,
+         0,
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "力+1 速-1",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         1,
+         0,
+         -1,
+         0,
+         -1,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "力+1 速-1 防-1 魅-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 89.79,
+          "nonLevelLabel": "转铁甲骑兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 铁甲骑兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "斗拳手",
+          "levelStats": [
+           "防",
+           "魅"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗拳手",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 5,
+           "stats": [
+            "魔",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "先知"
+           ]
+          },
+          "line": "第 3 颗乱数（转铁甲骑兵 Lv37 考 铁甲骑兵，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "topPairs": [
+     {
+      "first": "勇士",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 89.79,
+      "second": "游唱诗人",
+      "secondStep": 9,
+      "secondLv": 42,
+      "secondRoll": 99.26,
+      "endLv": 45,
+      "pts": 52,
+      "total": 181,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "勇士",
+        "deltaW": 8,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "勇士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "勇士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        1,
+        3,
+        0,
+        0,
+        -1,
+        0,
+        4,
+        0,
+        -1
+       ],
+       "statDiffText": "HP+1 力+3 技-1 魔防+4 魅-1",
+       "pts": 6,
+       "w": 23,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 9,
+         "roll": 99.26,
+         "nonLevelLabel": "勇士+游唱诗人",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 游唱诗人",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 42,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "技",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 6,
+          "stats": [
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 9 颗乱数（勇士+游唱诗人 Lv42 考 游唱诗人，判定 99.26%）：1跳不转上级 Lv42 用 斗拳手 升级涨 技 魅（2点/6分）；已有最佳 斗拳手/平民/弓箭手（2点/6分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        1,
+        3,
+        0,
+        0,
+        -1,
+        -1,
+        4,
+        0,
+        -2
+       ],
+       "statDiffText": "HP+1 力+3 技-1 防-1 魔防+4 魅-2",
+       "pts": 4,
+       "w": 19,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 89.79,
+         "nonLevelLabel": "勇士+游唱诗人",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "防",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "魔",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（勇士+游唱诗人 Lv37 考 勇士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+        },
+        {
+         "step": 9,
+         "roll": 99.26,
+         "nonLevelLabel": "勇士+游唱诗人",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 游唱诗人",
+         "levelLabel": "0考不转上级",
+         "levelLv": 43,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "技",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 6,
+          "stats": [
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 9 颗乱数（勇士+游唱诗人 Lv42 考 游唱诗人，判定 99.26%）：0考不转上级 Lv43 用 斗拳手 升级涨 技 魅（2点/6分）；已有最佳 斗拳手/平民/弓箭手（2点/6分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "勇士",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 89.79,
+      "second": "主教",
+      "secondStep": 9,
+      "secondLv": 42,
+      "secondRoll": 99.26,
+      "endLv": 45,
+      "pts": 52,
+      "total": 181,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "勇士",
+        "deltaW": 8,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "勇士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "勇士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        1,
+        3,
+        0,
+        0,
+        -1,
+        0,
+        4,
+        0,
+        -1
+       ],
+       "statDiffText": "HP+1 力+3 技-1 魔防+4 魅-1",
+       "pts": 6,
+       "w": 23,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 9,
+         "roll": 99.26,
+         "nonLevelLabel": "勇士+主教",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 主教",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 42,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "技",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 6,
+          "stats": [
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 9 颗乱数（勇士+主教 Lv42 考 主教，判定 99.26%）：1跳不转上级 Lv42 用 斗拳手 升级涨 技 魅（2点/6分）；已有最佳 斗拳手/平民/弓箭手（2点/6分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        1,
+        3,
+        0,
+        0,
+        -1,
+        -1,
+        4,
+        0,
+        -2
+       ],
+       "statDiffText": "HP+1 力+3 技-1 防-1 魔防+4 魅-2",
+       "pts": 4,
+       "w": 19,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 89.79,
+         "nonLevelLabel": "勇士+主教",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "防",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "魔",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（勇士+主教 Lv37 考 勇士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+        },
+        {
+         "step": 9,
+         "roll": 99.26,
+         "nonLevelLabel": "勇士+主教",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 主教",
+         "levelLabel": "0考不转上级",
+         "levelLv": 43,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "技",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 6,
+          "stats": [
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 9 颗乱数（勇士+主教 Lv42 考 主教，判定 99.26%）：0考不转上级 Lv43 用 斗拳手 升级涨 技 魅（2点/6分）；已有最佳 斗拳手/平民/弓箭手（2点/6分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "勇士",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 89.79,
+      "second": "先知",
+      "secondStep": 9,
+      "secondLv": 42,
+      "secondRoll": 99.26,
+      "endLv": 45,
+      "pts": 51,
+      "total": 178,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "勇士",
+        "deltaW": 8,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "勇士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "勇士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        1,
+        3,
+        1,
+        0,
+        -1,
+        0,
+        2,
+        0,
+        -1
+       ],
+       "statDiffText": "HP+1 力+3 魔+1 技-1 魔防+2 魅-1",
+       "pts": 5,
+       "w": 20,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 9,
+         "roll": 99.26,
+         "nonLevelLabel": "勇士+先知",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 42,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "技",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 6,
+          "stats": [
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 9 颗乱数（勇士+先知 Lv42 考 先知，判定 99.26%）：1跳不转上级 Lv42 用 斗拳手 升级涨 技 魅（2点/6分）；已有最佳 斗拳手/平民/弓箭手（2点/6分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        1,
+        3,
+        1,
+        0,
+        -1,
+        -1,
+        2,
+        0,
+        -2
+       ],
+       "statDiffText": "HP+1 力+3 魔+1 技-1 防-1 魔防+2 魅-2",
+       "pts": 3,
+       "w": 16,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 89.79,
+         "nonLevelLabel": "勇士+先知",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "防",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "魔",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（勇士+先知 Lv37 考 勇士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+        },
+        {
+         "step": 9,
+         "roll": 99.26,
+         "nonLevelLabel": "勇士+先知",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "0考不转上级",
+         "levelLv": 43,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "技",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 6,
+          "stats": [
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 9 颗乱数（勇士+先知 Lv42 考 先知，判定 99.26%）：0考不转上级 Lv43 用 斗拳手 升级涨 技 魅（2点/6分）；已有最佳 斗拳手/平民/弓箭手（2点/6分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "勇士",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 89.79,
+      "second": "神鸵兵",
+      "secondStep": 9,
+      "secondLv": 42,
+      "secondRoll": 99.26,
+      "endLv": 45,
+      "pts": 49,
+      "total": 174,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "勇士",
+        "deltaW": 8,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "勇士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "勇士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 11,
+        "lv": 43,
+        "cls": "神鸵兵",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        1,
+        3,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP+1 力+3 魔+1 技-1 魅-1",
+       "pts": 3,
+       "w": 16,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 9,
+         "roll": 99.26,
+         "nonLevelLabel": "勇士+神鸵兵",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 神鸵兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 42,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "技",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 6,
+          "stats": [
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 9 颗乱数（勇士+神鸵兵 Lv42 考 神鸵兵，判定 99.26%）：1跳不转上级 Lv42 用 斗拳手 升级涨 技 魅（2点/6分）；已有最佳 斗拳手/平民/弓箭手（2点/6分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        1,
+        3,
+        1,
+        0,
+        -1,
+        -1,
+        0,
+        0,
+        -2
+       ],
+       "statDiffText": "HP+1 力+3 魔+1 技-1 防-1 魅-2",
+       "pts": 1,
+       "w": 12,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 89.79,
+         "nonLevelLabel": "勇士+神鸵兵",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "防",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "魔",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（勇士+神鸵兵 Lv37 考 勇士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+        },
+        {
+         "step": 9,
+         "roll": 99.26,
+         "nonLevelLabel": "勇士+神鸵兵",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 神鸵兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 43,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "技",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 6,
+          "stats": [
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 9 颗乱数（勇士+神鸵兵 Lv42 考 神鸵兵，判定 99.26%）：0考不转上级 Lv43 用 斗拳手 升级涨 技 魅（2点/6分）；已有最佳 斗拳手/平民/弓箭手（2点/6分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "勇士",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 89.79,
+      "second": "游侠",
+      "secondStep": 9,
+      "secondLv": 42,
+      "secondRoll": 99.26,
+      "endLv": 45,
+      "pts": 48,
+      "total": 173,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "勇士",
+        "deltaW": 8,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "勇士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "勇士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        1,
+        3,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP+1 力+3 技-1 魅-1",
+       "pts": 2,
+       "w": 15,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 9,
+         "roll": 99.26,
+         "nonLevelLabel": "勇士+游侠",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 42,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "技",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 6,
+          "stats": [
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 9 颗乱数（勇士+游侠 Lv42 考 游侠，判定 99.26%）：1跳不转上级 Lv42 用 斗拳手 升级涨 技 魅（2点/6分）；已有最佳 斗拳手/平民/弓箭手（2点/6分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        1,
+        3,
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        0,
+        -2
+       ],
+       "statDiffText": "HP+1 力+3 技-1 防-1 魅-2",
+       "pts": 0,
+       "w": 11,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 89.79,
+         "nonLevelLabel": "勇士+游侠",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "防",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "魔",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（勇士+游侠 Lv37 考 勇士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+        },
+        {
+         "step": 9,
+         "roll": 99.26,
+         "nonLevelLabel": "勇士+游侠",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "0考不转上级",
+         "levelLv": 43,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "技",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 6,
+          "stats": [
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 9 颗乱数（勇士+游侠 Lv42 考 游侠，判定 99.26%）：0考不转上级 Lv43 用 斗拳手 升级涨 技 魅（2点/6分）；已有最佳 斗拳手/平民/弓箭手（2点/6分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "勇士",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 89.79,
+      "second": "卫士",
+      "secondStep": 9,
+      "secondLv": 42,
+      "secondRoll": 99.26,
+      "endLv": 45,
+      "pts": 48,
+      "total": 173,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "勇士",
+        "deltaW": 8,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "勇士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "勇士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        1,
+        3,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP+1 力+3 技-1 魅-1",
+       "pts": 2,
+       "w": 15,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 9,
+         "roll": 99.26,
+         "nonLevelLabel": "勇士+卫士",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 卫士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 42,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "技",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 6,
+          "stats": [
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 9 颗乱数（勇士+卫士 Lv42 考 卫士，判定 99.26%）：1跳不转上级 Lv42 用 斗拳手 升级涨 技 魅（2点/6分）；已有最佳 斗拳手/平民/弓箭手（2点/6分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        1,
+        3,
+        0,
+        0,
+        -1,
+        -1,
+        0,
+        0,
+        -2
+       ],
+       "statDiffText": "HP+1 力+3 技-1 防-1 魅-2",
+       "pts": 0,
+       "w": 11,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 89.79,
+         "nonLevelLabel": "勇士+卫士",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "防",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "魔",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "先知"
+          ]
+         },
+         "line": "第 3 颗乱数（勇士+卫士 Lv37 考 勇士，判定 89.79%）：0考不转上级 Lv37 用 斗拳手 升级涨 防 魅（2点/4分）；已有最佳 斗拳手/平民/弓箭手（2点/4分）"
+        },
+        {
+         "step": 9,
+         "roll": 99.26,
+         "nonLevelLabel": "勇士+卫士",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 卫士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 43,
+         "levelClass": "斗拳手",
+         "levelStats": [
+          "技",
+          "魅"
+         ],
+         "levelPts": 2,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 6,
+          "stats": [
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "斗拳手",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "森林骑士",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 9 颗乱数（勇士+卫士 Lv42 考 卫士，判定 99.26%）：0考不转上级 Lv43 用 斗拳手 升级涨 技 魅（2点/6分）；已有最佳 斗拳手/平民/弓箭手（2点/6分）"
+        }
+       ]
+      }
+     }
+    ],
+    "superPreview": [
+     {
+      "cls": "战斗将领",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "斧术",
+       "格斗术",
+       "步兵术"
+      ],
+      "unlock": "通关救世篇第1区分后解锁",
+      "requirement": "任选其一 格斗术 A 斧术 A 剑术 A · 推荐 Lv45",
+      "trainNeed": [
+       "格斗术 B→A（2 段）（任选一项）"
+      ],
+      "trainRanks": 2,
+      "baseStatsDiff": "HP+13 力+6 速+2 防+4",
+      "innate": [
+       "战技装备+3",
+       "斧命中+7",
+       "格斗命中+7"
+      ],
+      "mastery": "战鬼一击",
+      "masteryEffect": "造成 1.5 倍伤害。"
+     },
+     {
+      "cls": "武僧",
+      "move": 5,
+      "usableSkills": [
+       "格斗术",
+       "白魔术",
+       "步兵术"
+      ],
+      "unlock": "通关救世篇第2区分剩余1回合时发生的支线任务",
+      "requirement": "主要 白魔术 D 格斗术 B · 推荐 Lv45",
+      "trainNeed": [
+       "白魔术 E→D（2 段）"
+      ],
+      "trainRanks": 2,
+      "baseStatsDiff": "HP+5 力+2 速+5 技+2 防+2 魔防+4",
+      "innate": [
+       "战技装备+3",
+       "白魔术的探究",
+       "格斗回避+7"
+      ],
+      "mastery": "强打&治愈",
+      "masteryEffect": "攻击后仍可使用辅助魔法。"
+     }
+    ]
    }
   }
  },

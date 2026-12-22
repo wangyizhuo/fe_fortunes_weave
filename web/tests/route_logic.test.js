@@ -1208,3 +1208,49 @@ test("classifyClassSwitch, summarizeNextActions, and annotateRouteSwitches disti
   );
 });
 
+test("isLowExamRoll and summarizeLowExamRolls highlight <20% exam rolls on level-ups and next overview", () => {
+  assert.equal(RL.LOW_EXAM_ROLL_THRESHOLD, 20);
+  assert.equal(RL.isLowExamRoll(0), true);
+  assert.equal(RL.isLowExamRoll(15.49), true);
+  assert.equal(RL.isLowExamRoll(19.99), true);
+  assert.equal(RL.isLowExamRoll(20), false);
+  assert.equal(RL.isLowExamRoll(20.01), false);
+  assert.equal(RL.isLowExamRoll(null), false);
+  assert.equal(RL.isLowExamRoll(""), false);
+
+  const c = {
+    name: "测试角色",
+    level: 30,
+    curClass: "剑客",
+    owned: ["剑客", "斗士"],
+    weights: [2, 5, 1, 5, 5, 3, 3, 2, 1],
+    steps: [
+      {
+        key: "1", src: "plan", frm: 30, to: 31, cls: "剑客", roll: 15.49,
+        opts: [{ classes: ["剑客"], owned: [true], gains: ["力", "速"], cnt: 2, score: 10 }],
+      },
+      {
+        key: "2", src: "plan", frm: 31, to: 32, cls: "斗士", roll: 53.42,
+        opts: [{ classes: ["斗士"], owned: [true], gains: ["HP", "力"], cnt: 2, score: 7 }],
+      },
+      {
+        key: "3", src: "plan", frm: 32, to: 33, cls: "剑客", roll: 19.45,
+        opts: [{ classes: ["剑客"], owned: [true], gains: ["速", "技"], cnt: 2, score: 10 }],
+      },
+    ],
+  };
+  const w = RL.walk(c, {}, {});
+  const mx = RL.buildStepMatrixData(c, w);
+  assert.equal(mx.stepRows[0].isLowExamRoll, true);
+  assert.equal(mx.stepRows[1].isLowExamRoll, false);
+  assert.equal(mx.stepRows[2].isLowExamRoll, true);
+  assert.equal(mx.lowRollSummary.count, 2);
+  assert.equal(mx.lowRollSummary.levelUpCount, 2);
+  assert.deepEqual(mx.lowRollSummary.steps.map(s => s.lv), [30, 32]);
+
+  const [nextRow] = RL.summarizeNextActions([c], {}, {});
+  assert.equal(nextRow.immediate.kind, "level");
+  assert.equal(nextRow.immediate.roll, 15.49);
+  assert.equal(nextRow.immediate.isLowExamRoll, true);
+});
+

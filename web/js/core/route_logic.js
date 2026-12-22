@@ -6,6 +6,47 @@
   root.FE = root.FE || {};
   root.FE.routeLogic = api;
 })(typeof globalThis !== "undefined" ? globalThis : window, function (U) {
+  const LOW_EXAM_ROLL_THRESHOLD = 20;
+
+  /**
+   * 判定该步转职乱数（判定值 %）是否低于阈值（默认 < 20%）：
+   * 低于 20% 意味着即便考试成功率很低（如跨系零训练或提前考上级），该步也能直接偷渡过关。
+   */
+  function isLowExamRoll(roll, threshold = LOW_EXAM_ROLL_THRESHOLD) {
+    if (roll == null || roll === "") return false;
+    const v = Number(roll);
+    return Number.isFinite(v) && v >= 0 && v < threshold;
+  }
+
+  /**
+   * 汇总角色未完成规划步中转职判定乱数 < threshold（默认 20%）的节点。
+   */
+  function summarizeLowExamRolls(rows, threshold = LOW_EXAM_ROLL_THRESHOLD) {
+    const steps = [];
+    let levelUpCount = 0;
+    for (const row of rows || []) {
+      if (!row || row.done || !row.s || row.s.src === "record") continue;
+      const rollVal = row.s.roll ?? (row.s.routes && row.s.routes.roll != null ? row.s.routes.roll : null);
+      if (!isLowExamRoll(rollVal, threshold)) continue;
+      const isExam = Boolean(row.r && row.r.exam);
+      if (!isExam) levelUpCount += 1;
+      steps.push({
+        key: row.s.key,
+        lv: row.frm,
+        to: row.to,
+        roll: Number(rollVal),
+        isExam,
+        cls: isExam ? (row.r.examCls || "") : row.choice,
+      });
+    }
+    return {
+      threshold,
+      count: steps.length,
+      levelUpCount,
+      steps,
+    };
+  }
+
   function charInfo(c, infoMap) {
     const i = (infoMap && infoMap[U.slug(c)]) || {};
     return {
@@ -680,10 +721,12 @@
       const curLv = w.ci.level ?? c.level ?? null;
       const curClass = w.cur || c.curClass || "";
 
-      let immediate = { kind: "done", mandatory: false, optional: false, lv: curLv, to: null, cls: curClass, fromCls: curClass, roll: null, pct: null };
+      let immediate = { kind: "done", mandatory: false, optional: false, lv: curLv, to: null, cls: curClass, fromCls: curClass, roll: null, isLowExamRoll: false, pct: null };
       if (nx.length) {
         const first = nx[0];
         const s = first.s;
+        const firstRoll = s && s.roll != null ? s.roll : null;
+        const firstLowRoll = isLowExamRoll(firstRoll);
         if (first.r.exam) {
           const ex = first.r.examCls != null ? first.r.examCls : examName(s);
           immediate = {
@@ -694,7 +737,8 @@
             to: null,
             cls: ex || "",
             fromCls: curClass,
-            roll: s.roll ?? null,
+            roll: firstRoll,
+            isLowExamRoll: firstLowRoll,
             pct: s.pct ?? null,
             curPct: s.curPct ?? null,
             train: s.train && s.trainOk ? [...s.train] : [],
@@ -710,7 +754,8 @@
             to: first.to,
             cls: first.choice,
             fromCls: curClass,
-            roll: null,
+            roll: firstRoll,
+            isLowExamRoll: firstLowRoll,
             pct: null,
             gains: lvGains,
             cnt: first.r.cnt ?? lvGains.length,
@@ -728,7 +773,8 @@
               to: first.to,
               cls: first.choice,
               fromCls: curClass,
-              roll: null,
+              roll: firstRoll,
+              isLowExamRoll: firstLowRoll,
               pct: null,
               gains: lvGains,
               cnt: first.r.cnt ?? lvGains.length,
@@ -744,7 +790,8 @@
               to: first.to,
               cls: curClass,
               fromCls: curClass,
-              roll: null,
+              roll: firstRoll,
+              isLowExamRoll: firstLowRoll,
               pct: null,
               gains: lvGains,
               cnt: first.r.cnt ?? lvGains.length,
@@ -760,7 +807,8 @@
               to: first.to,
               cls: eqName(first),
               fromCls: curClass,
-              roll: null,
+              roll: firstRoll,
+              isLowExamRoll: firstLowRoll,
               pct: null,
               gains: lvGains,
               cnt: first.r.cnt ?? lvGains.length,
@@ -1810,6 +1858,9 @@
         .filter(e => e && e.pass === false && targetSet.has(e.cls) && !ownedNow.has(e.cls))
         .map(e => ({ ...e, floor: stepFloorLookup(s, e.cls, row.frm) }));
 
+      const rollVal = s.roll ?? (s.routes && s.routes.roll != null ? s.routes.roll : null);
+      const lowRoll = isLowExamRoll(rollVal);
+
       const entry = {
         row,
         s,
@@ -1819,6 +1870,8 @@
         exCls,
         isOrigExam,
         rateObj,
+        rollVal,
+        isLowExamRoll: lowRoll,
         floorList,
         floorVec,
         floorPts,
@@ -1843,7 +1896,6 @@
           : (rateObj && Array.isArray(rateObj.train) ? rateObj.train : []);
         const pct = rateObj && rateObj.pct != null ? rateObj.pct : null;
         const curPct = rateObj && rateObj.curPct != null ? rateObj.curPct : null;
-        const rollVal = s.roll ?? (s.routes && s.routes.roll != null ? s.routes.roll : null);
         const curPassesWithoutTrain = curPct != null && rollVal != null && curPct > rollVal;
         const needsTrainToPass = !isOrigExam && trainArr.length > 0 && pct != null && (curPct == null || !curPassesWithoutTrain);
         examSummary.push({
@@ -1854,6 +1906,7 @@
           isOrigExam,
           tier: rateObj && rateObj.tier ? rateObj.tier : "",
           roll: rollVal,
+          isLowExamRoll: lowRoll,
           pct,
           curPct,
           train: trainArr,
@@ -1893,8 +1946,9 @@
       score: U.wsum(endVec, wt),
       isBare: hasBare,
     } : null;
+    const lowRollSummary = summarizeLowExamRolls(w.rows);
 
-    return { baseRow, stepRows, examSummary, remain: remainSum, endRow };
+    return { baseRow, stepRows, examSummary, remain: remainSum, endRow, lowRollSummary };
   }
 
   const TIER_MIN_LEVEL = {
@@ -2032,7 +2086,8 @@
     summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses, charSnapshotSig, sanitizeStaleProg,
-    CLASS_TIER_ORDER, TIER_MIN_LEVEL, sortClassesByTier,
+    CLASS_TIER_ORDER, TIER_MIN_LEVEL, LOW_EXAM_ROLL_THRESHOLD,
+    isLowExamRoll, summarizeLowExamRolls, sortClassesByTier,
     parseFloorVec, buildStepMatrixData, computeCharGrowthSummary,
   };
 });
