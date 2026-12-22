@@ -57,9 +57,9 @@ class TestObjectiveClassification(unittest.TestCase):
 
 class TestPurifiedGoalFirstPlanner(unittest.TestCase):
     def test_nutinu_lv16_armor_knight_needs_no_more_mid_exams(self):
-        # 努蒂奴已实机完成 Lv16 重装步兵转职并升至 Lv17（owned 含重装步兵、防保底已生效），后续到 Lv36 无需再考新职业
+        # 努蒂奴已实机完成 Lv16 重装步兵转职并升至 Lv18 飞鸵兵（owned 含重装步兵、防保底已生效），后续到 Lv36 无需再考新职业
         p, tier = prepare_goal_first_planner("努蒂奴")
-        self.assertEqual(p.level, 17)
+        self.assertEqual(p.level, 18)
         self.assertIn("重装步兵", p.owned)
         res = plan_two_stage(p, tier)
         self.assertEqual(res.best.exam_at, {})
@@ -67,12 +67,12 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(res.best.breakdown.train_ranks, 0)
 
     def test_urtand_lv19_wins_with_sl_warning_and_safe_fallback(self):
-        # 2026-12-14 乌尔坦德已在实机 Lv19 考过牧师（seed_index 5→6，owned 含牧师），后续到 Lv36 无需再考新职业
+        # 2026-12-22 乌尔坦德已在实机升至 Lv20 牧师（seed_index 6→7，owned 含牧师），后续到 Lv36 无需再考新职业
         p, tier = prepare_goal_first_planner("乌尔坦德")
         self.assertIn("牧师", p.owned)
         res = plan_two_stage(p, tier)
         self.assertEqual(res.best.exam_at, {})
-        self.assertEqual(res.best.breakdown.raw_points, 82)
+        self.assertEqual(res.best.breakdown.raw_points, 76)
         self.assertEqual(res.best.breakdown.gold, 0)
 
         # 同时使用实机诺克裘拉 Lv22 考弓箭手（0 训练估 18% vs 判定 14.55%，余量 3.45%）守卫 SL 警告与区间比较机制
@@ -116,20 +116,20 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertGreaterEqual(r_io.best.breakdown.net_without_mastery, 209.0)
 
     def test_unlimited_classes_marginal_gains_and_zero_use_allowed(self):
-        # 艾丝梅拉尔达（2026-12-12 升至 Lv23 天翼兵起）：在同终点等级 Lv35 与同乱数上限 15 口径下，最优为 重装步兵 + 跳过 2 次
+        # 艾丝梅拉尔达（2026-12-22 Lv23 天翼兵力加成 24→25▲）：同终点 Lv35 与同乱数上限 15 口径下，最优为 重装步兵 + 跳过 2 次
         p_es, t_es = prepare_goal_first_planner("艾丝梅拉尔达")
         r_es = plan_two_stage(p_es, t_es, target_level=35, max_seeds=15)
         self.assertEqual(set(r_es.best.targets), {"重装步兵"})
         self.assertEqual(r_es.best.breakdown.end_level, 35)
         self.assertEqual(r_es.best.breakdown.skips, 2)
-        self.assertEqual(r_es.best.breakdown.net_without_mastery, 204.0)
+        self.assertEqual(r_es.best.breakdown.net_without_mastery, 201.0)
 
-        # 法毕欧（2026-12-14 已在实机 Lv22 考过萨满巫师，seed_index 14→15）：后续不再需要额外中级考试
+        # 法毕欧（2026-12-22 实机升至 Lv23 萨满巫师，seed_index 15→16）：后续不再需要额外中级考试
         p_fb, t_fb = prepare_goal_first_planner("法毕欧")
         self.assertIn("萨满巫师", p_fb.owned)
         r_fb = plan_two_stage(p_fb, t_fb)
         self.assertEqual(r_fb.best.exam_at, {})
-        self.assertEqual(r_fb.best.breakdown.pure_stat_score, 194)
+        self.assertEqual(r_fb.best.breakdown.pure_stat_score, 180)
 
     def test_equal_level_and_seed_cap_prevents_bad_level_and_cherry_pick_bias(self):
         from modules.route.choice_builder import build_route_proposals

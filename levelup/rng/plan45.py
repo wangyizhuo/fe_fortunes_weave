@@ -96,22 +96,54 @@ _STAT_KEYS = ("hp", "str", "mag", "spd", "dex", "def", "res", "lck", "cha")
 _LOW_ROLL_THRESHOLD = 20.0
 
 
+def _dietrich_part1_avail(cls_obj: dict, rn: int | None) -> tuple[str, str, bool]:
+    """判定该职业在「迪托利希篇作为首周目第 1 条线（第 1 部）」的可获取性。
+
+    返回 (availGroup, availLabel, isPart1Dietrich)：
+      - unlocked       : 迪线当前已通关解锁（卫士 ✓，名声升 Lv8 即考）
+      - part1_dietrich : 迪线第 1 部内可解锁（名声 Lv8 常规 8 职 + 锻造师 + 迪线名声 Lv10 游侠）
+      - later_route    : 须后续他线（凯伊/赛奥朵拉/蕾达）或第 3 部救世篇解锁，迪线首周目第 1 部无法转
+    """
+    nm = str(cls_obj.get("name") or "")
+    tier = str(cls_obj.get("tier") or "")
+    ul = str(cls_obj.get("unlock") or "").strip()
+    if tier == "最上级":
+        return ("later_route", "第3部救世篇解锁（迪线第1部无）", False)
+    if nm == "卫士":
+        return ("unlocked", "已解锁 ✓（名声8可转）", True)
+    if not ul:
+        return ("part1_dietrich", f"迪线第1部可开（名声Lv{rn}）" if rn else "迪线第1部可开", True)
+    if "战技强化" in ul:
+        return ("part1_dietrich", "迪线第1部可开（战技强化10次）", True)
+    if "迪托利希篇" in ul:
+        return ("part1_dietrich", "迪线第1部可开（名声Lv10挑战）", True)
+    return ("later_route", "须他线/救世篇（迪线首周目无）", False)
+
+
 def _unlock_tag(cls_obj: dict, rn: int | None) -> str:
     nm = cls_obj.get("name") or ""
     ul = str(cls_obj.get("unlock") or "").strip()
     if nm == "卫士":
-        return "迪线挑战已解锁 ✓（名声8转）"
+        return "迪线名声6挑战已解锁 ✓（名声8转）"
     if not ul:
-        return f"名声 Lv{rn} 即开" if rn else "无额外限制"
+        return f"名声 Lv{rn} 常规开放" if rn else "无额外限制"
     if "战技强化" in ul:
-        return "战技强化10次即开"
-    if "舞者" in nm or "舞者的继承人" in ul:
-        return "救世篇全员解锁（蕾达篇Ch9起）"
+        return "战技强化10次全线通用（第1部可开）"
     if "迪托利希篇" in ul:
-        return "迪线名声Lv10挑战解锁" if "LV10" in ul.upper() else "迪线挑战解锁"
-    if "救世篇" in ul:
-        return "救世篇解锁"
-    return "他线解锁（救世篇共通）"
+        return "迪线名声Lv10挑战「必灭的奥科」（第1部可开）" if "LV10" in ul.upper() else "迪线挑战解锁"
+    if nm == "舞者" or "舞者的继承人" in ul:
+        return "蕾达篇Ch9 / 救世篇全员解锁（迪线首周目无）"
+    if nm == "神鸵兵" or "卡司托尔" in ul:
+        return "凯伊篇「卡司托尔指导」（迪线首周目无）"
+    if nm == "驭龙兵":
+        return "凯伊篇名声8 / 赛奥朵拉篇战备（迪线首周目无）"
+    if nm == "游唱诗人" or "白发鬼" in ul:
+        return "凯伊篇名声10「白发鬼指导」（迪线首周目无）"
+    if nm == "铁甲骑兵":
+        return "赛奥朵拉篇Ch8前战备强化（迪线首周目无）"
+    if nm == "战象兵" or "救世篇" in ul:
+        return "第3部救世篇第1区分解锁（第1部无）"
+    return "他线解锁（迪线首周目无）"
 
 
 def _class_groups_for_seed(name: str, sd: int, lv: int, classes: list[str], wt: list[int]) -> list[dict]:
@@ -358,12 +390,20 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
     skip_idx = best_skip["skipIdx"]
     skip_roll = round(exam_roll(seeds[skip_idx]) / 10000.0, 2)
 
-    # 2) 逐颗种子情报（S 颗种子，含 <20% 偷考乱数标记与该种子完整职业排列）
+    # 2) 逐颗种子情报（S 颗种子，含 <20% 偷考乱数标记、迪线第1部最高上级与全上级职业排列）
+    part1_adv_names = [
+        c["name"] for c in adv_classes
+        if _dietrich_part1_avail(c, R.renown_req(c["name"]))[2]
+    ]
     step_rolls = []
     for i in range(S):
         rl = round(exam_roll(seeds[i]) / 10000.0, 2)
         ob = max((eval_cls(i, oc, from_lv + i) + (oc,) for oc in owned35), key=lambda x: (x[2], x[1]))
         ab = max((eval_cls(i, ac, from_lv + i) + (ac,) for ac in all_adv_names), key=lambda x: (x[2], x[1]))
+        p1b = (
+            max((eval_cls(i, ac, from_lv + i) + (ac,) for ac in part1_adv_names), key=lambda x: (x[2], x[1]))
+            if part1_adv_names else ab
+        )
         step_rolls.append({
             "step": i + 1,
             "lvIfNoExam": from_lv + i,
@@ -377,10 +417,14 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             "bestAdvPts": ab[1],
             "bestAdvW": ab[2],
             "bestAdvDeltaW": ab[2] - ob[2],
+            "bestPart1AdvCls": p1b[3],
+            "bestPart1AdvPts": p1b[1],
+            "bestPart1AdvW": p1b[2],
+            "bestPart1AdvDeltaW": p1b[2] - ob[2],
             "groups": step_groups_all[i][:6],
         })
 
-    # 3) 全部上级职业逐一评估（早转 Lv35~38 实战方案 + 全窗口最优方案 + 面板/移动/武器/特技）
+    # 3) 全部上级职业逐一评估（明确区分迪线第1部已解锁 / 迪线第1部可开 / 须他线或救世篇）
     candidates = []
     early_window = min(4, S)  # S+1..S+4 (Lv35~38)
     for cobj in adv_classes:
@@ -429,6 +473,7 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         tr_ranks = req_info[1] if req_info else 0
         rn = R.renown_req(nm)
         mast = str(cobj.get("mastery") or "")
+        avail_grp, avail_lbl, is_p1 = _dietrich_part1_avail(cobj, rn)
 
         def pack_timing(run_obj: dict) -> dict:
             eidx = run_obj["examIdx"]
@@ -454,6 +499,9 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             "renownReq": rn,
             "unlock": str(cobj.get("unlock") or ""),
             "unlockTag": _unlock_tag(cobj, rn),
+            "availGroup": avail_grp,
+            "availLabel": avail_lbl,
+            "isPart1Dietrich": is_p1,
             "requirement": str(cobj.get("requirement") or ""),
             "trainNeed": tr,
             "trainRanks": tr_ranks,
@@ -470,7 +518,7 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             "bestExam": pack_timing(best_all),
         })
 
-    # 排序：先按早转加权分、再按全窗口加权分、再按少训练排序
+    # 排序：先按早转加权分、再按全窗口加权分、再按少训练排序（保持客观数值序，同时标注迪线第1部可用性）
     candidates.sort(key=lambda x: (
         -x["earlyExam"]["total"],
         -x["bestExam"]["total"],
@@ -478,51 +526,70 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         -len(x["potentialWins"]),
     ))
 
-    # 4) 双上级组合优选（同 S+1=12 乱数 → Lv45；仅对前 8 个候选做两两组合，兼顾速度与完整性）
+    avail_summary = {
+        "unlocked": sum(1 for c in candidates if c["availGroup"] == "unlocked"),
+        "part1": sum(1 for c in candidates if c["availGroup"] == "part1_dietrich"),
+        "totalPart1": sum(1 for c in candidates if c["isPart1Dietrich"]),
+        "later": sum(1 for c in candidates if not c["isPart1Dietrich"]),
+        "unlockedNames": [c["cls"] for c in candidates if c["availGroup"] == "unlocked"],
+        "part1Names": [c["cls"] for c in candidates if c["availGroup"] == "part1_dietrich"],
+        "laterNames": [c["cls"] for c in candidates if not c["isPart1Dietrich"]],
+    }
+    p1_cands = [c for c in candidates if c["isPart1Dietrich"]]
+    p1_top_cls = p1_cands[0]["cls"] if p1_cands else ""
+
+    # 4) 双上级组合优选（同 S+1=12 乱数 → Lv45）：分别输出「迪线第 1 部可用双职」与「全周期（含他线/救世篇）双职」
     base12_no_exam = sim({}, S_pair)
     base12_one_skip = sim({skip_idx: "跳过"}, S_pair)
-    top_pool = []
-    for c in candidates:
-        if c["trainRanks"] <= 4 or len(c["potentialWins"]) >= 2:
-            top_pool.append(c["cls"])
-        if len(top_pool) >= 8:
-            break
-    # 确保 0 训主流职业（如 侍道/勇士/游侠/舞者）都在候选里
-    for c in candidates:
-        if c["trainRanks"] == 0 and c["cls"] not in top_pool:
-            top_pool.append(c["cls"])
-    top_pairs = []
-    for i1 in range(len(top_pool)):
-        for i2 in range(i1 + 1, len(top_pool)):
-            c1, c2 = top_pool[i1], top_pool[i2]
-            bp = None
-            for s1 in range(min(4, S_pair - 2)):
-                for s2 in range(s1 + 1, S_pair - 1):
-                    for a, b in ((c1, c2), (c2, c1)):
-                        r = sim({s1: a, s2: b}, S_pair)
-                        cand = {**r, "first": a, "s1": s1, "second": b, "s2": s2}
-                        if bp is None or (cand["total"], cand["pts"]) > (bp["total"], bp["pts"]):
-                            bp = cand
-            if bp is not None:
-                top_pairs.append({
-                    "first": bp["first"],
-                    "firstStep": bp["s1"] + 1,
-                    "firstLv": from_lv + bp["s1"],
-                    "firstRoll": round(exam_roll(seeds[bp["s1"]]) / 10000.0, 2),
-                    "second": bp["second"],
-                    "secondStep": bp["s2"] + 1,
-                    "secondLv": from_lv + bp["s2"] - 1,  # 第一次考试消耗 1 颗乱数不升级
-                    "secondRoll": round(exam_roll(seeds[bp["s2"]]) / 10000.0, 2),
-                    "endLv": bp["endLv"],
-                    "pts": bp["pts"],
-                    "total": bp["total"],
-                    "strictWins": bp["strictWins"],
-                    "diffVsOneSkip": diff_runs(bp, f"{bp['first']}+{bp['second']}", base12_one_skip, "1跳不转上级"),
-                    "diffVsNoExam": diff_runs(bp, f"{bp['first']}+{bp['second']}", base12_no_exam, "0考不转上级"),
-                })
-    top_pairs.sort(key=lambda x: (-x["total"], -x["pts"]))
 
-    # 5) Lv45 最上级展望（筛选训练段 <= 4 的高匹配度职业）
+    def _compute_pairs(cand_source: list[dict], limit_pool: int = 8) -> list[dict]:
+        pool_cls = []
+        for c in cand_source:
+            if c["trainRanks"] <= 4 or len(c["potentialWins"]) >= 2:
+                pool_cls.append(c["cls"])
+            if len(pool_cls) >= limit_pool:
+                break
+        for c in cand_source:
+            if c["trainRanks"] == 0 and c["cls"] not in pool_cls:
+                pool_cls.append(c["cls"])
+        avail_by_cls = {c["cls"]: c["isPart1Dietrich"] for c in cand_source}
+        pairs_out = []
+        for i1 in range(len(pool_cls)):
+            for i2 in range(i1 + 1, len(pool_cls)):
+                c1, c2 = pool_cls[i1], pool_cls[i2]
+                bp = None
+                for s1 in range(min(4, S_pair - 2)):
+                    for s2 in range(s1 + 1, S_pair - 1):
+                        for a, b in ((c1, c2), (c2, c1)):
+                            r = sim({s1: a, s2: b}, S_pair)
+                            cand = {**r, "first": a, "s1": s1, "second": b, "s2": s2}
+                            if bp is None or (cand["total"], cand["pts"]) > (bp["total"], bp["pts"]):
+                                bp = cand
+                if bp is not None:
+                    pairs_out.append({
+                        "first": bp["first"],
+                        "firstStep": bp["s1"] + 1,
+                        "firstLv": from_lv + bp["s1"],
+                        "firstRoll": round(exam_roll(seeds[bp["s1"]]) / 10000.0, 2),
+                        "second": bp["second"],
+                        "secondStep": bp["s2"] + 1,
+                        "secondLv": from_lv + bp["s2"] - 1,  # 第一次考试消耗 1 颗乱数不升级
+                        "secondRoll": round(exam_roll(seeds[bp["s2"]]) / 10000.0, 2),
+                        "isPart1Dietrich": bool(avail_by_cls.get(bp["first"]) and avail_by_cls.get(bp["second"])),
+                        "endLv": bp["endLv"],
+                        "pts": bp["pts"],
+                        "total": bp["total"],
+                        "strictWins": bp["strictWins"],
+                        "diffVsOneSkip": diff_runs(bp, f"{bp['first']}+{bp['second']}", base12_one_skip, "1跳不转上级"),
+                        "diffVsNoExam": diff_runs(bp, f"{bp['first']}+{bp['second']}", base12_no_exam, "0考不转上级"),
+                    })
+        pairs_out.sort(key=lambda x: (-x["total"], -x["pts"]))
+        return pairs_out[:6]
+
+    top_pairs_part1 = _compute_pairs(p1_cands, limit_pool=9)
+    top_pairs = _compute_pairs(candidates, limit_pool=8)
+
+    # 5) Lv45 最上级展望（全部在第 3 部救世篇解锁，迪线第 1 部暂不可转；筛选训练段 <= 4 的高匹配度职业）
     super_preview = []
     for sobj in super_classes:
         snm = sobj["name"]
@@ -538,6 +605,9 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             "move": sobj.get("move"),
             "usableSkills": list(sobj.get("usableSkills") or []),
             "unlock": str(sobj.get("unlock") or ""),
+            "availGroup": "later_route",
+            "availLabel": "第3部救世篇解锁（迪线第1部无）",
+            "isPart1Dietrich": False,
             "requirement": str(sobj.get("requirement") or ""),
             "trainNeed": R.train_need(name, snm),
             "trainRanks": tr_ranks,
@@ -555,6 +625,8 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         "curClass": cur_cls,
         "ownedAt35": owned35,
         "bareAt35": bare35,
+        "availSummary": avail_summary,
+        "part1TopCls": p1_top_cls,
         "lowRollSteps": [x for x in step_rolls if x["isLowRoll"]],
         "stepRolls": step_rolls,
         "baselines": {
@@ -572,7 +644,8 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             },
         },
         "candidates": candidates,
-        "topPairs": top_pairs[:6],
+        "topPairsPart1": top_pairs_part1,
+        "topPairs": top_pairs,
         "superPreview": super_preview[:6],
     }
 

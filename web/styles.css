@@ -2654,7 +2654,37 @@ li.is-low-roll {
 }
 .l45-adv-tbl td.n, .l45-adv-tbl th.n { text-align: right; font-family: var(--mono); white-space: nowrap; }
 .l45-adv-tbl tr.is-top td { background: color-mix(in srgb, var(--good-bg) 32%, transparent); }
+.l45-adv-tbl tr.is-later-route td { opacity: .76; background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.l45-adv-tbl tr.l45-group-sep td {
+  background: color-mix(in srgb, var(--line) 42%, var(--bg));
+  color: var(--ink); font-weight: 700; font-size: 12px; padding: 6px 10px;
+}
 .l45-adv-tbl .lvl-diff-badge { white-space: normal; max-width: 100%; line-height: 1.35; }
+.l45-avail-pill {
+  display: inline-block; padding: 1px 6px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; line-height: 1.45; margin-top: 2px;
+}
+.l45-avail-unlocked {
+  background: color-mix(in srgb, var(--good) 18%, var(--panel));
+  color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 45%, transparent);
+}
+.l45-avail-part1 {
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  color: var(--accent-ink); border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
+}
+.l45-avail-later {
+  background: color-mix(in srgb, var(--muted) 14%, var(--panel));
+  color: var(--muted); border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+}
+.l45-part1-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  padding: 8px 11px; border-radius: 9px; font-size: 12.5px; line-height: 1.5;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+}
+.l45-filter-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px;
+}
 
 /* ===== #chapter 统一筛选、160T T数缩略总表与逐阶段图文一体（图→文） ===== */
 .chp-filter-card { margin-bottom: 12px; max-width: 100%; min-width: 0; }

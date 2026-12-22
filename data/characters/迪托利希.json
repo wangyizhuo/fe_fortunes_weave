@@ -35,7 +35,7 @@
   "职业": "剑客",
   "能力": {
    "HP": 40,
-   "力": 29,
+   "力": 28,
    "魔": 18,
    "速": 31,
    "技": 35,
@@ -48,7 +48,7 @@
    "剑术": "A+",
    "枪术": "E",
    "斧术": "C",
-   "箭术": "D+",
+   "箭术": "C",
    "格斗术": "C",
    "黑魔术": "E",
    "白魔术": "E",
@@ -58,14 +58,14 @@
    "重装术": "E",
    "飞行术": "E"
   },
-  "来源": "2026-12-14 部队表技能页（8 项武器/魔法全数核对无变动）；步兵/马/重装/飞行术沿用个人状态页"
+  "来源": "2026-12-22 部队表技能页 Drive 20261222224407-05/06（8 项武器/魔法全数核对；步兵/马/重装/飞行术沿用前次状态页）"
  },
  "规划起点": {
   "等级": 30,
   "种子": 1626890237,
   "能力": {
    "HP": 40,
-   "力": 29,
+   "力": 28,
    "魔": 18,
    "速": 31,
    "技": 35,
@@ -639,7 +639,7 @@
       "幸",
       "魅"
      ],
-     "score": 23,
+     "score": 20,
      "roll": 36.31
     },
     {
@@ -665,7 +665,7 @@
       "幸",
       "魅"
      ],
-     "score": 15,
+     "score": 18,
      "roll": 53.66
     },
     {
@@ -746,7 +746,7 @@
       "速",
       "魅"
      ],
-     "score": 16,
+     "score": 13,
      "roll": 19.45
     },
     {
@@ -758,7 +758,7 @@
       "魔防",
       "魅"
      ],
-     "score": 14,
+     "score": 17,
      "roll": 19.47
     },
     {
@@ -859,7 +859,7 @@
        "幸",
        "魅"
       ],
-      "score": 23,
+      "score": 20,
       "roll": 36.31
      },
      {
@@ -885,7 +885,7 @@
        "幸",
        "魅"
       ],
-      "score": 15,
+      "score": 18,
       "roll": 53.66
      },
      {
@@ -966,7 +966,7 @@
        "速",
        "魅"
       ],
-      "score": 16,
+      "score": 13,
       "roll": 19.45
      },
      {
@@ -978,7 +978,7 @@
        "魔防",
        "魅"
       ],
-      "score": 14,
+      "score": 17,
       "roll": 19.47
      },
      {
@@ -1073,7 +1073,7 @@
     ],
     "bareAt35": [
      43,
-     33,
+     32,
      21,
      34,
      38,
@@ -1082,6 +1082,36 @@
      29,
      35
     ],
+    "availSummary": {
+     "unlocked": 1,
+     "part1": 10,
+     "totalPart1": 11,
+     "later": 6,
+     "unlockedNames": [
+      "卫士"
+     ],
+     "part1Names": [
+      "巨型重甲兵",
+      "主教",
+      "游侠",
+      "锻造师",
+      "勇士",
+      "荣光骑士",
+      "先知",
+      "狙击手",
+      "森林骑士",
+      "侍道"
+     ],
+     "laterNames": [
+      "舞者",
+      "游唱诗人",
+      "神鸵兵",
+      "铁甲骑兵",
+      "战象兵",
+      "驭龙兵"
+     ]
+    },
+    "part1TopCls": "巨型重甲兵",
     "lowRollSteps": [
      {
       "step": 4,
@@ -1101,6 +1131,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 16,
       "bestAdvDeltaW": 3,
+      "bestPart1AdvCls": "巨型重甲兵",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 16,
+      "bestPart1AdvDeltaW": 3,
       "groups": [
        {
         "pts": 5,
@@ -1192,6 +1226,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 14,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 14,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
@@ -1263,6 +1301,10 @@
       "bestAdvPts": 8,
       "bestAdvW": 24,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "卫士",
+      "bestPart1AdvPts": 8,
+      "bestPart1AdvW": 24,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 8,
@@ -1351,6 +1393,10 @@
       "bestAdvPts": 6,
       "bestAdvW": 16,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "主教",
+      "bestPart1AdvPts": 6,
+      "bestPart1AdvW": 16,
+      "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 6,
@@ -1419,6 +1465,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 13,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "巨型重甲兵",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 13,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
@@ -1484,6 +1534,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 16,
       "bestAdvDeltaW": 3,
+      "bestPart1AdvCls": "巨型重甲兵",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 16,
+      "bestPart1AdvDeltaW": 3,
       "groups": [
        {
         "pts": 5,
@@ -1575,6 +1629,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 14,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 14,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
@@ -1643,6 +1701,10 @@
       "bestAdvPts": 8,
       "bestAdvW": 25,
       "bestAdvDeltaW": 3,
+      "bestPart1AdvCls": "卫士",
+      "bestPart1AdvPts": 8,
+      "bestPart1AdvW": 25,
+      "bestPart1AdvDeltaW": 3,
       "groups": [
        {
         "pts": 8,
@@ -1770,6 +1832,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 16,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "勇士",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 16,
+      "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 4,
@@ -1856,6 +1922,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 16,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "主教",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 14,
+      "bestPart1AdvDeltaW": 3,
       "groups": [
        {
         "pts": 5,
@@ -1937,6 +2007,10 @@
       "bestAdvPts": 6,
       "bestAdvW": 21,
       "bestAdvDeltaW": 1,
+      "bestPart1AdvCls": "荣光骑士",
+      "bestPart1AdvPts": 6,
+      "bestPart1AdvW": 21,
+      "bestPart1AdvDeltaW": 1,
       "groups": [
        {
         "pts": 6,
@@ -2043,6 +2117,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 12,
       "bestAdvDeltaW": 8,
+      "bestPart1AdvCls": "狙击手",
+      "bestPart1AdvPts": 3,
+      "bestPart1AdvW": 7,
+      "bestPart1AdvDeltaW": 3,
       "groups": [
        {
         "pts": 4,
@@ -2132,6 +2210,10 @@
       "bestAdvPts": 7,
       "bestAdvW": 23,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "勇士",
+      "bestPart1AdvPts": 7,
+      "bestPart1AdvW": 23,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 7,
@@ -2321,7 +2403,10 @@
       ],
       "renownReq": 8,
       "unlock": "蕾达篇：通关支线任务「舞者的继承人」（第 1 部第 9 章起）；救世篇中全员解锁",
-      "unlockTag": "救世篇全员解锁（蕾达篇Ch9起）",
+      "unlockTag": "蕾达篇Ch9 / 救世篇全员解锁（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [],
       "trainRanks": 0,
@@ -2832,7 +2917,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 重装术 D · 任选其一 枪术 B 斧术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "重装术 E→D（2 段）",
@@ -2900,7 +2988,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 51,
-       "total": 172,
+       "total": 169,
        "strictWins": [
         {
          "step": 4,
@@ -2941,7 +3029,7 @@
         ],
         "statDiffText": "力+1 速-1 防+1 幸+1 魅-1",
         "pts": 1,
-        "w": 7,
+        "w": 4,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -3058,7 +3146,7 @@
         ],
         "statDiffText": "HP-1 力+1 速-1 防+1 魅-1",
         "pts": -1,
-        "w": 3,
+        "w": 0,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -3124,7 +3212,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 51,
-       "total": 172,
+       "total": 169,
        "strictWins": [
         {
          "step": 4,
@@ -3165,7 +3253,7 @@
         ],
         "statDiffText": "力+1 速-1 防+1 幸+1 魅-1",
         "pts": 1,
-        "w": 7,
+        "w": 4,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -3282,7 +3370,7 @@
         ],
         "statDiffText": "HP-1 力+1 速-1 防+1 魅-1",
         "pts": -1,
-        "w": 3,
+        "w": 0,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -3355,7 +3443,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 白魔术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "白魔术 E→B（6 段）"
@@ -3897,955 +3988,6 @@
       }
      },
      {
-      "cls": "勇士",
-      "tier": "上级",
-      "move": 5,
-      "usableSkills": [
-       "剑术",
-       "斧术",
-       "格斗术",
-       "步兵术"
-      ],
-      "renownReq": 8,
-      "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
-      "requirement": "任选其一 剑术 B 斧术 B 格斗术 B · 推荐 Lv35 · 名声 Lv8",
-      "trainNeed": [],
-      "trainRanks": 0,
-      "growth": [
-       20,
-       20,
-       -5,
-       0,
-       0,
-       5,
-       -5,
-       0,
-       5
-      ],
-      "growthTotal": 40,
-      "baseStatsDiff": "HP+3 力+4 速-1 魔防+1",
-      "baseStatsDiffVec": [
-       3,
-       4,
-       0,
-       -1,
-       0,
-       0,
-       1,
-       0,
-       0
-      ],
-      "floorGains": [],
-      "innate": [
-       "战技装备+2",
-       "斧命中+5",
-       "格斗命中+5"
-      ],
-      "mastery": "熟练之技",
-      "masteryEffect": "使用战技攻击时，命中+10。",
-      "potentialWins": [
-       {
-        "step": 7,
-        "lv": 41,
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "力+1"
-       }
-      ],
-      "earlyExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 88.94,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 49,
-       "total": 166,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "勇士",
-         "deltaW": 5,
-         "deltaPts": 1,
-         "diffText": "力+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         1,
-         0,
-         -1,
-         0,
-         -1,
-         0,
-         1,
-         -1
-        ],
-        "statDiffText": "力+1 速-1 防-1 幸+1 魅-1",
-        "pts": -1,
-        "w": 1,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 88.94,
-          "nonLevelLabel": "转勇士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 勇士",
-          "levelLabel": "1跳不转上级",
-          "levelLv": 36,
-          "levelClass": "剑客",
-          "levelStats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 11,
-          "bestOwned": {
-           "pts": 4,
-           "w": 11,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 6,
-           "w": 16,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魔防",
-            "幸",
-            "魅"
-           ],
-           "classes": [
-            "主教"
-           ]
-          },
-          "line": "第 2 颗乱数（转勇士 Lv36 考 勇士，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-         },
-         {
-          "step": 10,
-          "roll": 80.06,
-          "nonLevelLabel": "1跳不转上级",
-          "nonLevelLv": 44,
-          "nonLevelAction": "跳过",
-          "levelLabel": "转勇士",
-          "levelLv": 43,
-          "levelClass": "勇士",
-          "levelStats": [
-           "HP",
-           "幸"
-          ],
-          "levelPts": 2,
-          "levelW": 4,
-          "bestOwned": {
-           "pts": 2,
-           "w": 4,
-           "stats": [
-            "HP",
-            "幸"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 4,
-           "w": 12,
-           "stats": [
-            "HP",
-            "速",
-            "魔防",
-            "幸"
-           ],
-           "classes": [
-            "舞者"
-           ]
-          },
-          "line": "第 10 颗乱数（1跳不转上级 Lv44 跳过，判定 80.06%）：转勇士 Lv43 用 勇士 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
-         }
-        ]
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         1,
-         0,
-         -1,
-         0,
-         -1,
-         0,
-         0,
-         -1
-        ],
-        "statDiffText": "HP-1 力+1 速-1 防-1 魅-1",
-        "pts": -3,
-        "w": -3,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 88.94,
-          "nonLevelLabel": "转勇士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 勇士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "剑客",
-          "levelStats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 11,
-          "bestOwned": {
-           "pts": 4,
-           "w": 11,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 6,
-           "w": 16,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魔防",
-            "幸",
-            "魅"
-           ],
-           "classes": [
-            "主教"
-           ]
-          },
-          "line": "第 2 颗乱数（转勇士 Lv36 考 勇士，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-         }
-        ]
-       }
-      },
-      "bestExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 88.94,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 49,
-       "total": 166,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "勇士",
-         "deltaW": 5,
-         "deltaPts": 1,
-         "diffText": "力+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         1,
-         0,
-         -1,
-         0,
-         -1,
-         0,
-         1,
-         -1
-        ],
-        "statDiffText": "力+1 速-1 防-1 幸+1 魅-1",
-        "pts": -1,
-        "w": 1,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 88.94,
-          "nonLevelLabel": "转勇士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 勇士",
-          "levelLabel": "1跳不转上级",
-          "levelLv": 36,
-          "levelClass": "剑客",
-          "levelStats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 11,
-          "bestOwned": {
-           "pts": 4,
-           "w": 11,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 6,
-           "w": 16,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魔防",
-            "幸",
-            "魅"
-           ],
-           "classes": [
-            "主教"
-           ]
-          },
-          "line": "第 2 颗乱数（转勇士 Lv36 考 勇士，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-         },
-         {
-          "step": 10,
-          "roll": 80.06,
-          "nonLevelLabel": "1跳不转上级",
-          "nonLevelLv": 44,
-          "nonLevelAction": "跳过",
-          "levelLabel": "转勇士",
-          "levelLv": 43,
-          "levelClass": "勇士",
-          "levelStats": [
-           "HP",
-           "幸"
-          ],
-          "levelPts": 2,
-          "levelW": 4,
-          "bestOwned": {
-           "pts": 2,
-           "w": 4,
-           "stats": [
-            "HP",
-            "幸"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 4,
-           "w": 12,
-           "stats": [
-            "HP",
-            "速",
-            "魔防",
-            "幸"
-           ],
-           "classes": [
-            "舞者"
-           ]
-          },
-          "line": "第 10 颗乱数（1跳不转上级 Lv44 跳过，判定 80.06%）：转勇士 Lv43 用 勇士 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
-         }
-        ]
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         1,
-         0,
-         -1,
-         0,
-         -1,
-         0,
-         0,
-         -1
-        ],
-        "statDiffText": "HP-1 力+1 速-1 防-1 魅-1",
-        "pts": -3,
-        "w": -3,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 88.94,
-          "nonLevelLabel": "转勇士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 勇士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "剑客",
-          "levelStats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 11,
-          "bestOwned": {
-           "pts": 4,
-           "w": 11,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 6,
-           "w": 16,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魔防",
-            "幸",
-            "魅"
-           ],
-           "classes": [
-            "主教"
-           ]
-          },
-          "line": "第 2 颗乱数（转勇士 Lv36 考 勇士，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-         }
-        ]
-       }
-      }
-     },
-     {
-      "cls": "铁甲骑兵",
-      "tier": "上级",
-      "move": 5,
-      "usableSkills": [
-       "剑术",
-       "枪术",
-       "斧术",
-       "马术",
-       "重装术"
-      ],
-      "renownReq": 8,
-      "unlock": "赛奥朵拉篇：完成第8章开始前的全部战备强化",
-      "unlockTag": "他线解锁（救世篇共通）",
-      "requirement": "主要 重装术 E+ 马术 D · 任选其一 斧术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
-      "trainNeed": [
-       "重装术 E→E+（1 段）",
-       "马术 E→D（2 段）",
-       "斧术 C→B（2 段）（任选一项）"
-      ],
-      "trainRanks": 5,
-      "growth": [
-       15,
-       15,
-       -5,
-       -10,
-       0,
-       10,
-       -5,
-       0,
-       5
-      ],
-      "growthTotal": 25,
-      "baseStatsDiff": "HP+4 力+2 速-3 防+5 魔防+1",
-      "baseStatsDiffVec": [
-       4,
-       2,
-       0,
-       -3,
-       0,
-       5,
-       1,
-       0,
-       0
-      ],
-      "floorGains": [],
-      "innate": [
-       "乘降术",
-       "战技装备+1",
-       "后攻防守+3"
-      ],
-      "mastery": "大盾",
-      "masteryEffect": "受到物理攻击时伤害减半（触发率 20%）。",
-      "potentialWins": [
-       {
-        "step": 7,
-        "lv": 41,
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "力+1"
-       }
-      ],
-      "earlyExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 88.94,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 49,
-       "total": 166,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "铁甲骑兵",
-         "deltaW": 5,
-         "deltaPts": 1,
-         "diffText": "力+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         1,
-         0,
-         -1,
-         0,
-         -1,
-         0,
-         1,
-         -1
-        ],
-        "statDiffText": "力+1 速-1 防-1 幸+1 魅-1",
-        "pts": -1,
-        "w": 1,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 88.94,
-          "nonLevelLabel": "转铁甲骑兵",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 铁甲骑兵",
-          "levelLabel": "1跳不转上级",
-          "levelLv": 36,
-          "levelClass": "剑客",
-          "levelStats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 11,
-          "bestOwned": {
-           "pts": 4,
-           "w": 11,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 6,
-           "w": 16,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魔防",
-            "幸",
-            "魅"
-           ],
-           "classes": [
-            "主教"
-           ]
-          },
-          "line": "第 2 颗乱数（转铁甲骑兵 Lv36 考 铁甲骑兵，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-         },
-         {
-          "step": 10,
-          "roll": 80.06,
-          "nonLevelLabel": "1跳不转上级",
-          "nonLevelLv": 44,
-          "nonLevelAction": "跳过",
-          "levelLabel": "转铁甲骑兵",
-          "levelLv": 43,
-          "levelClass": "铁甲骑兵",
-          "levelStats": [
-           "HP",
-           "幸"
-          ],
-          "levelPts": 2,
-          "levelW": 4,
-          "bestOwned": {
-           "pts": 2,
-           "w": 4,
-           "stats": [
-            "HP",
-            "幸"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 4,
-           "w": 12,
-           "stats": [
-            "HP",
-            "速",
-            "魔防",
-            "幸"
-           ],
-           "classes": [
-            "舞者"
-           ]
-          },
-          "line": "第 10 颗乱数（1跳不转上级 Lv44 跳过，判定 80.06%）：转铁甲骑兵 Lv43 用 铁甲骑兵 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
-         }
-        ]
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         1,
-         0,
-         -1,
-         0,
-         -1,
-         0,
-         0,
-         -1
-        ],
-        "statDiffText": "HP-1 力+1 速-1 防-1 魅-1",
-        "pts": -3,
-        "w": -3,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 88.94,
-          "nonLevelLabel": "转铁甲骑兵",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 铁甲骑兵",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "剑客",
-          "levelStats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 11,
-          "bestOwned": {
-           "pts": 4,
-           "w": 11,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 6,
-           "w": 16,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魔防",
-            "幸",
-            "魅"
-           ],
-           "classes": [
-            "主教"
-           ]
-          },
-          "line": "第 2 颗乱数（转铁甲骑兵 Lv36 考 铁甲骑兵，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-         }
-        ]
-       }
-      },
-      "bestExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 88.94,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 49,
-       "total": 166,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "铁甲骑兵",
-         "deltaW": 5,
-         "deltaPts": 1,
-         "diffText": "力+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         1,
-         0,
-         -1,
-         0,
-         -1,
-         0,
-         1,
-         -1
-        ],
-        "statDiffText": "力+1 速-1 防-1 幸+1 魅-1",
-        "pts": -1,
-        "w": 1,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 88.94,
-          "nonLevelLabel": "转铁甲骑兵",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 铁甲骑兵",
-          "levelLabel": "1跳不转上级",
-          "levelLv": 36,
-          "levelClass": "剑客",
-          "levelStats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 11,
-          "bestOwned": {
-           "pts": 4,
-           "w": 11,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 6,
-           "w": 16,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魔防",
-            "幸",
-            "魅"
-           ],
-           "classes": [
-            "主教"
-           ]
-          },
-          "line": "第 2 颗乱数（转铁甲骑兵 Lv36 考 铁甲骑兵，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-         },
-         {
-          "step": 10,
-          "roll": 80.06,
-          "nonLevelLabel": "1跳不转上级",
-          "nonLevelLv": 44,
-          "nonLevelAction": "跳过",
-          "levelLabel": "转铁甲骑兵",
-          "levelLv": 43,
-          "levelClass": "铁甲骑兵",
-          "levelStats": [
-           "HP",
-           "幸"
-          ],
-          "levelPts": 2,
-          "levelW": 4,
-          "bestOwned": {
-           "pts": 2,
-           "w": 4,
-           "stats": [
-            "HP",
-            "幸"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 4,
-           "w": 12,
-           "stats": [
-            "HP",
-            "速",
-            "魔防",
-            "幸"
-           ],
-           "classes": [
-            "舞者"
-           ]
-          },
-          "line": "第 10 颗乱数（1跳不转上级 Lv44 跳过，判定 80.06%）：转铁甲骑兵 Lv43 用 铁甲骑兵 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
-         }
-        ]
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         1,
-         0,
-         -1,
-         0,
-         -1,
-         0,
-         0,
-         -1
-        ],
-        "statDiffText": "HP-1 力+1 速-1 防-1 魅-1",
-        "pts": -3,
-        "w": -3,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 88.94,
-          "nonLevelLabel": "转铁甲骑兵",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 铁甲骑兵",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "剑客",
-          "levelStats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 11,
-          "bestOwned": {
-           "pts": 4,
-           "w": 11,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 6,
-           "w": 16,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魔防",
-            "幸",
-            "魅"
-           ],
-           "classes": [
-            "主教"
-           ]
-          },
-          "line": "第 2 颗乱数（转铁甲骑兵 Lv36 考 铁甲骑兵，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-         }
-        ]
-       }
-      }
-     },
-     {
       "cls": "游唱诗人",
       "tier": "上级",
       "move": 6,
@@ -4856,7 +3998,10 @@
       ],
       "renownReq": null,
       "unlock": "篇 | 名声Lv.10时通关白发鬼的指导「来自白发鬼的委托」",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇名声10「白发鬼指导」（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 D · 任选其一 白魔术 B 黑魔术 B · 推荐 Lv35",
       "trainNeed": [
        "马术 E→D（2 段）",
@@ -5380,7 +4525,10 @@
       ],
       "renownReq": 8,
       "unlock": "迪托利希篇：通关名声 LV10 的挑战书「寻求挑战者！必灭的奥科」 / 蕾达篇：酒馆表演「我想制作并推出新商品4」后解锁",
-      "unlockTag": "迪线名声Lv10挑战解锁",
+      "unlockTag": "迪线名声Lv10挑战「必灭的奥科」（第1部可开）",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv10挑战）",
+      "isPart1Dietrich": true,
       "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [],
       "trainRanks": 0,
@@ -5757,7 +4905,10 @@
       ],
       "renownReq": null,
       "unlock": "进行战技强化10次以上",
-      "unlockTag": "战技强化10次即开",
+      "unlockTag": "战技强化10次全线通用（第1部可开）",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（战技强化10次）",
+      "isPart1Dietrich": true,
       "requirement": "主要 黑魔术 D 斧术 C · 推荐 Lv35",
       "trainNeed": [
        "黑魔术 E→D（2 段）"
@@ -6135,7 +5286,10 @@
       ],
       "renownReq": 8,
       "unlock": "迪托利希篇：通关「寻求挑战者！飞枪伊尔·伊拉」",
-      "unlockTag": "迪线挑战已解锁 ✓（名声8转）",
+      "unlockTag": "迪线名声6挑战已解锁 ✓（名声8转）",
+      "availGroup": "unlocked",
+      "availLabel": "已解锁 ✓（名声8可转）",
+      "isPart1Dietrich": true,
       "requirement": "主要 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "枪术 E→B（6 段）"
@@ -6516,7 +5670,10 @@
       ],
       "renownReq": null,
       "unlock": "在凯伊篇中通关卡司托尔的指导",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇「卡司托尔指导」（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 D 黑魔术 B · 推荐 Lv35",
       "trainNeed": [
        "马术 E→D（2 段）",
@@ -6886,6 +6043,741 @@
       }
      },
      {
+      "cls": "勇士",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "斧术",
+       "格斗术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
+      "requirement": "任选其一 剑术 B 斧术 B 格斗术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [],
+      "trainRanks": 0,
+      "growth": [
+       20,
+       20,
+       -5,
+       0,
+       0,
+       5,
+       -5,
+       0,
+       5
+      ],
+      "growthTotal": 40,
+      "baseStatsDiff": "HP+3 力+4 速-1 魔防+1",
+      "baseStatsDiffVec": [
+       3,
+       4,
+       0,
+       -1,
+       0,
+       0,
+       1,
+       0,
+       0
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "斧命中+5",
+       "格斗命中+5"
+      ],
+      "mastery": "熟练之技",
+      "masteryEffect": "使用战技攻击时，命中+10。",
+      "potentialWins": [
+       {
+        "step": 7,
+        "lv": 41,
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 88.94,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 163,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "勇士",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "力+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         1,
+         0,
+         -1,
+         0,
+         -1,
+         0,
+         1,
+         -1
+        ],
+        "statDiffText": "力+1 速-1 防-1 幸+1 魅-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 88.94,
+          "nonLevelLabel": "转勇士",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 勇士",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 36,
+          "levelClass": "剑客",
+          "levelStats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "levelPts": 4,
+          "levelW": 11,
+          "bestOwned": {
+           "pts": 4,
+           "w": 11,
+           "stats": [
+            "HP",
+            "速",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "剑客",
+            "斗士",
+            "士兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 6,
+           "w": 16,
+           "stats": [
+            "HP",
+            "速",
+            "防",
+            "魔防",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "主教"
+           ]
+          },
+          "line": "第 2 颗乱数（转勇士 Lv36 考 勇士，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+         },
+         {
+          "step": 10,
+          "roll": 80.06,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 44,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转勇士",
+          "levelLv": 43,
+          "levelClass": "勇士",
+          "levelStats": [
+           "HP",
+           "幸"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "幸"
+           ],
+           "classes": [
+            "剑客",
+            "斗士",
+            "士兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 12,
+           "stats": [
+            "HP",
+            "速",
+            "魔防",
+            "幸"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 10 颗乱数（1跳不转上级 Lv44 跳过，判定 80.06%）：转勇士 Lv43 用 勇士 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         1,
+         0,
+         -1,
+         0,
+         -1,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "HP-1 力+1 速-1 防-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 88.94,
+          "nonLevelLabel": "转勇士",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 勇士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "剑客",
+          "levelStats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "levelPts": 4,
+          "levelW": 11,
+          "bestOwned": {
+           "pts": 4,
+           "w": 11,
+           "stats": [
+            "HP",
+            "速",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "剑客",
+            "斗士",
+            "士兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 6,
+           "w": 16,
+           "stats": [
+            "HP",
+            "速",
+            "防",
+            "魔防",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "主教"
+           ]
+          },
+          "line": "第 2 颗乱数（转勇士 Lv36 考 勇士，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 10,
+       "examLv": 44,
+       "examRoll": 80.06,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 50,
+       "total": 165,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0
+        ],
+        "statDiffText": "HP-1 幸-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 10,
+          "roll": 80.06,
+          "nonLevelLabel": "转勇士",
+          "nonLevelLv": 44,
+          "nonLevelAction": "考 勇士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 44,
+          "levelClass": "剑客",
+          "levelStats": [
+           "HP",
+           "幸"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "幸"
+           ],
+           "classes": [
+            "剑客",
+            "斗士",
+            "士兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 12,
+           "stats": [
+            "HP",
+            "速",
+            "魔防",
+            "幸"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 10 颗乱数（转勇士 Lv44 考 勇士，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "cls": "铁甲骑兵",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "马术",
+       "重装术"
+      ],
+      "renownReq": 8,
+      "unlock": "赛奥朵拉篇：完成第8章开始前的全部战备强化",
+      "unlockTag": "赛奥朵拉篇Ch8前战备强化（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
+      "requirement": "主要 重装术 E+ 马术 D · 任选其一 斧术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "重装术 E→E+（1 段）",
+       "马术 E→D（2 段）",
+       "斧术 C→B（2 段）（任选一项）"
+      ],
+      "trainRanks": 5,
+      "growth": [
+       15,
+       15,
+       -5,
+       -10,
+       0,
+       10,
+       -5,
+       0,
+       5
+      ],
+      "growthTotal": 25,
+      "baseStatsDiff": "HP+4 力+2 速-3 防+5 魔防+1",
+      "baseStatsDiffVec": [
+       4,
+       2,
+       0,
+       -3,
+       0,
+       5,
+       1,
+       0,
+       0
+      ],
+      "floorGains": [],
+      "innate": [
+       "乘降术",
+       "战技装备+1",
+       "后攻防守+3"
+      ],
+      "mastery": "大盾",
+      "masteryEffect": "受到物理攻击时伤害减半（触发率 20%）。",
+      "potentialWins": [
+       {
+        "step": 7,
+        "lv": 41,
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 88.94,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 163,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "铁甲骑兵",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "力+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         1,
+         0,
+         -1,
+         0,
+         -1,
+         0,
+         1,
+         -1
+        ],
+        "statDiffText": "力+1 速-1 防-1 幸+1 魅-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 88.94,
+          "nonLevelLabel": "转铁甲骑兵",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 铁甲骑兵",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 36,
+          "levelClass": "剑客",
+          "levelStats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "levelPts": 4,
+          "levelW": 11,
+          "bestOwned": {
+           "pts": 4,
+           "w": 11,
+           "stats": [
+            "HP",
+            "速",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "剑客",
+            "斗士",
+            "士兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 6,
+           "w": 16,
+           "stats": [
+            "HP",
+            "速",
+            "防",
+            "魔防",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "主教"
+           ]
+          },
+          "line": "第 2 颗乱数（转铁甲骑兵 Lv36 考 铁甲骑兵，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+         },
+         {
+          "step": 10,
+          "roll": 80.06,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 44,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转铁甲骑兵",
+          "levelLv": 43,
+          "levelClass": "铁甲骑兵",
+          "levelStats": [
+           "HP",
+           "幸"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "幸"
+           ],
+           "classes": [
+            "剑客",
+            "斗士",
+            "士兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 12,
+           "stats": [
+            "HP",
+            "速",
+            "魔防",
+            "幸"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 10 颗乱数（1跳不转上级 Lv44 跳过，判定 80.06%）：转铁甲骑兵 Lv43 用 铁甲骑兵 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         1,
+         0,
+         -1,
+         0,
+         -1,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "HP-1 力+1 速-1 防-1 魅-1",
+        "pts": -3,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 88.94,
+          "nonLevelLabel": "转铁甲骑兵",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 铁甲骑兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "剑客",
+          "levelStats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "levelPts": 4,
+          "levelW": 11,
+          "bestOwned": {
+           "pts": 4,
+           "w": 11,
+           "stats": [
+            "HP",
+            "速",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "剑客",
+            "斗士",
+            "士兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 6,
+           "w": 16,
+           "stats": [
+            "HP",
+            "速",
+            "防",
+            "魔防",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "主教"
+           ]
+          },
+          "line": "第 2 颗乱数（转铁甲骑兵 Lv36 考 铁甲骑兵，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 10,
+       "examLv": 44,
+       "examRoll": 80.06,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 50,
+       "total": 165,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0
+        ],
+        "statDiffText": "HP-1 幸-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 10,
+          "roll": 80.06,
+          "nonLevelLabel": "转铁甲骑兵",
+          "nonLevelLv": 44,
+          "nonLevelAction": "考 铁甲骑兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 44,
+          "levelClass": "剑客",
+          "levelStats": [
+           "HP",
+           "幸"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "幸"
+           ],
+           "classes": [
+            "剑客",
+            "斗士",
+            "士兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 12,
+           "stats": [
+            "HP",
+            "速",
+            "魔防",
+            "幸"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 10 颗乱数（转铁甲骑兵 Lv44 考 铁甲骑兵，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
       "cls": "荣光骑士",
       "tier": "上级",
       "move": 6,
@@ -6897,7 +6789,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 马术 C · 任选其一 剑术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "马术 E→C（4 段）"
@@ -7277,7 +7172,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 黑魔术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "黑魔术 E→B（6 段）"
@@ -7654,12 +7552,15 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 箭术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
-       "箭术 D+→B（3 段）"
+       "箭术 C→B（2 段）"
       ],
-      "trainRanks": 3,
+      "trainRanks": 2,
       "growth": [
        10,
        5,
@@ -8007,6 +7908,374 @@
       }
      },
      {
+      "cls": "森林骑士",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "箭术",
+       "马术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
+      "requirement": "主要 马术 D 箭术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "马术 E→D（2 段）",
+       "箭术 C→B（2 段）"
+      ],
+      "trainRanks": 4,
+      "growth": [
+       10,
+       5,
+       0,
+       10,
+       10,
+       5,
+       5,
+       5,
+       5
+      ],
+      "growthTotal": 55,
+      "baseStatsDiff": "速+3 技+2 防+1 魔防+1",
+      "baseStatsDiffVec": [
+       0,
+       0,
+       0,
+       3,
+       2,
+       1,
+       1,
+       0,
+       0
+      ],
+      "floorGains": [],
+      "innate": [
+       "乘降术",
+       "战技装备+1",
+       "弓命中+5"
+      ],
+      "mastery": "猎人之眼",
+      "masteryEffect": "装备弓时，追击攻击+3。",
+      "potentialWins": [
+       {
+        "step": 10,
+        "lv": 44,
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 88.94,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 161,
+       "strictWins": [
+        {
+         "step": 10,
+         "lv": 43,
+         "cls": "森林骑士",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         -1,
+         0,
+         -1,
+         1,
+         1,
+         -1
+        ],
+        "statDiffText": "速-1 防-1 魔防+1 幸+1 魅-1",
+        "pts": -1,
+        "w": -4,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 88.94,
+          "nonLevelLabel": "转森林骑士",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 森林骑士",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 36,
+          "levelClass": "剑客",
+          "levelStats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "levelPts": 4,
+          "levelW": 11,
+          "bestOwned": {
+           "pts": 4,
+           "w": 11,
+           "stats": [
+            "HP",
+            "速",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "剑客",
+            "斗士",
+            "士兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 6,
+           "w": 16,
+           "stats": [
+            "HP",
+            "速",
+            "防",
+            "魔防",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "主教"
+           ]
+          },
+          "line": "第 2 颗乱数（转森林骑士 Lv36 考 森林骑士，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+         },
+         {
+          "step": 10,
+          "roll": 80.06,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 44,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转森林骑士",
+          "levelLv": 43,
+          "levelClass": "森林骑士",
+          "levelStats": [
+           "HP",
+           "魔防",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 7,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "幸"
+           ],
+           "classes": [
+            "剑客",
+            "斗士",
+            "士兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 12,
+           "stats": [
+            "HP",
+            "速",
+            "魔防",
+            "幸"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 10 颗乱数（1跳不转上级 Lv44 跳过，判定 80.06%）：转森林骑士 Lv43 用 森林骑士 升级涨 HP 魔防 幸（3点/7分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         -1,
+         0,
+         -1,
+         1,
+         0,
+         -1
+        ],
+        "statDiffText": "HP-1 速-1 防-1 魔防+1 魅-1",
+        "pts": -3,
+        "w": -8,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 88.94,
+          "nonLevelLabel": "转森林骑士",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 森林骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "剑客",
+          "levelStats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "levelPts": 4,
+          "levelW": 11,
+          "bestOwned": {
+           "pts": 4,
+           "w": 11,
+           "stats": [
+            "HP",
+            "速",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "剑客",
+            "斗士",
+            "士兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 6,
+           "w": 16,
+           "stats": [
+            "HP",
+            "速",
+            "防",
+            "魔防",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "主教"
+           ]
+          },
+          "line": "第 2 颗乱数（转森林骑士 Lv36 考 森林骑士，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 10,
+       "examLv": 44,
+       "examRoll": 80.06,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 50,
+       "total": 165,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0
+        ],
+        "statDiffText": "HP-1 幸-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 10,
+          "roll": 80.06,
+          "nonLevelLabel": "转森林骑士",
+          "nonLevelLv": 44,
+          "nonLevelAction": "考 森林骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 44,
+          "levelClass": "剑客",
+          "levelStats": [
+           "HP",
+           "幸"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "幸"
+           ],
+           "classes": [
+            "剑客",
+            "斗士",
+            "士兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 12,
+           "stats": [
+            "HP",
+            "速",
+            "魔防",
+            "幸"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 10 颗乱数（转森林骑士 Lv44 考 森林骑士，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+         }
+        ]
+       }
+      }
+     },
+     {
       "cls": "战象兵",
       "tier": "上级",
       "move": 5,
@@ -8015,7 +8284,10 @@
       ],
       "renownReq": null,
       "unlock": "通关救世篇第1区分后解锁",
-      "unlockTag": "救世篇解锁",
+      "unlockTag": "第3部救世篇第1区分解锁（第1部无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 C · 推荐 Lv35",
       "trainNeed": [
        "马术 E→C（4 段）"
@@ -8368,371 +8640,6 @@
       }
      },
      {
-      "cls": "森林骑士",
-      "tier": "上级",
-      "move": 6,
-      "usableSkills": [
-       "剑术",
-       "箭术",
-       "马术"
-      ],
-      "renownReq": 8,
-      "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
-      "requirement": "主要 马术 D 箭术 B · 推荐 Lv35 · 名声 Lv8",
-      "trainNeed": [
-       "马术 E→D（2 段）",
-       "箭术 D+→B（3 段）"
-      ],
-      "trainRanks": 5,
-      "growth": [
-       10,
-       5,
-       0,
-       10,
-       10,
-       5,
-       5,
-       5,
-       5
-      ],
-      "growthTotal": 55,
-      "baseStatsDiff": "速+3 技+2 防+1 魔防+1",
-      "baseStatsDiffVec": [
-       0,
-       0,
-       0,
-       3,
-       2,
-       1,
-       1,
-       0,
-       0
-      ],
-      "floorGains": [],
-      "innate": [
-       "乘降术",
-       "战技装备+1",
-       "弓命中+5"
-      ],
-      "mastery": "猎人之眼",
-      "masteryEffect": "装备弓时，追击攻击+3。",
-      "potentialWins": [
-       {
-        "step": 10,
-        "lv": 44,
-        "deltaW": 3,
-        "deltaPts": 1,
-        "diffText": "魔防+1"
-       }
-      ],
-      "earlyExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 88.94,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 49,
-       "total": 161,
-       "strictWins": [
-        {
-         "step": 10,
-         "lv": 43,
-         "cls": "森林骑士",
-         "deltaW": 3,
-         "deltaPts": 1,
-         "diffText": "魔防+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         0,
-         -1,
-         0,
-         -1,
-         1,
-         1,
-         -1
-        ],
-        "statDiffText": "速-1 防-1 魔防+1 幸+1 魅-1",
-        "pts": -1,
-        "w": -4,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 88.94,
-          "nonLevelLabel": "转森林骑士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 森林骑士",
-          "levelLabel": "1跳不转上级",
-          "levelLv": 36,
-          "levelClass": "剑客",
-          "levelStats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 11,
-          "bestOwned": {
-           "pts": 4,
-           "w": 11,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 6,
-           "w": 16,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魔防",
-            "幸",
-            "魅"
-           ],
-           "classes": [
-            "主教"
-           ]
-          },
-          "line": "第 2 颗乱数（转森林骑士 Lv36 考 森林骑士，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-         },
-         {
-          "step": 10,
-          "roll": 80.06,
-          "nonLevelLabel": "1跳不转上级",
-          "nonLevelLv": 44,
-          "nonLevelAction": "跳过",
-          "levelLabel": "转森林骑士",
-          "levelLv": 43,
-          "levelClass": "森林骑士",
-          "levelStats": [
-           "HP",
-           "魔防",
-           "幸"
-          ],
-          "levelPts": 3,
-          "levelW": 7,
-          "bestOwned": {
-           "pts": 2,
-           "w": 4,
-           "stats": [
-            "HP",
-            "幸"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 4,
-           "w": 12,
-           "stats": [
-            "HP",
-            "速",
-            "魔防",
-            "幸"
-           ],
-           "classes": [
-            "舞者"
-           ]
-          },
-          "line": "第 10 颗乱数（1跳不转上级 Lv44 跳过，判定 80.06%）：转森林骑士 Lv43 用 森林骑士 升级涨 HP 魔防 幸（3点/7分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
-         }
-        ]
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         0,
-         -1,
-         0,
-         -1,
-         1,
-         0,
-         -1
-        ],
-        "statDiffText": "HP-1 速-1 防-1 魔防+1 魅-1",
-        "pts": -3,
-        "w": -8,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 88.94,
-          "nonLevelLabel": "转森林骑士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 森林骑士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "剑客",
-          "levelStats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 11,
-          "bestOwned": {
-           "pts": 4,
-           "w": 11,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 6,
-           "w": 16,
-           "stats": [
-            "HP",
-            "速",
-            "防",
-            "魔防",
-            "幸",
-            "魅"
-           ],
-           "classes": [
-            "主教"
-           ]
-          },
-          "line": "第 2 颗乱数（转森林骑士 Lv36 考 森林骑士，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-         }
-        ]
-       }
-      },
-      "bestExam": {
-       "examStep": 10,
-       "examLv": 44,
-       "examRoll": 80.06,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 50,
-       "total": 165,
-       "strictWins": [],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "相同",
-        "pts": 0,
-        "w": 0,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         -1,
-         0
-        ],
-        "statDiffText": "HP-1 幸-1",
-        "pts": -2,
-        "w": -4,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 10,
-          "roll": 80.06,
-          "nonLevelLabel": "转森林骑士",
-          "nonLevelLv": 44,
-          "nonLevelAction": "考 森林骑士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 44,
-          "levelClass": "剑客",
-          "levelStats": [
-           "HP",
-           "幸"
-          ],
-          "levelPts": 2,
-          "levelW": 4,
-          "bestOwned": {
-           "pts": 2,
-           "w": 4,
-           "stats": [
-            "HP",
-            "幸"
-           ],
-           "classes": [
-            "剑客",
-            "斗士",
-            "士兵",
-            "平民"
-           ]
-          },
-          "bestAll": {
-           "pts": 4,
-           "w": 12,
-           "stats": [
-            "HP",
-            "速",
-            "魔防",
-            "幸"
-           ],
-           "classes": [
-            "舞者"
-           ]
-          },
-          "line": "第 10 颗乱数（转森林骑士 Lv44 考 森林骑士，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
-         }
-        ]
-       }
-      }
-     },
-     {
       "cls": "驭龙兵",
       "tier": "上级",
       "move": 6,
@@ -8744,7 +8651,10 @@
       ],
       "renownReq": null,
       "unlock": "凯伊篇：通关欧若拉的指导「来自母亲的特别委托」（名声Lv8）；赛奥朵拉篇：战备增强「海星石」与「里尔鱼」（各缴纳35个）两项都通关（只交里尔鱼不够，网友实机反馈）",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇名声8 / 赛奥朵拉篇战备（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 飞行术 C · 任选其一 斧术 B 枪术 B · 推荐 Lv35",
       "trainNeed": [
        "飞行术 E→C（4 段）",
@@ -9110,7 +9020,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [],
       "trainRanks": 0,
@@ -9443,6 +9356,1328 @@
       }
      }
     ],
+    "topPairsPart1": [
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 88.94,
+      "second": "主教",
+      "secondStep": 10,
+      "secondLv": 43,
+      "secondRoll": 80.06,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 54,
+      "total": 183,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "巨型重甲兵",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 速-1 魅-1",
+       "pts": -2,
+       "w": 0,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+主教",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+主教 Lv36 考 巨型重甲兵，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1
+       ],
+       "statDiffText": "HP-2 力+1 速-1 幸-1 魅-1",
+       "pts": -4,
+       "w": -4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+主教",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+主教 Lv36 考 巨型重甲兵，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        },
+        {
+         "step": 10,
+         "roll": 80.06,
+         "nonLevelLabel": "巨型重甲兵+主教",
+         "nonLevelLv": 43,
+         "nonLevelAction": "考 主教",
+         "levelLabel": "0考不转上级",
+         "levelLv": 44,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "幸"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "幸"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "幸"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 10 颗乱数（巨型重甲兵+主教 Lv43 考 主教，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 88.94,
+      "second": "游侠",
+      "secondStep": 10,
+      "secondLv": 43,
+      "secondRoll": 80.06,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 54,
+      "total": 183,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "巨型重甲兵",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 速-1 魅-1",
+       "pts": -2,
+       "w": 0,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+游侠",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+游侠 Lv36 考 巨型重甲兵，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1
+       ],
+       "statDiffText": "HP-2 力+1 速-1 幸-1 魅-1",
+       "pts": -4,
+       "w": -4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+游侠",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+游侠 Lv36 考 巨型重甲兵，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        },
+        {
+         "step": 10,
+         "roll": 80.06,
+         "nonLevelLabel": "巨型重甲兵+游侠",
+         "nonLevelLv": 43,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "0考不转上级",
+         "levelLv": 44,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "幸"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "幸"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "幸"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 10 颗乱数（巨型重甲兵+游侠 Lv43 考 游侠，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 88.94,
+      "second": "锻造师",
+      "secondStep": 10,
+      "secondLv": 43,
+      "secondRoll": 80.06,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 54,
+      "total": 183,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "巨型重甲兵",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 速-1 魅-1",
+       "pts": -2,
+       "w": 0,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+锻造师",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+锻造师 Lv36 考 巨型重甲兵，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1
+       ],
+       "statDiffText": "HP-2 力+1 速-1 幸-1 魅-1",
+       "pts": -4,
+       "w": -4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+锻造师",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+锻造师 Lv36 考 巨型重甲兵，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        },
+        {
+         "step": 10,
+         "roll": 80.06,
+         "nonLevelLabel": "巨型重甲兵+锻造师",
+         "nonLevelLv": 43,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "0考不转上级",
+         "levelLv": 44,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "幸"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "幸"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "幸"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 10 颗乱数（巨型重甲兵+锻造师 Lv43 考 锻造师，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 88.94,
+      "second": "卫士",
+      "secondStep": 10,
+      "secondLv": 43,
+      "secondRoll": 80.06,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 54,
+      "total": 183,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "巨型重甲兵",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 速-1 魅-1",
+       "pts": -2,
+       "w": 0,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+卫士",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+卫士 Lv36 考 巨型重甲兵，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1
+       ],
+       "statDiffText": "HP-2 力+1 速-1 幸-1 魅-1",
+       "pts": -4,
+       "w": -4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+卫士",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+卫士 Lv36 考 巨型重甲兵，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        },
+        {
+         "step": 10,
+         "roll": 80.06,
+         "nonLevelLabel": "巨型重甲兵+卫士",
+         "nonLevelLv": 43,
+         "nonLevelAction": "考 卫士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 44,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "幸"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "幸"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "幸"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 10 颗乱数（巨型重甲兵+卫士 Lv43 考 卫士，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 88.94,
+      "second": "勇士",
+      "secondStep": 10,
+      "secondLv": 43,
+      "secondRoll": 80.06,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 54,
+      "total": 183,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "巨型重甲兵",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 速-1 魅-1",
+       "pts": -2,
+       "w": 0,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+勇士",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+勇士 Lv36 考 巨型重甲兵，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1
+       ],
+       "statDiffText": "HP-2 力+1 速-1 幸-1 魅-1",
+       "pts": -4,
+       "w": -4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+勇士",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+勇士 Lv36 考 巨型重甲兵，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        },
+        {
+         "step": 10,
+         "roll": 80.06,
+         "nonLevelLabel": "巨型重甲兵+勇士",
+         "nonLevelLv": 43,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 44,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "幸"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "幸"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "幸"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 10 颗乱数（巨型重甲兵+勇士 Lv43 考 勇士，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 88.94,
+      "second": "荣光骑士",
+      "secondStep": 10,
+      "secondLv": 43,
+      "secondRoll": 80.06,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 54,
+      "total": 183,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "巨型重甲兵",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 速-1 魅-1",
+       "pts": -2,
+       "w": 0,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+荣光骑士",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+荣光骑士 Lv36 考 巨型重甲兵，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1
+       ],
+       "statDiffText": "HP-2 力+1 速-1 幸-1 魅-1",
+       "pts": -4,
+       "w": -4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+荣光骑士",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+荣光骑士 Lv36 考 巨型重甲兵，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        },
+        {
+         "step": 10,
+         "roll": 80.06,
+         "nonLevelLabel": "巨型重甲兵+荣光骑士",
+         "nonLevelLv": 43,
+         "nonLevelAction": "考 荣光骑士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 44,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "幸"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "幸"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "幸"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 10 颗乱数（巨型重甲兵+荣光骑士 Lv43 考 荣光骑士，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+        }
+       ]
+      }
+     }
+    ],
     "topPairs": [
      {
       "first": "舞者",
@@ -9453,6 +10688,7 @@
       "secondStep": 3,
       "secondLv": 36,
       "secondRoll": 93.21,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 56,
       "total": 188,
@@ -9512,7 +10748,7 @@
        ],
        "statDiffText": "力+1 防-1",
        "pts": 0,
-       "w": 2,
+       "w": 5,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -9682,7 +10918,7 @@
        ],
        "statDiffText": "HP-1 力+1 防-1 幸-1",
        "pts": -2,
-       "w": -2,
+       "w": 1,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -9794,1314 +11030,6 @@
       }
      },
      {
-      "first": "游唱诗人",
-      "firstStep": 2,
-      "firstLv": 36,
-      "firstRoll": 88.94,
-      "second": "舞者",
-      "secondStep": 7,
-      "secondLv": 40,
-      "secondRoll": 56.33,
-      "endLv": 45,
-      "pts": 56,
-      "total": 185,
-      "strictWins": [
-       {
-        "step": 6,
-        "lv": 39,
-        "cls": "游唱诗人",
-        "deltaW": 3,
-        "deltaPts": 1,
-        "diffText": "魔防+1"
-       },
-       {
-        "step": 8,
-        "lv": 40,
-        "cls": "舞者",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 9,
-        "lv": 41,
-        "cls": "游唱诗人",
-        "deltaW": 1,
-        "deltaPts": 1,
-        "diffText": "魅+1"
-       },
-       {
-        "step": 10,
-        "lv": 42,
-        "cls": "舞者",
-        "deltaW": 8,
-        "deltaPts": 2,
-        "diffText": "速+1 魔防+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        0,
-        0,
-        0,
-        1,
-        -1,
-        -2,
-        1,
-        1,
-        0
-       ],
-       "statDiffText": "速+1 技-1 防-2 魔防+1 幸+1",
-       "pts": 0,
-       "w": -1,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 88.94,
-         "nonLevelLabel": "游唱诗人+舞者",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 游唱诗人",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 36,
-         "levelClass": "剑客",
-         "levelStats": [
-          "HP",
-          "速",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "剑客",
-           "斗士",
-           "士兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 6,
-          "w": 16,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魔防",
-           "幸",
-           "魅"
-          ],
-          "classes": [
-           "主教"
-          ]
-         },
-         "line": "第 2 颗乱数（游唱诗人+舞者 Lv36 考 游唱诗人，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-        },
-        {
-         "step": 7,
-         "roll": 56.33,
-         "nonLevelLabel": "游唱诗人+舞者",
-         "nonLevelLv": 40,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 41,
-         "levelClass": "士兵",
-         "levelStats": [
-          "技",
-          "防",
-          "魔防"
-         ],
-         "levelPts": 3,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 3,
-          "w": 11,
-          "stats": [
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "士兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 16,
-          "stats": [
-           "力",
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "勇士",
-           "巨型重甲兵",
-           "铁甲骑兵"
-          ]
-         },
-         "line": "第 7 颗乱数（游唱诗人+舞者 Lv40 考 舞者，判定 56.33%）：1跳不转上级 Lv41 用 士兵 升级涨 技 防 魔防（3点/11分）；已有最佳 士兵（3点/11分）"
-        },
-        {
-         "step": 10,
-         "roll": 80.06,
-         "nonLevelLabel": "1跳不转上级",
-         "nonLevelLv": 44,
-         "nonLevelAction": "跳过",
-         "levelLabel": "游唱诗人+舞者",
-         "levelLv": 42,
-         "levelClass": "舞者",
-         "levelStats": [
-          "HP",
-          "速",
-          "魔防",
-          "幸"
-         ],
-         "levelPts": 4,
-         "levelW": 12,
-         "bestOwned": {
-          "pts": 2,
-          "w": 4,
-          "stats": [
-           "HP",
-           "幸"
-          ],
-          "classes": [
-           "剑客",
-           "斗士",
-           "士兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 12,
-          "stats": [
-           "HP",
-           "速",
-           "魔防",
-           "幸"
-          ],
-          "classes": [
-           "舞者"
-          ]
-         },
-         "line": "第 10 颗乱数（1跳不转上级 Lv44 跳过，判定 80.06%）：游唱诗人+舞者 Lv42 用 舞者 升级涨 HP 速 魔防 幸（4点/12分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -1,
-        0,
-        0,
-        1,
-        -1,
-        -2,
-        1,
-        0,
-        0
-       ],
-       "statDiffText": "HP-1 速+1 技-1 防-2 魔防+1",
-       "pts": -2,
-       "w": -5,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 88.94,
-         "nonLevelLabel": "游唱诗人+舞者",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 游唱诗人",
-         "levelLabel": "0考不转上级",
-         "levelLv": 36,
-         "levelClass": "剑客",
-         "levelStats": [
-          "HP",
-          "速",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "剑客",
-           "斗士",
-           "士兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 6,
-          "w": 16,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魔防",
-           "幸",
-           "魅"
-          ],
-          "classes": [
-           "主教"
-          ]
-         },
-         "line": "第 2 颗乱数（游唱诗人+舞者 Lv36 考 游唱诗人，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-        },
-        {
-         "step": 7,
-         "roll": 56.33,
-         "nonLevelLabel": "游唱诗人+舞者",
-         "nonLevelLv": 40,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "0考不转上级",
-         "levelLv": 41,
-         "levelClass": "士兵",
-         "levelStats": [
-          "技",
-          "防",
-          "魔防"
-         ],
-         "levelPts": 3,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 3,
-          "w": 11,
-          "stats": [
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "士兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 16,
-          "stats": [
-           "力",
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "勇士",
-           "巨型重甲兵",
-           "铁甲骑兵"
-          ]
-         },
-         "line": "第 7 颗乱数（游唱诗人+舞者 Lv40 考 舞者，判定 56.33%）：0考不转上级 Lv41 用 士兵 升级涨 技 防 魔防（3点/11分）；已有最佳 士兵（3点/11分）"
-        }
-       ]
-      }
-     },
-     {
-      "first": "游侠",
-      "firstStep": 2,
-      "firstLv": 36,
-      "firstRoll": 88.94,
-      "second": "舞者",
-      "secondStep": 7,
-      "secondLv": 40,
-      "secondRoll": 56.33,
-      "endLv": 45,
-      "pts": 56,
-      "total": 185,
-      "strictWins": [
-       {
-        "step": 6,
-        "lv": 39,
-        "cls": "游侠",
-        "deltaW": 3,
-        "deltaPts": 1,
-        "diffText": "魔防+1"
-       },
-       {
-        "step": 8,
-        "lv": 40,
-        "cls": "舞者",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 9,
-        "lv": 41,
-        "cls": "舞者",
-        "deltaW": 1,
-        "deltaPts": 1,
-        "diffText": "魅+1"
-       },
-       {
-        "step": 10,
-        "lv": 42,
-        "cls": "舞者",
-        "deltaW": 8,
-        "deltaPts": 2,
-        "diffText": "速+1 魔防+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        0,
-        0,
-        0,
-        1,
-        -1,
-        -2,
-        1,
-        1,
-        0
-       ],
-       "statDiffText": "速+1 技-1 防-2 魔防+1 幸+1",
-       "pts": 0,
-       "w": -1,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 88.94,
-         "nonLevelLabel": "游侠+舞者",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 游侠",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 36,
-         "levelClass": "剑客",
-         "levelStats": [
-          "HP",
-          "速",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "剑客",
-           "斗士",
-           "士兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 6,
-          "w": 16,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魔防",
-           "幸",
-           "魅"
-          ],
-          "classes": [
-           "主教"
-          ]
-         },
-         "line": "第 2 颗乱数（游侠+舞者 Lv36 考 游侠，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-        },
-        {
-         "step": 7,
-         "roll": 56.33,
-         "nonLevelLabel": "游侠+舞者",
-         "nonLevelLv": 40,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 41,
-         "levelClass": "士兵",
-         "levelStats": [
-          "技",
-          "防",
-          "魔防"
-         ],
-         "levelPts": 3,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 3,
-          "w": 11,
-          "stats": [
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "士兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 16,
-          "stats": [
-           "力",
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "勇士",
-           "巨型重甲兵",
-           "铁甲骑兵"
-          ]
-         },
-         "line": "第 7 颗乱数（游侠+舞者 Lv40 考 舞者，判定 56.33%）：1跳不转上级 Lv41 用 士兵 升级涨 技 防 魔防（3点/11分）；已有最佳 士兵（3点/11分）"
-        },
-        {
-         "step": 10,
-         "roll": 80.06,
-         "nonLevelLabel": "1跳不转上级",
-         "nonLevelLv": 44,
-         "nonLevelAction": "跳过",
-         "levelLabel": "游侠+舞者",
-         "levelLv": 42,
-         "levelClass": "舞者",
-         "levelStats": [
-          "HP",
-          "速",
-          "魔防",
-          "幸"
-         ],
-         "levelPts": 4,
-         "levelW": 12,
-         "bestOwned": {
-          "pts": 2,
-          "w": 4,
-          "stats": [
-           "HP",
-           "幸"
-          ],
-          "classes": [
-           "剑客",
-           "斗士",
-           "士兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 12,
-          "stats": [
-           "HP",
-           "速",
-           "魔防",
-           "幸"
-          ],
-          "classes": [
-           "舞者"
-          ]
-         },
-         "line": "第 10 颗乱数（1跳不转上级 Lv44 跳过，判定 80.06%）：游侠+舞者 Lv42 用 舞者 升级涨 HP 速 魔防 幸（4点/12分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -1,
-        0,
-        0,
-        1,
-        -1,
-        -2,
-        1,
-        0,
-        0
-       ],
-       "statDiffText": "HP-1 速+1 技-1 防-2 魔防+1",
-       "pts": -2,
-       "w": -5,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 88.94,
-         "nonLevelLabel": "游侠+舞者",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 游侠",
-         "levelLabel": "0考不转上级",
-         "levelLv": 36,
-         "levelClass": "剑客",
-         "levelStats": [
-          "HP",
-          "速",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "剑客",
-           "斗士",
-           "士兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 6,
-          "w": 16,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魔防",
-           "幸",
-           "魅"
-          ],
-          "classes": [
-           "主教"
-          ]
-         },
-         "line": "第 2 颗乱数（游侠+舞者 Lv36 考 游侠，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-        },
-        {
-         "step": 7,
-         "roll": 56.33,
-         "nonLevelLabel": "游侠+舞者",
-         "nonLevelLv": 40,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "0考不转上级",
-         "levelLv": 41,
-         "levelClass": "士兵",
-         "levelStats": [
-          "技",
-          "防",
-          "魔防"
-         ],
-         "levelPts": 3,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 3,
-          "w": 11,
-          "stats": [
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "士兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 16,
-          "stats": [
-           "力",
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "勇士",
-           "巨型重甲兵",
-           "铁甲骑兵"
-          ]
-         },
-         "line": "第 7 颗乱数（游侠+舞者 Lv40 考 舞者，判定 56.33%）：0考不转上级 Lv41 用 士兵 升级涨 技 防 魔防（3点/11分）；已有最佳 士兵（3点/11分）"
-        }
-       ]
-      }
-     },
-     {
-      "first": "锻造师",
-      "firstStep": 2,
-      "firstLv": 36,
-      "firstRoll": 88.94,
-      "second": "舞者",
-      "secondStep": 7,
-      "secondLv": 40,
-      "secondRoll": 56.33,
-      "endLv": 45,
-      "pts": 56,
-      "total": 185,
-      "strictWins": [
-       {
-        "step": 6,
-        "lv": 39,
-        "cls": "锻造师",
-        "deltaW": 3,
-        "deltaPts": 1,
-        "diffText": "魔防+1"
-       },
-       {
-        "step": 8,
-        "lv": 40,
-        "cls": "舞者",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 9,
-        "lv": 41,
-        "cls": "舞者",
-        "deltaW": 1,
-        "deltaPts": 1,
-        "diffText": "魅+1"
-       },
-       {
-        "step": 10,
-        "lv": 42,
-        "cls": "舞者",
-        "deltaW": 8,
-        "deltaPts": 2,
-        "diffText": "速+1 魔防+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        0,
-        0,
-        0,
-        1,
-        -1,
-        -2,
-        1,
-        1,
-        0
-       ],
-       "statDiffText": "速+1 技-1 防-2 魔防+1 幸+1",
-       "pts": 0,
-       "w": -1,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 88.94,
-         "nonLevelLabel": "锻造师+舞者",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 锻造师",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 36,
-         "levelClass": "剑客",
-         "levelStats": [
-          "HP",
-          "速",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "剑客",
-           "斗士",
-           "士兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 6,
-          "w": 16,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魔防",
-           "幸",
-           "魅"
-          ],
-          "classes": [
-           "主教"
-          ]
-         },
-         "line": "第 2 颗乱数（锻造师+舞者 Lv36 考 锻造师，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-        },
-        {
-         "step": 7,
-         "roll": 56.33,
-         "nonLevelLabel": "锻造师+舞者",
-         "nonLevelLv": 40,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 41,
-         "levelClass": "士兵",
-         "levelStats": [
-          "技",
-          "防",
-          "魔防"
-         ],
-         "levelPts": 3,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 3,
-          "w": 11,
-          "stats": [
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "士兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 16,
-          "stats": [
-           "力",
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "勇士",
-           "巨型重甲兵",
-           "铁甲骑兵"
-          ]
-         },
-         "line": "第 7 颗乱数（锻造师+舞者 Lv40 考 舞者，判定 56.33%）：1跳不转上级 Lv41 用 士兵 升级涨 技 防 魔防（3点/11分）；已有最佳 士兵（3点/11分）"
-        },
-        {
-         "step": 10,
-         "roll": 80.06,
-         "nonLevelLabel": "1跳不转上级",
-         "nonLevelLv": 44,
-         "nonLevelAction": "跳过",
-         "levelLabel": "锻造师+舞者",
-         "levelLv": 42,
-         "levelClass": "舞者",
-         "levelStats": [
-          "HP",
-          "速",
-          "魔防",
-          "幸"
-         ],
-         "levelPts": 4,
-         "levelW": 12,
-         "bestOwned": {
-          "pts": 2,
-          "w": 4,
-          "stats": [
-           "HP",
-           "幸"
-          ],
-          "classes": [
-           "剑客",
-           "斗士",
-           "士兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 12,
-          "stats": [
-           "HP",
-           "速",
-           "魔防",
-           "幸"
-          ],
-          "classes": [
-           "舞者"
-          ]
-         },
-         "line": "第 10 颗乱数（1跳不转上级 Lv44 跳过，判定 80.06%）：锻造师+舞者 Lv42 用 舞者 升级涨 HP 速 魔防 幸（4点/12分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -1,
-        0,
-        0,
-        1,
-        -1,
-        -2,
-        1,
-        0,
-        0
-       ],
-       "statDiffText": "HP-1 速+1 技-1 防-2 魔防+1",
-       "pts": -2,
-       "w": -5,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 88.94,
-         "nonLevelLabel": "锻造师+舞者",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 锻造师",
-         "levelLabel": "0考不转上级",
-         "levelLv": 36,
-         "levelClass": "剑客",
-         "levelStats": [
-          "HP",
-          "速",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "剑客",
-           "斗士",
-           "士兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 6,
-          "w": 16,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魔防",
-           "幸",
-           "魅"
-          ],
-          "classes": [
-           "主教"
-          ]
-         },
-         "line": "第 2 颗乱数（锻造师+舞者 Lv36 考 锻造师，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-        },
-        {
-         "step": 7,
-         "roll": 56.33,
-         "nonLevelLabel": "锻造师+舞者",
-         "nonLevelLv": 40,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "0考不转上级",
-         "levelLv": 41,
-         "levelClass": "士兵",
-         "levelStats": [
-          "技",
-          "防",
-          "魔防"
-         ],
-         "levelPts": 3,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 3,
-          "w": 11,
-          "stats": [
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "士兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 16,
-          "stats": [
-           "力",
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "勇士",
-           "巨型重甲兵",
-           "铁甲骑兵"
-          ]
-         },
-         "line": "第 7 颗乱数（锻造师+舞者 Lv40 考 舞者，判定 56.33%）：0考不转上级 Lv41 用 士兵 升级涨 技 防 魔防（3点/11分）；已有最佳 士兵（3点/11分）"
-        }
-       ]
-      }
-     },
-     {
-      "first": "卫士",
-      "firstStep": 2,
-      "firstLv": 36,
-      "firstRoll": 88.94,
-      "second": "舞者",
-      "secondStep": 7,
-      "secondLv": 40,
-      "secondRoll": 56.33,
-      "endLv": 45,
-      "pts": 56,
-      "total": 185,
-      "strictWins": [
-       {
-        "step": 6,
-        "lv": 39,
-        "cls": "卫士",
-        "deltaW": 3,
-        "deltaPts": 1,
-        "diffText": "魔防+1"
-       },
-       {
-        "step": 8,
-        "lv": 40,
-        "cls": "舞者",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 9,
-        "lv": 41,
-        "cls": "舞者",
-        "deltaW": 1,
-        "deltaPts": 1,
-        "diffText": "魅+1"
-       },
-       {
-        "step": 10,
-        "lv": 42,
-        "cls": "舞者",
-        "deltaW": 8,
-        "deltaPts": 2,
-        "diffText": "速+1 魔防+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        0,
-        0,
-        0,
-        1,
-        -1,
-        -2,
-        1,
-        1,
-        0
-       ],
-       "statDiffText": "速+1 技-1 防-2 魔防+1 幸+1",
-       "pts": 0,
-       "w": -1,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 88.94,
-         "nonLevelLabel": "卫士+舞者",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 卫士",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 36,
-         "levelClass": "剑客",
-         "levelStats": [
-          "HP",
-          "速",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "剑客",
-           "斗士",
-           "士兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 6,
-          "w": 16,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魔防",
-           "幸",
-           "魅"
-          ],
-          "classes": [
-           "主教"
-          ]
-         },
-         "line": "第 2 颗乱数（卫士+舞者 Lv36 考 卫士，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-        },
-        {
-         "step": 7,
-         "roll": 56.33,
-         "nonLevelLabel": "卫士+舞者",
-         "nonLevelLv": 40,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 41,
-         "levelClass": "士兵",
-         "levelStats": [
-          "技",
-          "防",
-          "魔防"
-         ],
-         "levelPts": 3,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 3,
-          "w": 11,
-          "stats": [
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "士兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 16,
-          "stats": [
-           "力",
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "勇士",
-           "巨型重甲兵",
-           "铁甲骑兵"
-          ]
-         },
-         "line": "第 7 颗乱数（卫士+舞者 Lv40 考 舞者，判定 56.33%）：1跳不转上级 Lv41 用 士兵 升级涨 技 防 魔防（3点/11分）；已有最佳 士兵（3点/11分）"
-        },
-        {
-         "step": 10,
-         "roll": 80.06,
-         "nonLevelLabel": "1跳不转上级",
-         "nonLevelLv": 44,
-         "nonLevelAction": "跳过",
-         "levelLabel": "卫士+舞者",
-         "levelLv": 42,
-         "levelClass": "舞者",
-         "levelStats": [
-          "HP",
-          "速",
-          "魔防",
-          "幸"
-         ],
-         "levelPts": 4,
-         "levelW": 12,
-         "bestOwned": {
-          "pts": 2,
-          "w": 4,
-          "stats": [
-           "HP",
-           "幸"
-          ],
-          "classes": [
-           "剑客",
-           "斗士",
-           "士兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 12,
-          "stats": [
-           "HP",
-           "速",
-           "魔防",
-           "幸"
-          ],
-          "classes": [
-           "舞者"
-          ]
-         },
-         "line": "第 10 颗乱数（1跳不转上级 Lv44 跳过，判定 80.06%）：卫士+舞者 Lv42 用 舞者 升级涨 HP 速 魔防 幸（4点/12分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -1,
-        0,
-        0,
-        1,
-        -1,
-        -2,
-        1,
-        0,
-        0
-       ],
-       "statDiffText": "HP-1 速+1 技-1 防-2 魔防+1",
-       "pts": -2,
-       "w": -5,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 88.94,
-         "nonLevelLabel": "卫士+舞者",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 卫士",
-         "levelLabel": "0考不转上级",
-         "levelLv": 36,
-         "levelClass": "剑客",
-         "levelStats": [
-          "HP",
-          "速",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "剑客",
-           "斗士",
-           "士兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 6,
-          "w": 16,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魔防",
-           "幸",
-           "魅"
-          ],
-          "classes": [
-           "主教"
-          ]
-         },
-         "line": "第 2 颗乱数（卫士+舞者 Lv36 考 卫士，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
-        },
-        {
-         "step": 7,
-         "roll": 56.33,
-         "nonLevelLabel": "卫士+舞者",
-         "nonLevelLv": 40,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "0考不转上级",
-         "levelLv": 41,
-         "levelClass": "士兵",
-         "levelStats": [
-          "技",
-          "防",
-          "魔防"
-         ],
-         "levelPts": 3,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 3,
-          "w": 11,
-          "stats": [
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "士兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 16,
-          "stats": [
-           "力",
-           "技",
-           "防",
-           "魔防"
-          ],
-          "classes": [
-           "勇士",
-           "巨型重甲兵",
-           "铁甲骑兵"
-          ]
-         },
-         "line": "第 7 颗乱数（卫士+舞者 Lv40 考 舞者，判定 56.33%）：0考不转上级 Lv41 用 士兵 升级涨 技 防 魔防（3点/11分）；已有最佳 士兵（3点/11分）"
-        }
-       ]
-      }
-     },
-     {
       "first": "舞者",
       "firstStep": 2,
       "firstLv": 36,
@@ -11110,6 +11038,7 @@
       "secondStep": 3,
       "secondLv": 36,
       "secondRoll": 93.21,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 55,
       "total": 185,
@@ -11161,7 +11090,7 @@
        ],
        "statDiffText": "力+1 防-2",
        "pts": -1,
-       "w": -1,
+       "w": 2,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -11331,7 +11260,7 @@
        ],
        "statDiffText": "HP-1 力+1 防-2 幸-1",
        "pts": -3,
-       "w": -5,
+       "w": -2,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -11441,6 +11370,886 @@
         }
        ]
       }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 88.94,
+      "second": "主教",
+      "secondStep": 10,
+      "secondLv": 43,
+      "secondRoll": 80.06,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 54,
+      "total": 183,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "巨型重甲兵",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 速-1 魅-1",
+       "pts": -2,
+       "w": 0,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+主教",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+主教 Lv36 考 巨型重甲兵，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1
+       ],
+       "statDiffText": "HP-2 力+1 速-1 幸-1 魅-1",
+       "pts": -4,
+       "w": -4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+主教",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+主教 Lv36 考 巨型重甲兵，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        },
+        {
+         "step": 10,
+         "roll": 80.06,
+         "nonLevelLabel": "巨型重甲兵+主教",
+         "nonLevelLv": 43,
+         "nonLevelAction": "考 主教",
+         "levelLabel": "0考不转上级",
+         "levelLv": 44,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "幸"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "幸"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "幸"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 10 颗乱数（巨型重甲兵+主教 Lv43 考 主教，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 88.94,
+      "second": "游唱诗人",
+      "secondStep": 10,
+      "secondLv": 43,
+      "secondRoll": 80.06,
+      "isPart1Dietrich": false,
+      "endLv": 45,
+      "pts": 54,
+      "total": 183,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "巨型重甲兵",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 速-1 魅-1",
+       "pts": -2,
+       "w": 0,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+游唱诗人",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+游唱诗人 Lv36 考 巨型重甲兵，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1
+       ],
+       "statDiffText": "HP-2 力+1 速-1 幸-1 魅-1",
+       "pts": -4,
+       "w": -4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+游唱诗人",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+游唱诗人 Lv36 考 巨型重甲兵，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        },
+        {
+         "step": 10,
+         "roll": 80.06,
+         "nonLevelLabel": "巨型重甲兵+游唱诗人",
+         "nonLevelLv": 43,
+         "nonLevelAction": "考 游唱诗人",
+         "levelLabel": "0考不转上级",
+         "levelLv": 44,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "幸"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "幸"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "幸"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 10 颗乱数（巨型重甲兵+游唱诗人 Lv43 考 游唱诗人，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 88.94,
+      "second": "游侠",
+      "secondStep": 10,
+      "secondLv": 43,
+      "secondRoll": 80.06,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 54,
+      "total": 183,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "巨型重甲兵",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 速-1 魅-1",
+       "pts": -2,
+       "w": 0,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+游侠",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+游侠 Lv36 考 巨型重甲兵，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1
+       ],
+       "statDiffText": "HP-2 力+1 速-1 幸-1 魅-1",
+       "pts": -4,
+       "w": -4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+游侠",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+游侠 Lv36 考 巨型重甲兵，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        },
+        {
+         "step": 10,
+         "roll": 80.06,
+         "nonLevelLabel": "巨型重甲兵+游侠",
+         "nonLevelLv": 43,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "0考不转上级",
+         "levelLv": 44,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "幸"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "幸"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "幸"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 10 颗乱数（巨型重甲兵+游侠 Lv43 考 游侠，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 88.94,
+      "second": "锻造师",
+      "secondStep": 10,
+      "secondLv": 43,
+      "secondRoll": 80.06,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 54,
+      "total": 183,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "巨型重甲兵",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 7,
+        "lv": 40,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 速-1 魅-1",
+       "pts": -2,
+       "w": 0,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+锻造师",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+锻造师 Lv36 考 巨型重甲兵，判定 88.94%）：1跳不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        -1
+       ],
+       "statDiffText": "HP-2 力+1 速-1 幸-1 魅-1",
+       "pts": -4,
+       "w": -4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 88.94,
+         "nonLevelLabel": "巨型重甲兵+锻造师",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 6,
+          "w": 16,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+锻造师 Lv36 考 巨型重甲兵，判定 88.94%）：0考不转上级 Lv36 用 剑客 升级涨 HP 速 防 魅（4点/11分）；已有最佳 剑客/斗士/士兵/平民（4点/11分）"
+        },
+        {
+         "step": 10,
+         "roll": 80.06,
+         "nonLevelLabel": "巨型重甲兵+锻造师",
+         "nonLevelLv": 43,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "0考不转上级",
+         "levelLv": 44,
+         "levelClass": "剑客",
+         "levelStats": [
+          "HP",
+          "幸"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "幸"
+          ],
+          "classes": [
+           "剑客",
+           "斗士",
+           "士兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "幸"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 10 颗乱数（巨型重甲兵+锻造师 Lv43 考 锻造师，判定 80.06%）：0考不转上级 Lv44 用 剑客 升级涨 HP 幸（2点/4分）；已有最佳 剑客/斗士/士兵/平民（2点/4分）"
+        }
+       ]
+      }
      }
     ],
     "superPreview": [
@@ -11453,6 +12262,9 @@
        "步兵术"
       ],
       "unlock": "救世篇第3区分修复马兹神殿后，通关支线任务。刀剑将领需在救世篇第3区分复兴马兹神殿后，通关随之发生的支线任务「马兹的请求」即可解锁。",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 剑术 A · 推荐 Lv45",
       "trainNeed": [],
       "trainRanks": 0,
@@ -11474,6 +12286,9 @@
        "步兵术"
       ],
       "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "任选其一 格斗术 A 斧术 A 剑术 A · 推荐 Lv45",
       "trainNeed": [],
       "trainRanks": 0,
@@ -11495,6 +12310,9 @@
        "步兵术"
       ],
       "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "任选其一 箭术 A 剑术 A · 推荐 Lv45",
       "trainNeed": [],
       "trainRanks": 0,
@@ -11508,6 +12326,30 @@
       "masteryEffect": "无视敌方所处有利地形的增益效果。"
      },
      {
+      "cls": "宗师射手",
+      "move": 5,
+      "usableSkills": [
+       "箭术",
+       "步兵术"
+      ],
+      "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
+      "requirement": "主要 箭术 A · 推荐 Lv45",
+      "trainNeed": [
+       "箭术 C→A（4 段）"
+      ],
+      "trainRanks": 4,
+      "baseStatsDiff": "HP+3 力+2 速+3 技+9 魔防+1",
+      "innate": [
+       "战技装备+3",
+       "弓命中+15"
+      ],
+      "mastery": "飞空猎手",
+      "masteryEffect": "敌方为飞行单位时，命中+50。"
+     },
+     {
       "cls": "武僧",
       "move": 5,
       "usableSkills": [
@@ -11516,6 +12358,9 @@
        "步兵术"
       ],
       "unlock": "通关救世篇第2区分剩余1回合时发生的支线任务",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 白魔术 D 格斗术 B · 推荐 Lv45",
       "trainNeed": [
        "白魔术 E→D（2 段）",
@@ -11540,6 +12385,9 @@
        "马术"
       ],
       "unlock": "救世篇第3区分修复史米尔诺斯神殿后，通关支线任务即可解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 D 黑魔术 D 剑术 B · 推荐 Lv45",
       "trainNeed": [
        "马术 E→D（2 段）",
@@ -11568,7 +12416,7 @@
    "剑术": "A+",
    "枪术": "E",
    "斧术": "C",
-   "箭术": "D+",
+   "箭术": "C",
    "格斗术": "C",
    "黑魔术": "E",
    "白魔术": "E",
@@ -11583,7 +12431,7 @@
    "endLv": 38,
    "end": [
     45,
-    34,
+    33,
     22,
     37,
     39,
@@ -11758,12 +12606,10 @@
     },
     "lv": 36,
     "roll": 88.94,
-    "pctNow": 50,
+    "pctNow": 100,
     "pct": 100,
-    "ranks": 1,
-    "train": [
-     "箭术 D+→C（1 段）"
-    ],
+    "ranks": 0,
+    "train": [],
     "why": "能考；同 8 颗乱数下考它到 Lv37 vs 现路线到 Lv38（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
@@ -12438,7 +13284,7 @@
      "pts": -4,
      "w": -11,
      "gold": 500,
-     "train": 3,
+     "train": 2,
      "seeds": 8,
      "endA": 37,
      "endB": 38,
@@ -12577,12 +13423,11 @@
     },
     "lv": 36,
     "roll": 88.94,
-    "pctNow": 18,
+    "pctNow": 32,
     "pct": 100,
-    "ranks": 3,
+    "ranks": 2,
     "train": [
-     "马术 E→D（2 段）",
-     "箭术 D+→C（1 段）"
+     "马术 E→D（2 段）"
     ],
     "why": "能考；同 8 颗乱数下考它到 Lv37 vs 现路线到 Lv38（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },

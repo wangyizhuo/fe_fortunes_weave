@@ -71,13 +71,14 @@ class TestAffinityModule(unittest.TestCase):
         self.assertEqual(d["supportSnapshot"]["date"], "2026-12-14")
         by_name = {x["name"]: x for x in d["roster"]}
         self.assertGreaterEqual(len(by_name), 40)
-        # 迪线已满足友好度（待招）角色（含 2026-12-14 实测新增 穆 / 盖茨 / 佩佩；班迪兹已入队）
-        for met_name in ("杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉", "穆", "盖茨", "佩佩"):
+        # 迪线已满足友好度（待招）角色（2026-12-22 穆与班迪兹均已入队）
+        for met_name in ("杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉", "盖茨", "佩佩"):
             self.assertIn(met_name, by_name)
             self.assertTrue(by_name[met_name]["dietAffinityMet"], f"{met_name} 应标记为迪线友好度已满足")
             self.assertEqual(by_name[met_name]["statusKey"], "met")
         self.assertEqual(by_name["班迪兹"]["statusKey"], "recruited")
         self.assertEqual(by_name["班迪兹"]["currentSupport"], 2)
+        self.assertEqual(by_name["穆"]["statusKey"], "recruited")
         self.assertEqual(by_name["穆"]["currentSupport"], 3)
         self.assertEqual(by_name["盖茨"]["currentSupport"], 3)
         self.assertEqual(by_name["佩佩"]["currentSupport"], 3)
@@ -295,7 +296,7 @@ class TestSkillsModule(unittest.TestCase):
         d = build_skills_data()
         self.assertGreater(d["summary"]["skillCount"], 500)
         self.assertEqual(d["summary"]["charCount"], 63)
-        self.assertEqual(d["summary"]["recruitedCount"], 12)
+        self.assertEqual(d["summary"]["recruitedCount"], 13)
         by_name = {s["name"]: s for s in d["skills"]}
         self.assertEqual(by_name["传送"]["rating"], "S")
         self.assertEqual(by_name["体格+"]["rating"], "S")
@@ -438,7 +439,8 @@ class TestExploreModule(unittest.TestCase):
         self.assertTrue(by_entry[("战锤", "帝都鞑古席翁")]["canExchangeNow"])
         self.assertEqual(by_entry[("封魔盾", "帝都鞑古席翁")]["priority"], "P0")
         self.assertFalse(by_entry[("封魔盾", "帝都鞑古席翁")]["canExchangeNow"])
-        self.assertEqual(by_entry[("招募·穆", "帝都鞑古席翁")]["priority"], "P0")
+        self.assertTrue(by_entry[("招募·穆", "帝都鞑古席翁")]["done"])
+        self.assertEqual(by_entry[("招募·穆", "帝都鞑古席翁")]["priority"], "—")
         self.assertFalse(by_entry[("招募·穆", "帝都鞑古席翁")]["canExchangeNow"])
         self.assertEqual(by_entry[("达·米纳手甲", "佐托湖")]["priority"], "P1")
         self.assertEqual(by_entry[("达·米纳手甲", "佐托湖")]["weaponTier"], "A")
@@ -461,15 +463,15 @@ class TestExploreModule(unittest.TestCase):
         by_name = {s["name"]: s for s in dt["spots"]}
         self.assertEqual(by_name["亚特拉山顶"]["priority"], "P0")
         self.assertIn("奥利哈钢", by_name["亚特拉山顶"]["highlights"])
-        self.assertEqual(by_name["帝都鞑古席翁（范达尔商会）"]["highlights"][:3], ["战锤", "封魔盾", "招募·穆"])
-        # 雷电剑已换，达玛先海岬保持 P2；挪亚果 0/1（封魔盾第2面）与佳兰 0/3（招募穆）重新点亮观日岭与佳兰 4 个采集点为 P0
+        self.assertEqual(by_name["帝都鞑古席翁（范达尔商会）"]["highlights"][:3], ["战锤", "封魔盾", "档案B（史莱姆B）"])
+        # 雷电剑已换，达玛先海岬保持 P2；挪亚果 0/1（封魔盾第2面）继续点亮观日岭为 P0；2026-12-22 穆已招且佳兰余 1/1 够档案Γ，巨人之丘等佳兰点降为非 P0
         self.assertEqual(by_name["达玛先海岬"]["priority"], "P2")
         self.assertFalse(by_name["达玛先海岬"]["hasBarterLack"])
         self.assertEqual(by_name["观日岭"]["priority"], "P0")
         self.assertTrue(by_name["观日岭"]["hasBarterLack"])
-        for jialan_spot in ("巨人之丘", "奥加斯山道", "后山道", "不归之森"):
-            self.assertEqual(by_name[jialan_spot]["priority"], "P0", f"{jialan_spot} 产佳兰(招募穆×3)应点亮 P0")
-            self.assertTrue(by_name[jialan_spot]["hasBarterLack"])
+        for jialan_spot in ("巨人之丘", "奥加斯山道", "不归之森"):
+            self.assertEqual(by_name[jialan_spot]["priority"], "P2", f"穆已招且佳兰 1/1 够档案Γ，{jialan_spot} 不应再抢占 P0")
+            self.assertFalse(by_name[jialan_spot]["hasBarterLack"])
         # 屠马弓已换完，阳光花园(恩黎艾特)自动降为 P2 不再干扰地图 P0
         self.assertEqual(by_name["阳光花园"]["priority"], "P2")
         # 迷宫宝箱 S 级武器猎兽弓同步升为 P0
@@ -500,13 +502,13 @@ class TestExploreModule(unittest.TestCase):
         self.assertIsInstance(cp, dict, "explore.json 应包含 chapterPlan 字段")
         self.assertEqual(cp["id"], "dietrich_p1_ch9")
         self.assertEqual(len(cp["mapNodes"]), 21)
-        self.assertGreaterEqual(len(cp["routeSegments"]), 17)
+        self.assertGreaterEqual(len(cp["routeSegments"]), 16)
         self.assertGreaterEqual(len(cp.get("trips") or []), 7)
         self.assertEqual(sum(int(t.get("estTurns") or 0) for t in cp["trips"]), cp["freeTurns"])
         t1 = next(t for t in cp["trips"] if t["id"] == "trip_1_west")
         t1_txt = json.dumps(t1, ensure_ascii=False)
-        for jl_spot in ("后山道", "奥加斯山道", "不归之森", "拜纳绿洲"):
-            self.assertIn(jl_spot, t1_txt, f"第 1 趟应顺路涵盖马兹主殿南侧佳兰点与沙漠开路: {jl_spot}")
+        for desert_spot in ("塔尔伯斯南道", "拜纳绿洲", "凯隆站"):
+            self.assertIn(desert_spot, t1_txt, f"第 1 趟应直奔沙漠开拜纳绿洲并经凯隆站回城: {desert_spot}")
         self.assertTrue(all(s.get("travelMode") in ("teleport", "carriage", "walk") and s.get("tripId") for s in cp["routeSegments"]))
         self.assertIsNone(
             _re.search(r"神道之门\s*[→\->传]+\s*(卡拉|芙托娜|柯雷尔|茱拉|史米尔诺斯|欧若拉)", json.dumps(cp, ensure_ascii=False)),
@@ -528,14 +530,12 @@ class TestExploreModule(unittest.TestCase):
         rec_by_name = {r["name"]: r for r in cp["recruits"]}
         self.assertEqual(rec_by_name["班迪兹"]["statusCode"], "recruited")
         self.assertTrue(rec_by_name["班迪兹"]["isRecruited"])
+        self.assertEqual(rec_by_name["穆"]["statusCode"], "recruited")
+        self.assertTrue(rec_by_name["穆"]["isRecruited"])
         self.assertNotIn("希蒙", rec_by_name)
         self.assertEqual(rec_by_name["杰斯塔"]["statusCode"], "ready")
         self.assertEqual(rec_by_name["奇里克"]["statusCode"], "future_quest")
         self.assertEqual(rec_by_name["乌修拉"]["statusCode"], "wait_quest")
-        self.assertEqual(rec_by_name["穆"]["statusCode"], "wait_quest")
-        self.assertTrue(rec_by_name["穆"]["supportDone"])
-        self.assertEqual(rec_by_name["穆"]["currentSupport"], 3)
-        self.assertIn("补道具即挖", rec_by_name["穆"]["statusLabel"])
         self.assertTrue(rec_by_name["盖茨"]["supportDone"])
         self.assertEqual(rec_by_name["盖茨"]["currentSupport"], 3)
         self.assertIn("支援已达标", rec_by_name["盖茨"]["statusLabel"])
@@ -641,7 +641,7 @@ class TestGrowthAuditModule(unittest.TestCase):
         self.assertFalse(by_name["迪托利希"]["fourRoutes"]["canFuse"])
         self.assertEqual(by_name["迪托利希"]["past"]["recorded"]["levels"], 29)
         self.assertEqual(by_name["乌尔坦德"]["join"]["baseLevel"], 15)
-        self.assertEqual(by_name["乌尔坦德"]["past"]["recorded"]["levels"], 4)
+        self.assertEqual(by_name["乌尔坦德"]["past"]["recorded"]["levels"], 5)
         self.assertEqual(by_name["诺克裘拉"]["join"]["mode"], "auto_leveled")
         self.assertEqual(by_name["伊欧"]["mount"]["name"], "罗西南")
         self.assertFalse(by_name["乌尔坦德"]["magicProfile"]["hasRemoteHeal"])
@@ -733,15 +733,15 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         cp = d["chapterPlan"]
         ws = cp.get("weeklySchedule") or {}
         cycles = ws.get("cycles") or []
-        self.assertEqual(len(cycles), 7)
+        self.assertEqual(len(cycles), 6)
         self.assertEqual(
             [c["id"] for c in cycles],
-            ["w0_open", "w1_south", "w2_ne_return", "w3_north_jester", "w4_para1", "w5_para2", "w6_final"],
+            ["w0_open", "w2_desert_south", "w3_east_north_return", "w4_para1", "w5_para2", "w6_final"],
         )
         rec_names = [r["name"] for r in cp["recruits"]]
         self.assertNotIn("绯亚娜", rec_names)
         self.assertNotIn("希蒙", rec_names)
-        self.assertLess(rec_names.index("奥琳琵娅"), rec_names.index("穆"))
+        self.assertIn("穆", rec_names)
         self.assertLess(rec_names.index("奥琳琵娅"), rec_names.index("杰斯塔"))
         self.assertTrue(
             any("0 考试" in m and "31" in m for m in (cp.get("levelingMilestones") or [])),
@@ -888,7 +888,7 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual(len(rd_data["compare"]["extraSeeds"]), 1)
 
     def test_plan45_future_adv_and_chapter_stage_routes(self):
-        # 1) Lv35->45 未来上级转职全景优化数据契约（迪托利希等全员 11 人）
+        # 1) Lv35->45 未来上级转职全景优化数据契约（迪托利希首周目第 1 部可用性明确区分 1+10 vs 6）
         p45 = json.loads((ROOT / "levelup" / "rng" / "plan45.json").read_text(encoding="utf-8"))
         self.assertIn("迪托利希", p45)
         fa = p45["迪托利希"].get("futureAdv")
@@ -896,19 +896,34 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual(fa["seeds"], 11)
         self.assertEqual(len(fa["stepRolls"]), 11)
         self.assertEqual(len(fa["candidates"]), 17)
+        avail = fa.get("availSummary") or {}
+        self.assertEqual(avail.get("unlocked"), 1)
+        self.assertEqual(avail.get("unlockedNames"), ["卫士"])
+        self.assertEqual(avail.get("part1"), 10)
+        self.assertEqual(avail.get("totalPart1"), 11)
+        self.assertEqual(avail.get("later"), 6)
+        self.assertEqual(set(avail.get("laterNames") or []), {"舞者", "神鸵兵", "驭龙兵", "游唱诗人", "铁甲骑兵", "战象兵"})
+        self.assertEqual(fa.get("part1TopCls"), "巨型重甲兵")
         # 校验低乱数 (<20%) 自动识别（S+4 19.45% / S+5 19.47%）
         low_steps = [x["step"] for x in fa["lowRollSteps"]]
         self.assertIn(4, low_steps)
         self.assertIn(5, low_steps)
         by_cls = {c["cls"]: c for c in fa["candidates"]}
+        self.assertEqual(by_cls["卫士"]["availGroup"], "unlocked")
+        self.assertTrue(by_cls["巨型重甲兵"]["isPart1Dietrich"])
+        self.assertFalse(by_cls["舞者"]["isPart1Dietrich"])
+        self.assertFalse(by_cls["游唱诗人"]["isPart1Dietrich"])
         for must_cls in ("舞者", "巨型重甲兵", "勇士", "游侠", "卫士", "侍道"):
             self.assertIn(must_cls, by_cls)
             ee = by_cls[must_cls]["earlyExam"]
             self.assertIn("levelDiff", ee["diffVsNoExam"])
             self.assertIn("extraSeeds", ee["diffVsNoExam"])
             self.assertGreaterEqual(len(ee["diffVsNoExam"]["extraSeeds"]), 1)
+        self.assertGreaterEqual(len(fa.get("topPairsPart1") or []), 3)
+        self.assertTrue(all(p.get("isPart1Dietrich") for p in fa["topPairsPart1"]), "topPairsPart1 必须严格限定双方均为迪线第 1 部可用职业")
         self.assertGreaterEqual(len(fa["topPairs"]), 3)
         self.assertGreaterEqual(len(fa["superPreview"]), 3)
+        self.assertTrue(all(not sp.get("isPart1Dietrich") for sp in fa["superPreview"]), "全部 Lv45 最上级均为第 3 部救世篇解锁")
         # 每步规划 steps 均带 roll，供 <20% 高亮
         for st in p45["迪托利希"]["steps"]:
             self.assertIsNotNone(st.get("roll"))

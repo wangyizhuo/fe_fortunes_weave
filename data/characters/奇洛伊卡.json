@@ -57,7 +57,7 @@
    "重装术": "E",
    "飞行术": "E"
   },
-  "来源": "2026-12-14 部队表技能页（8 项武器/魔法全数核对无变动）；步兵/马/重装/飞行术沿用个人状态页"
+  "来源": "2026-12-22 部队表技能页 Drive 20261222224407-05/06（8 项武器/魔法全数核对；步兵/马/重装/飞行术沿用前次状态页）"
  },
  "规划起点": {
   "等级": 18,
@@ -1137,6 +1137,36 @@
      20,
      9
     ],
+    "availSummary": {
+     "unlocked": 1,
+     "part1": 10,
+     "totalPart1": 11,
+     "later": 6,
+     "unlockedNames": [
+      "卫士"
+     ],
+     "part1Names": [
+      "主教",
+      "先知",
+      "游侠",
+      "侍道",
+      "勇士",
+      "巨型重甲兵",
+      "狙击手",
+      "森林骑士",
+      "锻造师",
+      "荣光骑士"
+     ],
+     "laterNames": [
+      "游唱诗人",
+      "驭龙兵",
+      "舞者",
+      "战象兵",
+      "神鸵兵",
+      "铁甲骑兵"
+     ]
+    },
+    "part1TopCls": "主教",
     "lowRollSteps": [
      {
       "step": 6,
@@ -1155,6 +1185,10 @@
       "bestAdvPts": 3,
       "bestAdvW": 11,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 3,
+      "bestPart1AdvW": 11,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 3,
@@ -1219,6 +1253,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 18,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 18,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 5,
@@ -1276,6 +1314,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 16,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 16,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
@@ -1361,6 +1403,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 13,
       "bestAdvDeltaW": 1,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 3,
+      "bestPart1AdvW": 12,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
@@ -1434,6 +1480,10 @@
       "bestAdvPts": 3,
       "bestAdvW": 9,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "狙击手",
+      "bestPart1AdvPts": 3,
+      "bestPart1AdvW": 9,
+      "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 3,
@@ -1520,6 +1570,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 12,
       "bestAdvDeltaW": -4,
+      "bestPart1AdvCls": "勇士",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 12,
+      "bestPart1AdvDeltaW": -4,
       "groups": [
        {
         "pts": 6,
@@ -1632,6 +1686,10 @@
       "bestAdvPts": 6,
       "bestAdvW": 15,
       "bestAdvDeltaW": 6,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 14,
+      "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 6,
@@ -1734,6 +1792,10 @@
       "bestAdvPts": 3,
       "bestAdvW": 11,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 3,
+      "bestPart1AdvW": 11,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 3,
@@ -1799,6 +1861,10 @@
       "bestAdvPts": 6,
       "bestAdvW": 17,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 6,
+      "bestPart1AdvW": 17,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 6,
@@ -1854,6 +1920,10 @@
       "bestAdvPts": 3,
       "bestAdvW": 9,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 3,
+      "bestPart1AdvW": 9,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 3,
@@ -1917,6 +1987,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 17,
       "bestAdvDeltaW": 2,
+      "bestPart1AdvCls": "勇士",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 17,
+      "bestPart1AdvDeltaW": 2,
       "groups": [
        {
         "pts": 5,
@@ -1997,6 +2071,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 9,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 9,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
@@ -2063,6 +2141,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 18,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 18,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 5,
@@ -2224,7 +2306,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 白魔术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "白魔术 E→B（6 段）"
@@ -2471,7 +2556,10 @@
       ],
       "renownReq": null,
       "unlock": "篇 | 名声Lv.10时通关白发鬼的指导「来自白发鬼的委托」",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇名声10「白发鬼指导」（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 D · 任选其一 白魔术 B 黑魔术 B · 推荐 Lv35",
       "trainNeed": [
        "马术 E→D（2 段）",
@@ -2730,7 +2818,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 黑魔术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "黑魔术 E→B（6 段）"
@@ -2978,7 +3069,10 @@
       ],
       "renownReq": null,
       "unlock": "凯伊篇：通关欧若拉的指导「来自母亲的特别委托」（名声Lv8）；赛奥朵拉篇：战备增强「海星石」与「里尔鱼」（各缴纳35个）两项都通关（只交里尔鱼不够，网友实机反馈）",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇名声8 / 赛奥朵拉篇战备（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 飞行术 C · 任选其一 斧术 B 枪术 B · 推荐 Lv35",
       "trainNeed": [
        "飞行术 E→C（4 段）",
@@ -3233,7 +3327,10 @@
       ],
       "renownReq": 8,
       "unlock": "蕾达篇：通关支线任务「舞者的继承人」（第 1 部第 9 章起）；救世篇中全员解锁",
-      "unlockTag": "救世篇全员解锁（蕾达篇Ch9起）",
+      "unlockTag": "蕾达篇Ch9 / 救世篇全员解锁（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "箭术 C→B（2 段）（任选一项）"
@@ -3510,7 +3607,10 @@
       ],
       "renownReq": 8,
       "unlock": "迪托利希篇：通关名声 LV10 的挑战书「寻求挑战者！必灭的奥科」 / 蕾达篇：酒馆表演「我想制作并推出新商品4」后解锁",
-      "unlockTag": "迪线名声Lv10挑战解锁",
+      "unlockTag": "迪线名声Lv10挑战「必灭的奥科」（第1部可开）",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv10挑战）",
+      "isPart1Dietrich": true,
       "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "箭术 C→B（2 段）（任选一项）"
@@ -3788,7 +3888,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "剑术 D+→B（3 段）"
@@ -4059,7 +4162,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "任选其一 剑术 B 斧术 B 格斗术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "剑术 D+→B（3 段）（任选一项）"
@@ -4328,7 +4434,10 @@
       ],
       "renownReq": null,
       "unlock": "通关救世篇第1区分后解锁",
-      "unlockTag": "救世篇解锁",
+      "unlockTag": "第3部救世篇第1区分解锁（第1部无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 C · 推荐 Lv35",
       "trainNeed": [
        "马术 E→C（4 段）"
@@ -4607,7 +4716,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 重装术 D · 任选其一 枪术 B 斧术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "重装术 E→D（2 段）",
@@ -4877,7 +4989,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 箭术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "箭术 C→B（2 段）"
@@ -5129,7 +5244,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 马术 D 箭术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "马术 E→D（2 段）",
@@ -5375,7 +5493,10 @@
       ],
       "renownReq": 8,
       "unlock": "迪托利希篇：通关「寻求挑战者！飞枪伊尔·伊拉」",
-      "unlockTag": "迪线挑战已解锁 ✓（名声8转）",
+      "unlockTag": "迪线名声6挑战已解锁 ✓（名声8转）",
+      "availGroup": "unlocked",
+      "availLabel": "已解锁 ✓（名声8可转）",
+      "isPart1Dietrich": true,
       "requirement": "主要 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "枪术 E→B（6 段）"
@@ -5627,7 +5748,10 @@
       ],
       "renownReq": null,
       "unlock": "进行战技强化10次以上",
-      "unlockTag": "战技强化10次即开",
+      "unlockTag": "战技强化10次全线通用（第1部可开）",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（战技强化10次）",
+      "isPart1Dietrich": true,
       "requirement": "主要 黑魔术 D 斧术 C · 推荐 Lv35",
       "trainNeed": [
        "黑魔术 E→D（2 段）",
@@ -5881,7 +6005,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 马术 C · 任选其一 剑术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "马术 E→C（4 段）",
@@ -6137,7 +6264,10 @@
       ],
       "renownReq": null,
       "unlock": "在凯伊篇中通关卡司托尔的指导",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇「卡司托尔指导」（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 D 黑魔术 B · 推荐 Lv35",
       "trainNeed": [
        "马术 E→D（2 段）",
@@ -6393,7 +6523,10 @@
       ],
       "renownReq": 8,
       "unlock": "赛奥朵拉篇：完成第8章开始前的全部战备强化",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "赛奥朵拉篇Ch8前战备强化（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 重装术 E+ 马术 D · 任选其一 斧术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "重装术 E→E+（1 段）",
@@ -6630,6 +6763,1452 @@
       }
      }
     ],
+    "topPairsPart1": [
+     {
+      "first": "游侠",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 48.63,
+      "second": "勇士",
+      "secondStep": 8,
+      "secondLv": 41,
+      "secondRoll": 94.41,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 46,
+      "total": 153,
+      "strictWins": [
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "游侠",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        0,
+        1,
+        -1,
+        -1,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "速+1 技-1 防-1",
+       "pts": -1,
+       "w": -2,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 8,
+         "roll": 94.41,
+         "nonLevelLabel": "游侠+勇士",
+         "nonLevelLv": 41,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 41,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 8 颗乱数（游侠+勇士 Lv41 考 勇士，判定 94.41%）：1跳不转上级 Lv41 用 猎兵 升级涨 HP 技 防（3点/9分）；已有最佳 猎兵/斗士/平民/弓箭手（3点/9分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        0,
+        1,
+        -1,
+        -2,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "HP-1 速+1 技-1 防-2",
+       "pts": -3,
+       "w": -6,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 48.63,
+         "nonLevelLabel": "游侠+勇士",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 3 颗乱数（游侠+勇士 Lv37 考 游侠，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+        },
+        {
+         "step": 8,
+         "roll": 94.41,
+         "nonLevelLabel": "游侠+勇士",
+         "nonLevelLv": 41,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 42,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 8 颗乱数（游侠+勇士 Lv41 考 勇士，判定 94.41%）：0考不转上级 Lv42 用 猎兵 升级涨 HP 技 防（3点/9分）；已有最佳 猎兵/斗士/平民/弓箭手（3点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "侍道",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 48.63,
+      "second": "勇士",
+      "secondStep": 8,
+      "secondLv": 41,
+      "secondRoll": 94.41,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 46,
+      "total": 153,
+      "strictWins": [
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "侍道",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        0,
+        1,
+        -1,
+        -1,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "速+1 技-1 防-1",
+       "pts": -1,
+       "w": -2,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 8,
+         "roll": 94.41,
+         "nonLevelLabel": "侍道+勇士",
+         "nonLevelLv": 41,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 41,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 8 颗乱数（侍道+勇士 Lv41 考 勇士，判定 94.41%）：1跳不转上级 Lv41 用 猎兵 升级涨 HP 技 防（3点/9分）；已有最佳 猎兵/斗士/平民/弓箭手（3点/9分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        0,
+        1,
+        -1,
+        -2,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "HP-1 速+1 技-1 防-2",
+       "pts": -3,
+       "w": -6,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 48.63,
+         "nonLevelLabel": "侍道+勇士",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 侍道",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 3 颗乱数（侍道+勇士 Lv37 考 侍道，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+        },
+        {
+         "step": 8,
+         "roll": 94.41,
+         "nonLevelLabel": "侍道+勇士",
+         "nonLevelLv": 41,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 42,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 8 颗乱数（侍道+勇士 Lv41 考 勇士，判定 94.41%）：0考不转上级 Lv42 用 猎兵 升级涨 HP 技 防（3点/9分）；已有最佳 猎兵/斗士/平民/弓箭手（3点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "游侠",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 48.63,
+      "second": "侍道",
+      "secondStep": 8,
+      "secondLv": 41,
+      "secondRoll": 94.41,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 45,
+      "total": 151,
+      "strictWins": [
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "游侠",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        0,
+        0,
+        1,
+        -1,
+        -1,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "HP-1 速+1 技-1 防-1",
+       "pts": -2,
+       "w": -4,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 8,
+         "roll": 94.41,
+         "nonLevelLabel": "游侠+侍道",
+         "nonLevelLv": 41,
+         "nonLevelAction": "考 侍道",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 41,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 8 颗乱数（游侠+侍道 Lv41 考 侍道，判定 94.41%）：1跳不转上级 Lv41 用 猎兵 升级涨 HP 技 防（3点/9分）；已有最佳 猎兵/斗士/平民/弓箭手（3点/9分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        0,
+        0,
+        1,
+        -1,
+        -2,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "HP-2 速+1 技-1 防-2",
+       "pts": -4,
+       "w": -8,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 48.63,
+         "nonLevelLabel": "游侠+侍道",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 3 颗乱数（游侠+侍道 Lv37 考 游侠，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+        },
+        {
+         "step": 8,
+         "roll": 94.41,
+         "nonLevelLabel": "游侠+侍道",
+         "nonLevelLv": 41,
+         "nonLevelAction": "考 侍道",
+         "levelLabel": "0考不转上级",
+         "levelLv": 42,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 8 颗乱数（游侠+侍道 Lv41 考 侍道，判定 94.41%）：0考不转上级 Lv42 用 猎兵 升级涨 HP 技 防（3点/9分）；已有最佳 猎兵/斗士/平民/弓箭手（3点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "游侠",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 48.63,
+      "second": "狙击手",
+      "secondStep": 8,
+      "secondLv": 41,
+      "secondRoll": 94.41,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 45,
+      "total": 151,
+      "strictWins": [
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "游侠",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        0,
+        0,
+        1,
+        -1,
+        -1,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "HP-1 速+1 技-1 防-1",
+       "pts": -2,
+       "w": -4,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 8,
+         "roll": 94.41,
+         "nonLevelLabel": "游侠+狙击手",
+         "nonLevelLv": 41,
+         "nonLevelAction": "考 狙击手",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 41,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 8 颗乱数（游侠+狙击手 Lv41 考 狙击手，判定 94.41%）：1跳不转上级 Lv41 用 猎兵 升级涨 HP 技 防（3点/9分）；已有最佳 猎兵/斗士/平民/弓箭手（3点/9分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        0,
+        0,
+        1,
+        -1,
+        -2,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "HP-2 速+1 技-1 防-2",
+       "pts": -4,
+       "w": -8,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 48.63,
+         "nonLevelLabel": "游侠+狙击手",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 3 颗乱数（游侠+狙击手 Lv37 考 游侠，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+        },
+        {
+         "step": 8,
+         "roll": 94.41,
+         "nonLevelLabel": "游侠+狙击手",
+         "nonLevelLv": 41,
+         "nonLevelAction": "考 狙击手",
+         "levelLabel": "0考不转上级",
+         "levelLv": 42,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 8 颗乱数（游侠+狙击手 Lv41 考 狙击手，判定 94.41%）：0考不转上级 Lv42 用 猎兵 升级涨 HP 技 防（3点/9分）；已有最佳 猎兵/斗士/平民/弓箭手（3点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "游侠",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 48.63,
+      "second": "森林骑士",
+      "secondStep": 8,
+      "secondLv": 41,
+      "secondRoll": 94.41,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 45,
+      "total": 151,
+      "strictWins": [
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "游侠",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        0,
+        0,
+        1,
+        -1,
+        -1,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "HP-1 速+1 技-1 防-1",
+       "pts": -2,
+       "w": -4,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 8,
+         "roll": 94.41,
+         "nonLevelLabel": "游侠+森林骑士",
+         "nonLevelLv": 41,
+         "nonLevelAction": "考 森林骑士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 41,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 8 颗乱数（游侠+森林骑士 Lv41 考 森林骑士，判定 94.41%）：1跳不转上级 Lv41 用 猎兵 升级涨 HP 技 防（3点/9分）；已有最佳 猎兵/斗士/平民/弓箭手（3点/9分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        0,
+        0,
+        1,
+        -1,
+        -2,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "HP-2 速+1 技-1 防-2",
+       "pts": -4,
+       "w": -8,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 48.63,
+         "nonLevelLabel": "游侠+森林骑士",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 3 颗乱数（游侠+森林骑士 Lv37 考 游侠，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+        },
+        {
+         "step": 8,
+         "roll": 94.41,
+         "nonLevelLabel": "游侠+森林骑士",
+         "nonLevelLv": 41,
+         "nonLevelAction": "考 森林骑士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 42,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 8 颗乱数（游侠+森林骑士 Lv41 考 森林骑士，判定 94.41%）：0考不转上级 Lv42 用 猎兵 升级涨 HP 技 防（3点/9分）；已有最佳 猎兵/斗士/平民/弓箭手（3点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "侍道",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 48.63,
+      "second": "狙击手",
+      "secondStep": 8,
+      "secondLv": 41,
+      "secondRoll": 94.41,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 45,
+      "total": 151,
+      "strictWins": [
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "侍道",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        0,
+        0,
+        1,
+        -1,
+        -1,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "HP-1 速+1 技-1 防-1",
+       "pts": -2,
+       "w": -4,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 8,
+         "roll": 94.41,
+         "nonLevelLabel": "侍道+狙击手",
+         "nonLevelLv": 41,
+         "nonLevelAction": "考 狙击手",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 41,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 8 颗乱数（侍道+狙击手 Lv41 考 狙击手，判定 94.41%）：1跳不转上级 Lv41 用 猎兵 升级涨 HP 技 防（3点/9分）；已有最佳 猎兵/斗士/平民/弓箭手（3点/9分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        0,
+        0,
+        1,
+        -1,
+        -2,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "HP-2 速+1 技-1 防-2",
+       "pts": -4,
+       "w": -8,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 48.63,
+         "nonLevelLabel": "侍道+狙击手",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 侍道",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 4,
+         "bestOwned": {
+          "pts": 2,
+          "w": 4,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 3 颗乱数（侍道+狙击手 Lv37 考 侍道，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+        },
+        {
+         "step": 8,
+         "roll": 94.41,
+         "nonLevelLabel": "侍道+狙击手",
+         "nonLevelLv": 41,
+         "nonLevelAction": "考 狙击手",
+         "levelLabel": "0考不转上级",
+         "levelLv": 42,
+         "levelClass": "猎兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "猎兵",
+           "斗士",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 8 颗乱数（侍道+狙击手 Lv41 考 狙击手，判定 94.41%）：0考不转上级 Lv42 用 猎兵 升级涨 HP 技 防（3点/9分）；已有最佳 猎兵/斗士/平民/弓箭手（3点/9分）"
+        }
+       ]
+      }
+     }
+    ],
     "topPairs": [
      {
       "first": "舞者",
@@ -6640,6 +8219,7 @@
       "secondStep": 8,
       "secondLv": 41,
       "secondRoll": 94.41,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 48,
       "total": 156,
@@ -6893,6 +8473,7 @@
       "secondStep": 8,
       "secondLv": 41,
       "secondRoll": 94.41,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 47,
       "total": 155,
@@ -7146,6 +8727,7 @@
       "secondStep": 8,
       "secondLv": 41,
       "secondRoll": 94.41,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 47,
       "total": 155,
@@ -7399,6 +8981,7 @@
       "secondStep": 8,
       "secondLv": 41,
       "secondRoll": 94.41,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 47,
       "total": 154,
@@ -7644,6 +9227,7 @@
       "secondStep": 8,
       "secondLv": 41,
       "secondRoll": 94.41,
+      "isPart1Dietrich": true,
       "endLv": 45,
       "pts": 46,
       "total": 153,
@@ -7889,6 +9473,7 @@
       "secondStep": 8,
       "secondLv": 41,
       "secondRoll": 94.41,
+      "isPart1Dietrich": true,
       "endLv": 45,
       "pts": 46,
       "total": 153,
@@ -8135,6 +9720,9 @@
        "步兵术"
       ],
       "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 箭术 A · 推荐 Lv45",
       "trainNeed": [
        "箭术 C→A（4 段）"
@@ -8157,6 +9745,9 @@
        "步兵术"
       ],
       "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "任选其一 箭术 A 剑术 A · 推荐 Lv45",
       "trainNeed": [
        "箭术 C→A（4 段）（任选一项）"

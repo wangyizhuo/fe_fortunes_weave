@@ -36,7 +36,7 @@
   "职业": "士兵",
   "能力": {
    "HP": 41,
-   "力": 26,
+   "力": 27,
    "魔": 10,
    "速": 18,
    "技": 19,
@@ -59,14 +59,14 @@
    "重装术": "C",
    "飞行术": "D"
   },
-  "来源": "2026-12-14 部队表技能页（8 项武器/魔法全数核对无变动）；步兵/马/重装/飞行术沿用个人状态页"
+  "来源": "2026-12-22 部队表技能页 Drive 20261222224407-05/06（8 项武器/魔法全数核对；步兵/马/重装/飞行术沿用前次状态页）"
  },
  "规划起点": {
   "等级": 23,
   "种子": 1649846657,
   "能力": {
    "HP": 41,
-   "力": 26,
+   "力": 27,
    "魔": 10,
    "速": 18,
    "技": 19,
@@ -559,15 +559,15 @@
   },
   "到Lv45": {
    "from": 23,
-   "total": 325,
-   "pts": 85,
+   "total": 315,
+   "pts": 83,
    "add": [
     10,
-    14,
+    13,
     4,
     11,
     11,
-    14,
+    13,
     7,
     4,
     10
@@ -607,7 +607,7 @@
       "魔",
       "防"
      ],
-     "score": 14,
+     "score": 17,
      "roll": 34.11
     },
     {
@@ -619,7 +619,7 @@
       "技",
       "防"
      ],
-     "score": 21,
+     "score": 18,
      "roll": 39.93
     },
     {
@@ -676,7 +676,7 @@
       "防",
       "幸"
      ],
-     "score": 21,
+     "score": 24,
      "roll": 28.46
     },
     {
@@ -689,7 +689,7 @@
       "魔防",
       "魅"
      ],
-     "score": 21,
+     "score": 18,
      "roll": 70.59
     },
     {
@@ -820,17 +820,12 @@
       "防",
       "魅"
      ],
-     "score": 16,
+     "score": 19,
      "roll": 29.39
     },
     {
      "lv": 42,
-     "cls": "锻造师",
-     "gains": [
-      "力",
-      "防"
-     ],
-     "score": 13,
+     "exam": "跳过",
      "roll": 5.04
     }
    ],
@@ -839,18 +834,18 @@
     "exam": "锻造师",
     "roll": 90.21
    },
-   "exams": 3,
-   "net": 325.0,
+   "exams": 4,
+   "net": 315.0,
    "advOptions": [
     "锻造师"
    ],
    "requiredAdv": [],
    "requiredAdvTrain": {},
    "follow": {
-    "total": 322,
-    "pts": 83,
-    "net": 322.0,
-    "exams": 3,
+    "total": 312,
+    "pts": 81,
+    "net": 312.0,
+    "exams": 4,
     "steps": [
      {
       "lv": 23,
@@ -886,7 +881,7 @@
        "魔",
        "防"
       ],
-      "score": 14,
+      "score": 17,
       "roll": 34.11
      },
      {
@@ -898,7 +893,7 @@
        "技",
        "防"
       ],
-      "score": 21,
+      "score": 18,
       "roll": 39.93
      },
      {
@@ -955,7 +950,7 @@
        "防",
        "幸"
       ],
-      "score": 21,
+      "score": 24,
       "roll": 28.46
      },
      {
@@ -968,7 +963,7 @@
        "魔防",
        "魅"
       ],
-      "score": 21,
+      "score": 18,
       "roll": 70.59
      },
      {
@@ -1097,17 +1092,12 @@
        "防",
        "魅"
       ],
-      "score": 16,
+      "score": 19,
       "roll": 29.39
      },
      {
       "lv": 42,
-      "cls": "弓箭手",
-      "gains": [
-       "力",
-       "防"
-      ],
-      "score": 13,
+      "exam": "跳过",
       "roll": 5.04
      }
     ],
@@ -1142,7 +1132,7 @@
     ],
     "bareAt35": [
      47,
-     35,
+     36,
      13,
      26,
      25,
@@ -1151,6 +1141,36 @@
      16,
      25
     ],
+    "availSummary": {
+     "unlocked": 1,
+     "part1": 10,
+     "totalPart1": 11,
+     "later": 6,
+     "unlockedNames": [
+      "卫士"
+     ],
+     "part1Names": [
+      "巨型重甲兵",
+      "先知",
+      "主教",
+      "狙击手",
+      "游侠",
+      "锻造师",
+      "荣光骑士",
+      "勇士",
+      "侍道",
+      "森林骑士"
+     ],
+     "laterNames": [
+      "战象兵",
+      "舞者",
+      "游唱诗人",
+      "驭龙兵",
+      "神鸵兵",
+      "铁甲骑兵"
+     ]
+    },
+    "part1TopCls": "巨型重甲兵",
     "lowRollSteps": [
      {
       "step": 9,
@@ -1168,6 +1188,10 @@
       "bestAdvPts": 2,
       "bestAdvW": 10,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 2,
+      "bestPart1AdvW": 10,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 2,
@@ -1240,6 +1264,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 17,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 3,
+      "bestPart1AdvW": 12,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
@@ -1315,6 +1343,10 @@
       "bestAdvPts": 3,
       "bestAdvW": 13,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 2,
+      "bestPart1AdvW": 8,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 3,
@@ -1377,6 +1409,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 14,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "狙击手",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 14,
+      "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 4,
@@ -1474,6 +1510,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 20,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "巨型重甲兵",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 20,
+      "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 5,
@@ -1552,6 +1592,10 @@
       "bestAdvPts": 3,
       "bestAdvW": 13,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "巨型重甲兵",
+      "bestPart1AdvPts": 3,
+      "bestPart1AdvW": 13,
+      "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 3,
@@ -1625,6 +1669,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 15,
       "bestAdvDeltaW": 4,
+      "bestPart1AdvCls": "勇士",
+      "bestPart1AdvPts": 3,
+      "bestPart1AdvW": 13,
+      "bestPart1AdvDeltaW": 2,
       "groups": [
        {
         "pts": 4,
@@ -1730,6 +1778,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 16,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "巨型重甲兵",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 16,
+      "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 4,
@@ -1821,6 +1873,10 @@
       "bestAdvPts": 6,
       "bestAdvW": 20,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 15,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 6,
@@ -1914,6 +1970,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 16,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 16,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
@@ -1977,6 +2037,10 @@
       "bestAdvPts": 2,
       "bestAdvW": 10,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 2,
+      "bestPart1AdvW": 10,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 2,
@@ -2050,6 +2114,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 10,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 10,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
@@ -2103,6 +2171,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 17,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 3,
+      "bestPart1AdvW": 12,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
@@ -2279,7 +2351,10 @@
       ],
       "renownReq": null,
       "unlock": "通关救世篇第1区分后解锁",
-      "unlockTag": "救世篇解锁",
+      "unlockTag": "第3部救世篇第1区分解锁（第1部无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 C · 推荐 Lv35",
       "trainNeed": [
        "马术 D→C（2 段）"
@@ -2618,7 +2693,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 重装术 D · 任选其一 枪术 B 斧术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [],
       "trainRanks": 0,
@@ -2932,7 +3010,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 黑魔术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "黑魔术 E→B（6 段）"
@@ -3269,7 +3350,10 @@
       ],
       "renownReq": 8,
       "unlock": "蕾达篇：通关支线任务「舞者的继承人」（第 1 部第 9 章起）；救世篇中全员解锁",
-      "unlockTag": "救世篇全员解锁（蕾达篇Ch9起）",
+      "unlockTag": "蕾达篇Ch9 / 救世篇全员解锁（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "剑术 C+→B（1 段）（任选一项）"
@@ -3569,7 +3653,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 白魔术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "白魔术 E→B（6 段）"
@@ -3883,7 +3970,10 @@
       ],
       "renownReq": null,
       "unlock": "篇 | 名声Lv.10时通关白发鬼的指导「来自白发鬼的委托」",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇名声10「白发鬼指导」（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 D · 任选其一 白魔术 B 黑魔术 B · 推荐 Lv35",
       "trainNeed": [
        "白魔术 E→B（6 段）（任选一项）"
@@ -4197,7 +4287,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 箭术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "箭术 D+→B（3 段）"
@@ -4465,7 +4558,10 @@
       ],
       "renownReq": 8,
       "unlock": "迪托利希篇：通关名声 LV10 的挑战书「寻求挑战者！必灭的奥科」 / 蕾达篇：酒馆表演「我想制作并推出新商品4」后解锁",
-      "unlockTag": "迪线名声Lv10挑战解锁",
+      "unlockTag": "迪线名声Lv10挑战「必灭的奥科」（第1部可开）",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv10挑战）",
+      "isPart1Dietrich": true,
       "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "剑术 C+→B（1 段）（任选一项）"
@@ -4758,7 +4854,10 @@
       ],
       "renownReq": null,
       "unlock": "凯伊篇：通关欧若拉的指导「来自母亲的特别委托」（名声Lv8）；赛奥朵拉篇：战备增强「海星石」与「里尔鱼」（各缴纳35个）两项都通关（只交里尔鱼不够，网友实机反馈）",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇名声8 / 赛奥朵拉篇战备（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 飞行术 C · 任选其一 斧术 B 枪术 B · 推荐 Lv35",
       "trainNeed": [
        "飞行术 D→C（2 段）"
@@ -5049,7 +5148,10 @@
       ],
       "renownReq": 8,
       "unlock": "迪托利希篇：通关「寻求挑战者！飞枪伊尔·伊拉」",
-      "unlockTag": "迪线挑战已解锁 ✓（名声8转）",
+      "unlockTag": "迪线名声6挑战已解锁 ✓（名声8转）",
+      "availGroup": "unlocked",
+      "availLabel": "已解锁 ✓（名声8可转）",
+      "isPart1Dietrich": true,
       "requirement": "主要 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "枪术 C+→B（1 段）"
@@ -5340,7 +5442,10 @@
       ],
       "renownReq": null,
       "unlock": "进行战技强化10次以上",
-      "unlockTag": "战技强化10次即开",
+      "unlockTag": "战技强化10次全线通用（第1部可开）",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（战技强化10次）",
+      "isPart1Dietrich": true,
       "requirement": "主要 黑魔术 D 斧术 C · 推荐 Lv35",
       "trainNeed": [
        "黑魔术 E→D（2 段）"
@@ -5632,7 +5737,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 马术 C · 任选其一 剑术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "马术 D→C（2 段）",
@@ -5927,7 +6035,10 @@
       ],
       "renownReq": null,
       "unlock": "在凯伊篇中通关卡司托尔的指导",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇「卡司托尔指导」（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 D 黑魔术 B · 推荐 Lv35",
       "trainNeed": [
        "黑魔术 E→B（6 段）"
@@ -6220,7 +6331,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "任选其一 剑术 B 斧术 B 格斗术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [],
       "trainRanks": 0,
@@ -6489,7 +6603,10 @@
       ],
       "renownReq": 8,
       "unlock": "赛奥朵拉篇：完成第8章开始前的全部战备强化",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "赛奥朵拉篇Ch8前战备强化（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 重装术 E+ 马术 D · 任选其一 斧术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [],
       "trainRanks": 0,
@@ -6730,7 +6847,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "剑术 C+→B（1 段）"
@@ -6972,7 +7092,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 马术 D 箭术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "箭术 D+→B（3 段）"
@@ -7205,6 +7328,1370 @@
       }
      }
     ],
+    "topPairsPart1": [
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 1,
+      "firstLv": 35,
+      "firstRoll": 90.21,
+      "second": "勇士",
+      "secondStep": 2,
+      "secondLv": 35,
+      "secondRoll": 93.0,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 38,
+      "total": 144,
+      "strictWins": [
+       {
+        "step": 3,
+        "lv": 35,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 4,
+        "lv": 36,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 5,
+        "lv": 37,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 0,
+        "diffText": "HP+1 力+1 魔-1 速+1 技-1 防-1"
+       },
+       {
+        "step": 6,
+        "lv": 38,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        1,
+        -1,
+        1,
+        -1,
+        2,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "力+1 魔-1 速+1 技-1 防+2 魅-1",
+       "pts": 1,
+       "w": 13,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 93.0,
+         "nonLevelLabel": "巨型重甲兵+勇士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 35,
+         "levelClass": "弓箭手",
+         "levelStats": [
+          "HP",
+          "防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 14,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+勇士 Lv35 考 勇士，判定 93.0%）：1跳不转上级 Lv35 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        1,
+        -1,
+        1,
+        -2,
+        2,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 魔-1 速+1 技-2 防+2 魅-1",
+       "pts": -1,
+       "w": 5,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 90.21,
+         "nonLevelLabel": "巨型重甲兵+勇士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 35,
+         "levelClass": "斗士",
+         "levelStats": [
+          "HP",
+          "技"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "技"
+          ],
+          "classes": [
+           "斗士",
+           "士兵",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 13,
+          "stats": [
+           "HP",
+           "速",
+           "技"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 1 颗乱数（巨型重甲兵+勇士 Lv35 考 巨型重甲兵，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+        },
+        {
+         "step": 2,
+         "roll": 93.0,
+         "nonLevelLabel": "巨型重甲兵+勇士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "弓箭手",
+         "levelStats": [
+          "HP",
+          "防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 14,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+勇士 Lv35 考 勇士，判定 93.0%）：0考不转上级 Lv36 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 1,
+      "firstLv": 35,
+      "firstRoll": 90.21,
+      "second": "卫士",
+      "secondStep": 2,
+      "secondLv": 35,
+      "secondRoll": 93.0,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 38,
+      "total": 143,
+      "strictWins": [
+       {
+        "step": 3,
+        "lv": 35,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 4,
+        "lv": 36,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 5,
+        "lv": 37,
+        "cls": "卫士",
+        "deltaW": 1,
+        "deltaPts": 0,
+        "diffText": "力+1 魔-1 速+1 技-1 防-1 幸+1"
+       },
+       {
+        "step": 6,
+        "lv": 38,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        2,
+        0,
+        1,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 魔-1 速+1 技-1 防+2 幸+1 魅-1",
+       "pts": 1,
+       "w": 12,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 93.0,
+         "nonLevelLabel": "巨型重甲兵+卫士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 卫士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 35,
+         "levelClass": "弓箭手",
+         "levelStats": [
+          "HP",
+          "防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 14,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+卫士 Lv35 考 卫士，判定 93.0%）：1跳不转上级 Lv35 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        1,
+        -1,
+        1,
+        -2,
+        2,
+        0,
+        1,
+        -1
+       ],
+       "statDiffText": "HP-2 力+1 魔-1 速+1 技-2 防+2 幸+1 魅-1",
+       "pts": -1,
+       "w": 4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 90.21,
+         "nonLevelLabel": "巨型重甲兵+卫士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 35,
+         "levelClass": "斗士",
+         "levelStats": [
+          "HP",
+          "技"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "技"
+          ],
+          "classes": [
+           "斗士",
+           "士兵",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 13,
+          "stats": [
+           "HP",
+           "速",
+           "技"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 1 颗乱数（巨型重甲兵+卫士 Lv35 考 巨型重甲兵，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+        },
+        {
+         "step": 2,
+         "roll": 93.0,
+         "nonLevelLabel": "巨型重甲兵+卫士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 卫士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "弓箭手",
+         "levelStats": [
+          "HP",
+          "防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 14,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+卫士 Lv35 考 卫士，判定 93.0%）：0考不转上级 Lv36 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 1,
+      "firstLv": 35,
+      "firstRoll": 90.21,
+      "second": "荣光骑士",
+      "secondStep": 2,
+      "secondLv": 35,
+      "secondRoll": 93.0,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 38,
+      "total": 143,
+      "strictWins": [
+       {
+        "step": 3,
+        "lv": 35,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 4,
+        "lv": 36,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 5,
+        "lv": 37,
+        "cls": "荣光骑士",
+        "deltaW": 1,
+        "deltaPts": 0,
+        "diffText": "力+1 魔-1 速+1 技-1 防-1 幸+1"
+       },
+       {
+        "step": 6,
+        "lv": 38,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        2,
+        0,
+        1,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 魔-1 速+1 技-1 防+2 幸+1 魅-1",
+       "pts": 1,
+       "w": 12,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 93.0,
+         "nonLevelLabel": "巨型重甲兵+荣光骑士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 荣光骑士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 35,
+         "levelClass": "弓箭手",
+         "levelStats": [
+          "HP",
+          "防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 14,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+荣光骑士 Lv35 考 荣光骑士，判定 93.0%）：1跳不转上级 Lv35 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        1,
+        -1,
+        1,
+        -2,
+        2,
+        0,
+        1,
+        -1
+       ],
+       "statDiffText": "HP-2 力+1 魔-1 速+1 技-2 防+2 幸+1 魅-1",
+       "pts": -1,
+       "w": 4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 90.21,
+         "nonLevelLabel": "巨型重甲兵+荣光骑士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 35,
+         "levelClass": "斗士",
+         "levelStats": [
+          "HP",
+          "技"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "技"
+          ],
+          "classes": [
+           "斗士",
+           "士兵",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 13,
+          "stats": [
+           "HP",
+           "速",
+           "技"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 1 颗乱数（巨型重甲兵+荣光骑士 Lv35 考 巨型重甲兵，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+        },
+        {
+         "step": 2,
+         "roll": 93.0,
+         "nonLevelLabel": "巨型重甲兵+荣光骑士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 荣光骑士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "弓箭手",
+         "levelStats": [
+          "HP",
+          "防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 14,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+荣光骑士 Lv35 考 荣光骑士，判定 93.0%）：0考不转上级 Lv36 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 1,
+      "firstLv": 35,
+      "firstRoll": 90.21,
+      "second": "先知",
+      "secondStep": 2,
+      "secondLv": 35,
+      "secondRoll": 93.0,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 38,
+      "total": 142,
+      "strictWins": [
+       {
+        "step": 3,
+        "lv": 35,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 4,
+        "lv": 36,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 6,
+        "lv": 38,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 防+3 魅-1",
+       "pts": 1,
+       "w": 11,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 93.0,
+         "nonLevelLabel": "巨型重甲兵+先知",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 35,
+         "levelClass": "弓箭手",
+         "levelStats": [
+          "HP",
+          "防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 14,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+先知 Lv35 考 先知，判定 93.0%）：1跳不转上级 Lv35 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        0,
+        0,
+        0,
+        -1,
+        3,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-2 技-1 防+3 魅-1",
+       "pts": -1,
+       "w": 3,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 90.21,
+         "nonLevelLabel": "巨型重甲兵+先知",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 35,
+         "levelClass": "斗士",
+         "levelStats": [
+          "HP",
+          "技"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "技"
+          ],
+          "classes": [
+           "斗士",
+           "士兵",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 13,
+          "stats": [
+           "HP",
+           "速",
+           "技"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 1 颗乱数（巨型重甲兵+先知 Lv35 考 巨型重甲兵，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+        },
+        {
+         "step": 2,
+         "roll": 93.0,
+         "nonLevelLabel": "巨型重甲兵+先知",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "弓箭手",
+         "levelStats": [
+          "HP",
+          "防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 14,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+先知 Lv35 考 先知，判定 93.0%）：0考不转上级 Lv36 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 1,
+      "firstLv": 35,
+      "firstRoll": 90.21,
+      "second": "主教",
+      "secondStep": 2,
+      "secondLv": 35,
+      "secondRoll": 93.0,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 38,
+      "total": 142,
+      "strictWins": [
+       {
+        "step": 3,
+        "lv": 35,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 4,
+        "lv": 36,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 6,
+        "lv": 38,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 防+3 魅-1",
+       "pts": 1,
+       "w": 11,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 93.0,
+         "nonLevelLabel": "巨型重甲兵+主教",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 主教",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 35,
+         "levelClass": "弓箭手",
+         "levelStats": [
+          "HP",
+          "防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 14,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+主教 Lv35 考 主教，判定 93.0%）：1跳不转上级 Lv35 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        0,
+        0,
+        0,
+        -1,
+        3,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-2 技-1 防+3 魅-1",
+       "pts": -1,
+       "w": 3,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 90.21,
+         "nonLevelLabel": "巨型重甲兵+主教",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 35,
+         "levelClass": "斗士",
+         "levelStats": [
+          "HP",
+          "技"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "技"
+          ],
+          "classes": [
+           "斗士",
+           "士兵",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 13,
+          "stats": [
+           "HP",
+           "速",
+           "技"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 1 颗乱数（巨型重甲兵+主教 Lv35 考 巨型重甲兵，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+        },
+        {
+         "step": 2,
+         "roll": 93.0,
+         "nonLevelLabel": "巨型重甲兵+主教",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 主教",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "弓箭手",
+         "levelStats": [
+          "HP",
+          "防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 14,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+主教 Lv35 考 主教，判定 93.0%）：0考不转上级 Lv36 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "巨型重甲兵",
+      "firstStep": 1,
+      "firstLv": 35,
+      "firstRoll": 90.21,
+      "second": "狙击手",
+      "secondStep": 2,
+      "secondLv": 35,
+      "secondRoll": 93.0,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 38,
+      "total": 142,
+      "strictWins": [
+       {
+        "step": 3,
+        "lv": 35,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 4,
+        "lv": 36,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 6,
+        "lv": 38,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "巨型重甲兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 防+3 魅-1",
+       "pts": 1,
+       "w": 11,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 93.0,
+         "nonLevelLabel": "巨型重甲兵+狙击手",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 狙击手",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 35,
+         "levelClass": "弓箭手",
+         "levelStats": [
+          "HP",
+          "防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 14,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+狙击手 Lv35 考 狙击手，判定 93.0%）：1跳不转上级 Lv35 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        0,
+        0,
+        0,
+        -1,
+        3,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-2 技-1 防+3 魅-1",
+       "pts": -1,
+       "w": 3,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 90.21,
+         "nonLevelLabel": "巨型重甲兵+狙击手",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 35,
+         "levelClass": "斗士",
+         "levelStats": [
+          "HP",
+          "技"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "技"
+          ],
+          "classes": [
+           "斗士",
+           "士兵",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 13,
+          "stats": [
+           "HP",
+           "速",
+           "技"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 1 颗乱数（巨型重甲兵+狙击手 Lv35 考 巨型重甲兵，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+        },
+        {
+         "step": 2,
+         "roll": 93.0,
+         "nonLevelLabel": "巨型重甲兵+狙击手",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 狙击手",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "弓箭手",
+         "levelStats": [
+          "HP",
+          "防",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 9,
+         "bestOwned": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 14,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（巨型重甲兵+狙击手 Lv35 考 狙击手，判定 93.0%）：0考不转上级 Lv36 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
+        }
+       ]
+      }
+     }
+    ],
     "topPairs": [
      {
       "first": "战象兵",
@@ -7215,6 +8702,7 @@
       "secondStep": 2,
       "secondLv": 35,
       "secondRoll": 93.0,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 41,
       "total": 152,
@@ -7453,6 +8941,7 @@
       "secondStep": 6,
       "secondLv": 39,
       "secondRoll": 69.68,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 41,
       "total": 150,
@@ -7695,6 +9184,7 @@
       "secondStep": 2,
       "secondLv": 35,
       "secondRoll": 93.0,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 39,
       "total": 147,
@@ -7925,6 +9415,7 @@
       "secondStep": 2,
       "secondLv": 35,
       "secondRoll": 93.0,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 42,
       "total": 146,
@@ -8163,6 +9654,7 @@
       "secondStep": 2,
       "secondLv": 35,
       "secondRoll": 93.0,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 42,
       "total": 146,
@@ -8401,6 +9893,7 @@
       "secondStep": 2,
       "secondLv": 35,
       "secondRoll": 93.0,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 42,
       "total": 146,
@@ -8642,6 +10135,9 @@
        "步兵术"
       ],
       "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "任选其一 格斗术 A 斧术 A 剑术 A · 推荐 Lv45",
       "trainNeed": [
        "斧术 B+→A（1 段）（任选一项）"
@@ -8667,6 +10163,9 @@
        "重装术"
       ],
       "unlock": "救世篇第3区分修复柯雷尔神殿后，通关支线任务",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 重装术 D 马术 D · 任选其一 斧术 A 枪术 A · 推荐 Lv45",
       "trainNeed": [
        "斧术 B+→A（1 段）（任选一项）"
@@ -8691,6 +10190,9 @@
        "重装术"
       ],
       "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 重装术 C · 任选其一 斧术 A 枪术 A · 推荐 Lv45",
       "trainNeed": [
        "斧术 B+→A（1 段）（任选一项）"
@@ -8713,6 +10215,9 @@
        "步兵术"
       ],
       "unlock": "救世篇第3区分修复马兹神殿后，通关支线任务。刀剑将领需在救世篇第3区分复兴马兹神殿后，通关随之发生的支线任务「马兹的请求」即可解锁。",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 剑术 A · 推荐 Lv45",
       "trainNeed": [
        "剑术 C+→A（3 段）"
@@ -8735,6 +10240,9 @@
        "步兵术"
       ],
       "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 枪术 A · 推荐 Lv45",
       "trainNeed": [
        "枪术 C+→A（3 段）"
@@ -8758,6 +10266,9 @@
        "步兵术"
       ],
       "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "任选其一 箭术 A 剑术 A · 推荐 Lv45",
       "trainNeed": [
        "剑术 C+→A（3 段）（任选一项）"
@@ -8800,7 +10311,7 @@
    "endLv": 35,
    "end": [
     47,
-    35,
+    36,
     13,
     26,
     25,
@@ -8890,17 +10401,17 @@
        "exam": {
         "g": [
          0,
-         0,
-         0,
          1,
          0,
          1,
-         -1,
          0,
-         0
+         1,
+         0,
+         0,
+         1
         ],
-        "pts": 1,
-        "w": 8
+        "pts": 4,
+        "w": 16
        },
        "cls": {
         "g": [
@@ -8935,20 +10446,20 @@
        "total": {
         "g": [
          0,
-         0,
+         1,
          0,
          0,
          0,
          1,
-         -1,
          0,
-         0
+         0,
+         1
         ],
-        "pts": 0,
-        "w": 3
+        "pts": 3,
+        "w": 11
        },
-       "gold": 0,
-       "levelDiff": 0,
+       "gold": -300,
+       "levelDiff": 1,
        "extraSeeds": [
         {
          "step": 2,
@@ -9072,134 +10583,19 @@
           "candidates": []
          },
          "line": "第 2 颗乱数（Lv24 考 Lv24 未升级·考弓箭手，判定值 11.61%；现在在 Lv24 用斗士升级涨 力、速、防、魅，4 点 / 16 加权分）｜当前已有最佳 斗士/士兵/平民（4 点 / 16 加权分｜力、速、防、魅）；全职业上限 土匪/斗拳手（5 点 / 19 加权分｜HP、力、速、防、魅）"
-        },
-        {
-         "step": 12,
-         "roll": 52.82,
-         "nonLevelLabel": "现在",
-         "nonLevelLv": 33,
-         "nonLevelAction": "跳过",
-         "levelLabel": "Lv24 考",
-         "levelLv": 32,
-         "levelClass": "斗士",
-         "levelStats": [
-          "力",
-          "魔防",
-          "魅"
-         ],
-         "levelPts": 3,
-         "levelW": 8,
-         "bestOwned": {
-          "cls": "斗士",
-          "classes": [
-           "斗士"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "bestAll": {
-          "cls": "斗士",
-          "classes": [
-           "斗士",
-           "重装步兵",
-           "土匪",
-           "斗拳手"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "groups": [
-          {
-           "pts": 3,
-           "w": 8,
-           "stats": [
-            "力",
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "斗士",
-            "重装步兵",
-            "土匪",
-            "斗拳手"
-           ]
-          },
-          {
-           "pts": 2,
-           "w": 3,
-           "stats": [
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "士兵",
-            "平民",
-            "弓箭手",
-            "剑客",
-            "猎兵",
-            "恶棍",
-            "飞鸵兵",
-            "轻骑兵",
-            "战车兵",
-            "骑甲鸵兵",
-            "天翼兵"
-           ]
-          }
-         ],
-         "promoFloorVsLevel": {
-          "levelCls": "斗士",
-          "levelPts": 3,
-          "levelW": 8,
-          "hasHigher": false,
-          "hasPassableHigher": false,
-          "candidates": []
-         },
-         "line": "第 12 颗乱数（现在 Lv33 未升级·跳过，判定值 52.82%；Lv24 考在 Lv32 用斗士升级涨 力、魔防、魅，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜力、魔防、魅）"
         }
        ],
        "explain": [
-        "① 考试用掉的乱数（现在减Lv24 考）：第 2 个乱数（判定值 11.61）Lv24 考拿来考试，现在拿来升级涨 力、速、防、魅；第 12 个乱数（判定值 52.82）现在拿来考试，Lv24 考拿来升级涨 力、魔防、魅　→ 速+1 防+1 魔防-1（+1 点，+8 加权）",
+        "① 考试用掉的乱数（现在减Lv24 考）：第 2 个乱数（判定值 11.61）Lv24 考拿来考试，现在拿来升级涨 力、速、防、魅　→ 力+1 速+1 防+1 魅+1（+4 点，+16 加权）",
         "② 用不同职业升级：第 3 个乱数 现在用斗士（HP、力、魔、防），Lv24 考用弓箭手（HP、力、魔、速、防）　→ 速-1（-1 点，-5 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：防+1 魔防-1（+0 点，+3 加权）"
+        "合计（同样 14 个乱数，等级差 +1（Lv35 vs Lv34））：力+1 防+1 魅+1（+3 点，+11 加权）"
        ],
        "explainAlt": [
-        "① 考试用掉的乱数（改在 Lv24 考减现在）：第 2 个乱数（判定值 11.61）改在 Lv24 考拿来考试，现在拿来升级涨 力、速、防、魅；第 12 个乱数（判定值 52.82）现在拿来考试，改在 Lv24 考拿来升级涨 力、魔防、魅　→ 速-1 防-1 魔防+1（-1 点，-8 加权）",
+        "① 考试用掉的乱数（改在 Lv24 考减现在）：第 2 个乱数（判定值 11.61）改在 Lv24 考拿来考试，现在拿来升级涨 力、速、防、魅　→ 力-1 速-1 防-1 魅-1（-4 点，-16 加权）",
         "② 用不同职业升级：第 3 个乱数 改在 Lv24 考用弓箭手（HP、力、魔、速、防），现在用斗士（HP、力、魔、防）　→ 速+1（+1 点，+5 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：防-1 魔防+1（+0 点，-3 加权）"
+        "合计（同样 14 个乱数，等级差 -1（Lv34 vs Lv35））：力-1 防-1 魅-1（-3 点，-11 加权）"
        ]
       },
       {
@@ -9210,17 +10606,17 @@
        "exam": {
         "g": [
          0,
-         0,
          1,
          1,
+         1,
          0,
          0,
+         1,
          0,
-         0,
-         -1
+         0
         ],
-        "pts": 1,
-        "w": 5
+        "pts": 4,
+        "w": 13
        },
        "cls": {
         "g": [
@@ -9255,20 +10651,20 @@
        "total": {
         "g": [
          0,
-         0,
          1,
          1,
+         1,
          0,
          0,
+         1,
          0,
-         0,
-         -1
+         0
         ],
-        "pts": 1,
-        "w": 5
+        "pts": 4,
+        "w": 13
        },
-       "gold": 0,
-       "levelDiff": 0,
+       "gold": -300,
+       "levelDiff": 1,
        "extraSeeds": [
         {
          "step": 6,
@@ -9398,134 +10794,19 @@
           "candidates": []
          },
          "line": "第 6 颗乱数（Lv28 考 Lv28 未升级·考弓箭手，判定值 35.42%；现在在 Lv28 用斗士升级涨 力、魔、速、魔防，4 点 / 13 加权分）｜当前已有最佳 斗士/平民（4 点 / 13 加权分｜力、魔、速、魔防）"
-        },
-        {
-         "step": 12,
-         "roll": 52.82,
-         "nonLevelLabel": "现在",
-         "nonLevelLv": 33,
-         "nonLevelAction": "跳过",
-         "levelLabel": "Lv28 考",
-         "levelLv": 32,
-         "levelClass": "斗士",
-         "levelStats": [
-          "力",
-          "魔防",
-          "魅"
-         ],
-         "levelPts": 3,
-         "levelW": 8,
-         "bestOwned": {
-          "cls": "斗士",
-          "classes": [
-           "斗士"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "bestAll": {
-          "cls": "斗士",
-          "classes": [
-           "斗士",
-           "重装步兵",
-           "土匪",
-           "斗拳手"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "groups": [
-          {
-           "pts": 3,
-           "w": 8,
-           "stats": [
-            "力",
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "斗士",
-            "重装步兵",
-            "土匪",
-            "斗拳手"
-           ]
-          },
-          {
-           "pts": 2,
-           "w": 3,
-           "stats": [
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "士兵",
-            "平民",
-            "弓箭手",
-            "剑客",
-            "猎兵",
-            "恶棍",
-            "飞鸵兵",
-            "轻骑兵",
-            "战车兵",
-            "骑甲鸵兵",
-            "天翼兵"
-           ]
-          }
-         ],
-         "promoFloorVsLevel": {
-          "levelCls": "斗士",
-          "levelPts": 3,
-          "levelW": 8,
-          "hasHigher": false,
-          "hasPassableHigher": false,
-          "candidates": []
-         },
-         "line": "第 12 颗乱数（现在 Lv33 未升级·跳过，判定值 52.82%；Lv28 考在 Lv32 用斗士升级涨 力、魔防、魅，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜力、魔防、魅）"
         }
        ],
        "explain": [
-        "① 考试用掉的乱数（现在减Lv28 考）：第 6 个乱数（判定值 35.42）Lv28 考拿来考试，现在拿来升级涨 力、魔、速、魔防；第 12 个乱数（判定值 52.82）现在拿来考试，Lv28 考拿来升级涨 力、魔防、魅　→ 魔+1 速+1 魅-1（+1 点，+5 加权）",
+        "① 考试用掉的乱数（现在减Lv28 考）：第 6 个乱数（判定值 35.42）Lv28 考拿来考试，现在拿来升级涨 力、魔、速、魔防　→ 力+1 魔+1 速+1 魔防+1（+4 点，+13 加权）",
         "② 用不同职业升级：没有　→ 一样（+0 点，+0 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：魔+1 速+1 魅-1（+1 点，+5 加权）"
+        "合计（同样 14 个乱数，等级差 +1（Lv35 vs Lv34））：力+1 魔+1 速+1 魔防+1（+4 点，+13 加权）"
        ],
        "explainAlt": [
-        "① 考试用掉的乱数（改在 Lv28 考减现在）：第 6 个乱数（判定值 35.42）改在 Lv28 考拿来考试，现在拿来升级涨 力、魔、速、魔防；第 12 个乱数（判定值 52.82）现在拿来考试，改在 Lv28 考拿来升级涨 力、魔防、魅　→ 魔-1 速-1 魅+1（-1 点，-5 加权）",
+        "① 考试用掉的乱数（改在 Lv28 考减现在）：第 6 个乱数（判定值 35.42）改在 Lv28 考拿来考试，现在拿来升级涨 力、魔、速、魔防　→ 力-1 魔-1 速-1 魔防-1（-4 点，-13 加权）",
         "② 用不同职业升级：没有　→ 一样（+0 点，+0 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：魔-1 速-1 魅+1（-1 点，-5 加权）"
+        "合计（同样 14 个乱数，等级差 -1（Lv34 vs Lv35））：力-1 魔-1 速-1 魔防-1（-4 点，-13 加权）"
        ]
       },
       {
@@ -9536,17 +10817,17 @@
        "exam": {
         "g": [
          1,
-         0,
+         1,
          1,
          0,
          0,
          1,
-         -1,
          0,
-         -1
+         0,
+         0
         ],
-        "pts": 1,
-        "w": 6
+        "pts": 4,
+        "w": 14
        },
        "cls": {
         "g": [
@@ -9581,20 +10862,20 @@
        "total": {
         "g": [
          1,
-         0,
+         1,
          1,
          0,
          0,
          1,
-         -1,
          0,
-         -1
+         0,
+         0
         ],
-        "pts": 1,
-        "w": 6
+        "pts": 4,
+        "w": 14
        },
-       "gold": 0,
-       "levelDiff": 0,
+       "gold": -300,
+       "levelDiff": 1,
        "extraSeeds": [
         {
          "step": 3,
@@ -9723,134 +11004,19 @@
           "candidates": []
          },
          "line": "第 3 颗乱数（Lv25 考 Lv25 未升级·考弓箭手，判定值 34.11%；现在在 Lv25 用斗士升级涨 HP、力、魔、防，4 点 / 14 加权分）｜当前已有最佳 斗士/士兵/平民（4 点 / 14 加权分｜HP、力、魔、防）；全职业上限 弓箭手/剑客/猎兵（5 点 / 19 加权分｜HP、力、魔、速、防）"
-        },
-        {
-         "step": 12,
-         "roll": 52.82,
-         "nonLevelLabel": "现在",
-         "nonLevelLv": 33,
-         "nonLevelAction": "跳过",
-         "levelLabel": "Lv25 考",
-         "levelLv": 32,
-         "levelClass": "斗士",
-         "levelStats": [
-          "力",
-          "魔防",
-          "魅"
-         ],
-         "levelPts": 3,
-         "levelW": 8,
-         "bestOwned": {
-          "cls": "斗士",
-          "classes": [
-           "斗士"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "bestAll": {
-          "cls": "斗士",
-          "classes": [
-           "斗士",
-           "重装步兵",
-           "土匪",
-           "斗拳手"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "groups": [
-          {
-           "pts": 3,
-           "w": 8,
-           "stats": [
-            "力",
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "斗士",
-            "重装步兵",
-            "土匪",
-            "斗拳手"
-           ]
-          },
-          {
-           "pts": 2,
-           "w": 3,
-           "stats": [
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "士兵",
-            "平民",
-            "弓箭手",
-            "剑客",
-            "猎兵",
-            "恶棍",
-            "飞鸵兵",
-            "轻骑兵",
-            "战车兵",
-            "骑甲鸵兵",
-            "天翼兵"
-           ]
-          }
-         ],
-         "promoFloorVsLevel": {
-          "levelCls": "斗士",
-          "levelPts": 3,
-          "levelW": 8,
-          "hasHigher": false,
-          "hasPassableHigher": false,
-          "candidates": []
-         },
-         "line": "第 12 颗乱数（现在 Lv33 未升级·跳过，判定值 52.82%；Lv25 考在 Lv32 用斗士升级涨 力、魔防、魅，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜力、魔防、魅）"
         }
        ],
        "explain": [
-        "① 考试用掉的乱数（现在减Lv25 考）：第 3 个乱数（判定值 34.11）Lv25 考拿来考试，现在拿来升级涨 HP、力、魔、防；第 12 个乱数（判定值 52.82）现在拿来考试，Lv25 考拿来升级涨 力、魔防、魅　→ HP+1 魔+1 防+1 魔防-1 魅-1（+1 点，+6 加权）",
+        "① 考试用掉的乱数（现在减Lv25 考）：第 3 个乱数（判定值 34.11）Lv25 考拿来考试，现在拿来升级涨 HP、力、魔、防　→ HP+1 力+1 魔+1 防+1（+4 点，+14 加权）",
         "② 用不同职业升级：没有　→ 一样（+0 点，+0 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：HP+1 魔+1 防+1 魔防-1 魅-1（+1 点，+6 加权）"
+        "合计（同样 14 个乱数，等级差 +1（Lv35 vs Lv34））：HP+1 力+1 魔+1 防+1（+4 点，+14 加权）"
        ],
        "explainAlt": [
-        "① 考试用掉的乱数（改在 Lv25 考减现在）：第 3 个乱数（判定值 34.11）改在 Lv25 考拿来考试，现在拿来升级涨 HP、力、魔、防；第 12 个乱数（判定值 52.82）现在拿来考试，改在 Lv25 考拿来升级涨 力、魔防、魅　→ HP-1 魔-1 防-1 魔防+1 魅+1（-1 点，-6 加权）",
+        "① 考试用掉的乱数（改在 Lv25 考减现在）：第 3 个乱数（判定值 34.11）改在 Lv25 考拿来考试，现在拿来升级涨 HP、力、魔、防　→ HP-1 力-1 魔-1 防-1（-4 点，-14 加权）",
         "② 用不同职业升级：没有　→ 一样（+0 点，+0 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：HP-1 魔-1 防-1 魔防+1 魅+1（-1 点，-6 加权）"
+        "合计（同样 14 个乱数，等级差 -1（Lv34 vs Lv35））：HP-1 力-1 魔-1 防-1（-4 点，-14 加权）"
        ]
       },
       {
@@ -9861,17 +11027,17 @@
        "exam": {
         "g": [
          1,
-         0,
+         1,
          0,
          0,
          1,
          1,
+         1,
          0,
-         0,
-         -1
+         0
         ],
-        "pts": 2,
-        "w": 12
+        "pts": 5,
+        "w": 20
        },
        "cls": {
         "g": [
@@ -9906,20 +11072,20 @@
        "total": {
         "g": [
          1,
-         0,
+         1,
          0,
          -1,
          1,
          1,
+         1,
          0,
-         0,
-         -1
+         0
         ],
-        "pts": 1,
-        "w": 7
+        "pts": 4,
+        "w": 15
        },
-       "gold": 0,
-       "levelDiff": 0,
+       "gold": -300,
+       "levelDiff": 1,
        "extraSeeds": [
         {
          "step": 1,
@@ -10072,134 +11238,19 @@
           ]
          },
          "line": "第 1 颗乱数（Lv23 考 Lv23 未升级·考弓箭手，判定值 10.7%；现在在 Lv23 用士兵升级涨 HP、力、技、防、魔防，5 点 / 20 加权分）｜当前已有最佳 士兵（5 点 / 20 加权分｜HP、力、技、防、魔防）"
-        },
-        {
-         "step": 12,
-         "roll": 52.82,
-         "nonLevelLabel": "现在",
-         "nonLevelLv": 33,
-         "nonLevelAction": "跳过",
-         "levelLabel": "Lv23 考",
-         "levelLv": 32,
-         "levelClass": "斗士",
-         "levelStats": [
-          "力",
-          "魔防",
-          "魅"
-         ],
-         "levelPts": 3,
-         "levelW": 8,
-         "bestOwned": {
-          "cls": "斗士",
-          "classes": [
-           "斗士"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "bestAll": {
-          "cls": "斗士",
-          "classes": [
-           "斗士",
-           "重装步兵",
-           "土匪",
-           "斗拳手"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "groups": [
-          {
-           "pts": 3,
-           "w": 8,
-           "stats": [
-            "力",
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "斗士",
-            "重装步兵",
-            "土匪",
-            "斗拳手"
-           ]
-          },
-          {
-           "pts": 2,
-           "w": 3,
-           "stats": [
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "士兵",
-            "平民",
-            "弓箭手",
-            "剑客",
-            "猎兵",
-            "恶棍",
-            "飞鸵兵",
-            "轻骑兵",
-            "战车兵",
-            "骑甲鸵兵",
-            "天翼兵"
-           ]
-          }
-         ],
-         "promoFloorVsLevel": {
-          "levelCls": "斗士",
-          "levelPts": 3,
-          "levelW": 8,
-          "hasHigher": false,
-          "hasPassableHigher": false,
-          "candidates": []
-         },
-         "line": "第 12 颗乱数（现在 Lv33 未升级·跳过，判定值 52.82%；Lv23 考在 Lv32 用斗士升级涨 力、魔防、魅，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜力、魔防、魅）"
         }
        ],
        "explain": [
-        "① 考试用掉的乱数（现在减Lv23 考）：第 1 个乱数（判定值 10.7）Lv23 考拿来考试，现在拿来升级涨 HP、力、技、防、魔防；第 12 个乱数（判定值 52.82）现在拿来考试，Lv23 考拿来升级涨 力、魔防、魅　→ HP+1 技+1 防+1 魅-1（+2 点，+12 加权）",
+        "① 考试用掉的乱数（现在减Lv23 考）：第 1 个乱数（判定值 10.7）Lv23 考拿来考试，现在拿来升级涨 HP、力、技、防、魔防　→ HP+1 力+1 技+1 防+1 魔防+1（+5 点，+20 加权）",
         "② 用不同职业升级：第 3 个乱数 现在用斗士（HP、力、魔、防），Lv23 考用弓箭手（HP、力、魔、速、防）　→ 速-1（-1 点，-5 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：HP+1 速-1 技+1 防+1 魅-1（+1 点，+7 加权）"
+        "合计（同样 14 个乱数，等级差 +1（Lv35 vs Lv34））：HP+1 力+1 速-1 技+1 防+1 魔防+1（+4 点，+15 加权）"
        ],
        "explainAlt": [
-        "① 考试用掉的乱数（改在 Lv23 考减现在）：第 1 个乱数（判定值 10.7）改在 Lv23 考拿来考试，现在拿来升级涨 HP、力、技、防、魔防；第 12 个乱数（判定值 52.82）现在拿来考试，改在 Lv23 考拿来升级涨 力、魔防、魅　→ HP-1 技-1 防-1 魅+1（-2 点，-12 加权）",
+        "① 考试用掉的乱数（改在 Lv23 考减现在）：第 1 个乱数（判定值 10.7）改在 Lv23 考拿来考试，现在拿来升级涨 HP、力、技、防、魔防　→ HP-1 力-1 技-1 防-1 魔防-1（-5 点，-20 加权）",
         "② 用不同职业升级：第 3 个乱数 改在 Lv23 考用弓箭手（HP、力、魔、速、防），现在用斗士（HP、力、魔、防）　→ 速+1（+1 点，+5 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：HP-1 速+1 技-1 防-1 魅+1（-1 点，-7 加权）"
+        "合计（同样 14 个乱数，等级差 -1（Lv34 vs Lv35））：HP-1 力-1 速+1 技-1 防-1 魔防-1（-4 点，-15 加权）"
        ]
       },
       {
@@ -10210,17 +11261,17 @@
        "exam": {
         "g": [
          0,
-         0,
+         1,
          0,
          1,
          1,
          0,
-         -1,
          0,
-         0
+         0,
+         1
         ],
-        "pts": 1,
-        "w": 8
+        "pts": 4,
+        "w": 16
        },
        "cls": {
         "g": [
@@ -10255,20 +11306,20 @@
        "total": {
         "g": [
          0,
-         0,
+         1,
          0,
          1,
          1,
          0,
-         -1,
          0,
-         0
+         0,
+         1
         ],
-        "pts": 1,
-        "w": 8
+        "pts": 4,
+        "w": 16
        },
-       "gold": 0,
-       "levelDiff": 0,
+       "gold": -300,
+       "levelDiff": 1,
        "extraSeeds": [
         {
          "step": 8,
@@ -10395,134 +11446,19 @@
           "candidates": []
          },
          "line": "第 8 颗乱数（Lv29 考 Lv29 未升级·考弓箭手，判定值 34.57%；现在在 Lv29 用弓箭手升级涨 力、速、技、魅，4 点 / 16 加权分）｜当前已有最佳 斗士/士兵/平民（3 点 / 11 加权分｜力、技、魅）；全职业上限 弓箭手/剑客/猎兵（4 点 / 16 加权分｜力、速、技、魅）"
-        },
-        {
-         "step": 12,
-         "roll": 52.82,
-         "nonLevelLabel": "现在",
-         "nonLevelLv": 33,
-         "nonLevelAction": "跳过",
-         "levelLabel": "Lv29 考",
-         "levelLv": 32,
-         "levelClass": "斗士",
-         "levelStats": [
-          "力",
-          "魔防",
-          "魅"
-         ],
-         "levelPts": 3,
-         "levelW": 8,
-         "bestOwned": {
-          "cls": "斗士",
-          "classes": [
-           "斗士"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "bestAll": {
-          "cls": "斗士",
-          "classes": [
-           "斗士",
-           "重装步兵",
-           "土匪",
-           "斗拳手"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "groups": [
-          {
-           "pts": 3,
-           "w": 8,
-           "stats": [
-            "力",
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "斗士",
-            "重装步兵",
-            "土匪",
-            "斗拳手"
-           ]
-          },
-          {
-           "pts": 2,
-           "w": 3,
-           "stats": [
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "士兵",
-            "平民",
-            "弓箭手",
-            "剑客",
-            "猎兵",
-            "恶棍",
-            "飞鸵兵",
-            "轻骑兵",
-            "战车兵",
-            "骑甲鸵兵",
-            "天翼兵"
-           ]
-          }
-         ],
-         "promoFloorVsLevel": {
-          "levelCls": "斗士",
-          "levelPts": 3,
-          "levelW": 8,
-          "hasHigher": false,
-          "hasPassableHigher": false,
-          "candidates": []
-         },
-         "line": "第 12 颗乱数（现在 Lv33 未升级·跳过，判定值 52.82%；Lv29 考在 Lv32 用斗士升级涨 力、魔防、魅，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜力、魔防、魅）"
         }
        ],
        "explain": [
-        "① 考试用掉的乱数（现在减Lv29 考）：第 8 个乱数（判定值 34.57）Lv29 考拿来考试，现在拿来升级涨 力、速、技、魅；第 12 个乱数（判定值 52.82）现在拿来考试，Lv29 考拿来升级涨 力、魔防、魅　→ 速+1 技+1 魔防-1（+1 点，+8 加权）",
+        "① 考试用掉的乱数（现在减Lv29 考）：第 8 个乱数（判定值 34.57）Lv29 考拿来考试，现在拿来升级涨 力、速、技、魅　→ 力+1 速+1 技+1 魅+1（+4 点，+16 加权）",
         "② 用不同职业升级：没有　→ 一样（+0 点，+0 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：速+1 技+1 魔防-1（+1 点，+8 加权）"
+        "合计（同样 14 个乱数，等级差 +1（Lv35 vs Lv34））：力+1 速+1 技+1 魅+1（+4 点，+16 加权）"
        ],
        "explainAlt": [
-        "① 考试用掉的乱数（改在 Lv29 考减现在）：第 8 个乱数（判定值 34.57）改在 Lv29 考拿来考试，现在拿来升级涨 力、速、技、魅；第 12 个乱数（判定值 52.82）现在拿来考试，改在 Lv29 考拿来升级涨 力、魔防、魅　→ 速-1 技-1 魔防+1（-1 点，-8 加权）",
+        "① 考试用掉的乱数（改在 Lv29 考减现在）：第 8 个乱数（判定值 34.57）改在 Lv29 考拿来考试，现在拿来升级涨 力、速、技、魅　→ 力-1 速-1 技-1 魅-1（-4 点，-16 加权）",
         "② 用不同职业升级：没有　→ 一样（+0 点，+0 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：速-1 技-1 魔防+1（-1 点，-8 加权）"
+        "合计（同样 14 个乱数，等级差 -1（Lv34 vs Lv35））：力-1 速-1 技-1 魅-1（-4 点，-16 加权）"
        ]
       },
       {
@@ -10533,17 +11469,17 @@
        "exam": {
         "g": [
          1,
-         0,
+         1,
          0,
          0,
          1,
          1,
-         -1,
          0,
-         -1
+         0,
+         0
         ],
-        "pts": 1,
-        "w": 10
+        "pts": 4,
+        "w": 18
        },
        "cls": {
         "g": [
@@ -10578,20 +11514,20 @@
        "total": {
         "g": [
          1,
-         0,
+         1,
          0,
          0,
          1,
          1,
-         -1,
          0,
-         -1
+         0,
+         0
         ],
-        "pts": 1,
-        "w": 10
+        "pts": 4,
+        "w": 18
        },
-       "gold": 0,
-       "levelDiff": 0,
+       "gold": -300,
+       "levelDiff": 1,
        "extraSeeds": [
         {
          "step": 4,
@@ -10714,1145 +11650,19 @@
           "candidates": []
          },
          "line": "第 4 颗乱数（Lv26 考 Lv26 未升级·考弓箭手，判定值 39.93%；现在在 Lv26 用斗士升级涨 HP、力、技、防，4 点 / 18 加权分）｜当前已有最佳 斗士/士兵/平民（4 点 / 18 加权分｜HP、力、技、防）"
-        },
-        {
-         "step": 12,
-         "roll": 52.82,
-         "nonLevelLabel": "现在",
-         "nonLevelLv": 33,
-         "nonLevelAction": "跳过",
-         "levelLabel": "Lv26 考",
-         "levelLv": 32,
-         "levelClass": "斗士",
-         "levelStats": [
-          "力",
-          "魔防",
-          "魅"
-         ],
-         "levelPts": 3,
-         "levelW": 8,
-         "bestOwned": {
-          "cls": "斗士",
-          "classes": [
-           "斗士"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "bestAll": {
-          "cls": "斗士",
-          "classes": [
-           "斗士",
-           "重装步兵",
-           "土匪",
-           "斗拳手"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "groups": [
-          {
-           "pts": 3,
-           "w": 8,
-           "stats": [
-            "力",
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "斗士",
-            "重装步兵",
-            "土匪",
-            "斗拳手"
-           ]
-          },
-          {
-           "pts": 2,
-           "w": 3,
-           "stats": [
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "士兵",
-            "平民",
-            "弓箭手",
-            "剑客",
-            "猎兵",
-            "恶棍",
-            "飞鸵兵",
-            "轻骑兵",
-            "战车兵",
-            "骑甲鸵兵",
-            "天翼兵"
-           ]
-          }
-         ],
-         "promoFloorVsLevel": {
-          "levelCls": "斗士",
-          "levelPts": 3,
-          "levelW": 8,
-          "hasHigher": false,
-          "hasPassableHigher": false,
-          "candidates": []
-         },
-         "line": "第 12 颗乱数（现在 Lv33 未升级·跳过，判定值 52.82%；Lv26 考在 Lv32 用斗士升级涨 力、魔防、魅，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜力、魔防、魅）"
         }
        ],
        "explain": [
-        "① 考试用掉的乱数（现在减Lv26 考）：第 4 个乱数（判定值 39.93）Lv26 考拿来考试，现在拿来升级涨 HP、力、技、防；第 12 个乱数（判定值 52.82）现在拿来考试，Lv26 考拿来升级涨 力、魔防、魅　→ HP+1 技+1 防+1 魔防-1 魅-1（+1 点，+10 加权）",
+        "① 考试用掉的乱数（现在减Lv26 考）：第 4 个乱数（判定值 39.93）Lv26 考拿来考试，现在拿来升级涨 HP、力、技、防　→ HP+1 力+1 技+1 防+1（+4 点，+18 加权）",
         "② 用不同职业升级：没有　→ 一样（+0 点，+0 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：HP+1 技+1 防+1 魔防-1 魅-1（+1 点，+10 加权）"
+        "合计（同样 14 个乱数，等级差 +1（Lv35 vs Lv34））：HP+1 力+1 技+1 防+1（+4 点，+18 加权）"
        ],
        "explainAlt": [
-        "① 考试用掉的乱数（改在 Lv26 考减现在）：第 4 个乱数（判定值 39.93）改在 Lv26 考拿来考试，现在拿来升级涨 HP、力、技、防；第 12 个乱数（判定值 52.82）现在拿来考试，改在 Lv26 考拿来升级涨 力、魔防、魅　→ HP-1 技-1 防-1 魔防+1 魅+1（-1 点，-10 加权）",
+        "① 考试用掉的乱数（改在 Lv26 考减现在）：第 4 个乱数（判定值 39.93）改在 Lv26 考拿来考试，现在拿来升级涨 HP、力、技、防　→ HP-1 力-1 技-1 防-1（-4 点，-18 加权）",
         "② 用不同职业升级：没有　→ 一样（+0 点，+0 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：HP-1 技-1 防-1 魔防+1 魅+1（-1 点，-10 加权）"
-       ]
-      },
-      {
-       "step": 4,
-       "lv": 27,
-       "roll": 10.91,
-       "pct": 100,
-       "exam": {
-        "g": [
-         1,
-         0,
-         0,
-         1,
-         1,
-         1,
-         -1,
-         0,
-         0
-        ],
-        "pts": 3,
-        "w": 16
-       },
-       "cls": {
-        "g": [
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0
-        ],
-        "pts": 0,
-        "w": 0
-       },
-       "floor": {
-        "g": [
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0
-        ],
-        "pts": 0,
-        "w": 0
-       },
-       "total": {
-        "g": [
-         1,
-         0,
-         0,
-         1,
-         1,
-         1,
-         -1,
-         0,
-         0
-        ],
-        "pts": 3,
-        "w": 16
-       },
-       "gold": 0,
-       "levelDiff": 0,
-       "extraSeeds": [
-        {
-         "step": 5,
-         "roll": 10.91,
-         "nonLevelLabel": "Lv27 考",
-         "nonLevelLv": 27,
-         "nonLevelAction": "考弓箭手",
-         "levelLabel": "现在",
-         "levelLv": 27,
-         "levelClass": "士兵",
-         "levelStats": [
-          "HP",
-          "力",
-          "速",
-          "技",
-          "防",
-          "魅"
-         ],
-         "levelPts": 6,
-         "levelW": 24,
-         "bestOwned": {
-          "cls": "士兵",
-          "classes": [
-           "士兵"
-          ],
-          "pts": 6,
-          "w": 24,
-          "stats": [
-           "HP",
-           "力",
-           "速",
-           "技",
-           "防",
-           "魅"
-          ],
-          "g": [
-           1,
-           1,
-           0,
-           1,
-           1,
-           1,
-           0,
-           0,
-           1
-          ]
-         },
-         "bestAll": {
-          "cls": "士兵",
-          "classes": [
-           "士兵",
-           "弓箭手",
-           "剑客",
-           "猎兵",
-           "恶棍",
-           "重装步兵",
-           "斗拳手",
-           "战车兵",
-           "骑甲鸵兵",
-           "天翼兵"
-          ],
-          "pts": 6,
-          "w": 24,
-          "stats": [
-           "HP",
-           "力",
-           "速",
-           "技",
-           "防",
-           "魅"
-          ],
-          "g": [
-           1,
-           1,
-           0,
-           1,
-           1,
-           1,
-           0,
-           0,
-           1
-          ]
-         },
-         "groups": [
-          {
-           "pts": 6,
-           "w": 24,
-           "stats": [
-            "HP",
-            "力",
-            "速",
-            "技",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "士兵",
-            "弓箭手",
-            "剑客",
-            "猎兵",
-            "恶棍",
-            "重装步兵",
-            "斗拳手",
-            "战车兵",
-            "骑甲鸵兵",
-            "天翼兵"
-           ]
-          },
-          {
-           "pts": 5,
-           "w": 19,
-           "stats": [
-            "HP",
-            "力",
-            "速",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "斗士",
-            "平民",
-            "土匪",
-            "飞鸵兵",
-            "轻骑兵"
-           ]
-          }
-         ],
-         "promoFloorVsLevel": {
-          "levelCls": "士兵",
-          "levelPts": 6,
-          "levelW": 24,
-          "hasHigher": false,
-          "hasPassableHigher": false,
-          "candidates": []
-         },
-         "line": "第 5 颗乱数（Lv27 考 Lv27 未升级·考弓箭手，判定值 10.91%；现在在 Lv27 用士兵升级涨 HP、力、速、技、防、魅，6 点 / 24 加权分）｜当前已有最佳 士兵（6 点 / 24 加权分｜HP、力、速、技、防、魅）"
-        },
-        {
-         "step": 12,
-         "roll": 52.82,
-         "nonLevelLabel": "现在",
-         "nonLevelLv": 33,
-         "nonLevelAction": "跳过",
-         "levelLabel": "Lv27 考",
-         "levelLv": 32,
-         "levelClass": "斗士",
-         "levelStats": [
-          "力",
-          "魔防",
-          "魅"
-         ],
-         "levelPts": 3,
-         "levelW": 8,
-         "bestOwned": {
-          "cls": "斗士",
-          "classes": [
-           "斗士"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "bestAll": {
-          "cls": "斗士",
-          "classes": [
-           "斗士",
-           "重装步兵",
-           "土匪",
-           "斗拳手"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "groups": [
-          {
-           "pts": 3,
-           "w": 8,
-           "stats": [
-            "力",
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "斗士",
-            "重装步兵",
-            "土匪",
-            "斗拳手"
-           ]
-          },
-          {
-           "pts": 2,
-           "w": 3,
-           "stats": [
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "士兵",
-            "平民",
-            "弓箭手",
-            "剑客",
-            "猎兵",
-            "恶棍",
-            "飞鸵兵",
-            "轻骑兵",
-            "战车兵",
-            "骑甲鸵兵",
-            "天翼兵"
-           ]
-          }
-         ],
-         "promoFloorVsLevel": {
-          "levelCls": "斗士",
-          "levelPts": 3,
-          "levelW": 8,
-          "hasHigher": false,
-          "hasPassableHigher": false,
-          "candidates": []
-         },
-         "line": "第 12 颗乱数（现在 Lv33 未升级·跳过，判定值 52.82%；Lv27 考在 Lv32 用斗士升级涨 力、魔防、魅，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜力、魔防、魅）"
-        }
-       ],
-       "explain": [
-        "① 考试用掉的乱数（现在减Lv27 考）：第 5 个乱数（判定值 10.91）Lv27 考拿来考试，现在拿来升级涨 HP、力、速、技、防、魅；第 12 个乱数（判定值 52.82）现在拿来考试，Lv27 考拿来升级涨 力、魔防、魅　→ HP+1 速+1 技+1 防+1 魔防-1（+3 点，+16 加权）",
-        "② 用不同职业升级：没有　→ 一样（+0 点，+0 加权）",
-        "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：HP+1 速+1 技+1 防+1 魔防-1（+3 点，+16 加权）"
-       ],
-       "explainAlt": [
-        "① 考试用掉的乱数（改在 Lv27 考减现在）：第 5 个乱数（判定值 10.91）改在 Lv27 考拿来考试，现在拿来升级涨 HP、力、速、技、防、魅；第 12 个乱数（判定值 52.82）现在拿来考试，改在 Lv27 考拿来升级涨 力、魔防、魅　→ HP-1 速-1 技-1 防-1 魔防+1（-3 点，-16 加权）",
-        "② 用不同职业升级：没有　→ 一样（+0 点，+0 加权）",
-        "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：HP-1 速-1 技-1 防-1 魔防+1（-3 点，-16 加权）"
-       ]
-      },
-      {
-       "step": 8,
-       "lv": 30,
-       "roll": 28.46,
-       "pct": 100,
-       "exam": {
-        "g": [
-         1,
-         0,
-         1,
-         0,
-         1,
-         1,
-         -1,
-         1,
-         -1
-        ],
-        "pts": 3,
-        "w": 13
-       },
-       "cls": {
-        "g": [
-         0,
-         0,
-         0,
-         1,
-         0,
-         0,
-         0,
-         0,
-         0
-        ],
-        "pts": 1,
-        "w": 5
-       },
-       "floor": {
-        "g": [
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0
-        ],
-        "pts": 0,
-        "w": 0
-       },
-       "total": {
-        "g": [
-         1,
-         0,
-         1,
-         1,
-         1,
-         1,
-         -1,
-         1,
-         -1
-        ],
-        "pts": 4,
-        "w": 18
-       },
-       "gold": 0,
-       "levelDiff": 0,
-       "extraSeeds": [
-        {
-         "step": 9,
-         "roll": 28.46,
-         "nonLevelLabel": "Lv30 考",
-         "nonLevelLv": 30,
-         "nonLevelAction": "考弓箭手",
-         "levelLabel": "现在",
-         "levelLv": 30,
-         "levelClass": "弓箭手",
-         "levelStats": [
-          "HP",
-          "力",
-          "魔",
-          "技",
-          "防",
-          "幸"
-         ],
-         "levelPts": 6,
-         "levelW": 21,
-         "bestOwned": {
-          "cls": "斗士",
-          "classes": [
-           "斗士",
-           "士兵",
-           "平民"
-          ],
-          "pts": 5,
-          "w": 16,
-          "stats": [
-           "HP",
-           "力",
-           "魔",
-           "防",
-           "幸"
-          ],
-          "g": [
-           1,
-           1,
-           1,
-           0,
-           0,
-           1,
-           0,
-           1,
-           0
-          ]
-         },
-         "bestAll": {
-          "cls": "弓箭手",
-          "classes": [
-           "弓箭手",
-           "剑客",
-           "猎兵",
-           "恶棍",
-           "战车兵"
-          ],
-          "pts": 6,
-          "w": 21,
-          "stats": [
-           "HP",
-           "力",
-           "魔",
-           "技",
-           "防",
-           "幸"
-          ],
-          "g": [
-           1,
-           1,
-           1,
-           0,
-           1,
-           1,
-           0,
-           1,
-           0
-          ]
-         },
-         "groups": [
-          {
-           "pts": 6,
-           "w": 21,
-           "stats": [
-            "HP",
-            "力",
-            "魔",
-            "技",
-            "防",
-            "幸"
-           ],
-           "classes": [
-            "弓箭手",
-            "剑客",
-            "猎兵",
-            "恶棍",
-            "战车兵"
-           ]
-          },
-          {
-           "pts": 5,
-           "w": 16,
-           "stats": [
-            "HP",
-            "力",
-            "魔",
-            "防",
-            "幸"
-           ],
-           "classes": [
-            "斗士",
-            "士兵",
-            "平民",
-            "重装步兵",
-            "土匪",
-            "斗拳手",
-            "飞鸵兵",
-            "轻骑兵",
-            "骑甲鸵兵",
-            "天翼兵"
-           ]
-          }
-         ],
-         "promoFloorVsLevel": {
-          "levelCls": "斗士",
-          "levelPts": 5,
-          "levelW": 16,
-          "hasHigher": false,
-          "hasPassableHigher": false,
-          "candidates": []
-         },
-         "line": "第 9 颗乱数（Lv30 考 Lv30 未升级·考弓箭手，判定值 28.46%；现在在 Lv30 用弓箭手升级涨 HP、力、魔、技、防、幸，6 点 / 21 加权分）｜当前已有最佳 斗士/士兵/平民（5 点 / 16 加权分｜HP、力、魔、防、幸）；全职业上限 弓箭手/剑客/猎兵（6 点 / 21 加权分｜HP、力、魔、技、防、幸）"
-        },
-        {
-         "step": 12,
-         "roll": 52.82,
-         "nonLevelLabel": "现在",
-         "nonLevelLv": 33,
-         "nonLevelAction": "跳过",
-         "levelLabel": "Lv30 考",
-         "levelLv": 32,
-         "levelClass": "斗士",
-         "levelStats": [
-          "力",
-          "魔防",
-          "魅"
-         ],
-         "levelPts": 3,
-         "levelW": 8,
-         "bestOwned": {
-          "cls": "斗士",
-          "classes": [
-           "斗士"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "bestAll": {
-          "cls": "斗士",
-          "classes": [
-           "斗士",
-           "重装步兵",
-           "土匪",
-           "斗拳手"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "groups": [
-          {
-           "pts": 3,
-           "w": 8,
-           "stats": [
-            "力",
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "斗士",
-            "重装步兵",
-            "土匪",
-            "斗拳手"
-           ]
-          },
-          {
-           "pts": 2,
-           "w": 3,
-           "stats": [
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "士兵",
-            "平民",
-            "弓箭手",
-            "剑客",
-            "猎兵",
-            "恶棍",
-            "飞鸵兵",
-            "轻骑兵",
-            "战车兵",
-            "骑甲鸵兵",
-            "天翼兵"
-           ]
-          }
-         ],
-         "promoFloorVsLevel": {
-          "levelCls": "斗士",
-          "levelPts": 3,
-          "levelW": 8,
-          "hasHigher": false,
-          "hasPassableHigher": false,
-          "candidates": []
-         },
-         "line": "第 12 颗乱数（现在 Lv33 未升级·跳过，判定值 52.82%；Lv30 考在 Lv32 用斗士升级涨 力、魔防、魅，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜力、魔防、魅）"
-        }
-       ],
-       "explain": [
-        "① 考试用掉的乱数（现在减Lv30 考）：第 9 个乱数（判定值 28.46）Lv30 考拿来考试，现在拿来升级涨 HP、力、魔、技、防、幸；第 12 个乱数（判定值 52.82）现在拿来考试，Lv30 考拿来升级涨 力、魔防、魅　→ HP+1 魔+1 技+1 防+1 魔防-1 幸+1 魅-1（+3 点，+13 加权）",
-        "② 用不同职业升级：第 8 个乱数 现在用弓箭手（力、速、技、魅），Lv30 考用斗士（力、技、魅）　→ 速+1（+1 点，+5 加权）",
-        "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：HP+1 魔+1 速+1 技+1 防+1 魔防-1 幸+1 魅-1（+4 点，+18 加权）"
-       ],
-       "explainAlt": [
-        "① 考试用掉的乱数（改在 Lv30 考减现在）：第 9 个乱数（判定值 28.46）改在 Lv30 考拿来考试，现在拿来升级涨 HP、力、魔、技、防、幸；第 12 个乱数（判定值 52.82）现在拿来考试，改在 Lv30 考拿来升级涨 力、魔防、魅　→ HP-1 魔-1 技-1 防-1 魔防+1 幸-1 魅+1（-3 点，-13 加权）",
-        "② 用不同职业升级：第 8 个乱数 改在 Lv30 考用斗士（力、技、魅），现在用弓箭手（力、速、技、魅）　→ 速-1（-1 点，-5 加权）",
-        "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：HP-1 魔-1 速-1 技-1 防-1 魔防+1 幸-1 魅+1（-4 点，-18 加权）"
-       ]
-      },
-      {
-       "step": 9,
-       "lv": 31,
-       "roll": 70.59,
-       "pct": 100,
-       "exam": {
-        "g": [
-         0,
-         0,
-         0,
-         1,
-         0,
-         1,
-         0,
-         0,
-         0
-        ],
-        "pts": 2,
-        "w": 10
-       },
-       "cls": {
-        "g": [
-         0,
-         0,
-         0,
-         1,
-         1,
-         0,
-         0,
-         0,
-         0
-        ],
-        "pts": 2,
-        "w": 10
-       },
-       "floor": {
-        "g": [
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0
-        ],
-        "pts": 0,
-        "w": 0
-       },
-       "total": {
-        "g": [
-         0,
-         0,
-         0,
-         2,
-         1,
-         1,
-         0,
-         0,
-         0
-        ],
-        "pts": 4,
-        "w": 20
-       },
-       "gold": 0,
-       "levelDiff": 0,
-       "extraSeeds": [
-        {
-         "step": 10,
-         "roll": 70.59,
-         "nonLevelLabel": "Lv31 考",
-         "nonLevelLv": 31,
-         "nonLevelAction": "考弓箭手",
-         "levelLabel": "现在",
-         "levelLv": 31,
-         "levelClass": "斗士",
-         "levelStats": [
-          "力",
-          "速",
-          "防",
-          "魔防",
-          "魅"
-         ],
-         "levelPts": 5,
-         "levelW": 18,
-         "bestOwned": {
-          "cls": "斗士",
-          "classes": [
-           "斗士",
-           "士兵",
-           "平民"
-          ],
-          "pts": 5,
-          "w": 18,
-          "stats": [
-           "力",
-           "速",
-           "防",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           1,
-           0,
-           1,
-           1,
-           0,
-           1
-          ]
-         },
-         "bestAll": {
-          "cls": "飞鸵兵",
-          "classes": [
-           "飞鸵兵",
-           "轻骑兵",
-           "骑甲鸵兵",
-           "天翼兵"
-          ],
-          "pts": 6,
-          "w": 20,
-          "stats": [
-           "力",
-           "速",
-           "防",
-           "魔防",
-           "幸",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           1,
-           0,
-           1,
-           1,
-           1,
-           1
-          ]
-         },
-         "groups": [
-          {
-           "pts": 6,
-           "w": 20,
-           "stats": [
-            "力",
-            "速",
-            "防",
-            "魔防",
-            "幸",
-            "魅"
-           ],
-           "classes": [
-            "飞鸵兵",
-            "轻骑兵",
-            "骑甲鸵兵",
-            "天翼兵"
-           ]
-          },
-          {
-           "pts": 5,
-           "w": 18,
-           "stats": [
-            "力",
-            "速",
-            "防",
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "斗士",
-            "士兵",
-            "平民",
-            "土匪",
-            "斗拳手"
-           ]
-          },
-          {
-           "pts": 4,
-           "w": 16,
-           "stats": [
-            "力",
-            "速",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          {
-           "pts": 2,
-           "w": 10,
-           "stats": [
-            "技",
-            "防"
-           ],
-           "classes": [
-            "弓箭手",
-            "剑客",
-            "猎兵",
-            "恶棍",
-            "战车兵"
-           ]
-          }
-         ],
-         "promoFloorVsLevel": {
-          "levelCls": "斗士",
-          "levelPts": 5,
-          "levelW": 18,
-          "hasHigher": false,
-          "hasPassableHigher": false,
-          "candidates": []
-         },
-         "line": "第 10 颗乱数（Lv31 考 Lv31 未升级·考弓箭手，判定值 70.59%；现在在 Lv31 用斗士升级涨 力、速、防、魔防、魅，5 点 / 18 加权分）｜当前已有最佳 斗士/士兵/平民（5 点 / 18 加权分｜力、速、防、魔防、魅）；全职业上限 飞鸵兵/轻骑兵/骑甲鸵兵（6 点 / 20 加权分｜力、速、防、魔防、幸、魅）"
-        },
-        {
-         "step": 12,
-         "roll": 52.82,
-         "nonLevelLabel": "现在",
-         "nonLevelLv": 33,
-         "nonLevelAction": "跳过",
-         "levelLabel": "Lv31 考",
-         "levelLv": 32,
-         "levelClass": "斗士",
-         "levelStats": [
-          "力",
-          "魔防",
-          "魅"
-         ],
-         "levelPts": 3,
-         "levelW": 8,
-         "bestOwned": {
-          "cls": "斗士",
-          "classes": [
-           "斗士"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "bestAll": {
-          "cls": "斗士",
-          "classes": [
-           "斗士",
-           "重装步兵",
-           "土匪",
-           "斗拳手"
-          ],
-          "pts": 3,
-          "w": 8,
-          "stats": [
-           "力",
-           "魔防",
-           "魅"
-          ],
-          "g": [
-           0,
-           1,
-           0,
-           0,
-           0,
-           0,
-           1,
-           0,
-           1
-          ]
-         },
-         "groups": [
-          {
-           "pts": 3,
-           "w": 8,
-           "stats": [
-            "力",
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "斗士",
-            "重装步兵",
-            "土匪",
-            "斗拳手"
-           ]
-          },
-          {
-           "pts": 2,
-           "w": 3,
-           "stats": [
-            "魔防",
-            "魅"
-           ],
-           "classes": [
-            "士兵",
-            "平民",
-            "弓箭手",
-            "剑客",
-            "猎兵",
-            "恶棍",
-            "飞鸵兵",
-            "轻骑兵",
-            "战车兵",
-            "骑甲鸵兵",
-            "天翼兵"
-           ]
-          }
-         ],
-         "promoFloorVsLevel": {
-          "levelCls": "斗士",
-          "levelPts": 3,
-          "levelW": 8,
-          "hasHigher": false,
-          "hasPassableHigher": false,
-          "candidates": []
-         },
-         "line": "第 12 颗乱数（现在 Lv33 未升级·跳过，判定值 52.82%；Lv31 考在 Lv32 用斗士升级涨 力、魔防、魅，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜力、魔防、魅）"
-        }
-       ],
-       "explain": [
-        "① 考试用掉的乱数（现在减Lv31 考）：第 10 个乱数（判定值 70.59）Lv31 考拿来考试，现在拿来升级涨 力、速、防、魔防、魅；第 12 个乱数（判定值 52.82）现在拿来考试，Lv31 考拿来升级涨 力、魔防、魅　→ 速+1 防+1（+2 点，+10 加权）",
-        "② 用不同职业升级：第 8 个乱数 现在用弓箭手（力、速、技、魅），Lv31 考用斗士（力、技、魅）；第 9 个乱数 现在用弓箭手（HP、力、魔、技、防、幸），Lv31 考用斗士（HP、力、魔、防、幸）　→ 速+1 技+1（+2 点，+10 加权）",
-        "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：速+2 技+1 防+1（+4 点，+20 加权）"
-       ],
-       "explainAlt": [
-        "① 考试用掉的乱数（改在 Lv31 考减现在）：第 10 个乱数（判定值 70.59）改在 Lv31 考拿来考试，现在拿来升级涨 力、速、防、魔防、魅；第 12 个乱数（判定值 52.82）现在拿来考试，改在 Lv31 考拿来升级涨 力、魔防、魅　→ 速-1 防-1（-2 点，-10 加权）",
-        "② 用不同职业升级：第 8 个乱数 改在 Lv31 考用斗士（力、技、魅），现在用弓箭手（力、速、技、魅）；第 9 个乱数 改在 Lv31 考用斗士（HP、力、魔、防、幸），现在用弓箭手（HP、力、魔、技、防、幸）　→ 速-1 技-1（-2 点，-10 加权）",
-        "③ 转职保底：一样（+0 点，+0 加权）",
-        "合计（同样 14 个乱数）：速-2 技-1 防-1（-4 点，-20 加权）"
+        "合计（同样 14 个乱数，等级差 -1（Lv34 vs Lv35））：HP-1 力-1 技-1 防-1（-4 点，-18 加权）"
        ]
       },
       {
@@ -12068,6 +11878,224 @@
         "② 用不同职业升级：第 8 个乱数 改在 Lv32 考用斗士（力、技、魅），现在用弓箭手（力、速、技、魅）；第 9 个乱数 改在 Lv32 考用斗士（HP、力、魔、防、幸），现在用弓箭手（HP、力、魔、技、防、幸）　→ 速-1 技-1（-2 点，-10 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
         "合计（同样 14 个乱数，等级差 -1（Lv34 vs Lv35））：速-2 技-1 防-1 魔防-1 魅-1（-6 点，-23 加权）"
+       ]
+      },
+      {
+       "step": 4,
+       "lv": 27,
+       "roll": 10.91,
+       "pct": 100,
+       "exam": {
+        "g": [
+         1,
+         1,
+         0,
+         1,
+         1,
+         1,
+         0,
+         0,
+         1
+        ],
+        "pts": 6,
+        "w": 24
+       },
+       "cls": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "pts": 0,
+        "w": 0
+       },
+       "floor": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "pts": 0,
+        "w": 0
+       },
+       "total": {
+        "g": [
+         1,
+         1,
+         0,
+         1,
+         1,
+         1,
+         0,
+         0,
+         1
+        ],
+        "pts": 6,
+        "w": 24
+       },
+       "gold": -300,
+       "levelDiff": 1,
+       "extraSeeds": [
+        {
+         "step": 5,
+         "roll": 10.91,
+         "nonLevelLabel": "Lv27 考",
+         "nonLevelLv": 27,
+         "nonLevelAction": "考弓箭手",
+         "levelLabel": "现在",
+         "levelLv": 27,
+         "levelClass": "士兵",
+         "levelStats": [
+          "HP",
+          "力",
+          "速",
+          "技",
+          "防",
+          "魅"
+         ],
+         "levelPts": 6,
+         "levelW": 24,
+         "bestOwned": {
+          "cls": "士兵",
+          "classes": [
+           "士兵"
+          ],
+          "pts": 6,
+          "w": 24,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "技",
+           "防",
+           "魅"
+          ],
+          "g": [
+           1,
+           1,
+           0,
+           1,
+           1,
+           1,
+           0,
+           0,
+           1
+          ]
+         },
+         "bestAll": {
+          "cls": "士兵",
+          "classes": [
+           "士兵",
+           "弓箭手",
+           "剑客",
+           "猎兵",
+           "恶棍",
+           "重装步兵",
+           "斗拳手",
+           "战车兵",
+           "骑甲鸵兵",
+           "天翼兵"
+          ],
+          "pts": 6,
+          "w": 24,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "技",
+           "防",
+           "魅"
+          ],
+          "g": [
+           1,
+           1,
+           0,
+           1,
+           1,
+           1,
+           0,
+           0,
+           1
+          ]
+         },
+         "groups": [
+          {
+           "pts": 6,
+           "w": 24,
+           "stats": [
+            "HP",
+            "力",
+            "速",
+            "技",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "士兵",
+            "弓箭手",
+            "剑客",
+            "猎兵",
+            "恶棍",
+            "重装步兵",
+            "斗拳手",
+            "战车兵",
+            "骑甲鸵兵",
+            "天翼兵"
+           ]
+          },
+          {
+           "pts": 5,
+           "w": 19,
+           "stats": [
+            "HP",
+            "力",
+            "速",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "斗士",
+            "平民",
+            "土匪",
+            "飞鸵兵",
+            "轻骑兵"
+           ]
+          }
+         ],
+         "promoFloorVsLevel": {
+          "levelCls": "士兵",
+          "levelPts": 6,
+          "levelW": 24,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
+         "line": "第 5 颗乱数（Lv27 考 Lv27 未升级·考弓箭手，判定值 10.91%；现在在 Lv27 用士兵升级涨 HP、力、速、技、防、魅，6 点 / 24 加权分）｜当前已有最佳 士兵（6 点 / 24 加权分｜HP、力、速、技、防、魅）"
+        }
+       ],
+       "explain": [
+        "① 考试用掉的乱数（现在减Lv27 考）：第 5 个乱数（判定值 10.91）Lv27 考拿来考试，现在拿来升级涨 HP、力、速、技、防、魅　→ HP+1 力+1 速+1 技+1 防+1 魅+1（+6 点，+24 加权）",
+        "② 用不同职业升级：没有　→ 一样（+0 点，+0 加权）",
+        "③ 转职保底：一样（+0 点，+0 加权）",
+        "合计（同样 14 个乱数，等级差 +1（Lv35 vs Lv34））：HP+1 力+1 速+1 技+1 防+1 魅+1（+6 点，+24 加权）"
+       ],
+       "explainAlt": [
+        "① 考试用掉的乱数（改在 Lv27 考减现在）：第 5 个乱数（判定值 10.91）改在 Lv27 考拿来考试，现在拿来升级涨 HP、力、速、技、防、魅　→ HP-1 力-1 速-1 技-1 防-1 魅-1（-6 点，-24 加权）",
+        "② 用不同职业升级：没有　→ 一样（+0 点，+0 加权）",
+        "③ 转职保底：一样（+0 点，+0 加权）",
+        "合计（同样 14 个乱数，等级差 -1（Lv34 vs Lv35））：HP-1 力-1 速-1 技-1 防-1 魅-1（-6 点，-24 加权）"
        ]
       },
       {
@@ -12483,6 +12511,454 @@
         "② 用不同职业升级：第 8 个乱数 改在 Lv34 考用斗士（力、技、魅），现在用弓箭手（力、速、技、魅）；第 9 个乱数 改在 Lv34 考用斗士（HP、力、魔、防、幸），现在用弓箭手（HP、力、魔、技、防、幸）　→ 速-1 技-1（-2 点，-10 加权）",
         "③ 转职保底：一样（+0 点，+0 加权）",
         "合计（同样 14 个乱数，等级差 -1（Lv34 vs Lv35））：速-2 技-2 防-1 魅-1（-6 点，-26 加权）"
+       ]
+      },
+      {
+       "step": 8,
+       "lv": 30,
+       "roll": 28.46,
+       "pct": 100,
+       "exam": {
+        "g": [
+         1,
+         1,
+         1,
+         0,
+         1,
+         1,
+         0,
+         1,
+         0
+        ],
+        "pts": 6,
+        "w": 21
+       },
+       "cls": {
+        "g": [
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "pts": 1,
+        "w": 5
+       },
+       "floor": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "pts": 0,
+        "w": 0
+       },
+       "total": {
+        "g": [
+         1,
+         1,
+         1,
+         1,
+         1,
+         1,
+         0,
+         1,
+         0
+        ],
+        "pts": 7,
+        "w": 26
+       },
+       "gold": -300,
+       "levelDiff": 1,
+       "extraSeeds": [
+        {
+         "step": 9,
+         "roll": 28.46,
+         "nonLevelLabel": "Lv30 考",
+         "nonLevelLv": 30,
+         "nonLevelAction": "考弓箭手",
+         "levelLabel": "现在",
+         "levelLv": 30,
+         "levelClass": "弓箭手",
+         "levelStats": [
+          "HP",
+          "力",
+          "魔",
+          "技",
+          "防",
+          "幸"
+         ],
+         "levelPts": 6,
+         "levelW": 21,
+         "bestOwned": {
+          "cls": "斗士",
+          "classes": [
+           "斗士",
+           "士兵",
+           "平民"
+          ],
+          "pts": 5,
+          "w": 16,
+          "stats": [
+           "HP",
+           "力",
+           "魔",
+           "防",
+           "幸"
+          ],
+          "g": [
+           1,
+           1,
+           1,
+           0,
+           0,
+           1,
+           0,
+           1,
+           0
+          ]
+         },
+         "bestAll": {
+          "cls": "弓箭手",
+          "classes": [
+           "弓箭手",
+           "剑客",
+           "猎兵",
+           "恶棍",
+           "战车兵"
+          ],
+          "pts": 6,
+          "w": 21,
+          "stats": [
+           "HP",
+           "力",
+           "魔",
+           "技",
+           "防",
+           "幸"
+          ],
+          "g": [
+           1,
+           1,
+           1,
+           0,
+           1,
+           1,
+           0,
+           1,
+           0
+          ]
+         },
+         "groups": [
+          {
+           "pts": 6,
+           "w": 21,
+           "stats": [
+            "HP",
+            "力",
+            "魔",
+            "技",
+            "防",
+            "幸"
+           ],
+           "classes": [
+            "弓箭手",
+            "剑客",
+            "猎兵",
+            "恶棍",
+            "战车兵"
+           ]
+          },
+          {
+           "pts": 5,
+           "w": 16,
+           "stats": [
+            "HP",
+            "力",
+            "魔",
+            "防",
+            "幸"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "重装步兵",
+            "土匪",
+            "斗拳手",
+            "飞鸵兵",
+            "轻骑兵",
+            "骑甲鸵兵",
+            "天翼兵"
+           ]
+          }
+         ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 5,
+          "levelW": 16,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
+         "line": "第 9 颗乱数（Lv30 考 Lv30 未升级·考弓箭手，判定值 28.46%；现在在 Lv30 用弓箭手升级涨 HP、力、魔、技、防、幸，6 点 / 21 加权分）｜当前已有最佳 斗士/士兵/平民（5 点 / 16 加权分｜HP、力、魔、防、幸）；全职业上限 弓箭手/剑客/猎兵（6 点 / 21 加权分｜HP、力、魔、技、防、幸）"
+        }
+       ],
+       "explain": [
+        "① 考试用掉的乱数（现在减Lv30 考）：第 9 个乱数（判定值 28.46）Lv30 考拿来考试，现在拿来升级涨 HP、力、魔、技、防、幸　→ HP+1 力+1 魔+1 技+1 防+1 幸+1（+6 点，+21 加权）",
+        "② 用不同职业升级：第 8 个乱数 现在用弓箭手（力、速、技、魅），Lv30 考用斗士（力、技、魅）　→ 速+1（+1 点，+5 加权）",
+        "③ 转职保底：一样（+0 点，+0 加权）",
+        "合计（同样 14 个乱数，等级差 +1（Lv35 vs Lv34））：HP+1 力+1 魔+1 速+1 技+1 防+1 幸+1（+7 点，+26 加权）"
+       ],
+       "explainAlt": [
+        "① 考试用掉的乱数（改在 Lv30 考减现在）：第 9 个乱数（判定值 28.46）改在 Lv30 考拿来考试，现在拿来升级涨 HP、力、魔、技、防、幸　→ HP-1 力-1 魔-1 技-1 防-1 幸-1（-6 点，-21 加权）",
+        "② 用不同职业升级：第 8 个乱数 改在 Lv30 考用斗士（力、技、魅），现在用弓箭手（力、速、技、魅）　→ 速-1（-1 点，-5 加权）",
+        "③ 转职保底：一样（+0 点，+0 加权）",
+        "合计（同样 14 个乱数，等级差 -1（Lv34 vs Lv35））：HP-1 力-1 魔-1 速-1 技-1 防-1 幸-1（-7 点，-26 加权）"
+       ]
+      },
+      {
+       "step": 9,
+       "lv": 31,
+       "roll": 70.59,
+       "pct": 100,
+       "exam": {
+        "g": [
+         0,
+         1,
+         0,
+         1,
+         0,
+         1,
+         1,
+         0,
+         1
+        ],
+        "pts": 5,
+        "w": 18
+       },
+       "cls": {
+        "g": [
+         0,
+         0,
+         0,
+         1,
+         1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "pts": 2,
+        "w": 10
+       },
+       "floor": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "pts": 0,
+        "w": 0
+       },
+       "total": {
+        "g": [
+         0,
+         1,
+         0,
+         2,
+         1,
+         1,
+         1,
+         0,
+         1
+        ],
+        "pts": 7,
+        "w": 28
+       },
+       "gold": -300,
+       "levelDiff": 1,
+       "extraSeeds": [
+        {
+         "step": 10,
+         "roll": 70.59,
+         "nonLevelLabel": "Lv31 考",
+         "nonLevelLv": 31,
+         "nonLevelAction": "考弓箭手",
+         "levelLabel": "现在",
+         "levelLv": 31,
+         "levelClass": "斗士",
+         "levelStats": [
+          "力",
+          "速",
+          "防",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 5,
+         "levelW": 18,
+         "bestOwned": {
+          "cls": "斗士",
+          "classes": [
+           "斗士",
+           "士兵",
+           "平民"
+          ],
+          "pts": 5,
+          "w": 18,
+          "stats": [
+           "力",
+           "速",
+           "防",
+           "魔防",
+           "魅"
+          ],
+          "g": [
+           0,
+           1,
+           0,
+           1,
+           0,
+           1,
+           1,
+           0,
+           1
+          ]
+         },
+         "bestAll": {
+          "cls": "飞鸵兵",
+          "classes": [
+           "飞鸵兵",
+           "轻骑兵",
+           "骑甲鸵兵",
+           "天翼兵"
+          ],
+          "pts": 6,
+          "w": 20,
+          "stats": [
+           "力",
+           "速",
+           "防",
+           "魔防",
+           "幸",
+           "魅"
+          ],
+          "g": [
+           0,
+           1,
+           0,
+           1,
+           0,
+           1,
+           1,
+           1,
+           1
+          ]
+         },
+         "groups": [
+          {
+           "pts": 6,
+           "w": 20,
+           "stats": [
+            "力",
+            "速",
+            "防",
+            "魔防",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "轻骑兵",
+            "骑甲鸵兵",
+            "天翼兵"
+           ]
+          },
+          {
+           "pts": 5,
+           "w": 18,
+           "stats": [
+            "力",
+            "速",
+            "防",
+            "魔防",
+            "魅"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "土匪",
+            "斗拳手"
+           ]
+          },
+          {
+           "pts": 4,
+           "w": 16,
+           "stats": [
+            "力",
+            "速",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          {
+           "pts": 2,
+           "w": 10,
+           "stats": [
+            "技",
+            "防"
+           ],
+           "classes": [
+            "弓箭手",
+            "剑客",
+            "猎兵",
+            "恶棍",
+            "战车兵"
+           ]
+          }
+         ],
+         "promoFloorVsLevel": {
+          "levelCls": "斗士",
+          "levelPts": 5,
+          "levelW": 18,
+          "hasHigher": false,
+          "hasPassableHigher": false,
+          "candidates": []
+         },
+         "line": "第 10 颗乱数（Lv31 考 Lv31 未升级·考弓箭手，判定值 70.59%；现在在 Lv31 用斗士升级涨 力、速、防、魔防、魅，5 点 / 18 加权分）｜当前已有最佳 斗士/士兵/平民（5 点 / 18 加权分｜力、速、防、魔防、魅）；全职业上限 飞鸵兵/轻骑兵/骑甲鸵兵（6 点 / 20 加权分｜力、速、防、魔防、幸、魅）"
+        }
+       ],
+       "explain": [
+        "① 考试用掉的乱数（现在减Lv31 考）：第 10 个乱数（判定值 70.59）Lv31 考拿来考试，现在拿来升级涨 力、速、防、魔防、魅　→ 力+1 速+1 防+1 魔防+1 魅+1（+5 点，+18 加权）",
+        "② 用不同职业升级：第 8 个乱数 现在用弓箭手（力、速、技、魅），Lv31 考用斗士（力、技、魅）；第 9 个乱数 现在用弓箭手（HP、力、魔、技、防、幸），Lv31 考用斗士（HP、力、魔、防、幸）　→ 速+1 技+1（+2 点，+10 加权）",
+        "③ 转职保底：一样（+0 点，+0 加权）",
+        "合计（同样 14 个乱数，等级差 +1（Lv35 vs Lv34））：力+1 速+2 技+1 防+1 魔防+1 魅+1（+7 点，+28 加权）"
+       ],
+       "explainAlt": [
+        "① 考试用掉的乱数（改在 Lv31 考减现在）：第 10 个乱数（判定值 70.59）改在 Lv31 考拿来考试，现在拿来升级涨 力、速、防、魔防、魅　→ 力-1 速-1 防-1 魔防-1 魅-1（-5 点，-18 加权）",
+        "② 用不同职业升级：第 8 个乱数 改在 Lv31 考用斗士（力、技、魅），现在用弓箭手（力、速、技、魅）；第 9 个乱数 改在 Lv31 考用斗士（HP、力、魔、防、幸），现在用弓箭手（HP、力、魔、技、防、幸）　→ 速-1 技-1（-2 点，-10 加权）",
+        "③ 转职保底：一样（+0 点，+0 加权）",
+        "合计（同样 14 个乱数，等级差 -1（Lv34 vs Lv35））：力-1 速-2 技-1 防-1 魔防-1 魅-1（-7 点，-28 加权）"
        ]
       }
      ]

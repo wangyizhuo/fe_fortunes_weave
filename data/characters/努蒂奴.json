@@ -33,17 +33,17 @@
   "马术"
  ],
  "当前（截图）": {
-  "等级": 17,
-  "职业": "重装步兵",
+  "等级": 18,
+  "职业": "飞鸵兵",
   "能力": {
-   "HP": 36,
+   "HP": 35,
    "力": 15,
-   "魔": 11,
-   "速": 15,
-   "技": 14,
-   "防": 15,
+   "魔": 12,
+   "速": 20,
+   "技": 16,
+   "防": 11,
    "魔防": 9,
-   "幸": 12,
+   "幸": 13,
    "魅": 10
   },
   "技能": {
@@ -60,20 +60,20 @@
    "重装术": "E+",
    "飞行术": "D+"
   },
-  "来源": "2026-12-14 部队表技能页（8 项武器/魔法全数核对无变动）；步兵/马/重装/飞行术沿用个人状态页"
+  "来源": "2026-12-22 部队表技能页 Drive 20261222224407-05/06（8 项武器/魔法全数核对；步兵/马/重装/飞行术沿用前次状态页）"
  },
  "规划起点": {
-  "等级": 17,
-  "种子": 393471222,
+  "等级": 18,
+  "种子": 993172901,
   "能力": {
-   "HP": 36,
+   "HP": 35,
    "力": 15,
-   "魔": 11,
-   "速": 15,
-   "技": 14,
-   "防": 15,
+   "魔": 12,
+   "速": 20,
+   "技": 16,
+   "防": 11,
    "魔防": 9,
-   "幸": 12,
+   "幸": 13,
    "魅": 10
   }
  },
@@ -203,170 +203,190 @@
      "幸"
     ],
     "一致": true
+   },
+   {
+    "序号": "5",
+    "种子": 393471222,
+    "从等级": 18,
+    "动作": "升级",
+    "职业": "飞鸵兵",
+    "记录的加点": [
+     "HP",
+     "力",
+     "魔",
+     "技"
+    ],
+    "种子算出的加点": [
+     "HP",
+     "力",
+     "魔",
+     "技"
+    ],
+    "一致": true
    }
   ],
   "往后种子链": [
    {
     "第几步": 1,
-    "种子": 393471222,
-    "考试判定值": 256668
-   },
-   {
-    "第几步": 2,
     "种子": 993172901,
     "考试判定值": 793531
    },
    {
-    "第几步": 3,
+    "第几步": 2,
     "种子": 887005421,
     "考试判定值": 119002
    },
    {
-    "第几步": 4,
+    "第几步": 3,
     "种子": 1085430281,
     "考试判定值": 510086
    },
    {
-    "第几步": 5,
+    "第几步": 4,
     "种子": 319821928,
     "考试判定值": 716292
    },
    {
-    "第几步": 6,
+    "第几步": 5,
     "种子": 1966746338,
     "考试判定值": 613894
    },
    {
-    "第几步": 7,
+    "第几步": 6,
     "种子": 1052658778,
     "考试判定值": 41298
    },
    {
-    "第几步": 8,
+    "第几步": 7,
     "种子": 784164979,
     "考试判定值": 715533
    },
    {
-    "第几步": 9,
+    "第几步": 8,
     "种子": 642843239,
     "考试判定值": 168569
    },
    {
-    "第几步": 10,
+    "第几步": 9,
     "种子": 588104741,
     "考试判定值": 608335
    },
    {
-    "第几步": 11,
+    "第几步": 10,
     "种子": 1697022253,
     "考试判定值": 238724
    },
    {
-    "第几步": 12,
+    "第几步": 11,
     "种子": 1548339743,
     "考试判定值": 743724
    },
    {
-    "第几步": 13,
+    "第几步": 12,
     "种子": 733322108,
     "考试判定值": 692374
    },
    {
-    "第几步": 14,
+    "第几步": 13,
     "种子": 759959415,
     "考试判定值": 866869
    },
    {
-    "第几步": 15,
+    "第几步": 14,
     "种子": 1667834218,
     "考试判定值": 166320
    },
    {
-    "第几步": 16,
+    "第几步": 15,
     "种子": 1955728435,
     "考试判定值": 233883
    },
    {
-    "第几步": 17,
+    "第几步": 16,
     "种子": 468409026,
     "考试判定值": 364262
    },
    {
-    "第几步": 18,
+    "第几步": 17,
     "种子": 353985636,
     "考试判定值": 469319
    },
    {
-    "第几步": 19,
+    "第几步": 18,
     "种子": 183783957,
     "考试判定值": 381951
    },
    {
-    "第几步": 20,
+    "第几步": 19,
     "种子": 991299019,
     "考试判定值": 39229
    },
    {
-    "第几步": 21,
+    "第几步": 20,
     "种子": 59927637,
     "考试判定值": 676995
    },
    {
-    "第几步": 22,
+    "第几步": 21,
     "种子": 1150613298,
     "考试判定值": 323255
    },
    {
-    "第几步": 23,
+    "第几步": 22,
     "种子": 266820650,
     "考试判定值": 950941
    },
    {
-    "第几步": 24,
+    "第几步": 23,
     "种子": 1971374974,
     "考试判定值": 150667
    },
    {
-    "第几步": 25,
+    "第几步": 24,
     "种子": 1906796368,
     "考试判定值": 292127
+   },
+   {
+    "第几步": 25,
+    "种子": 891116682,
+    "考试判定值": 281483
    }
   ],
   "不跳过的种子": []
  },
  "规划": {
   "到Lv35": {
-   "from": 17,
+   "from": 18,
    "to": 36,
-   "乱数": 19,
-   "加权分": 245,
-   "点数": 80,
+   "乱数": 18,
+   "加权分": 232,
+   "点数": 76,
    "各项": {
-    "HP": 11,
-    "力": 11,
-    "魔": 6,
-    "速": 10,
+    "HP": 10,
+    "力": 10,
+    "魔": 5,
+    "速": 9,
     "技": 12,
     "防": 7,
     "魔防": 7,
     "幸": 7,
     "魅": 9
    },
-   "净值": 245.0,
+   "净值": 232.0,
    "手形金币": 0,
    "训练段": 0,
    "保底分": 0,
-   "路线": "17重装步兵 18飞鸵兵 19飞鸵兵 20重装步兵 21重装步兵 22飞鸵兵 23重装步兵 24飞鸵兵 25重装步兵 26重装步兵 27飞鸵兵 28重装步兵 29重装步兵 30飞鸵兵 31重装步兵 32重装步兵 33重装步兵 34重装步兵 35重装步兵"
+   "路线": "18重装步兵 19飞鸵兵 20重装步兵 21重装步兵 22飞鸵兵 23重装步兵 24飞鸵兵 25重装步兵 26重装步兵 27飞鸵兵 28重装步兵 29重装步兵 30飞鸵兵 31重装步兵 32重装步兵 33重装步兵 34重装步兵 35重装步兵"
   },
   "到Lv45": {
-   "from": 17,
-   "total": 360,
-   "pts": 115,
+   "from": 18,
+   "total": 347,
+   "pts": 111,
    "add": [
-    14,
-    18,
-    10,
-    16,
+    13,
+    17,
+    9,
+    15,
     15,
     11,
     9,
@@ -375,27 +395,15 @@
    ],
    "steps": [
     {
-     "lv": 17,
+     "lv": 18,
      "cls": "重装步兵",
      "gains": [
       "HP",
-      "力",
-      "魔",
-      "技"
-     ],
-     "score": 12,
-     "roll": 25.67
-    },
-    {
-     "lv": 18,
-     "cls": "飞鸵兵",
-     "gains": [
-      "HP",
-      "速",
+      "技",
       "防",
       "魅"
      ],
-     "score": 11,
+     "score": 10,
      "roll": 79.35
     },
     {
@@ -479,7 +487,7 @@
       "力",
       "魅"
      ],
-     "score": 11,
+     "score": 8,
      "roll": 16.86
     },
     {
@@ -505,7 +513,7 @@
       "防",
       "魅"
      ],
-     "score": 12,
+     "score": 15,
      "roll": 23.87
     },
     {
@@ -591,7 +599,7 @@
       "技",
       "魅"
      ],
-     "score": 19,
+     "score": 16,
      "roll": 46.93
     },
     {
@@ -603,7 +611,7 @@
       "技",
       "魅"
      ],
-     "score": 12,
+     "score": 15,
      "roll": 38.2
     },
     {
@@ -665,7 +673,7 @@
       "力",
       "技"
      ],
-     "score": 14,
+     "score": 11,
      "roll": 29.21
     },
     {
@@ -678,7 +686,7 @@
       "速",
       "魔防"
      ],
-     "score": 15,
+     "score": 18,
      "roll": 28.15
     },
     {
@@ -721,40 +729,28 @@
    ],
    "adv": null,
    "exams": 1,
-   "net": 350.4,
+   "net": 337.4,
    "advOptions": [
     "锻造师"
    ],
    "requiredAdv": [],
    "requiredAdvTrain": {},
    "follow": {
-    "total": 360,
-    "pts": 115,
-    "net": 350.4,
+    "total": 347,
+    "pts": 111,
+    "net": 337.4,
     "exams": 1,
     "steps": [
      {
-      "lv": 17,
+      "lv": 18,
       "cls": "重装步兵",
       "gains": [
        "HP",
-       "力",
-       "魔",
-       "技"
-      ],
-      "score": 12,
-      "roll": 25.67
-     },
-     {
-      "lv": 18,
-      "cls": "飞鸵兵",
-      "gains": [
-       "HP",
-       "速",
+       "技",
        "防",
        "魅"
       ],
-      "score": 11,
+      "score": 10,
       "roll": 79.35
      },
      {
@@ -838,7 +834,7 @@
        "力",
        "魅"
       ],
-      "score": 11,
+      "score": 8,
       "roll": 16.86
      },
      {
@@ -864,7 +860,7 @@
        "防",
        "魅"
       ],
-      "score": 12,
+      "score": 15,
       "roll": 23.87
      },
      {
@@ -950,7 +946,7 @@
        "技",
        "魅"
       ],
-      "score": 19,
+      "score": 16,
       "roll": 46.93
      },
      {
@@ -962,7 +958,7 @@
        "技",
        "魅"
       ],
-      "score": 12,
+      "score": 15,
       "roll": 38.2
      },
      {
@@ -1024,7 +1020,7 @@
        "力",
        "技"
       ],
-      "score": 14,
+      "score": 11,
       "roll": 29.21
      },
      {
@@ -1037,7 +1033,7 @@
        "速",
        "魔防"
       ],
-      "score": 15,
+      "score": 18,
       "roll": 28.15
      },
      {
@@ -1083,29 +1079,59 @@
    "diffs": [],
    "loss": 0.0,
    "plan35": {
-    "total": 245
+    "total": 232
    },
    "futureAdv": {
     "fromLv": 35,
     "toLv": 45,
     "seeds": 11,
-    "curClass": "重装步兵",
+    "curClass": "飞鸵兵",
     "ownedAt35": [
      "重装步兵",
      "飞鸵兵",
      "平民"
     ],
     "bareAt35": [
-     46,
-     25,
+     44,
+     24,
      17,
-     25,
-     25,
-     22,
+     29,
+     27,
+     18,
      16,
-     19,
+     20,
      18
     ],
+    "availSummary": {
+     "unlocked": 1,
+     "part1": 10,
+     "totalPart1": 11,
+     "later": 6,
+     "unlockedNames": [
+      "卫士"
+     ],
+     "part1Names": [
+      "游侠",
+      "狙击手",
+      "先知",
+      "侍道",
+      "锻造师",
+      "主教",
+      "森林骑士",
+      "荣光骑士",
+      "勇士",
+      "巨型重甲兵"
+     ],
+     "laterNames": [
+      "舞者",
+      "战象兵",
+      "驭龙兵",
+      "游唱诗人",
+      "神鸵兵",
+      "铁甲骑兵"
+     ]
+    },
+    "part1TopCls": "游侠",
     "lowRollSteps": [
      {
       "step": 2,
@@ -1125,6 +1151,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 16,
       "bestAdvDeltaW": 3,
+      "bestPart1AdvCls": "巨型重甲兵",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 16,
+      "bestPart1AdvDeltaW": 3,
       "groups": [
        {
         "pts": 5,
@@ -1191,6 +1221,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 14,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 14,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
@@ -1269,6 +1303,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 14,
       "bestAdvDeltaW": 2,
+      "bestPart1AdvCls": "游侠",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 14,
+      "bestPart1AdvDeltaW": 2,
       "groups": [
        {
         "pts": 5,
@@ -1347,6 +1385,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 16,
       "bestAdvDeltaW": 3,
+      "bestPart1AdvCls": "巨型重甲兵",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 16,
+      "bestPart1AdvDeltaW": 3,
       "groups": [
        {
         "pts": 5,
@@ -1412,6 +1454,10 @@
       "bestAdvPts": 3,
       "bestAdvW": 8,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 3,
+      "bestPart1AdvW": 8,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 3,
@@ -1484,6 +1530,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 15,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 15,
+      "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 4,
@@ -1556,6 +1606,10 @@
       "bestAdvPts": 3,
       "bestAdvW": 9,
       "bestAdvDeltaW": 4,
+      "bestPart1AdvCls": "狙击手",
+      "bestPart1AdvPts": 3,
+      "bestPart1AdvW": 9,
+      "bestPart1AdvDeltaW": 4,
       "groups": [
        {
         "pts": 3,
@@ -1650,6 +1704,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 14,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 14,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
@@ -1725,6 +1783,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 14,
       "bestAdvDeltaW": 3,
+      "bestPart1AdvCls": "先知",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 14,
+      "bestPart1AdvDeltaW": 3,
       "groups": [
        {
         "pts": 5,
@@ -1828,6 +1890,10 @@
       "bestAdvPts": 6,
       "bestAdvW": 19,
       "bestAdvDeltaW": 4,
+      "bestPart1AdvCls": "狙击手",
+      "bestPart1AdvPts": 6,
+      "bestPart1AdvW": 19,
+      "bestPart1AdvDeltaW": 4,
       "groups": [
        {
         "pts": 6,
@@ -1922,6 +1988,10 @@
       "bestAdvPts": 7,
       "bestAdvW": 22,
       "bestAdvDeltaW": 4,
+      "bestPart1AdvCls": "巨型重甲兵",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 18,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 7,
@@ -2041,6 +2111,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 12,
       "bestAdvDeltaW": 1,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 11,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 5,
@@ -2151,6 +2225,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 14,
       "bestAdvDeltaW": 2,
+      "bestPart1AdvCls": "狙击手",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 14,
+      "bestPart1AdvDeltaW": 2,
       "groups": [
        {
         "pts": 5,
@@ -2217,9 +2295,9 @@
       "endLv": 46,
       "seeds": 11,
       "pts": 41,
-      "total": 132,
+      "total": 135,
       "wStat": 129,
-      "tg": 3,
+      "tg": 6,
       "g": [
        5,
        8,
@@ -2239,9 +2317,9 @@
       "skipLv": 39,
       "skipRoll": 95.09,
       "pts": 39,
-      "total": 127,
+      "total": 130,
       "wStat": 124,
-      "tg": 3,
+      "tg": 6,
       "g": [
        4,
        8,
@@ -2333,7 +2411,10 @@
       ],
       "renownReq": 8,
       "unlock": "迪托利希篇：通关名声 LV10 的挑战书「寻求挑战者！必灭的奥科」 / 蕾达篇：酒馆表演「我想制作并推出新商品4」后解锁",
-      "unlockTag": "迪线名声Lv10挑战解锁",
+      "unlockTag": "迪线名声Lv10挑战「必灭的奥科」（第1部可开）",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv10挑战）",
+      "isPart1Dietrich": true,
       "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "箭术 E+→B（5 段）（任选一项）"
@@ -2351,16 +2432,16 @@
        0
       ],
       "growthTotal": 70,
-      "baseStatsDiff": "HP-1 力-1 速+9 技+4 防-4 魔防+1 幸+1 魅-1",
+      "baseStatsDiff": "HP+1 速+4 技+3 魔防+1 魅-1",
       "baseStatsDiffVec": [
-       -1,
-       -1,
+       1,
        0,
-       9,
+       0,
        4,
-       -4,
+       3,
+       0,
        1,
-       1,
+       0,
        -1
       ],
       "floorGains": [],
@@ -2415,7 +2496,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 137,
+       "total": 140,
        "strictWins": [
         {
          "step": 4,
@@ -2643,7 +2724,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 137,
+       "total": 140,
        "strictWins": [
         {
          "step": 4,
@@ -2876,7 +2957,10 @@
       ],
       "renownReq": 8,
       "unlock": "蕾达篇：通关支线任务「舞者的继承人」（第 1 部第 9 章起）；救世篇中全员解锁",
-      "unlockTag": "救世篇全员解锁（蕾达篇Ch9起）",
+      "unlockTag": "蕾达篇Ch9 / 救世篇全员解锁（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "箭术 E+→B（5 段）（任选一项）"
@@ -2894,16 +2978,16 @@
        20
       ],
       "growthTotal": 90,
-      "baseStatsDiff": "HP+2 力-1 速+11 技+5 防-4 魅+5",
+      "baseStatsDiff": "HP+4 速+6 技+4 幸-1 魅+5",
       "baseStatsDiffVec": [
-       2,
+       4,
+       0,
+       0,
+       6,
+       4,
+       0,
+       0,
        -1,
-       0,
-       11,
-       5,
-       -4,
-       0,
-       0,
        5
       ],
       "floorGains": [],
@@ -2957,7 +3041,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 43,
-       "total": 135,
+       "total": 138,
        "strictWins": [
         {
          "step": 4,
@@ -3184,7 +3268,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 43,
-       "total": 135,
+       "total": 138,
        "strictWins": [
         {
          "step": 4,
@@ -3414,7 +3498,10 @@
       ],
       "renownReq": null,
       "unlock": "通关救世篇第1区分后解锁",
-      "unlockTag": "救世篇解锁",
+      "unlockTag": "第3部救世篇第1区分解锁（第1部无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 C · 推荐 Lv35",
       "trainNeed": [
        "马术 D→C（2 段）"
@@ -3432,16 +3519,16 @@
        10
       ],
       "growthTotal": 60,
-      "baseStatsDiff": "HP+8 力+1 速-3 技+3 防+3 魅+3",
+      "baseStatsDiff": "HP+10 力+2 速-8 技+2 防+7 幸-1 魅+3",
       "baseStatsDiffVec": [
-       8,
-       1,
+       10,
+       2,
        0,
-       -3,
-       3,
-       3,
+       -8,
+       2,
+       7,
        0,
-       0,
+       -1,
        3
       ],
       "floorGains": [],
@@ -3482,7 +3569,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 134,
+       "total": 137,
        "strictWins": [
         {
          "step": 5,
@@ -3702,7 +3789,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 134,
+       "total": 137,
        "strictWins": [
         {
          "step": 5,
@@ -3926,7 +4013,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 箭术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "箭术 E+→B（5 段）"
@@ -3944,16 +4034,16 @@
        5
       ],
       "growthTotal": 65,
-      "baseStatsDiff": "HP-1 力-1 速+7 技+5 防-4",
+      "baseStatsDiff": "HP+1 速+2 技+4 幸-1",
       "baseStatsDiffVec": [
+       1,
+       0,
+       0,
+       2,
+       4,
+       0,
+       0,
        -1,
-       -1,
-       0,
-       7,
-       5,
-       -4,
-       0,
-       0,
        0
       ],
       "floorGains": [],
@@ -3993,7 +4083,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 41,
-       "total": 134,
+       "total": 137,
        "strictWins": [
         {
          "step": 5,
@@ -4213,7 +4303,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 41,
-       "total": 134,
+       "total": 137,
        "strictWins": [
         {
          "step": 5,
@@ -4440,7 +4530,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 黑魔术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "黑魔术 E+→B（5 段）"
@@ -4458,16 +4551,16 @@
        0
       ],
       "growthTotal": 60,
-      "baseStatsDiff": "HP-1 力-1 魔+4 速+5 技+4 防-4 魔防+4 魅-1",
+      "baseStatsDiff": "HP+1 魔+4 技+3 魔防+4 幸-1 魅-1",
       "baseStatsDiffVec": [
-       -1,
-       -1,
-       4,
-       5,
-       4,
-       -4,
+       1,
+       0,
        4,
        0,
+       3,
+       0,
+       4,
+       -1,
        -1
       ],
       "floorGains": [],
@@ -4500,7 +4593,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 41,
-       "total": 129,
+       "total": 132,
        "strictWins": [
         {
          "step": 5,
@@ -4712,7 +4805,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 41,
-       "total": 130,
+       "total": 133,
        "strictWins": [
         {
          "step": 7,
@@ -4823,7 +4916,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "剑术 E+→B（5 段）"
@@ -4841,16 +4937,16 @@
        5
       ],
       "growthTotal": 45,
-      "baseStatsDiff": "HP+1 力-1 速+9 技+3 防-4",
+      "baseStatsDiff": "HP+3 速+4 技+2 幸-1",
       "baseStatsDiffVec": [
-       1,
-       -1,
-       0,
-       9,
        3,
-       -4,
        0,
        0,
+       4,
+       2,
+       0,
+       0,
+       -1,
        0
       ],
       "floorGains": [],
@@ -4876,7 +4972,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 39,
-       "total": 129,
+       "total": 132,
        "strictWins": [
         {
          "step": 4,
@@ -5079,7 +5175,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 39,
-       "total": 129,
+       "total": 132,
        "strictWins": [
         {
          "step": 4,
@@ -5288,7 +5384,10 @@
       ],
       "renownReq": null,
       "unlock": "凯伊篇：通关欧若拉的指导「来自母亲的特别委托」（名声Lv8）；赛奥朵拉篇：战备增强「海星石」与「里尔鱼」（各缴纳35个）两项都通关（只交里尔鱼不够，网友实机反馈）",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇名声8 / 赛奥朵拉篇战备（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 飞行术 C · 任选其一 斧术 B 枪术 B · 推荐 Lv35",
       "trainNeed": [
        "飞行术 D+→C（1 段）",
@@ -5307,16 +5406,16 @@
        5
       ],
       "growthTotal": 60,
-      "baseStatsDiff": "速+5 技+1 防-3",
+      "baseStatsDiff": "HP+2 力+1 防+1 幸-1",
       "baseStatsDiffVec": [
-       0,
-       0,
-       0,
-       5,
+       2,
        1,
-       -3,
        0,
        0,
+       0,
+       1,
+       0,
+       -1,
        0
       ],
       "floorGains": [],
@@ -5356,7 +5455,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 40,
-       "total": 128,
+       "total": 131,
        "strictWins": [
         {
          "step": 7,
@@ -5567,7 +5666,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 41,
-       "total": 131,
+       "total": 134,
        "strictWins": [
         {
          "step": 7,
@@ -5686,7 +5785,10 @@
       ],
       "renownReq": null,
       "unlock": "进行战技强化10次以上",
-      "unlockTag": "战技强化10次即开",
+      "unlockTag": "战技强化10次全线通用（第1部可开）",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（战技强化10次）",
+      "isPart1Dietrich": true,
       "requirement": "主要 黑魔术 D 斧术 C · 推荐 Lv35",
       "trainNeed": [
        "黑魔术 E+→D（1 段）"
@@ -5704,16 +5806,16 @@
        5
       ],
       "growthTotal": 65,
-      "baseStatsDiff": "HP+3 魔+1 速+3 防-1 魔防+1",
+      "baseStatsDiff": "HP+5 力+1 魔+1 速-2 技-1 防+3 魔防+1 幸-1",
       "baseStatsDiffVec": [
-       3,
-       0,
+       5,
        1,
-       3,
-       0,
+       1,
+       -2,
        -1,
+       3,
        1,
-       0,
+       -1,
        0
       ],
       "floorGains": [],
@@ -5753,7 +5855,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 41,
-       "total": 128,
+       "total": 131,
        "strictWins": [
         {
          "step": 5,
@@ -5973,7 +6075,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 41,
-       "total": 130,
+       "total": 133,
        "strictWins": [
         {
          "step": 7,
@@ -6092,7 +6194,10 @@
       ],
       "renownReq": null,
       "unlock": "篇 | 名声Lv.10时通关白发鬼的指导「来自白发鬼的委托」",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇名声10「白发鬼指导」（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 D · 任选其一 白魔术 B 黑魔术 B · 推荐 Lv35",
       "trainNeed": [
        "黑魔术 E+→B（5 段）（任选一项）"
@@ -6110,16 +6215,16 @@
        10
       ],
       "growthTotal": 75,
-      "baseStatsDiff": "HP-2 力-1 魔+1 速+3 技+1 防-3 魔防+2 魅+3",
+      "baseStatsDiff": "魔+1 速-2 防+1 魔防+2 幸-1 魅+3",
       "baseStatsDiffVec": [
-       -2,
-       -1,
-       1,
-       3,
-       1,
-       -3,
-       2,
        0,
+       0,
+       1,
+       -2,
+       0,
+       1,
+       2,
+       -1,
        3
       ],
       "floorGains": [],
@@ -6160,7 +6265,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 41,
-       "total": 128,
+       "total": 131,
        "strictWins": [
         {
          "step": 5,
@@ -6372,7 +6477,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 41,
-       "total": 130,
+       "total": 133,
        "strictWins": [
         {
          "step": 7,
@@ -6485,7 +6590,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 白魔术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "白魔术 E→B（6 段）"
@@ -6503,16 +6611,16 @@
        10
       ],
       "growthTotal": 65,
-      "baseStatsDiff": "HP-1 力-1 魔+3 速+3 防-4 魔防+5 幸+3 魅+3",
+      "baseStatsDiff": "HP+1 魔+3 速-2 技-1 魔防+5 幸+2 魅+3",
       "baseStatsDiffVec": [
-       -1,
-       -1,
-       3,
-       3,
+       1,
        0,
-       -4,
-       5,
        3,
+       -2,
+       -1,
+       0,
+       5,
+       2,
        3
       ],
       "floorGains": [],
@@ -6538,7 +6646,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 40,
-       "total": 127,
+       "total": 130,
        "strictWins": [
         {
          "step": 7,
@@ -6741,7 +6849,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 41,
-       "total": 130,
+       "total": 133,
        "strictWins": [
         {
          "step": 7,
@@ -6852,7 +6960,10 @@
       ],
       "renownReq": 8,
       "unlock": "迪托利希篇：通关「寻求挑战者！飞枪伊尔·伊拉」",
-      "unlockTag": "迪线挑战已解锁 ✓（名声8转）",
+      "unlockTag": "迪线名声6挑战已解锁 ✓（名声8转）",
+      "availGroup": "unlocked",
+      "availLabel": "已解锁 ✓（名声8可转）",
+      "isPart1Dietrich": true,
       "requirement": "主要 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "枪术 D+→B（3 段）"
@@ -6870,16 +6981,16 @@
        5
       ],
       "growthTotal": 60,
-      "baseStatsDiff": "HP+1 速+3 防-1 魔防+4",
+      "baseStatsDiff": "HP+3 力+1 速-2 技-1 防+3 魔防+4 幸-1",
       "baseStatsDiffVec": [
+       3,
        1,
        0,
-       0,
-       3,
-       0,
+       -2,
        -1,
+       3,
        4,
-       0,
+       -1,
        0
       ],
       "floorGains": [],
@@ -6905,7 +7016,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 39,
-       "total": 126,
+       "total": 129,
        "strictWins": [
         {
          "step": 11,
@@ -7108,7 +7219,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 40,
-       "total": 129,
+       "total": 132,
        "strictWins": [
         {
          "step": 11,
@@ -7219,7 +7330,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 马术 D 箭术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "箭术 E+→B（5 段）"
@@ -7237,16 +7351,16 @@
        5
       ],
       "growthTotal": 55,
-      "baseStatsDiff": "HP-1 力-1 速+7 技+2 防-3",
+      "baseStatsDiff": "HP+1 速+2 技+1 防+1 幸-1",
       "baseStatsDiffVec": [
-       -1,
-       -1,
+       1,
        0,
-       7,
+       0,
        2,
-       -3,
+       1,
+       1,
        0,
-       0,
+       -1,
        0
       ],
       "floorGains": [],
@@ -7273,7 +7387,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 39,
-       "total": 126,
+       "total": 129,
        "strictWins": [
         {
          "step": 11,
@@ -7476,7 +7590,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 40,
-       "total": 129,
+       "total": 132,
        "strictWins": [
         {
          "step": 11,
@@ -7588,7 +7702,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 马术 C · 任选其一 剑术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "马术 D→C（2 段）",
@@ -7607,16 +7724,16 @@
        10
       ],
       "growthTotal": 45,
-      "baseStatsDiff": "HP+1 力-1 速+3 防-3 魅+3",
+      "baseStatsDiff": "HP+3 速-2 技-1 防+1 幸-1 魅+3",
       "baseStatsDiffVec": [
-       1,
-       -1,
-       0,
        3,
        0,
-       -3,
        0,
+       -2,
+       -1,
+       1,
        0,
+       -1,
        3
       ],
       "floorGains": [],
@@ -7642,7 +7759,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 39,
-       "total": 126,
+       "total": 129,
        "strictWins": [
         {
          "step": 11,
@@ -7845,7 +7962,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 40,
-       "total": 129,
+       "total": 132,
        "strictWins": [
         {
          "step": 11,
@@ -7959,7 +8076,10 @@
       ],
       "renownReq": null,
       "unlock": "在凯伊篇中通关卡司托尔的指导",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇「卡司托尔指导」（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 D 黑魔术 B · 推荐 Lv35",
       "trainNeed": [
        "黑魔术 E+→B（5 段）"
@@ -7977,16 +8097,16 @@
        5
       ],
       "growthTotal": 70,
-      "baseStatsDiff": "力-1 魔+1 速+5 防-3 魔防+2",
+      "baseStatsDiff": "HP+2 魔+1 技-1 防+1 魔防+2 幸-1",
       "baseStatsDiffVec": [
+       2,
+       0,
+       1,
        0,
        -1,
        1,
-       5,
-       0,
-       -3,
        2,
-       0,
+       -1,
        0
       ],
       "floorGains": [],
@@ -8020,7 +8140,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 40,
-       "total": 126,
+       "total": 129,
        "strictWins": [
         {
          "step": 5,
@@ -8232,7 +8352,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 40,
-       "total": 128,
+       "total": 131,
        "strictWins": [
         {
          "step": 7,
@@ -8344,7 +8464,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "任选其一 剑术 B 斧术 B 格斗术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "斧术 C→B（2 段）（任选一项）"
@@ -8362,16 +8485,16 @@
        5
       ],
       "growthTotal": 40,
-      "baseStatsDiff": "HP+2 力+3 速+3 防-4",
+      "baseStatsDiff": "HP+4 力+4 速-2 技-1 幸-1",
       "baseStatsDiffVec": [
-       2,
-       3,
+       4,
+       4,
        0,
-       3,
+       -2,
+       -1,
        0,
-       -4,
        0,
-       0,
+       -1,
        0
       ],
       "floorGains": [],
@@ -8390,7 +8513,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 38,
-       "total": 124,
+       "total": 127,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -8584,7 +8707,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 39,
-       "total": 127,
+       "total": 130,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -8688,7 +8811,10 @@
       ],
       "renownReq": 8,
       "unlock": "赛奥朵拉篇：完成第8章开始前的全部战备强化",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "赛奥朵拉篇Ch8前战备强化（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 重装术 E+ 马术 D · 任选其一 斧术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "斧术 C→B（2 段）（任选一项）"
@@ -8706,16 +8832,16 @@
        5
       ],
       "growthTotal": 25,
-      "baseStatsDiff": "HP+3 力+1 速+1 防+1",
+      "baseStatsDiff": "HP+5 力+2 速-4 技-1 防+5 幸-1",
       "baseStatsDiffVec": [
-       3,
-       1,
+       5,
+       2,
        0,
-       1,
+       -4,
+       -1,
+       5,
        0,
-       1,
-       0,
-       0,
+       -1,
        0
       ],
       "floorGains": [],
@@ -8734,7 +8860,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 38,
-       "total": 124,
+       "total": 127,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -8928,7 +9054,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 39,
-       "total": 127,
+       "total": 130,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -9031,7 +9157,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 重装术 D · 任选其一 枪术 B 斧术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "重装术 E+→D（1 段）",
@@ -9050,16 +9179,16 @@
        5
       ],
       "growthTotal": 45,
-      "baseStatsDiff": "HP+3 力+2 速-3 防+5 魔防-1",
+      "baseStatsDiff": "HP+5 力+3 速-8 技-1 防+9 魔防-1 幸-1",
       "baseStatsDiffVec": [
-       3,
-       2,
-       0,
-       -3,
-       0,
        5,
-       -1,
+       3,
        0,
+       -8,
+       -1,
+       9,
+       -1,
+       -1,
        0
       ],
       "floorGains": [],
@@ -9085,7 +9214,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 38,
-       "total": 124,
+       "total": 127,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -9279,7 +9408,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 39,
-       "total": 127,
+       "total": 130,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -9371,6 +9500,1384 @@
       }
      }
     ],
+    "topPairsPart1": [
+     {
+      "first": "游侠",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 67.7,
+      "second": "狙击手",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 95.09,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 46,
+      "total": 155,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "游侠",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "游侠",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "幸+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "狙击手",
+        "deltaW": 4,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 11,
+        "lv": 43,
+        "cls": "游侠",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "狙击手",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        -1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+       ],
+       "statDiffText": "魔-1 技+1 防+1 魔防+1",
+       "pts": 2,
+       "w": 8,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "游侠+狙击手",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（游侠+狙击手 Lv37 考 游侠，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+       ],
+       "statDiffText": "HP-1 魔-1 技+1 魔防+1",
+       "pts": 0,
+       "w": 3,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "游侠+狙击手",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（游侠+狙击手 Lv37 考 游侠，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 95.09,
+         "nonLevelLabel": "游侠+狙击手",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 狙击手",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 2,
+          "w": 5,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵",
+           "飞鸵兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "游侠",
+           "战象兵"
+          ]
+         },
+         "line": "第 5 颗乱数（游侠+狙击手 Lv38 考 狙击手，判定 95.09%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "狙击手",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 67.7,
+      "second": "先知",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 95.09,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 46,
+      "total": 151,
+      "strictWins": [
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "先知",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "魔+1 幸+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "狙击手",
+        "deltaW": 4,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 11,
+        "lv": 43,
+        "cls": "狙击手",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "狙击手",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        0,
+        -1,
+        1,
+        1,
+        1,
+        0,
+        0
+       ],
+       "statDiffText": "速-1 技+1 防+1 魔防+1",
+       "pts": 2,
+       "w": 4,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "狙击手+先知",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 狙击手",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（狙击手+先知 Lv37 考 狙击手，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        1,
+        0,
+        0
+       ],
+       "statDiffText": "HP-1 速-1 技+1 魔防+1",
+       "pts": 0,
+       "w": -1,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "狙击手+先知",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 狙击手",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（狙击手+先知 Lv37 考 狙击手，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 95.09,
+         "nonLevelLabel": "狙击手+先知",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 2,
+          "w": 5,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵",
+           "飞鸵兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "游侠",
+           "战象兵"
+          ]
+         },
+         "line": "第 5 颗乱数（狙击手+先知 Lv38 考 先知，判定 95.09%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "游侠",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 67.7,
+      "second": "先知",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 95.09,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 45,
+      "total": 149,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "游侠",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "先知",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "魔+1 幸+1"
+       },
+       {
+        "step": 11,
+        "lv": 43,
+        "cls": "游侠",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+       ],
+       "statDiffText": "魔防+1",
+       "pts": 1,
+       "w": 2,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "游侠+先知",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（游侠+先知 Lv37 考 游侠，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        0
+       ],
+       "statDiffText": "HP-1 防-1 魔防+1",
+       "pts": -1,
+       "w": -3,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "游侠+先知",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（游侠+先知 Lv37 考 游侠，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 95.09,
+         "nonLevelLabel": "游侠+先知",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 2,
+          "w": 5,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵",
+           "飞鸵兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "游侠",
+           "战象兵"
+          ]
+         },
+         "line": "第 5 颗乱数（游侠+先知 Lv38 考 先知，判定 95.09%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "狙击手",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 67.7,
+      "second": "锻造师",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 95.09,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 45,
+      "total": 149,
+      "strictWins": [
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "锻造师",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "狙击手",
+        "deltaW": 4,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 11,
+        "lv": 43,
+        "cls": "狙击手",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "狙击手",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        0,
+        -1,
+        1,
+        1,
+        1,
+        -1,
+        0
+       ],
+       "statDiffText": "速-1 技+1 防+1 魔防+1 幸-1",
+       "pts": 1,
+       "w": 2,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "狙击手+锻造师",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 狙击手",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（狙击手+锻造师 Lv37 考 狙击手，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        1,
+        -1,
+        0
+       ],
+       "statDiffText": "HP-1 速-1 技+1 魔防+1 幸-1",
+       "pts": -1,
+       "w": -3,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "狙击手+锻造师",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 狙击手",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（狙击手+锻造师 Lv37 考 狙击手，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 95.09,
+         "nonLevelLabel": "狙击手+锻造师",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 2,
+          "w": 5,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵",
+           "飞鸵兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "游侠",
+           "战象兵"
+          ]
+         },
+         "line": "第 5 颗乱数（狙击手+锻造师 Lv38 考 锻造师，判定 95.09%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "游侠",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 67.7,
+      "second": "锻造师",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 95.09,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 44,
+      "total": 148,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "游侠",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "游侠",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "幸+1"
+       },
+       {
+        "step": 11,
+        "lv": 43,
+        "cls": "游侠",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+       ],
+       "statDiffText": "魔-1 魔防+1",
+       "pts": 0,
+       "w": 1,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "游侠+锻造师",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（游侠+锻造师 Lv37 考 游侠，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        -1,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        0
+       ],
+       "statDiffText": "HP-1 魔-1 防-1 魔防+1",
+       "pts": -2,
+       "w": -4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "游侠+锻造师",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（游侠+锻造师 Lv37 考 游侠，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 95.09,
+         "nonLevelLabel": "游侠+锻造师",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 2,
+          "w": 5,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵",
+           "飞鸵兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "游侠",
+           "战象兵"
+          ]
+         },
+         "line": "第 5 颗乱数（游侠+锻造师 Lv38 考 锻造师，判定 95.09%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "游侠",
+      "firstStep": 3,
+      "firstLv": 37,
+      "firstRoll": 67.7,
+      "second": "卫士",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 95.09,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 44,
+      "total": 148,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "游侠",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "游侠",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "幸+1"
+       },
+       {
+        "step": 11,
+        "lv": 43,
+        "cls": "游侠",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+       ],
+       "statDiffText": "魔-1 魔防+1",
+       "pts": 0,
+       "w": 1,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "游侠+卫士",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（游侠+卫士 Lv37 考 游侠，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        -1,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        0
+       ],
+       "statDiffText": "HP-1 魔-1 防-1 魔防+1",
+       "pts": -2,
+       "w": -4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "游侠+卫士",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "0考不转上级",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（游侠+卫士 Lv37 考 游侠，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 95.09,
+         "nonLevelLabel": "游侠+卫士",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 卫士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 2,
+          "w": 5,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵",
+           "飞鸵兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "游侠",
+           "战象兵"
+          ]
+         },
+         "line": "第 5 颗乱数（游侠+卫士 Lv38 考 卫士，判定 95.09%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+        }
+       ]
+      }
+     }
+    ],
     "topPairs": [
      {
       "first": "舞者",
@@ -9381,9 +10888,10 @@
       "secondStep": 5,
       "secondLv": 38,
       "secondRoll": 95.09,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 48,
-      "total": 154,
+      "total": 157,
       "strictWins": [
        {
         "step": 4,
@@ -9628,9 +11136,10 @@
       "secondStep": 5,
       "secondLv": 38,
       "secondRoll": 95.09,
+      "isPart1Dietrich": true,
       "endLv": 45,
       "pts": 46,
-      "total": 152,
+      "total": 155,
       "strictWins": [
        {
         "step": 4,
@@ -9867,9 +11376,10 @@
       "secondStep": 5,
       "secondLv": 38,
       "secondRoll": 95.09,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 48,
-      "total": 151,
+      "total": 154,
       "strictWins": [
        {
         "step": 4,
@@ -10106,9 +11616,10 @@
       "secondStep": 5,
       "secondLv": 38,
       "secondRoll": 95.09,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 47,
-      "total": 150,
+      "total": 153,
       "strictWins": [
        {
         "step": 4,
@@ -10345,9 +11856,10 @@
       "secondStep": 5,
       "secondLv": 38,
       "secondRoll": 95.09,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 46,
-      "total": 149,
+      "total": 152,
       "strictWins": [
        {
         "step": 4,
@@ -10576,9 +12088,10 @@
       "secondStep": 5,
       "secondLv": 38,
       "secondRoll": 95.09,
+      "isPart1Dietrich": false,
       "endLv": 45,
       "pts": 46,
-      "total": 149,
+      "total": 152,
       "strictWins": [
        {
         "step": 8,
@@ -10810,12 +12323,15 @@
        "步兵术"
       ],
       "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "任选其一 格斗术 A 斧术 A 剑术 A · 推荐 Lv45",
       "trainNeed": [
        "斧术 C→A（4 段）（任选一项）"
       ],
       "trainRanks": 4,
-      "baseStatsDiff": "HP+11 力+5 速+4",
+      "baseStatsDiff": "HP+13 力+6 速-1 技-1 防+4 幸-1",
       "innate": [
        "战技装备+3",
        "斧命中+7",
@@ -10830,7 +12346,7 @@
  },
  "选择原因": {
   "tier": "P2",
-  "level": 17,
+  "level": 18,
   "target": 35,
   "trainAllowed": false,
   "skills": {
@@ -10848,21 +12364,21 @@
    "飞行术": "D+"
   },
   "route": {
-   "seeds": 19,
+   "seeds": 18,
    "endLv": 36,
    "end": [
-    47,
-    26,
-    17,
+    45,
     25,
-    26,
-    22,
+    17,
+    29,
+    28,
+    18,
     16,
-    19,
+    20,
     19
    ],
-   "pts": 80,
-   "w": 239,
+   "pts": 76,
+   "w": 226,
    "gold": 0,
    "train": 0,
    "skips": 0,
@@ -10889,13 +12405,13 @@
      "w": -6,
      "gold": 500,
      "train": 0,
-     "seeds": 19,
+     "seeds": 18,
      "endA": 35,
      "endB": 36,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 5,
+       "step": 4,
        "roll": 71.63,
        "nonLevelLabel": "考土匪",
        "nonLevelLv": 21,
@@ -11010,18 +12526,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 5 颗乱数（考土匪 Lv21 未升级·考土匪，判定值 71.63%；现在路线在 Lv21 用重装步兵升级涨 防、幸、魅，3 点 / 6 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（3 点 / 6 加权分｜防、幸、魅）"
+       "line": "第 4 颗乱数（考土匪 Lv21 未升级·考土匪，判定值 71.63%；现在路线在 Lv21 用重装步兵升级涨 防、幸、魅，3 点 / 6 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（3 点 / 6 加权分｜防、幸、魅）"
       }
      ],
      "seedDiff": [
-      "第 5 颗乱数（考土匪 Lv21 未升级·考土匪，判定值 71.63%；现在路线在 Lv21 用重装步兵升级涨 防、幸、魅，3 点 / 6 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（3 点 / 6 加权分｜防、幸、魅）"
+      "第 4 颗乱数（考土匪 Lv21 未升级·考土匪，判定值 71.63%；现在路线在 Lv21 用重装步兵升级涨 防、幸、魅，3 点 / 6 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（3 点 / 6 加权分｜防、幸、魅）"
      ],
      "seedDiffDetail": {
-      "seeds": 19,
+      "seeds": 18,
       "endA": 35,
       "endB": 36,
       "levelDiff": -1,
-      "headline": "同 19 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考土匪）：防+1 幸+1 魅+1（+3 点 / +6 加权分）"
+      "headline": "同 18 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考土匪）：防+1 幸+1 魅+1（+3 点 / +6 加权分）"
      }
     },
     "lv": 21,
@@ -11030,7 +12546,7 @@
     "pct": 100,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 19 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 18 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "骑甲鸵兵",
@@ -11051,13 +12567,13 @@
      "w": -6,
      "gold": 500,
      "train": 0,
-     "seeds": 19,
+     "seeds": 18,
      "endA": 35,
      "endB": 36,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 5,
+       "step": 4,
        "roll": 71.63,
        "nonLevelLabel": "考骑甲鸵兵",
        "nonLevelLv": 21,
@@ -11172,18 +12688,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 5 颗乱数（考骑甲鸵兵 Lv21 未升级·考骑甲鸵兵，判定值 71.63%；现在路线在 Lv21 用重装步兵升级涨 防、幸、魅，3 点 / 6 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（3 点 / 6 加权分｜防、幸、魅）"
+       "line": "第 4 颗乱数（考骑甲鸵兵 Lv21 未升级·考骑甲鸵兵，判定值 71.63%；现在路线在 Lv21 用重装步兵升级涨 防、幸、魅，3 点 / 6 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（3 点 / 6 加权分｜防、幸、魅）"
       }
      ],
      "seedDiff": [
-      "第 5 颗乱数（考骑甲鸵兵 Lv21 未升级·考骑甲鸵兵，判定值 71.63%；现在路线在 Lv21 用重装步兵升级涨 防、幸、魅，3 点 / 6 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（3 点 / 6 加权分｜防、幸、魅）"
+      "第 4 颗乱数（考骑甲鸵兵 Lv21 未升级·考骑甲鸵兵，判定值 71.63%；现在路线在 Lv21 用重装步兵升级涨 防、幸、魅，3 点 / 6 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（3 点 / 6 加权分｜防、幸、魅）"
      ],
      "seedDiffDetail": {
-      "seeds": 19,
+      "seeds": 18,
       "endA": 35,
       "endB": 36,
       "levelDiff": -1,
-      "headline": "同 19 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考骑甲鸵兵）：防+1 幸+1 魅+1（+3 点 / +6 加权分）"
+      "headline": "同 18 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考骑甲鸵兵）：防+1 幸+1 魅+1（+3 点 / +6 加权分）"
      }
     },
     "lv": 21,
@@ -11192,7 +12708,7 @@
     "pct": 100,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 19 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 18 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "剑客",
@@ -11210,16 +12726,16 @@
       0
      ],
      "pts": -4,
-     "w": -14,
+     "w": -17,
      "gold": 500,
      "train": 0,
-     "seeds": 19,
+     "seeds": 18,
      "endA": 35,
      "endB": 36,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 7,
+       "step": 6,
        "roll": 4.13,
        "nonLevelLabel": "考剑客",
        "nonLevelLv": 23,
@@ -11338,18 +12854,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 7 颗乱数（考剑客 Lv23 未升级·考剑客，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+       "line": "第 6 颗乱数（考剑客 Lv23 未升级·考剑客，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],
      "seedDiff": [
-      "第 7 颗乱数（考剑客 Lv23 未升级·考剑客，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+      "第 6 颗乱数（考剑客 Lv23 未升级·考剑客，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
      ],
      "seedDiffDetail": {
-      "seeds": 19,
+      "seeds": 18,
       "endA": 35,
       "endB": 36,
       "levelDiff": -1,
-      "headline": "同 19 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考剑客）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
+      "headline": "同 18 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考剑客）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
      }
     },
     "lv": 23,
@@ -11358,7 +12874,7 @@
     "pct": 18,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 19 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 18 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "弓箭手",
@@ -11376,16 +12892,16 @@
       0
      ],
      "pts": -4,
-     "w": -14,
+     "w": -17,
      "gold": 500,
      "train": 0,
-     "seeds": 19,
+     "seeds": 18,
      "endA": 35,
      "endB": 36,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 7,
+       "step": 6,
        "roll": 4.13,
        "nonLevelLabel": "考弓箭手",
        "nonLevelLv": 23,
@@ -11504,18 +13020,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 7 颗乱数（考弓箭手 Lv23 未升级·考弓箭手，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+       "line": "第 6 颗乱数（考弓箭手 Lv23 未升级·考弓箭手，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],
      "seedDiff": [
-      "第 7 颗乱数（考弓箭手 Lv23 未升级·考弓箭手，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+      "第 6 颗乱数（考弓箭手 Lv23 未升级·考弓箭手，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
      ],
      "seedDiffDetail": {
-      "seeds": 19,
+      "seeds": 18,
       "endA": 35,
       "endB": 36,
       "levelDiff": -1,
-      "headline": "同 19 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考弓箭手）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
+      "headline": "同 18 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考弓箭手）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
      }
     },
     "lv": 23,
@@ -11524,7 +13040,7 @@
     "pct": 18,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 19 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 18 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "恶棍",
@@ -11542,16 +13058,16 @@
       0
      ],
      "pts": -4,
-     "w": -14,
+     "w": -17,
      "gold": 500,
      "train": 0,
-     "seeds": 19,
+     "seeds": 18,
      "endA": 35,
      "endB": 36,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 7,
+       "step": 6,
        "roll": 4.13,
        "nonLevelLabel": "考恶棍",
        "nonLevelLv": 23,
@@ -11670,18 +13186,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 7 颗乱数（考恶棍 Lv23 未升级·考恶棍，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+       "line": "第 6 颗乱数（考恶棍 Lv23 未升级·考恶棍，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],
      "seedDiff": [
-      "第 7 颗乱数（考恶棍 Lv23 未升级·考恶棍，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+      "第 6 颗乱数（考恶棍 Lv23 未升级·考恶棍，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
      ],
      "seedDiffDetail": {
-      "seeds": 19,
+      "seeds": 18,
       "endA": 35,
       "endB": 36,
       "levelDiff": -1,
-      "headline": "同 19 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考恶棍）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
+      "headline": "同 18 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考恶棍）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
      }
     },
     "lv": 23,
@@ -11690,7 +13206,7 @@
     "pct": 18,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 19 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 18 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "斗拳手",
@@ -11708,16 +13224,16 @@
       0
      ],
      "pts": -4,
-     "w": -14,
+     "w": -17,
      "gold": 500,
      "train": 0,
-     "seeds": 19,
+     "seeds": 18,
      "endA": 35,
      "endB": 36,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 7,
+       "step": 6,
        "roll": 4.13,
        "nonLevelLabel": "考斗拳手",
        "nonLevelLv": 23,
@@ -11836,18 +13352,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 7 颗乱数（考斗拳手 Lv23 未升级·考斗拳手，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+       "line": "第 6 颗乱数（考斗拳手 Lv23 未升级·考斗拳手，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],
      "seedDiff": [
-      "第 7 颗乱数（考斗拳手 Lv23 未升级·考斗拳手，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+      "第 6 颗乱数（考斗拳手 Lv23 未升级·考斗拳手，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
      ],
      "seedDiffDetail": {
-      "seeds": 19,
+      "seeds": 18,
       "endA": 35,
       "endB": 36,
       "levelDiff": -1,
-      "headline": "同 19 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考斗拳手）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
+      "headline": "同 18 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考斗拳手）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
      }
     },
     "lv": 23,
@@ -11856,7 +13372,7 @@
     "pct": 8,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 19 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 18 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "轻骑兵",
@@ -11874,16 +13390,16 @@
       0
      ],
      "pts": -4,
-     "w": -14,
+     "w": -17,
      "gold": 500,
      "train": 0,
-     "seeds": 19,
+     "seeds": 18,
      "endA": 35,
      "endB": 36,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 7,
+       "step": 6,
        "roll": 4.13,
        "nonLevelLabel": "考轻骑兵",
        "nonLevelLv": 23,
@@ -12002,18 +13518,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 7 颗乱数（考轻骑兵 Lv23 未升级·考轻骑兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+       "line": "第 6 颗乱数（考轻骑兵 Lv23 未升级·考轻骑兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],
      "seedDiff": [
-      "第 7 颗乱数（考轻骑兵 Lv23 未升级·考轻骑兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+      "第 6 颗乱数（考轻骑兵 Lv23 未升级·考轻骑兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
      ],
      "seedDiffDetail": {
-      "seeds": 19,
+      "seeds": 18,
       "endA": 35,
       "endB": 36,
       "levelDiff": -1,
-      "headline": "同 19 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考轻骑兵）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
+      "headline": "同 18 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考轻骑兵）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
      }
     },
     "lv": 23,
@@ -12022,7 +13538,7 @@
     "pct": 50,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 19 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 18 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "战车兵",
@@ -12040,16 +13556,16 @@
       0
      ],
      "pts": -4,
-     "w": -14,
+     "w": -17,
      "gold": 500,
      "train": 0,
-     "seeds": 19,
+     "seeds": 18,
      "endA": 35,
      "endB": 36,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 7,
+       "step": 6,
        "roll": 4.13,
        "nonLevelLabel": "考战车兵",
        "nonLevelLv": 23,
@@ -12168,18 +13684,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 7 颗乱数（考战车兵 Lv23 未升级·考战车兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+       "line": "第 6 颗乱数（考战车兵 Lv23 未升级·考战车兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],
      "seedDiff": [
-      "第 7 颗乱数（考战车兵 Lv23 未升级·考战车兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+      "第 6 颗乱数（考战车兵 Lv23 未升级·考战车兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
      ],
      "seedDiffDetail": {
-      "seeds": 19,
+      "seeds": 18,
       "endA": 35,
       "endB": 36,
       "levelDiff": -1,
-      "headline": "同 19 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考战车兵）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
+      "headline": "同 18 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考战车兵）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
      }
     },
     "lv": 23,
@@ -12188,7 +13704,7 @@
     "pct": 18,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 19 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 18 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "天翼兵",
@@ -12206,16 +13722,16 @@
       0
      ],
      "pts": -4,
-     "w": -14,
+     "w": -17,
      "gold": 500,
      "train": 0,
-     "seeds": 19,
+     "seeds": 18,
      "endA": 35,
      "endB": 36,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 7,
+       "step": 6,
        "roll": 4.13,
        "nonLevelLabel": "考天翼兵",
        "nonLevelLv": 23,
@@ -12334,18 +13850,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 7 颗乱数（考天翼兵 Lv23 未升级·考天翼兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+       "line": "第 6 颗乱数（考天翼兵 Lv23 未升级·考天翼兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
       }
      ],
      "seedDiff": [
-      "第 7 颗乱数（考天翼兵 Lv23 未升级·考天翼兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
+      "第 6 颗乱数（考天翼兵 Lv23 未升级·考天翼兵，判定值 4.13%；现在路线在 Lv23 用重装步兵升级涨 HP、力、速、魔防，4 点 / 14 加权分）｜当前已有最佳 重装步兵/飞鸵兵/平民（4 点 / 14 加权分｜HP、力、速、魔防）"
      ],
      "seedDiffDetail": {
-      "seeds": 19,
+      "seeds": 18,
       "endA": 35,
       "endB": 36,
       "levelDiff": -1,
-      "headline": "同 19 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考天翼兵）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
+      "headline": "同 18 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考天翼兵）：HP+1 力+1 速+1 魔防+1（+4 点 / +14 加权分）"
      }
     },
     "lv": 23,
@@ -12354,7 +13870,7 @@
     "pct": 50,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 19 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 18 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    }
   ],
   "excluded": [

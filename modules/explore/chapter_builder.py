@@ -287,7 +287,7 @@ def build_chapter_plan(
                 "step": nd["step"] if nd else None,
                 "name": st.get("name") or (nd["name"] if nd else ""),
                 "kind": nd["kind"] if nd else "",
-                "defaultDone": bool(nd.get("defaultDone", False)) if nd else False,
+                "defaultDone": bool(st["defaultDone"]) if "defaultDone" in st else (bool(nd.get("defaultDone", False)) if nd else False),
                 "x": nd["x"] if nd else None,
                 "y": nd["y"] if nd else None,
                 "feMapUrl": nd["feMapUrl"] if nd else "",

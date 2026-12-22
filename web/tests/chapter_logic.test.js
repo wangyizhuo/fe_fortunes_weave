@@ -268,15 +268,15 @@ test("源配置 config/chapter_plan.json 结构完整、160 回合分趟严丝�
 
   // 第 9 章每周半价训练与周日出发->13天周六回城排期 & 招募/成长纪律校验
   assert.ok(cp.weeklySchedule && Array.isArray(cp.weeklySchedule.cycles));
-  assert.equal(cp.weeklySchedule.cycles.length, 7);
-  const wkSum = CL.summarizeWeeklySchedule(cp.weeklySchedule, { "week:w0_open": true });
-  assert.equal(wkSum.total, 7);
-  assert.equal(wkSum.done, 1);
+  assert.equal(cp.weeklySchedule.cycles.length, 6);
+  const wkSum = CL.summarizeWeeklySchedule(cp.weeklySchedule, {});
+  assert.equal(wkSum.total, 6);
+  assert.equal(wkSum.done, 1, "W0~W1 前期已完成（defaultDone=true）应自动计为已完成");
 
   const recNames = cp.recruitTargets.map(r => r.name);
   assert.equal(recNames.includes("绯亚娜"), false, "迪线不招募绯亚娜");
   assert.equal(recNames.includes("希蒙"), false, "迪线不招募希蒙");
-  assert.ok(recNames.indexOf("奥琳琵娅") < recNames.indexOf("穆"), "奥琳琵娅优先级应在穆之前");
+  assert.ok(recNames.includes("穆"), "应保留已招募的穆记录");
   assert.ok(recNames.indexOf("奥琳琵娅") < recNames.indexOf("杰斯塔"), "杰斯塔不着急应排在奥琳琵娅之后");
   const southOrder = cp.trips.findIndex(t => t.id === "trip_3_south");
   const dadaOrder = cp.trips.findIndex(t => t.id === "trip_2a_dada");
@@ -284,14 +284,15 @@ test("源配置 config/chapter_plan.json 结构完整、160 回合分趟严丝�
   assert.ok(cp.levelingMilestones.some(m => m.includes("迪托利希") && m.includes("0 考试")), "迪托利希里程碑应写明 0 考试");
 
   const plainWithWeek = CL.buildChapterPlainText({ ...SAMPLE_CP, weeklySchedule: cp.weeklySchedule }, { "week:w0_open": true });
-  assert.match(plainWithWeek, /\[x\] \*\*W0 开章周\*\*/);
+  assert.match(plainWithWeek, /\[x\] \*\*✅ W0~W1 已完成\*\*/);
 
   // T 数缩略总表 & 逐步 T 数守恒 & 用户决策一致性（跳过安娜 / 迪 0 考试 / 每趟具备 stageRoute）
   const tbl = CL.buildTurnScheduleTable(cp.trips, cp.freeTurns);
   assert.equal(tbl.totalTurns, 160);
   assert.equal(tbl.allocatedTurns, 160);
   assert.equal(tbl.rows.length, 8);
-  assert.equal(tbl.rows[3].cumTurns, 52, "第 1~3 趟累计应精准等于 52T（13.0天 8/25 周六回城）");
+  assert.equal(tbl.rows[0].estTurns, 37, "前期已完成实机进度应精确为已耗 37T（余 123T）");
+  assert.equal(tbl.rows[5].cumTurns - tbl.rows[0].estTurns, 52, "8/19 晚出发第 1~5 趟合计应精准等于 52T（13.0天 9/1 周六回城）");
   assert.equal(tbl.rows[tbl.rows.length - 1].remTurns, 0);
   for (const tr of cp.trips) {
     assert.ok(tr.stageRoute && Array.isArray(tr.stageRoute.waypoints) && tr.stageRoute.waypoints.length >= 2, `${tr.id} 应配置 stageRoute 航点`);
@@ -308,7 +309,7 @@ test("源配置 config/chapter_plan.json 结构完整、160 回合分趟严丝�
   const nodesById = Object.fromEntries(cp.mapNodes.map(n => [n.id, n]));
   assert.equal(CL.filterChapterTrips(cp.trips, { tripId: "trip_1_west", nodesById }).length, 1);
   assert.equal(CL.filterChapterTrips(cp.trips, { phase: "p2_ne", nodesById }).length, 3);
-  assert.ok(CL.filterChapterTrips(cp.trips, { query: "佳兰", nodesById }).some(t => t.id === "trip_1_west"));
+  assert.ok(CL.filterChapterTrips(cp.trips, { query: "拜纳绿洲", nodesById }).some(t => t.id === "trip_1_west"));
 
   // 单阶段专属地图自动视野裁切
   const vb = CL.computeStageMapViewBox([{ x: 542.5, y: 1286 }, { x: 1595.4, y: 1134.2 }]);

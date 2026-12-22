@@ -31,17 +31,17 @@
   "指挥术"
  ],
  "当前（截图）": {
-  "等级": 22,
+  "等级": 23,
   "职业": "萨满巫师",
   "能力": {
-   "HP": 35,
+   "HP": 36,
    "力": 8,
-   "魔": 30,
+   "魔": 32,
    "速": 14,
-   "技": 21,
+   "技": 22,
    "防": 9,
-   "魔防": 20,
-   "幸": 13,
+   "魔防": 21,
+   "幸": 14,
    "魅": 10
   },
   "技能": {
@@ -50,28 +50,28 @@
    "斧术": "E",
    "箭术": "D",
    "格斗术": "E",
-   "黑魔术": "C+",
+   "黑魔术": "B",
    "白魔术": "C+",
-   "指挥术": "C",
+   "指挥术": "C+",
    "步兵术": "D",
    "马术": "E",
    "重装术": "E",
    "飞行术": "E"
   },
-  "来源": "2026-12-14 部队表技能页（8 项武器/魔法全数核对无变动）；步兵/马/重装/飞行术沿用个人状态页"
+  "来源": "2026-12-22 部队表技能页 Drive 20261222224407-05/06（8 项武器/魔法全数核对；步兵/马/重装/飞行术沿用前次状态页）"
  },
  "规划起点": {
-  "等级": 22,
-  "种子": 232617481,
+  "等级": 23,
+  "种子": 40235901,
   "能力": {
-   "HP": 35,
+   "HP": 36,
    "力": 8,
-   "魔": 30,
+   "魔": 32,
    "速": 14,
-   "技": 21,
+   "技": 22,
    "防": 9,
-   "魔防": 20,
-   "幸": 13,
+   "魔防": 21,
+   "幸": 14,
    "魅": 10
   }
  },
@@ -385,189 +385,198 @@
      "幸"
     ],
     "说明": "2026-12-14 实机 Lv22 考过并转职萨满巫师（判定 78.11%，与部队表 9 项完全吻合）"
+   },
+   {
+    "序号": "x2",
+    "种子": 232617481,
+    "从等级": 22,
+    "动作": "升级",
+    "职业": "萨满巫师",
+    "记录的加点": [
+     "HP",
+     "魔",
+     "技",
+     "幸"
+    ],
+    "种子算出的加点": [
+     "HP",
+     "魔",
+     "技",
+     "幸"
+    ],
+    "一致": true,
+    "说明": "2026-12-22 实机 Lv22→23 萨满巫师（HP/魔/技/幸，与部队表 9 项完全吻合）"
    }
   ],
   "往后种子链": [
    {
     "第几步": 1,
-    "种子": 232617481,
-    "考试判定值": 450773
-   },
-   {
-    "第几步": 2,
     "种子": 40235901,
     "考试判定值": 164726
    },
    {
-    "第几步": 3,
+    "第几步": 2,
     "种子": 29944871,
     "考试判定值": 365474
    },
    {
-    "第几步": 4,
+    "第几步": 3,
     "种子": 1742500637,
     "考试判定值": 908772
    },
    {
-    "第几步": 5,
+    "第几步": 4,
     "种子": 605435616,
     "考试判定值": 883113
    },
    {
-    "第几步": 6,
+    "第几步": 5,
     "种子": 901340244,
     "考试判定值": 938973
    },
    {
-    "第几步": 7,
+    "第几步": 6,
     "种子": 1004007053,
     "考试判定值": 192490
    },
    {
-    "第几步": 8,
+    "第几步": 7,
     "种子": 986846660,
     "考试判定值": 582016
    },
    {
-    "第几步": 9,
+    "第几步": 8,
     "种子": 944473070,
     "考试判定值": 25115
    },
    {
-    "第几步": 10,
+    "第几步": 9,
     "种子": 1233140505,
     "考试判定值": 773195
    },
    {
-    "第几步": 11,
+    "第几步": 10,
     "种子": 1915746424,
     "考试判定值": 78253
    },
    {
-    "第几步": 12,
+    "第几步": 11,
     "种子": 2042067021,
     "考试判定值": 309602
    },
    {
-    "第几步": 13,
+    "第几步": 12,
     "种子": 1711825083,
     "考试判定值": 540858
    },
    {
-    "第几步": 14,
+    "第几步": 13,
     "种子": 644353135,
     "考试判定值": 660230
    },
    {
-    "第几步": 15,
+    "第几步": 14,
     "种子": 2074381843,
     "考试判定值": 236851
    },
    {
-    "第几步": 16,
+    "第几步": 15,
     "种子": 49410957,
     "考试判定值": 772172
    },
    {
-    "第几步": 17,
+    "第几步": 16,
     "种子": 737551753,
     "考试判定值": 651762
    },
    {
-    "第几步": 18,
+    "第几步": 17,
     "种子": 66974673,
     "考试判定值": 649943
    },
    {
-    "第几步": 19,
+    "第几步": 18,
     "种子": 1452488411,
     "考试判定值": 82599
    },
    {
-    "第几步": 20,
+    "第几步": 19,
     "种子": 1591337326,
     "考试判定值": 954314
    },
    {
-    "第几步": 21,
+    "第几步": 20,
     "种子": 437671958,
     "考试判定值": 381222
    },
    {
-    "第几步": 22,
+    "第几步": 21,
     "种子": 1842517881,
     "考试判定值": 339440
    },
    {
-    "第几步": 23,
+    "第几步": 22,
     "种子": 1906483924,
     "考试判定值": 347616
    },
    {
-    "第几步": 24,
+    "第几步": 23,
     "种子": 39006415,
     "考试判定值": 936671
    },
    {
-    "第几步": 25,
+    "第几步": 24,
     "种子": 124969511,
     "考试判定值": 452698
+   },
+   {
+    "第几步": 25,
+    "种子": 1060850743,
+    "考试判定值": 961520
    }
   ],
   "不跳过的种子": []
  },
  "规划": {
   "到Lv35": {
-   "from": 22,
+   "from": 23,
    "to": 34,
-   "乱数": 16,
-   "加权分": 151,
-   "点数": 54,
+   "乱数": 15,
+   "加权分": 137,
+   "点数": 50,
    "各项": {
-    "HP": 7,
+    "HP": 6,
     "力": 4,
-    "魔": 8,
+    "魔": 7,
     "速": 3,
-    "技": 8,
+    "技": 7,
     "防": 6,
     "魔防": 7,
-    "幸": 3,
+    "幸": 2,
     "魅": 8
    },
-   "净值": 151.0,
+   "净值": 137.0,
    "手形金币": 0,
    "训练段": 0,
    "保底分": 0,
-   "路线": "22萨满巫师 23萨满巫师 24萨满巫师 25萨满巫师 26诅咒师 27萨满巫师 28平民 29萨满巫师 30平民 31萨满巫师 32萨满巫师 33萨满巫师"
+   "路线": "23萨满巫师 24萨满巫师 25萨满巫师 26诅咒师 27萨满巫师 28平民 29萨满巫师 30平民 31萨满巫师 32萨满巫师 33萨满巫师"
   },
   "到Lv45": {
-   "from": 22,
-   "total": 290,
-   "pts": 102,
+   "from": 23,
+   "total": 276,
+   "pts": 98,
    "add": [
-    11,
-    7,
-    13,
     10,
-    13,
+    7,
+    12,
+    10,
+    12,
     12,
     14,
-    7,
+    6,
     15
    ],
    "steps": [
-    {
-     "lv": 22,
-     "cls": "萨满巫师",
-     "gains": [
-      "HP",
-      "魔",
-      "技",
-      "幸"
-     ],
-     "score": 14,
-     "roll": 45.08
-    },
     {
      "lv": 23,
      "cls": "萨满巫师",
@@ -850,28 +859,18 @@
    ],
    "adv": null,
    "exams": 1,
-   "net": 282.8,
-   "advOptions": [],
+   "net": 268.8,
+   "advOptions": [
+    "游唱诗人"
+   ],
    "requiredAdv": [],
    "requiredAdvTrain": {},
    "follow": {
-    "total": 288,
-    "pts": 103,
-    "net": 276.0,
+    "total": 274,
+    "pts": 99,
+    "net": 262.0,
     "exams": 1,
     "steps": [
-     {
-      "lv": 22,
-      "cls": "萨满巫师",
-      "gains": [
-       "HP",
-       "魔",
-       "技",
-       "幸"
-      ],
-      "score": 14,
-      "roll": 45.08
-     },
      {
       "lv": 23,
       "cls": "萨满巫师",
@@ -1158,7 +1157,7 @@
    "diffs": [],
    "loss": 6.8,
    "plan35": {
-    "total": 151
+    "total": 137
    },
    "futureAdv": {
     "fromLv": 35,
@@ -1173,14 +1172,44 @@
     "bareAt35": [
      43,
      12,
-     38,
+     39,
      17,
      29,
      15,
-     27,
+     28,
      17,
      18
     ],
+    "availSummary": {
+     "unlocked": 1,
+     "part1": 10,
+     "totalPart1": 11,
+     "later": 6,
+     "unlockedNames": [
+      "卫士"
+     ],
+     "part1Names": [
+      "勇士",
+      "锻造师",
+      "巨型重甲兵",
+      "主教",
+      "荣光骑士",
+      "先知",
+      "游侠",
+      "狙击手",
+      "侍道",
+      "森林骑士"
+     ],
+     "laterNames": [
+      "舞者",
+      "战象兵",
+      "铁甲骑兵",
+      "游唱诗人",
+      "神鸵兵",
+      "驭龙兵"
+     ]
+    },
+    "part1TopCls": "勇士",
     "lowRollSteps": [
      {
       "step": 6,
@@ -1199,6 +1228,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 10,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "主教",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 8,
+      "bestPart1AdvDeltaW": 3,
       "groups": [
        {
         "pts": 4,
@@ -1280,6 +1313,10 @@
       "bestAdvPts": 8,
       "bestAdvW": 24,
       "bestAdvDeltaW": 2,
+      "bestPart1AdvCls": "锻造师",
+      "bestPart1AdvPts": 8,
+      "bestPart1AdvW": 24,
+      "bestPart1AdvDeltaW": 2,
       "groups": [
        {
         "pts": 8,
@@ -1405,6 +1442,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 11,
       "bestAdvDeltaW": 1,
+      "bestPart1AdvCls": "侍道",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 11,
+      "bestPart1AdvDeltaW": 1,
       "groups": [
        {
         "pts": 5,
@@ -1483,6 +1524,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 13,
       "bestAdvDeltaW": 2,
+      "bestPart1AdvCls": "勇士",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 13,
+      "bestPart1AdvDeltaW": 2,
       "groups": [
        {
         "pts": 5,
@@ -1549,6 +1594,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 12,
       "bestAdvDeltaW": 0,
+      "bestPart1AdvCls": "先知",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 12,
+      "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
@@ -1623,6 +1672,10 @@
       "bestAdvPts": 7,
       "bestAdvW": 20,
       "bestAdvDeltaW": 6,
+      "bestPart1AdvCls": "主教",
+      "bestPart1AdvPts": 7,
+      "bestPart1AdvW": 20,
+      "bestPart1AdvDeltaW": 6,
       "groups": [
        {
         "pts": 7,
@@ -1730,6 +1783,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 10,
       "bestAdvDeltaW": 5,
+      "bestPart1AdvCls": "主教",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 8,
+      "bestPart1AdvDeltaW": 3,
       "groups": [
        {
         "pts": 4,
@@ -1805,6 +1862,10 @@
       "bestAdvPts": 4,
       "bestAdvW": 12,
       "bestAdvDeltaW": 2,
+      "bestPart1AdvCls": "巨型重甲兵",
+      "bestPart1AdvPts": 4,
+      "bestPart1AdvW": 12,
+      "bestPart1AdvDeltaW": 2,
       "groups": [
        {
         "pts": 4,
@@ -1869,6 +1930,10 @@
       "bestAdvPts": 6,
       "bestAdvW": 17,
       "bestAdvDeltaW": 3,
+      "bestPart1AdvCls": "勇士",
+      "bestPart1AdvPts": 6,
+      "bestPart1AdvW": 17,
+      "bestPart1AdvDeltaW": 3,
       "groups": [
        {
         "pts": 6,
@@ -1976,6 +2041,10 @@
       "bestAdvPts": 6,
       "bestAdvW": 12,
       "bestAdvDeltaW": 3,
+      "bestPart1AdvCls": "勇士",
+      "bestPart1AdvPts": 6,
+      "bestPart1AdvW": 12,
+      "bestPart1AdvDeltaW": 3,
       "groups": [
        {
         "pts": 6,
@@ -2057,6 +2126,10 @@
       "bestAdvPts": 6,
       "bestAdvW": 13,
       "bestAdvDeltaW": 1,
+      "bestPart1AdvCls": "勇士",
+      "bestPart1AdvPts": 6,
+      "bestPart1AdvW": 13,
+      "bestPart1AdvDeltaW": 1,
       "groups": [
        {
         "pts": 6,
@@ -2125,6 +2198,10 @@
       "bestAdvPts": 5,
       "bestAdvW": 17,
       "bestAdvDeltaW": 4,
+      "bestPart1AdvCls": "先知",
+      "bestPart1AdvPts": 5,
+      "bestPart1AdvW": 17,
+      "bestPart1AdvDeltaW": 4,
       "groups": [
        {
         "pts": 5,
@@ -2336,7 +2413,10 @@
       ],
       "renownReq": 8,
       "unlock": "蕾达篇：通关支线任务「舞者的继承人」（第 1 部第 9 章起）；救世篇中全员解锁",
-      "unlockTag": "救世篇全员解锁（蕾达篇Ch9起）",
+      "unlockTag": "蕾达篇Ch9 / 救世篇全员解锁（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "箭术 D→B（4 段）（任选一项）"
@@ -2935,7 +3015,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "任选其一 剑术 B 斧术 B 格斗术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "剑术 E+→B（5 段）（任选一项）"
@@ -3553,7 +3636,10 @@
       ],
       "renownReq": null,
       "unlock": "通关救世篇第1区分后解锁",
-      "unlockTag": "救世篇解锁",
+      "unlockTag": "第3部救世篇第1区分解锁（第1部无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 C · 推荐 Lv35",
       "trainNeed": [
        "马术 E→C（4 段）"
@@ -4040,7 +4126,10 @@
       ],
       "renownReq": null,
       "unlock": "进行战技强化10次以上",
-      "unlockTag": "战技强化10次即开",
+      "unlockTag": "战技强化10次全线通用（第1部可开）",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（战技强化10次）",
+      "isPart1Dietrich": true,
       "requirement": "主要 黑魔术 D 斧术 C · 推荐 Lv35",
       "trainNeed": [
        "斧术 E→C（4 段）"
@@ -4513,7 +4602,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 重装术 D · 任选其一 枪术 B 斧术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "重装术 E→D（2 段）",
@@ -4987,7 +5079,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 白魔术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "白魔术 C+→B（1 段）"
@@ -5577,7 +5672,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 马术 C · 任选其一 剑术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "马术 E→C（4 段）",
@@ -6043,7 +6141,10 @@
       ],
       "renownReq": 8,
       "unlock": "赛奥朵拉篇：完成第8章开始前的全部战备强化",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "赛奥朵拉篇Ch8前战备强化（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 重装术 E+ 马术 D · 任选其一 斧术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "重装术 E→E+（1 段）",
@@ -6494,7 +6595,10 @@
       ],
       "renownReq": 8,
       "unlock": "迪托利希篇：通关「寻求挑战者！飞枪伊尔·伊拉」",
-      "unlockTag": "迪线挑战已解锁 ✓（名声8转）",
+      "unlockTag": "迪线名声6挑战已解锁 ✓（名声8转）",
+      "availGroup": "unlocked",
+      "availLabel": "已解锁 ✓（名声8可转）",
+      "isPart1Dietrich": true,
       "requirement": "主要 枪术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "枪术 E→B（6 段）"
@@ -6934,13 +7038,15 @@
       ],
       "renownReq": null,
       "unlock": "篇 | 名声Lv.10时通关白发鬼的指导「来自白发鬼的委托」",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇名声10「白发鬼指导」（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 D · 任选其一 白魔术 B 黑魔术 B · 推荐 Lv35",
       "trainNeed": [
-       "马术 E→D（2 段）",
-       "白魔术 C+→B（1 段）（任选一项）"
+       "马术 E→D（2 段）"
       ],
-      "trainRanks": 3,
+      "trainRanks": 2,
       "growth": [
        10,
        0,
@@ -7534,12 +7640,13 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 黑魔术 B · 推荐 Lv35 · 名声 Lv8",
-      "trainNeed": [
-       "黑魔术 C+→B（1 段）"
-      ],
-      "trainRanks": 1,
+      "trainNeed": [],
+      "trainRanks": 0,
       "growth": [
        10,
        -5,
@@ -7970,13 +8077,15 @@
       ],
       "renownReq": null,
       "unlock": "在凯伊篇中通关卡司托尔的指导",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇「卡司托尔指导」（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 马术 D 黑魔术 B · 推荐 Lv35",
       "trainNeed": [
-       "马术 E→D（2 段）",
-       "黑魔术 C+→B（1 段）"
+       "马术 E→D（2 段）"
       ],
-      "trainRanks": 3,
+      "trainRanks": 2,
       "growth": [
        15,
        0,
@@ -8420,7 +8529,10 @@
       ],
       "renownReq": null,
       "unlock": "凯伊篇：通关欧若拉的指导「来自母亲的特别委托」（名声Lv8）；赛奥朵拉篇：战备增强「海星石」与「里尔鱼」（各缴纳35个）两项都通关（只交里尔鱼不够，网友实机反馈）",
-      "unlockTag": "他线解锁（救世篇共通）",
+      "unlockTag": "凯伊篇名声8 / 赛奥朵拉篇战备（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 飞行术 C · 任选其一 斧术 B 枪术 B · 推荐 Lv35",
       "trainNeed": [
        "飞行术 E→C（4 段）",
@@ -8861,7 +8973,10 @@
       ],
       "renownReq": 8,
       "unlock": "迪托利希篇：通关名声 LV10 的挑战书「寻求挑战者！必灭的奥科」 / 蕾达篇：酒馆表演「我想制作并推出新商品4」后解锁",
-      "unlockTag": "迪线名声Lv10挑战解锁",
+      "unlockTag": "迪线名声Lv10挑战「必灭的奥科」（第1部可开）",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv10挑战）",
+      "isPart1Dietrich": true,
       "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "箭术 D→B（4 段）（任选一项）"
@@ -9441,7 +9556,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 箭术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "箭术 D→B（4 段）"
@@ -9858,7 +9976,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 剑术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "剑术 E+→B（5 段）"
@@ -10275,7 +10396,10 @@
       ],
       "renownReq": 8,
       "unlock": "",
-      "unlockTag": "名声 Lv8 即开",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
       "requirement": "主要 马术 D 箭术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
        "马术 E→D（2 段）",
@@ -10684,19 +10808,20 @@
       }
      }
     ],
-    "topPairs": [
+    "topPairsPart1": [
      {
       "first": "勇士",
       "firstStep": 2,
       "firstLv": 36,
       "firstRoll": 23.69,
-      "second": "战象兵",
+      "second": "先知",
       "secondStep": 6,
       "secondLv": 39,
       "secondRoll": 8.26,
+      "isPart1Dietrich": true,
       "endLv": 45,
       "pts": 53,
-      "total": 148,
+      "total": 150,
       "strictWins": [
        {
         "step": 3,
@@ -10713,14 +10838,6 @@
         "deltaW": 3,
         "deltaPts": 2,
         "diffText": "HP+1 魅+1"
-       },
-       {
-        "step": 7,
-        "lv": 39,
-        "cls": "战象兵",
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "防+1"
        },
        {
         "step": 8,
@@ -10747,6 +10864,14 @@
         "diffText": "力+1"
        },
        {
+        "step": 11,
+        "lv": 43,
+        "cls": "先知",
+        "deltaW": 4,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       },
+       {
         "step": 12,
         "lv": 44,
         "cls": "勇士",
@@ -10759,17 +10884,17 @@
        "g": [
         4,
         4,
-        0,
+        1,
         -1,
         0,
-        1,
+        0,
         -1,
         0,
         0
        ],
-       "statDiffText": "HP+4 力+4 速-1 防+1 魔防-1",
+       "statDiffText": "HP+4 力+4 魔+1 速-1 魔防-1",
        "pts": 7,
-       "w": 10,
+       "w": 12,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -10778,7 +10903,7 @@
         {
          "step": 2,
          "roll": 23.69,
-         "nonLevelLabel": "勇士+战象兵",
+         "nonLevelLabel": "勇士+先知",
          "nonLevelLv": 36,
          "nonLevelAction": "考 勇士",
          "levelLabel": "1跳不转上级",
@@ -10834,7 +10959,7 @@
            "战象兵"
           ]
          },
-         "line": "第 2 颗乱数（勇士+战象兵 Lv36 考 勇士，判定 23.69%）：1跳不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+         "line": "第 2 颗乱数（勇士+先知 Lv36 考 勇士，判定 23.69%）：1跳不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
         }
        ]
       },
@@ -10842,17 +10967,17 @@
        "g": [
         3,
         3,
-        0,
+        1,
         -1,
         0,
-        1,
+        0,
         -2,
         0,
         0
        ],
-       "statDiffText": "HP+3 力+3 速-1 防+1 魔防-2",
+       "statDiffText": "HP+3 力+3 魔+1 速-1 魔防-2",
        "pts": 4,
-       "w": 5,
+       "w": 7,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -10861,7 +10986,7 @@
         {
          "step": 2,
          "roll": 23.69,
-         "nonLevelLabel": "勇士+战象兵",
+         "nonLevelLabel": "勇士+先知",
          "nonLevelLv": 36,
          "nonLevelAction": "考 勇士",
          "levelLabel": "0考不转上级",
@@ -10917,14 +11042,14 @@
            "战象兵"
           ]
          },
-         "line": "第 2 颗乱数（勇士+战象兵 Lv36 考 勇士，判定 23.69%）：0考不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+         "line": "第 2 颗乱数（勇士+先知 Lv36 考 勇士，判定 23.69%）：0考不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
         },
         {
          "step": 6,
          "roll": 8.26,
-         "nonLevelLabel": "勇士+战象兵",
+         "nonLevelLabel": "勇士+先知",
          "nonLevelLv": 39,
-         "nonLevelAction": "考 战象兵",
+         "nonLevelAction": "考 先知",
          "levelLabel": "0考不转上级",
          "levelLv": 40,
          "levelClass": "诅咒师",
@@ -10962,7 +11087,7 @@
            "舞者"
           ]
          },
-         "line": "第 6 颗乱数（勇士+战象兵 Lv39 考 战象兵，判定 8.26%）：0考不转上级 Lv40 用 诅咒师 升级涨 HP 力 魔防（3点/5分）；已有最佳 诅咒师/萨满巫师/平民（3点/5分）"
+         "line": "第 6 颗乱数（勇士+先知 Lv39 考 先知，判定 8.26%）：0考不转上级 Lv40 用 诅咒师 升级涨 HP 力 魔防（3点/5分）；已有最佳 诅咒师/萨满巫师/平民（3点/5分）"
         }
        ]
       }
@@ -10976,6 +11101,7 @@
       "secondStep": 6,
       "secondLv": 39,
       "secondRoll": 8.26,
+      "isPart1Dietrich": true,
       "endLv": 45,
       "pts": 53,
       "total": 148,
@@ -11258,6 +11384,7 @@
       "secondStep": 6,
       "secondLv": 39,
       "secondRoll": 8.26,
+      "isPart1Dietrich": true,
       "endLv": 45,
       "pts": 52,
       "total": 147,
@@ -11520,284 +11647,11 @@
       "firstStep": 2,
       "firstLv": 36,
       "firstRoll": 23.69,
-      "second": "舞者",
-      "secondStep": 6,
-      "secondLv": 39,
-      "secondRoll": 8.26,
-      "endLv": 45,
-      "pts": 52,
-      "total": 146,
-      "strictWins": [
-       {
-        "step": 3,
-        "lv": 36,
-        "cls": "勇士",
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "HP+1"
-       },
-       {
-        "step": 5,
-        "lv": 38,
-        "cls": "勇士",
-        "deltaW": 3,
-        "deltaPts": 2,
-        "diffText": "HP+1 魅+1"
-       },
-       {
-        "step": 8,
-        "lv": 40,
-        "cls": "勇士",
-        "deltaW": 6,
-        "deltaPts": 2,
-        "diffText": "HP+1 力+1"
-       },
-       {
-        "step": 9,
-        "lv": 41,
-        "cls": "勇士",
-        "deltaW": 3,
-        "deltaPts": 2,
-        "diffText": "HP+1 力+1"
-       },
-       {
-        "step": 10,
-        "lv": 42,
-        "cls": "勇士",
-        "deltaW": 1,
-        "deltaPts": 1,
-        "diffText": "力+1"
-       },
-       {
-        "step": 12,
-        "lv": 44,
-        "cls": "勇士",
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "HP+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        4,
-        4,
-        0,
-        -1,
-        0,
-        0,
-        -1,
-        0,
-        0
-       ],
-       "statDiffText": "HP+4 力+4 速-1 魔防-1",
-       "pts": 6,
-       "w": 8,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 23.69,
-         "nonLevelLabel": "勇士+舞者",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 勇士",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 36,
-         "levelClass": "诅咒师",
-         "levelStats": [
-          "HP",
-          "速",
-          "魔防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 10,
-         "bestOwned": {
-          "pts": 4,
-          "w": 10,
-          "stats": [
-           "HP",
-           "速",
-           "魔防",
-           "魅"
-          ],
-          "classes": [
-           "诅咒师",
-           "萨满巫师"
-          ]
-         },
-         "bestAll": {
-          "pts": 5,
-          "w": 11,
-          "stats": [
-           "HP",
-           "力",
-           "速",
-           "魔防",
-           "魅"
-          ],
-          "classes": [
-           "侍道",
-           "勇士",
-           "狙击手",
-           "森林骑士",
-           "巨型重甲兵",
-           "荣光骑士",
-           "神鸵兵",
-           "驭龙兵",
-           "游唱诗人",
-           "卫士",
-           "锻造师",
-           "铁甲骑兵",
-           "游侠",
-           "舞者",
-           "战象兵"
-          ]
-         },
-         "line": "第 2 颗乱数（勇士+舞者 Lv36 考 勇士，判定 23.69%）：1跳不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        3,
-        3,
-        0,
-        -1,
-        0,
-        0,
-        -2,
-        0,
-        0
-       ],
-       "statDiffText": "HP+3 力+3 速-1 魔防-2",
-       "pts": 3,
-       "w": 3,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 23.69,
-         "nonLevelLabel": "勇士+舞者",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 勇士",
-         "levelLabel": "0考不转上级",
-         "levelLv": 36,
-         "levelClass": "诅咒师",
-         "levelStats": [
-          "HP",
-          "速",
-          "魔防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 10,
-         "bestOwned": {
-          "pts": 4,
-          "w": 10,
-          "stats": [
-           "HP",
-           "速",
-           "魔防",
-           "魅"
-          ],
-          "classes": [
-           "诅咒师",
-           "萨满巫师"
-          ]
-         },
-         "bestAll": {
-          "pts": 5,
-          "w": 11,
-          "stats": [
-           "HP",
-           "力",
-           "速",
-           "魔防",
-           "魅"
-          ],
-          "classes": [
-           "侍道",
-           "勇士",
-           "狙击手",
-           "森林骑士",
-           "巨型重甲兵",
-           "荣光骑士",
-           "神鸵兵",
-           "驭龙兵",
-           "游唱诗人",
-           "卫士",
-           "锻造师",
-           "铁甲骑兵",
-           "游侠",
-           "舞者",
-           "战象兵"
-          ]
-         },
-         "line": "第 2 颗乱数（勇士+舞者 Lv36 考 勇士，判定 23.69%）：0考不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
-        },
-        {
-         "step": 6,
-         "roll": 8.26,
-         "nonLevelLabel": "勇士+舞者",
-         "nonLevelLv": 39,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "0考不转上级",
-         "levelLv": 40,
-         "levelClass": "诅咒师",
-         "levelStats": [
-          "HP",
-          "力",
-          "魔防"
-         ],
-         "levelPts": 3,
-         "levelW": 5,
-         "bestOwned": {
-          "pts": 3,
-          "w": 5,
-          "stats": [
-           "HP",
-           "力",
-           "魔防"
-          ],
-          "classes": [
-           "诅咒师",
-           "萨满巫师",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 10,
-          "stats": [
-           "HP",
-           "力",
-           "速",
-           "魔防"
-          ],
-          "classes": [
-           "舞者"
-          ]
-         },
-         "line": "第 6 颗乱数（勇士+舞者 Lv39 考 舞者，判定 8.26%）：0考不转上级 Lv40 用 诅咒师 升级涨 HP 力 魔防（3点/5分）；已有最佳 诅咒师/萨满巫师/平民（3点/5分）"
-        }
-       ]
-      }
-     },
-     {
-      "first": "勇士",
-      "firstStep": 2,
-      "firstLv": 36,
-      "firstRoll": 23.69,
       "second": "锻造师",
       "secondStep": 6,
       "secondLv": 39,
       "secondRoll": 8.26,
+      "isPart1Dietrich": true,
       "endLv": 45,
       "pts": 52,
       "total": 146,
@@ -12072,6 +11926,7 @@
       "secondStep": 6,
       "secondLv": 39,
       "secondRoll": 8.26,
+      "isPart1Dietrich": true,
       "endLv": 45,
       "pts": 52,
       "total": 146,
@@ -12336,6 +12191,1949 @@
         }
        ]
       }
+     },
+     {
+      "first": "勇士",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 23.69,
+      "second": "卫士",
+      "secondStep": 6,
+      "secondLv": 39,
+      "secondRoll": 8.26,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 52,
+      "total": 146,
+      "strictWins": [
+       {
+        "step": 3,
+        "lv": 36,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "勇士",
+        "deltaW": 6,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "勇士",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        4,
+        4,
+        0,
+        -1,
+        0,
+        0,
+        -1,
+        0,
+        0
+       ],
+       "statDiffText": "HP+4 力+4 速-1 魔防-1",
+       "pts": 6,
+       "w": 8,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "勇士+卫士",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（勇士+卫士 Lv36 考 勇士，判定 23.69%）：1跳不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        3,
+        3,
+        0,
+        -1,
+        0,
+        0,
+        -2,
+        0,
+        0
+       ],
+       "statDiffText": "HP+3 力+3 速-1 魔防-2",
+       "pts": 3,
+       "w": 3,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "勇士+卫士",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（勇士+卫士 Lv36 考 勇士，判定 23.69%）：0考不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        },
+        {
+         "step": 6,
+         "roll": 8.26,
+         "nonLevelLabel": "勇士+卫士",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 卫士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 40,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "力",
+          "魔防"
+         ],
+         "levelPts": 3,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "HP",
+           "力",
+           "魔防"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 6 颗乱数（勇士+卫士 Lv39 考 卫士，判定 8.26%）：0考不转上级 Lv40 用 诅咒师 升级涨 HP 力 魔防（3点/5分）；已有最佳 诅咒师/萨满巫师/平民（3点/5分）"
+        }
+       ]
+      }
+     }
+    ],
+    "topPairs": [
+     {
+      "first": "勇士",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 23.69,
+      "second": "先知",
+      "secondStep": 6,
+      "secondLv": 39,
+      "secondRoll": 8.26,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 53,
+      "total": 150,
+      "strictWins": [
+       {
+        "step": 3,
+        "lv": 36,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "勇士",
+        "deltaW": 6,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "勇士",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 11,
+        "lv": 43,
+        "cls": "先知",
+        "deltaW": 4,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        4,
+        4,
+        1,
+        -1,
+        0,
+        0,
+        -1,
+        0,
+        0
+       ],
+       "statDiffText": "HP+4 力+4 魔+1 速-1 魔防-1",
+       "pts": 7,
+       "w": 12,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "勇士+先知",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（勇士+先知 Lv36 考 勇士，判定 23.69%）：1跳不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        3,
+        3,
+        1,
+        -1,
+        0,
+        0,
+        -2,
+        0,
+        0
+       ],
+       "statDiffText": "HP+3 力+3 魔+1 速-1 魔防-2",
+       "pts": 4,
+       "w": 7,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "勇士+先知",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（勇士+先知 Lv36 考 勇士，判定 23.69%）：0考不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        },
+        {
+         "step": 6,
+         "roll": 8.26,
+         "nonLevelLabel": "勇士+先知",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "0考不转上级",
+         "levelLv": 40,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "力",
+          "魔防"
+         ],
+         "levelPts": 3,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "HP",
+           "力",
+           "魔防"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 6 颗乱数（勇士+先知 Lv39 考 先知，判定 8.26%）：0考不转上级 Lv40 用 诅咒师 升级涨 HP 力 魔防（3点/5分）；已有最佳 诅咒师/萨满巫师/平民（3点/5分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "勇士",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 23.69,
+      "second": "战象兵",
+      "secondStep": 6,
+      "secondLv": 39,
+      "secondRoll": 8.26,
+      "isPart1Dietrich": false,
+      "endLv": 45,
+      "pts": 53,
+      "total": 148,
+      "strictWins": [
+       {
+        "step": 3,
+        "lv": 36,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 魅+1"
+       },
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "战象兵",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "勇士",
+        "deltaW": 6,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "勇士",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        4,
+        4,
+        0,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        0
+       ],
+       "statDiffText": "HP+4 力+4 速-1 防+1 魔防-1",
+       "pts": 7,
+       "w": 10,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "勇士+战象兵",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（勇士+战象兵 Lv36 考 勇士，判定 23.69%）：1跳不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        3,
+        3,
+        0,
+        -1,
+        0,
+        1,
+        -2,
+        0,
+        0
+       ],
+       "statDiffText": "HP+3 力+3 速-1 防+1 魔防-2",
+       "pts": 4,
+       "w": 5,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "勇士+战象兵",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（勇士+战象兵 Lv36 考 勇士，判定 23.69%）：0考不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        },
+        {
+         "step": 6,
+         "roll": 8.26,
+         "nonLevelLabel": "勇士+战象兵",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 40,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "力",
+          "魔防"
+         ],
+         "levelPts": 3,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "HP",
+           "力",
+           "魔防"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 6 颗乱数（勇士+战象兵 Lv39 考 战象兵，判定 8.26%）：0考不转上级 Lv40 用 诅咒师 升级涨 HP 力 魔防（3点/5分）；已有最佳 诅咒师/萨满巫师/平民（3点/5分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "勇士",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 23.69,
+      "second": "巨型重甲兵",
+      "secondStep": 6,
+      "secondLv": 39,
+      "secondRoll": 8.26,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 53,
+      "total": 148,
+      "strictWins": [
+       {
+        "step": 3,
+        "lv": 36,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 魅+1"
+       },
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "巨型重甲兵",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "勇士",
+        "deltaW": 6,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "勇士",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        4,
+        4,
+        0,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        0
+       ],
+       "statDiffText": "HP+4 力+4 速-1 防+1 魔防-1",
+       "pts": 7,
+       "w": 10,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "勇士+巨型重甲兵",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（勇士+巨型重甲兵 Lv36 考 勇士，判定 23.69%）：1跳不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        3,
+        3,
+        0,
+        -1,
+        0,
+        1,
+        -2,
+        0,
+        0
+       ],
+       "statDiffText": "HP+3 力+3 速-1 防+1 魔防-2",
+       "pts": 4,
+       "w": 5,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "勇士+巨型重甲兵",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（勇士+巨型重甲兵 Lv36 考 勇士，判定 23.69%）：0考不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        },
+        {
+         "step": 6,
+         "roll": 8.26,
+         "nonLevelLabel": "勇士+巨型重甲兵",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 40,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "力",
+          "魔防"
+         ],
+         "levelPts": 3,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "HP",
+           "力",
+           "魔防"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 6 颗乱数（勇士+巨型重甲兵 Lv39 考 巨型重甲兵，判定 8.26%）：0考不转上级 Lv40 用 诅咒师 升级涨 HP 力 魔防（3点/5分）；已有最佳 诅咒师/萨满巫师/平民（3点/5分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "主教",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 23.69,
+      "second": "勇士",
+      "secondStep": 6,
+      "secondLv": 39,
+      "secondRoll": 8.26,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 52,
+      "total": 147,
+      "strictWins": [
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "主教",
+        "deltaW": 6,
+        "deltaPts": 3,
+        "diffText": "HP+1 幸+1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "勇士",
+        "deltaW": 6,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "勇士",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        3,
+        4,
+        0,
+        -1,
+        0,
+        0,
+        -1,
+        1,
+        0
+       ],
+       "statDiffText": "HP+3 力+4 速-1 魔防-1 幸+1",
+       "pts": 6,
+       "w": 9,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "主教+勇士",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 主教",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（主教+勇士 Lv36 考 主教，判定 23.69%）：1跳不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        2,
+        3,
+        0,
+        -1,
+        0,
+        0,
+        -2,
+        1,
+        0
+       ],
+       "statDiffText": "HP+2 力+3 速-1 魔防-2 幸+1",
+       "pts": 3,
+       "w": 4,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "主教+勇士",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 主教",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（主教+勇士 Lv36 考 主教，判定 23.69%）：0考不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        },
+        {
+         "step": 6,
+         "roll": 8.26,
+         "nonLevelLabel": "主教+勇士",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 40,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "力",
+          "魔防"
+         ],
+         "levelPts": 3,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "HP",
+           "力",
+           "魔防"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 6 颗乱数（主教+勇士 Lv39 考 勇士，判定 8.26%）：0考不转上级 Lv40 用 诅咒师 升级涨 HP 力 魔防（3点/5分）；已有最佳 诅咒师/萨满巫师/平民（3点/5分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "勇士",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 23.69,
+      "second": "舞者",
+      "secondStep": 6,
+      "secondLv": 39,
+      "secondRoll": 8.26,
+      "isPart1Dietrich": false,
+      "endLv": 45,
+      "pts": 52,
+      "total": 146,
+      "strictWins": [
+       {
+        "step": 3,
+        "lv": 36,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "勇士",
+        "deltaW": 6,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "勇士",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        4,
+        4,
+        0,
+        -1,
+        0,
+        0,
+        -1,
+        0,
+        0
+       ],
+       "statDiffText": "HP+4 力+4 速-1 魔防-1",
+       "pts": 6,
+       "w": 8,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "勇士+舞者",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（勇士+舞者 Lv36 考 勇士，判定 23.69%）：1跳不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        3,
+        3,
+        0,
+        -1,
+        0,
+        0,
+        -2,
+        0,
+        0
+       ],
+       "statDiffText": "HP+3 力+3 速-1 魔防-2",
+       "pts": 3,
+       "w": 3,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "勇士+舞者",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（勇士+舞者 Lv36 考 勇士，判定 23.69%）：0考不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        },
+        {
+         "step": 6,
+         "roll": 8.26,
+         "nonLevelLabel": "勇士+舞者",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 舞者",
+         "levelLabel": "0考不转上级",
+         "levelLv": 40,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "力",
+          "魔防"
+         ],
+         "levelPts": 3,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "HP",
+           "力",
+           "魔防"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 6 颗乱数（勇士+舞者 Lv39 考 舞者，判定 8.26%）：0考不转上级 Lv40 用 诅咒师 升级涨 HP 力 魔防（3点/5分）；已有最佳 诅咒师/萨满巫师/平民（3点/5分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "勇士",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 23.69,
+      "second": "锻造师",
+      "secondStep": 6,
+      "secondLv": 39,
+      "secondRoll": 8.26,
+      "isPart1Dietrich": true,
+      "endLv": 45,
+      "pts": 52,
+      "total": 146,
+      "strictWins": [
+       {
+        "step": 3,
+        "lv": 36,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "勇士",
+        "deltaW": 6,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "勇士",
+        "deltaW": 3,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "勇士",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "勇士",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        4,
+        4,
+        0,
+        -1,
+        0,
+        0,
+        -1,
+        0,
+        0
+       ],
+       "statDiffText": "HP+4 力+4 速-1 魔防-1",
+       "pts": 6,
+       "w": 8,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "勇士+锻造师",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（勇士+锻造师 Lv36 考 勇士，判定 23.69%）：1跳不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        3,
+        3,
+        0,
+        -1,
+        0,
+        0,
+        -2,
+        0,
+        0
+       ],
+       "statDiffText": "HP+3 力+3 速-1 魔防-2",
+       "pts": 3,
+       "w": 3,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 23.69,
+         "nonLevelLabel": "勇士+锻造师",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "魔防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 11,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（勇士+锻造师 Lv36 考 勇士，判定 23.69%）：0考不转上级 Lv36 用 诅咒师 升级涨 HP 速 魔防 魅（4点/10分）；已有最佳 诅咒师/萨满巫师（4点/10分）"
+        },
+        {
+         "step": 6,
+         "roll": 8.26,
+         "nonLevelLabel": "勇士+锻造师",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "0考不转上级",
+         "levelLv": 40,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "力",
+          "魔防"
+         ],
+         "levelPts": 3,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 3,
+          "w": 5,
+          "stats": [
+           "HP",
+           "力",
+           "魔防"
+          ],
+          "classes": [
+           "诅咒师",
+           "萨满巫师",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 10,
+          "stats": [
+           "HP",
+           "力",
+           "速",
+           "魔防"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 6 颗乱数（勇士+锻造师 Lv39 考 锻造师，判定 8.26%）：0考不转上级 Lv40 用 诅咒师 升级涨 HP 力 魔防（3点/5分）；已有最佳 诅咒师/萨满巫师/平民（3点/5分）"
+        }
+       ]
+      }
      }
     ],
     "superPreview": [
@@ -12349,11 +14147,14 @@
        "步兵术"
       ],
       "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 黑魔术 A · 推荐 Lv45",
       "trainNeed": [
-       "黑魔术 C+→A（3 段）"
+       "黑魔术 B→A（2 段）"
       ],
-      "trainRanks": 3,
+      "trainRanks": 2,
       "baseStatsDiff": "HP+4 魔+5 速+3 技+6 魔防+3 魅-1",
       "innate": [
        "黑魔术的探究",
@@ -12372,6 +14173,9 @@
        "步兵术"
       ],
       "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
       "requirement": "主要 白魔术 A · 推荐 Lv45",
       "trainNeed": [
        "白魔术 C+→A（3 段）"
@@ -12384,6 +14188,33 @@
       ],
       "mastery": "魔力掌握",
       "masteryEffect": "敌方使用魔法时，战斗中不会受到反击（触发率 10%）。"
+     },
+     {
+      "cls": "瓦尔基里姆",
+      "move": 7,
+      "usableSkills": [
+       "黑魔术",
+       "白魔术",
+       "马术"
+      ],
+      "unlock": "救世篇第3区分修复茱拉神殿后，通关支线任务",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
+      "requirement": "主要 马术 D · 任选其一 白魔术 A 黑魔术 A · 推荐 Lv45",
+      "trainNeed": [
+       "马术 E→D（2 段）",
+       "黑魔术 B→A（2 段）（任选一项）"
+      ],
+      "trainRanks": 4,
+      "baseStatsDiff": "HP+2 速+1 技+2 防+2 魔防+1 魅+3",
+      "innate": [
+       "乘降术",
+       "魔法回复+10",
+       "魔法命中+5"
+      ],
+      "mastery": "静心之咒歌",
+      "masteryEffect": "范围内全体友军魔防+2，持续至己方下回合开始。"
      }
     ]
    }
@@ -12391,7 +14222,7 @@
  },
  "选择原因": {
   "tier": "P1",
-  "level": 22,
+  "level": 23,
   "target": 37,
   "trainAllowed": false,
   "skills": {
@@ -12400,35 +14231,35 @@
    "斧术": "E",
    "箭术": "D",
    "格斗术": "E",
-   "黑魔术": "C+",
+   "黑魔术": "B",
    "白魔术": "C+",
-   "指挥术": "C",
+   "指挥术": "C+",
    "步兵术": "D",
    "马术": "E",
    "重装术": "E",
    "飞行术": "E"
   },
   "route": {
-   "seeds": 12,
+   "seeds": 11,
    "endLv": 34,
    "end": [
     42,
     12,
-    38,
+    39,
     17,
     29,
     15,
-    27,
+    28,
     16,
     18
    ],
-   "pts": 54,
-   "w": 148,
+   "pts": 50,
+   "w": 134,
    "gold": 0,
    "train": 0,
    "skips": 0,
    "stopAdv": {
-    "step": 12,
+    "step": 11,
     "lv": 34,
     "s": 5,
     "avg15": 12.47,
@@ -12464,13 +14295,13 @@
      "w": 0,
      "gold": 500,
      "train": 5,
-     "seeds": 12,
+     "seeds": 11,
      "endA": 33,
      "endB": 34,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 3,
+       "step": 2,
        "roll": 36.55,
        "nonLevelLabel": "考重装步兵",
        "nonLevelLv": 24,
@@ -12720,18 +14551,18 @@
          }
         ]
        },
-       "line": "第 3 颗乱数（考重装步兵 Lv24 未升级·考重装步兵，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
+       "line": "第 2 颗乱数（考重装步兵 Lv24 未升级·考重装步兵，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
       }
      ],
      "seedDiff": [
-      "第 3 颗乱数（考重装步兵 Lv24 未升级·考重装步兵，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
+      "第 2 颗乱数（考重装步兵 Lv24 未升级·考重装步兵，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
      ],
      "seedDiffDetail": {
-      "seeds": 12,
+      "seeds": 11,
       "endA": 33,
       "endB": 34,
       "levelDiff": -1,
-      "headline": "同 12 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考重装步兵）：力-2 魔+1 防-2 魔防+1（-2 点 / +0 加权分）"
+      "headline": "同 11 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考重装步兵）：力-2 魔+1 防-2 魔防+1（-2 点 / +0 加权分）"
      }
     },
     "lv": 24,
@@ -12767,13 +14598,13 @@
      "w": -5,
      "gold": 500,
      "train": 5,
-     "seeds": 12,
+     "seeds": 11,
      "endA": 33,
      "endB": 34,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 3,
+       "step": 2,
        "roll": 36.55,
        "nonLevelLabel": "考轻骑兵",
        "nonLevelLv": 24,
@@ -13023,18 +14854,18 @@
          }
         ]
        },
-       "line": "第 3 颗乱数（考轻骑兵 Lv24 未升级·考轻骑兵，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
+       "line": "第 2 颗乱数（考轻骑兵 Lv24 未升级·考轻骑兵，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
       }
      ],
      "seedDiff": [
-      "第 3 颗乱数（考轻骑兵 Lv24 未升级·考轻骑兵，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
+      "第 2 颗乱数（考轻骑兵 Lv24 未升级·考轻骑兵，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
      ],
      "seedDiffDetail": {
-      "seeds": 12,
+      "seeds": 11,
       "endA": 33,
       "endB": 34,
       "levelDiff": -1,
-      "headline": "同 12 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考轻骑兵）：力-1 魔+1 魔防+1（+1 点 / +5 加权分）"
+      "headline": "同 11 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考轻骑兵）：力-1 魔+1 魔防+1（+1 点 / +5 加权分）"
      }
     },
     "lv": 24,
@@ -13067,13 +14898,13 @@
      "w": -8,
      "gold": 500,
      "train": 6,
-     "seeds": 12,
+     "seeds": 11,
      "endA": 33,
      "endB": 34,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 3,
+       "step": 2,
        "roll": 36.55,
        "nonLevelLabel": "考骑甲鸵兵",
        "nonLevelLv": 24,
@@ -13323,18 +15154,18 @@
          }
         ]
        },
-       "line": "第 3 颗乱数（考骑甲鸵兵 Lv24 未升级·考骑甲鸵兵，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
+       "line": "第 2 颗乱数（考骑甲鸵兵 Lv24 未升级·考骑甲鸵兵，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
       }
      ],
      "seedDiff": [
-      "第 3 颗乱数（考骑甲鸵兵 Lv24 未升级·考骑甲鸵兵，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
+      "第 2 颗乱数（考骑甲鸵兵 Lv24 未升级·考骑甲鸵兵，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
      ],
      "seedDiffDetail": {
-      "seeds": 12,
+      "seeds": 11,
       "endA": 33,
       "endB": 34,
       "levelDiff": -1,
-      "headline": "同 12 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考骑甲鸵兵）：魔+1 防+1 魔防+1（+3 点 / +8 加权分）"
+      "headline": "同 11 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考骑甲鸵兵）：魔+1 防+1 魔防+1（+3 点 / +8 加权分）"
      }
     },
     "lv": 24,
@@ -13367,13 +15198,13 @@
      "w": -9,
      "gold": 500,
      "train": 0,
-     "seeds": 12,
+     "seeds": 11,
      "endA": 33,
      "endB": 34,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 3,
+       "step": 2,
        "roll": 36.55,
        "nonLevelLabel": "考牧师",
        "nonLevelLv": 24,
@@ -13623,18 +15454,18 @@
          }
         ]
        },
-       "line": "第 3 颗乱数（考牧师 Lv24 未升级·考牧师，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
+       "line": "第 2 颗乱数（考牧师 Lv24 未升级·考牧师，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
       }
      ],
      "seedDiff": [
-      "第 3 颗乱数（考牧师 Lv24 未升级·考牧师，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
+      "第 2 颗乱数（考牧师 Lv24 未升级·考牧师，判定值 36.55%；现在路线在 Lv24 用萨满巫师升级涨 HP、魔、防、魔防、魅，5 点 / 11 加权分）｜当前已有最佳 诅咒师/萨满巫师/平民（5 点 / 11 加权分｜HP、魔、防、魔防、魅）"
      ],
      "seedDiffDetail": {
-      "seeds": 12,
+      "seeds": 11,
       "endA": 33,
       "endB": 34,
       "levelDiff": -1,
-      "headline": "同 12 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考牧师）：HP+1 魔+1 防+1 魅+1（+4 点 / +9 加权分）"
+      "headline": "同 11 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考牧师）：HP+1 魔+1 防+1 魅+1（+4 点 / +9 加权分）"
      }
     },
     "lv": 24,
@@ -13643,7 +15474,7 @@
     "pct": 100,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 12 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 11 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "土匪",
@@ -13664,13 +15495,13 @@
      "w": -10,
      "gold": 500,
      "train": 0,
-     "seeds": 12,
+     "seeds": 11,
      "endA": 33,
      "endB": 34,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 9,
+       "step": 8,
        "roll": 2.51,
        "nonLevelLabel": "考土匪",
        "nonLevelLv": 30,
@@ -13826,18 +15657,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 9 颗乱数（考土匪 Lv30 未升级·考土匪，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
+       "line": "第 8 颗乱数（考土匪 Lv30 未升级·考土匪，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
       }
      ],
      "seedDiff": [
-      "第 9 颗乱数（考土匪 Lv30 未升级·考土匪，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
+      "第 8 颗乱数（考土匪 Lv30 未升级·考土匪，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
      ],
      "seedDiffDetail": {
-      "seeds": 12,
+      "seeds": 11,
       "endA": 33,
       "endB": 34,
       "levelDiff": -1,
-      "headline": "同 12 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考土匪）：HP+1 魔+1 防+1 魔防+1（+4 点 / +10 加权分）"
+      "headline": "同 11 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考土匪）：HP+1 魔+1 防+1 魔防+1（+4 点 / +10 加权分）"
      }
     },
     "lv": 30,
@@ -13846,7 +15677,7 @@
     "pct": 18,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 12 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 11 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "斗拳手",
@@ -13867,13 +15698,13 @@
      "w": -10,
      "gold": 500,
      "train": 0,
-     "seeds": 12,
+     "seeds": 11,
      "endA": 33,
      "endB": 34,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 9,
+       "step": 8,
        "roll": 2.51,
        "nonLevelLabel": "考斗拳手",
        "nonLevelLv": 30,
@@ -14029,18 +15860,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 9 颗乱数（考斗拳手 Lv30 未升级·考斗拳手，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
+       "line": "第 8 颗乱数（考斗拳手 Lv30 未升级·考斗拳手，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
       }
      ],
      "seedDiff": [
-      "第 9 颗乱数（考斗拳手 Lv30 未升级·考斗拳手，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
+      "第 8 颗乱数（考斗拳手 Lv30 未升级·考斗拳手，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
      ],
      "seedDiffDetail": {
-      "seeds": 12,
+      "seeds": 11,
       "endA": 33,
       "endB": 34,
       "levelDiff": -1,
-      "headline": "同 12 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考斗拳手）：HP+1 魔+1 防+1 魔防+1（+4 点 / +10 加权分）"
+      "headline": "同 11 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考斗拳手）：HP+1 魔+1 防+1 魔防+1（+4 点 / +10 加权分）"
      }
     },
     "lv": 30,
@@ -14049,7 +15880,7 @@
     "pct": 8,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 12 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 11 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "剑客",
@@ -14070,13 +15901,13 @@
      "w": -11,
      "gold": 500,
      "train": 0,
-     "seeds": 12,
+     "seeds": 11,
      "endA": 33,
      "endB": 34,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 9,
+       "step": 8,
        "roll": 2.51,
        "nonLevelLabel": "考剑客",
        "nonLevelLv": 30,
@@ -14232,18 +16063,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 9 颗乱数（考剑客 Lv30 未升级·考剑客，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
+       "line": "第 8 颗乱数（考剑客 Lv30 未升级·考剑客，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
       }
      ],
      "seedDiff": [
-      "第 9 颗乱数（考剑客 Lv30 未升级·考剑客，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
+      "第 8 颗乱数（考剑客 Lv30 未升级·考剑客，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
      ],
      "seedDiffDetail": {
-      "seeds": 12,
+      "seeds": 11,
       "endA": 33,
       "endB": 34,
       "levelDiff": -1,
-      "headline": "同 12 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考剑客）：HP+1 力+1 魔+1 防+1 魔防+1（+5 点 / +11 加权分）"
+      "headline": "同 11 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考剑客）：HP+1 力+1 魔+1 防+1 魔防+1（+5 点 / +11 加权分）"
      }
     },
     "lv": 30,
@@ -14252,7 +16083,7 @@
     "pct": 18,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 12 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 11 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "弓箭手",
@@ -14273,13 +16104,13 @@
      "w": -11,
      "gold": 500,
      "train": 0,
-     "seeds": 12,
+     "seeds": 11,
      "endA": 33,
      "endB": 34,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 9,
+       "step": 8,
        "roll": 2.51,
        "nonLevelLabel": "考弓箭手",
        "nonLevelLv": 30,
@@ -14435,18 +16266,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 9 颗乱数（考弓箭手 Lv30 未升级·考弓箭手，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
+       "line": "第 8 颗乱数（考弓箭手 Lv30 未升级·考弓箭手，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
       }
      ],
      "seedDiff": [
-      "第 9 颗乱数（考弓箭手 Lv30 未升级·考弓箭手，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
+      "第 8 颗乱数（考弓箭手 Lv30 未升级·考弓箭手，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
      ],
      "seedDiffDetail": {
-      "seeds": 12,
+      "seeds": 11,
       "endA": 33,
       "endB": 34,
       "levelDiff": -1,
-      "headline": "同 12 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考弓箭手）：HP+1 力+1 魔+1 防+1 魔防+1（+5 点 / +11 加权分）"
+      "headline": "同 11 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考弓箭手）：HP+1 力+1 魔+1 防+1 魔防+1（+5 点 / +11 加权分）"
      }
     },
     "lv": 30,
@@ -14455,7 +16286,7 @@
     "pct": 32,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 12 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 11 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "恶棍",
@@ -14476,13 +16307,13 @@
      "w": -11,
      "gold": 500,
      "train": 0,
-     "seeds": 12,
+     "seeds": 11,
      "endA": 33,
      "endB": 34,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 9,
+       "step": 8,
        "roll": 2.51,
        "nonLevelLabel": "考恶棍",
        "nonLevelLv": 30,
@@ -14638,18 +16469,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 9 颗乱数（考恶棍 Lv30 未升级·考恶棍，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
+       "line": "第 8 颗乱数（考恶棍 Lv30 未升级·考恶棍，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
       }
      ],
      "seedDiff": [
-      "第 9 颗乱数（考恶棍 Lv30 未升级·考恶棍，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
+      "第 8 颗乱数（考恶棍 Lv30 未升级·考恶棍，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
      ],
      "seedDiffDetail": {
-      "seeds": 12,
+      "seeds": 11,
       "endA": 33,
       "endB": 34,
       "levelDiff": -1,
-      "headline": "同 12 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考恶棍）：HP+1 力+1 魔+1 防+1 魔防+1（+5 点 / +11 加权分）"
+      "headline": "同 11 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考恶棍）：HP+1 力+1 魔+1 防+1 魔防+1（+5 点 / +11 加权分）"
      }
     },
     "lv": 30,
@@ -14658,7 +16489,7 @@
     "pct": 32,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 12 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 11 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    },
    {
     "cls": "战车兵",
@@ -14679,13 +16510,13 @@
      "w": -11,
      "gold": 500,
      "train": 0,
-     "seeds": 12,
+     "seeds": 11,
      "endA": 33,
      "endB": 34,
      "levelDiff": -1,
      "extraSeeds": [
       {
-       "step": 9,
+       "step": 8,
        "roll": 2.51,
        "nonLevelLabel": "考战车兵",
        "nonLevelLv": 30,
@@ -14841,18 +16672,18 @@
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 9 颗乱数（考战车兵 Lv30 未升级·考战车兵，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
+       "line": "第 8 颗乱数（考战车兵 Lv30 未升级·考战车兵，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
       }
      ],
      "seedDiff": [
-      "第 9 颗乱数（考战车兵 Lv30 未升级·考战车兵，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
+      "第 8 颗乱数（考战车兵 Lv30 未升级·考战车兵，判定值 2.51%；现在路线在 Lv30 用平民升级涨 HP、力、魔、防、魔防，5 点 / 11 加权分）｜当前已有最佳 平民（5 点 / 11 加权分｜HP、力、魔、防、魔防）；全职业上限 剑客/弓箭手/重装步兵（6 点 / 12 加权分｜HP、力、魔、防、魔防、魅）"
      ],
      "seedDiffDetail": {
-      "seeds": 12,
+      "seeds": 11,
       "endA": 33,
       "endB": 34,
       "levelDiff": -1,
-      "headline": "同 12 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考战车兵）：HP+1 力+1 魔+1 防+1 魔防+1（+5 点 / +11 加权分）"
+      "headline": "同 11 颗乱数：现在路线多升 1 级（Lv34 vs Lv33），整体数值差（现在路线减考战车兵）：HP+1 力+1 魔+1 防+1 魔防+1（+5 点 / +11 加权分）"
      }
     },
     "lv": 30,
@@ -14861,7 +16692,7 @@
     "pct": 8,
     "ranks": 0,
     "train": [],
-    "why": "能考；同 12 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+    "why": "能考；同 11 颗乱数下考它到 Lv33 vs 现路线到 Lv34（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    }
   ],
   "excluded": [

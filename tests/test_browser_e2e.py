@@ -238,11 +238,13 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('button[data-aff-rf="met"]')
         page.wait_for_timeout(20)
         met_txt = page.inner_text("#view")
-        for met_name in ("杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉", "穆", "盖茨", "佩佩"):
+        for met_name in ("杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉", "盖茨", "佩佩"):
             self.assertIn(met_name, met_txt)
         page.click('button[data-aff-rf="recruited"]')
         page.wait_for_timeout(20)
-        self.assertIn("班迪兹", page.inner_text("#view"))
+        rec_txt = page.inner_text("#view")
+        self.assertIn("班迪兹", rec_txt)
+        self.assertIn("穆", rec_txt)
         page.click('button[data-aff-rf="todo"]')
         page.wait_for_timeout(20)
         todo_txt = page.inner_text("#view")
@@ -330,14 +332,14 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("亡妹的饰物", chp_txt)
         self.assertIn("分趟次实操路线规划", chp_txt)
         self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 21)
-        self.assertGreaterEqual(page.locator("#chMapSvg .chp-seg").count(), 17)
+        self.assertGreaterEqual(page.locator("#chMapSvg .chp-seg").count(), 16)
         self.assertGreater(page.locator("#chMapSvg .chp-seg.is-tp").count(), 0, "应区分渲染马兹神道之门传送弧线")
         self.assertGreater(page.locator("#chMapSvg .chp-seg.is-car").count(), 0, "应区分渲染驿站合乘马车点线")
         self.assertGreater(page.locator("#chMapSvg .chp-seg.is-walk").count(), 0, "应区分渲染顺路徒步实线")
         self.assertGreaterEqual(page.locator("#sec-chp-itinerary .chp-trip-card").count(), 8)
         self.assertEqual(page.locator("#chpTurnSummaryTable tbody tr").count(), 8, "160T 缩略总表应展示全部 8 个阶段")
-        self.assertIn("22T", page.inner_text("#chpTurnSummaryTable"))
-        self.assertIn("59T", page.inner_text("#chpTurnSummaryTable"))
+        self.assertIn("37T", page.inner_text("#chpTurnSummaryTable"))
+        self.assertIn("46T", page.inner_text("#chpTurnSummaryTable"))
         self.assertGreaterEqual(page.locator("#sec-chp-itinerary .chp-step-t").count(), 12, "每步文字应显式展示 T 数徽标")
         self.assertNotIn("Lv31 恶棍", chp_txt, "章节文字版不应残留过期 Lv31 恶棍表述")
         self.assertIn("按选择跳过", chp_txt, "安娜外传应遵循用户选择标注跳过")
@@ -386,13 +388,13 @@ class TestBrowserE2E(unittest.TestCase):
             return { hidden: h.hidden, txt: (h.innerText || '').trim() };
         }""")
         self.assertNotIn("行动摘要", phantom_chk["txt"], f"闭合 <details> 表格不应劫持 #sec-chp-calendar 吸顶表头: {phantom_chk}")
-        # 按趟次聚焦路线图（第 3 趟：东北迷宫 + 8/25 周六归）并校验图文同步筛选、横幅、零重叠与恢复全图
+        # 按趟次聚焦路线图（第 3 趟：乌尔卡直飞封咒 + 瀑布档案B）并校验图文同步筛选、横幅、零重叠与恢复全图
         page.click('button[data-chp-trip="trip_2c_ne"]')
         page.wait_for_timeout(20)
         self.assertEqual(page.locator("#sec-chp-itinerary .chp-trip-card").count(), 1, "顶部按趟筛选时文字版阶段卡片应同步过滤")
         self.assertEqual(page.locator(".chp-trip-banner").count(), 1)
         self.assertIn("第 3 趟", page.inner_text(".chp-trip-banner"))
-        self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 6)
+        self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 5)
         page.click('button[data-chp-trip="all"]')
         page.wait_for_timeout(20)
         self.assertEqual(page.locator("#sec-chp-itinerary .chp-trip-card").count(), 8)
@@ -422,17 +424,18 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertEqual(page.locator("#sec-chapter-text").count(), 0)
         page.click('button[data-chp-phase="p2_ne"]')
         page.wait_for_timeout(20)
-        self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 9)
+        self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 8)
         page.click('button[data-chp-phase="all"]')
         page.click('button[data-chp-mode="both"]')
         page.wait_for_timeout(20)
-        # 校验 #sec-chp-weekly 七周周日重置/周末半价排期与勾选持久化
-        self.assertEqual(page.locator("#sec-chp-weekly .chp-wk-card").count(), 7)
-        page.locator('input[data-chp-done="week:w0_open"]').check()
+        # 校验 #sec-chp-weekly 8/19 起剩余排期（6 周期，W0~W1 默认已勾）与勾选持久化
+        self.assertEqual(page.locator("#sec-chp-weekly .chp-wk-card").count(), 6)
+        self.assertTrue(page.locator('input[data-chp-done="week:w0_open"]').is_checked(), "W0~W1 已完成周期应默认勾选")
+        page.locator('input[data-chp-done="week:w2_desert_south"]').check()
         page.wait_for_timeout(20)
-        stored_wk = page.evaluate("""() => (JSON.parse(localStorage.getItem("route-state2") || "{}").chapterDone || {})["week:w0_open"] === true""")
+        stored_wk = page.evaluate("""() => (JSON.parse(localStorage.getItem("route-state2") || "{}").chapterDone || {})["week:w2_desert_south"] === true""")
         self.assertTrue(stored_wk, "半价排期周次勾选应持久化到 localStorage")
-        page.locator('input[data-chp-done="week:w0_open"]').uncheck()
+        page.locator('input[data-chp-done="week:w2_desert_south"]').uncheck()
         page.wait_for_timeout(20)
         # 勾选完成项应写入 localStorage，并同步更新核心进度计数
         page.locator('input[data-chp-done="quest:q_god_food"]').check()
@@ -441,15 +444,15 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertTrue(stored_chp, "章节清单勾选应持久化到 localStorage")
         page.locator('input[data-chp-done="quest:q_god_food"]').uncheck()
         page.wait_for_timeout(20)
-        # 校验 #chapter 描述内所有地点均带本地缩略图 + fireemblem.top 外链 + 点击非节点地点（如「后山道」）在本地大地图精准打点居中
+        # 校验 #chapter 描述内所有地点均带本地缩略图 + fireemblem.top 外链 + 点击非节点地点（如「塔尔伯斯南道」）在本地大地图精准打点居中
         self.assertEqual(page.locator('a[href^="https://fire-emblem-fw.site/map.html"]').count(), 0)
         self.assertGreaterEqual(page.locator('#sec-chapter-text .pl-mini-thumb').count(), 25, "章节描述应为提及的所有地点渲染本地地图微缩略图")
         self.assertGreaterEqual(page.locator('#sec-chapter-text .pl-ext[href^="https://fireemblem.top/maps"]').count(), 25, "章节描述应为提及的所有地点渲染 fireemblem.top 外链")
         self.assertGreaterEqual(page.locator('.chp-step-thumb').count(), 10, "分趟步骤应渲染本地地图缩略图")
-        page.locator('#sec-chapter-text .pl-ref[data-pl-name="后山道"] .pl-loc-btn').first.click()
+        page.locator('#sec-chapter-text .pl-ref[data-pl-name="塔尔伯斯南道"] .pl-loc-btn').first.click()
         page.wait_for_timeout(20)
-        self.assertEqual(page.locator('#chMapSvg .pl-focus-beacon').count(), 1, "点击描述内非节点地点「后山道」应在本站地图打点高亮")
-        self.assertIn("后山道", page.locator('#chMapSvg .pl-focus-beacon').text_content() or "")
+        self.assertEqual(page.locator('#chMapSvg .pl-focus-beacon').count(), 1, "点击描述内非节点地点「塔尔伯斯南道」应在本站地图打点高亮")
+        self.assertIn("塔尔伯斯南道", page.locator('#chMapSvg .pl-focus-beacon').text_content() or "")
         # 切回全图素材与商会（#explore）继续探索地图交互验证
         page.click('#exploreTabs a[data-v="explore"]')
         page.wait_for_selector("#expMapSvg")
@@ -472,12 +475,12 @@ class TestBrowserE2E(unittest.TestCase):
         exp_q_txt = page.inner_text("#view")
         self.assertIn("巨人之丘", exp_q_txt)
         self.assertIn("奥加斯山道", exp_q_txt)
-        # 2026-12-12 挪亚果 0/1（封魔盾）与佳兰 0/3（招募·穆）均为 P0 缺口；先验 P0 缺口再切到「全部商会缺口（P0+P1）」验证过滤保持
+        # 2026-12-22 穆已招且佳兰 1/1 已够档案Γ；挪亚果 0/1（封魔盾第 2 面）与炼狱草 0/3（档案B）仍为 P0 缺口；验 P0 缺口再切到「全部商会缺口（P0+P1）」
         page.click('button[data-exp-preset="barter_p0"]')
         page.wait_for_timeout(20)
         bp0_txt = page.inner_text("#view")
-        self.assertIn("巨人之丘", bp0_txt)
         self.assertIn("观日岭", bp0_txt)
+        self.assertIn("焚草沙丘", bp0_txt)
         page.click('button[data-exp-preset="barter_p01"]')
         page.wait_for_timeout(20)
         bp01_txt = page.inner_text("#view")
@@ -864,16 +867,17 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('#domains a[data-domain="chars"]')
         page.wait_for_selector("#charSearch")
         ch_txt = page.inner_text("#view")
-        self.assertIn("迪线已招（12）", ch_txt)
+        self.assertIn("迪线已招（13）", ch_txt)
         self.assertIn("迪线可招（46）", ch_txt)
         self.assertIn("凯伊线（", ch_txt)
         self.assertIn("赛奥朵拉线（", ch_txt)
         self.assertIn("蕾达线（", ch_txt)
-        self.assertIn("全强度（12）", ch_txt)
+        self.assertIn("全强度（13）", ch_txt)
         self.assertIn("S（3）", ch_txt)
         self.assertTrue(page.locator('button[data-ch-tier="SS"]').is_disabled(), "0 人档位按钮应 disabled")
         self.assertIn("迪托利希", ch_txt)
         self.assertIn("班迪兹", ch_txt)
+        self.assertIn("穆", ch_txt)
         self.assertIn("个人成长率（%）", ch_txt)
         self.assertIn("不同线招募条件（凯/迪/赛/蕾）", ch_txt)
         self.assertGreater(page.locator("table.ch-list-tbl").count(), 0)
@@ -985,12 +989,18 @@ class TestBrowserE2E(unittest.TestCase):
         next_names = [r["name"] for r in next_rows]
         self.assertEqual(
             next_names,
-            ["杨界", "努蒂奴", "乌尔坦德", "诺克裘拉", "伊欧", "奇洛伊卡", "哥莱亚斯", "艾丝梅拉尔达", "迪托利希", "法毕欧", "米迦艾拉"],
+            ["努蒂奴", "乌尔坦德", "诺克裘拉", "伊欧", "杨界", "奇洛伊卡", "哥莱亚斯", "艾丝梅拉尔达", "迪托利希", "法毕欧", "米迦艾拉"],
             f"#next 应按距下次必须行动等级升序 → 当前等级升序排列，实际: {next_rows}",
         )
+        nut_row = next(r for r in next_rows if r["name"] == "努蒂奴")
+        self.assertEqual(nut_row["levelsToAction"], 0, "努蒂奴 Lv18 飞鸵兵→重装步兵 属当级必须换职，距下次必须行动应为 0")
+        self.assertEqual(nut_row["group"], "immediate", "必须换职应把努蒂奴归入必须立刻停下组")
+        ut_row = next(r for r in next_rows if r["name"] == "乌尔坦德")
+        self.assertEqual(ut_row["levelsToAction"], 0, "乌尔坦德 Lv20 牧师→诅咒师 属当级必须换职，距下次必须行动应为 0")
+        self.assertEqual(ut_row["group"], "immediate", "必须换职应把乌尔坦德归入必须立刻停下组")
         yokai_row = next(r for r in next_rows if r["name"] == "杨界")
-        self.assertEqual(yokai_row["levelsToAction"], 0, "杨界 Lv25 重装步兵→牧师 属当级必须换职，距下次必须行动应为 0")
-        self.assertEqual(yokai_row["group"], "immediate", "必须换职应把杨界归入必须立刻停下组")
+        self.assertEqual(yokai_row["levelsToAction"], 1, "shot_1222 杨界已切回牧师，先升 1 级到 Lv26 再切重装步兵")
+        self.assertEqual(yokai_row["group"], "direct")
         io_row = next(r for r in next_rows if r["name"] == "伊欧")
         self.assertEqual(io_row["levelsToAction"], 1, "伊欧 Lv24 轻骑兵应先升 1 级到 Lv25 再考战车兵（防 h3- 历史错位回归）")
         self.assertEqual(io_row["group"], "direct")
@@ -1132,9 +1142,10 @@ class TestBrowserE2E(unittest.TestCase):
         michaela_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="米迦艾拉"]').split())
         self.assertIn("必须 · 转职 士兵 → 斗士", michaela_tr_txt, "米迦艾拉 Lv28 士兵→斗士 应明确标注必须转职")
         self.assertIn("+速", michaela_tr_txt)
-        yokai_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="杨界"]').split())
-        self.assertIn("必须 · 转职 重装步兵 → 牧师", yokai_tr_txt, "杨界 Lv25 重装步兵→牧师 应明确标注必须转职")
-        self.assertIn("+魔", yokai_tr_txt)
+        nut_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="努蒂奴"]').split())
+        self.assertIn("必须 · 转职 飞鸵兵 → 重装步兵", nut_tr_txt, "努蒂奴 Lv18 飞鸵兵→重装步兵 应明确标注必须转职")
+        ut_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="乌尔坦德"]').split())
+        self.assertIn("必须 · 转职 牧师 → 诅咒师", ut_tr_txt, "乌尔坦德 Lv20 牧师→诅咒师 应明确标注必须转职")
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
         rm_meta = self.route_data["rulesMeta"]
         inv_map = rm_meta["examPassInventory"]
@@ -1212,13 +1223,18 @@ class TestBrowserE2E(unittest.TestCase):
         for item in adv_audit["items"]:
             self.assertGreaterEqual(item["contrast"], 4.5, f"上级职业色标对比度不足 4.5:1: {item}")
         self.assertNotEqual(adv_audit["paladin"]["color"], tier_audit["byTier"]["中级"]["color"])
-        # 验证迪托利希 Lv35→45 未来上级转职全景优化默认展开、展示 17 上级职业收益与 <20% 偷考乱数高亮
+        # 验证迪托利希 Lv35→45 未来上级转职全景优化默认展开、清晰区分迪线第 1 部 1+10 可用 vs 6 须他线/救世篇，并高亮 <20% 偷考乱数
         fa_box = page.locator('[data-future-adv="迪托利希"]')
         self.assertEqual(fa_box.count(), 1, "#l45 应为迪托利希默认渲染 Lv35→45 未来上级转职优化面板")
         fa_txt = fa_box.inner_text()
-        for kw in ("舞者", "巨型重甲兵", "勇士", "游侠", "卫士", "刀剑将领", "19.45%", "19.47%"):
+        for kw in ("迪托利希篇（第 1 条线 · 第 1 部）", "已解锁 1 个（卫士）", "迪线第1部可开 10 个", "须他线/救世篇 6 个", "迪线第 1 部 · 双上级职业组合优选", "舞者", "巨型重甲兵", "勇士", "游侠", "卫士", "刀剑将领", "19.45%", "19.47%"):
             self.assertIn(kw, fa_txt, f"迪托利希 futureAdv 面板缺少关键内容: {kw}")
-        self.assertEqual(fa_box.locator(".l45-adv-tbl").first.locator("tbody tr").count(), 17, "迪托利希 futureAdv 应列出全部 17 个上级职业对比")
+        adv_tbl0 = fa_box.locator(".l45-adv-tbl").first
+        self.assertEqual(adv_tbl0.locator("tbody tr[data-avail]").count(), 17, "迪托利希 futureAdv 应列出全部 17 个上级职业对比")
+        self.assertEqual(adv_tbl0.locator('tbody tr[data-avail="unlocked"]').count(), 1, "已解锁上级应为 1 个（卫士）")
+        self.assertEqual(adv_tbl0.locator('tbody tr[data-avail="part1_dietrich"]').count(), 10, "迪线第 1 部可开上级应为 10 个")
+        self.assertEqual(adv_tbl0.locator('tbody tr[data-avail="later_route"]').count(), 6, "须他线/救世篇上级应为 6 个")
+        self.assertEqual(fa_box.locator('[data-part1-pairs="1"]').count(), 1, "应单独展示迪线第 1 部双上级优选表")
         self.assertGreaterEqual(fa_box.locator('[data-low-exam-roll="1"]').count(), 2, "#l45 应高亮迪托利希 <20% 低转职乱数")
 
         # 验证 #long（长线观星）：按真实当前职业成长率推演（去除虚构 +15%），并可实时切换基准职业且保持卡片展开
