@@ -815,6 +815,10 @@
         baseLvLabel = `Lv${base.snapLv} 快照`;
         baseNote = `快照裸能力（手动登记当前为 Lv${base.ciLv}；不含职业补正与▲）`;
       }
+      const dsr = RM.dynamicStrWeightRule;
+      const dsrHint = (dsr && dsr.enabled !== false)
+        ? `；力÷${dsr.modBase ?? 10} 余 ${(dsr.remainders || [7, 8, 9]).join("/")} 且未来 ${dsr.lookaheadLevels ?? 5} 级正常难达整${dsr.modBase ?? 10}阈值时，该级力权重→${dsr.forcedWeight ?? 5}`
+        : "";
       const metaTbody = `<tbody class="step-meta">
         <tr class="w">
           <td></td>
@@ -824,7 +828,7 @@
           ${ST.map((_, i) => `<td class="n">${wt[i] ?? ""}</td>`).join("")}
           <td></td>
           <td></td>
-          <td class="note c-note hint">体格+1（力达 5 的倍数）额外 +3 分</td>
+          <td class="note c-note hint">体格+1（力达 5 的倍数）额外 +3 分${U.esc(dsrHint)}</td>
         </tr>
         ${base.vec ? `<tr class="step-base">
           <td></td>
@@ -840,7 +844,7 @@
 
       // 4) 逐级 tbody（每步一个 tbody[data-key]，展开按钮置于左侧固定列，横向空间高效分配且零重排）
       const stepTbodies = mx.stepRows.map(item => {
-        const { row, s, r, isRecord, isExam, exCls, isOrigExam, rateObj, rollVal, isLowExamRoll, floorList, floorPts, floorScore, vec, buildBonus, altGroups, altRows, ownedAltCount, needAltCount, bestOtherOwned, bestOtherUnowned, opp, passExams, failTargets } = item;
+        const { row, s, r, isRecord, isExam, exCls, isOrigExam, rateObj, rollVal, isLowExamRoll, dynStr, floorList, floorPts, floorScore, vec, buildBonus, altGroups, altRows, ownedAltCount, needAltCount, bestOtherOwned, bestOtherUnowned, opp, passExams, failTargets } = item;
         const isMod = row.choice !== RL.recOf(s);
         const origName = s.exam ? (s.cls ? `考 ${s.cls}` : "跳过") : s.cls;
         const isTogglingDone = pc && pc.kind === "toggle-done" && pc.slug === sl && pc.key === s.key;
@@ -901,6 +905,12 @@
           const hints = [];
           if (isLowExamRoll) hints.push(fmtLowRollBadge(rollVal));
           if (buildBonus > 0) hints.push(`<span class="tag ok">体格+1（+${buildBonus}分）</span>`);
+          if (dynStr && dynStr.active) {
+            const dynLbl = dynStr.baseWeight !== dynStr.weight
+              ? `力权重 ${dynStr.baseWeight}→${dynStr.weight}`
+              : `力权重锁 ${dynStr.weight}`;
+            hints.push(`<span class="tag warn" data-dyn-str="${dynStr.weight}" title="${U.esc(dynStr.note || "")}">${U.esc(dynLbl)}</span>`);
+          }
           if (bestOtherUnowned) {
             hints.push(`<span class="mx-pill up-pill">未考更优：${U.esc(bestOtherUnowned.need[0])} ${U.sgn(bestOtherUnowned.dScore)}分</span>`);
           }
@@ -1958,9 +1968,14 @@
       const maxLvTxt = RM.horizonMaxLevel ? `min(Lv${RM.horizonMaxLevel}, max(Lv35, 当前+15))` : "max(Lv35, 当前+15)";
       const stopTxt = RM.stopOnBadAtOrAfter ? `；Lv${RM.stopOnBadAtOrAfter} 及以后遇到很差的乱数时，假定留作上级职业转职并停止后续规划` : "";
       const p0GoldTxt = RM.p0IgnoreGold ? " P0 角色不计手形金币成本，预设选数值最高的方案。" : "";
+      const dsrMeta = RM.dynamicStrWeightRule;
+      const dynStrNoteItem = (dsrMeta && dsrMeta.enabled !== false)
+        ? `<b>动态力量权重</b>（所有人逐级动态计算）：当角色当前力量 ÷ ${dsrMeta.modBase ?? 10} 的余数为 ${(dsrMeta.remainders || [7, 8, 9]).join(" / ")}，且未来 ${dsrMeta.lookaheadLevels ?? 5} 级内正常升级无法达到下一个 ${dsrMeta.modBase ?? 10} 的整数倍体格阈值时，该角色在该级的力量权重恒为 <b>${dsrMeta.forcedWeight ?? 5}</b>（且锁定为 ${dsrMeta.forcedWeight ?? 5}，不被均衡微调下调）。`
+        : null;
       const planNotes = notesBox([
         N_PTS,
         "<b>体格阈值</b>（所有人）：力量每涨到 5 的倍数，体格 +1，那一级额外 +3 分，已算进加权分和路线选择。",
+        ...(dynStrNoteItem ? [dynStrNoteItem] : []),
         `<b>跳过条件与优先级</b>：${skipDesc}${tierDesc}${RM.requireMidRule ? " 每人都要考进一个中级职业（已有中级的算满足）。" : ""}${p0GoldTxt}`,
         `<b>判定值与成功率</b>：判定值低于游戏显示成功率才过。估计成功率按 ${shotLabel} 的技能与拟合公式计算。`,
         `<b>均衡加点</b>：仅在权重为 4 或 5 的能力之间微调，且调整后权重锁定在 [4, 5] 区间内（不跌破 4、不超 5）；只用来决定同一级选哪个已有职业，跳过与考试时机判定统一使用纯原始整数加权分（含体格加分）。`,

@@ -124,12 +124,12 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(r_es.best.breakdown.skips, 2)
         self.assertEqual(r_es.best.breakdown.net_without_mastery, 201.0)
 
-        # 法毕欧（2026-12-22 实机升至 Lv23 萨满巫师，seed_index 15→16）：后续不再需要额外中级考试
+        # 法毕欧（2026-12-22 实机升至 Lv23 萨满巫师，seed_index 15→16；Lv23 力=8 触发动态力权重 1→5，+4 分）：后续不再需要额外中级考试
         p_fb, t_fb = prepare_goal_first_planner("法毕欧")
         self.assertIn("萨满巫师", p_fb.owned)
         r_fb = plan_two_stage(p_fb, t_fb)
         self.assertEqual(r_fb.best.exam_at, {})
-        self.assertEqual(r_fb.best.breakdown.pure_stat_score, 180)
+        self.assertEqual(r_fb.best.breakdown.pure_stat_score, 184)
 
     def test_equal_level_and_seed_cap_prevents_bad_level_and_cherry_pick_bias(self):
         from modules.route.choice_builder import build_route_proposals
@@ -150,14 +150,14 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
                     f"{pr['name']} {opt['id']} 消耗乱数超上限: {opt['seedsUsed']} > {opt['baselineSeedsUsed']}",
                 )
 
-        # 艾丝梅拉尔达、米迦艾拉、杨界与哥莱亚斯均与基准新旧一致
+        # 艾丝梅拉尔达、米迦艾拉、杨界与哥莱亚斯均与基准新旧一致（杨界 Lv26 力=17 触发动态力权重 3→5，净值 186→188）
         self.assertEqual(by_name["艾丝梅拉尔达"]["status"], "identical")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["status"], "identical")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
         self.assertEqual(by_name["杨界"]["status"], "identical")
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "不考新职业")
-        self.assertEqual(by_name["杨界"]["options"][0]["net"], 186.0)
+        self.assertEqual(by_name["杨界"]["options"][0]["net"], 188.0)
         self.assertEqual(by_name["哥莱亚斯"]["status"], "identical")
         self.assertEqual(by_name["哥莱亚斯"]["options"][0]["title"], "不考新职业")
 

@@ -366,9 +366,10 @@ def p_best_class():
                     have.add(c)
                 continue
             lv = r.level_from
+            have_t = tuple(have)
 
             def val(x):
-                s, g = p.result(r.step, lv, x)
+                s, g = p.score_at(r.step, lv, x, cs, have_t)
                 return s + (p.str_gain_bonus(cs, g) if cs is not None else 0)
             best = max(val(x) for x in have)
             mine = val(r.cls)

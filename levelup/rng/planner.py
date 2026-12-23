@@ -46,6 +46,7 @@ class PlanRow:
     skip_left: int = None     # 跳过之后还剩几个没拿到的初级职业可以拿来跳过
     skip_none: bool = False   # 没有任何初级考试可以拿来跳过
     level_at: int = None      # 考试/跳过发生时的等级
+    str_weight: int = None    # 该步实际生效的动态力量权重
 
 
 @dataclass
@@ -53,6 +54,101 @@ class Plan:
     exams: int
     total: int
     rows: list[PlanRow]
+
+
+DEFAULT_DYNAMIC_STR_WEIGHT_RULE = {
+    "enabled": True,
+    "modBase": 10,
+    "remainders": (7, 8, 9),
+    "lookaheadLevels": 5,
+    "forcedWeight": 5,
+}
+
+
+def compute_dynamic_str_weight(
+    base_str_weight: int,
+    cur_str: int | None,
+    normal_future_str_gains: tuple[int, ...] | list[int] = (),
+    rule: dict | None = None,
+) -> dict:
+    """逐级动态力量权重纯函数方程（2026-12-23 Yizhuo）：
+    若当前力量 cur_str 除以 10 的余数为 7~9（距下一个 10 的整数倍体格阈值差 1~3 点），
+    且未来 5 级正常升级无法达到该 10 的整数倍体格阈值（cur_str + sum(gains[:5]) < next_10），
+    则该角色在该级的力量权重恒为 5（且锁定为 5，不受均衡微调下调）。
+    """
+    cfg = DEFAULT_DYNAMIC_STR_WEIGHT_RULE if rule is None else rule
+    base_w = int(base_str_weight)
+    enabled = bool(cfg.get("enabled", True))
+    mod_base = int(cfg.get("modBase", 10))
+    lookahead = int(cfg.get("lookaheadLevels", 5))
+    forced_w = int(cfg.get("forcedWeight", 5))
+    rems = tuple(int(x) for x in cfg.get("remainders", (7, 8, 9)))
+
+    if not enabled or cur_str is None or mod_base <= 0:
+        return {
+            "weight": base_w,
+            "baseWeight": base_w,
+            "active": False,
+            "locked": False,
+            "remainder": None,
+            "nextThreshold": None,
+            "gainInWindow": None,
+            "projectedStr": None,
+            "lookaheadLevels": lookahead,
+            "note": "",
+        }
+
+    s_val = int(cur_str)
+    rem = s_val % mod_base
+    if rem not in rems:
+        return {
+            "weight": base_w,
+            "baseWeight": base_w,
+            "active": False,
+            "locked": False,
+            "remainder": rem,
+            "nextThreshold": None,
+            "gainInWindow": None,
+            "projectedStr": None,
+            "lookaheadLevels": lookahead,
+            "note": "",
+        }
+
+    next_thr = ((s_val // mod_base) + 1) * mod_base
+    window_gains = tuple(int(x) for x in (normal_future_str_gains or ())[: max(0, lookahead)])
+    gain_sum = sum(window_gains)
+    proj_str = s_val + gain_sum
+    if proj_str >= next_thr:
+        return {
+            "weight": base_w,
+            "baseWeight": base_w,
+            "active": False,
+            "locked": False,
+            "remainder": rem,
+            "nextThreshold": next_thr,
+            "gainInWindow": gain_sum,
+            "projectedStr": proj_str,
+            "lookaheadLevels": lookahead,
+            "note": "",
+        }
+
+    action_txt = f"力权重 {base_w}→{forced_w}" if base_w != forced_w else f"力权重锁定 {forced_w}"
+    note = (
+        f"动态力权重：当前力 {s_val}（÷{mod_base} 余 {rem}），"
+        f"未来 {lookahead} 级正常仅到 {proj_str}<{next_thr}，{action_txt}"
+    )
+    return {
+        "weight": forced_w,
+        "baseWeight": base_w,
+        "active": True,
+        "locked": True,
+        "remainder": rem,
+        "nextThreshold": next_thr,
+        "gainInWindow": gain_sum,
+        "projectedStr": proj_str,
+        "lookaheadLevels": lookahead,
+        "note": note,
+    }
 
 
 def score(gains, weights):
@@ -117,6 +213,7 @@ class Planner:
         self.str_bonus = self.STR_BONUS
         self.str_start = self.stats[1] if self.stats else None
         self.require_mid = False    # 路线里至少要考进一个新的中级职业（Yizhuo 11-06）
+        self.dynamic_str_rule = dict(DEFAULT_DYNAMIC_STR_WEIGHT_RULE)
 
     @property
     def keep_classes(self):
@@ -209,10 +306,151 @@ class Planner:
             return roll < self.UNKNOWN_CAP * 10_000
         return roll < pct * 10_000
 
+    def _parsed_dyn_str_rule(self):
+        cfg = getattr(self, "dynamic_str_rule", None)
+        if cfg is None:
+            cfg = DEFAULT_DYNAMIC_STR_WEIGHT_RULE
+        sig = (
+            bool(cfg.get("enabled", True)),
+            int(cfg.get("modBase", 10)),
+            tuple(int(x) for x in cfg.get("remainders", (7, 8, 9))),
+            int(cfg.get("lookaheadLevels", 5)),
+            int(cfg.get("forcedWeight", 5)),
+        )
+        if self.__dict__.get("_dyn_str_sig") != sig:
+            self._dyn_str_sig = sig
+            self._dyn_str_parsed = (sig[0], sig[1], frozenset(sig[2]), sig[3], sig[4], cfg)
+            self._dyn_str_memo = {}
+            self._norm_fut_str_memo = {}
+        return self._dyn_str_parsed
+
+    def normal_future_str_gains(self, step, lv, cur_str=None, owned=None, lookahead=None) -> tuple[int, ...]:
+        """从 (step, lv) 起连续正常升级 lookahead 级（默认 5 级：step..step+4），
+        按角色原始权重 self.weights + 体格加分 + 同分职业阶级偏好挑选已有最佳职业时，逐级的力量加点元组。"""
+        _, _, _, def_la, _, _ = self._parsed_dyn_str_rule()
+        la = def_la if lookahead is None else int(lookahead)
+        if la <= 0:
+            return ()
+        owned_t = tuple(owned) if owned is not None else tuple(self.owned)
+        if not owned_t:
+            return (0,) * la
+        sb_val = self.str_bonus
+        str_mod5 = (int(cur_str) % 5) if (cur_str is not None and sb_val) else None
+        key = (step, lv, owned_t, str_mod5, la)
+        memo = self.__dict__.setdefault("_norm_fut_str_memo", {})
+        hit = memo.get(key)
+        if hit is not None:
+            return hit
+        tie_map = self._tie_dict()
+        tie_get = tie_map.get
+        tie_fb = self._tie_terms()
+        res = self.result
+        fs = str_mod5
+        gains = []
+        for k in range(la):
+            st_k = step + k
+            lv_k = lv + k
+            best_v = -1e18
+            best_g1 = 0
+            for x in owned_t:
+                sc, g = res(st_k, lv_k, x)
+                g1 = g[1]
+                tx = tie_get(x)
+                if tx is None:
+                    tx = tie_fb(x)
+                v = sc + (sb_val if (fs is not None and g1 and fs + g1 >= 5) else 0) + tx
+                if v > best_v:
+                    best_v = v
+                    best_g1 = g1
+            gains.append(best_g1)
+            if fs is not None and best_g1:
+                fs = (fs + best_g1) % 5
+        out = tuple(gains)
+        memo[key] = out
+        return out
+
+    def dynamic_str_weight_info(self, step, lv, cur_str, owned=None) -> dict:
+        """计算 (step, lv, cur_str, owned) 处的动态力量权重结果字典（非余 7~9 时 O(1) 极速返回）。"""
+        base_w1 = int(self.weights[1])
+        enabled, mod_base, rem_set, lookahead, _, cfg = self._parsed_dyn_str_rule()
+        if not enabled or cur_str is None or mod_base <= 0:
+            return {
+                "weight": base_w1,
+                "baseWeight": base_w1,
+                "active": False,
+                "locked": False,
+                "remainder": None,
+                "nextThreshold": None,
+                "gainInWindow": None,
+                "projectedStr": None,
+                "lookaheadLevels": lookahead,
+                "note": "",
+            }
+        s_val = int(cur_str)
+        rem = s_val % mod_base
+        if rem not in rem_set:
+            return {
+                "weight": base_w1,
+                "baseWeight": base_w1,
+                "active": False,
+                "locked": False,
+                "remainder": rem,
+                "nextThreshold": None,
+                "gainInWindow": None,
+                "projectedStr": None,
+                "lookaheadLevels": lookahead,
+                "note": "",
+            }
+        owned_t = tuple(owned) if owned is not None else tuple(self.owned)
+        key = (step, lv, s_val, owned_t)
+        memo = self.__dict__.setdefault("_dyn_str_memo", {})
+        hit = memo.get(key)
+        if hit is not None:
+            return hit
+        fut_str = self.normal_future_str_gains(step, lv, s_val, owned_t, lookahead=lookahead)
+        info = compute_dynamic_str_weight(base_w1, s_val, fut_str, cfg)
+        memo[key] = info
+        return info
+
+    def weights_at(self, step, lv, cur_str, owned=None) -> tuple[int, ...]:
+        """返回 (step, lv, cur_str, owned) 处生效的 9 维整数能力权重元组。"""
+        info = self.dynamic_str_weight_info(step, lv, cur_str, owned)
+        w1 = info["weight"]
+        if w1 == self.weights[1]:
+            return tuple(self.weights)
+        w = list(self.weights)
+        w[1] = w1
+        return tuple(w)
+
+    def score_at(self, step, level, cls, cur_str=None, owned=None):
+        """返回 (动态加权分, 加点)：当 cur_str 触发动态力量权重规则时自动按力权重=5 计分。"""
+        base_sc, gains = self.result(step, level, cls)
+        if cur_str is None:
+            return base_sc, gains
+        info = self.dynamic_str_weight_info(step, level, cur_str, owned)
+        dw1 = info["weight"] - self.weights[1]
+        if not dw1 or not gains[1]:
+            return base_sc, gains
+        return base_sc + gains[1] * dw1, gains
+
     def ranked(self, step, level, classes):
         """按（真实分 + 偏好分）从高到低排；返回 [(真实分, 职业), ...]。"""
         rows = [(self.result(step, level, c)[0], c) for c in classes]
         # 同分时优先用阶级高的职业（中级 > 初级 > 基础），顺便练兵种精通
+        return sorted(rows, key=lambda x: (-(x[0] + self.prefer.get(x[1], 0)), -_TIER_RANK.get(_TIER.get(x[1], ""), 0), self._tb(x[1])))
+
+    def ranked_at(self, step, level, classes, cur_str=None, owned=None):
+        """按当前步动态力量权重计算的（真实分 + 偏好分）从高到低排；返回 [(真实分, 职业), ...]。"""
+        if cur_str is None:
+            return self.ranked(step, level, classes)
+        info = self.dynamic_str_weight_info(step, level, cur_str, owned)
+        dw1 = info["weight"] - self.weights[1]
+        if not dw1:
+            return self.ranked(step, level, classes)
+        rows = []
+        for c in classes:
+            sc, g = self.result(step, level, c)
+            rows.append((sc + (g[1] * dw1 if g[1] else 0), c))
         return sorted(rows, key=lambda x: (-(x[0] + self.prefer.get(x[1], 0)), -_TIER_RANK.get(_TIER.get(x[1], ""), 0), self._tb(x[1])))
 
     def _tb(self, cls):
@@ -225,41 +463,43 @@ class Planner:
         return self.dp_plan(max_exams)
 
     def dp_plan(self, max_exams: int) -> Plan:
-        m0 = (self.str_start % 5) if self.str_start is not None else None
+        cs0 = self.str_start
 
         @lru_cache(maxsize=None)
-        def go(step, done, extra, exams_left, m, nb=0):
-            """返回 (之后能拿的最高分, 动作列表)。extra = 考到手的新职业；m = 力量 mod 5（体格阈值用）。"""
+        def go(step, done, extra, exams_left, cs, nb=0):
+            """返回 (之后能拿的最高分, 动作列表)。extra = 考到手的新职业；cs = 当前力量（用于体格阈值与动态力量权重）。"""
             if step == self.n_seeds:
                 missing = [c for c in self.required if c not in extra]
                 if self.require_mid and not any(_TIER_RANK.get(_TIER.get(c, ""), 0) >= 2 for c in extra):
                     missing.append("中级")
                 return (0, ()) if not missing else (float("-inf"), ())
             usable = self.owned + extra
+            lv = self.level + done
             fz = getattr(self, "forced", None)
             if fz and step < len(fz):   # 前面几步按给定的动作走（算「按 35 级路线走、之后再最优」用）
                 a, c = fz[step]
                 if a == "升级":
                     if c not in usable:
                         return (float("-inf"), ())
-                    s, g = self.result(step, self.level + done, c)
-                    b = self.str_gain_bonus(m, g) if m is not None else 0
-                    m2 = (m + g[1]) % 5 if m is not None else None
-                    rest, acts = go(step + 1, done + 1, extra, exams_left, m2, nb)
+                    s, g = self.score_at(step, lv, c, cs, usable)
+                    b = self.str_gain_bonus(cs, g) if cs is not None else 0
+                    cs2 = (cs + g[1]) if cs is not None else None
+                    rest, acts = go(step + 1, done + 1, extra, exams_left, cs2, nb)
                     return (s + self.prefer.get(c, 0) + b + rest, (("升级", c),) + acts)
                 if exams_left <= 0:
                     return (float("-inf"), ())
-                new = None if c == "跳过" or not self.exam_ok(step, c, self.level + done) else c
+                new = None if c == "跳过" or not self.exam_ok(step, c, lv) else c
                 nxt = extra if new is None or new in extra else tuple(sorted(extra + (new,)))
-                rest, acts = go(step + 1, done, nxt, exams_left - 1, m, nb + 1)
+                rest, acts = go(step + 1, done, nxt, exams_left - 1, cs, nb + 1)
                 return (rest, (("考试", c),) + acts)
-            # 选项 1：用已有职业升级（考虑体格阈值：力量凑到 5 的倍数有加分，所以不一定只看这一级）
+            # 选项 1：用已有职业升级（考虑体格阈值与动态力量权重）
             best = (float("-inf"), ())
-            for s, cls in self.ranked(step, self.level + done, usable):
-                g = self.result(step, self.level + done, cls)[1]
-                b = self.str_gain_bonus(m, g) if m is not None else 0
-                m2 = (m + g[1]) % 5 if m is not None else None
-                rest, acts = go(step + 1, done + 1, extra, exams_left, m2, nb)
+            rk = self.ranked_at(step, lv, usable, cs, usable)
+            for s, cls in rk:
+                g = self.result(step, lv, cls)[1]
+                b = self.str_gain_bonus(cs, g) if cs is not None else 0
+                cs2 = (cs + g[1]) if cs is not None else None
+                rest, acts = go(step + 1, done + 1, extra, exams_left, cs2, nb)
                 v = s + self.prefer.get(cls, 0) + b + rest
                 if v > best[0]:
                     best = (v, (("升级", cls),) + acts)
@@ -270,11 +510,11 @@ class Planner:
             # 选项 2：考试（考一个新职业，或纯跳过）
             # Yizhuo 11-08（P2）：这一级升级的加权分 ≥ skip_below 时不跳过（纯跳过、或考一个初级职业当跳过都不行）
             sb = getattr(self, "skip_below", None)
-            lv_best = max((s for s, _ in self.ranked(step, self.level + done, usable)), default=0) if sb is not None else None
+            lv_best = max((s for s, _ in rk), default=0) if sb is not None else None
             if exams_left > 0:
                 for new in (None,) + tuple(sorted((c for c in self.exam_options if c not in extra),
                                                   key=lambda c: _TIER_RANK.get(_TIER.get(c, ""), 2))):
-                    if new is not None and not self.exam_ok(step, new, self.level + done):
+                    if new is not None and not self.exam_ok(step, new, lv):
                         continue
                     ac = getattr(self, "adv_cap", None)
                     if ac is not None and new is not None and _TIER_RANK.get(_TIER.get(new, ""), 2) >= 3 and \
@@ -292,7 +532,7 @@ class Planner:
                     if bc is not None and basic and nb >= bc:
                         continue   # 初级/跳过次数固定（算「多转一个中级值多少」用）
                     nxt = extra if new is None else tuple(sorted(extra + (new,)))
-                    rest, acts = go(step + 1, done, nxt, exams_left - 1, m, nb + basic)
+                    rest, acts = go(step + 1, done, nxt, exams_left - 1, cs, nb + basic)
                     # Yizhuo 11-08：同分时，能考过的新职业优先于跳过，而且越早考越好（极小的虚拟分，只破平局）
                     # 同分的几个新职业里先取级别低的（手形便宜、门槛按初级算）
                     if new is not None:
@@ -305,7 +545,7 @@ class Planner:
                         best = (rest, (("考试", new or "跳过"),) + acts)
             return best
 
-        best_score, actions = go(0, 0, (), max_exams, m0)
+        best_score, actions = go(0, 0, (), max_exams, cs0)
         if best_score == float("-inf"):
             return None   # 这个考试次数下满足不了必考条件（必考职业 / 至少一个中级）
         raw_actions = actions
@@ -464,6 +704,8 @@ class Planner:
         rule_or = rule["or"] if rule else False
         default_thr_cache = {}
 
+        dyn_info_fn = self.dynamic_str_weight_info
+
         while step < limit:
             lv = self.level + done
             if step < len(forced):
@@ -471,15 +713,21 @@ class Planner:
                 chosen_sc_g = None
             else:
                 lv_pool = [x for x in owned if x not in no_lv] or owned if no_lv else owned
+                lv_pool_t = tuple(lv_pool)
+                dyn_info = dyn_info_fn(step, lv, cur_str, lv_pool_t)
+                w_str = dyn_info["weight"]
+                str_locked = dyn_info["locked"]
+                dw1 = w_str - w_self[1]
                 if stats is not None:
-                    w, why = bw_fn(tuple(stats))
+                    w, why = bw_fn(tuple(stats), w_str, str_locked)
                 else:
-                    w, why = w_float, ""
+                    w = (w_float[0], float(w_str), *w_float[2:]) if dw1 else w_float
+                    why = ""
                 w0, w1, w2, w3, w4, w5, w6, w7, w8 = w
                 has_str = cur_str is not None and str_bonus
                 str_mod = (cur_str % 5) if has_str else 0
 
-                # 单遍扫描 lv_pool 同时求出均衡最优 best 与原始分最优 raw_best_cls
+                # 单遍扫描 lv_pool 同时求出均衡最优 best 与当前步整数动态权重最优 raw_best_cls
                 best = None
                 best_v = -1e18
                 raw_best_cls = None
@@ -490,8 +738,9 @@ class Planner:
                 raw_sc_map = {} if (why and need_notes) else None
 
                 for x in lv_pool:
-                    sc, g = res(step, lv, x)
+                    base_sc, g = res(step, lv, x)
                     g1 = g[1]
+                    sc = base_sc + (g1 * dw1 if (dw1 and g1) else 0)
                     sb = str_bonus if (has_str and g1 and str_mod + g1 >= 5) else 0
                     tx = tie_get(x)
                     if tx is None:
@@ -515,7 +764,7 @@ class Planner:
 
                 s_skip = raw_best_s
                 if rule:
-                    avg15 = fut_avg(step, lv, tuple(lv_pool), w_self, cur_str)
+                    avg15 = fut_avg(step, lv, lv_pool_t, w_self, cur_str)
                     c1 = s_skip <= rule_cap
                     c2 = s_skip <= avg15 * rule_pct_mul + 1e-6
                     want_skip = (c1 or c2) if rule_or else (c1 and c2)
@@ -561,7 +810,10 @@ class Planner:
                         "s": int(s_skip), "raw_s": int(s_skip), "best_cls": raw_best_cls,
                         "gains": gains_skip, "bal_why": "",
                         "want_skip": want_skip, "keep": keep, "pick": pick,
+                        "str_w": w_str,
                     }
+                    if dyn_info["active"]:
+                        r_entry["dyn_str"] = dyn_info["note"]
                     if rule:
                         r_entry["avg15"] = round(avg15, 2)
                         r_entry["c1"] = c1
@@ -602,7 +854,7 @@ class Planner:
                 if chosen_sc_g is not None:
                     sc, g, sb = chosen_sc_g
                 else:
-                    sc, g = res(step, lv, c)
+                    sc, g = self.score_at(step, lv, c, cur_str, tuple(owned))
                     sb = str_bonus if (cur_str is not None and str_bonus and g[1] and (cur_str % 5) + g[1] >= 5) else 0
                 total += sc + sb
                 if stats is not None:
@@ -726,6 +978,7 @@ class Planner:
         *,
         level_cls=None,
         candidates=None,
+        cur_str=None,
     ):
         """量化对比同一颗乱数（step, lv）上「转职拿职业保底」与「本步留作升级」的数值差。
 
@@ -742,17 +995,18 @@ class Planner:
         floors = getattr(self, "floors", None) or {}
         owned_set = set(owned or self.owned)
         owned_list = list(owned or self.owned)
+        owned_t = tuple(owned_list)
         if level_cls and level_cls in owned_set:
             lv_cls = level_cls
         elif owned_list:
             lv_cls = max(
                 owned_list,
-                key=lambda c: (self.result(step, lv, c)[0], sum(self.result(step, lv, c)[1])),
+                key=lambda c: (self.score_at(step, lv, c, cur_str, owned_t)[0], sum(self.result(step, lv, c)[1])),
             )
         else:
             lv_cls = None
         if lv_cls is not None:
-            lv_w, lv_g = self.result(step, lv, lv_cls)
+            lv_w, lv_g = self.score_at(step, lv, lv_cls, cur_str, owned_t)
             lv_g = list(lv_g)
             lv_pts = sum(lv_g)
         else:
@@ -816,12 +1070,16 @@ class Planner:
         if not raw or not floors:
             return []
         st, owned, done, out = list(raw), list(self.owned), 0, []
+        cs = self.str_start
         for step, (a, c) in enumerate(acts):
             lv = self.level + done
             lv_cls = c if a == "升级" else None
-            out.append(self.promo_floor_vs_level(step, lv, st, owned, level_cls=lv_cls))
+            out.append(self.promo_floor_vs_level(step, lv, st, owned, level_cls=lv_cls, cur_str=cs))
             if a == "升级":
-                st = [x + y for x, y in zip(st, self.result(step, lv, c)[1])]
+                g = self.result(step, lv, c)[1]
+                st = [x + y for x, y in zip(st, g)]
+                if cs is not None:
+                    cs += g[1]
                 done += 1
             elif c not in (None, "跳过") and c not in owned and self.exam_ok(step, c, lv):
                 owned.append(c)
@@ -1311,40 +1569,56 @@ class Planner:
                 if c in pool and self.exam_ok(r.step, c, lv):
                     pool.remove(c)
 
-    def _balanced_weights_tuple(self, stats_tuple):
-        key = (stats_tuple, tuple(self.weights), self.balance_gap, self.balance_step)
+    def _balanced_weights_tuple(self, stats_tuple, w_str_override=None, lock_str_5=False):
+        eff_w1 = self.weights[1] if w_str_override is None else int(w_str_override)
+        lock_flag = bool(lock_str_5)
+        key = (stats_tuple, tuple(self.weights), eff_w1, lock_flag, self.balance_gap, self.balance_step)
         memo = self.__dict__.setdefault("_bw_memo", {})
         hit = memo.get(key)
         if hit is None:
-            w, why = self._balanced_weights(stats_tuple)
+            w, why = self._balanced_weights(stats_tuple, w_str_override=eff_w1, lock_str_5=lock_flag)
             hit = memo[key] = (tuple(w), why)
         return hit
 
-    def balanced_weights(self, stats):
-        """按当前能力算出调整后的权重和说明。只看能力和权重设置，所以同样的输入记下来（性能，11-26）。"""
-        hit = self._balanced_weights_tuple(tuple(stats) if stats else None)
+    def balanced_weights(self, stats, w_str_override=None, lock_str_5=False):
+        """按当前能力算出调整后的权重和说明。当 lock_str_5=True 时，力量权重锁定为 5.0 绝不因均衡下调。"""
+        hit = self._balanced_weights_tuple(
+            tuple(stats) if stats else None,
+            w_str_override=w_str_override,
+            lock_str_5=lock_str_5,
+        )
         return list(hit[0]), hit[1]
 
-    def _balanced_weights(self, stats):
-        w = [float(x) for x in self.weights]
+    def _balanced_weights(self, stats, w_str_override=None, lock_str_5=False):
+        eff_w1 = self.weights[1] if w_str_override is None else int(w_str_override)
+        step_base = list(self.weights)
+        step_base[1] = eff_w1
+        w = [float(x) for x in step_base]
         if not stats:
             return w, ""
-        # 11-27 Yizhuo：仅在权重为 4 或 5 的属性之间做均衡微调，且调整后权重锁定在 [4, 5] 区间内（不跌破 4、不超过 5）
+        # 11-27 Yizhuo：仅在原始权重为 4 或 5 的核心属性之间做均衡微调，且调整后权重锁定在 [4, 5] 区间内；
+        # 12-23 Yizhuo：若当前步触发动态力量权重规则（lock_str_5=True），力量权重永远锁定为 5，绝不因均衡被扣减。
         group = [i for i in range(9) if self.weights[i] in (4, 5)]
         if len(group) < 2:
+            if lock_str_5:
+                w[1] = float(eff_w1)
             return w, ""
         notes = []
         for i in group:
             for j in group:
                 gap = stats[i] - stats[j]
                 if gap > self.balance_gap:
+                    if lock_str_5 and i == 1:
+                        continue
                     d = min(2.0, (gap - self.balance_gap) * self.balance_step)
                     w[i] -= d / 2
                     w[j] += d / 2
                     notes.append(f"{STATS[i]}{stats[i]} 比 {STATS[j]}{stats[j]} 高 {gap}")
         for i in group:
             w[i] = max(4.0, min(5.0, w[i]))
-        if not any(abs(w[i] - self.weights[i]) > 1e-9 for i in group):
+        if lock_str_5:
+            w[1] = float(eff_w1)
+        if not any(abs(w[i] - step_base[i]) > 1e-9 for i in group):
             return w, ""
         return w, "；".join(notes)
 
@@ -1353,6 +1627,7 @@ class Planner:
         if not self.stats:
             return actions, {}
         stats, usable, out, notes = list(self.stats), list(self.owned), [], {}
+        cur_str = self.str_start
         done = 0
         for step, (act, cls) in enumerate(actions):
             if act != "升级":
@@ -1361,7 +1636,10 @@ class Planner:
                 out.append((act, cls))
                 continue
             lv = self.level + done
-            w, why = self.balanced_weights(stats)
+            usable_t = tuple(usable)
+            dyn_info = self.dynamic_str_weight_info(step, lv, cur_str, usable_t)
+            step_w = self.weights_at(step, lv, cur_str, usable_t)
+            w, why = self.balanced_weights(stats, w_str_override=dyn_info["weight"], lock_str_5=dyn_info["locked"])
             def bal(c):
                 g = self.result(step, lv, c)[1]
                 return sum(a * b for a, b in zip(g, w)) + self.prefer.get(c, 0)
@@ -1371,7 +1649,7 @@ class Planner:
                 g_cls1 = self.result(step, lv, cls)[1][1]
                 cand = [c for c in usable if self.result(step, lv, c)[1][1] == g_cls1] or usable
             pick = max(cand, key=lambda c: (round(bal(c), 9), c == cls, _TIER_RANK.get(_TIER.get(c, ""), 0), -self._tb(c)))
-            boosted = [i for i in range(9) if w[i] > self.weights[i] + 1e-9]
+            boosted = [i for i in range(9) if w[i] > step_w[i] + 1e-9]
             g0_, g1_ = self.result(step, lv, cls)[1], self.result(step, lv, pick)[1]
             if pick != cls and not any(g1_[i] > g0_[i] for i in boosted):
                 pick = cls    # 换了也补不到落后的那项，不换
@@ -1383,30 +1661,39 @@ class Planner:
             else:
                 pick = cls
             out.append((act, pick))
-            stats = [a + b for a, b in zip(stats, self.result(step, lv, pick)[1])]
+            g_pick = self.result(step, lv, pick)[1]
+            stats = [a + b for a, b in zip(stats, g_pick)]
+            if cur_str is not None:
+                cur_str += g_pick[1]
             done += 1
         return out, notes
 
     def _rows(self, actions):
         rows, done, usable = [], 0, list(self.owned)
         cur_str = self.str_start
+        dyn_notes = {}
         for step, (act, cls) in enumerate(actions):
             lv = self.level + done
-            ranked = self.ranked(step, lv, usable)
+            usable_t = tuple(usable)
+            dyn_info = self.dynamic_str_weight_info(step, lv, cur_str, usable_t)
+            ranked = self.ranked_at(step, lv, usable, cur_str, usable_t)
             compare = "  ".join(f"{c}{s}" for s, c in ranked)
             if act == "升级":
-                s, g = self.result(step, lv, cls)
+                s, g = self.score_at(step, lv, cls, cur_str, usable_t)
                 alts = []
                 # 所有候选职业（已有 + 可考）里，有没有涨「不同项」的；没到手的标「需考」
                 everyone = list(dict.fromkeys(usable + list(self.exam_options)))
-                for s2, c2 in self.ranked(step, lv, everyone):
+                for s2, c2 in self.ranked_at(step, lv, everyone, cur_str, usable_t):
                     g2 = self.result(step, lv, c2)[1]
                     gained = [STATS[i] for i in range(9) if g2[i] > g[i]]
                     lost = [STATS[i] for i in range(9) if g2[i] < g[i]]
                     if c2 != cls and gained:      # 至少多涨了一项 → 不是单纯变差
                         alts.append(f"{c2}{'' if c2 in usable else '[需考]'}{s2}（+{' '.join(gained)}" + (f" −{' '.join(lost)}" if lost else "") + "）")
                 row = PlanRow(step, self.seed_at(step), act, cls, lv, list(g), s, compare, "；".join(alts))
+                row.str_weight = dyn_info["weight"]
                 row._best = ranked[0][0]
+                if dyn_info["active"] and dyn_info["note"]:
+                    dyn_notes[step] = dyn_info["note"]
                 if cur_str is not None:
                     row.bonus = self.str_gain_bonus(cur_str, g)
                     if row.bonus:
@@ -1417,7 +1704,9 @@ class Planner:
             else:
                 s, c = ranked[0]
                 g = self.result(step, lv, c)[1]
-                rows.append(PlanRow(step, self.seed_at(step), act, cls, None, list(g), s, compare))
+                row = PlanRow(step, self.seed_at(step), act, cls, None, list(g), s, compare)
+                row.str_weight = dyn_info["weight"]
+                rows.append(row)
                 if cls in self.exam_options:
                     usable.append(cls)
         # 为了体格少拿分的级：这一级不是最高分、但多 1 点力量，让后面某一级力量到 5 的倍数
@@ -1433,6 +1722,10 @@ class Planner:
                                   f"力量到 Lv{self.level + len(ups)} 只有 {end - 1}，拿不到 {end} 的体格 +1（+{self.str_bonus} 分）")
                 else:
                     r.str_note = f"体格：这一级比最高分少 {best - r.score} 分，换 1 点力量，让力量更早到 5 的倍数（体格 +1）"
+        for r in ups:
+            dn = dyn_notes.get(r.step)
+            if dn:
+                r.str_note = f"{r.str_note}；{dn}" if r.str_note else dn
         return rows
 
 

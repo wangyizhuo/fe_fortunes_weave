@@ -10141,8 +10141,8 @@
       "isPart1Dietrich": false,
       "includesRolePrimary": true,
       "endLv": 45,
-      "pts": 41,
-      "total": 152,
+      "pts": 42,
+      "total": 157,
       "strictWins": [
        {
         "step": 3,
@@ -10188,15 +10188,15 @@
         "step": 12,
         "lv": 44,
         "cls": "战象兵",
-        "deltaW": 6,
-        "deltaPts": 2,
-        "diffText": "防+1 魅+1"
+        "deltaW": 11,
+        "deltaPts": 3,
+        "diffText": "力+1 防+1 魅+1"
        }
       ],
       "diffVsOneSkip": {
        "g": [
         0,
-        1,
+        2,
         -1,
         1,
         0,
@@ -10205,9 +10205,9 @@
         1,
         0
        ],
-       "statDiffText": "力+1 魔-1 速+1 防+2 幸+1",
-       "pts": 4,
-       "w": 21,
+       "statDiffText": "力+2 魔-1 速+1 防+2 幸+1",
+       "pts": 5,
+       "w": 26,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -10262,7 +10262,7 @@
       "diffVsNoExam": {
        "g": [
         -1,
-        1,
+        2,
         -1,
         1,
         -1,
@@ -10271,9 +10271,9 @@
         1,
         0
        ],
-       "statDiffText": "HP-1 力+1 魔-1 速+1 技-1 防+2 幸+1",
-       "pts": 2,
-       "w": 13,
+       "statDiffText": "HP-1 力+2 魔-1 速+1 技-1 防+2 幸+1",
+       "pts": 3,
+       "w": 18,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -10381,8 +10381,8 @@
       "isPart1Dietrich": false,
       "includesRolePrimary": false,
       "endLv": 45,
-      "pts": 41,
-      "total": 150,
+      "pts": 42,
+      "total": 155,
       "strictWins": [
        {
         "step": 2,
@@ -10428,15 +10428,15 @@
         "step": 12,
         "lv": 44,
         "cls": "战象兵",
-        "deltaW": 6,
-        "deltaPts": 2,
-        "diffText": "防+1 魅+1"
+        "deltaW": 11,
+        "deltaPts": 3,
+        "diffText": "力+1 防+1 魅+1"
        }
       ],
       "diffVsOneSkip": {
        "g": [
         1,
-        1,
+        2,
         -1,
         1,
         0,
@@ -10445,9 +10445,9 @@
         1,
         0
        ],
-       "statDiffText": "HP+1 力+1 魔-1 速+1 防+1 幸+1",
-       "pts": 4,
-       "w": 19,
+       "statDiffText": "HP+1 力+2 魔-1 速+1 防+1 幸+1",
+       "pts": 5,
+       "w": 24,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -10504,7 +10504,7 @@
       "diffVsNoExam": {
        "g": [
         0,
-        1,
+        2,
         -1,
         1,
         -1,
@@ -10513,9 +10513,9 @@
         1,
         0
        ],
-       "statDiffText": "力+1 魔-1 速+1 技-1 防+1 幸+1",
-       "pts": 2,
-       "w": 11,
+       "statDiffText": "力+2 魔-1 速+1 技-1 防+1 幸+1",
+       "pts": 3,
+       "w": 16,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -10614,238 +10614,6 @@
       }
      },
      {
-      "first": "巨型重甲兵",
-      "firstStep": 1,
-      "firstLv": 35,
-      "firstRoll": 90.21,
-      "second": "舞者",
-      "secondStep": 2,
-      "secondLv": 35,
-      "secondRoll": 93.0,
-      "isPart1Dietrich": false,
-      "includesRolePrimary": true,
-      "endLv": 45,
-      "pts": 39,
-      "total": 147,
-      "strictWins": [
-       {
-        "step": 3,
-        "lv": 35,
-        "cls": "巨型重甲兵",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "防+1"
-       },
-       {
-        "step": 4,
-        "lv": 36,
-        "cls": "巨型重甲兵",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "防+1"
-       },
-       {
-        "step": 6,
-        "lv": 38,
-        "cls": "巨型重甲兵",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "防+1"
-       },
-       {
-        "step": 7,
-        "lv": 39,
-        "cls": "舞者",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 12,
-        "lv": 44,
-        "cls": "巨型重甲兵",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "防+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        -1,
-        0,
-        0,
-        1,
-        0,
-        3,
-        0,
-        0,
-        -1
-       ],
-       "statDiffText": "HP-1 速+1 防+3 魅-1",
-       "pts": 2,
-       "w": 16,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 93.0,
-         "nonLevelLabel": "巨型重甲兵+舞者",
-         "nonLevelLv": 35,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 35,
-         "levelClass": "弓箭手",
-         "levelStats": [
-          "HP",
-          "防",
-          "魅"
-         ],
-         "levelPts": 3,
-         "levelW": 9,
-         "bestOwned": {
-          "pts": 3,
-          "w": 9,
-          "stats": [
-           "HP",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "弓箭手"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 14,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "狙击手",
-           "战象兵"
-          ]
-         },
-         "line": "第 2 颗乱数（巨型重甲兵+舞者 Lv35 考 舞者，判定 93.0%）：1跳不转上级 Lv35 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -2,
-        0,
-        0,
-        1,
-        -1,
-        3,
-        0,
-        0,
-        -1
-       ],
-       "statDiffText": "HP-2 速+1 技-1 防+3 魅-1",
-       "pts": 0,
-       "w": 8,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 1,
-         "roll": 90.21,
-         "nonLevelLabel": "巨型重甲兵+舞者",
-         "nonLevelLv": 35,
-         "nonLevelAction": "考 巨型重甲兵",
-         "levelLabel": "0考不转上级",
-         "levelLv": 35,
-         "levelClass": "斗士",
-         "levelStats": [
-          "HP",
-          "技"
-         ],
-         "levelPts": 2,
-         "levelW": 8,
-         "bestOwned": {
-          "pts": 2,
-          "w": 8,
-          "stats": [
-           "HP",
-           "技"
-          ],
-          "classes": [
-           "斗士",
-           "士兵",
-           "平民",
-           "弓箭手"
-          ]
-         },
-         "bestAll": {
-          "pts": 3,
-          "w": 13,
-          "stats": [
-           "HP",
-           "速",
-           "技"
-          ],
-          "classes": [
-           "舞者"
-          ]
-         },
-         "line": "第 1 颗乱数（巨型重甲兵+舞者 Lv35 考 巨型重甲兵，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
-        },
-        {
-         "step": 2,
-         "roll": 93.0,
-         "nonLevelLabel": "巨型重甲兵+舞者",
-         "nonLevelLv": 35,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "0考不转上级",
-         "levelLv": 36,
-         "levelClass": "弓箭手",
-         "levelStats": [
-          "HP",
-          "防",
-          "魅"
-         ],
-         "levelPts": 3,
-         "levelW": 9,
-         "bestOwned": {
-          "pts": 3,
-          "w": 9,
-          "stats": [
-           "HP",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "弓箭手"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 14,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "狙击手",
-           "战象兵"
-          ]
-         },
-         "line": "第 2 颗乱数（巨型重甲兵+舞者 Lv35 考 舞者，判定 93.0%）：0考不转上级 Lv36 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
-        }
-       ]
-      }
-     },
-     {
       "first": "战象兵",
       "firstStep": 1,
       "firstLv": 35,
@@ -10857,8 +10625,8 @@
       "isPart1Dietrich": false,
       "includesRolePrimary": false,
       "endLv": 45,
-      "pts": 42,
-      "total": 146,
+      "pts": 43,
+      "total": 151,
       "strictWins": [
        {
         "step": 3,
@@ -10904,15 +10672,15 @@
         "step": 12,
         "lv": 44,
         "cls": "战象兵",
-        "deltaW": 6,
-        "deltaPts": 2,
-        "diffText": "防+1 魅+1"
+        "deltaW": 11,
+        "deltaPts": 3,
+        "diffText": "力+1 防+1 魅+1"
        }
       ],
       "diffVsOneSkip": {
        "g": [
         0,
-        1,
+        2,
         1,
         1,
         0,
@@ -10921,9 +10689,9 @@
         1,
         0
        ],
-       "statDiffText": "力+1 魔+1 速+1 魔防+1 幸+1",
-       "pts": 5,
-       "w": 15,
+       "statDiffText": "力+2 魔+1 速+1 魔防+1 幸+1",
+       "pts": 6,
+       "w": 20,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -10978,7 +10746,7 @@
       "diffVsNoExam": {
        "g": [
         -1,
-        1,
+        2,
         1,
         1,
         -1,
@@ -10987,9 +10755,9 @@
         1,
         0
        ],
-       "statDiffText": "HP-1 力+1 魔+1 速+1 技-1 魔防+1 幸+1",
-       "pts": 3,
-       "w": 7,
+       "statDiffText": "HP-1 力+2 魔+1 速+1 技-1 魔防+1 幸+1",
+       "pts": 4,
+       "w": 12,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -11097,8 +10865,8 @@
       "isPart1Dietrich": false,
       "includesRolePrimary": false,
       "endLv": 45,
-      "pts": 42,
-      "total": 146,
+      "pts": 43,
+      "total": 151,
       "strictWins": [
        {
         "step": 3,
@@ -11144,15 +10912,15 @@
         "step": 12,
         "lv": 44,
         "cls": "战象兵",
-        "deltaW": 6,
-        "deltaPts": 2,
-        "diffText": "防+1 魅+1"
+        "deltaW": 11,
+        "deltaPts": 3,
+        "diffText": "力+1 防+1 魅+1"
        }
       ],
       "diffVsOneSkip": {
        "g": [
         0,
-        1,
+        2,
         1,
         1,
         0,
@@ -11161,9 +10929,9 @@
         1,
         0
        ],
-       "statDiffText": "力+1 魔+1 速+1 魔防+1 幸+1",
-       "pts": 5,
-       "w": 15,
+       "statDiffText": "力+2 魔+1 速+1 魔防+1 幸+1",
+       "pts": 6,
+       "w": 20,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -11218,7 +10986,7 @@
       "diffVsNoExam": {
        "g": [
         -1,
-        1,
+        2,
         1,
         1,
         -1,
@@ -11227,9 +10995,9 @@
         1,
         0
        ],
-       "statDiffText": "HP-1 力+1 魔+1 速+1 技-1 魔防+1 幸+1",
-       "pts": 3,
-       "w": 7,
+       "statDiffText": "HP-1 力+2 魔+1 速+1 技-1 魔防+1 幸+1",
+       "pts": 4,
+       "w": 12,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -11337,8 +11105,8 @@
       "isPart1Dietrich": false,
       "includesRolePrimary": false,
       "endLv": 45,
-      "pts": 42,
-      "total": 146,
+      "pts": 43,
+      "total": 151,
       "strictWins": [
        {
         "step": 3,
@@ -11384,15 +11152,15 @@
         "step": 12,
         "lv": 44,
         "cls": "战象兵",
-        "deltaW": 6,
-        "deltaPts": 2,
-        "diffText": "防+1 魅+1"
+        "deltaW": 11,
+        "deltaPts": 3,
+        "diffText": "力+1 防+1 魅+1"
        }
       ],
       "diffVsOneSkip": {
        "g": [
         0,
-        1,
+        2,
         1,
         1,
         0,
@@ -11401,9 +11169,9 @@
         1,
         0
        ],
-       "statDiffText": "力+1 魔+1 速+1 魔防+1 幸+1",
-       "pts": 5,
-       "w": 15,
+       "statDiffText": "力+2 魔+1 速+1 魔防+1 幸+1",
+       "pts": 6,
+       "w": 20,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -11458,7 +11226,7 @@
       "diffVsNoExam": {
        "g": [
         -1,
-        1,
+        2,
         1,
         1,
         -1,
@@ -11467,9 +11235,9 @@
         1,
         0
        ],
-       "statDiffText": "HP-1 力+1 魔+1 速+1 技-1 魔防+1 幸+1",
-       "pts": 3,
-       "w": 7,
+       "statDiffText": "HP-1 力+2 魔+1 速+1 技-1 魔防+1 幸+1",
+       "pts": 4,
+       "w": 12,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -11561,6 +11329,270 @@
           ]
          },
          "line": "第 2 颗乱数（战象兵+游唱诗人 Lv35 考 游唱诗人，判定 93.0%）：0考不转上级 Lv36 用 弓箭手 升级涨 HP 防 魅（3点/9分）；已有最佳 弓箭手（3点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "战象兵",
+      "firstStep": 1,
+      "firstLv": 35,
+      "firstRoll": 90.21,
+      "second": "勇士",
+      "secondStep": 9,
+      "secondLv": 42,
+      "secondRoll": 5.04,
+      "isPart1Dietrich": false,
+      "includesRolePrimary": true,
+      "endLv": 45,
+      "pts": 42,
+      "total": 151,
+      "strictWins": [
+       {
+        "step": 2,
+        "lv": 35,
+        "cls": "战象兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 4,
+        "lv": 37,
+        "cls": "战象兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "防+1"
+       },
+       {
+        "step": 5,
+        "lv": 38,
+        "cls": "战象兵",
+        "deltaW": 4,
+        "deltaPts": 1,
+        "diffText": "HP+1 力+1 魔-1 速+1 技-1 防-1 幸+1"
+       },
+       {
+        "step": 11,
+        "lv": 43,
+        "cls": "战象兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "战象兵",
+        "deltaW": 11,
+        "deltaPts": 3,
+        "diffText": "力+1 防+1 魅+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        1,
+        1,
+        -1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ],
+       "statDiffText": "HP+1 力+1 魔-1 速+1 技+1 幸+1 魅+1",
+       "pts": 5,
+       "w": 20,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 9,
+         "roll": 5.04,
+         "nonLevelLabel": "战象兵+勇士",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 42,
+         "levelClass": "斗士",
+         "levelStats": [
+          "力",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 13,
+         "bestOwned": {
+          "pts": 2,
+          "w": 10,
+          "stats": [
+           "力",
+           "防"
+          ],
+          "classes": [
+           "斗士",
+           "士兵",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 2,
+          "w": 10,
+          "stats": [
+           "力",
+           "防"
+          ],
+          "classes": [
+           "斗士",
+           "士兵",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 9 颗乱数（战象兵+勇士 Lv42 考 勇士，判定 5.04%）：1跳不转上级 Lv42 用 斗士 升级涨 力 防（2点/13分）；已有最佳 斗士/士兵/平民/弓箭手（2点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        0,
+        1,
+        -1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1
+       ],
+       "statDiffText": "力+1 魔-1 速+1 幸+1 魅+1",
+       "pts": 3,
+       "w": 12,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 90.21,
+         "nonLevelLabel": "战象兵+勇士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 35,
+         "levelClass": "斗士",
+         "levelStats": [
+          "HP",
+          "技"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "技"
+          ],
+          "classes": [
+           "斗士",
+           "士兵",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 13,
+          "stats": [
+           "HP",
+           "速",
+           "技"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 1 颗乱数（战象兵+勇士 Lv35 考 战象兵，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+        },
+        {
+         "step": 9,
+         "roll": 5.04,
+         "nonLevelLabel": "战象兵+勇士",
+         "nonLevelLv": 42,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 43,
+         "levelClass": "斗士",
+         "levelStats": [
+          "力",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 13,
+         "bestOwned": {
+          "pts": 2,
+          "w": 10,
+          "stats": [
+           "力",
+           "防"
+          ],
+          "classes": [
+           "斗士",
+           "士兵",
+           "平民",
+           "弓箭手"
+          ]
+         },
+         "bestAll": {
+          "pts": 2,
+          "w": 10,
+          "stats": [
+           "力",
+           "防"
+          ],
+          "classes": [
+           "斗士",
+           "士兵",
+           "平民",
+           "弓箭手",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 9 颗乱数（战象兵+勇士 Lv42 考 勇士，判定 5.04%）：0考不转上级 Lv43 用 斗士 升级涨 力 防（2点/13分）；已有最佳 斗士/士兵/平民/弓箭手（2点/10分）"
         }
        ]
       }

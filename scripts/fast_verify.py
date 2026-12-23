@@ -117,12 +117,15 @@ def build_verify_plan(
                 e2e_methods = all_m
         return {"mode": mode, "classification": classification, "fastJobs": fast_jobs, "e2eMethods": e2e_methods}
 
-    # fast 或 all 模式
+    # fast 或 all 模式（自动覆盖 tests/ 下全部非浏览器 Python 单元测试模块）
+    from scripts.classify_changes import discover_unit_test_modules
+
     fast_jobs = [
         {"id": "js_tests", "phase": "verify", "nature": "verify_unit", "module": "web_core", "cmd": ["node", "--test", *js_files]},
-        {"id": "tests.test_modules", "phase": "verify", "nature": "verify_unit", "module": "test_modules", "cmd": [sys.executable, "-m", "unittest", "tests.test_modules"]},
-        {"id": "tests.test_logic_integrity", "phase": "verify", "nature": "verify_unit", "module": "test_logic_integrity", "cmd": [sys.executable, "-m", "unittest", "tests.test_logic_integrity"]},
-        {"id": "tests.test_two_stage_planner", "phase": "verify", "nature": "verify_unit", "module": "test_two_stage_planner", "cmd": [sys.executable, "-m", "unittest", "tests.test_two_stage_planner"]},
+        *[
+            {"id": mod, "phase": "verify", "nature": "verify_unit", "module": mod.split(".")[-1], "cmd": [sys.executable, "-m", "unittest", mod]}
+            for mod in discover_unit_test_modules()
+        ],
         {"id": "checks_full", "phase": "verify", "nature": "verify_check", "module": "checks", "cmd": [sys.executable, "levelup/rng/checks.py"]},
     ]
     if mode == "all":

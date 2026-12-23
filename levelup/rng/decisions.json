@@ -608,5 +608,11 @@
   "scope": "伊欧重装+骑兵/魔防转职/战车兵涨数据规划与全站版本更新日志（Changelog）+ 离线更新版本提示",
   "rule": "① 更新 config/route_config.json advRolePlan['伊欧'] 与 config/growth_audit_config.json：明确伊欧未来终极路线含「重装+骑兵」双兵种线（上级铁甲骑兵 1 段重装术 E→E+、最上级英勇骑士 2 段重装术 E→D + 1 段枪术 B+→A，补充英勇骑士至 laterIdeal），针对重装骑兵魔防短板在迪线第 1 部明确两条互补打法——「为补魔防转职」0 训卫士（已解锁·面板魔防+4·40%魔防成长）或 0 训荣光骑士（名声 8·骑兵圣盾·40%魔防成长，Lv39 烂种子白嫖 47 点/168 分、vs 1 跳纯赚魔防+1/+5 分），或「用战车兵涨数据」吃满罗西南亲密 Lv4 双倍加成（总有效成长 465% 碾压全上级/最上级，0 考 Lv46 拿 48 点/172 分）；同步修复 rng_cache.py 将 advRolePlan 纳入单角色指纹键；② 全站新增 #changelog 版本更新日志与离线更新版本对比提示（build_site.py 生成 out/data/changelog.json 与 manifest 摘要并纳入 sw-assets.js 离线预缓存；每次点击「立即更新离线缓存」或「立即切换新版」后均明确告知 v旧 → v新 版本变化明细并记录本机更新历史）。",
   "where": "modules/changelog/service.py#build_changelog_data"
+ },
+ {
+  "date": "2026-12-23",
+  "scope": "全部",
+  "rule": "将全员每级的力量权重升级为动态方程（config/route_config.json dynamicStrWeightRule）：若任意角色在某级的当前力量除以 10 的余数为 7~9（距下一个 10 的整数倍体格阈值差 1~3 点），且未来 5 级内正常升级无法达到该 10 的整数倍体格阈值（cur_str + 未来 5 级正常升级力增量 < next_10），则该角色在该级的力量权重永远为 5（既把基础力权重 <5 的角色提升至 5，也锁定力权重为 5.0 绝不被均衡加点下调；一旦未来 5 级正常可达或力量已跨过 10 的倍数则自动恢复原权重），并重算全员路线。",
+  "where": "levelup/rng/planner.py#compute_dynamic_str_weight"
  }
 ]

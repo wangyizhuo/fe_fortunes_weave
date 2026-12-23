@@ -25,6 +25,7 @@ class RouteConfig:
     magic_min_weight: int
     min_exam_gain: float
     p2_skip_below: int
+    dynamic_str_weight_rule: dict[str, Any]
     order: list[str]
     p0: set[str]
     p2: set[str]
@@ -127,6 +128,18 @@ def load_route_config(path: str | Path = DEFAULT_ROUTE_CONFIG) -> RouteConfig:
         magic_min_weight=raw["magicMinWeight"],
         min_exam_gain=float(raw["minExamGain"]),
         p2_skip_below=int(raw["p2SkipBelow"]),
+        dynamic_str_weight_rule=dict(
+            raw.get(
+                "dynamicStrWeightRule",
+                {
+                    "enabled": True,
+                    "modBase": 10,
+                    "remainders": [7, 8, 9],
+                    "lookaheadLevels": 5,
+                    "forcedWeight": 5,
+                },
+            )
+        ),
         order=list(raw["order"]),
         p0=set(raw["tiers"]["P0"]),
         p2=set(raw["tiers"]["P2"]),

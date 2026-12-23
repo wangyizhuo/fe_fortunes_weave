@@ -403,7 +403,7 @@
    "from": 18,
    "to": 35,
    "乱数": 18,
-   "加权分": 213,
+   "加权分": 214,
    "点数": 65,
    "各项": {
     "HP": 13,
@@ -416,7 +416,7 @@
     "幸": 9,
     "魅": 3
    },
-   "净值": 201.0,
+   "净值": 202.0,
    "手形金币": 500,
    "训练段": 0,
    "保底分": 0,
@@ -424,7 +424,7 @@
   },
   "到Lv45": {
    "from": 18,
-   "total": 342,
+   "total": 344,
    "pts": 108,
    "add": [
     18,
@@ -479,7 +479,7 @@
       "力",
       "幸"
      ],
-     "score": 8,
+     "score": 9,
      "roll": 43.7
     },
     {
@@ -711,7 +711,7 @@
       "力",
       "速"
      ],
-     "score": 11,
+     "score": 12,
      "roll": 17.95
     },
     {
@@ -767,14 +767,14 @@
    ],
    "adv": null,
    "exams": 2,
-   "net": 318.0,
+   "net": 320.0,
    "advOptions": [],
    "requiredAdv": [],
    "requiredAdvTrain": {},
    "follow": {
-    "total": 330,
+    "total": 332,
     "pts": 102,
-    "net": 310.8,
+    "net": 312.8,
     "exams": 2,
     "steps": [
      {
@@ -818,7 +818,7 @@
        "力",
        "幸"
       ],
-      "score": 8,
+      "score": 9,
       "roll": 43.7
      },
      {
@@ -1045,7 +1045,7 @@
        "力",
        "速"
       ],
-      "score": 11,
+      "score": 12,
       "roll": 17.95
      },
      {
@@ -1113,7 +1113,7 @@
    ],
    "loss": 7.2,
    "plan35": {
-    "total": 213
+    "total": 214
    },
    "futureAdv": {
     "fromLv": 35,
@@ -2216,8 +2216,8 @@
       "endLv": 46,
       "seeds": 11,
       "pts": 44,
-      "total": 142,
-      "wStat": 136,
+      "total": 143,
+      "wStat": 137,
       "tg": 6,
       "g": [
        6,
@@ -2238,8 +2238,8 @@
       "skipLv": 37,
       "skipRoll": 48.63,
       "pts": 42,
-      "total": 138,
-      "wStat": 132,
+      "total": 139,
+      "wStat": 133,
       "tg": 6,
       "g": [
        5,
@@ -2396,7 +2396,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 43,
-       "total": 143,
+       "total": 144,
        "strictWins": [
         {
          "step": 5,
@@ -2502,7 +2502,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 43,
-       "total": 143,
+       "total": 144,
        "strictWins": [
         {
          "step": 5,
@@ -2670,7 +2670,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -2767,7 +2767,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -2921,7 +2921,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -3018,7 +3018,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -3178,7 +3178,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 43,
-       "total": 143,
+       "total": 144,
        "strictWins": [
         {
          "step": 5,
@@ -3284,7 +3284,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 43,
-       "total": 143,
+       "total": 144,
        "strictWins": [
         {
          "step": 5,
@@ -3455,7 +3455,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 43,
-       "total": 140,
+       "total": 141,
        "strictWins": [
         {
          "step": 9,
@@ -3561,7 +3561,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 43,
-       "total": 140,
+       "total": 141,
        "strictWins": [
         {
          "step": 9,
@@ -3727,7 +3727,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 50,
-       "total": 150,
+       "total": 151,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -3824,7 +3824,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 50,
-       "total": 150,
+       "total": 151,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -3981,7 +3981,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 49,
-       "total": 147,
+       "total": 148,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4078,7 +4078,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 49,
-       "total": 147,
+       "total": 148,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4240,7 +4240,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 43,
-       "total": 140,
+       "total": 141,
        "strictWins": [
         {
          "step": 9,
@@ -4346,7 +4346,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 43,
-       "total": 140,
+       "total": 141,
        "strictWins": [
         {
          "step": 9,
@@ -4515,7 +4515,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4612,7 +4612,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4773,7 +4773,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4870,7 +4870,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5032,7 +5032,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5129,7 +5129,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5294,7 +5294,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 50,
-       "total": 150,
+       "total": 151,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5391,7 +5391,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 50,
-       "total": 150,
+       "total": 151,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5555,7 +5555,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 46,
-       "total": 146,
+       "total": 147,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5652,7 +5652,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 46,
-       "total": 146,
+       "total": 147,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5819,7 +5819,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 44,
-       "total": 144,
+       "total": 145,
        "strictWins": [
         {
          "step": 5,
@@ -5925,7 +5925,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 44,
-       "total": 144,
+       "total": 145,
        "strictWins": [
         {
          "step": 5,
@@ -6100,7 +6100,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 43,
-       "total": 140,
+       "total": 141,
        "strictWins": [
         {
          "step": 9,
@@ -6206,7 +6206,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 43,
-       "total": 140,
+       "total": 141,
        "strictWins": [
         {
          "step": 9,
@@ -6380,7 +6380,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -6477,7 +6477,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -6634,7 +6634,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -6731,7 +6731,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 42,
-       "total": 138,
+       "total": 139,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -6839,7 +6839,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 46,
-      "total": 153,
+      "total": 154,
       "strictWins": [
        {
         "step": 5,
@@ -7086,7 +7086,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 45,
-      "total": 151,
+      "total": 152,
       "strictWins": [
        {
         "step": 5,
@@ -7325,7 +7325,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 45,
-      "total": 151,
+      "total": 152,
       "strictWins": [
        {
         "step": 5,
@@ -7564,7 +7564,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 45,
-      "total": 151,
+      "total": 152,
       "strictWins": [
        {
         "step": 5,
@@ -7803,7 +7803,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 45,
-      "total": 151,
+      "total": 152,
       "strictWins": [
        {
         "step": 5,
@@ -8042,7 +8042,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 45,
-      "total": 151,
+      "total": 152,
       "strictWins": [
        {
         "step": 5,
@@ -8283,7 +8283,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 46,
-      "total": 153,
+      "total": 154,
       "strictWins": [
        {
         "step": 5,
@@ -8530,7 +8530,7 @@
       "includesRolePrimary": false,
       "endLv": 45,
       "pts": 46,
-      "total": 153,
+      "total": 154,
       "strictWins": [
        {
         "step": 5,
@@ -8777,7 +8777,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 45,
-      "total": 151,
+      "total": 152,
       "strictWins": [
        {
         "step": 5,
@@ -9016,7 +9016,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 45,
-      "total": 151,
+      "total": 152,
       "strictWins": [
        {
         "step": 5,
@@ -9255,7 +9255,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 45,
-      "total": 151,
+      "total": 152,
       "strictWins": [
        {
         "step": 5,
@@ -9494,7 +9494,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 45,
-      "total": 151,
+      "total": 152,
       "strictWins": [
        {
         "step": 5,
@@ -9735,7 +9735,7 @@
       "includesRolePrimary": false,
       "endLv": 45,
       "pts": 48,
-      "total": 156,
+      "total": 157,
       "strictWins": [
        {
         "step": 5,
@@ -9990,7 +9990,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 47,
-      "total": 155,
+      "total": 156,
       "strictWins": [
        {
         "step": 5,
@@ -10245,7 +10245,7 @@
       "includesRolePrimary": false,
       "endLv": 45,
       "pts": 47,
-      "total": 155,
+      "total": 156,
       "strictWins": [
        {
         "step": 5,
@@ -10500,7 +10500,7 @@
       "includesRolePrimary": false,
       "endLv": 45,
       "pts": 47,
-      "total": 154,
+      "total": 155,
       "strictWins": [
        {
         "step": 5,
@@ -10747,7 +10747,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 46,
-      "total": 153,
+      "total": 154,
       "strictWins": [
        {
         "step": 5,
@@ -10994,7 +10994,7 @@
       "includesRolePrimary": false,
       "endLv": 45,
       "pts": 46,
-      "total": 153,
+      "total": 154,
       "strictWins": [
        {
         "step": 5,
@@ -11872,7 +11872,7 @@
            "斗士"
           ],
           "pts": 3,
-          "w": 8,
+          "w": 9,
           "stats": [
            "HP",
            "力",
@@ -11899,7 +11899,7 @@
            "战车兵"
           ],
           "pts": 4,
-          "w": 10,
+          "w": 11,
           "stats": [
            "HP",
            "力",
@@ -11921,7 +11921,7 @@
          "groups": [
           {
            "pts": 4,
-           "w": 10,
+           "w": 11,
            "stats": [
             "HP",
             "力",
@@ -11937,7 +11937,7 @@
           },
           {
            "pts": 3,
-           "w": 8,
+           "w": 9,
            "stats": [
             "HP",
             "力",
@@ -11981,12 +11981,12 @@
          "promoFloorVsLevel": {
           "levelCls": "斗士",
           "levelPts": 3,
-          "levelW": 8,
+          "levelW": 9,
           "hasHigher": false,
           "hasPassableHigher": false,
           "candidates": []
          },
-         "line": "第 4 颗乱数（Lv21 考 Lv21 未升级·考弓箭手，判定值 43.7%；现在在 Lv21 用斗士升级涨 HP、力、幸，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 8 加权分｜HP、力、幸）；全职业上限 士兵/重装步兵/斗拳手（4 点 / 10 加权分｜HP、力、防、幸）"
+         "line": "第 4 颗乱数（Lv21 考 Lv21 未升级·考弓箭手，判定值 43.7%；现在在 Lv21 用斗士升级涨 HP、力、幸，3 点 / 8 加权分）｜当前已有最佳 斗士（3 点 / 9 加权分｜HP、力、幸）；全职业上限 士兵/重装步兵/斗拳手（4 点 / 11 加权分｜HP、力、防、幸）"
         }
        ],
        "explain": [
@@ -15033,7 +15033,7 @@
       0
      ],
      "pts": -2,
-     "w": -3,
+     "w": -4,
      "gold": 500,
      "train": 0,
      "seeds": 18,
@@ -15343,7 +15343,7 @@
       0
      ],
      "pts": -2,
-     "w": -3,
+     "w": -4,
      "gold": 500,
      "train": 0,
      "seeds": 18,
@@ -16223,7 +16223,7 @@
       0
      ],
      "pts": -5,
-     "w": -12,
+     "w": -13,
      "gold": 800,
      "train": 5,
      "seeds": 18,
@@ -16651,7 +16651,7 @@
       0
      ],
      "pts": -6,
-     "w": -17,
+     "w": -18,
      "gold": 800,
      "train": 0,
      "seeds": 18,
@@ -17076,7 +17076,7 @@
       0
      ],
      "pts": -6,
-     "w": -17,
+     "w": -18,
      "gold": 800,
      "train": 0,
      "seeds": 18,

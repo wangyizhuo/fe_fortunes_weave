@@ -119,14 +119,16 @@ def _build_uncached(name):
     have = list(OWNED[name])
     fut = []
     stats = list(raw_start)
+    cur_str = p.str_start
     main = OWNED[name][0]
     with timing.timed("make_detail.future_opts"):
         for r in plan.rows:
+            have_t = tuple(have)
             if r.action == "升级":
                 lv = r.level_from
                 opts = []
                 for c in everyone:
-                    s, g = p.result(r.step, lv, c)
+                    s, g = p.score_at(r.step, lv, c, cur_str, have_t)
                     opts.append(dict(cls=c, owned=c in have, g=list(g), s=s))
                 opts.sort(key=lambda o: -o["s"])
                 best_owned = max((o for o in opts if o["owned"]), key=lambda o: o["s"])
@@ -136,6 +138,8 @@ def _build_uncached(name):
                 elif r.score >= best_owned["s"]:
                     tied = [o["cls"] for o in opts if o["owned"] and o["s"] == r.score and o["cls"] != r.cls]
                     why.append(f"已有职业里分最高（{r.score} 分）" + (f"，和{'、'.join(tied)}同分" if tied else ""))
+                if r.str_note:
+                    why.append(r.str_note)
                 if r.cls in REQUIRED.get(name, []) or r.cls in (p.prefer or {}):
                     why.append(f"同分或差一点时优先用{r.cls}，练兵种精通")
                 better = [o for o in opts if not o["owned"] and o["s"] > r.score]
@@ -143,16 +147,19 @@ def _build_uncached(name):
                     b = better[0]
                     why.append(f"没考到的{b['cls']}这一级 {b['s']} 分（{gains_text(b['g'])}），比现在多 {b['s'] - r.score} 分，但为它多考一次不划算或来不及")
                 stats = [a + b for a, b in zip(stats, r.gains)]
+                if cur_str is not None:
+                    cur_str += r.gains[1]
                 fut.append(dict(kind="升级", step=r.step + 1, lv=f"Lv{lv}→{lv + 1}", cls=r.cls, g=list(r.gains), s=r.score,
                                 opts=opts, why="；".join(why), stats=list(stats)))
             else:
                 v = p.exam_value(r.step)
                 real = r.cls in EXAM_OPTIONS[name]
+                lv_ex = p.level + sum(f["kind"] == "升级" for f in fut)
                 if real and r.cls not in have:
                     have.append(r.cls)
                 lvl_opts = []
                 for c in everyone:
-                    s, g = p.result(r.step, p.level + sum(f["kind"] == "升级" for f in fut), c)
+                    s, g = p.score_at(r.step, lv_ex, c, cur_str, have_t)
                     lvl_opts.append(dict(cls=c, owned=c in have, g=list(g), s=s))
                 lvl_opts.sort(key=lambda o: -o["s"])
                 chance = (EXAM_CHANCE.get(name) or {}).get(r.cls)

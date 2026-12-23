@@ -542,7 +542,7 @@
    "from": 23,
    "to": 34,
    "乱数": 15,
-   "加权分": 137,
+   "加权分": 141,
    "点数": 50,
    "各项": {
     "HP": 6,
@@ -555,7 +555,7 @@
     "幸": 2,
     "魅": 8
    },
-   "净值": 137.0,
+   "净值": 141.0,
    "手形金币": 0,
    "训练段": 0,
    "保底分": 0,
@@ -563,7 +563,7 @@
   },
   "到Lv45": {
    "from": 23,
-   "total": 276,
+   "total": 280,
    "pts": 98,
    "add": [
     10,
@@ -587,7 +587,7 @@
       "魔防",
       "魅"
      ],
-     "score": 14,
+     "score": 18,
      "roll": 16.47
     },
     {
@@ -859,14 +859,14 @@
    ],
    "adv": null,
    "exams": 1,
-   "net": 268.8,
+   "net": 272.8,
    "advOptions": [],
    "requiredAdv": [],
    "requiredAdvTrain": {},
    "follow": {
-    "total": 274,
+    "total": 278,
     "pts": 99,
-    "net": 262.0,
+    "net": 266.0,
     "exams": 1,
     "steps": [
      {
@@ -879,7 +879,7 @@
        "魔防",
        "魅"
       ],
-      "score": 14,
+      "score": 18,
       "roll": 16.47
      },
      {
@@ -1155,7 +1155,7 @@
    "diffs": [],
    "loss": 6.8,
    "plan35": {
-    "total": 137
+    "total": 141
    },
    "futureAdv": {
     "fromLv": 35,
@@ -4043,7 +4043,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 51,
-       "total": 138,
+       "total": 142,
        "strictWins": [
         {
          "step": 3,
@@ -4081,7 +4081,7 @@
          "step": 10,
          "lv": 43,
          "cls": "勇士",
-         "deltaW": 1,
+         "deltaW": 5,
          "deltaPts": 1,
          "diffText": "力+1"
         }
@@ -4100,7 +4100,7 @@
         ],
         "statDiffText": "HP+4 力+5 速-1",
         "pts": 8,
-        "w": 11,
+        "w": 15,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -4228,7 +4228,7 @@
         ],
         "statDiffText": "HP+3 力+4 速-1 魔防-1",
         "pts": 5,
-        "w": 6,
+        "w": 10,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -4305,7 +4305,7 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 51,
-       "total": 138,
+       "total": 142,
        "strictWins": [
         {
          "step": 3,
@@ -4343,7 +4343,7 @@
          "step": 10,
          "lv": 43,
          "cls": "勇士",
-         "deltaW": 1,
+         "deltaW": 5,
          "deltaPts": 1,
          "diffText": "力+1"
         }
@@ -4362,7 +4362,7 @@
         ],
         "statDiffText": "HP+4 力+5 速-1",
         "pts": 8,
-        "w": 11,
+        "w": 15,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -4490,7 +4490,7 @@
         ],
         "statDiffText": "HP+3 力+4 速-1 魔防-1",
         "pts": 5,
-        "w": 6,
+        "w": 10,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,

@@ -223,9 +223,11 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
     S = n_levels_target + 1            # 严格同乱数窗口：11 颗种子（0考→Lv46，1考→Lv45）
     S_pair = n_levels_target + 2       # 双上级同乱数窗口：12 颗种子（2考→Lv45）
 
+    from planner import compute_dynamic_str_weight
+    lookahead_n = max(0, int(R.DYNAMIC_STR_WEIGHT_RULE.get("lookaheadLevels", 5)))
     seeds = []
     cur_sd = sd
-    for _ in range(S_pair):
+    for _ in range(S_pair + lookahead_n):
         seeds.append(cur_sd)
         cur_sd = next_seed(cur_sd)
 
@@ -259,6 +261,22 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         eval_cache[key] = val
         return val
 
+    def _fut_str_gains(si: int, lv_at: int, cur_s: int, cls_pool: list[str]) -> list[int]:
+        sim_s = cur_s
+        out_g = []
+        for k in range(lookahead_n):
+            best_c = None
+            for pc in cls_pool:
+                g_k, pts_k, sc_k = eval_cls(si + k, pc, lv_at + k)
+                b_k = 3 * ((sim_s + g_k[1]) // 5 - sim_s // 5)
+                cand_k = (sc_k + b_k, pts_k, g_k[1])
+                if best_c is None or cand_k[:2] > best_c[:2]:
+                    best_c = cand_k
+            g1_k = best_c[2] if best_c is not None else 0
+            out_g.append(g1_k)
+            sim_s += g1_k
+        return out_g
+
     def sim(ex_map: dict[int, str], n_seeds: int) -> dict:
         pool = list(owned35)
         tot_g = [0] * 9
@@ -270,6 +288,9 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         cur_lv = from_lv
         strict_wins: list[dict] = []
         rows_out = []
+        dyn_rem_set = set(R.DYNAMIC_STR_WEIGHT_RULE.get("remainders", (7, 8, 9)))
+        dyn_mod_base = int(R.DYNAMIC_STR_WEIGHT_RULE.get("modBase", 10))
+        dyn_enabled = bool(R.DYNAMIC_STR_WEIGHT_RULE.get("enabled", True))
         for i in range(n_seeds):
             rl = round(exam_roll(seeds[i]) / 10000.0, 2)
             if i in ex_map:
@@ -288,17 +309,26 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
                     "floorAdd": fl_add,
                 })
                 continue
+            dw1_o = 0
+            dw1_p = 0
+            if dyn_enabled and dyn_mod_base > 0 and (str_v % dyn_mod_base) in dyn_rem_set:
+                dyn_o = compute_dynamic_str_weight(wt[1], str_v, _fut_str_gains(i, cur_lv, str_v, owned35), R.DYNAMIC_STR_WEIGHT_RULE)
+                dw1_o = dyn_o["weight"] - wt[1]
+                dyn_p = dyn_o if len(pool) == len(owned35) else compute_dynamic_str_weight(wt[1], str_v, _fut_str_gains(i, cur_lv, str_v, pool), R.DYNAMIC_STR_WEIGHT_RULE)
+                dw1_p = dyn_p["weight"] - wt[1]
             # 比较已有池最优 vs 扩展池最优
             best_o = None
             for oc in owned35:
-                g, pts, sc = eval_cls(i, oc, cur_lv)
+                g, pts, base_sc = eval_cls(i, oc, cur_lv)
+                sc = base_sc + (g[1] * dw1_o if (dw1_o and g[1]) else 0)
                 b = 3 * ((str_v + g[1]) // 5 - str_v // 5)
                 cand = (sc + b, pts, sc, b, g, oc)
                 if best_o is None or cand[:2] > best_o[:2]:
                     best_o = cand
             best_p = None
             for pc in pool:
-                g, pts, sc = eval_cls(i, pc, cur_lv)
+                g, pts, base_sc = eval_cls(i, pc, cur_lv)
+                sc = base_sc + (g[1] * dw1_p if (dw1_p and g[1]) else 0)
                 b = 3 * ((str_v + g[1]) // 5 - str_v // 5)
                 cand = (sc + b, pts, 1 if pc not in owned35 else 0, sc, b, g, pc)
                 if best_p is None or cand[:3] > best_p[:3]:

@@ -92,16 +92,30 @@ def _match_non_route_data(path: str) -> list[str]:
     return mods
 
 
+def discover_unit_test_modules() -> list[str]:
+    """自动发现 tests/ 下除浏览器 E2E 外的全部 Python 单元测试模块，杜绝新增测试文件被漏跑。"""
+    tests_dir = ROOT / "tests"
+    if not tests_dir.is_dir():
+        return ["tests.test_modules", "tests.test_logic_integrity", "tests.test_two_stage_planner"]
+    mods = sorted(
+        f"tests.{p.stem}"
+        for p in tests_dir.glob("test_*.py")
+        if p.stem != "test_browser_e2e"
+    )
+    return mods or ["tests.test_modules", "tests.test_logic_integrity", "tests.test_two_stage_planner"]
+
+
 def classify_paths(paths: Iterable[str]) -> dict[str, object]:
     """根据变更文件路径列表返回精确的构建与校验计划（纯函数，便于单元测试）。"""
     clean = [p.strip().lstrip("./") for p in paths if p and p.strip()]
     game_data_files = [p for p in clean if is_game_data_path(p)]
+    all_unit_mods = discover_unit_test_modules()
     if not clean:
         return {
             "category": "full",
             "modules": list(COMPUTED_DATA_MODULES),
             "run_js_tests": True,
-            "run_unit_tests": ["tests.test_modules", "tests.test_logic_integrity", "tests.test_two_stage_planner"],
+            "run_unit_tests": all_unit_mods,
             "run_route_checks": True,
             "checks_args": [],
             "game_data_changed": False,
@@ -149,7 +163,7 @@ def classify_paths(paths: Iterable[str]) -> dict[str, object]:
             "category": "full",
             "modules": list(COMPUTED_DATA_MODULES),
             "run_js_tests": True,
-            "run_unit_tests": ["tests.test_modules", "tests.test_logic_integrity", "tests.test_two_stage_planner"],
+            "run_unit_tests": all_unit_mods,
             "run_route_checks": True,
             "checks_args": [],
             "game_data_changed": bool(game_data_files),

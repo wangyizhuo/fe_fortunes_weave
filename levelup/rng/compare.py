@@ -10,22 +10,25 @@ from planner import STATS
 
 
 def _walk(p, acts):
-    """每个乱数：(动作, 职业, 当时等级, 加点, 当时已有职业列表, 步前裸属性)；考试/跳过的加点为 None。"""
+    """每个乱数：(动作, 职业, 当时等级, 加点, 当时已有职业列表, 步前裸属性, 步前力量)；考试/跳过的加点为 None。"""
     out, lv = [], p.level
     owned = list(p.owned)
     raw0 = getattr(p, "raw_stats", None)
     raw = list(raw0) if raw0 else None
+    cs = getattr(p, "str_start", None)
     floors = getattr(p, "floors", None) or {}
     for k, (a, c) in enumerate(acts):
         raw_snap = tuple(raw) if raw is not None else None
         if a == "升级":
             g = tuple(p.result(k, lv, c)[1])
-            out.append((a, c, lv, g, tuple(owned), raw_snap))
+            out.append((a, c, lv, g, tuple(owned), raw_snap, cs))
             if raw is not None:
                 raw = [x + y for x, y in zip(raw, g)]
+            if cs is not None:
+                cs += g[1]
             lv += 1
         else:
-            out.append((a, c, lv, None, tuple(owned), raw_snap))
+            out.append((a, c, lv, None, tuple(owned), raw_snap, cs))
             if c and c != "跳过" and c not in owned:
                 owned.append(c)
                 if raw is not None and c in floors:
@@ -52,13 +55,16 @@ def gtxt(g):
     return " ".join(f"{s}{v:+d}" for s, v in zip(STATS, g) if v) or "一样"
 
 
-def seed_class_groups(p, step, lv, owned=None):
+def seed_class_groups(p, step, lv, owned=None, cur_str=None):
     """计算单个乱数在全部可选职业下的完整可能排列（按成长分组，降序），及当前已有/全职业最佳。"""
-    owned_set = set(owned if owned is not None else p.owned)
+    owned_list = list(owned if owned is not None else p.owned)
+    owned_set = set(owned_list)
+    owned_t = tuple(owned_list)
     pool = list(dict.fromkeys(list(p.owned) + list(getattr(p, "exam_options", ()) or ())))
     grouped = {}
+    score_fn = p.score_at if hasattr(p, "score_at") else (lambda st, l, cl, cs=None, ow=None: p.result(st, l, cl))
     for cls in pool:
-        s, g = p.result(step, lv, cls)
+        s, g = score_fn(step, lv, cls, cur_str, owned_t)
         key = (tuple(g), int(s))
         if key not in grouped:
             grouped[key] = {"g": list(g), "stats": [STATS[i] for i, v in enumerate(g) if v],
@@ -100,8 +106,8 @@ def seed_diff(p, acts_a, acts_b):
     exam_seeds, class_seeds = [], []
     tot_lv = [0] * 9
     for k in range(n):
-        x = wa[k] if k < len(wa) else ("无", None, end_a, None, wa[-1][4] if wa else tuple(p.owned), wa[-1][5] if wa else None)
-        y = wb[k] if k < len(wb) else ("无", None, end_b, None, wb[-1][4] if wb else tuple(p.owned), wb[-1][5] if wb else None)
+        x = wa[k] if k < len(wa) else ("无", None, end_a, None, wa[-1][4] if wa else tuple(p.owned), wa[-1][5] if wa else None, wa[-1][6] if wa else None)
+        y = wb[k] if k < len(wb) else ("无", None, end_b, None, wb[-1][4] if wb else tuple(p.owned), wb[-1][5] if wb else None, wb[-1][6] if wb else None)
         ga, gb = x[3] or (0,) * 9, y[3] or (0,) * 9
         d = [i - j for i, j in zip(ga, gb)]
         tot_lv = [a + b for a, b in zip(tot_lv, d)]
@@ -109,9 +115,10 @@ def seed_diff(p, acts_a, acts_b):
             non_lv = x[2] if x[3] is None else y[2]
             non_owned = x[4] if x[3] is None else y[4]
             non_raw = x[5] if x[3] is None else y[5]
-            sinfo = seed_class_groups(p, k, non_lv, non_owned)
+            non_cs = x[6] if x[3] is None else y[6]
+            sinfo = seed_class_groups(p, k, non_lv, non_owned, cur_str=non_cs)
             pf_raw = (
-                p.promo_floor_vs_level(k, non_lv, non_raw, non_owned)
+                p.promo_floor_vs_level(k, non_lv, non_raw, non_owned, cur_str=non_cs)
                 if (non_raw is not None and hasattr(p, "promo_floor_vs_level"))
                 else None
             )

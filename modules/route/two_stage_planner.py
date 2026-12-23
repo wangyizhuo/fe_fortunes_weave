@@ -186,8 +186,13 @@ def simulate_fixed_exams(
             exams_taken += 1
             continue
 
-        # 选最佳已有职业（含均衡权重与体格加分）
-        w, _ = p.balanced_weights(stats) if stats else ([float(x) for x in p.weights], "")
+        # 选最佳已有职业（含动态力量权重、均衡权重与体格加分）
+        owned_t = tuple(owned)
+        dyn_info = p.dynamic_str_weight_info(step, lv, cur_str, owned_t)
+        if stats:
+            w, _ = p.balanced_weights(stats, w_str_override=dyn_info["weight"], lock_str_5=dyn_info["locked"])
+        else:
+            w = [float(x) for x in p.weights_at(step, lv, cur_str, owned_t)]
         tie = p._tie_terms()
 
         def val(c: str) -> float:
@@ -209,10 +214,11 @@ def simulate_fixed_exams(
                 can_skip = False
         if can_skip:
             s_skip = max(
-                p.result(step, lv, c)[0] + (p.str_gain_bonus(cur_str, p.result(step, lv, c)[1]) if cur_str is not None else 0)
+                p.score_at(step, lv, c, cur_str, owned_t)[0]
+                + (p.str_gain_bonus(cur_str, p.result(step, lv, c)[1]) if cur_str is not None else 0)
                 for c in owned
             )
-            fut = p._future15(step, lv, tuple(owned), tuple(p.weights), cur_str)
+            fut = p._future15(step, lv, owned_t, tuple(p.weights), cur_str)
             c1 = s_skip <= policy.skip_cap + 1e-6
             c2 = s_skip <= (sum(fut) / len(fut)) * (1 - policy.skip_pct) + 1e-6
             want_skip = (c1 or c2) if policy.skip_or else (c1 and c2)
@@ -232,7 +238,7 @@ def simulate_fixed_exams(
                 acts.append(("考试", "跳过"))
             continue
 
-        sc, g = p.result(step, lv, best_c)
+        sc, g = p.score_at(step, lv, best_c, cur_str, owned_t)
         bonus = p.str_gain_bonus(cur_str, g) if cur_str is not None else 0
         stat_w += sc
         phys_w += bonus
@@ -527,17 +533,21 @@ def _promo_floor_higher_steps(
         return []
     st = list(raw)
     owned = list(p.owned)
+    owned_t = tuple(owned)
     lv = p.level
+    cs = p.str_start
     hits: list[tuple[float, int]] = []
     for step in range(n):
         if p.seed_at(step) not in no_skip:
-            chk = p.promo_floor_vs_level(step, lv, st, owned, candidates=[cls])
+            chk = p.promo_floor_vs_level(step, lv, st, owned, candidates=[cls], cur_str=cs)
             if chk["hasPassableHigher"] and chk["bestPromo"]:
                 hits.append((chk["bestPromo"]["diffW"], step))
         # 按已有最佳职业推进裸属性估计，供后续步保底比对
-        best_c = max(owned, key=lambda c: (p.result(step, lv, c)[0], sum(p.result(step, lv, c)[1])))
+        best_c = max(owned, key=lambda c: (p.score_at(step, lv, c, cs, owned_t)[0], sum(p.result(step, lv, c)[1])))
         _, g = p.result(step, lv, best_c)
         st = [a + b for a, b in zip(st, g)]
+        if cs is not None:
+            cs += g[1]
         lv += 1
     hits.sort(key=lambda x: (-x[0], x[1]))
     return [step for _, step in hits]

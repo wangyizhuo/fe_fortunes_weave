@@ -15,6 +15,13 @@
   "magicMinWeight": 2,
   "minExamGain": 2.0,
   "p2SkipBelow": 6,
+  "dynamicStrWeightRule": {
+    "enabled": true,
+    "modBase": 10,
+    "remainders": [7, 8, 9],
+    "lookaheadLevels": 5,
+    "forcedWeight": 5
+  },
   "order": [
     "迪托利希",
     "法毕欧",

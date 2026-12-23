@@ -1254,3 +1254,123 @@ test("isLowExamRoll and summarizeLowExamRolls highlight <20% exam rolls on level
   assert.equal(nextRow.immediate.isLowExamRoll, true);
 });
 
+test("computeDynamicStrWeight and stepWeightsAt enforce per-level dynamic STR=5 equation across all boundaries", () => {
+  // 1) 余数 0..6 永不触发（跨 0~9、10~19、20~29）
+  for (const base of [0, 10, 20]) {
+    for (let rem = 0; rem <= 6; rem++) {
+      const res = RL.computeDynamicStrWeight(2, base + rem, [0, 0, 0, 0, 0]);
+      assert.equal(res.active, false);
+      assert.equal(res.locked, false);
+      assert.equal(res.weight, 2);
+      assert.equal(res.remainder, rem);
+    }
+  }
+
+  // 2) 余数 7..9：未来 5 级正常可达整十阈值时不触发，达不到时力权重恒为 5
+  const miss10 = RL.computeDynamicStrWeight(1, 8, [1, 0, 0, 0, 0]);
+  assert.equal(miss10.active, true);
+  assert.equal(miss10.locked, true);
+  assert.equal(miss10.weight, 5);
+  assert.equal(miss10.nextThreshold, 10);
+  assert.equal(miss10.projectedStr, 9);
+  assert.match(miss10.note, /1→5/);
+
+  const hit10 = RL.computeDynamicStrWeight(1, 8, [1, 0, 0, 0, 1]);
+  assert.equal(hit10.active, false);
+  assert.equal(hit10.weight, 1);
+  assert.equal(hit10.projectedStr, 10);
+
+  // 第 6 级才涨力（超出 5 级窗口）仍应触发
+  const sixthLvOnly = RL.computeDynamicStrWeight(3, 19, [0, 0, 0, 0, 0, 1]);
+  assert.equal(sixthLvOnly.active, true);
+  assert.equal(sixthLvOnly.weight, 5);
+
+  // 基础权重已是 5 且无法达标时，同样标记 active/locked = true（锁定为 5）
+  const locked5 = RL.computeDynamicStrWeight(5, 27, [1, 1, 0, 0, 0]);
+  assert.equal(locked5.active, true);
+  assert.equal(locked5.locked, true);
+  assert.equal(locked5.weight, 5);
+  assert.match(locked5.note, /锁定 5/);
+
+  const sw = RL.stepWeightsAt([2, 3, 1, 5, 4, 4, 3, 2, 1], 18, [0, 0, 0, 0, 1]);
+  assert.deepEqual(sw.weights, [2, 5, 1, 5, 4, 4, 3, 2, 1]);
+  assert.equal(sw.strInfo.active, true);
+});
+
+test("walk and buildStepMatrixData dynamically recompute per-level STR weights and preserve score conservation on user edits", () => {
+  const c = {
+    name: "杨界",
+    level: 25,
+    curClass: "牧师",
+    owned: ["牧师", "重装步兵"],
+    str0: 17,
+    weights: [2, 3, 1, 5, 4, 4, 3, 2, 1],
+    stats: [40, 17, 20, 22, 18, 18, 22, 15, 15],
+    hist: { now: { raw: [40, 17, 18, 22, 18, 18, 20, 15, 15] } },
+    dynamicStrRule: { enabled: true, modBase: 10, remainders: [7, 8, 9], lookaheadLevels: 5, forcedWeight: 5 },
+    steps: [
+      {
+        // step 1: curStr=17, 未来 5 级正常最多 +2 到 19 < 20 -> 力权重=5（烘焙时已按 5 算：力+防 = 5+4 = 9 分；牧师 速+魔防 = 5+3 = 8 分）
+        key: "1", src: "plan", exam: false, cls: "重装步兵", frm: 25,
+        gains: ["力", "防"], cnt: 2, score: 9, strWeight: 5, dynStrActive: true,
+        opts: [
+          { classes: ["重装步兵"], owned: [true], gains: ["力", "防"], cnt: 2, score: 9 },
+          { classes: ["牧师"], owned: [true], gains: ["速", "魔防"], cnt: 2, score: 8 },
+        ],
+      },
+      {
+        // step 2: 原路线 curStr=18 -> 仍达不到 20，力权重=5；重装步兵涨力+防=9 分，若切牧师在 step1 未涨力则 curStr=17 仍为 5
+        key: "2", src: "plan", exam: false, cls: "重装步兵", frm: 26,
+        gains: ["力", "防"], cnt: 2, score: 9, strWeight: 5, dynStrActive: true,
+        opts: [
+          { classes: ["重装步兵"], owned: [true], gains: ["力", "防"], cnt: 2, score: 9 },
+          { classes: ["牧师"], owned: [true], gains: ["速", "技"], cnt: 2, score: 9 },
+        ],
+      },
+      {
+        // step 3: 原路线 curStr=19；且 lookahead 第 1 项可涨力 -> 正常 5 级可达 20！原烘焙 strWeight=3（重装 力+防 = 3+4 = 7 分）
+        // 但如果用户在 step 1 手动改用「牧师」（少涨 1 点力），则到 step 3 时 curStr=18，未来 5 级仅 +1 到 19 < 20，
+        // 此时 step 3 必须实时动态触发力权重 3->5，把重装步兵的得分从 7 动态重算为 9！
+        key: "3", src: "plan", exam: false, cls: "重装步兵", frm: 27,
+        gains: ["力", "防"], cnt: 2, score: 7, strWeight: 3, dynStrActive: false,
+        opts: [
+          { classes: ["牧师"], owned: [true], gains: ["速", "魔防"], cnt: 2, score: 8 },
+          { classes: ["重装步兵"], owned: [true], gains: ["力", "防"], cnt: 2, score: 7 },
+        ],
+      },
+    ],
+    lookaheadOpts: [
+      { step: 4, lv: 28, opts: [{ classes: ["重装步兵"], owned: [true], gains: ["力", "防"], cnt: 2, score: 7 }] },
+      { step: 5, lv: 29, opts: [{ classes: ["牧师"], owned: [true], gains: ["速", "魔防"], cnt: 2, score: 8 }] },
+      { step: 6, lv: 30, opts: [{ classes: ["牧师"], owned: [true], gains: ["速", "魔防"], cnt: 2, score: 8 }] },
+      { step: 7, lv: 31, opts: [{ classes: ["牧师"], owned: [true], gains: ["速", "魔防"], cnt: 2, score: 8 }] },
+      { step: 8, lv: 32, opts: [{ classes: ["牧师"], owned: [true], gains: ["速", "魔防"], cnt: 2, score: 8 }] },
+    ],
+  };
+
+  // 默认路线：step 1 & 2 力权重=5，step 3 因 curStr=19 且 lookahead[0] 涨力可达 20 -> 力权重恢复为 3
+  const w0 = RL.walk(c, {}, {});
+  assert.equal(w0.rows[0].dynStr.weight, 5);
+  assert.equal(w0.rows[1].dynStr.weight, 5);
+  assert.equal(w0.rows[2].dynStr.weight, 3);
+  assert.equal(w0.rows[2].r.score, 7);
+  const mx0 = RL.buildStepMatrixData(c, w0);
+  assert.equal(mx0.baseRow.score + mx0.remain.statScore, mx0.endRow.score);
+
+  // 勾选第 1 步 done：含动态力权重加分（9 分而非静态 7 分）的 baseRow 与 endRow 依然严格守恒！
+  const k1 = U.keyOf(c, c.steps[0]);
+  const wDone1 = RL.walk(c, { [k1]: { done: true } }, {});
+  const mxDone1 = RL.buildStepMatrixData(c, wDone1);
+  assert.equal(mxDone1.endRow.score, mx0.endRow.score);
+  assert.equal(mxDone1.baseRow.score + mxDone1.remain.statScore, mxDone1.endRow.score);
+
+  // 用户在 step 1 改选「牧师」（不涨力）：step 3 的 curStr 变为 18（18+1=19<20），动态触发力权重 3->5，重装步兵从 7 分实时升为 9 分！
+  const wEdit = RL.walk(c, { [k1]: { choice: "牧师" } }, {});
+  assert.equal(wEdit.rows[2].dynStr.active, true);
+  assert.equal(wEdit.rows[2].dynStr.weight, 5);
+  assert.equal(wEdit.rows[2].r.score, 9);
+  const mxEdit = RL.buildStepMatrixData(c, wEdit);
+  assert.equal(mxEdit.baseRow.score + mxEdit.remain.statScore, mxEdit.endRow.score);
+});
+
+

@@ -41,7 +41,7 @@ def gain_names(g: list[int] | tuple[int, ...]) -> list[str]:
     return [STATS[i] + ("" if v == 1 else f"+{v}") for i, v in enumerate(g) if v]
 
 
-def step_routes(name: str, p: Any, step: int, lv: int, have: list[str]) -> dict[str, Any]:
+def step_routes(name: str, p: Any, step: int, lv: int, have: list[str], cur_str: int | None = None) -> dict[str, Any]:
     """每一级的四种走法（正常/转职/考试/跳过），Lv35+ 自动纳入可考上级职业，使用精确 exam_ok 避免浮点舍入偏差。"""
     roll = round(p.exam_value(step), 2)
     exam_pool = list(R.EXAM_OPTIONS[name])
@@ -51,6 +51,7 @@ def step_routes(name: str, p: Any, step: int, lv: int, have: list[str]) -> dict[
                 exam_pool.append(adv_cls)
     exams = []
     train_map = getattr(p, "exam_train", {}) or {}
+    have_t = tuple(have)
     for cls in exam_pool:
         if cls in have:
             continue
@@ -58,7 +59,7 @@ def step_routes(name: str, p: Any, step: int, lv: int, have: list[str]) -> dict[
         sk_det = _exam_skill_details(p, cls, lv, roll=roll)
         cur_pct = sk_det["curPct"] if sk_det else pct
         tr_list = list(train_map.get(cls) or [])
-        sc = p.result(step, lv, cls)[0]
+        sc = p.score_at(step, lv, cls, cur_str, have_t)[0]
         tier = _TIER.get(cls, "中级")
         exams.append({
             "cls": cls,
@@ -129,6 +130,7 @@ def build_rules_meta(cfg: Any, tiers_data: dict[str, Any] | None = None) -> dict
         "renown": cfg.renown,
         "tiers": {"P0": p0_list, "P1": p1_list, "P2": p2_list},
         "skipRule": cfg.skip_rule,
+        "dynamicStrWeightRule": dict(cfg.dynamic_str_weight_rule),
         "permitGold": cfg.permit_gold,
         "examPassInventory": cfg.exam_pass_inventory,
         "trainAllowed": cfg.train_allowed,
@@ -217,6 +219,8 @@ def _build_owned_char_plan_uncached(
         ub_ = p.class_usage_breakdown(new_acts, cls_)
         used_ = ub_["used"]
         g_new, lv_o, lv_n = [0] * 9, p.level, p.level
+        cs_o, cs_n = p.str_start, p.str_start
+        hv_o, hv_n = list(p.owned), list(p.owned)
         same_up_diff = [0] * 9
         lost_items: list[str] = []
         gained_items: list[str] = []
@@ -233,21 +237,29 @@ def _build_owned_char_plan_uncached(
                 for i_ in range(9):
                     same_up_diff[i_] += gn[i_] - go[i_]
             elif ao == "升级" and an == "考试":
-                sc_o = p.result(st_, lv_o, co)[0]
+                sc_o = p.score_at(st_, lv_o, co, cs_o, tuple(hv_o))[0]
                 g_txt = "/".join(STATS[i_] for i_ in range(9) if go[i_]) or "无"
                 lost_items.append(f"第{st_+1}步 Lv{lv_o} 原用{co}升({g_txt}, -{sc_o}分)→改{cn}")
                 exam_loss_w -= sc_o
                 exam_loss_pts -= sum(go)
             elif ao == "考试" and an == "升级":
-                sc_n = p.result(st_, lv_n, cn)[0]
+                sc_n = p.score_at(st_, lv_n, cn, cs_n, tuple(hv_n))[0]
                 g_txt = "/".join(STATS[i_] for i_ in range(9) if gn[i_]) or "无"
                 gained_items.append(f"第{st_+1}步 Lv{lv_n} 原{co}→改用{cn}升({g_txt}, +{sc_n}分)")
                 exam_loss_w += sc_n
                 exam_loss_pts += sum(gn)
             if ao == "升级":
+                if cs_o is not None:
+                    cs_o += go[1]
                 lv_o += 1
+            elif co and co != "跳过" and co not in hv_o:
+                hv_o.append(co)
             if an == "升级":
+                if cs_n is not None:
+                    cs_n += gn[1]
                 lv_n += 1
+            elif cn and cn != "跳过" and cn not in hv_n:
+                hv_n.append(cn)
 
         # 转职保底差并入升级纯能力差
         new_fl_lifts = p.floor_lifts(new_acts)
@@ -377,23 +389,31 @@ def _build_owned_char_plan_uncached(
     c["p0"] = name in R.P0
 
     bal = []
+    cs_bal = p.str_start
+    hv_bal = list(R.OWNED[name])
     for r in plan.rows:
         note = getattr(r, "balance_note", "")
-        if not note:
-            continue
-        m = re.search(r"均衡：(.*)，所以用(\S+?)换(\S+?)（多 (.*?)、少 (.*?)）", note)
-        if m:
-            why, pick, orig, more, less = m.groups()
-            s1, s0 = p.result(r.step, r.level_from, pick)[0], p.result(r.step, r.level_from, orig)[0]
-            bal.append({
-                "lv": f"Lv{r.level_from}→{r.level_from + 1}",
-                "pick": pick,
-                "orig": orig,
-                "more": more,
-                "less": less,
-                "why": why,
-                "dsc": s1 - s0,
-            })
+        if r.action == "升级":
+            if note:
+                m = re.search(r"均衡：(.*)，所以用(\S+?)换(\S+?)（多 (.*?)、少 (.*?)）", note)
+                if m:
+                    why, pick, orig, more, less = m.groups()
+                    hv_bal_t = tuple(hv_bal)
+                    s1 = p.score_at(r.step, r.level_from, pick, cs_bal, hv_bal_t)[0]
+                    s0 = p.score_at(r.step, r.level_from, orig, cs_bal, hv_bal_t)[0]
+                    bal.append({
+                        "lv": f"Lv{r.level_from}→{r.level_from + 1}",
+                        "pick": pick,
+                        "orig": orig,
+                        "more": more,
+                        "less": less,
+                        "why": why,
+                        "dsc": s1 - s0,
+                    })
+            if cs_bal is not None:
+                cs_bal += r.gains[1]
+        elif r.cls in R.EXAM_OPTIONS[name] and r.cls not in hv_bal:
+            hv_bal.append(r.cls)
     c["balance"] = bal
 
     cur_cls = cur_cls_in
@@ -433,10 +453,12 @@ def _build_owned_char_plan_uncached(
                 list(train_map_c.get(r.cls) or []) if real else [],
             ])
 
-    have_, lv_, rows_ = list(R.OWNED[name]), p.level, []
+    have_, lv_, cs_, rows_ = list(R.OWNED[name]), p.level, p.str_start, []
     for r in plan.rows:
-        rows_.append((r, lv_, list(have_)))
+        rows_.append((r, lv_, list(have_), cs_))
         if r.action == "升级":
+            if cs_ is not None:
+                cs_ += r.gains[1]
             lv_ += 1
         elif r.cls in R.EXAM_OPTIONS[name] and r.cls not in have_:
             have_.append(r.cls)
@@ -447,16 +469,17 @@ def _build_owned_char_plan_uncached(
         cur_p_seg, tr_seg = x[4], x[5]
         del x[4:6]
         n_use, dg, dsc = 0, [0] * 9, 0
-        for r, lvr, hv in rows_:
+        for r, lvr, hv, csr in rows_:
             if r.action == "升级" and r.cls == cls_:
                 alts = [k_ for k_ in hv if k_ != cls_]
                 if not alts:
                     continue
-                alt = max(alts, key=lambda k_: p.result(r.step, lvr, k_)[0])
+                hv_t = tuple(hv)
+                alt = max(alts, key=lambda k_: p.score_at(r.step, lvr, k_, csr, hv_t)[0])
                 ga = p.result(r.step, lvr, alt)[1]
                 n_use += 1
                 dg = [u + v - w_ for u, v, w_ in zip(dg, r.gains, ga)]
-                dsc += r.score - p.result(r.step, lvr, alt)[0]
+                dsc += r.score - p.score_at(r.step, lvr, alt, csr, hv_t)[0]
         ub_seg = p.class_usage_breakdown(plan.raw_actions, cls_)
         txt = "、".join(f"{STATS[i]}{dg[i]:+d}" for i in range(9) if dg[i]) or "能力一样"
         x.extend([n_use, txt, dsc, ub_seg["strict"], ub_seg["tied"], cur_p_seg, tr_seg])
@@ -486,17 +509,23 @@ def _build_owned_char_plan_uncached(
     c["planTotal"] = plan.total
     c["tier"] = R.tier_of(name)
     c["str0"] = p.str_start
+    c["dynamicStrRule"] = dict(R.DYNAMIC_STR_WEIGHT_RULE)
+    c["tieOrder"] = list(p.tiebreak)
 
     have = list(R.OWNED[name])
     raw_cur = list(p.raw_stats) if getattr(p, "raw_stats", None) else None
     floors_map = getattr(p, "floors", None) or {}
     lv = p.level
+    cur_str_step = p.str_start
     for r in plan.rows:
         exam = r.action != "升级"
         adv_step = list(R.ADV_CLASSES.get(name, [])) if lv >= 35 else []
         pool = list(dict.fromkeys(have + list(R.EXAM_OPTIONS[name]) + adv_step))
-        opts = grouped_options(name, p.seed_at(r.step), lv, pool, have, w)
         have_before = list(have)
+        have_before_t = tuple(have_before)
+        dyn_info = p.dynamic_str_weight_info(r.step, lv, cur_str_step, have_before_t)
+        w_step = list(p.weights_at(r.step, lv, cur_str_step, have_before_t))
+        opts = grouped_options(name, p.seed_at(r.step), lv, pool, have, w_step)
         if exam and r.cls in R.EXAM_OPTIONS[name] and r.cls not in have:
             have.append(r.cls)
         pct = p.exam_pct(r.cls, lv) if exam and r.cls in R.EXAM_OPTIONS[name] else None
@@ -506,11 +535,11 @@ def _build_owned_char_plan_uncached(
             if exam and r.cls in R.EXAM_OPTIONS[name]
             else None
         )
-        routes = step_routes(name, p, r.step, lv, have_before)
+        routes = step_routes(name, p, r.step, lv, have_before, cur_str=cur_str_step)
         pf_step = None
         if raw_cur is not None and hasattr(p, "promo_floor_vs_level"):
             pf_raw = p.promo_floor_vs_level(
-                r.step, lv, raw_cur, have_before, level_cls=(None if exam else r.cls)
+                r.step, lv, raw_cur, have_before, level_cls=(None if exam else r.cls), cur_str=cur_str_step
             )
             if pf_raw["candidates"] or exam or roll_v < 5.0:
                 pf_step = {
@@ -550,6 +579,9 @@ def _build_owned_char_plan_uncached(
             "gains": gain_names(r.gains) if not exam else [],
             "cnt": sum(r.gains) if not exam else 0,
             "score": r.score if not exam else 0,
+            "strWeight": dyn_info["weight"],
+            "dynStrActive": bool(dyn_info["active"]),
+            "dynStrNote": dyn_info["note"],
             "note": "；".join(x for x in (r.balance_note, r.str_note) if x),
             "opts": opts,
             "ownedAfter": list(have),
@@ -586,12 +618,25 @@ def _build_owned_char_plan_uncached(
         if not exam:
             if raw_cur is not None:
                 raw_cur = [a + b for a, b in zip(raw_cur, r.gains)]
+            if cur_str_step is not None:
+                cur_str_step += r.gains[1]
             lv += 1
         elif raw_cur is not None and r.cls in floors_map:
             fl_vec = floors_map[r.cls]
             for i in range(9):
                 if fl_vec[i] > raw_cur[i]:
                     raw_cur[i] = fl_vec[i]
+
+    lookahead_extra = max(0, int(R.DYNAMIC_STR_WEIGHT_RULE.get("lookaheadLevels", 5)))
+    la_pool = list(dict.fromkeys(have + list(R.EXAM_OPTIONS[name]) + (list(R.ADV_CLASSES.get(name, [])) if lv >= 35 else [])))
+    c["lookaheadOpts"] = [
+        {
+            "step": len(plan.rows) + j + 1,
+            "lv": lv + j,
+            "opts": grouped_options(name, p.seed_at(len(plan.rows) + j), lv + j, la_pool, have, w),
+        }
+        for j in range(lookahead_extra)
+    ]
 
     used = {r.cls for r in plan.rows if r.action == "升级"}
     c["trainPlan"] = [

@@ -103,6 +103,198 @@
     return row.choice;
   }
 
+  const DEFAULT_DYNAMIC_STR_WEIGHT_RULE = Object.freeze({
+    enabled: true,
+    modBase: 10,
+    remainders: Object.freeze([7, 8, 9]),
+    lookaheadLevels: 5,
+    forcedWeight: 5,
+  });
+
+  function _strGainFromNames(gains) {
+    if (!Array.isArray(gains)) return 0;
+    let sum = 0;
+    for (const g of gains) {
+      if (g === "力") sum += 1;
+      else if (typeof g === "string" && g.startsWith("力+")) sum += Number(g.slice(2)) || 1;
+    }
+    return sum;
+  }
+
+  /**
+   * 逐级动态力量权重纯函数方程：
+   * 若当前力量 curStr 除以 modBase(10) 的余数在 remainders([7,8,9]) 中，
+   * 且未来 lookaheadLevels(5) 级正常升级无法达到下一个 10 的整数倍体格阈值（curStr + sum(gains[:5]) < nextThreshold），
+   * 则该角色在该级的力量权重恒为 forcedWeight(5)，且锁定不受均衡下调。
+   */
+  function computeDynamicStrWeight(
+    baseStrWeight,
+    curStr,
+    normalFutureStrGains = [],
+    rule = DEFAULT_DYNAMIC_STR_WEIGHT_RULE
+  ) {
+    const cfg = rule || DEFAULT_DYNAMIC_STR_WEIGHT_RULE;
+    const baseW = Number(baseStrWeight) || 0;
+    const enabled = cfg.enabled !== false;
+    const modBase = Number(cfg.modBase ?? 10);
+    const lookahead = Math.max(0, Number(cfg.lookaheadLevels ?? 5));
+    const forcedW = Number(cfg.forcedWeight ?? 5);
+    const rems = Array.isArray(cfg.remainders) ? cfg.remainders.map(Number) : [7, 8, 9];
+
+    if (!enabled || curStr == null || !Number.isFinite(Number(curStr)) || !(modBase > 0)) {
+      return {
+        weight: baseW,
+        baseWeight: baseW,
+        active: false,
+        locked: false,
+        remainder: null,
+        nextThreshold: null,
+        gainInWindow: null,
+        projectedStr: null,
+        lookaheadLevels: lookahead,
+        note: "",
+      };
+    }
+
+    const sVal = Math.trunc(Number(curStr));
+    const rem = ((sVal % modBase) + modBase) % modBase;
+    if (!rems.includes(rem)) {
+      return {
+        weight: baseW,
+        baseWeight: baseW,
+        active: false,
+        locked: false,
+        remainder: rem,
+        nextThreshold: null,
+        gainInWindow: null,
+        projectedStr: null,
+        lookaheadLevels: lookahead,
+        note: "",
+      };
+    }
+
+    const nextThreshold = (Math.floor(sVal / modBase) + 1) * modBase;
+    const windowArr = Array.isArray(normalFutureStrGains) ? normalFutureStrGains.slice(0, lookahead) : [];
+    const gainInWindow = windowArr.reduce((acc, x) => acc + (Number(x) || 0), 0);
+    const projectedStr = sVal + gainInWindow;
+    if (projectedStr >= nextThreshold) {
+      return {
+        weight: baseW,
+        baseWeight: baseW,
+        active: false,
+        locked: false,
+        remainder: rem,
+        nextThreshold,
+        gainInWindow,
+        projectedStr,
+        lookaheadLevels: lookahead,
+        note: "",
+      };
+    }
+
+    const actionTxt = baseW !== forcedW ? `力权重 ${baseW}→${forcedW}` : `力权重锁定 ${forcedW}`;
+    const note = `动态力权重：当前力 ${sVal}（÷${modBase} 余 ${rem}），未来 ${lookahead} 级正常仅到 ${projectedStr}<${nextThreshold}，${actionTxt}`;
+    return {
+      weight: forcedW,
+      baseWeight: baseW,
+      active: true,
+      locked: true,
+      remainder: rem,
+      nextThreshold,
+      gainInWindow,
+      projectedStr,
+      lookaheadLevels: lookahead,
+      note,
+    };
+  }
+
+  /**
+   * 计算该步生效的 9 维整数权重数组与动态力权重元数据。
+   */
+  function stepWeightsAt(
+    baseWeights,
+    curStr,
+    normalFutureStrGains = [],
+    rule = DEFAULT_DYNAMIC_STR_WEIGHT_RULE
+  ) {
+    const wt = Array.isArray(baseWeights) ? baseWeights.map(x => Number(x) || 0) : [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const strInfo = computeDynamicStrWeight(wt[1] ?? 0, curStr, normalFutureStrGains, rule);
+    if (wt.length > 1 && strInfo.weight !== wt[1]) {
+      const next = [...wt];
+      next[1] = strInfo.weight;
+      return { weights: next, strInfo };
+    }
+    return { weights: wt, strInfo };
+  }
+
+  function rescoreOptsForStrWeight(opts, fromStrWeight, toStrWeight) {
+    if (!Array.isArray(opts) || !opts.length) return opts || [];
+    const dw = (Number(toStrWeight) || 0) - (Number(fromStrWeight) || 0);
+    if (!dw) return opts;
+    const out = opts.map(g => {
+      const g1 = _strGainFromNames(g.gains);
+      return g1 ? { ...g, score: (Number(g.score) || 0) + g1 * dw } : g;
+    });
+    out.sort((a, b) => ((b.score || 0) - (a.score || 0)) || ((b.cnt || 0) - (a.cnt || 0)));
+    return out;
+  }
+
+  /**
+   * 从当前步起连续正常升级 lookahead 级（按角色基础权重 + 体格 5 倍数 +3 加分挑选当前已有最佳职业），
+   * 返回逐级正常升级的力量增量数组。
+   */
+  function predictNormalFutureStrGains(
+    seedEntries,
+    startIdx,
+    curStr,
+    ownedSet,
+    baseWeights,
+    lookahead = 5,
+    tieOrder = []
+  ) {
+    const la = Math.max(0, Number(lookahead) || 0);
+    const baseStrW = Array.isArray(baseWeights) ? (Number(baseWeights[1]) || 0) : 0;
+    const reqIndex = cls => {
+      const idx = Array.isArray(tieOrder) ? tieOrder.indexOf(cls) : -1;
+      return idx >= 0 ? idx : 999;
+    };
+    let simStr = curStr != null && Number.isFinite(Number(curStr)) ? Math.trunc(Number(curStr)) : null;
+    const gains = [];
+    for (let k = 0; k < la; k++) {
+      const entry = seedEntries && seedEntries[startIdx + k];
+      if (!entry || !Array.isArray(entry.opts) || !entry.opts.length) {
+        gains.push(0);
+        continue;
+      }
+      const bakedW = entry.strWeight != null ? Number(entry.strWeight) : baseStrW;
+      const dw = baseStrW - bakedW;
+      let bestVal = -1e18;
+      let bestG1 = 0;
+      for (const grp of entry.opts) {
+        const ownedCands = (grp.classes || []).filter((cn, idx) =>
+          (ownedSet && ownedSet.has(cn)) || (!ownedSet && grp.owned && grp.owned[idx])
+        );
+        if (!ownedCands.length) continue;
+        const g1 = _strGainFromNames(grp.gains);
+        const rawSc = (Number(grp.score) || 0) + (dw && g1 ? g1 * dw : 0);
+        const sb = (simStr != null && g1 && ((simStr % 5) + g1 >= 5)) ? 3 : 0;
+        let topTie = -1e9;
+        for (const cn of ownedCands) {
+          const tv = -1e-9 * reqIndex(cn);
+          if (tv > topTie) topTie = tv;
+        }
+        const v = rawSc + sb + topTie;
+        if (v > bestVal) {
+          bestVal = v;
+          bestG1 = g1;
+        }
+      }
+      gains.push(bestVal > -1e17 ? bestG1 : 0);
+      if (simStr != null && bestG1) simStr += bestG1;
+    }
+    return gains;
+  }
+
   function examVerdict(c, s, prog) {
     const ch = ((prog && prog[U.keyOf(c, s)]) || {}).chance;
     return { ch, pass: ch == null ? null : s.roll < ch };
@@ -145,6 +337,41 @@
         row.missing = true;
       }
     }
+
+    if (c && c.dynamicStrRule && c.str0 != null && Array.isArray(c.weights) && c.weights.length > 1) {
+      const planRows = out.filter(row => row.s && row.s.src === "plan");
+      const lookaheadEntries = [
+        ...planRows.map(row => row.s),
+        ...((Array.isArray(c.lookaheadOpts) ? c.lookaheadOpts : []).map(x => ({
+          opts: x.opts || [],
+          strWeight: c.weights[1],
+        }))),
+      ];
+      const rule = c.dynamicStrRule;
+      const la = Math.max(0, Number(rule.lookaheadLevels ?? 5));
+      let curStr = Number(c.str0);
+      for (let pIdx = 0; pIdx < planRows.length; pIdx++) {
+        const row = planRows[pIdx];
+        const s = row.s;
+        const ownedSet = new Set(row.ownedBefore || []);
+        const rem = ((Math.trunc(curStr) % Number(rule.modBase ?? 10)) + Number(rule.modBase ?? 10)) % Number(rule.modBase ?? 10);
+        const rems = Array.isArray(rule.remainders) ? rule.remainders.map(Number) : [7, 8, 9];
+        const futGains = (rule.enabled !== false && rems.includes(rem))
+          ? predictNormalFutureStrGains(lookaheadEntries, pIdx, curStr, ownedSet, c.weights, la, c.tieOrder || [])
+          : [];
+        const dynStr = computeDynamicStrWeight(c.weights[1], curStr, futGains, rule);
+        row.dynStr = dynStr;
+        const bakedW = s.strWeight != null ? Number(s.strWeight) : Number(c.weights[1]);
+        row.effOpts = rescoreOptsForStrWeight(s.opts, bakedW, dynStr.weight);
+        if (!row.r.exam && dynStr.weight !== bakedW) {
+          row.r = resultOf({ ...s, opts: row.effOpts }, row.choice);
+        }
+        if (!row.r.exam) {
+          curStr += _strGainFromNames(row.r.gains);
+        }
+      }
+    }
+
     let cur = c.curClass;
     for (const row of out) {
       if (row.done && !row.r.exam && (c.level == null || row.to > c.level)) cur = row.choice;
@@ -1644,17 +1871,20 @@
     const hasBare = Boolean(c.hist && c.hist.now && Array.isArray(c.hist.now.raw));
     const snapVec = hasBare ? [...c.hist.now.raw] : (Array.isArray(c.stats) ? [...c.stats] : null);
 
-    // 累加快照之后（src === "plan"）已勾选完成且为升级的步骤，确保 baseRow 与 endRow 在勾选已完成时严格守恒
+    // 累加快照之后（src === "plan"）已勾选完成且为升级的步骤，确保 baseRow 与 endRow 在勾选已完成时严格守恒（含动态力权重）
     const donePlanAdd = Array(stats.length).fill(0);
     let donePlanLevels = 0;
+    let donePlanScore = 0;
     for (const row of w.rows || []) {
       if (row.done && row.s && row.s.src === "plan" && row.r && !row.r.exam) {
         const gVec = U.statVec(row.r.gains, stats);
         for (let i = 0; i < stats.length; i++) donePlanAdd[i] += gVec[i];
+        donePlanScore += Number(row.r.score) || 0;
         donePlanLevels += 1;
       }
     }
     const baseVec = snapVec ? snapVec.map((v, i) => v + donePlanAdd[i]) : null;
+    const snapScore = snapVec ? U.wsum(snapVec, wt) : null;
     const snapLv = c.level ?? null;
     const baseLv = snapLv != null ? snapLv + donePlanLevels : w.ci.level;
     const baseRow = {
@@ -1665,7 +1895,7 @@
       cls: w.cur || c.curClass || "",
       vec: baseVec,
       pts: baseVec ? U.psum(baseVec) : null,
-      score: baseVec ? U.wsum(baseVec, wt) : null,
+      score: snapScore != null ? snapScore + donePlanScore : null,
       isBare: hasBare,
     };
 
@@ -1721,11 +1951,13 @@
 
       const ownedNow = new Set(row.ownedBefore || []);
       const isRecord = s.src === "record";
-      const groups = (s.opts && s.opts.length)
-        ? s.opts
+      const stepOpts = row.effOpts || s.opts;
+      const sEff = stepOpts !== s.opts ? { ...s, opts: stepOpts } : s;
+      const groups = (stepOpts && stepOpts.length)
+        ? stepOpts
         : (s.seenCls ? [{ classes: [s.seenCls], owned: [true], gains: s.gains || [], cnt: s.cnt || 0, score: s.score || 0 }] : []);
       const baseG = !isExam
-        ? (groups.find(g => g.classes.includes(row.choice) || resultOf(s, row.choice) === g) || null)
+        ? (groups.find(g => g.classes.includes(row.choice) || resultOf(sEff, row.choice) === g) || null)
         : null;
       const baseGVec = baseG ? U.statVec(baseG.gains, stats) : null;
 
@@ -1743,7 +1975,7 @@
         const val = (!s.exam && have.includes(s.cls))
           ? s.cls
           : (have[0] || sortedAll[0] || g.classes[0]);
-        const isCurrent = !isExam && (row.choice === val || (!row.missing && r.classes && resultOf(s, val) === r));
+        const isCurrent = !isExam && (row.choice === val || (!row.missing && r.classes && resultOf(sEff, val) === r));
         const gVec = U.statVec(g.gains, stats);
         const diffVec = baseGVec ? gVec.map((v, i) => v - baseGVec[i]) : null;
         return {
@@ -1769,7 +2001,7 @@
         for (const g of altGroups) {
           if (g.have.length > 0) {
             const valOwned = (!s.exam && g.have.includes(s.cls)) ? s.cls : g.have[0];
-            const isCurOwned = !isExam && !row.missing && (g.have.includes(row.choice) || (r.classes && resultOf(s, valOwned) === r));
+            const isCurOwned = !isExam && !row.missing && (g.have.includes(row.choice) || (r.classes && resultOf(sEff, valOwned) === r));
             ownedRows.push({
               kind: "owned",
               val: valOwned,
@@ -1819,7 +2051,7 @@
           .sort((a, b) => (b.score - a.score) || (b.cnt - a.cnt))[0] || null
       );
 
-      const oppRaw = isRecord ? null : examSeedOpportunityCost(s, row.ownedBefore);
+      const oppRaw = isRecord ? null : examSeedOpportunityCost(sEff, row.ownedBefore);
       const opp = oppRaw ? {
         ...oppRaw,
         best: oppRaw.best ? { ...oppRaw.best, classes: sortClassesByTier(oppRaw.best.classes, classTierMap), vec: U.statVec(oppRaw.best.gains, stats) } : null,
@@ -1860,6 +2092,13 @@
 
       const rollVal = s.roll ?? (s.routes && s.routes.roll != null ? s.routes.roll : null);
       const lowRoll = isLowExamRoll(rollVal);
+      const dynStr = row.dynStr || (s.dynStrActive ? {
+        weight: s.strWeight ?? (wt[1] ?? 5),
+        baseWeight: wt[1] ?? 0,
+        active: true,
+        locked: true,
+        note: s.dynStrNote || "",
+      } : null);
 
       const entry = {
         row,
@@ -1872,6 +2111,7 @@
         rateObj,
         rollVal,
         isLowExamRoll: lowRoll,
+        dynStr,
         floorList,
         floorVec,
         floorPts,
@@ -1943,7 +2183,7 @@
       lv: w.endLevel,
       vec: endVec,
       pts: U.psum(endVec),
-      score: U.wsum(endVec, wt),
+      score: baseRow.score != null ? (baseRow.score + remainSum.statScore) : U.wsum(endVec, wt),
       isBare: hasBare,
     } : null;
     const lowRollSummary = summarizeLowExamRolls(w.rows);
@@ -2086,7 +2326,8 @@
     summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses, charSnapshotSig, sanitizeStaleProg,
-    CLASS_TIER_ORDER, TIER_MIN_LEVEL, LOW_EXAM_ROLL_THRESHOLD,
+    CLASS_TIER_ORDER, TIER_MIN_LEVEL, LOW_EXAM_ROLL_THRESHOLD, DEFAULT_DYNAMIC_STR_WEIGHT_RULE,
+    computeDynamicStrWeight, stepWeightsAt, predictNormalFutureStrGains, rescoreOptsForStrWeight,
     isLowExamRoll, summarizeLowExamRolls, sortClassesByTier,
     parseFloorVec, buildStepMatrixData, computeCharGrowthSummary,
   };
