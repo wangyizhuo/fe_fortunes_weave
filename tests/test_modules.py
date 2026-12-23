@@ -768,21 +768,25 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
             "map_unlock_rules",
             "map_stations",
             "map_shrine_gates",
+            "plan45_summary",
+            "plan45_candidates",
         )
         with tempfile.TemporaryDirectory() as tmp:
-            db_path = Path(tmp) / "fefw_24.db"
+            db_path = Path(tmp) / "fefw_26.db"
             counts = build_sqlite_db(db_path)
-            self.assertEqual(len(counts), 24)
+            self.assertEqual(len(counts), 26)
             for tbl in new_tables:
                 self.assertGreater(counts.get(tbl, 0), 0, f"新表 {tbl} 行数应 > 0")
             self.assertEqual(counts.get("map_checkpoints"), 28)
             self.assertGreaterEqual(counts.get("map_unlock_rules", 0), 20)
             self.assertEqual(counts.get("map_stations"), 11)
             self.assertEqual(counts.get("map_shrine_gates"), 7)
+            self.assertEqual(counts.get("plan45_summary"), 11)
+            self.assertGreaterEqual(counts.get("plan45_candidates", 0), 180)
 
             cli = str(ROOT / "scripts" / "query_db.py")
             for args, check_fn in (
-                (["--tables", "--json"], lambda res: len(res) == 24 and {r["table"] for r in res} >= set(new_tables)),
+                (["--tables", "--json"], lambda res: len(res) == 26 and {r["table"] for r in res} >= set(new_tables)),
                 (["--material", "佳兰", "--json"], lambda res: isinstance(res, dict) and len(res.get("materials") or []) > 0),
                 (["--archive", "--json"], lambda res: isinstance(res, dict) and len(res.get("archives") or []) == 7 and len(res.get("dungeonChests") or []) >= 5),
                 (["--map-pin", "帝都", "--route", "dietrich", "--json"], lambda res: len(res) > 0),
@@ -790,6 +794,8 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
                 (["--unlock", "拜纳绿洲", "--json"], lambda res: isinstance(res, dict) and any("塔尔伯斯南道" in (r.get("首次起点") or "") for r in (res.get("unlockRules") or []))),
                 (["--unlock", "碧晶洞穴", "--json"], lambda res: isinstance(res, dict) and any("城塞都市蒙思" in (r.get("首次起点") or "") for r in (res.get("unlockRules") or []))),
                 (["--unlock", "封咒祭坛", "--json"], lambda res: isinstance(res, dict) and any("费罗尼亚站" in (r.get("首次起点") or "") for r in (res.get("unlockRules") or []))),
+                (["--class", "侍道", "--char", "迪托利希", "--json"], lambda res: isinstance(res, dict) and any(c["name"] == "侍道" and c["is_dietrich_part1"] == 1 and c["renown_req"] == 8 for c in (res.get("classes") or [])) and any(m["cls_name"] == "侍道" and m["role_fit"] == "role_primary" for m in (res.get("charPlan45") or []))),
+                (["--plan45", "迪托利希", "--part1-only", "--json"], lambda res: isinstance(res, dict) and (res.get("summary") or {}).get("part1_role_top_cls") == "侍道" and len(res.get("candidates") or []) == 11),
             ):
                 proc = subprocess.run(
                     [sys.executable, cli, "--db", str(db_path), *args],
@@ -799,6 +805,50 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
                 )
                 parsed = json.loads(proc.stdout)
                 self.assertTrue(check_fn(parsed), f"query_db {' '.join(args)} 返回异常: {parsed}")
+
+    def test_local_only_hooks_and_external_verification_policy(self):
+        import importlib.util
+        from scripts.classify_changes import classify_paths
+        from scripts.turn_timer import summarize_turn
+        from scripts.verify_external_data import check_changed_files_verified, check_local_integrity
+
+        # 1) Agent PreToolUse Hook 拦截普通问答中的外网搜索/抓取，放行本机查询与专用核验脚本
+        hook_path = ROOT / ".agents" / "hooks" / "guard_external_query.py"
+        spec = importlib.util.spec_from_file_location("guard_external_query", str(hook_path))
+        mod = importlib.util.module_from_spec(spec)
+        assert spec and spec.loader
+        spec.loader.exec_module(mod)
+
+        ok1, _ = mod.evaluate_tool_call("google_search", {"queries": ["万紫千红 侍道 解锁"]}, env={})
+        self.assertFalse(ok1, "普通问答中搜游戏 Wiki 必须被 Hook 拦截")
+        ok2, _ = mod.evaluate_tool_call("run_command", {"CommandLine": "curl -sL https://appmedia.jp/fe_banshisenkou/80402857"}, env={})
+        self.assertFalse(ok2, "普通问答中直接 curl 外部攻略站必须被 Hook 拦截")
+        ok3, _ = mod.evaluate_tool_call("run_command", {"CommandLine": "python3 scripts/query_db.py --class 侍道 --char 迪托利希"}, env={})
+        self.assertTrue(ok3, "本机 query_db.py 查询必须放行")
+        ok4, _ = mod.evaluate_tool_call("run_command", {"CommandLine": "python3 scripts/verify_external_data.py --verify-remote"}, env={})
+        self.assertTrue(ok4, "专用外部核验脚本 verify_external_data.py 必须放行")
+        ok5, _ = mod.evaluate_tool_call("run_command", {"CommandLine": "curl -sL https://fireemblem.top/api/world-map"}, env={"FE_ALLOW_EXTERNAL_VERIFY": "1"})
+        self.assertTrue(ok5, "显式开启 FE_ALLOW_EXTERNAL_VERIFY=1 时应放行外部核验")
+
+        # 2) classify_changes & verify_external_data：非游戏静态数据零外部核验，游戏静态数据须查台账
+        c_normal = classify_paths(["config/route_config.json", "web/styles.css"])
+        self.assertFalse(c_normal["game_data_changed"])
+        c_gd = classify_paths(["levelup/rng/fw_classes.json"])
+        self.assertTrue(c_gd["game_data_changed"])
+        self.assertEqual(c_gd["game_data_files"], ["levelup/rng/fw_classes.json"])
+
+        self.assertTrue(check_local_integrity()["ok"])
+        v_normal = check_changed_files_verified(["config/route_config.json", "web/styles.css"])
+        self.assertEqual(v_normal["mode"], "NO_EXTERNAL_VERIFICATION_NEEDED")
+        v_gd = check_changed_files_verified(["levelup/rng/fw_classes.json"])
+        self.assertTrue(v_gd["ok"])
+        self.assertEqual(v_gd["mode"], "VERIFIED")
+
+        # 3) turn_timer 自动捕获普通问答违规外网查询
+        t_bad = summarize_turn("问答", [{"label": "查Wiki", "phase": "verify", "nature": "io_network", "module": "web_verify", "sec": 5.0}])
+        self.assertEqual(len(t_bad["policyWarnings"]), 1)
+        t_good = summarize_turn("问答", [{"label": "本机SQL", "phase": "query", "nature": "compute_query", "module": "query_db", "sec": 0.02}])
+        self.assertEqual(t_good["policyWarnings"], [])
 
     def test_timing_parse_log_structured_telemetry(self):
         import timing
@@ -888,9 +938,11 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual(len(rd_data["compare"]["extraSeeds"]), 1)
 
     def test_plan45_future_adv_and_chapter_stage_routes(self):
-        # 1) Lv35->45 未来上级转职全景优化数据契约（迪托利希首周目第 1 部可用性明确区分 1+10 vs 6）
+        # 1) Lv35->45 未来上级转职全景优化数据契约（角色定位契合优先 + 迪线首周目第 1 部 1+10 vs 6）
         p45 = json.loads((ROOT / "levelup" / "rng" / "plan45.json").read_text(encoding="utf-8"))
         self.assertIn("迪托利希", p45)
+        self.assertEqual((p45["迪托利希"].get("adv") or {}).get("exam"), "侍道")
+        self.assertEqual(p45["迪托利希"]["total"], 256)
         fa = p45["迪托利希"].get("futureAdv")
         self.assertIsInstance(fa, dict)
         self.assertEqual(fa["seeds"], 11)
@@ -903,13 +955,26 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual(avail.get("totalPart1"), 11)
         self.assertEqual(avail.get("later"), 6)
         self.assertEqual(set(avail.get("laterNames") or []), {"舞者", "神鸵兵", "驭龙兵", "游唱诗人", "铁甲骑兵", "战象兵"})
-        self.assertEqual(fa.get("part1TopCls"), "巨型重甲兵")
+        self.assertEqual(fa.get("part1RoleTopCls"), "侍道")
+        self.assertEqual(fa.get("part1TopCls"), "侍道")
+        self.assertEqual(fa.get("part1StatTopCls"), "巨型重甲兵")
+        self.assertEqual((fa.get("rolePlan") or {}).get("primaryPart1"), ["侍道", "游侠"])
+        self.assertIn("巨型重甲兵", (fa.get("rolePlan") or {}).get("statOnlyNotable") or [])
+        # 全员 11 人均具备角色定位主推，且 mk45 不泄露非迪线第1部职业（游唱诗人/驭龙兵）
+        for nm, entry in p45.items():
+            rp = (entry.get("futureAdv") or {}).get("rolePlan") or {}
+            self.assertGreaterEqual(len(rp.get("primaryPart1") or []), 1, f"{nm} 缺少第1部定位主推 primaryPart1")
+            if nm not in ("伊欧",):
+                self.assertNotIn("游唱诗人", entry.get("advOptions") or [])
+                self.assertNotIn("驭龙兵", entry.get("advOptions") or [])
         # 校验低乱数 (<20%) 自动识别（S+4 19.45% / S+5 19.47%）
         low_steps = [x["step"] for x in fa["lowRollSteps"]]
         self.assertIn(4, low_steps)
         self.assertIn(5, low_steps)
         by_cls = {c["cls"]: c for c in fa["candidates"]}
         self.assertEqual(by_cls["卫士"]["availGroup"], "unlocked")
+        self.assertEqual(by_cls["侍道"]["roleFit"], "role_primary")
+        self.assertEqual(by_cls["巨型重甲兵"]["roleFit"], "stat_only")
         self.assertTrue(by_cls["巨型重甲兵"]["isPart1Dietrich"])
         self.assertFalse(by_cls["舞者"]["isPart1Dietrich"])
         self.assertFalse(by_cls["游唱诗人"]["isPart1Dietrich"])
@@ -919,6 +984,8 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
             self.assertIn("levelDiff", ee["diffVsNoExam"])
             self.assertIn("extraSeeds", ee["diffVsNoExam"])
             self.assertGreaterEqual(len(ee["diffVsNoExam"]["extraSeeds"]), 1)
+        self.assertGreaterEqual(len(fa.get("topPairsPart1Role") or []), 3)
+        self.assertTrue(any(p["second"] == "侍道" or p["first"] == "侍道" for p in fa["topPairsPart1Role"]))
         self.assertGreaterEqual(len(fa.get("topPairsPart1") or []), 3)
         self.assertTrue(all(p.get("isPart1Dietrich") for p in fa["topPairsPart1"]), "topPairsPart1 必须严格限定双方均为迪线第 1 部可用职业")
         self.assertGreaterEqual(len(fa["topPairs"]), 3)

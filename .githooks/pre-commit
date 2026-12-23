@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 万紫千红 Git pre-commit Hook：
+# 1. 守卫 query_db.py / modules/db/ 保持 100% 离线纯本机（零外网模块导入）
+# 2. 检测本次 staged 变更是否触及本地游戏基础静态数据（GAME_DATA_FILES）：
+#    - 未触及（普通业务/进度快照/前端/路线规划改动）：跳过外部核验（0 外网请求）
+#    - 已触及：校验外部核验台账 verification_ledger.json（可用 FE_SKIP_EXT_VERIFY=1 紧急跳过）
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+# 1. 静态守卫：本机查询与 DB 构建模块严禁引入网络库
+python3 - << 'PY'
+import ast
+from pathlib import Path
+
+FORBIDDEN = {"urllib", "requests", "http", "aiohttp", "httpx"}
+TARGETS = [Path("scripts/query_db.py"), Path("modules/db/build_db.py")]
+bad = []
+for fp in TARGETS:
+    if not fp.is_file():
+        continue
+    tree = ast.parse(fp.read_text(encoding="utf-8"), filename=str(fp))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                top = alias.name.split(".")[0]
+                if top in FORBIDDEN and alias.name != "urllib.parse":
+                    bad.append(f"{fp}: 禁止导入外网模块 {alias.name}")
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            top = node.module.split(".")[0]
+            if top in FORBIDDEN and node.module != "urllib.parse":
+                bad.append(f"{fp}: 禁止导入外网模块 {node.module}")
+if bad:
+    print("[pre-commit] ❌ 本地查询模块包含禁止的外网依赖：", "\n  ".join(bad))
+    raise SystemExit(1)
+PY
+
+# 2. 按需校验游戏静态数据外部核验台账（纯离线检查，不联网）
+if [ "${FE_SKIP_EXT_VERIFY:-0}" = "1" ]; then
+  echo "[pre-commit] FE_SKIP_EXT_VERIFY=1，跳过游戏数据外部核验台账检查。"
+  exit 0
+fi
+
+OUT="$(python3 scripts/verify_external_data.py --check-staged)" || {
+  echo "[pre-commit] ❌ 检测到本地游戏基础静态数据变更尚未完成外部核验："
+  echo "$OUT"
+  echo "[pre-commit] 请先运行: python3 scripts/verify_external_data.py --verify-remote"
+  exit 1
+}
+MODE="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("mode",""))' "$OUT" 2>/dev/null || true)"
+if [ "$MODE" = "NO_EXTERNAL_VERIFICATION_NEEDED" ]; then
+  echo "[pre-commit] ✓ 未改动游戏基础静态数据，跳过外部核验（零外网）。"
+else
+  echo "[pre-commit] ✓ 本地游戏静态数据变更已通过外部核验台账检查。"
+fi

@@ -1223,17 +1223,21 @@ class TestBrowserE2E(unittest.TestCase):
         for item in adv_audit["items"]:
             self.assertGreaterEqual(item["contrast"], 4.5, f"上级职业色标对比度不足 4.5:1: {item}")
         self.assertNotEqual(adv_audit["paladin"]["color"], tier_audit["byTier"]["中级"]["color"])
-        # 验证迪托利希 Lv35→45 未来上级转职全景优化默认展开、清晰区分迪线第 1 部 1+10 可用 vs 6 须他线/救世篇，并高亮 <20% 偷考乱数
+        # 验证迪托利希 Lv35→45 未来上级转职全景优化默认展开、以角色定位契合为主推（侍道排首位）+ 纯数值向单列讨论 + 第 1 部 1+10 vs 6 清晰区分 + 高亮 <20% 偷考乱数
         fa_box = page.locator('[data-future-adv="迪托利希"]')
         self.assertEqual(fa_box.count(), 1, "#l45 应为迪托利希默认渲染 Lv35→45 未来上级转职优化面板")
+        self.assertEqual(fa_box.locator('[data-role-plan="1"]').count(), 1, "#l45 应渲染角色定位与成长契合原则横幅")
         fa_txt = fa_box.inner_text()
-        for kw in ("迪托利希篇（第 1 条线 · 第 1 部）", "已解锁 1 个（卫士）", "迪线第1部可开 10 个", "须他线/救世篇 6 个", "迪线第 1 部 · 双上级职业组合优选", "舞者", "巨型重甲兵", "勇士", "游侠", "卫士", "刀剑将领", "19.45%", "19.47%"):
+        for kw in ("角色定位与成长契合原则", "侍道", "纯数值向额外讨论", "迪托利希篇（第 1 条线 · 第 1 部）", "已解锁 1 个（卫士）", "迪线第1部可开 10 个", "须他线/救世篇 6 个", "迪线第 1 部 · 含定位主推双上级组合", "舞者", "巨型重甲兵", "勇士", "游侠", "卫士", "刀剑将领", "19.45%", "19.47%"):
             self.assertIn(kw, fa_txt, f"迪托利希 futureAdv 面板缺少关键内容: {kw}")
         adv_tbl0 = fa_box.locator(".l45-adv-tbl").first
         self.assertEqual(adv_tbl0.locator("tbody tr[data-avail]").count(), 17, "迪托利希 futureAdv 应列出全部 17 个上级职业对比")
         self.assertEqual(adv_tbl0.locator('tbody tr[data-avail="unlocked"]').count(), 1, "已解锁上级应为 1 个（卫士）")
         self.assertEqual(adv_tbl0.locator('tbody tr[data-avail="part1_dietrich"]').count(), 10, "迪线第 1 部可开上级应为 10 个")
         self.assertEqual(adv_tbl0.locator('tbody tr[data-avail="later_route"]').count(), 6, "须他线/救世篇上级应为 6 个")
+        self.assertEqual(adv_tbl0.locator('tbody tr[data-role-fit="role_primary"]').count(), 2, "迪托利希定位主推应为 2 个（侍道/游侠）")
+        self.assertIn("侍道", adv_tbl0.locator('tbody tr[data-role-fit="role_primary"]').first.inner_text(), "迪托利希定位主推首行应为侍道")
+        self.assertEqual(adv_tbl0.locator('tbody tr[data-role-fit="stat_only"]').count(), 2, "迪托利希纯数值讨论项应为 2 个（巨型重甲兵/主教）")
         self.assertEqual(fa_box.locator('[data-part1-pairs="1"]').count(), 1, "应单独展示迪线第 1 部双上级优选表")
         self.assertGreaterEqual(fa_box.locator('[data-low-exam-roll="1"]').count(), 2, "#l45 应高亮迪托利希 <20% 低转职乱数")
 

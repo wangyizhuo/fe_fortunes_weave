@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-23T01:30:12Z",
+  "note": "基线入库（已核验的本地完整游戏数据）",
+  "files": {
+    "config/community_skills_ref.json": {
+      "sha256": "9830f5cbc211bcd81c0b39ff405f383e7632f6e6ed25c654bdd301061eb1b8f5",
+      "bytes": 127350,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    },
+    "config/explore_map_ref.json": {
+      "sha256": "a39a4644a53885ba57abc5a7200499d22a4472fa8c5fd6d3f4948ddeb7931bb9",
+      "bytes": 254276,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    },
+    "config/fireemblem_top_recruitment.json": {
+      "sha256": "bc999804f2344266733effacded862cd22ced104246327ebffac4b66b1b375fb",
+      "bytes": 446410,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    },
+    "config/metadata/fw_items.json": {
+      "sha256": "6000e3668cea67206616a2fd1b0ba0c732ef443cd80dd78f58be66933920a41c",
+      "bytes": 323175,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    },
+    "config/metadata/fw_misc.json": {
+      "sha256": "499a810d7daa284128189516ac69d43cecbcce0e2dd421f2d07a7b9c64d604e4",
+      "bytes": 108856,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    },
+    "config/metadata/fw_paralogues.json": {
+      "sha256": "fb821668492d6dda133e471b7fb663d3511538a82eb02c8bd3c4d698cf10a7f3",
+      "bytes": 7827,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    },
+    "config/metadata/fw_quests.json": {
+      "sha256": "656e1e6c6e0d0013960f0432bcb3b5932be89c74f0515219f59ec93ed47dbb4b",
+      "bytes": 101633,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    },
+    "config/metadata/fw_story.json": {
+      "sha256": "6f62103a5cfc58ce2efc0b028c28a2f23d628bacd4a0d68d622d5b474ab7ad26",
+      "bytes": 104186,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    },
+    "config/metadata/fw_supports.json": {
+      "sha256": "023909a22794dc381ef66f27fdc7e66dd1cf56bdc6f7065b650c6c4d0194c2b5",
+      "bytes": 23402,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    },
+    "config/metadata/map_unlocks.json": {
+      "sha256": "09c348f72842bf492f959f5d8f0b4c4c6cfc0029c587866a30f52366fa6246db",
+      "bytes": 44021,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    },
+    "config/metadata/world_map_fetop.json": {
+      "sha256": "b70a7a672667a7e15d79b1c6a3bd69f4706fa142392db81eaef253e7ae216ea8",
+      "bytes": 557359,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    },
+    "config/sidequests_data.json": {
+      "sha256": "5c70973f78d11730f0ea2ed48ed4652a935da87d16d2d201c8f73cbb803107ae",
+      "bytes": 118199,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    },
+    "config/weapon_tier_ref.json": {
+      "sha256": "b48480322caae160d35e78080e516ded5c30d7dd924238a895b5a4d834384f9b",
+      "bytes": 30055,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    },
+    "levelup/rng/fw_classes.json": {
+      "sha256": "f88475d3e09c4141113b051f59417f8cb93bb6486eabaf58e4372ec7edfb8aab",
+      "bytes": 77605,
+      "verifiedAt": "2026-12-23T01:30:12Z",
+      "method": "local_verified_baseline"
+    }
+  },
+  "remoteSources": {
+    "world_map_fetop": {
+      "url": "https://fireemblem.top/api/world-map",
+      "sha256": "b70a7a672667a7e15d79b1c6a3bd69f4706fa142392db81eaef253e7ae216ea8",
+      "bytes": 557359,
+      "status": "downloaded"
+    },
+    "fw_story": {
+      "url": "https://fire-emblem-fw.site/data/story.json",
+      "sha256": "6f62103a5cfc58ce2efc0b028c28a2f23d628bacd4a0d68d622d5b474ab7ad26",
+      "bytes": 104186,
+      "status": "downloaded"
+    },
+    "fw_paralogues": {
+      "url": "https://fire-emblem-fw.site/data/paralogues.json",
+      "sha256": "fb821668492d6dda133e471b7fb663d3511538a82eb02c8bd3c4d698cf10a7f3",
+      "bytes": 7827,
+      "status": "downloaded"
+    },
+    "fw_items": {
+      "url": "https://fire-emblem-fw.site/data/items.json",
+      "sha256": "6000e3668cea67206616a2fd1b0ba0c732ef443cd80dd78f58be66933920a41c",
+      "bytes": 323175,
+      "status": "downloaded"
+    },
+    "fw_misc": {
+      "url": "https://fire-emblem-fw.site/data/misc.json",
+      "sha256": "499a810d7daa284128189516ac69d43cecbcce0e2dd421f2d07a7b9c64d604e4",
+      "bytes": 108856,
+      "status": "downloaded"
+    },
+    "fw_supports": {
+      "url": "https://fire-emblem-fw.site/data/supports.json",
+      "sha256": "023909a22794dc381ef66f27fdc7e66dd1cf56bdc6f7065b650c6c4d0194c2b5",
+      "bytes": 23402,
+      "status": "downloaded"
+    },
+    "fw_quests": {
+      "url": "https://fire-emblem-fw.site/data/quests.json",
+      "sha256": "656e1e6c6e0d0013960f0432bcb3b5932be89c74f0515219f59ec93ed47dbb4b",
+      "bytes": 101633,
+      "status": "downloaded"
+    }
+  }
+}

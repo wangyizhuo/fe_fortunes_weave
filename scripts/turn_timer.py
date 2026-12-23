@@ -99,6 +99,16 @@ def summarize_turn(
     for h in top_hotspots:
         h["pct"] = round((h["sec"] / denom) * 100, 1)
 
+    # 政策审计：普通问答严禁额外外部游戏站查询（仅允许 git/gh/gdrive 及 sync_metadata/verify_external_data）
+    allowed_ext_mods = {"git_gh", "gdrive", "sync_metadata", "verify_external_data", "deploy"}
+    policy_warnings: list[str] = []
+    for item in norm_steps:
+        if item["nature"] in ("io_network", "external_io") and item["module"] not in allowed_ext_mods:
+            policy_warnings.append(
+                f"检测到非数据更新阶段的外部查询 `{item['label']}` ({item['module']}/{item['sec']}s)："
+                "普通问答必须 100% 使用本机 `scripts/query_db.py`，仅更新游戏静态数据时运行 `verify_external_data.py`。"
+            )
+
     return {
         "ts": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "prompt": prompt,
@@ -110,6 +120,7 @@ def summarize_turn(
         "byNature": _pack(nature_acc),
         "byModule": _pack(mod_acc),
         "topHotspots": top_hotspots,
+        "policyWarnings": policy_warnings,
         "note": note,
     }
 
@@ -134,6 +145,8 @@ def format_turn_markdown(rec: dict[str, Any]) -> str:
         lines.append("**Top Hotspots：**")
         for h in rec["topHotspots"][:3]:
             lines.append(f"- `{h['label']}` (`{h['phase']}/{h['nature']}`): **`{h['sec']}s` ({h['pct']}%)**")
+    for w in rec.get("policyWarnings") or []:
+        lines.append(f"- **⚠️ 外网查询违规告警**：{w}")
     if rec.get("note"):
         lines.append(f"- **优化复盘**：{rec['note']}")
     return "\n".join(lines)

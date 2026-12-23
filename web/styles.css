@@ -2682,6 +2682,37 @@ li.is-low-roll {
   background: color-mix(in srgb, var(--accent) 8%, var(--bg));
   border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
 }
+.l45-role-banner {
+  padding: 9px 12px; border-radius: 9px; font-size: 12.5px; line-height: 1.55;
+  background: color-mix(in srgb, var(--good-bg) 52%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--good) 38%, var(--line));
+}
+.l45-stat-discuss-note { color: var(--warn, #9a3412); font-size: 12px; }
+.l45-pill-stack { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+.l45-role-primary {
+  background: color-mix(in srgb, var(--good) 22%, var(--panel));
+  color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 55%, transparent);
+}
+.l45-role-fit {
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  color: var(--accent-ink); border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.l45-role-stat {
+  background: #fff7ed; color: #9a3412; border: 1px solid #fdba74;
+}
+.l45-role-later-ideal {
+  background: #f5f3ff; color: #6d28d9; border: 1px solid #c4b5fd;
+}
+.l45-adv-tbl tr.is-stat-discuss td {
+  background: color-mix(in srgb, #fff7ed 48%, transparent);
+}
+.l45-adv-tbl tr.l45-group-sep.is-role-sep td {
+  background: color-mix(in srgb, var(--good-bg) 68%, var(--bg));
+  color: var(--good);
+}
+.l45-adv-tbl tr.l45-group-sep.is-stat-sep td {
+  background: #fff7ed; color: #9a3412;
+}
 .l45-filter-row {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px;
 }

@@ -937,16 +937,16 @@
       "卫士"
      ],
      "part1Names": [
+      "巨型重甲兵",
+      "锻造师",
+      "勇士",
       "先知",
       "游侠",
       "侍道",
       "主教",
       "狙击手",
       "荣光骑士",
-      "锻造师",
-      "森林骑士",
-      "勇士",
-      "巨型重甲兵"
+      "森林骑士"
      ],
      "laterNames": [
       "舞者",
@@ -957,7 +957,37 @@
       "战象兵"
      ]
     },
-    "part1TopCls": "先知",
+    "rolePlan": {
+     "intendedRole": "极限重装物坦 / 卡位一夫当关",
+     "primaryPart1": [
+      "巨型重甲兵",
+      "卫士",
+      "锻造师"
+     ],
+     "secondaryPart1": [
+      "勇士"
+     ],
+     "statOnlyDiscuss": [
+      "先知",
+      "游侠",
+      "侍道",
+      "主教"
+     ],
+     "statOnlyNotable": [
+      "先知",
+      "游侠",
+      "侍道",
+      "主教"
+     ],
+     "laterIdeal": [
+      "要塞"
+     ],
+     "rationale": "本命重装卡位物坦：2 段「巨型重甲兵」提供防+9与集中反击（完美承接要塞），已解锁 2 段枪「卫士」（防+3魔防+4·158分/+8分）与 0 训「锻造师」（防+3斧·161分/+11分）则在保住前排硬度的同时大幅抬升成长。",
+     "statDiscussionNote": "哥莱亚斯因只剩重装/平民池且入队自动升级偏低，转「先知」(4段黑魔·173分/+23分)、「游侠」(2段剑·169分/+19分)、「侍道」(2段剑·167分/+17分) 或「主教」(4段白魔·167分/+17分) 成长跳涨非常夸张——属于典型的「为了数值过渡」讨论对象，但会丢掉重装防+9坦克定位。"
+    },
+    "part1TopCls": "巨型重甲兵",
+    "part1RoleTopCls": "巨型重甲兵",
+    "part1StatTopCls": "先知",
     "lowRollSteps": [
      {
       "step": 4,
@@ -2342,66 +2372,308 @@
     },
     "candidates": [
      {
-      "cls": "舞者",
+      "cls": "巨型重甲兵",
       "tier": "上级",
-      "move": 5,
+      "move": 4,
       "usableSkills": [
-       "剑术",
-       "箭术",
-       "步兵术"
+       "枪术",
+       "斧术",
+       "步兵术",
+       "重装术"
       ],
       "renownReq": 8,
-      "unlock": "蕾达篇：通关支线任务「舞者的继承人」（第 1 部第 9 章起）；救世篇中全员解锁",
-      "unlockTag": "蕾达篇Ch9 / 救世篇全员解锁（迪线首周目无）",
-      "availGroup": "later_route",
-      "availLabel": "须他线/救世篇（迪线首周目无）",
-      "isPart1Dietrich": false,
-      "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
+      "unlock": "",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
+      "requirement": "主要 重装术 D · 任选其一 枪术 B 斧术 B · 推荐 Lv35 · 名声 Lv8",
       "trainNeed": [
-       "剑术 C→B（2 段）（任选一项）"
+       "重装术 E+→D（1 段）",
+       "斧术 C+→B（1 段）（任选一项）"
       ],
       "trainRanks": 2,
       "growth": [
        15,
+       15,
+       -5,
+       -10,
        5,
-       0,
-       25,
-       10,
-       0,
-       5,
-       10,
-       20
-      ],
-      "growthTotal": 90,
-      "baseStatsDiff": "HP+4 速+9 技+5 魅+5",
-      "baseStatsDiffVec": [
-       4,
-       0,
-       0,
-       9,
-       5,
-       0,
-       0,
+       30,
+       -10,
        0,
        5
       ],
+      "growthTotal": 45,
+      "baseStatsDiff": "HP+5 力+3 速-5 防+9 魔防-1",
+      "baseStatsDiffVec": [
+       5,
+       3,
+       0,
+       -5,
+       0,
+       9,
+       -1,
+       0,
+       0
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "后攻防守+5"
+      ],
+      "mastery": "集中反击",
+      "masteryEffect": "敌方先攻时，战斗中自身命中+10。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 39,
+       "total": 150,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1",
+        "pts": -2,
+        "w": -8,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转巨型重甲兵",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 巨型重甲兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转巨型重甲兵 Lv36 考 巨型重甲兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 39,
+       "total": 150,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1",
+        "pts": -2,
+        "w": -8,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转巨型重甲兵",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 巨型重甲兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转巨型重甲兵 Lv36 考 巨型重甲兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "roleFit": "role_primary",
+      "roleFitLabel": "⭐ 定位主推（第1部可用）"
+     },
+     {
+      "cls": "卫士",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "枪术",
+       "白魔术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "迪托利希篇：通关「寻求挑战者！飞枪伊尔·伊拉」",
+      "unlockTag": "迪线名声6挑战已解锁 ✓（名声8转）",
+      "availGroup": "unlocked",
+      "availLabel": "已解锁 ✓（名声8可转）",
+      "isPart1Dietrich": true,
+      "requirement": "主要 枪术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "枪术 C→B（2 段）"
+      ],
+      "trainRanks": 2,
+      "growth": [
+       10,
+       10,
+       0,
+       0,
+       5,
+       10,
+       15,
+       5,
+       5
+      ],
+      "growthTotal": 60,
+      "baseStatsDiff": "HP+3 力+1 速+1 防+3 魔防+4",
+      "baseStatsDiffVec": [
+       3,
+       1,
+       0,
+       1,
+       0,
+       3,
+       4,
+       0,
+       0
+      ],
       "floorGains": [
-       "魔 2→4",
-       "速 7→16"
+       "魔 2→8"
       ],
       "innate": [
        "战技装备+2",
-       "跳舞"
+       "魔法回复+10"
       ],
-      "mastery": "特别舞蹈",
-      "masteryEffect": "使用「舞蹈」时，目标友军本回合技/速+3。",
+      "mastery": "绷紧神经",
+      "masteryEffect": "击败敌人后，物防减伤+3，持续至己方下次行动开始。",
       "potentialWins": [
        {
         "step": 1,
         "lv": 35,
-        "deltaW": 6,
-        "deltaPts": 2,
-        "diffText": "速+1 技+1"
+        "deltaW": 4,
+        "deltaPts": 1,
+        "diffText": "技+1"
        },
        {
         "step": 2,
@@ -2413,9 +2685,313 @@
        {
         "step": 7,
         "lv": 41,
+        "deltaW": 0,
+        "deltaPts": 1,
+        "diffText": "技+1 防-1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 42,
         "deltaW": 2,
-        "deltaPts": 2,
-        "diffText": "速+1 技+1 防-1 魅+1"
+        "deltaPts": 1,
+        "diffText": "速+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 47,
+       "total": 158,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "卫士",
+         "deltaW": 0,
+         "deltaPts": 1,
+         "diffText": "技+1 防-1 魅+1"
+        },
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "卫士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         6,
+         2,
+         1,
+         -1,
+         0,
+         -1,
+         1
+        ],
+        "statDiffText": "魔+6 速+2 技+1 防-1 幸-1 魅+1",
+        "pts": 8,
+        "w": 8,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         6,
+         2,
+         1,
+         -2,
+         0,
+         -1,
+         1
+        ],
+        "statDiffText": "HP-1 魔+6 速+2 技+1 防-2 幸-1 魅+1",
+        "pts": 6,
+        "w": 0,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转卫士",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 卫士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转卫士 Lv36 考 卫士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 47,
+       "total": 158,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "卫士",
+         "deltaW": 0,
+         "deltaPts": 1,
+         "diffText": "技+1 防-1 魅+1"
+        },
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "卫士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         6,
+         2,
+         1,
+         -1,
+         0,
+         -1,
+         1
+        ],
+        "statDiffText": "魔+6 速+2 技+1 防-1 幸-1 魅+1",
+        "pts": 8,
+        "w": 8,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         6,
+         2,
+         1,
+         -2,
+         0,
+         -1,
+         1
+        ],
+        "statDiffText": "HP-1 魔+6 速+2 技+1 防-2 幸-1 魅+1",
+        "pts": 6,
+        "w": 0,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转卫士",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 卫士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转卫士 Lv36 考 卫士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "roleFit": "role_primary",
+      "roleFitLabel": "⭐ 定位主推（第1部可用）"
+     },
+     {
+      "cls": "锻造师",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "斧术",
+       "黑魔术",
+       "步兵术"
+      ],
+      "renownReq": null,
+      "unlock": "进行战技强化10次以上",
+      "unlockTag": "战技强化10次全线通用（第1部可开）",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（战技强化10次）",
+      "isPart1Dietrich": true,
+      "requirement": "主要 黑魔术 D 斧术 C · 推荐 Lv35",
+      "trainNeed": [],
+      "trainRanks": 0,
+      "growth": [
+       15,
+       10,
+       10,
+       0,
+       5,
+       10,
+       10,
+       0,
+       5
+      ],
+      "growthTotal": 65,
+      "baseStatsDiff": "HP+5 力+1 魔+1 速+1 防+3 魔防+1",
+      "baseStatsDiffVec": [
+       5,
+       1,
+       1,
+       1,
+       0,
+       3,
+       1,
+       0,
+       0
+      ],
+      "floorGains": [
+       "魔 2→8"
+      ],
+      "innate": [
+       "黑魔术的探究",
+       "斧命中+5"
+      ],
+      "mastery": "即席修理",
+      "masteryEffect": "使用战技时，武器耐久消耗归 0（触发率 10%）。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 4,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 2,
+        "lv": 36,
+        "deltaW": 0,
+        "deltaPts": 1,
+        "diffText": "技+1 防-1 魅+1"
+       },
+       {
+        "step": 7,
+        "lv": 41,
+        "deltaW": 0,
+        "deltaPts": 1,
+        "diffText": "技+1 防-1 魅+1"
        },
        {
         "step": 8,
@@ -2438,21 +3014,21 @@
        "examRoll": 89.98,
        "isLowRoll": false,
        "endLv": 45,
-       "pts": 54,
-       "total": 177,
+       "pts": 48,
+       "total": 161,
        "strictWins": [
         {
          "step": 7,
          "lv": 40,
-         "cls": "舞者",
-         "deltaW": 2,
-         "deltaPts": 2,
-         "diffText": "速+1 技+1 防-1 魅+1"
+         "cls": "锻造师",
+         "deltaW": 0,
+         "deltaPts": 1,
+         "diffText": "技+1 防-1 魅+1"
         },
         {
          "step": 8,
          "lv": 41,
-         "cls": "舞者",
+         "cls": "锻造师",
          "deltaW": 2,
          "deltaPts": 1,
          "diffText": "速+1"
@@ -2460,7 +3036,7 @@
         {
          "step": 9,
          "lv": 42,
-         "cls": "舞者",
+         "cls": "锻造师",
          "deltaW": 3,
          "deltaPts": 1,
          "diffText": "HP+1"
@@ -2470,17 +3046,17 @@
         "g": [
          1,
          0,
+         6,
          2,
-         11,
          1,
          -1,
          0,
-         0,
+         -1,
          1
         ],
-        "statDiffText": "HP+1 魔+2 速+11 技+1 防-1 魅+1",
-        "pts": 15,
-        "w": 27,
+        "statDiffText": "HP+1 魔+6 速+2 技+1 防-1 幸-1 魅+1",
+        "pts": 9,
+        "w": 11,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -2491,17 +3067,17 @@
         "g": [
          0,
          0,
+         6,
          2,
-         11,
          1,
          -2,
          0,
-         0,
+         -1,
          1
         ],
-        "statDiffText": "魔+2 速+11 技+1 防-2 魅+1",
-        "pts": 13,
-        "w": 19,
+        "statDiffText": "魔+6 速+2 技+1 防-2 幸-1 魅+1",
+        "pts": 7,
+        "w": 3,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -2510,9 +3086,9 @@
          {
           "step": 2,
           "roll": 89.98,
-          "nonLevelLabel": "转舞者",
+          "nonLevelLabel": "转锻造师",
           "nonLevelLv": 36,
-          "nonLevelAction": "考 舞者",
+          "nonLevelAction": "考 锻造师",
           "levelLabel": "0考不转上级",
           "levelLv": 36,
           "levelClass": "重装步兵",
@@ -2545,7 +3121,7 @@
             "战象兵"
            ]
           },
-          "line": "第 2 颗乱数（转舞者 Lv36 考 舞者，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+          "line": "第 2 颗乱数（转锻造师 Lv36 考 锻造师，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
          }
         ]
        }
@@ -2556,21 +3132,21 @@
        "examRoll": 89.98,
        "isLowRoll": false,
        "endLv": 45,
-       "pts": 54,
-       "total": 177,
+       "pts": 48,
+       "total": 161,
        "strictWins": [
         {
          "step": 7,
          "lv": 40,
-         "cls": "舞者",
-         "deltaW": 2,
-         "deltaPts": 2,
-         "diffText": "速+1 技+1 防-1 魅+1"
+         "cls": "锻造师",
+         "deltaW": 0,
+         "deltaPts": 1,
+         "diffText": "技+1 防-1 魅+1"
         },
         {
          "step": 8,
          "lv": 41,
-         "cls": "舞者",
+         "cls": "锻造师",
          "deltaW": 2,
          "deltaPts": 1,
          "diffText": "速+1"
@@ -2578,7 +3154,7 @@
         {
          "step": 9,
          "lv": 42,
-         "cls": "舞者",
+         "cls": "锻造师",
          "deltaW": 3,
          "deltaPts": 1,
          "diffText": "HP+1"
@@ -2588,17 +3164,17 @@
         "g": [
          1,
          0,
+         6,
          2,
-         11,
          1,
          -1,
          0,
-         0,
+         -1,
          1
         ],
-        "statDiffText": "HP+1 魔+2 速+11 技+1 防-1 魅+1",
-        "pts": 15,
-        "w": 27,
+        "statDiffText": "HP+1 魔+6 速+2 技+1 防-1 幸-1 魅+1",
+        "pts": 9,
+        "w": 11,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -2609,17 +3185,17 @@
         "g": [
          0,
          0,
+         6,
          2,
-         11,
          1,
          -2,
          0,
-         0,
+         -1,
          1
         ],
-        "statDiffText": "魔+2 速+11 技+1 防-2 魅+1",
-        "pts": 13,
-        "w": 19,
+        "statDiffText": "魔+6 速+2 技+1 防-2 幸-1 魅+1",
+        "pts": 7,
+        "w": 3,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -2628,9 +3204,9 @@
          {
           "step": 2,
           "roll": 89.98,
-          "nonLevelLabel": "转舞者",
+          "nonLevelLabel": "转锻造师",
           "nonLevelLv": 36,
-          "nonLevelAction": "考 舞者",
+          "nonLevelAction": "考 锻造师",
           "levelLabel": "0考不转上级",
           "levelLv": 36,
           "levelClass": "重装步兵",
@@ -2663,11 +3239,256 @@
             "战象兵"
            ]
           },
-          "line": "第 2 颗乱数（转舞者 Lv36 考 舞者，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+          "line": "第 2 颗乱数（转锻造师 Lv36 考 锻造师，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
          }
         ]
        }
-      }
+      },
+      "roleFit": "role_primary",
+      "roleFitLabel": "⭐ 定位主推（第1部可用）"
+     },
+     {
+      "cls": "勇士",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "斧术",
+       "格斗术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
+      "requirement": "任选其一 剑术 B 斧术 B 格斗术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "斧术 C+→B（1 段）（任选一项）"
+      ],
+      "trainRanks": 1,
+      "growth": [
+       20,
+       20,
+       -5,
+       0,
+       0,
+       5,
+       -5,
+       0,
+       5
+      ],
+      "growthTotal": 40,
+      "baseStatsDiff": "HP+4 力+4 速+1",
+      "baseStatsDiffVec": [
+       4,
+       4,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "斧命中+5",
+       "格斗命中+5"
+      ],
+      "mastery": "熟练之技",
+      "masteryEffect": "使用战技攻击时，命中+10。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 39,
+       "total": 150,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1",
+        "pts": -2,
+        "w": -8,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转勇士",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 勇士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转勇士 Lv36 考 勇士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 39,
+       "total": 150,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1",
+        "pts": -2,
+        "w": -8,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转勇士",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 勇士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转勇士 Lv36 考 勇士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "roleFit": "role_fit",
+      "roleFitLabel": "✓ 定位兼容（第1部可用）"
      },
      {
       "cls": "先知",
@@ -2951,633 +3772,9 @@
          }
         ]
        }
-      }
-     },
-     {
-      "cls": "神鸵兵",
-      "tier": "上级",
-      "move": 6,
-      "usableSkills": [
-       "剑术",
-       "枪术",
-       "斧术",
-       "黑魔术",
-       "马术",
-       "飞行术"
-      ],
-      "renownReq": null,
-      "unlock": "在凯伊篇中通关卡司托尔的指导",
-      "unlockTag": "凯伊篇「卡司托尔指导」（迪线首周目无）",
-      "availGroup": "later_route",
-      "availLabel": "须他线/救世篇（迪线首周目无）",
-      "isPart1Dietrich": false,
-      "requirement": "主要 马术 D 黑魔术 B · 推荐 Lv35",
-      "trainNeed": [
-       "马术 E→D（2 段）",
-       "黑魔术 D→B（4 段）"
-      ],
-      "trainRanks": 6,
-      "growth": [
-       15,
-       0,
-       10,
-       10,
-       5,
-       10,
-       10,
-       5,
-       5
-      ],
-      "growthTotal": 70,
-      "baseStatsDiff": "HP+2 魔+1 速+3 防+1 魔防+2",
-      "baseStatsDiffVec": [
-       2,
-       0,
-       1,
-       3,
-       0,
-       1,
-       2,
-       0,
-       0
-      ],
-      "floorGains": [
-       "魔 2→8",
-       "速 7→12"
-      ],
-      "innate": [
-       "乘降术",
-       "黑魔术的探究",
-       "战技装备+1"
-      ],
-      "mastery": "驰骋",
-      "masteryEffect": "击败敌人后，移动力+1，持续至下回合结束（上限 +3）。",
-      "potentialWins": [
-       {
-        "step": 1,
-        "lv": 35,
-        "deltaW": 4,
-        "deltaPts": 1,
-        "diffText": "技+1"
-       },
-       {
-        "step": 2,
-        "lv": 36,
-        "deltaW": 0,
-        "deltaPts": 1,
-        "diffText": "技+1 防-1 魅+1"
-       },
-       {
-        "step": 7,
-        "lv": 41,
-        "deltaW": 2,
-        "deltaPts": 2,
-        "diffText": "速+1 技+1 防-1 魅+1"
-       },
-       {
-        "step": 8,
-        "lv": 42,
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 9,
-        "lv": 43,
-        "deltaW": 3,
-        "deltaPts": 1,
-        "diffText": "HP+1"
-       }
-      ],
-      "earlyExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 54,
-       "total": 173,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "神鸵兵",
-         "deltaW": 2,
-         "deltaPts": 2,
-         "diffText": "速+1 技+1 防-1 魅+1"
-        },
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "神鸵兵",
-         "deltaW": 2,
-         "deltaPts": 1,
-         "diffText": "速+1"
-        },
-        {
-         "step": 9,
-         "lv": 42,
-         "cls": "神鸵兵",
-         "deltaW": 3,
-         "deltaPts": 1,
-         "diffText": "HP+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         1,
-         0,
-         6,
-         8,
-         1,
-         -1,
-         0,
-         -1,
-         1
-        ],
-        "statDiffText": "HP+1 魔+6 速+8 技+1 防-1 幸-1 魅+1",
-        "pts": 15,
-        "w": 23,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         0,
-         0,
-         6,
-         8,
-         1,
-         -2,
-         0,
-         -1,
-         1
-        ],
-        "statDiffText": "魔+6 速+8 技+1 防-2 幸-1 魅+1",
-        "pts": 13,
-        "w": 15,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转神鸵兵",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 神鸵兵",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转神鸵兵 Lv36 考 神鸵兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
       },
-      "bestExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 54,
-       "total": 173,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "神鸵兵",
-         "deltaW": 2,
-         "deltaPts": 2,
-         "diffText": "速+1 技+1 防-1 魅+1"
-        },
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "神鸵兵",
-         "deltaW": 2,
-         "deltaPts": 1,
-         "diffText": "速+1"
-        },
-        {
-         "step": 9,
-         "lv": 42,
-         "cls": "神鸵兵",
-         "deltaW": 3,
-         "deltaPts": 1,
-         "diffText": "HP+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         1,
-         0,
-         6,
-         8,
-         1,
-         -1,
-         0,
-         -1,
-         1
-        ],
-        "statDiffText": "HP+1 魔+6 速+8 技+1 防-1 幸-1 魅+1",
-        "pts": 15,
-        "w": 23,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         0,
-         0,
-         6,
-         8,
-         1,
-         -2,
-         0,
-         -1,
-         1
-        ],
-        "statDiffText": "魔+6 速+8 技+1 防-2 幸-1 魅+1",
-        "pts": 13,
-        "w": 15,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转神鸵兵",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 神鸵兵",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转神鸵兵 Lv36 考 神鸵兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
-      }
-     },
-     {
-      "cls": "驭龙兵",
-      "tier": "上级",
-      "move": 6,
-      "usableSkills": [
-       "剑术",
-       "枪术",
-       "斧术",
-       "飞行术"
-      ],
-      "renownReq": null,
-      "unlock": "凯伊篇：通关欧若拉的指导「来自母亲的特别委托」（名声Lv8）；赛奥朵拉篇：战备增强「海星石」与「里尔鱼」（各缴纳35个）两项都通关（只交里尔鱼不够，网友实机反馈）",
-      "unlockTag": "凯伊篇名声8 / 赛奥朵拉篇战备（迪线首周目无）",
-      "availGroup": "later_route",
-      "availLabel": "须他线/救世篇（迪线首周目无）",
-      "isPart1Dietrich": false,
-      "requirement": "主要 飞行术 C · 任选其一 斧术 B 枪术 B · 推荐 Lv35",
-      "trainNeed": [
-       "飞行术 E→C（4 段）",
-       "斧术 C+→B（1 段）（任选一项）"
-      ],
-      "trainRanks": 5,
-      "growth": [
-       15,
-       5,
-       0,
-       5,
-       0,
-       10,
-       10,
-       10,
-       5
-      ],
-      "growthTotal": 60,
-      "baseStatsDiff": "HP+2 力+1 速+3 技+1 防+1",
-      "baseStatsDiffVec": [
-       2,
-       1,
-       0,
-       3,
-       1,
-       1,
-       0,
-       0,
-       0
-      ],
-      "floorGains": [
-       "魔 2→6",
-       "速 7→13"
-      ],
-      "innate": [
-       "乘降术",
-       "战技装备+1"
-      ],
-      "mastery": "突破围城",
-      "masteryEffect": "敌方处于有利地形时，战斗中命中 +20。",
-      "potentialWins": [
-       {
-        "step": 8,
-        "lv": 42,
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 9,
-        "lv": 43,
-        "deltaW": 3,
-        "deltaPts": 1,
-        "diffText": "HP+1"
-       }
-      ],
-      "earlyExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 51,
-       "total": 171,
-       "strictWins": [
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "驭龙兵",
-         "deltaW": 2,
-         "deltaPts": 1,
-         "diffText": "速+1"
-        },
-        {
-         "step": 9,
-         "lv": 42,
-         "cls": "驭龙兵",
-         "deltaW": 3,
-         "deltaPts": 1,
-         "diffText": "HP+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         1,
-         0,
-         4,
-         8,
-         0,
-         0,
-         0,
-         -1,
-         0
-        ],
-        "statDiffText": "HP+1 魔+4 速+8 幸-1",
-        "pts": 12,
-        "w": 21,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         0,
-         0,
-         4,
-         8,
-         0,
-         -1,
-         0,
-         -1,
-         0
-        ],
-        "statDiffText": "魔+4 速+8 防-1 幸-1",
-        "pts": 10,
-        "w": 13,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转驭龙兵",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 驭龙兵",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转驭龙兵 Lv36 考 驭龙兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
-      },
-      "bestExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 51,
-       "total": 171,
-       "strictWins": [
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "驭龙兵",
-         "deltaW": 2,
-         "deltaPts": 1,
-         "diffText": "速+1"
-        },
-        {
-         "step": 9,
-         "lv": 42,
-         "cls": "驭龙兵",
-         "deltaW": 3,
-         "deltaPts": 1,
-         "diffText": "HP+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         1,
-         0,
-         4,
-         8,
-         0,
-         0,
-         0,
-         -1,
-         0
-        ],
-        "statDiffText": "HP+1 魔+4 速+8 幸-1",
-        "pts": 12,
-        "w": 21,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         0,
-         0,
-         4,
-         8,
-         0,
-         -1,
-         0,
-         -1,
-         0
-        ],
-        "statDiffText": "魔+4 速+8 防-1 幸-1",
-        "pts": 10,
-        "w": 13,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转驭龙兵",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 驭龙兵",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转驭龙兵 Lv36 考 驭龙兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
-      }
+      "roleFit": "stat_only",
+      "roleFitLabel": "💬 纯数值向（偏离定位·需讨论）"
      },
      {
       "cls": "游侠",
@@ -3929,7 +4126,9 @@
          }
         ]
        }
-      }
+      },
+      "roleFit": "stat_only",
+      "roleFitLabel": "💬 纯数值向（偏离定位·需讨论）"
      },
      {
       "cls": "侍道",
@@ -4234,7 +4433,9 @@
          }
         ]
        }
-      }
+      },
+      "roleFit": "stat_only",
+      "roleFitLabel": "💬 纯数值向（偏离定位·需讨论）"
      },
      {
       "cls": "主教",
@@ -4587,7 +4788,1878 @@
          }
         ]
        }
-      }
+      },
+      "roleFit": "stat_only",
+      "roleFitLabel": "💬 纯数值向（偏离定位·需讨论）"
+     },
+     {
+      "cls": "狙击手",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "箭术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
+      "requirement": "主要 箭术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "箭术 D+→B（3 段）"
+      ],
+      "trainRanks": 3,
+      "growth": [
+       10,
+       5,
+       0,
+       10,
+       20,
+       5,
+       5,
+       5,
+       5
+      ],
+      "growthTotal": 65,
+      "baseStatsDiff": "HP+1 速+5 技+5",
+      "baseStatsDiffVec": [
+       1,
+       0,
+       0,
+       5,
+       5,
+       0,
+       0,
+       0,
+       0
+      ],
+      "floorGains": [
+       "魔 2→3",
+       "速 7→10"
+      ],
+      "innate": [
+       "战技装备+2",
+       "弓命中+10"
+      ],
+      "mastery": "射击专家",
+      "masteryEffect": "装备弓时，命中+15。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 4,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 2,
+        "lv": 36,
+        "deltaW": 0,
+        "deltaPts": 1,
+        "diffText": "技+1 防-1 魅+1"
+       },
+       {
+        "step": 7,
+        "lv": 41,
+        "deltaW": 2,
+        "deltaPts": 2,
+        "diffText": "速+1 技+1 防-1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 42,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 10,
+        "lv": 44,
+        "deltaW": 3,
+        "deltaPts": 0,
+        "diffText": "技+1 魅-1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 46,
+       "total": 164,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "狙击手",
+         "deltaW": 2,
+         "deltaPts": 2,
+         "diffText": "速+1 技+1 防-1 魅+1"
+        },
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "狙击手",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        },
+        {
+         "step": 10,
+         "lv": 43,
+         "cls": "狙击手",
+         "deltaW": 3,
+         "deltaPts": 0,
+         "diffText": "技+1 魅-1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         1,
+         5,
+         2,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "魔+1 速+5 技+2 防-1",
+        "pts": 7,
+        "w": 14,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         1,
+         5,
+         2,
+         -2,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 魔+1 速+5 技+2 防-2",
+        "pts": 5,
+        "w": 6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转狙击手",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 狙击手",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转狙击手 Lv36 考 狙击手，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 46,
+       "total": 164,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "狙击手",
+         "deltaW": 2,
+         "deltaPts": 2,
+         "diffText": "速+1 技+1 防-1 魅+1"
+        },
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "狙击手",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        },
+        {
+         "step": 10,
+         "lv": 43,
+         "cls": "狙击手",
+         "deltaW": 3,
+         "deltaPts": 0,
+         "diffText": "技+1 魅-1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         1,
+         5,
+         2,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "魔+1 速+5 技+2 防-1",
+        "pts": 7,
+        "w": 14,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         1,
+         5,
+         2,
+         -2,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 魔+1 速+5 技+2 防-2",
+        "pts": 5,
+        "w": 6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转狙击手",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 狙击手",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转狙击手 Lv36 考 狙击手，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "roleFit": "other_part1",
+      "roleFitLabel": "第1部可选（非定位向）"
+     },
+     {
+      "cls": "荣光骑士",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "马术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
+      "requirement": "主要 马术 C · 任选其一 剑术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "马术 E→C（4 段）",
+       "剑术 C→B（2 段）（任选一项）"
+      ],
+      "trainRanks": 6,
+      "growth": [
+       10,
+       10,
+       -5,
+       0,
+       0,
+       5,
+       10,
+       5,
+       10
+      ],
+      "growthTotal": 45,
+      "baseStatsDiff": "HP+3 速+1 防+1 魅+3",
+      "baseStatsDiffVec": [
+       3,
+       0,
+       0,
+       1,
+       0,
+       1,
+       0,
+       0,
+       3
+      ],
+      "floorGains": [
+       "速 7→12"
+      ],
+      "innate": [
+       "乘降术",
+       "战技装备+2"
+      ],
+      "mastery": "圣盾",
+      "masteryEffect": "受到魔法攻击时伤害减半（触发率 20%）。",
+      "potentialWins": [
+       {
+        "step": 8,
+        "lv": 42,
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 45,
+       "total": 163,
+       "strictWins": [
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "荣光骑士",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         5,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "速+5 魔防+1",
+        "pts": 6,
+        "w": 13,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         5,
+         0,
+         -1,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 速+5 防-1 魔防+1",
+        "pts": 4,
+        "w": 5,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转荣光骑士",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 荣光骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转荣光骑士 Lv36 考 荣光骑士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 45,
+       "total": 163,
+       "strictWins": [
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "荣光骑士",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         5,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "速+5 魔防+1",
+        "pts": 6,
+        "w": 13,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         5,
+         0,
+         -1,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 速+5 防-1 魔防+1",
+        "pts": 4,
+        "w": 5,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转荣光骑士",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 荣光骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转荣光骑士 Lv36 考 荣光骑士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "roleFit": "other_part1",
+      "roleFitLabel": "第1部可选（非定位向）"
+     },
+     {
+      "cls": "森林骑士",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "箭术",
+       "马术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
+      "requirement": "主要 马术 D 箭术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "马术 E→D（2 段）",
+       "箭术 D+→B（3 段）"
+      ],
+      "trainRanks": 5,
+      "growth": [
+       10,
+       5,
+       0,
+       10,
+       10,
+       5,
+       5,
+       5,
+       5
+      ],
+      "growthTotal": 55,
+      "baseStatsDiff": "HP+1 速+5 技+2 防+1",
+      "baseStatsDiffVec": [
+       1,
+       0,
+       0,
+       5,
+       2,
+       1,
+       0,
+       0,
+       0
+      ],
+      "floorGains": [
+       "魔 2→3",
+       "速 7→10"
+      ],
+      "innate": [
+       "乘降术",
+       "战技装备+1",
+       "弓命中+5"
+      ],
+      "mastery": "猎人之眼",
+      "masteryEffect": "装备弓时，追击攻击+3。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 4,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 2,
+        "lv": 36,
+        "deltaW": 0,
+        "deltaPts": 1,
+        "diffText": "技+1 防-1 魅+1"
+       },
+       {
+        "step": 7,
+        "lv": 41,
+        "deltaW": 2,
+        "deltaPts": 2,
+        "diffText": "速+1 技+1 防-1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 42,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 46,
+       "total": 161,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "森林骑士",
+         "deltaW": 2,
+         "deltaPts": 2,
+         "diffText": "速+1 技+1 防-1 魅+1"
+        },
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "森林骑士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         1,
+         5,
+         1,
+         -1,
+         0,
+         0,
+         1
+        ],
+        "statDiffText": "魔+1 速+5 技+1 防-1 魅+1",
+        "pts": 7,
+        "w": 11,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         1,
+         5,
+         1,
+         -2,
+         0,
+         0,
+         1
+        ],
+        "statDiffText": "HP-1 魔+1 速+5 技+1 防-2 魅+1",
+        "pts": 5,
+        "w": 3,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转森林骑士",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 森林骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转森林骑士 Lv36 考 森林骑士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 46,
+       "total": 161,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "森林骑士",
+         "deltaW": 2,
+         "deltaPts": 2,
+         "diffText": "速+1 技+1 防-1 魅+1"
+        },
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "森林骑士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         1,
+         5,
+         1,
+         -1,
+         0,
+         0,
+         1
+        ],
+        "statDiffText": "魔+1 速+5 技+1 防-1 魅+1",
+        "pts": 7,
+        "w": 11,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         1,
+         5,
+         1,
+         -2,
+         0,
+         0,
+         1
+        ],
+        "statDiffText": "HP-1 魔+1 速+5 技+1 防-2 魅+1",
+        "pts": 5,
+        "w": 3,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转森林骑士",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 森林骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转森林骑士 Lv36 考 森林骑士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "roleFit": "other_part1",
+      "roleFitLabel": "第1部可选（非定位向）"
+     },
+     {
+      "cls": "舞者",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "剑术",
+       "箭术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "蕾达篇：通关支线任务「舞者的继承人」（第 1 部第 9 章起）；救世篇中全员解锁",
+      "unlockTag": "蕾达篇Ch9 / 救世篇全员解锁（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
+      "requirement": "任选其一 箭术 B 剑术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "剑术 C→B（2 段）（任选一项）"
+      ],
+      "trainRanks": 2,
+      "growth": [
+       15,
+       5,
+       0,
+       25,
+       10,
+       0,
+       5,
+       10,
+       20
+      ],
+      "growthTotal": 90,
+      "baseStatsDiff": "HP+4 速+9 技+5 魅+5",
+      "baseStatsDiffVec": [
+       4,
+       0,
+       0,
+       9,
+       5,
+       0,
+       0,
+       0,
+       5
+      ],
+      "floorGains": [
+       "魔 2→4",
+       "速 7→16"
+      ],
+      "innate": [
+       "战技装备+2",
+       "跳舞"
+      ],
+      "mastery": "特别舞蹈",
+      "masteryEffect": "使用「舞蹈」时，目标友军本回合技/速+3。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 6,
+        "deltaPts": 2,
+        "diffText": "速+1 技+1"
+       },
+       {
+        "step": 2,
+        "lv": 36,
+        "deltaW": 0,
+        "deltaPts": 1,
+        "diffText": "技+1 防-1 魅+1"
+       },
+       {
+        "step": 7,
+        "lv": 41,
+        "deltaW": 2,
+        "deltaPts": 2,
+        "diffText": "速+1 技+1 防-1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 42,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 54,
+       "total": 177,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "舞者",
+         "deltaW": 2,
+         "deltaPts": 2,
+         "diffText": "速+1 技+1 防-1 魅+1"
+        },
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "舞者",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        },
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "舞者",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "HP+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         2,
+         11,
+         1,
+         -1,
+         0,
+         0,
+         1
+        ],
+        "statDiffText": "HP+1 魔+2 速+11 技+1 防-1 魅+1",
+        "pts": 15,
+        "w": 27,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         2,
+         11,
+         1,
+         -2,
+         0,
+         0,
+         1
+        ],
+        "statDiffText": "魔+2 速+11 技+1 防-2 魅+1",
+        "pts": 13,
+        "w": 19,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转舞者",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 舞者",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转舞者 Lv36 考 舞者，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 54,
+       "total": 177,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "舞者",
+         "deltaW": 2,
+         "deltaPts": 2,
+         "diffText": "速+1 技+1 防-1 魅+1"
+        },
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "舞者",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        },
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "舞者",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "HP+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         2,
+         11,
+         1,
+         -1,
+         0,
+         0,
+         1
+        ],
+        "statDiffText": "HP+1 魔+2 速+11 技+1 防-1 魅+1",
+        "pts": 15,
+        "w": 27,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         2,
+         11,
+         1,
+         -2,
+         0,
+         0,
+         1
+        ],
+        "statDiffText": "魔+2 速+11 技+1 防-2 魅+1",
+        "pts": 13,
+        "w": 19,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转舞者",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 舞者",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转舞者 Lv36 考 舞者，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "roleFit": "later_other",
+      "roleFitLabel": "🔒 他线/救世篇"
+     },
+     {
+      "cls": "神鸵兵",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "黑魔术",
+       "马术",
+       "飞行术"
+      ],
+      "renownReq": null,
+      "unlock": "在凯伊篇中通关卡司托尔的指导",
+      "unlockTag": "凯伊篇「卡司托尔指导」（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
+      "requirement": "主要 马术 D 黑魔术 B · 推荐 Lv35",
+      "trainNeed": [
+       "马术 E→D（2 段）",
+       "黑魔术 D→B（4 段）"
+      ],
+      "trainRanks": 6,
+      "growth": [
+       15,
+       0,
+       10,
+       10,
+       5,
+       10,
+       10,
+       5,
+       5
+      ],
+      "growthTotal": 70,
+      "baseStatsDiff": "HP+2 魔+1 速+3 防+1 魔防+2",
+      "baseStatsDiffVec": [
+       2,
+       0,
+       1,
+       3,
+       0,
+       1,
+       2,
+       0,
+       0
+      ],
+      "floorGains": [
+       "魔 2→8",
+       "速 7→12"
+      ],
+      "innate": [
+       "乘降术",
+       "黑魔术的探究",
+       "战技装备+1"
+      ],
+      "mastery": "驰骋",
+      "masteryEffect": "击败敌人后，移动力+1，持续至下回合结束（上限 +3）。",
+      "potentialWins": [
+       {
+        "step": 1,
+        "lv": 35,
+        "deltaW": 4,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 2,
+        "lv": 36,
+        "deltaW": 0,
+        "deltaPts": 1,
+        "diffText": "技+1 防-1 魅+1"
+       },
+       {
+        "step": 7,
+        "lv": 41,
+        "deltaW": 2,
+        "deltaPts": 2,
+        "diffText": "速+1 技+1 防-1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 42,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 54,
+       "total": 173,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "神鸵兵",
+         "deltaW": 2,
+         "deltaPts": 2,
+         "diffText": "速+1 技+1 防-1 魅+1"
+        },
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "神鸵兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        },
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "神鸵兵",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "HP+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         6,
+         8,
+         1,
+         -1,
+         0,
+         -1,
+         1
+        ],
+        "statDiffText": "HP+1 魔+6 速+8 技+1 防-1 幸-1 魅+1",
+        "pts": 15,
+        "w": 23,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         6,
+         8,
+         1,
+         -2,
+         0,
+         -1,
+         1
+        ],
+        "statDiffText": "魔+6 速+8 技+1 防-2 幸-1 魅+1",
+        "pts": 13,
+        "w": 15,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转神鸵兵",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 神鸵兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转神鸵兵 Lv36 考 神鸵兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 54,
+       "total": 173,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "神鸵兵",
+         "deltaW": 2,
+         "deltaPts": 2,
+         "diffText": "速+1 技+1 防-1 魅+1"
+        },
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "神鸵兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        },
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "神鸵兵",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "HP+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         6,
+         8,
+         1,
+         -1,
+         0,
+         -1,
+         1
+        ],
+        "statDiffText": "HP+1 魔+6 速+8 技+1 防-1 幸-1 魅+1",
+        "pts": 15,
+        "w": 23,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         6,
+         8,
+         1,
+         -2,
+         0,
+         -1,
+         1
+        ],
+        "statDiffText": "魔+6 速+8 技+1 防-2 幸-1 魅+1",
+        "pts": 13,
+        "w": 15,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转神鸵兵",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 神鸵兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转神鸵兵 Lv36 考 神鸵兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "roleFit": "later_other",
+      "roleFitLabel": "🔒 他线/救世篇"
+     },
+     {
+      "cls": "驭龙兵",
+      "tier": "上级",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "飞行术"
+      ],
+      "renownReq": null,
+      "unlock": "凯伊篇：通关欧若拉的指导「来自母亲的特别委托」（名声Lv8）；赛奥朵拉篇：战备增强「海星石」与「里尔鱼」（各缴纳35个）两项都通关（只交里尔鱼不够，网友实机反馈）",
+      "unlockTag": "凯伊篇名声8 / 赛奥朵拉篇战备（迪线首周目无）",
+      "availGroup": "later_route",
+      "availLabel": "须他线/救世篇（迪线首周目无）",
+      "isPart1Dietrich": false,
+      "requirement": "主要 飞行术 C · 任选其一 斧术 B 枪术 B · 推荐 Lv35",
+      "trainNeed": [
+       "飞行术 E→C（4 段）",
+       "斧术 C+→B（1 段）（任选一项）"
+      ],
+      "trainRanks": 5,
+      "growth": [
+       15,
+       5,
+       0,
+       5,
+       0,
+       10,
+       10,
+       10,
+       5
+      ],
+      "growthTotal": 60,
+      "baseStatsDiff": "HP+2 力+1 速+3 技+1 防+1",
+      "baseStatsDiffVec": [
+       2,
+       1,
+       0,
+       3,
+       1,
+       1,
+       0,
+       0,
+       0
+      ],
+      "floorGains": [
+       "魔 2→6",
+       "速 7→13"
+      ],
+      "innate": [
+       "乘降术",
+       "战技装备+1"
+      ],
+      "mastery": "突破围城",
+      "masteryEffect": "敌方处于有利地形时，战斗中命中 +20。",
+      "potentialWins": [
+       {
+        "step": 8,
+        "lv": 42,
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 43,
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 51,
+       "total": 171,
+       "strictWins": [
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "驭龙兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        },
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "驭龙兵",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "HP+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         4,
+         8,
+         0,
+         0,
+         0,
+         -1,
+         0
+        ],
+        "statDiffText": "HP+1 魔+4 速+8 幸-1",
+        "pts": 12,
+        "w": 21,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         4,
+         8,
+         0,
+         -1,
+         0,
+         -1,
+         0
+        ],
+        "statDiffText": "魔+4 速+8 防-1 幸-1",
+        "pts": 10,
+        "w": 13,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转驭龙兵",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 驭龙兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转驭龙兵 Lv36 考 驭龙兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 2,
+       "examLv": 36,
+       "examRoll": 89.98,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 51,
+       "total": 171,
+       "strictWins": [
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "驭龙兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        },
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "驭龙兵",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "HP+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         4,
+         8,
+         0,
+         0,
+         0,
+         -1,
+         0
+        ],
+        "statDiffText": "HP+1 魔+4 速+8 幸-1",
+        "pts": 12,
+        "w": 21,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         4,
+         8,
+         0,
+         -1,
+         0,
+         -1,
+         0
+        ],
+        "statDiffText": "魔+4 速+8 防-1 幸-1",
+        "pts": 10,
+        "w": 13,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 2,
+          "roll": 89.98,
+          "nonLevelLabel": "转驭龙兵",
+          "nonLevelLv": 36,
+          "nonLevelAction": "考 驭龙兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 36,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 12,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "战象兵"
+           ]
+          },
+          "line": "第 2 颗乱数（转驭龙兵 Lv36 考 驭龙兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         }
+        ]
+       }
+      },
+      "roleFit": "later_other",
+      "roleFitLabel": "🔒 他线/救世篇"
      },
      {
       "cls": "游唱诗人",
@@ -4917,1235 +6989,9 @@
          }
         ]
        }
-      }
-     },
-     {
-      "cls": "狙击手",
-      "tier": "上级",
-      "move": 5,
-      "usableSkills": [
-       "箭术",
-       "步兵术"
-      ],
-      "renownReq": 8,
-      "unlock": "",
-      "unlockTag": "名声 Lv8 常规开放",
-      "availGroup": "part1_dietrich",
-      "availLabel": "迪线第1部可开（名声Lv8）",
-      "isPart1Dietrich": true,
-      "requirement": "主要 箭术 B · 推荐 Lv35 · 名声 Lv8",
-      "trainNeed": [
-       "箭术 D+→B（3 段）"
-      ],
-      "trainRanks": 3,
-      "growth": [
-       10,
-       5,
-       0,
-       10,
-       20,
-       5,
-       5,
-       5,
-       5
-      ],
-      "growthTotal": 65,
-      "baseStatsDiff": "HP+1 速+5 技+5",
-      "baseStatsDiffVec": [
-       1,
-       0,
-       0,
-       5,
-       5,
-       0,
-       0,
-       0,
-       0
-      ],
-      "floorGains": [
-       "魔 2→3",
-       "速 7→10"
-      ],
-      "innate": [
-       "战技装备+2",
-       "弓命中+10"
-      ],
-      "mastery": "射击专家",
-      "masteryEffect": "装备弓时，命中+15。",
-      "potentialWins": [
-       {
-        "step": 1,
-        "lv": 35,
-        "deltaW": 4,
-        "deltaPts": 1,
-        "diffText": "技+1"
-       },
-       {
-        "step": 2,
-        "lv": 36,
-        "deltaW": 0,
-        "deltaPts": 1,
-        "diffText": "技+1 防-1 魅+1"
-       },
-       {
-        "step": 7,
-        "lv": 41,
-        "deltaW": 2,
-        "deltaPts": 2,
-        "diffText": "速+1 技+1 防-1 魅+1"
-       },
-       {
-        "step": 8,
-        "lv": 42,
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 10,
-        "lv": 44,
-        "deltaW": 3,
-        "deltaPts": 0,
-        "diffText": "技+1 魅-1"
-       }
-      ],
-      "earlyExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 46,
-       "total": 164,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "狙击手",
-         "deltaW": 2,
-         "deltaPts": 2,
-         "diffText": "速+1 技+1 防-1 魅+1"
-        },
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "狙击手",
-         "deltaW": 2,
-         "deltaPts": 1,
-         "diffText": "速+1"
-        },
-        {
-         "step": 10,
-         "lv": 43,
-         "cls": "狙击手",
-         "deltaW": 3,
-         "deltaPts": 0,
-         "diffText": "技+1 魅-1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         1,
-         5,
-         2,
-         -1,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "魔+1 速+5 技+2 防-1",
-        "pts": 7,
-        "w": 14,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         1,
-         5,
-         2,
-         -2,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "HP-1 魔+1 速+5 技+2 防-2",
-        "pts": 5,
-        "w": 6,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转狙击手",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 狙击手",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转狙击手 Lv36 考 狙击手，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
       },
-      "bestExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 46,
-       "total": 164,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "狙击手",
-         "deltaW": 2,
-         "deltaPts": 2,
-         "diffText": "速+1 技+1 防-1 魅+1"
-        },
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "狙击手",
-         "deltaW": 2,
-         "deltaPts": 1,
-         "diffText": "速+1"
-        },
-        {
-         "step": 10,
-         "lv": 43,
-         "cls": "狙击手",
-         "deltaW": 3,
-         "deltaPts": 0,
-         "diffText": "技+1 魅-1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         1,
-         5,
-         2,
-         -1,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "魔+1 速+5 技+2 防-1",
-        "pts": 7,
-        "w": 14,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         1,
-         5,
-         2,
-         -2,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "HP-1 魔+1 速+5 技+2 防-2",
-        "pts": 5,
-        "w": 6,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转狙击手",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 狙击手",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转狙击手 Lv36 考 狙击手，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
-      }
-     },
-     {
-      "cls": "荣光骑士",
-      "tier": "上级",
-      "move": 6,
-      "usableSkills": [
-       "剑术",
-       "枪术",
-       "斧术",
-       "马术"
-      ],
-      "renownReq": 8,
-      "unlock": "",
-      "unlockTag": "名声 Lv8 常规开放",
-      "availGroup": "part1_dietrich",
-      "availLabel": "迪线第1部可开（名声Lv8）",
-      "isPart1Dietrich": true,
-      "requirement": "主要 马术 C · 任选其一 剑术 B 枪术 B · 推荐 Lv35 · 名声 Lv8",
-      "trainNeed": [
-       "马术 E→C（4 段）",
-       "剑术 C→B（2 段）（任选一项）"
-      ],
-      "trainRanks": 6,
-      "growth": [
-       10,
-       10,
-       -5,
-       0,
-       0,
-       5,
-       10,
-       5,
-       10
-      ],
-      "growthTotal": 45,
-      "baseStatsDiff": "HP+3 速+1 防+1 魅+3",
-      "baseStatsDiffVec": [
-       3,
-       0,
-       0,
-       1,
-       0,
-       1,
-       0,
-       0,
-       3
-      ],
-      "floorGains": [
-       "速 7→12"
-      ],
-      "innate": [
-       "乘降术",
-       "战技装备+2"
-      ],
-      "mastery": "圣盾",
-      "masteryEffect": "受到魔法攻击时伤害减半（触发率 20%）。",
-      "potentialWins": [
-       {
-        "step": 8,
-        "lv": 42,
-        "deltaW": 3,
-        "deltaPts": 1,
-        "diffText": "魔防+1"
-       }
-      ],
-      "earlyExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 45,
-       "total": 163,
-       "strictWins": [
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "荣光骑士",
-         "deltaW": 3,
-         "deltaPts": 1,
-         "diffText": "魔防+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         0,
-         5,
-         0,
-         0,
-         1,
-         0,
-         0
-        ],
-        "statDiffText": "速+5 魔防+1",
-        "pts": 6,
-        "w": 13,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         0,
-         5,
-         0,
-         -1,
-         1,
-         0,
-         0
-        ],
-        "statDiffText": "HP-1 速+5 防-1 魔防+1",
-        "pts": 4,
-        "w": 5,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转荣光骑士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 荣光骑士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转荣光骑士 Lv36 考 荣光骑士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
-      },
-      "bestExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 45,
-       "total": 163,
-       "strictWins": [
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "荣光骑士",
-         "deltaW": 3,
-         "deltaPts": 1,
-         "diffText": "魔防+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         0,
-         5,
-         0,
-         0,
-         1,
-         0,
-         0
-        ],
-        "statDiffText": "速+5 魔防+1",
-        "pts": 6,
-        "w": 13,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         0,
-         5,
-         0,
-         -1,
-         1,
-         0,
-         0
-        ],
-        "statDiffText": "HP-1 速+5 防-1 魔防+1",
-        "pts": 4,
-        "w": 5,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转荣光骑士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 荣光骑士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转荣光骑士 Lv36 考 荣光骑士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
-      }
-     },
-     {
-      "cls": "锻造师",
-      "tier": "上级",
-      "move": 5,
-      "usableSkills": [
-       "斧术",
-       "黑魔术",
-       "步兵术"
-      ],
-      "renownReq": null,
-      "unlock": "进行战技强化10次以上",
-      "unlockTag": "战技强化10次全线通用（第1部可开）",
-      "availGroup": "part1_dietrich",
-      "availLabel": "迪线第1部可开（战技强化10次）",
-      "isPart1Dietrich": true,
-      "requirement": "主要 黑魔术 D 斧术 C · 推荐 Lv35",
-      "trainNeed": [],
-      "trainRanks": 0,
-      "growth": [
-       15,
-       10,
-       10,
-       0,
-       5,
-       10,
-       10,
-       0,
-       5
-      ],
-      "growthTotal": 65,
-      "baseStatsDiff": "HP+5 力+1 魔+1 速+1 防+3 魔防+1",
-      "baseStatsDiffVec": [
-       5,
-       1,
-       1,
-       1,
-       0,
-       3,
-       1,
-       0,
-       0
-      ],
-      "floorGains": [
-       "魔 2→8"
-      ],
-      "innate": [
-       "黑魔术的探究",
-       "斧命中+5"
-      ],
-      "mastery": "即席修理",
-      "masteryEffect": "使用战技时，武器耐久消耗归 0（触发率 10%）。",
-      "potentialWins": [
-       {
-        "step": 1,
-        "lv": 35,
-        "deltaW": 4,
-        "deltaPts": 1,
-        "diffText": "技+1"
-       },
-       {
-        "step": 2,
-        "lv": 36,
-        "deltaW": 0,
-        "deltaPts": 1,
-        "diffText": "技+1 防-1 魅+1"
-       },
-       {
-        "step": 7,
-        "lv": 41,
-        "deltaW": 0,
-        "deltaPts": 1,
-        "diffText": "技+1 防-1 魅+1"
-       },
-       {
-        "step": 8,
-        "lv": 42,
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 9,
-        "lv": 43,
-        "deltaW": 3,
-        "deltaPts": 1,
-        "diffText": "HP+1"
-       }
-      ],
-      "earlyExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 48,
-       "total": 161,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "锻造师",
-         "deltaW": 0,
-         "deltaPts": 1,
-         "diffText": "技+1 防-1 魅+1"
-        },
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "锻造师",
-         "deltaW": 2,
-         "deltaPts": 1,
-         "diffText": "速+1"
-        },
-        {
-         "step": 9,
-         "lv": 42,
-         "cls": "锻造师",
-         "deltaW": 3,
-         "deltaPts": 1,
-         "diffText": "HP+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         1,
-         0,
-         6,
-         2,
-         1,
-         -1,
-         0,
-         -1,
-         1
-        ],
-        "statDiffText": "HP+1 魔+6 速+2 技+1 防-1 幸-1 魅+1",
-        "pts": 9,
-        "w": 11,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         0,
-         0,
-         6,
-         2,
-         1,
-         -2,
-         0,
-         -1,
-         1
-        ],
-        "statDiffText": "魔+6 速+2 技+1 防-2 幸-1 魅+1",
-        "pts": 7,
-        "w": 3,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转锻造师",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 锻造师",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转锻造师 Lv36 考 锻造师，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
-      },
-      "bestExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 48,
-       "total": 161,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "锻造师",
-         "deltaW": 0,
-         "deltaPts": 1,
-         "diffText": "技+1 防-1 魅+1"
-        },
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "锻造师",
-         "deltaW": 2,
-         "deltaPts": 1,
-         "diffText": "速+1"
-        },
-        {
-         "step": 9,
-         "lv": 42,
-         "cls": "锻造师",
-         "deltaW": 3,
-         "deltaPts": 1,
-         "diffText": "HP+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         1,
-         0,
-         6,
-         2,
-         1,
-         -1,
-         0,
-         -1,
-         1
-        ],
-        "statDiffText": "HP+1 魔+6 速+2 技+1 防-1 幸-1 魅+1",
-        "pts": 9,
-        "w": 11,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         0,
-         0,
-         6,
-         2,
-         1,
-         -2,
-         0,
-         -1,
-         1
-        ],
-        "statDiffText": "魔+6 速+2 技+1 防-2 幸-1 魅+1",
-        "pts": 7,
-        "w": 3,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转锻造师",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 锻造师",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转锻造师 Lv36 考 锻造师，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
-      }
-     },
-     {
-      "cls": "森林骑士",
-      "tier": "上级",
-      "move": 6,
-      "usableSkills": [
-       "剑术",
-       "箭术",
-       "马术"
-      ],
-      "renownReq": 8,
-      "unlock": "",
-      "unlockTag": "名声 Lv8 常规开放",
-      "availGroup": "part1_dietrich",
-      "availLabel": "迪线第1部可开（名声Lv8）",
-      "isPart1Dietrich": true,
-      "requirement": "主要 马术 D 箭术 B · 推荐 Lv35 · 名声 Lv8",
-      "trainNeed": [
-       "马术 E→D（2 段）",
-       "箭术 D+→B（3 段）"
-      ],
-      "trainRanks": 5,
-      "growth": [
-       10,
-       5,
-       0,
-       10,
-       10,
-       5,
-       5,
-       5,
-       5
-      ],
-      "growthTotal": 55,
-      "baseStatsDiff": "HP+1 速+5 技+2 防+1",
-      "baseStatsDiffVec": [
-       1,
-       0,
-       0,
-       5,
-       2,
-       1,
-       0,
-       0,
-       0
-      ],
-      "floorGains": [
-       "魔 2→3",
-       "速 7→10"
-      ],
-      "innate": [
-       "乘降术",
-       "战技装备+1",
-       "弓命中+5"
-      ],
-      "mastery": "猎人之眼",
-      "masteryEffect": "装备弓时，追击攻击+3。",
-      "potentialWins": [
-       {
-        "step": 1,
-        "lv": 35,
-        "deltaW": 4,
-        "deltaPts": 1,
-        "diffText": "技+1"
-       },
-       {
-        "step": 2,
-        "lv": 36,
-        "deltaW": 0,
-        "deltaPts": 1,
-        "diffText": "技+1 防-1 魅+1"
-       },
-       {
-        "step": 7,
-        "lv": 41,
-        "deltaW": 2,
-        "deltaPts": 2,
-        "diffText": "速+1 技+1 防-1 魅+1"
-       },
-       {
-        "step": 8,
-        "lv": 42,
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       }
-      ],
-      "earlyExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 46,
-       "total": 161,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "森林骑士",
-         "deltaW": 2,
-         "deltaPts": 2,
-         "diffText": "速+1 技+1 防-1 魅+1"
-        },
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "森林骑士",
-         "deltaW": 2,
-         "deltaPts": 1,
-         "diffText": "速+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         1,
-         5,
-         1,
-         -1,
-         0,
-         0,
-         1
-        ],
-        "statDiffText": "魔+1 速+5 技+1 防-1 魅+1",
-        "pts": 7,
-        "w": 11,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         1,
-         5,
-         1,
-         -2,
-         0,
-         0,
-         1
-        ],
-        "statDiffText": "HP-1 魔+1 速+5 技+1 防-2 魅+1",
-        "pts": 5,
-        "w": 3,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转森林骑士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 森林骑士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转森林骑士 Lv36 考 森林骑士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
-      },
-      "bestExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 46,
-       "total": 161,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "森林骑士",
-         "deltaW": 2,
-         "deltaPts": 2,
-         "diffText": "速+1 技+1 防-1 魅+1"
-        },
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "森林骑士",
-         "deltaW": 2,
-         "deltaPts": 1,
-         "diffText": "速+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         1,
-         5,
-         1,
-         -1,
-         0,
-         0,
-         1
-        ],
-        "statDiffText": "魔+1 速+5 技+1 防-1 魅+1",
-        "pts": 7,
-        "w": 11,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         1,
-         5,
-         1,
-         -2,
-         0,
-         0,
-         1
-        ],
-        "statDiffText": "HP-1 魔+1 速+5 技+1 防-2 魅+1",
-        "pts": 5,
-        "w": 3,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转森林骑士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 森林骑士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转森林骑士 Lv36 考 森林骑士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
-      }
+      "roleFit": "later_other",
+      "roleFitLabel": "🔒 他线/救世篇"
      },
      {
       "cls": "铁甲骑兵",
@@ -6390,311 +7236,9 @@
          }
         ]
        }
-      }
-     },
-     {
-      "cls": "卫士",
-      "tier": "上级",
-      "move": 5,
-      "usableSkills": [
-       "枪术",
-       "白魔术",
-       "步兵术"
-      ],
-      "renownReq": 8,
-      "unlock": "迪托利希篇：通关「寻求挑战者！飞枪伊尔·伊拉」",
-      "unlockTag": "迪线名声6挑战已解锁 ✓（名声8转）",
-      "availGroup": "unlocked",
-      "availLabel": "已解锁 ✓（名声8可转）",
-      "isPart1Dietrich": true,
-      "requirement": "主要 枪术 B · 推荐 Lv35 · 名声 Lv8",
-      "trainNeed": [
-       "枪术 C→B（2 段）"
-      ],
-      "trainRanks": 2,
-      "growth": [
-       10,
-       10,
-       0,
-       0,
-       5,
-       10,
-       15,
-       5,
-       5
-      ],
-      "growthTotal": 60,
-      "baseStatsDiff": "HP+3 力+1 速+1 防+3 魔防+4",
-      "baseStatsDiffVec": [
-       3,
-       1,
-       0,
-       1,
-       0,
-       3,
-       4,
-       0,
-       0
-      ],
-      "floorGains": [
-       "魔 2→8"
-      ],
-      "innate": [
-       "战技装备+2",
-       "魔法回复+10"
-      ],
-      "mastery": "绷紧神经",
-      "masteryEffect": "击败敌人后，物防减伤+3，持续至己方下次行动开始。",
-      "potentialWins": [
-       {
-        "step": 1,
-        "lv": 35,
-        "deltaW": 4,
-        "deltaPts": 1,
-        "diffText": "技+1"
-       },
-       {
-        "step": 2,
-        "lv": 36,
-        "deltaW": 0,
-        "deltaPts": 1,
-        "diffText": "技+1 防-1 魅+1"
-       },
-       {
-        "step": 7,
-        "lv": 41,
-        "deltaW": 0,
-        "deltaPts": 1,
-        "diffText": "技+1 防-1 魅+1"
-       },
-       {
-        "step": 8,
-        "lv": 42,
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       }
-      ],
-      "earlyExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 47,
-       "total": 158,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "卫士",
-         "deltaW": 0,
-         "deltaPts": 1,
-         "diffText": "技+1 防-1 魅+1"
-        },
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "卫士",
-         "deltaW": 2,
-         "deltaPts": 1,
-         "diffText": "速+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         6,
-         2,
-         1,
-         -1,
-         0,
-         -1,
-         1
-        ],
-        "statDiffText": "魔+6 速+2 技+1 防-1 幸-1 魅+1",
-        "pts": 8,
-        "w": 8,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         6,
-         2,
-         1,
-         -2,
-         0,
-         -1,
-         1
-        ],
-        "statDiffText": "HP-1 魔+6 速+2 技+1 防-2 幸-1 魅+1",
-        "pts": 6,
-        "w": 0,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转卫士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 卫士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转卫士 Lv36 考 卫士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
       },
-      "bestExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 47,
-       "total": 158,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "卫士",
-         "deltaW": 0,
-         "deltaPts": 1,
-         "diffText": "技+1 防-1 魅+1"
-        },
-        {
-         "step": 8,
-         "lv": 41,
-         "cls": "卫士",
-         "deltaW": 2,
-         "deltaPts": 1,
-         "diffText": "速+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         6,
-         2,
-         1,
-         -1,
-         0,
-         -1,
-         1
-        ],
-        "statDiffText": "魔+6 速+2 技+1 防-1 幸-1 魅+1",
-        "pts": 8,
-        "w": 8,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         6,
-         2,
-         1,
-         -2,
-         0,
-         -1,
-         1
-        ],
-        "statDiffText": "HP-1 魔+6 速+2 技+1 防-2 幸-1 魅+1",
-        "pts": 6,
-        "w": 0,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转卫士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 卫士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转卫士 Lv36 考 卫士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
-      }
+      "roleFit": "later_other",
+      "roleFitLabel": "🔒 他线/救世篇"
      },
      {
       "cls": "战象兵",
@@ -7138,488 +7682,1290 @@
          }
         ]
        }
+      },
+      "roleFit": "later_other",
+      "roleFitLabel": "🔒 他线/救世篇"
+     }
+    ],
+    "topPairsPart1Role": [
+     {
+      "first": "先知",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 89.98,
+      "second": "锻造师",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 92.65,
+      "isPart1Dietrich": true,
+      "includesRolePrimary": true,
+      "endLv": 45,
+      "pts": 58,
+      "total": 178,
+      "strictWins": [
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "锻造师",
+        "deltaW": 0,
+        "deltaPts": 1,
+        "diffText": "技+1 防-1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "先知",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "锻造师",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        11,
+        6,
+        1,
+        -2,
+        0,
+        -1,
+        1
+       ],
+       "statDiffText": "魔+11 速+6 技+1 防-2 幸-1 魅+1",
+       "pts": 16,
+       "w": 16,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "先知+锻造师",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 38,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（先知+锻造师 Lv38 考 锻造师，判定 92.65%）：1跳不转上级 Lv38 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        11,
+        6,
+        1,
+        -3,
+        0,
+        -1,
+        1
+       ],
+       "statDiffText": "HP-1 魔+11 速+6 技+1 防-3 幸-1 魅+1",
+       "pts": 14,
+       "w": 8,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 89.98,
+         "nonLevelLabel": "先知+锻造师",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 12,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（先知+锻造师 Lv36 考 先知，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "先知+锻造师",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（先知+锻造师 Lv38 考 锻造师，判定 92.65%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
       }
      },
      {
-      "cls": "勇士",
-      "tier": "上级",
-      "move": 5,
-      "usableSkills": [
-       "剑术",
-       "斧术",
-       "格斗术",
-       "步兵术"
-      ],
-      "renownReq": 8,
-      "unlock": "",
-      "unlockTag": "名声 Lv8 常规开放",
-      "availGroup": "part1_dietrich",
-      "availLabel": "迪线第1部可开（名声Lv8）",
+      "first": "锻造师",
+      "firstStep": 1,
+      "firstLv": 35,
+      "firstRoll": 79.29,
+      "second": "游侠",
+      "secondStep": 2,
+      "secondLv": 35,
+      "secondRoll": 89.98,
       "isPart1Dietrich": true,
-      "requirement": "任选其一 剑术 B 斧术 B 格斗术 B · 推荐 Lv35 · 名声 Lv8",
-      "trainNeed": [
-       "斧术 C+→B（1 段）（任选一项）"
-      ],
-      "trainRanks": 1,
-      "growth": [
-       20,
-       20,
-       -5,
-       0,
-       0,
-       5,
-       -5,
-       0,
-       5
-      ],
-      "growthTotal": 40,
-      "baseStatsDiff": "HP+4 力+4 速+1",
-      "baseStatsDiffVec": [
-       4,
-       4,
-       0,
-       1,
-       0,
-       0,
-       0,
-       0,
-       0
-      ],
-      "floorGains": [],
-      "innate": [
-       "战技装备+2",
-       "斧命中+5",
-       "格斗命中+5"
-      ],
-      "mastery": "熟练之技",
-      "masteryEffect": "使用战技攻击时，命中+10。",
-      "potentialWins": [],
-      "earlyExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 39,
-       "total": 150,
-       "strictWins": [],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "相同",
-        "pts": 0,
-        "w": 0,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
+      "includesRolePrimary": true,
+      "endLv": 45,
+      "pts": 56,
+      "total": 178,
+      "strictWins": [
+       {
+        "step": 5,
+        "lv": 37,
+        "cls": "游侠",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "速+1 技+1 防-1"
        },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         0,
-         0,
-         0,
-         -1,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "HP-1 防-1",
-        "pts": -2,
-        "w": -8,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转勇士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 勇士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转勇士 Lv36 考 勇士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "游侠",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "速+1 技+1 防-1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "锻造师",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "锻造师",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 11,
+        "lv": 43,
+        "cls": "游侠",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "幸+1"
        }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        6,
+        9,
+        2,
+        -3,
+        -1,
+        1,
+        0
+       ],
+       "statDiffText": "魔+6 速+9 技+2 防-3 魔防-1 幸+1",
+       "pts": 14,
+       "w": 16,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 79.29,
+         "nonLevelLabel": "锻造师+游侠",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 35,
+         "levelClass": "平民",
+         "levelStats": [
+          "HP",
+          "防",
+          "魔防"
+         ],
+         "levelPts": 3,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 3,
+          "w": 11,
+          "stats": [
+           "HP",
+           "防",
+           "魔防"
+          ],
+          "classes": [
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 17,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "防",
+           "魔防"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 1 颗乱数（锻造师+游侠 Lv35 考 锻造师，判定 79.29%）：1跳不转上级 Lv35 用 平民 升级涨 HP 防 魔防（3点/11分）；已有最佳 平民（3点/11分）"
+        }
+       ]
       },
-      "bestExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 39,
-       "total": 150,
-       "strictWins": [],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "相同",
-        "pts": 0,
-        "w": 0,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         0,
-         0,
-         0,
-         -1,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "HP-1 防-1",
-        "pts": -2,
-        "w": -8,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转勇士",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 勇士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        6,
+        9,
+        2,
+        -4,
+        -1,
+        1,
+        0
+       ],
+       "statDiffText": "HP-1 魔+6 速+9 技+2 防-4 魔防-1 幸+1",
+       "pts": 12,
+       "w": 8,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 79.29,
+         "nonLevelLabel": "锻造师+游侠",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "0考不转上级",
+         "levelLv": 35,
+         "levelClass": "平民",
+         "levelStats": [
+          "HP",
+          "防",
+          "魔防"
+         ],
+         "levelPts": 3,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 3,
+          "w": 11,
+          "stats": [
+           "HP",
+           "防",
+           "魔防"
+          ],
+          "classes": [
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 17,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "防",
+           "魔防"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 1 颗乱数（锻造师+游侠 Lv35 考 锻造师，判定 79.29%）：0考不转上级 Lv35 用 平民 升级涨 HP 防 魔防（3点/11分）；已有最佳 平民（3点/11分）"
+        },
+        {
+         "step": 2,
+         "roll": 89.98,
+         "nonLevelLabel": "锻造师+游侠",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
            "HP",
            "防"
           ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转勇士 Lv36 考 勇士，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
-       }
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 12,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（锻造师+游侠 Lv35 考 游侠，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+        }
+       ]
       }
      },
      {
-      "cls": "巨型重甲兵",
-      "tier": "上级",
-      "move": 4,
-      "usableSkills": [
-       "枪术",
-       "斧术",
-       "步兵术",
-       "重装术"
-      ],
-      "renownReq": 8,
-      "unlock": "",
-      "unlockTag": "名声 Lv8 常规开放",
-      "availGroup": "part1_dietrich",
-      "availLabel": "迪线第1部可开（名声Lv8）",
+      "first": "侍道",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 89.98,
+      "second": "锻造师",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 92.65,
       "isPart1Dietrich": true,
-      "requirement": "主要 重装术 D · 任选其一 枪术 B 斧术 B · 推荐 Lv35 · 名声 Lv8",
-      "trainNeed": [
-       "重装术 E+→D（1 段）",
-       "斧术 C+→B（1 段）（任选一项）"
-      ],
-      "trainRanks": 2,
-      "growth": [
-       15,
-       15,
-       -5,
-       -10,
-       5,
-       30,
-       -10,
-       0,
-       5
-      ],
-      "growthTotal": 45,
-      "baseStatsDiff": "HP+5 力+3 速-5 防+9 魔防-1",
-      "baseStatsDiffVec": [
-       5,
-       3,
-       0,
-       -5,
-       0,
-       9,
-       -1,
-       0,
-       0
-      ],
-      "floorGains": [],
-      "innate": [
-       "战技装备+2",
-       "后攻防守+5"
-      ],
-      "mastery": "集中反击",
-      "masteryEffect": "敌方先攻时，战斗中自身命中+10。",
-      "potentialWins": [],
-      "earlyExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 39,
-       "total": 150,
-       "strictWins": [],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "相同",
-        "pts": 0,
-        "w": 0,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
+      "includesRolePrimary": true,
+      "endLv": 45,
+      "pts": 55,
+      "total": 177,
+      "strictWins": [
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "侍道",
+        "deltaW": 2,
+        "deltaPts": 2,
+        "diffText": "速+1 技+1 防-1 魅+1"
        },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         0,
-         0,
-         0,
-         -1,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "HP-1 防-1",
-        "pts": -2,
-        "w": -8,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转巨型重甲兵",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 巨型重甲兵",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
-           "HP",
-           "防"
-          ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转巨型重甲兵 Lv36 考 巨型重甲兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "侍道",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "锻造师",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
        }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        6,
+        8,
+        1,
+        -2,
+        0,
+        -1,
+        1
+       ],
+       "statDiffText": "魔+6 速+8 技+1 防-2 幸-1 魅+1",
+       "pts": 13,
+       "w": 15,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "侍道+锻造师",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 38,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（侍道+锻造师 Lv38 考 锻造师，判定 92.65%）：1跳不转上级 Lv38 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
       },
-      "bestExam": {
-       "examStep": 2,
-       "examLv": 36,
-       "examRoll": 89.98,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 39,
-       "total": 150,
-       "strictWins": [],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "相同",
-        "pts": 0,
-        "w": 0,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         0,
-         0,
-         0,
-         -1,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "HP-1 防-1",
-        "pts": -2,
-        "w": -8,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 2,
-          "roll": 89.98,
-          "nonLevelLabel": "转巨型重甲兵",
-          "nonLevelLv": 36,
-          "nonLevelAction": "考 巨型重甲兵",
-          "levelLabel": "0考不转上级",
-          "levelLv": 36,
-          "levelClass": "重装步兵",
-          "levelStats": [
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        6,
+        8,
+        1,
+        -3,
+        0,
+        -1,
+        1
+       ],
+       "statDiffText": "HP-1 魔+6 速+8 技+1 防-3 幸-1 魅+1",
+       "pts": 11,
+       "w": 7,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 89.98,
+         "nonLevelLabel": "侍道+锻造师",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 侍道",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
            "HP",
            "防"
           ],
-          "levelPts": 2,
-          "levelW": 8,
-          "bestOwned": {
-           "pts": 2,
-           "w": 8,
-           "stats": [
-            "HP",
-            "防"
-           ],
-           "classes": [
-            "重装步兵"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 12,
-           "stats": [
-            "HP",
-            "技",
-            "防"
-           ],
-           "classes": [
-            "战象兵"
-           ]
-          },
-          "line": "第 2 颗乱数（转巨型重甲兵 Lv36 考 巨型重甲兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-         }
-        ]
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 12,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（侍道+锻造师 Lv36 考 侍道，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "侍道+锻造师",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（侍道+锻造师 Lv38 考 锻造师，判定 92.65%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "狙击手",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 89.98,
+      "second": "锻造师",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 92.65,
+      "isPart1Dietrich": true,
+      "includesRolePrimary": true,
+      "endLv": 45,
+      "pts": 53,
+      "total": 176,
+      "strictWins": [
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "狙击手",
+        "deltaW": 2,
+        "deltaPts": 2,
+        "diffText": "速+1 技+1 防-1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "狙击手",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "锻造师",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 10,
+        "lv": 42,
+        "cls": "狙击手",
+        "deltaW": 3,
+        "deltaPts": 0,
+        "diffText": "技+1 魅-1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "狙击手",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "幸+1"
        }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        6,
+        5,
+        2,
+        -2,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "魔+6 速+5 技+2 防-2",
+       "pts": 11,
+       "w": 14,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "狙击手+锻造师",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 38,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（狙击手+锻造师 Lv38 考 锻造师，判定 92.65%）：1跳不转上级 Lv38 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        6,
+        5,
+        2,
+        -3,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "HP-1 魔+6 速+5 技+2 防-3",
+       "pts": 9,
+       "w": 6,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 89.98,
+         "nonLevelLabel": "狙击手+锻造师",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 狙击手",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 12,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（狙击手+锻造师 Lv36 考 狙击手，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "狙击手+锻造师",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（狙击手+锻造师 Lv38 考 锻造师，判定 92.65%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "先知",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 89.98,
+      "second": "巨型重甲兵",
+      "secondStep": 7,
+      "secondLv": 40,
+      "secondRoll": 48.53,
+      "isPart1Dietrich": true,
+      "includesRolePrimary": true,
+      "endLv": 45,
+      "pts": 57,
+      "total": 175,
+      "strictWins": [
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "先知",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        -1,
+        11,
+        6,
+        0,
+        -1,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "力-1 魔+11 速+6 防-1",
+       "pts": 15,
+       "w": 13,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 7,
+         "roll": 48.53,
+         "nonLevelLabel": "先知+巨型重甲兵",
+         "nonLevelLv": 40,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 40,
+         "levelClass": "平民",
+         "levelStats": [
+          "力",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 2,
+          "w": 10,
+          "stats": [
+           "力",
+           "防"
+          ],
+          "classes": [
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "舞者"
+          ]
+         },
+         "line": "第 7 颗乱数（先知+巨型重甲兵 Lv40 考 巨型重甲兵，判定 48.53%）：1跳不转上级 Lv40 用 平民 升级涨 力 防（2点/10分）；已有最佳 平民（2点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        -1,
+        11,
+        6,
+        0,
+        -2,
+        0,
+        0,
+        0
+       ],
+       "statDiffText": "HP-1 力-1 魔+11 速+6 防-2",
+       "pts": 13,
+       "w": 5,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 89.98,
+         "nonLevelLabel": "先知+巨型重甲兵",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 12,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（先知+巨型重甲兵 Lv36 考 先知，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+        },
+        {
+         "step": 7,
+         "roll": 48.53,
+         "nonLevelLabel": "先知+巨型重甲兵",
+         "nonLevelLv": 40,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 41,
+         "levelClass": "平民",
+         "levelStats": [
+          "力",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 2,
+          "w": 10,
+          "stats": [
+           "力",
+           "防"
+          ],
+          "classes": [
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "力",
+           "速",
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "舞者"
+          ]
+         },
+         "line": "第 7 颗乱数（先知+巨型重甲兵 Lv40 考 巨型重甲兵，判定 48.53%）：0考不转上级 Lv41 用 平民 升级涨 力 防（2点/10分）；已有最佳 平民（2点/10分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "先知",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 89.98,
+      "second": "卫士",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 92.65,
+      "isPart1Dietrich": true,
+      "includesRolePrimary": true,
+      "endLv": 45,
+      "pts": 57,
+      "total": 175,
+      "strictWins": [
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "卫士",
+        "deltaW": 0,
+        "deltaPts": 1,
+        "diffText": "技+1 防-1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "先知",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        0,
+        11,
+        6,
+        1,
+        -2,
+        0,
+        -1,
+        1
+       ],
+       "statDiffText": "HP-1 魔+11 速+6 技+1 防-2 幸-1 魅+1",
+       "pts": 15,
+       "w": 13,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "先知+卫士",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 卫士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 38,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（先知+卫士 Lv38 考 卫士，判定 92.65%）：1跳不转上级 Lv38 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -2,
+        0,
+        11,
+        6,
+        1,
+        -3,
+        0,
+        -1,
+        1
+       ],
+       "statDiffText": "HP-2 魔+11 速+6 技+1 防-3 幸-1 魅+1",
+       "pts": 13,
+       "w": 5,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 89.98,
+         "nonLevelLabel": "先知+卫士",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 12,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（先知+卫士 Lv36 考 先知，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "先知+卫士",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 卫士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（先知+卫士 Lv38 考 卫士，判定 92.65%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
       }
      }
     ],
@@ -7634,6 +8980,7 @@
       "secondLv": 38,
       "secondRoll": 92.65,
       "isPart1Dietrich": true,
+      "includesRolePrimary": false,
       "endLv": 45,
       "pts": 60,
       "total": 183,
@@ -7852,6 +9199,7 @@
       "secondLv": 35,
       "secondRoll": 89.98,
       "isPart1Dietrich": true,
+      "includesRolePrimary": false,
       "endLv": 45,
       "pts": 60,
       "total": 182,
@@ -8080,6 +9428,7 @@
       "secondLv": 38,
       "secondRoll": 92.65,
       "isPart1Dietrich": true,
+      "includesRolePrimary": false,
       "endLv": 45,
       "pts": 59,
       "total": 182,
@@ -8298,6 +9647,7 @@
       "secondLv": 38,
       "secondRoll": 92.65,
       "isPart1Dietrich": true,
+      "includesRolePrimary": false,
       "endLv": 45,
       "pts": 58,
       "total": 181,
@@ -8524,6 +9874,7 @@
       "secondLv": 35,
       "secondRoll": 89.98,
       "isPart1Dietrich": true,
+      "includesRolePrimary": false,
       "endLv": 45,
       "pts": 60,
       "total": 180,
@@ -8744,6 +10095,7 @@
       "secondLv": 38,
       "secondRoll": 92.65,
       "isPart1Dietrich": true,
+      "includesRolePrimary": false,
       "endLv": 45,
       "pts": 59,
       "total": 180,
@@ -8959,455 +10311,12 @@
       "firstStep": 2,
       "firstLv": 36,
       "firstRoll": 89.98,
-      "second": "主教",
-      "secondStep": 5,
-      "secondLv": 38,
-      "secondRoll": 92.65,
-      "isPart1Dietrich": false,
-      "endLv": 45,
-      "pts": 64,
-      "total": 192,
-      "strictWins": [
-       {
-        "step": 7,
-        "lv": 39,
-        "cls": "舞者",
-        "deltaW": 2,
-        "deltaPts": 2,
-        "diffText": "速+1 技+1 防-1 魅+1"
-       },
-       {
-        "step": 8,
-        "lv": 40,
-        "cls": "舞者",
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 9,
-        "lv": 41,
-        "cls": "舞者",
-        "deltaW": 3,
-        "deltaPts": 1,
-        "diffText": "HP+1"
-       },
-       {
-        "step": 10,
-        "lv": 42,
-        "cls": "主教",
-        "deltaW": 1,
-        "deltaPts": 0,
-        "diffText": "幸+1 魅-1"
-       },
-       {
-        "step": 11,
-        "lv": 43,
-        "cls": "主教",
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "幸+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        0,
-        0,
-        10,
-        11,
-        1,
-        -2,
-        0,
-        2,
-        0
-       ],
-       "statDiffText": "魔+10 速+11 技+1 防-2 幸+2",
-       "pts": 22,
-       "w": 30,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 5,
-         "roll": 92.65,
-         "nonLevelLabel": "舞者+主教",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 主教",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 38,
-         "levelClass": "重装步兵",
-         "levelStats": [
-          "HP",
-          "防",
-          "幸"
-         ],
-         "levelPts": 3,
-         "levelW": 10,
-         "bestOwned": {
-          "pts": 3,
-          "w": 10,
-          "stats": [
-           "HP",
-           "防",
-           "幸"
-          ],
-          "classes": [
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "技",
-           "幸"
-          ],
-          "classes": [
-           "游侠"
-          ]
-         },
-         "line": "第 5 颗乱数（舞者+主教 Lv38 考 主教，判定 92.65%）：1跳不转上级 Lv38 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -1,
-        0,
-        10,
-        11,
-        1,
-        -3,
-        0,
-        2,
-        0
-       ],
-       "statDiffText": "HP-1 魔+10 速+11 技+1 防-3 幸+2",
-       "pts": 20,
-       "w": 22,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 89.98,
-         "nonLevelLabel": "舞者+主教",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "0考不转上级",
-         "levelLv": 36,
-         "levelClass": "重装步兵",
-         "levelStats": [
-          "HP",
-          "防"
-         ],
-         "levelPts": 2,
-         "levelW": 8,
-         "bestOwned": {
-          "pts": 2,
-          "w": 8,
-          "stats": [
-           "HP",
-           "防"
-          ],
-          "classes": [
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 3,
-          "w": 12,
-          "stats": [
-           "HP",
-           "技",
-           "防"
-          ],
-          "classes": [
-           "战象兵"
-          ]
-         },
-         "line": "第 2 颗乱数（舞者+主教 Lv36 考 舞者，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-        },
-        {
-         "step": 5,
-         "roll": 92.65,
-         "nonLevelLabel": "舞者+主教",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 主教",
-         "levelLabel": "0考不转上级",
-         "levelLv": 39,
-         "levelClass": "重装步兵",
-         "levelStats": [
-          "HP",
-          "防",
-          "幸"
-         ],
-         "levelPts": 3,
-         "levelW": 10,
-         "bestOwned": {
-          "pts": 3,
-          "w": 10,
-          "stats": [
-           "HP",
-           "防",
-           "幸"
-          ],
-          "classes": [
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "技",
-           "幸"
-          ],
-          "classes": [
-           "游侠"
-          ]
-         },
-         "line": "第 5 颗乱数（舞者+主教 Lv38 考 主教，判定 92.65%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
-        }
-       ]
-      }
-     },
-     {
-      "first": "舞者",
-      "firstStep": 2,
-      "firstLv": 36,
-      "firstRoll": 89.98,
-      "second": "游唱诗人",
-      "secondStep": 5,
-      "secondLv": 38,
-      "secondRoll": 92.65,
-      "isPart1Dietrich": false,
-      "endLv": 45,
-      "pts": 64,
-      "total": 191,
-      "strictWins": [
-       {
-        "step": 7,
-        "lv": 39,
-        "cls": "舞者",
-        "deltaW": 2,
-        "deltaPts": 2,
-        "diffText": "速+1 技+1 防-1 魅+1"
-       },
-       {
-        "step": 8,
-        "lv": 40,
-        "cls": "舞者",
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 9,
-        "lv": 41,
-        "cls": "舞者",
-        "deltaW": 3,
-        "deltaPts": 1,
-        "diffText": "HP+1"
-       },
-       {
-        "step": 11,
-        "lv": 43,
-        "cls": "游唱诗人",
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "幸+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        0,
-        0,
-        10,
-        11,
-        1,
-        -2,
-        0,
-        1,
-        1
-       ],
-       "statDiffText": "魔+10 速+11 技+1 防-2 幸+1 魅+1",
-       "pts": 22,
-       "w": 29,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 5,
-         "roll": 92.65,
-         "nonLevelLabel": "舞者+游唱诗人",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 游唱诗人",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 38,
-         "levelClass": "重装步兵",
-         "levelStats": [
-          "HP",
-          "防",
-          "幸"
-         ],
-         "levelPts": 3,
-         "levelW": 10,
-         "bestOwned": {
-          "pts": 3,
-          "w": 10,
-          "stats": [
-           "HP",
-           "防",
-           "幸"
-          ],
-          "classes": [
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "技",
-           "幸"
-          ],
-          "classes": [
-           "游侠"
-          ]
-         },
-         "line": "第 5 颗乱数（舞者+游唱诗人 Lv38 考 游唱诗人，判定 92.65%）：1跳不转上级 Lv38 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -1,
-        0,
-        10,
-        11,
-        1,
-        -3,
-        0,
-        1,
-        1
-       ],
-       "statDiffText": "HP-1 魔+10 速+11 技+1 防-3 幸+1 魅+1",
-       "pts": 20,
-       "w": 21,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 89.98,
-         "nonLevelLabel": "舞者+游唱诗人",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "0考不转上级",
-         "levelLv": 36,
-         "levelClass": "重装步兵",
-         "levelStats": [
-          "HP",
-          "防"
-         ],
-         "levelPts": 2,
-         "levelW": 8,
-         "bestOwned": {
-          "pts": 2,
-          "w": 8,
-          "stats": [
-           "HP",
-           "防"
-          ],
-          "classes": [
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 3,
-          "w": 12,
-          "stats": [
-           "HP",
-           "技",
-           "防"
-          ],
-          "classes": [
-           "战象兵"
-          ]
-         },
-         "line": "第 2 颗乱数（舞者+游唱诗人 Lv36 考 舞者，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-        },
-        {
-         "step": 5,
-         "roll": 92.65,
-         "nonLevelLabel": "舞者+游唱诗人",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 游唱诗人",
-         "levelLabel": "0考不转上级",
-         "levelLv": 39,
-         "levelClass": "重装步兵",
-         "levelStats": [
-          "HP",
-          "防",
-          "幸"
-         ],
-         "levelPts": 3,
-         "levelW": 10,
-         "bestOwned": {
-          "pts": 3,
-          "w": 10,
-          "stats": [
-           "HP",
-           "防",
-           "幸"
-          ],
-          "classes": [
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "技",
-           "幸"
-          ],
-          "classes": [
-           "游侠"
-          ]
-         },
-         "line": "第 5 颗乱数（舞者+游唱诗人 Lv38 考 游唱诗人，判定 92.65%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
-        }
-       ]
-      }
-     },
-     {
-      "first": "舞者",
-      "firstStep": 2,
-      "firstLv": 36,
-      "firstRoll": 89.98,
       "second": "先知",
       "secondStep": 5,
       "secondLv": 38,
       "secondRoll": 92.65,
       "isPart1Dietrich": false,
+      "includesRolePrimary": false,
       "endLv": 45,
       "pts": 63,
       "total": 188,
@@ -9609,475 +10518,24 @@
       }
      },
      {
-      "first": "神鸵兵",
+      "first": "舞者",
       "firstStep": 2,
       "firstLv": 36,
       "firstRoll": 89.98,
-      "second": "主教",
+      "second": "卫士",
       "secondStep": 5,
       "secondLv": 38,
       "secondRoll": 92.65,
       "isPart1Dietrich": false,
+      "includesRolePrimary": true,
       "endLv": 45,
-      "pts": 60,
-      "total": 184,
-      "strictWins": [
-       {
-        "step": 7,
-        "lv": 39,
-        "cls": "神鸵兵",
-        "deltaW": 2,
-        "deltaPts": 2,
-        "diffText": "速+1 技+1 防-1 魅+1"
-       },
-       {
-        "step": 8,
-        "lv": 40,
-        "cls": "神鸵兵",
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 9,
-        "lv": 41,
-        "cls": "神鸵兵",
-        "deltaW": 3,
-        "deltaPts": 1,
-        "diffText": "HP+1"
-       },
-       {
-        "step": 10,
-        "lv": 42,
-        "cls": "主教",
-        "deltaW": 1,
-        "deltaPts": 0,
-        "diffText": "幸+1 魅-1"
-       },
-       {
-        "step": 11,
-        "lv": 43,
-        "cls": "主教",
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "幸+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        0,
-        0,
-        10,
-        7,
-        1,
-        -2,
-        0,
-        2,
-        0
-       ],
-       "statDiffText": "魔+10 速+7 技+1 防-2 幸+2",
-       "pts": 18,
-       "w": 22,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 5,
-         "roll": 92.65,
-         "nonLevelLabel": "神鸵兵+主教",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 主教",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 38,
-         "levelClass": "重装步兵",
-         "levelStats": [
-          "HP",
-          "防",
-          "幸"
-         ],
-         "levelPts": 3,
-         "levelW": 10,
-         "bestOwned": {
-          "pts": 3,
-          "w": 10,
-          "stats": [
-           "HP",
-           "防",
-           "幸"
-          ],
-          "classes": [
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "技",
-           "幸"
-          ],
-          "classes": [
-           "游侠"
-          ]
-         },
-         "line": "第 5 颗乱数（神鸵兵+主教 Lv38 考 主教，判定 92.65%）：1跳不转上级 Lv38 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -1,
-        0,
-        10,
-        7,
-        1,
-        -3,
-        0,
-        2,
-        0
-       ],
-       "statDiffText": "HP-1 魔+10 速+7 技+1 防-3 幸+2",
-       "pts": 16,
-       "w": 14,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 89.98,
-         "nonLevelLabel": "神鸵兵+主教",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 神鸵兵",
-         "levelLabel": "0考不转上级",
-         "levelLv": 36,
-         "levelClass": "重装步兵",
-         "levelStats": [
-          "HP",
-          "防"
-         ],
-         "levelPts": 2,
-         "levelW": 8,
-         "bestOwned": {
-          "pts": 2,
-          "w": 8,
-          "stats": [
-           "HP",
-           "防"
-          ],
-          "classes": [
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 3,
-          "w": 12,
-          "stats": [
-           "HP",
-           "技",
-           "防"
-          ],
-          "classes": [
-           "战象兵"
-          ]
-         },
-         "line": "第 2 颗乱数（神鸵兵+主教 Lv36 考 神鸵兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-        },
-        {
-         "step": 5,
-         "roll": 92.65,
-         "nonLevelLabel": "神鸵兵+主教",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 主教",
-         "levelLabel": "0考不转上级",
-         "levelLv": 39,
-         "levelClass": "重装步兵",
-         "levelStats": [
-          "HP",
-          "防",
-          "幸"
-         ],
-         "levelPts": 3,
-         "levelW": 10,
-         "bestOwned": {
-          "pts": 3,
-          "w": 10,
-          "stats": [
-           "HP",
-           "防",
-           "幸"
-          ],
-          "classes": [
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "技",
-           "幸"
-          ],
-          "classes": [
-           "游侠"
-          ]
-         },
-         "line": "第 5 颗乱数（神鸵兵+主教 Lv38 考 主教，判定 92.65%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
-        }
-       ]
-      }
-     },
-     {
-      "first": "驭龙兵",
-      "firstStep": 2,
-      "firstLv": 36,
-      "firstRoll": 89.98,
-      "second": "主教",
-      "secondStep": 5,
-      "secondLv": 38,
-      "secondRoll": 92.65,
-      "isPart1Dietrich": false,
-      "endLv": 45,
-      "pts": 60,
-      "total": 184,
-      "strictWins": [
-       {
-        "step": 7,
-        "lv": 39,
-        "cls": "主教",
-        "deltaW": 0,
-        "deltaPts": 1,
-        "diffText": "技+1 防-1 魅+1"
-       },
-       {
-        "step": 8,
-        "lv": 40,
-        "cls": "驭龙兵",
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 9,
-        "lv": 41,
-        "cls": "驭龙兵",
-        "deltaW": 3,
-        "deltaPts": 1,
-        "diffText": "HP+1"
-       },
-       {
-        "step": 10,
-        "lv": 42,
-        "cls": "主教",
-        "deltaW": 1,
-        "deltaPts": 0,
-        "diffText": "幸+1 魅-1"
-       },
-       {
-        "step": 11,
-        "lv": 43,
-        "cls": "主教",
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "幸+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        0,
-        0,
-        10,
-        7,
-        1,
-        -2,
-        0,
-        2,
-        0
-       ],
-       "statDiffText": "魔+10 速+7 技+1 防-2 幸+2",
-       "pts": 18,
-       "w": 22,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 5,
-         "roll": 92.65,
-         "nonLevelLabel": "驭龙兵+主教",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 主教",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 38,
-         "levelClass": "重装步兵",
-         "levelStats": [
-          "HP",
-          "防",
-          "幸"
-         ],
-         "levelPts": 3,
-         "levelW": 10,
-         "bestOwned": {
-          "pts": 3,
-          "w": 10,
-          "stats": [
-           "HP",
-           "防",
-           "幸"
-          ],
-          "classes": [
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "技",
-           "幸"
-          ],
-          "classes": [
-           "游侠"
-          ]
-         },
-         "line": "第 5 颗乱数（驭龙兵+主教 Lv38 考 主教，判定 92.65%）：1跳不转上级 Lv38 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -1,
-        0,
-        10,
-        7,
-        1,
-        -3,
-        0,
-        2,
-        0
-       ],
-       "statDiffText": "HP-1 魔+10 速+7 技+1 防-3 幸+2",
-       "pts": 16,
-       "w": 14,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 2,
-         "roll": 89.98,
-         "nonLevelLabel": "驭龙兵+主教",
-         "nonLevelLv": 36,
-         "nonLevelAction": "考 驭龙兵",
-         "levelLabel": "0考不转上级",
-         "levelLv": 36,
-         "levelClass": "重装步兵",
-         "levelStats": [
-          "HP",
-          "防"
-         ],
-         "levelPts": 2,
-         "levelW": 8,
-         "bestOwned": {
-          "pts": 2,
-          "w": 8,
-          "stats": [
-           "HP",
-           "防"
-          ],
-          "classes": [
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 3,
-          "w": 12,
-          "stats": [
-           "HP",
-           "技",
-           "防"
-          ],
-          "classes": [
-           "战象兵"
-          ]
-         },
-         "line": "第 2 颗乱数（驭龙兵+主教 Lv36 考 驭龙兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
-        },
-        {
-         "step": 5,
-         "roll": 92.65,
-         "nonLevelLabel": "驭龙兵+主教",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 主教",
-         "levelLabel": "0考不转上级",
-         "levelLv": 39,
-         "levelClass": "重装步兵",
-         "levelStats": [
-          "HP",
-          "防",
-          "幸"
-         ],
-         "levelPts": 3,
-         "levelW": 10,
-         "bestOwned": {
-          "pts": 3,
-          "w": 10,
-          "stats": [
-           "HP",
-           "防",
-           "幸"
-          ],
-          "classes": [
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 11,
-          "stats": [
-           "HP",
-           "速",
-           "技",
-           "幸"
-          ],
-          "classes": [
-           "游侠"
-          ]
-         },
-         "line": "第 5 颗乱数（驭龙兵+主教 Lv38 考 主教，判定 92.65%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
-        }
-       ]
-      }
-     },
-     {
-      "first": "神鸵兵",
-      "firstStep": 2,
-      "firstLv": 36,
-      "firstRoll": 89.98,
-      "second": "游唱诗人",
-      "secondStep": 5,
-      "secondLv": 38,
-      "secondRoll": 92.65,
-      "isPart1Dietrich": false,
-      "endLv": 45,
-      "pts": 60,
+      "pts": 58,
       "total": 183,
       "strictWins": [
        {
         "step": 7,
         "lv": 39,
-        "cls": "神鸵兵",
+        "cls": "舞者",
         "deltaW": 2,
         "deltaPts": 2,
         "diffText": "速+1 技+1 防-1 魅+1"
@@ -10085,7 +10543,7 @@
        {
         "step": 8,
         "lv": 40,
-        "cls": "神鸵兵",
+        "cls": "舞者",
         "deltaW": 2,
         "deltaPts": 1,
         "diffText": "速+1"
@@ -10093,34 +10551,26 @@
        {
         "step": 9,
         "lv": 41,
-        "cls": "神鸵兵",
+        "cls": "舞者",
         "deltaW": 3,
         "deltaPts": 1,
         "diffText": "HP+1"
-       },
-       {
-        "step": 11,
-        "lv": 43,
-        "cls": "游唱诗人",
-        "deltaW": 2,
-        "deltaPts": 1,
-        "diffText": "幸+1"
        }
       ],
       "diffVsOneSkip": {
        "g": [
         0,
         0,
-        10,
-        7,
+        6,
+        11,
         1,
         -2,
         0,
-        1,
+        -1,
         1
        ],
-       "statDiffText": "魔+10 速+7 技+1 防-2 幸+1 魅+1",
-       "pts": 18,
+       "statDiffText": "魔+6 速+11 技+1 防-2 幸-1 魅+1",
+       "pts": 16,
        "w": 21,
        "levelDiff": -1,
        "endA": 45,
@@ -10130,9 +10580,9 @@
         {
          "step": 5,
          "roll": 92.65,
-         "nonLevelLabel": "神鸵兵+游唱诗人",
+         "nonLevelLabel": "舞者+卫士",
          "nonLevelLv": 38,
-         "nonLevelAction": "考 游唱诗人",
+         "nonLevelAction": "考 卫士",
          "levelLabel": "1跳不转上级",
          "levelLv": 38,
          "levelClass": "重装步兵",
@@ -10168,7 +10618,7 @@
            "游侠"
           ]
          },
-         "line": "第 5 颗乱数（神鸵兵+游唱诗人 Lv38 考 游唱诗人，判定 92.65%）：1跳不转上级 Lv38 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+         "line": "第 5 颗乱数（舞者+卫士 Lv38 考 卫士，判定 92.65%）：1跳不转上级 Lv38 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
         }
        ]
       },
@@ -10176,16 +10626,16 @@
        "g": [
         -1,
         0,
-        10,
-        7,
+        6,
+        11,
         1,
         -3,
         0,
-        1,
+        -1,
         1
        ],
-       "statDiffText": "HP-1 魔+10 速+7 技+1 防-3 幸+1 魅+1",
-       "pts": 16,
+       "statDiffText": "HP-1 魔+6 速+11 技+1 防-3 幸-1 魅+1",
+       "pts": 14,
        "w": 13,
        "levelDiff": -2,
        "endA": 45,
@@ -10195,9 +10645,9 @@
         {
          "step": 2,
          "roll": 89.98,
-         "nonLevelLabel": "神鸵兵+游唱诗人",
+         "nonLevelLabel": "舞者+卫士",
          "nonLevelLv": 36,
-         "nonLevelAction": "考 神鸵兵",
+         "nonLevelAction": "考 舞者",
          "levelLabel": "0考不转上级",
          "levelLv": 36,
          "levelClass": "重装步兵",
@@ -10230,14 +10680,14 @@
            "战象兵"
           ]
          },
-         "line": "第 2 颗乱数（神鸵兵+游唱诗人 Lv36 考 神鸵兵，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+         "line": "第 2 颗乱数（舞者+卫士 Lv36 考 舞者，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
         },
         {
          "step": 5,
          "roll": 92.65,
-         "nonLevelLabel": "神鸵兵+游唱诗人",
+         "nonLevelLabel": "舞者+卫士",
          "nonLevelLv": 38,
-         "nonLevelAction": "考 游唱诗人",
+         "nonLevelAction": "考 卫士",
          "levelLabel": "0考不转上级",
          "levelLv": 39,
          "levelClass": "重装步兵",
@@ -10273,13 +10723,903 @@
            "游侠"
           ]
          },
-         "line": "第 5 颗乱数（神鸵兵+游唱诗人 Lv38 考 游唱诗人，判定 92.65%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+         "line": "第 5 颗乱数（舞者+卫士 Lv38 考 卫士，判定 92.65%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "舞者",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 89.98,
+      "second": "锻造师",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 92.65,
+      "isPart1Dietrich": false,
+      "includesRolePrimary": true,
+      "endLv": 45,
+      "pts": 58,
+      "total": 183,
+      "strictWins": [
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "舞者",
+        "deltaW": 2,
+        "deltaPts": 2,
+        "diffText": "速+1 技+1 防-1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "舞者",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "舞者",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        6,
+        11,
+        1,
+        -2,
+        0,
+        -1,
+        1
+       ],
+       "statDiffText": "魔+6 速+11 技+1 防-2 幸-1 魅+1",
+       "pts": 16,
+       "w": 21,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "舞者+锻造师",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 38,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（舞者+锻造师 Lv38 考 锻造师，判定 92.65%）：1跳不转上级 Lv38 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        6,
+        11,
+        1,
+        -3,
+        0,
+        -1,
+        1
+       ],
+       "statDiffText": "HP-1 魔+6 速+11 技+1 防-3 幸-1 魅+1",
+       "pts": 14,
+       "w": 13,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 89.98,
+         "nonLevelLabel": "舞者+锻造师",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 舞者",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 12,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（舞者+锻造师 Lv36 考 舞者，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "舞者+锻造师",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（舞者+锻造师 Lv38 考 锻造师，判定 92.65%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "舞者",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 89.98,
+      "second": "神鸵兵",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 92.65,
+      "isPart1Dietrich": false,
+      "includesRolePrimary": false,
+      "endLv": 45,
+      "pts": 58,
+      "total": 183,
+      "strictWins": [
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "舞者",
+        "deltaW": 2,
+        "deltaPts": 2,
+        "diffText": "速+1 技+1 防-1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "舞者",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "舞者",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        6,
+        11,
+        1,
+        -2,
+        0,
+        -1,
+        1
+       ],
+       "statDiffText": "魔+6 速+11 技+1 防-2 幸-1 魅+1",
+       "pts": 16,
+       "w": 21,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "舞者+神鸵兵",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 神鸵兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 38,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（舞者+神鸵兵 Lv38 考 神鸵兵，判定 92.65%）：1跳不转上级 Lv38 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        6,
+        11,
+        1,
+        -3,
+        0,
+        -1,
+        1
+       ],
+       "statDiffText": "HP-1 魔+6 速+11 技+1 防-3 幸-1 魅+1",
+       "pts": 14,
+       "w": 13,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 89.98,
+         "nonLevelLabel": "舞者+神鸵兵",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 舞者",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 12,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（舞者+神鸵兵 Lv36 考 舞者，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "舞者+神鸵兵",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 神鸵兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（舞者+神鸵兵 Lv38 考 神鸵兵，判定 92.65%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "舞者",
+      "firstStep": 2,
+      "firstLv": 36,
+      "firstRoll": 89.98,
+      "second": "驭龙兵",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 92.65,
+      "isPart1Dietrich": false,
+      "includesRolePrimary": false,
+      "endLv": 45,
+      "pts": 56,
+      "total": 181,
+      "strictWins": [
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "舞者",
+        "deltaW": 2,
+        "deltaPts": 2,
+        "diffText": "速+1 技+1 防-1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "舞者",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "舞者",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        4,
+        11,
+        1,
+        -2,
+        0,
+        -1,
+        1
+       ],
+       "statDiffText": "魔+4 速+11 技+1 防-2 幸-1 魅+1",
+       "pts": 14,
+       "w": 19,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "舞者+驭龙兵",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 驭龙兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 38,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（舞者+驭龙兵 Lv38 考 驭龙兵，判定 92.65%）：1跳不转上级 Lv38 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        4,
+        11,
+        1,
+        -3,
+        0,
+        -1,
+        1
+       ],
+       "statDiffText": "HP-1 魔+4 速+11 技+1 防-3 幸-1 魅+1",
+       "pts": 12,
+       "w": 11,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 2,
+         "roll": 89.98,
+         "nonLevelLabel": "舞者+驭龙兵",
+         "nonLevelLv": 36,
+         "nonLevelAction": "考 舞者",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 12,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（舞者+驭龙兵 Lv36 考 舞者，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 92.65,
+         "nonLevelLabel": "舞者+驭龙兵",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 驭龙兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 10,
+         "bestOwned": {
+          "pts": 3,
+          "w": 10,
+          "stats": [
+           "HP",
+           "防",
+           "幸"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 11,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "幸"
+          ],
+          "classes": [
+           "游侠"
+          ]
+         },
+         "line": "第 5 颗乱数（舞者+驭龙兵 Lv38 考 驭龙兵，判定 92.65%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防 幸（3点/10分）；已有最佳 重装步兵（3点/10分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "舞者",
+      "firstStep": 1,
+      "firstLv": 35,
+      "firstRoll": 79.29,
+      "second": "游侠",
+      "secondStep": 2,
+      "secondLv": 35,
+      "secondRoll": 89.98,
+      "isPart1Dietrich": false,
+      "includesRolePrimary": false,
+      "endLv": 45,
+      "pts": 56,
+      "total": 181,
+      "strictWins": [
+       {
+        "step": 5,
+        "lv": 37,
+        "cls": "游侠",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "速+1 技+1 防-1"
+       },
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "舞者",
+        "deltaW": 2,
+        "deltaPts": 2,
+        "diffText": "速+1 技+1 防-1 魅+1"
+       },
+       {
+        "step": 8,
+        "lv": 40,
+        "cls": "舞者",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "舞者",
+        "deltaW": 3,
+        "deltaPts": 1,
+        "diffText": "HP+1"
+       },
+       {
+        "step": 11,
+        "lv": 43,
+        "cls": "游侠",
+        "deltaW": 2,
+        "deltaPts": 1,
+        "diffText": "幸+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        0,
+        2,
+        12,
+        2,
+        -3,
+        -1,
+        1,
+        1
+       ],
+       "statDiffText": "魔+2 速+12 技+2 防-3 魔防-1 幸+1 魅+1",
+       "pts": 14,
+       "w": 19,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 79.29,
+         "nonLevelLabel": "舞者+游侠",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 舞者",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 35,
+         "levelClass": "平民",
+         "levelStats": [
+          "HP",
+          "防",
+          "魔防"
+         ],
+         "levelPts": 3,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 3,
+          "w": 11,
+          "stats": [
+           "HP",
+           "防",
+           "魔防"
+          ],
+          "classes": [
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 17,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "防",
+           "魔防"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 1 颗乱数（舞者+游侠 Lv35 考 舞者，判定 79.29%）：1跳不转上级 Lv35 用 平民 升级涨 HP 防 魔防（3点/11分）；已有最佳 平民（3点/11分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        2,
+        12,
+        2,
+        -4,
+        -1,
+        1,
+        1
+       ],
+       "statDiffText": "HP-1 魔+2 速+12 技+2 防-4 魔防-1 幸+1 魅+1",
+       "pts": 12,
+       "w": 11,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 79.29,
+         "nonLevelLabel": "舞者+游侠",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 舞者",
+         "levelLabel": "0考不转上级",
+         "levelLv": 35,
+         "levelClass": "平民",
+         "levelStats": [
+          "HP",
+          "防",
+          "魔防"
+         ],
+         "levelPts": 3,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 3,
+          "w": 11,
+          "stats": [
+           "HP",
+           "防",
+           "魔防"
+          ],
+          "classes": [
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 17,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "防",
+           "魔防"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 1 颗乱数（舞者+游侠 Lv35 考 舞者，判定 79.29%）：0考不转上级 Lv35 用 平民 升级涨 HP 防 魔防（3点/11分）；已有最佳 平民（3点/11分）"
+        },
+        {
+         "step": 2,
+         "roll": 89.98,
+         "nonLevelLabel": "舞者+游侠",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 游侠",
+         "levelLabel": "0考不转上级",
+         "levelLv": 36,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 12,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "战象兵"
+          ]
+         },
+         "line": "第 2 颗乱数（舞者+游侠 Lv35 考 游侠，判定 89.98%）：0考不转上级 Lv36 用 重装步兵 升级涨 HP 防（2点/8分）；已有最佳 重装步兵（2点/8分）"
         }
        ]
       }
      }
     ],
     "superPreview": [
+     {
+      "cls": "要塞",
+      "move": 4,
+      "usableSkills": [
+       "枪术",
+       "斧术",
+       "步兵术",
+       "重装术"
+      ],
+      "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
+      "isRoleIdeal": true,
+      "requirement": "主要 重装术 C · 任选其一 斧术 A 枪术 A · 推荐 Lv45",
+      "trainNeed": [
+       "重装术 E+→C（3 段）",
+       "斧术 C+→A（3 段）（任选一项）"
+      ],
+      "trainRanks": 6,
+      "baseStatsDiff": "HP+9 力+6 速-6 技+4 防+13 魔防-2",
+      "innate": [
+       "战技装备+3",
+       "后攻防守 +7"
+      ],
+      "mastery": "阻绝",
+      "masteryEffect": "受击时受到的伤害减少 5 点。"
+     },
      {
       "cls": "战斗将领",
       "move": 5,
@@ -10293,6 +11633,7 @@
       "availGroup": "later_route",
       "availLabel": "第3部救世篇解锁（迪线第1部无）",
       "isPart1Dietrich": false,
+      "isRoleIdeal": false,
       "requirement": "任选其一 格斗术 A 斧术 A 剑术 A · 推荐 Lv45",
       "trainNeed": [
        "斧术 C+→A（3 段）（任选一项）"
@@ -10319,6 +11660,7 @@
       "availGroup": "later_route",
       "availLabel": "第3部救世篇解锁（迪线第1部无）",
       "isPart1Dietrich": false,
+      "isRoleIdeal": false,
       "requirement": "主要 白魔术 D 格斗术 B · 推荐 Lv45",
       "trainNeed": [
        "格斗术 D+→B（3 段）"
@@ -10345,6 +11687,7 @@
       "availGroup": "later_route",
       "availLabel": "第3部救世篇解锁（迪线第1部无）",
       "isPart1Dietrich": false,
+      "isRoleIdeal": false,
       "requirement": "主要 剑术 A · 推荐 Lv45",
       "trainNeed": [
        "剑术 C→A（4 段）"
@@ -10370,6 +11713,7 @@
       "availGroup": "later_route",
       "availLabel": "第3部救世篇解锁（迪线第1部无）",
       "isPart1Dietrich": false,
+      "isRoleIdeal": false,
       "requirement": "主要 枪术 A · 推荐 Lv45",
       "trainNeed": [
        "枪术 C→A（4 段）"
@@ -10396,6 +11740,7 @@
       "availGroup": "later_route",
       "availLabel": "第3部救世篇解锁（迪线第1部无）",
       "isPart1Dietrich": false,
+      "isRoleIdeal": false,
       "requirement": "任选其一 箭术 A 剑术 A · 推荐 Lv45",
       "trainNeed": [
        "剑术 C→A（4 段）（任选一项）"
@@ -10409,33 +11754,6 @@
       ],
       "mastery": "落影之刃",
       "masteryEffect": "无视敌方所处有利地形的增益效果。"
-     },
-     {
-      "cls": "高阶墓志铭",
-      "move": 7,
-      "usableSkills": [
-       "剑术",
-       "黑魔术",
-       "马术"
-      ],
-      "unlock": "救世篇第3区分修复史米尔诺斯神殿后，通关支线任务即可解锁",
-      "availGroup": "later_route",
-      "availLabel": "第3部救世篇解锁（迪线第1部无）",
-      "isPart1Dietrich": false,
-      "requirement": "主要 马术 D 黑魔术 D 剑术 B · 推荐 Lv45",
-      "trainNeed": [
-       "马术 E→D（2 段）",
-       "剑术 C→B（2 段）"
-      ],
-      "trainRanks": 4,
-      "baseStatsDiff": "HP+5 力+2 魔+2 速+3 技+3 防+2",
-      "innate": [
-       "乘降术",
-       "战技装备+2",
-       "黑魔术的探究"
-      ],
-      "mastery": "暗月",
-      "masteryEffect": "攻击时敌方双防减伤减半（触发率 10%）。"
      }
     ]
    }

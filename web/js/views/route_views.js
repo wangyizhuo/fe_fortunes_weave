@@ -2083,6 +2083,10 @@
         };
         const part1Cands = fa.candidates.filter(cd => cd.isPart1Dietrich !== false);
         const laterCands = fa.candidates.filter(cd => cd.isPart1Dietrich === false);
+        const rolePlan = fa.rolePlan || {};
+        const part1RoleCands = part1Cands.filter(cd => cd.roleFit === "role_primary" || cd.roleFit === "role_fit");
+        const part1StatCands = part1Cands.filter(cd => cd.roleFit === "stat_only");
+        const part1OtherCands = part1Cands.filter(cd => !["role_primary", "role_fit", "stat_only"].includes(cd.roleFit));
 
         const renderCandRow = cd => {
           const ee = cd.earlyExam || {};
@@ -2090,11 +2094,22 @@
           const dSkip = ee.diffVsSkip || {};
           const dNo = ee.diffVsNoExam || {};
           const isLater = cd.isPart1Dietrich === false;
+          const isPrimary = cd.roleFit === "role_primary";
+          const isStatOnly = cd.roleFit === "stat_only";
           const availPill = cd.availGroup === "unlocked"
             ? `<span class="l45-avail-pill l45-avail-unlocked" data-avail-group="unlocked">✅ ${U.esc(cd.availLabel || "已解锁 ✓")}</span>`
             : (isLater
               ? `<span class="l45-avail-pill l45-avail-later" data-avail-group="later_route">🔒 ${U.esc(cd.availLabel || "须他线/救世篇")}</span>`
               : `<span class="l45-avail-pill l45-avail-part1" data-avail-group="part1_dietrich">✅ ${U.esc(cd.availLabel || "迪线第1部可开")}</span>`);
+          const rolePill = isPrimary
+            ? `<span class="l45-avail-pill l45-role-primary" data-role-fit="role_primary">⭐ 定位主推</span>`
+            : (cd.roleFit === "role_fit"
+              ? `<span class="l45-avail-pill l45-role-fit" data-role-fit="role_fit">✓ 定位兼容</span>`
+              : (isStatOnly
+                ? `<span class="l45-avail-pill l45-role-stat" data-role-fit="stat_only">💬 纯数值向（需讨论）</span>`
+                : (cd.roleFit === "later_role"
+                  ? `<span class="l45-avail-pill l45-role-later-ideal" data-role-fit="later_role">🎯 后续定位目标</span>`
+                  : "")));
           const trHtml = cd.trainRanks === 0
             ? `<span class="tag ok">0 训练 ✓</span>`
             : `<span class="changed">${cd.trainRanks} 段</span><div class="hint">${U.esc((cd.trainNeed || []).join("、"))}</div>`;
@@ -2105,7 +2120,7 @@
             ? `<span class="low-roll-badge" data-low-exam-roll="1">⚡${ee.examRoll}%</span>`
             : `<small class="hint">判 ${ee.examRoll}%</small>`;
           const bestHint = be.examStep !== ee.examStep && be.total > ee.total
-            ? `<div class="hint">晚转 S+${be.examStep}(Lv${be.examLv}) 可达 ${be.pts}点/${be.total}分</div>`
+            ? `<div class="up" style="font-size:11.5px;margin-top:2px">零损/最佳：Lv${be.examLv}(S+${be.examStep}) <b>${be.pts}点/${be.total}分</b></div>`
             : "";
           const flHtml = (cd.floorGains || []).length
             ? `<div class="ok">保底：${U.esc(cd.floorGains.join("、"))}</div>`
@@ -2114,11 +2129,11 @@
             (cd.innate || []).length ? `<div><b>固有</b>：${U.esc(cd.innate.join("、"))}</div>` : "",
             cd.mastery ? `<div><b>精通</b>：${LL.renderEntityLink(reg, "skill", cd.mastery)}${cd.masteryEffect ? `<small class="hint">（${U.esc(cd.masteryEffect)}）</small>` : ""}</div>` : "",
           ].filter(Boolean).join("");
-          const trCls = [dSkip.w > 0 && !isLater ? "cur" : "", isLater ? "is-later-route" : ""].filter(Boolean).join(" ");
-          return `<tr class="${trCls}" data-avail="${U.esc(cd.availGroup || "part1_dietrich")}">
+          const trCls = [isPrimary ? "cur" : "", isStatOnly ? "is-stat-discuss" : "", isLater ? "is-later-route" : ""].filter(Boolean).join(" ");
+          return `<tr class="${trCls}" data-avail="${U.esc(cd.availGroup || "part1_dietrich")}" data-role-fit="${U.esc(cd.roleFit || "")}">
             <td>
               <b>${clsLink(cd.cls)}</b>
-              <div>${availPill}</div>
+              <div class="l45-pill-stack">${rolePill}${availPill}</div>
               <div class="hint">${U.esc(cd.unlockTag || "")}</div>
               <div class="hint">移动 <b>${cd.move ?? "?"}</b> · ${U.esc((cd.usableSkills || []).map(x => x.replace(/术$/, "")).join("/"))}</div>
             </td>
@@ -2144,21 +2159,36 @@
           </tr>`;
         };
         const candRows = [
-          `<tr class="l45-group-sep" data-avail-sep="part1"><td colspan="7">✅ 迪托利希篇（首周目第 1 部）可用上级职业（共 ${part1Cands.length} 个：已解锁 ${availSum.unlocked} 个 + 迪线第 1 部可开 ${availSum.part1} 个）</td></tr>`,
-          ...part1Cands.map(renderCandRow),
+          ...(part1RoleCands.length ? [
+            `<tr class="l45-group-sep is-role-sep" data-avail-sep="part1" data-role-sep="role_fit"><td colspan="7">⭐ 迪线第 1 部 · 与角色定位/成长路线契合的上级职业（主推与兼容，共 ${part1RoleCands.length} 个）</td></tr>`,
+            ...part1RoleCands.map(renderCandRow),
+          ] : [
+            `<tr class="l45-group-sep" data-avail-sep="part1"><td colspan="7">✅ 迪托利希篇（首周目第 1 部）可用上级职业（共 ${part1Cands.length} 个）</td></tr>`,
+            ...part1Cands.map(renderCandRow),
+          ]),
+          ...(part1StatCands.length ? [
+            `<tr class="l45-group-sep is-stat-sep" data-role-sep="stat_only"><td colspan="7">💬 迪线第 1 部 · 纯数值向备选（偏离定位/路线，仅为了凹升级数值 · 需额外讨论，共 ${part1StatCands.length} 个）</td></tr>`,
+            ...part1StatCands.map(renderCandRow),
+          ] : []),
+          ...(part1OtherCands.length ? [
+            `<tr class="l45-group-sep" data-role-sep="other_part1"><td colspan="7">📋 迪线第 1 部 · 其余可选上级（非本定位向，共 ${part1OtherCands.length} 个）</td></tr>`,
+            ...part1OtherCands.map(renderCandRow),
+          ] : []),
           ...(laterCands.length ? [
             `<tr class="l45-group-sep" data-avail-sep="later"><td colspan="7">🔒 须后续他线（凯伊 / 赛奥朵拉 / 蕾达）或第 3 部救世篇解锁（共 ${laterCands.length} 个，迪线首周目第 1 部暂不可转）</td></tr>`,
             ...laterCands.map(renderCandRow),
           ] : []),
         ].join("");
 
-        // 3) 双上级最佳组合（同 12 乱数到 Lv45）：区分「迪线第 1 部可用」与「全周期参考」
+        // 3) 双上级最佳组合（同 12 乱数到 Lv45）：区分「迪线第1部·含定位主推」「迪线第1部·纯数值」「全周期参考」
         const renderPairRow = pr => {
           const d1 = pr.diffVsOneSkip || {};
           const d0 = pr.diffVsNoExam || {};
           const p1Tag = pr.isPart1Dietrich === false
             ? `<span class="l45-avail-pill l45-avail-later">含他线/救世篇职</span>`
-            : `<span class="l45-avail-pill l45-avail-part1">迪线第1部可用 ✓</span>`;
+            : (pr.includesRolePrimary
+              ? `<span class="l45-avail-pill l45-role-primary">⭐ 含定位主推 · 第1部可用</span>`
+              : `<span class="l45-avail-pill l45-avail-part1">迪线第1部可用 ✓</span>`);
           return `<tr>
             <td><b>${clsLink(pr.first)}</b>（S+${pr.firstStep} · Lv${pr.firstLv}）→ <b>${clsLink(pr.second)}</b>（S+${pr.secondStep} · Lv${pr.secondLv}）<div>${p1Tag}</div></td>
             <td class="n"><b>${pr.pts}点 / ${pr.total}分</b><br><small class="hint">终点 Lv${pr.endLv}</small></td>
@@ -2170,17 +2200,17 @@
             </td>
           </tr>`;
         };
-        const pairRowsPart1 = (fa.topPairsPart1 || []).map(renderPairRow).join("");
+        const pairRowsPart1Role = ((fa.topPairsPart1Role && fa.topPairsPart1Role.length) ? fa.topPairsPart1Role : (fa.topPairsPart1 || [])).map(renderPairRow).join("");
         const pairRowsAll = (fa.topPairs || []).map(renderPairRow).join("");
 
         // 4) Lv45 最上级预告
         const superHtml = (fa.superPreview || []).length
           ? `<div class="l45-sub-block">
-              <h5>👑 Lv45 最上级终盘展望（🔒 全部在第 3 部救世篇解锁，迪线第 1 部暂不可转 · 当前技能差 ≤ 4 段）</h5>
+              <h5>👑 Lv45 最上级终盘展望（🔒 全部在第 3 部救世篇解锁，迪线第 1 部暂不可转）</h5>
               <div class="scroll"><table class="l45-adv-tbl">
                 <thead><tr><th>最上级职业</th><th>所需训练</th><th>移动 / 武器</th><th>面板补正（vs ${U.esc(fa.curClass)}）</th><th>固有与精通特技</th><th>解锁途径（均在救世篇）</th></tr></thead>
                 <tbody>${fa.superPreview.map(sp => `<tr class="is-later-route">
-                  <td><b>${clsLink(sp.cls)}</b><div><span class="l45-avail-pill l45-avail-later">🔒 第3部救世篇</span></div></td>
+                  <td><b>${clsLink(sp.cls)}</b><div class="l45-pill-stack">${sp.isRoleIdeal ? `<span class="l45-avail-pill l45-role-later-ideal">🎯 本命终盘</span>` : ""}<span class="l45-avail-pill l45-avail-later">🔒 第3部救世篇</span></div></td>
                   <td>${sp.trainRanks === 0 ? `<span class="tag ok">0 训练 ✓</span>` : `<span class="changed">${sp.trainRanks} 段</span><div class="hint">${U.esc((sp.trainNeed || []).join("、"))}</div>`}</td>
                   <td>移动 <b>${sp.move ?? "?"}</b><div class="hint">${U.esc((sp.usableSkills || []).map(x => x.replace(/术$/, "")).join("/"))}</div></td>
                   <td class="note">${U.esc(sp.baseStatsDiff)}</td>
@@ -2191,7 +2221,16 @@
             </div>`
           : "";
 
+        const roleBannerHtml = rolePlan.intendedRole
+          ? `<div class="l45-role-banner" data-role-plan="1">
+              <div><b>🎯 角色定位与成长契合原则</b>：<b>${U.esc(rolePlan.intendedRole)}</b> · 第 1 部主推上级：${clsList(rolePlan.primaryPart1 || [], "、")}${(rolePlan.laterIdeal || []).length ? ` <span class="hint">（后续终盘衔接：${clsList(rolePlan.laterIdeal, "、")}）</span>` : ""}</div>
+              ${rolePlan.rationale ? `<div class="hint" style="margin-top:3px">• <b>契合说明</b>：${U.esc(rolePlan.rationale)}</div>` : ""}
+              ${rolePlan.statDiscussionNote ? `<div class="l45-stat-discuss-note" style="margin-top:3px">• <b>💬 纯数值向额外讨论</b>：${U.esc(rolePlan.statDiscussionNote)}</div>` : ""}
+            </div>`
+          : "";
+
         const buildInner = () => `<div class="l45-future-box" data-future-adv="${U.esc(c.name)}">
+          ${roleBannerHtml}
           <div class="l45-part1-banner" data-part1-summary="1">
             <span>🧭 <b>迪托利希篇（第 1 条线 · 第 1 部）高级职业可用性</b>：</span>
             <span class="l45-avail-pill l45-avail-unlocked">✅ 已解锁 ${availSum.unlocked} 个（${U.esc((availSum.unlockedNames || []).join("、") || "无")}）</span>
@@ -2209,12 +2248,12 @@
             <div class="l45-sr-grid">${rollChips}</div>
           </div>
           <div class="l45-sub-block">
-            <h5>⚔️ 全 ${fa.candidates.length} 个上级职业逐一优化对比（先列迪线第 1 部可用 ${part1Cands.length} 职，后列他线/救世篇 ${laterCands.length} 职）</h5>
+            <h5>⚔️ 全 ${fa.candidates.length} 个上级职业分层对比（⭐ 定位契合优先 → 💬 纯数值向单列讨论 → 🔒 他线/救世篇）</h5>
             <div class="scroll"><table class="l45-adv-tbl plan-sticky-tbl">
               <thead><tr>
-                <th>上级职业 / 第1部可用性 / 移动</th>
+                <th>上级职业 / 定位契合 / 第1部可用性</th>
                 <th>需练技能</th>
-                <th>最佳早转时机<br><small>(Lv35~38)</small></th>
+                <th>早转与最佳时机<br><small>(Lv35~44)</small></th>
                 <th>Lv35~45 严格多涨 &amp; 保底</th>
                 <th>同 ${fa.seeds} 乱数数值对比<br><small>(含等级差 &amp; 消耗乱数)</small></th>
                 <th>实战面板补正<br><small>(vs ${U.esc(fa.curClass)})</small></th>
@@ -2223,15 +2262,15 @@
               <tbody>${candRows}</tbody>
             </table></div>
           </div>
-          ${pairRowsPart1 ? `<div class="l45-sub-block" data-part1-pairs="1">
-            <h5>✨ 迪线第 1 部 · 双上级职业组合优选（严格限定迪线第 1 部可用 ${part1Cands.length} 职 · 同 ${fa.seeds + 1} 颗乱数 → Lv${fa.toLv}）</h5>
+          ${pairRowsPart1Role ? `<div class="l45-sub-block" data-part1-pairs="1">
+            <h5>✨ 迪线第 1 部 · 含定位主推双上级组合（如先过渡吃成长再收官本命 · 同 ${fa.seeds + 1} 颗乱数 → Lv${fa.toLv}）</h5>
             <div class="scroll"><table class="l45-adv-tbl">
               <thead><tr><th>双上级顺序与转职时机</th><th class="n">Lv35→45 总收益</th><th>严格多涨节点</th><th>同 ${fa.seeds + 1} 乱数对照（含等级差与消耗乱数）</th></tr></thead>
-              <tbody>${pairRowsPart1}</tbody>
+              <tbody>${pairRowsPart1Role}</tbody>
             </table></div>
           </div>` : ""}
           ${pairRowsAll ? `<div class="l45-sub-block">
-            <details class="more"><summary>🌐 全周期双上级组合参考（含他线/救世篇职业 · 同 ${fa.seeds + 1} 颗乱数 → Lv${fa.toLv}）</summary>
+            <details class="more"><summary>🌐 全周期双上级组合参考（含纯数值与他线/救世篇职业 · 同 ${fa.seeds + 1} 颗乱数 → Lv${fa.toLv}）</summary>
               <div class="scroll" style="margin-top:6px"><table class="l45-adv-tbl">
                 <thead><tr><th>双上级顺序与转职时机</th><th class="n">Lv35→45 总收益</th><th>严格多涨节点</th><th>同 ${fa.seeds + 1} 乱数对照（含等级差与消耗乱数）</th></tr></thead>
                 <tbody>${pairRowsAll}</tbody>
@@ -2243,7 +2282,7 @@
 
         return `<div class="sec">
           <details class="more l45-future-fold"${defaultOpen ? " open" : ""}>
-            <summary><b>🔮 Lv${fa.fromLv}~${fa.toLv} 未来上级职业深度优化与收益对比</b>（迪线第 1 部可用 ${part1Cands.length} 职 / 他线救世篇 ${laterCands.length} 职 · 成长 + 补正 + 特技 + 双职组合 + 最上级展望）</summary>
+            <summary><b>🔮 Lv${fa.fromLv}~${fa.toLv} 未来上级职业深度优化（定位契合优先 · 迪线第 1 部可用 ${part1Cands.length} 职）</b></summary>
             ${defaultOpen ? buildInner() : lazySlot(buildInner)}
           </details>
         </div>`;
@@ -2252,14 +2291,18 @@
       const rows = list.map(c => {
         const L = c.l45;
         const fa = L.futureAdv;
-        const p1Top = fa && (fa.part1TopCls || (fa.candidates && (fa.candidates.find(x => x.isPart1Dietrich !== false) || {}).cls));
-        const topAdv = fa && fa.candidates && fa.candidates[0];
+        const rp = (fa && fa.rolePlan) || {};
+        const p1RoleTop = fa && (fa.part1RoleTopCls || fa.part1TopCls || "");
+        const statNotable = rp.statOnlyNotable || [];
         const lowCnt = fa && fa.lowRollSteps ? fa.lowRollSteps.length : 0;
+        const statDiscussHtml = statNotable.length
+          ? `<div class="hint">💬 纯数值讨论：${clsList(statNotable.slice(0, 2), "、")}</div>`
+          : `<div class="hint" style="color:var(--good)">✓ 定位与数值一致</div>`;
         const advRecHtml = L.adv
-          ? `${clsLink(L.adv.exam)}（Lv${L.adv.lv}）`
-          : (p1Top
-            ? `<span class="hint">第1部优选 </span>${clsLink(p1Top)}${topAdv && topAdv.cls !== p1Top ? `<span class="hint">（他线 ${clsLink(topAdv.cls)}）</span>` : ""}`
-            : (topAdv ? `<span class="hint">名声7不转 · </span>未来优选 ${clsLink(topAdv.cls)}` : "不转上级更好"));
+          ? `<div><b>${clsLink(L.adv.exam)}</b>（Lv${L.adv.lv}）${p1RoleTop && p1RoleTop !== L.adv.exam ? ` · 第1部主推 ${clsLink(p1RoleTop)}` : ""}</div>${statDiscussHtml}`
+          : (p1RoleTop
+            ? `<div>⭐ ${clsLink(p1RoleTop)}${(rp.primaryPart1 || []).length > 1 ? ` / ${clsLink(rp.primaryPart1[1])}` : ""}</div>${statDiscussHtml}`
+            : "不转上级更好");
         return `<tr>
           <td><a href="#l45" data-go="${U.slug(c)}">${U.esc(U.shortName(c.name))}</a></td>
           <td class="n">Lv${L.from}→45</td>
@@ -2289,7 +2332,7 @@
           : "";
         return `<article class="card" data-slug="${U.slug(c)}" id="${U.slug(c)}" data-cmt-target="${U.esc(l45Tid)}" data-cmt-label="${U.esc(l45Lbl)}"><div class="ch"><div class="ct"><h3>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${chLink(c.name)}</h3><span class="lv">Lv${L.from}→45</span><span class="r">${U.PW(L.pts, L.total)} · 到目标级 Lv${tgtLv} ${L.plan35.total} 分 ${renderCommentBtn(l45Tid, l45Lbl, "批注")}</span></div></div>
           ${renderCommentThread(l45Tid, l45Lbl)}
-          <div class="sec"><h4>当前名声（Lv${RM.renown ?? "?"}）约束结论</h4><p class="txt">${L.adv ? `转 <b>${clsLink(L.adv.exam)}</b>（Lv${L.adv.lv}）` : "仅限当前名声 Lv" + (RM.renown ?? "?") + " 时不转上级（迪线第 1 部名声 8+ 可转 11 职与他线/救世篇 6 职完整对比见下方展开）"}。${reqAdvHint} 当前名声下可选上级：${(L.advOptions || []).length ? clsList(L.advOptions, "、") : "无（需名声 Lv8+ 解锁）"}。</p>${lowInStepsHtml}</div>
+          <div class="sec"><h4>当前名声（Lv${RM.renown ?? "?"}）约束结论</h4><p class="txt">${L.adv ? `转 <b>${clsLink(L.adv.exam)}</b>（Lv${L.adv.lv}）` : "仅限当前名声 Lv" + (RM.renown ?? "?") + " 时暂未触发自动上级考试（升至名声 Lv8 后全员迪线第 1 部定位主推与纯数值讨论见下方展开）"}。${reqAdvHint} 当前名声下迪线第 1 部可选上级：${(L.advOptions || []).length ? clsList(L.advOptions, "、") : "无（需名声 Lv8+ 解锁）"}。</p>${lowInStepsHtml}</div>
           ${renderFutureAdvSection(c, L, Boolean(isLord || focus || idx === 0))}
           <div class="sec"><h4>路线（Lv${L.from}→45）</h4><p class="txt">${fmtCompact(L.steps)}</p></div>
           <div class="sec"><h4>和到目标级（Lv${tgtLv}）的路线比</h4>${L.diffs.length ? `<p class="txt">目标级（Lv${tgtLv}）前安排不同。按目标级路线走、之后再最优：${U.PW(L.follow.pts, L.follow.total)}；扣手形后差 <b>${L.loss}</b> 分。</p>` : `<p class="txt">目标级（Lv${tgtLv}）前的考试安排一样，没影响。</p>`}</div>
@@ -2305,8 +2348,8 @@
         hashNav: "#l45",
         showDoneCol: false,
       });
-      return `<p class="lede">到 Lv45 的未来时期深度规划（<b>迪托利希篇为首周目第 1 条线</b>）：每人均清晰区分<b>✅ 迪线第 1 部可用上级（已解锁 1 职「卫士」+ 第 1 部可开 10 职）</b>与<b>🔒 须他线/第 3 部救世篇解锁（6 个上级 + 全部最上级，迪线首周目暂不可转）</b>，严格按同等乱数并列展示数值差、等级差、消耗乱数、实战补正与固有/精通特技。</p>
-        <section class="alerts"><h2>一览</h2><div class="scroll"><table><tr><th>角色</th><th class="n">等级</th><th class="n">点数</th><th class="n">加权分</th><th>迪线第 1 部上级优选</th><th class="n">Lv35~45 低乱数(&lt;20%)</th><th class="n">按目标级走差几分</th></tr>${rows}</table></div></section>
+      return `<p class="lede">到 Lv45 的未来时期深度规划（<b>迪托利希篇为首周目第 1 条线 · 角色定位与成长路线契合优先</b>）：全员均将<b>⭐ 定位契合上级</b>置顶、将<b>💬 仅为了数值的跨系备选</b>单列讨论，并严格区分<b>✅ 迪线第 1 部可用（已解锁卫士 + 第 1 部可开 10 职）</b>与<b>🔒 须他线/救世篇解锁（6 上级 + 全部最上级）</b>。</p>
+        <section class="alerts"><h2>一览</h2><div class="scroll"><table><tr><th>角色</th><th class="n">等级</th><th class="n">点数</th><th class="n">加权分</th><th>迪线第 1 部定位主推（+ 纯数值讨论）</th><th class="n">Lv35~45 低乱数(&lt;20%)</th><th class="n">按目标级走差几分</th></tr>${rows}</table></div></section>
         ${l45PassBox}
         <div class="grid one">${cards}</div>` + notesBox([N_PTS, `上级手形按 ${advGold}G 算；迪线首周目第 1 部合计可转 11 个上级（已解锁卫士 + 名声8常规8职 + 锻造师 + 名声10游侠），其余 6 个上级（舞者/神鸵兵/驭龙兵/游唱诗人/铁甲骑兵/战象兵）与全部 Lv45 最上级均需后续他线或第 3 部救世篇解锁。`]);
     }

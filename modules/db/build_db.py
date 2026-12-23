@@ -53,6 +53,8 @@ DROP TABLE IF EXISTS map_checkpoints;
 DROP TABLE IF EXISTS map_unlock_rules;
 DROP TABLE IF EXISTS map_stations;
 DROP TABLE IF EXISTS map_shrine_gates;
+DROP TABLE IF EXISTS plan45_summary;
+DROP TABLE IF EXISTS plan45_candidates;
 
 CREATE TABLE characters (
     name TEXT PRIMARY KEY,
@@ -138,10 +140,87 @@ CREATE TABLE classes (
     en_name TEXT,
     tier TEXT,
     family TEXT,
+    unit_type TEXT,
+    move INTEGER,
+    requirement TEXT,
+    renown_req INTEGER,
+    unlock TEXT,
+    dietrich_part1_group TEXT,
+    dietrich_part1_label TEXT,
+    is_dietrich_part1 INTEGER,
+    usable_skills_json TEXT,
+    innate_json TEXT,
     mastery TEXT,
+    mastery_effect TEXT,
+    growth_json TEXT,
     growth_total INTEGER,
+    base_stats_json TEXT,
+    min_stats_json TEXT,
     min_total INTEGER
 );
+CREATE INDEX idx_classes_tier_p1 ON classes (tier, is_dietrich_part1, renown_req);
+
+CREATE TABLE plan45_summary (
+    char_name TEXT PRIMARY KEY,
+    from_lv INTEGER,
+    total INTEGER,
+    pts INTEGER,
+    exams INTEGER,
+    adv_exam TEXT,
+    adv_lv INTEGER,
+    required_adv_json TEXT,
+    adv_options_json TEXT,
+    intended_role TEXT,
+    part1_role_top_cls TEXT,
+    part1_stat_top_cls TEXT,
+    primary_part1_json TEXT,
+    stat_only_discuss_json TEXT,
+    stat_only_notable_json TEXT,
+    later_ideal_json TEXT,
+    rationale TEXT,
+    stat_discussion_note TEXT,
+    no_exam_pts INTEGER,
+    no_exam_total INTEGER,
+    one_skip_pts INTEGER,
+    one_skip_total INTEGER
+);
+
+CREATE TABLE plan45_candidates (
+    char_name TEXT NOT NULL,
+    cls_name TEXT NOT NULL,
+    avail_group TEXT,
+    avail_label TEXT,
+    is_part1_dietrich INTEGER,
+    role_fit TEXT,
+    role_fit_label TEXT,
+    renown_req INTEGER,
+    train_ranks INTEGER,
+    train_need_json TEXT,
+    potential_wins_cnt INTEGER,
+    early_step INTEGER,
+    early_lv INTEGER,
+    early_roll REAL,
+    early_pts INTEGER,
+    early_total INTEGER,
+    early_vs_skip_w INTEGER,
+    early_vs_skip_pts INTEGER,
+    early_vs_skip_stat_diff TEXT,
+    early_vs_no_exam_w INTEGER,
+    early_vs_no_exam_pts INTEGER,
+    early_vs_no_exam_level_diff INTEGER,
+    best_step INTEGER,
+    best_lv INTEGER,
+    best_roll REAL,
+    best_pts INTEGER,
+    best_total INTEGER,
+    best_vs_skip_w INTEGER,
+    base_stats_diff TEXT,
+    innate_json TEXT,
+    mastery TEXT,
+    mastery_effect TEXT,
+    PRIMARY KEY (char_name, cls_name)
+);
+CREATE INDEX idx_p45_char_fit ON plan45_candidates (char_name, is_part1_dietrich, role_fit);
 
 CREATE TABLE town_shop_items (
     town_cn TEXT NOT NULL,
@@ -523,18 +602,73 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
             ),
         )
 
-    # 3. classes
-    for cl in classes_data.get("classes") or []:
+    # 3. classes（合并 fw_classes.json + classes.json，完整写入解锁条件/名声/迪线第1部可用性/移动/武器/成长/补正/保底/特技）
+    fw_classes_list = _load_json(ROOT / "levelup" / "rng" / "fw_classes.json") or []
+    fw_cls_by_name = {c.get("name"): c for c in fw_classes_list if isinstance(c, dict) and c.get("name")}
+    sk_ref = (_load_json(ROOT / "config" / "community_skills_ref.json") or {}).get("skills") or {}
+    import re as _re
+
+    def _parse_renown(req_txt: str) -> int | None:
+        m = _re.search(r"名声\s*(?:Lv|LV)\.?\s*(\d+)", str(req_txt or ""), _re.I)
+        return int(m.group(1)) if m else None
+
+    def _p1_avail(nm: str, tier: str, ul: str, rn: int | None) -> tuple[str, str, int]:
+        if tier in ("基础", "初级", "中级"):
+            return ("part1_dietrich", f"迪线第1部可开（{tier}）", 1)
+        if tier in ("最上级", "神将"):
+            return ("later_route", "第3部救世篇解锁（迪线第1部无）", 0)
+        if nm == "卫士":
+            return ("unlocked", "已解锁 ✓（名声8可转）", 1)
+        if not ul:
+            return ("part1_dietrich", f"迪线第1部可开（名声Lv{rn}）" if rn else "迪线第1部可开", 1)
+        if "战技强化" in ul:
+            return ("part1_dietrich", "迪线第1部可开（战技强化10次）", 1)
+        if "迪托利希篇" in ul:
+            return ("part1_dietrich", "迪线第1部可开（名声Lv10挑战）", 1)
+        return ("later_route", "须他线/救世篇（迪线首周目无）", 0)
+
+    seen_cls: set[str] = set()
+    for cl in (classes_data.get("classes") or []) + fw_classes_list:
+        nm = str((cl or {}).get("name") or "")
+        if not nm or nm in seen_cls:
+            continue
+        seen_cls.add(nm)
+        fw = fw_cls_by_name.get(nm) or {}
+        tier = str(cl.get("tier") or fw.get("tier") or "")
+        req_txt = str(cl.get("requirement") or fw.get("requirement") or "")
+        rn = _parse_renown(req_txt)
+        ul = str(cl.get("unlock") or fw.get("unlock") or "").strip()
+        p1_grp, p1_lbl, is_p1 = _p1_avail(nm, tier, ul, rn)
+        mast = str(cl.get("mastery") or fw.get("mastery") or "")
+        mast_eff = str((sk_ref.get(mast) or {}).get("effect") or "")
+        g_obj = cl.get("growth") or fw.get("growth") or {}
+        b_obj = cl.get("baseStats") or fw.get("baseStats") or {}
+        m_obj = cl.get("minStats") or fw.get("minStats") or {}
+        min_tot = int(cl.get("minTotal") or (sum(int(v or 0) for v in m_obj.values()) if isinstance(m_obj, dict) else 0))
         cur.execute(
-            "INSERT OR REPLACE INTO classes VALUES (?,?,?,?,?,?,?)",
+            "INSERT OR REPLACE INTO classes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
-                cl.get("name") or "",
-                cl.get("enName") or "",
-                cl.get("tier") or "",
-                cl.get("family") or "",
-                cl.get("mastery") or "",
-                int(cl.get("growthTotal") or 0),
-                int(cl.get("minTotal") or 0),
+                nm,
+                str(cl.get("enName") or fw.get("enName") or ""),
+                tier,
+                str(cl.get("family") or fw.get("family") or ""),
+                str(cl.get("unitType") or fw.get("unitType") or ""),
+                cl.get("move") if cl.get("move") is not None else fw.get("move"),
+                req_txt,
+                rn,
+                ul,
+                p1_grp,
+                p1_lbl,
+                is_p1,
+                json.dumps(cl.get("usableSkills") or fw.get("usableSkills") or [], ensure_ascii=False),
+                json.dumps(cl.get("innate") or fw.get("innate") or [], ensure_ascii=False),
+                mast,
+                mast_eff,
+                json.dumps(g_obj, ensure_ascii=False),
+                int(cl.get("growthTotal") or fw.get("growthTotal") or 0),
+                json.dumps(b_obj, ensure_ascii=False),
+                json.dumps(m_obj, ensure_ascii=False),
+                min_tot,
             ),
         )
 
@@ -1003,6 +1137,96 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
             ],
         )
 
+    # 10. plan45_summary & plan45_candidates（纯本机 Lv35→45 上级路线与角色定位索引）
+    with timing.timed("index plan45", module="db", phase="index", nature="io_disk", purpose="sqlite_index"):
+        p45_data = _load_json(ROOT / "levelup" / "rng" / "plan45.json") or {}
+        sum_rows = []
+        cand_rows = []
+        for ch_nm, entry in p45_data.items():
+            if not isinstance(entry, dict):
+                continue
+            fa = entry.get("futureAdv") or {}
+            rp = fa.get("rolePlan") or {}
+            b0 = (fa.get("baselines") or {}).get("noExam") or {}
+            bs = (fa.get("baselines") or {}).get("oneSkip") or {}
+            adv_obj = entry.get("adv") or {}
+            sum_rows.append(
+                (
+                    ch_nm,
+                    int(entry.get("from") or 0),
+                    int(entry.get("total") or 0),
+                    int(entry.get("pts") or 0),
+                    int(entry.get("exams") or 0),
+                    str(adv_obj.get("exam") or ""),
+                    adv_obj.get("lv"),
+                    json.dumps(entry.get("requiredAdv") or [], ensure_ascii=False),
+                    json.dumps(entry.get("advOptions") or [], ensure_ascii=False),
+                    str(rp.get("intendedRole") or ""),
+                    str(fa.get("part1RoleTopCls") or fa.get("part1TopCls") or ""),
+                    str(fa.get("part1StatTopCls") or ""),
+                    json.dumps(rp.get("primaryPart1") or [], ensure_ascii=False),
+                    json.dumps(rp.get("statOnlyDiscuss") or [], ensure_ascii=False),
+                    json.dumps(rp.get("statOnlyNotable") or [], ensure_ascii=False),
+                    json.dumps(rp.get("laterIdeal") or [], ensure_ascii=False),
+                    str(rp.get("rationale") or ""),
+                    str(rp.get("statDiscussionNote") or ""),
+                    int(b0.get("pts") or 0),
+                    int(b0.get("total") or 0),
+                    int(bs.get("pts") or 0),
+                    int(bs.get("total") or 0),
+                )
+            )
+            for cd in fa.get("candidates") or []:
+                ee = cd.get("earlyExam") or {}
+                be = cd.get("bestExam") or {}
+                ds = ee.get("diffVsSkip") or {}
+                dn = ee.get("diffVsNoExam") or {}
+                bds = be.get("diffVsSkip") or {}
+                cand_rows.append(
+                    (
+                        ch_nm,
+                        str(cd.get("cls") or ""),
+                        str(cd.get("availGroup") or ""),
+                        str(cd.get("availLabel") or ""),
+                        1 if cd.get("isPart1Dietrich") else 0,
+                        str(cd.get("roleFit") or ""),
+                        str(cd.get("roleFitLabel") or ""),
+                        cd.get("renownReq"),
+                        int(cd.get("trainRanks") or 0),
+                        json.dumps(cd.get("trainNeed") or [], ensure_ascii=False),
+                        len(cd.get("potentialWins") or []),
+                        int(ee.get("examStep") or 0),
+                        int(ee.get("examLv") or 0),
+                        float(ee.get("examRoll") or 0.0),
+                        int(ee.get("pts") or 0),
+                        int(ee.get("total") or 0),
+                        int(ds.get("w") or 0),
+                        int(ds.get("pts") or 0),
+                        str(ds.get("statDiffText") or ""),
+                        int(dn.get("w") or 0),
+                        int(dn.get("pts") or 0),
+                        int(dn.get("levelDiff") or 0),
+                        int(be.get("examStep") or 0),
+                        int(be.get("examLv") or 0),
+                        float(be.get("examRoll") or 0.0),
+                        int(be.get("pts") or 0),
+                        int(be.get("total") or 0),
+                        int(bds.get("w") or 0),
+                        str(cd.get("baseStatsDiff") or ""),
+                        json.dumps(cd.get("innate") or [], ensure_ascii=False),
+                        str(cd.get("mastery") or ""),
+                        str(cd.get("masteryEffect") or ""),
+                    )
+                )
+        cur.executemany(
+            "INSERT OR REPLACE INTO plan45_summary VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            sum_rows,
+        )
+        cur.executemany(
+            "INSERT OR REPLACE INTO plan45_candidates VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            cand_rows,
+        )
+
     conn.commit()
     counts: dict[str, int] = {}
     for tbl in (
@@ -1030,6 +1254,8 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
         "map_unlock_rules",
         "map_stations",
         "map_shrine_gates",
+        "plan45_summary",
+        "plan45_candidates",
     ):
         counts[tbl] = cur.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
     conn.close()

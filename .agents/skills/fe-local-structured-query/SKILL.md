@@ -1,50 +1,63 @@
 ---
 name: fe-local-structured-query
-description: 查询《火焰纹章：万紫千红》世界地图点位/坐标/材料、四主角章节与阶段、外传时间窗、魔法档案、角色招募、入队自带装备、技能、职业、商店与支线数据时必须优先使用本机结构化元数据与 SQLite SQL 查询，严禁通过大段自然语言猜测答案。
+description: 查询《火焰纹章：万紫千红》世界地图点位/坐标/材料/开路规则、四主角章节与阶段、外传时间窗、魔法档案、角色招募、入队自带装备、技能、职业解锁与转职条件、Lv35-45上级规划、商店与支线数据时必须100%纯本机SQLite程序化查询，严禁普通问答期间联网搜索或抓取外部网站；仅在本地游戏静态数据更新时才运行外部 verification。
 ---
 
-# 本机优先结构化元数据同步与 SQL 极速查询（fe-local-structured-query）
+# 纯本机结构化数据程序化问答与按需外部 Verification（fe-local-structured-query）
 
-## 1. 四项查询铁律
+## 1. 五条不可违反的查询与验证铁律
 
-1. **严禁直接阅读攻略长文或凭大模型记忆回答事实性问题**——一律先用本机 SQLite 数据库 `out/data/fefw.db` + `scripts/query_db.py` 进行毫秒级（1~5ms）程序化查询。
-2. **仅从外部站点下载原始结构化元数据，不抓取攻略结论文本**：
-   - 元数据集中落盘于 `config/metadata/`（由 `config/metadata/sync_manifest.json` 追踪来源、SHA-256 与同步时间）。
-   - 默认优先复用本机已缓存元数据（`--if-stale-hours 24`）；确需刷新外部元数据时运行：
+1. **普通请求与问答 100% 纯本机程序化执行，严禁任何额外外部查询**：
+   - 严禁在正常问答/规划分析中调用 `google_search`、`browse`、`WebFetch` 或 `curl`/`urllib` 访问 AppMedia / Game8 / GameWith / fireemblem.top / fire-emblem-fw.site 等外部站点。
+   - 本机 `out/data/fefw.db`（26 张完整结构化表）+ `config/` + `levelup/rng/` 已覆盖全部游戏数据，**所有事实与数值必须通过 `scripts/query_db.py` 由本机程序毫秒级（1~5ms）直接算出**。
+2. **仅在「本地游戏基础静态数据更新」时才做外部 Verification**：
+   - 只有改动 `GAME_DATA_FILES`（`config/metadata/**`、`levelup/rng/fw_classes.json`、`config/fireemblem_top_recruitment.json`、`config/sidequests_data.json`、`config/community_skills_ref.json`、`config/explore_map_ref.json`、`config/weapon_tier_ref.json`）或用户明确要求同步/验证新版本、DLC 数据时，才允许运行：
      ```bash
+     python3 scripts/verify_external_data.py --verify-remote
+     # 或刷新原始结构化 JSON 元数据
      python3 scripts/sync_metadata.py --only <源> --rebuild-db
      ```
-3. **本机所有新采集/统计需求先查现有表、缺失字段再补索引到 `modules/db/build_db.py`**，严禁写一次性文本正则凑答案。
-4. **任何对外地图深链必须直接查 `world_map_pins`** 拿实测校验过的 `fetop_key` / `fetop_url` / `fw_url`，禁止手工拼接 `chapter|id`。
+   - 校验摘要与 SHA-256 自动写入 `config/metadata/verification_ledger.json`，供 Git Hook `.githooks/pre-commit` 自动查验。
+3. **Hook 物理守卫（零额外外网）**：
+   - `.githooks/pre-commit`：非游戏静态数据提交自动跳过外部验证（0 网络）；改动 `GAME_DATA_FILES` 时强制检查外部核验记录与本地 DB 一致性。
+   - `.agents/hooks/guard_external_query.py`（`.claude/settings.json`）：拦截普通问答期间对外部游戏站/攻略站的搜索与抓取命令。
+   - `checks.py` **`D7`**：守卫 `scripts/query_db.py` 与 `modules/db/` 零网络导入。
+4. **任何对外地图深链直接查 `world_map_pins`** 拿已入库的 `fetop_key` / `fetop_url`，无需重复 `curl` 测活。
+5. **缺失维度先补 `modules/db/build_db.py` 建表与索引**，严禁写一次性文本正则或盲猜字段。
 
-## 2. `out/data/fefw.db` 核心表速览（20 张结构化表）
+## 2. `out/data/fefw.db` 核心表速览（26 张结构化表）
 
-- **世界地图与收集**：`world_map_pins`（5 主角全量 2,200+ 点位含 `fetop_key`/`fetop_url`/`fw_url`）、`world_map_materials`（5,100+ 素材-点位倒排索引）、`dungeon_chests`（第 1 部/第 3 部迷宫宝箱与档案标注）、`archives_guide`（全 7 本 P0 魔法档案与四线可达）。
-- **剧情章节与排期**：`story_chapters`（四篇 + 序幕 + 救世篇全部章节自由回合/阶段/主线战）、`paralogues`（外传分主角时间窗与报酬）、`chapter_plan_trips`（第 9 章分趟计划）、`chapter_weekly_cycles`（第 9 章周日出发→13天周六回城排期）。
-- **角色 / 招募 / 技能 / 职业**：`characters`、`character_recruitment`（64 角色四线名声/支援/章节）、`character_join_equipment`（1,400+ 条按等级段自带装备）、`character_skills`、`skills`、`classes`。
+- **职业与 Lv35→45 上级路线**：`classes`（全 60 职完整字段：转职要求/名声门槛/解锁条件/迪线第1部可用性/移动/可用武器/9维成长/面板补正/保底/固有与精通特技）、`plan45_summary`、`plan45_candidates`（全 11 人 Lv35→45 定位主推 vs 纯数值讨论 vs 他线锁定，含早转/最佳时机与等乱数差值）。
+- **角色 / 招募 / 技能**：`characters`、`character_recruitment`（64 角色四线名声/支援/章节）、`character_join_equipment`（1,400+ 条按等级段自带装备）、`character_skills`、`skills`。
+- **世界地图与收集**：`world_map_pins`（5 主角全量 2,200+ 点位含 `fetop_key`/`fetop_url`）、`world_map_materials`（5,100+ 素材-点位倒排索引）、`map_checkpoints`、`map_unlock_rules`、`map_stations`、`map_shrine_gates`、`dungeon_chests`、`archives_guide`。
+- **剧情章节与排期**：`story_chapters`、`paralogues`、`chapter_plan_trips`、`chapter_weekly_cycles`。
 - **道具 / 坐骑 / 例行 / 商会**：`game_items`、`town_shop_items`、`barter_items`、`sidequests`、`mounts`、`weekly_activities`。
 
-## 3. 常用毫秒级 CLI 查询命令（均支持 `--json` 与 `--profile`）
+## 3. 常用毫秒级纯本机 CLI 查询命令（均支持 `--json` 与 `--profile`）
 
 ```bash
-# 查看全库 20 张表行数
+# 查看全库 26 张表行数 / 查精确字段（防盲猜）
 python3 scripts/query_db.py --tables
+python3 scripts/query_db.py --schema classes
 
-# 跨 5 线查询素材产地、商会消耗与迷宫来源
+# 查任意职业解锁条件、名声门槛、迪线第1部可用性与指定角色转职/等乱数收益
+python3 scripts/query_db.py --class 侍道 --char 迪托利希 --profile
+
+# 查角色 Lv35→45 定位主推上级 vs 纯数值讨论项（可加 --part1-only / --role-only）
+python3 scripts/query_db.py --plan45 迪托利希 --part1-only --profile
+
+# 查角色路线等乱数差（严格含 levelDiff + extraSeeds 全职业排列）
+python3 scripts/query_db.py --route-diff 迪托利希 --exam 2:恶棍
+
+# 查素材 / 档案 / 地图点位 / 开路规则 / 章节 / 入队自带装备
 python3 scripts/query_db.py --material 佳兰 --profile
-
-# 查询全部 P0 魔法档案与四主角可达性
 python3 scripts/query_db.py --archive --profile
-
-# 按地名查精确 fetop_key / 链接（可加 --route dietrich/kai/theodora/leda/salvation）
 python3 scripts/query_db.py --map-pin 拜纳 --route dietrich --profile
-
-# 按章节查四主角同章自由回合/阶段、外传及第9章每周半价排期
+python3 scripts/query_db.py --unlock 碧晶洞穴 --profile
 python3 scripts/query_db.py --chapter 第9章 --profile
-
-# 按入队自带装备 + 路线 + 名声筛选可招角色
 python3 scripts/query_db.py --item 铁枪 --route 迪托利希 --max-renown 7 --profile
 
-# 任意复杂聚合直接走只读 SQL
-python3 scripts/query_db.py "SELECT route, COUNT(*) AS n FROM world_map_pins GROUP BY route" --json
+# 仅在本地游戏静态数据更新时执行外部 verification
+python3 scripts/verify_external_data.py --check-local
+python3 scripts/verify_external_data.py --verify-remote
 ```

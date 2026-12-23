@@ -96,7 +96,13 @@ def main() -> int:
     ap.add_argument("--route", default="", help="主角线过滤（如 迪托利希 / dietrich / kai / theodora / leda / salvation）")
     ap.add_argument("--max-renown", type=int, default=None, help="名声上限过滤（如 7）")
     ap.add_argument("--level", type=int, default=None, help="入队等级过滤（如 22）")
-    ap.add_argument("--char", help="查指定角色的招募条件与入队装备")
+    ap.add_argument("--char", help="查指定角色的招募条件与入队装备（也可配合 --class 查看该角色转职分析）")
+    ap.add_argument("--class", dest="cls_query", help="纯本机查询职业解锁条件、名声门槛、迪线第1部可用性、成长/面板/特技（配合 --char 查个人转职收益）")
+    ap.add_argument("--tier", default="", help="配合 --class 过滤阶级（如 上级 / 最上级 / 中级）")
+    ap.add_argument("--plan45", metavar="CHAR", help="纯本机查询角色 Lv35→45 上级路线规划（定位主推 vs 纯数值讨论 vs 他线锁定）")
+    ap.add_argument("--part1-only", action="store_true", help="配合 --class / --plan45 仅显示迪线首周目第1部可用职业")
+    ap.add_argument("--role-only", action="store_true", help="配合 --plan45 仅显示角色定位契合（主推/兼容）职业")
+    ap.add_argument("--cls", default="", help="配合 --plan45 过滤特定职业并打印完整消耗乱数明细")
     ap.add_argument("--material", help="跨四线/五线查询采集素材点位、商会用途与迷宫获取")
     ap.add_argument("--archive", nargs="?", const="*", default=None, help="查询 P0 魔法档案与四主角路线可达性（可选名称关键词）")
     ap.add_argument("--map-pin", help="按地名/类型查询世界地图 pin（含 fireemblem.top/maps 与 fw 链接）")
@@ -248,6 +254,122 @@ def main() -> int:
                 if shop_rows:
                     print(f"\n=== 城镇商店售卖「{args.item}」===")
                     _print_rows(shop_rows)
+            return finish(t_fmt0)
+
+        if args.cls_query:
+            kw = args.cls_query.strip()
+            clauses = ["(name LIKE ? OR en_name LIKE ? OR unlock LIKE ? OR requirement LIKE ? OR mastery LIKE ?)"]
+            params = [f"%{kw}%", f"%{kw}%", f"%{kw}%", f"%{kw}%", f"%{kw}%"]
+            if args.tier:
+                clauses.append("tier = ?")
+                params.append(args.tier.strip())
+            if args.part1_only:
+                clauses.append("is_dietrich_part1 = 1")
+            cls_rows = conn.execute(
+                f"""SELECT name, en_name, tier, family, unit_type, move, requirement, renown_req, unlock,
+                           dietrich_part1_group, dietrich_part1_label, is_dietrich_part1,
+                           usable_skills_json, innate_json, mastery, mastery_effect,
+                           growth_json, growth_total, base_stats_json, min_stats_json
+                    FROM classes
+                    WHERE {' AND '.join(clauses)}
+                    ORDER BY CASE WHEN name = ? THEN 0 ELSE 1 END, is_dietrich_part1 DESC, tier, name""",
+                [*params, kw],
+            ).fetchall()
+            char_match: list[dict[str, Any]] = []
+            rc_renown = None
+            rc_path = ROOT / "config" / "route_config.json"
+            if rc_path.is_file():
+                rc_renown = json.loads(rc_path.read_text(encoding="utf-8")).get("renown")
+            if args.char and cls_rows:
+                cls_names = [r["name"] for r in cls_rows]
+                qmarks = ",".join("?" for _ in cls_names)
+                c_rows = conn.execute(
+                    f"SELECT * FROM plan45_candidates WHERE char_name = ? AND cls_name IN ({qmarks})",
+                    [args.char, *cls_names],
+                ).fetchall()
+                p45_raw = json.loads((ROOT / "levelup" / "rng" / "plan45.json").read_text(encoding="utf-8")) if (ROOT / "levelup" / "rng" / "plan45.json").is_file() else {}
+                fa_cands = {
+                    x["cls"]: x for x in (((p45_raw.get(args.char) or {}).get("futureAdv") or {}).get("candidates") or [])
+                }
+                for cr in c_rows:
+                    item = dict(cr)
+                    raw_c = fa_cands.get(cr["cls_name"]) or {}
+                    item["earlyExtraSeeds"] = ((raw_c.get("earlyExam") or {}).get("diffVsSkip") or {}).get("extraSeeds") or []
+                    item["bestExtraSeeds"] = ((raw_c.get("bestExam") or {}).get("diffVsNoExam") or {}).get("extraSeeds") or []
+                    char_match.append(item)
+            t_fmt0 = time.perf_counter()
+            if args.json:
+                print(json.dumps({
+                    "currentRenown": rc_renown,
+                    "classes": [dict(r) for r in cls_rows],
+                    "charPlan45": char_match,
+                }, ensure_ascii=False, indent=2))
+            else:
+                print(f"=== 职业纯本机查询「{kw}」（当前实机名声 Lv{rc_renown}）===")
+                for r in cls_rows:
+                    print(
+                        f"• {r['name']} ({r['en_name']}) [{r['tier']} · {r['family']} · {r['unit_type']} · 移{r['move']}]\n"
+                        f"  迪线第1部可用性：{r['dietrich_part1_label']}（is_part1={r['is_dietrich_part1']}）\n"
+                        f"  转职要求：{r['requirement'] or '—'} | 额外解锁：{r['unlock'] or '无（名声达标即开放）'}\n"
+                        f"  可用武器：{r['usable_skills_json']} | 固有：{r['innate_json']} | 精通：{r['mastery']}（{r['mastery_effect'] or '—'}）\n"
+                        f"  成长修正({r['growth_total']}%)：{r['growth_json']}\n"
+                        f"  基础补正：{r['base_stats_json']}"
+                    )
+                if char_match:
+                    print(f"\n=== 角色「{args.char}」Lv35→45 等乱数实测 ===")
+                    for m in char_match:
+                        print(
+                            f"• {m['cls_name']} [{m['role_fit_label']}] | 训练 {m['train_ranks']} 段 {m['train_need_json']}\n"
+                            f"  早转 Lv{m['early_lv']}(S+{m['early_step']} 判{m['early_roll']}%)：{m['early_pts']}点/{m['early_total']}分（vs 1跳 {m['early_vs_skip_w']:+d}分/{m['early_vs_skip_pts']:+d}点 {m['early_vs_skip_stat_diff']}；vs 0考 levelDiff={m['early_vs_no_exam_level_diff']} {m['early_vs_no_exam_w']:+d}分）\n"
+                            f"  最佳 Lv{m['best_lv']}(S+{m['best_step']} 判{m['best_roll']}%)：{m['best_pts']}点/{m['best_total']}分（vs 1跳 {m['best_vs_skip_w']:+d}分）| 面板 {m['base_stats_diff']}"
+                        )
+            return finish(t_fmt0)
+
+        if args.plan45:
+            ch_nm = args.plan45.strip()
+            sum_row = conn.execute("SELECT * FROM plan45_summary WHERE char_name = ?", (ch_nm,)).fetchone()
+            clauses = ["char_name = ?"]
+            params = [ch_nm]
+            if args.part1_only:
+                clauses.append("is_part1_dietrich = 1")
+            if args.role_only:
+                clauses.append("role_fit IN ('role_primary', 'role_fit')")
+            if args.cls:
+                clauses.append("cls_name LIKE ?")
+                params.append(f"%{args.cls.strip()}%")
+            cand_rows = conn.execute(
+                f"""SELECT cls_name AS 职业, role_fit_label AS 定位契合, avail_label AS 第1部可用性,
+                           train_ranks AS 训段, early_lv AS 早转Lv, early_pts AS 早点, early_total AS 早分,
+                           early_vs_skip_w AS 早vs1跳, best_lv AS 佳转Lv, best_total AS 佳分,
+                           base_stats_diff AS 面板补正, mastery AS 精通
+                    FROM plan45_candidates
+                    WHERE {' AND '.join(clauses)}
+                    ORDER BY CASE role_fit
+                        WHEN 'role_primary' THEN 0
+                        WHEN 'role_fit' THEN 1
+                        WHEN 'stat_only' THEN 2
+                        WHEN 'other_part1' THEN 3
+                        WHEN 'later_role' THEN 4
+                        ELSE 5 END, early_total DESC, train_ranks ASC""",
+                params,
+            ).fetchall()
+            t_fmt0 = time.perf_counter()
+            if args.json:
+                print(json.dumps({
+                    "summary": dict(sum_row) if sum_row else None,
+                    "candidates": [dict(r) for r in cand_rows],
+                }, ensure_ascii=False, indent=2))
+            else:
+                if sum_row:
+                    print(
+                        f"=== {ch_nm} Lv35→45 上级路线规划（纯本机 SQLite）===\n"
+                        f"定位：{sum_row['intended_role']}\n"
+                        f"Lv45 主路线：{sum_row['pts']}点/{sum_row['total']}分 | 上级={sum_row['adv_exam'] or '无'} | 第1部定位主推={sum_row['primary_part1_json']} | 纯数值讨论={sum_row['stat_only_notable_json']}\n"
+                        f"契合说明：{sum_row['rationale']}\n"
+                        f"数值讨论：{sum_row['stat_discussion_note']}\n"
+                        f"基准：0考 {sum_row['no_exam_pts']}点/{sum_row['no_exam_total']}分 | 1跳 {sum_row['one_skip_pts']}点/{sum_row['one_skip_total']}分\n"
+                    )
+                _print_rows(cand_rows)
             return finish(t_fmt0)
 
         if args.char:

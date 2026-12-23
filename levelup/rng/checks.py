@@ -911,6 +911,66 @@ def u_comparison_contract():
     return bad
 
 
+@check("D7", "纯本机程序问答零外网、Hook 守卫就绪与全员高级职业定位规划（含迪托利希侍道）完整")
+def d_local_policy_and_role_adv():
+    import ast
+
+    root = os.path.normpath(os.path.join(HERE, "..", ".."))
+    bad = []
+
+    # 1. query_db.py 与 build_db.py 必须 100% 离线纯本机（禁止网络库导入）
+    forbidden = {"urllib", "requests", "http", "aiohttp", "httpx"}
+    for rel in ("scripts/query_db.py", "modules/db/build_db.py"):
+        fp = os.path.join(root, rel)
+        if not os.path.isfile(fp):
+            bad.append(f"缺少本地查询模块：{rel}")
+            continue
+        tree = ast.parse(open(fp, encoding="utf-8").read(), filename=fp)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.split(".")[0] in forbidden and alias.name != "urllib.parse":
+                        bad.append(f"{rel} 禁止导入外网模块：{alias.name}")
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                if node.module.split(".")[0] in forbidden and node.module != "urllib.parse":
+                    bad.append(f"{rel} 禁止导入外网模块：{node.module}")
+
+    # 2. Hook 与外部核验工具就绪
+    for rel, need_exec in (
+        (".githooks/pre-commit", True),
+        (".agents/hooks/guard_external_query.py", True),
+        (".claude/settings.json", False),
+        ("scripts/verify_external_data.py", True),
+        ("config/metadata/verification_ledger.json", False),
+    ):
+        fp = os.path.join(root, rel)
+        if not os.path.isfile(fp):
+            bad.append(f"缺少本地问答/外网拦截守卫文件：{rel}")
+        elif need_exec and not os.access(fp, os.X_OK):
+            bad.append(f"钩子脚本缺少可执行权限：{rel}")
+
+    # 3. 全员高级职业定位规划 advRolePlan 与迪托利希侍道必含
+    rc = json.load(open(os.path.join(root, "config", "route_config.json"), encoding="utf-8"))
+    if "侍道" not in ((rc.get("requiredAdv") or {}).get("迪托利希") or []):
+        bad.append("config/route_config.json：迪托利希 requiredAdv 未包含「侍道」")
+    rp_all = rc.get("advRolePlan") or {}
+    p45_path = os.path.join(HERE, "plan45.json")
+    p45 = json.load(open(p45_path, encoding="utf-8")) if os.path.isfile(p45_path) else {}
+    for nm in R.OWNED:
+        cfg_rp = rp_all.get(nm) or {}
+        if not cfg_rp.get("primaryPart1"):
+            bad.append(f"config/route_config.json：advRolePlan[{nm}] 缺少 primaryPart1")
+        fa = (p45.get(nm) or {}).get("futureAdv") or {}
+        if not (fa.get("rolePlan") or {}).get("primaryPart1"):
+            bad.append(f"plan45.json：{nm} 缺少 futureAdv.rolePlan.primaryPart1")
+    dt_p45 = p45.get("迪托利希") or {}
+    if (dt_p45.get("adv") or {}).get("exam") != "侍道":
+        bad.append(f"plan45.json：迪托利希 Lv45 主路线应包含「侍道」，实得 {dt_p45.get('adv')}")
+    if (dt_p45.get("futureAdv") or {}).get("part1RoleTopCls") != "侍道":
+        bad.append(f"plan45.json：迪托利希第1部定位主推应为「侍道」，实得 {(dt_p45.get('futureAdv') or {}).get('part1RoleTopCls')}")
+    return bad
+
+
 @check("G1", "结果快照：每人的路线、加权分、点数、净值和上次确认的一样；有意改了规则就跑 --update-golden，并把变化告诉 Yizhuo")
 def g_golden():
     if not os.path.exists(GOLDEN):

@@ -40,11 +40,27 @@ def best_net(p, k):
     return max(plans, key=lambda x: (net(p, x), -x.exams))
 
 
+def _is_part1_adv_name(cls_name: str) -> bool:
+    cobj = R._CLASSES.get(cls_name)
+    if not cobj:
+        return True
+    return _dietrich_part1_avail(cobj, R.renown_req(cls_name))[2]
+
+
 def mk45(name):
     p = R.make_planner(name, 45)
     req_adv = [c for c in R.REQUIRED_ADV.get(name, []) if c not in p.owned]
-    # 11-17（审查）：名声要求高于现在名声（R.RENOWN）的上级默认不考；但用户明确指定的 Lv35+ 上级目标（requiredAdv）假定后期名声达标并必考
-    adv = [c for c in ADV[name] if c not in p.owned and adv_ok(name, c) and ((R.renown_req(c) or 0) <= (R.RENOWN or 99) or c in req_adv)]
+    # 11-17（审查）+ 12-22（迪线第1部约束）：非迪线第1部可用或名声高于当前名声（R.RENOWN）的上级默认不纳入自动考池；
+    # 但用户明确指定的 Lv35+ 上级目标（requiredAdv，如迪托利希「侍道」）假定后期名声达标并必考。
+    adv = [
+        c for c in ADV[name]
+        if c not in p.owned
+        and adv_ok(name, c)
+        and (
+            (_is_part1_adv_name(c) and (R.renown_req(c) or 0) <= (R.RENOWN or 99))
+            or c in req_adv
+        )
+    ]
     for c in req_adv:
         if c not in adv:
             adv.append(c)
@@ -518,13 +534,58 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             "bestExam": pack_timing(best_all),
         })
 
-    # 排序：先按早转加权分、再按全窗口加权分、再按少训练排序（保持客观数值序，同时标注迪线第1部可用性）
+    # 3.5) 读取 config/route_config.json 中的角色定位规划 advRolePlan（数据与逻辑分离）
+    rc_raw = json.load(open(os.path.join(_ROOT, "config", "route_config.json"), encoding="utf-8"))
+    rp_cfg = (rc_raw.get("advRolePlan") or {}).get(name) or {}
+    prim_list = list(rp_cfg.get("primaryPart1") or [])
+    sec_list = list(rp_cfg.get("secondaryPart1") or [])
+    stat_only_list = list(rp_cfg.get("statOnlyDiscuss") or [])
+    later_ideal_list = list(rp_cfg.get("laterIdeal") or [])
+    prim_rank = {c: i for i, c in enumerate(prim_list)}
+    sec_rank = {c: i for i, c in enumerate(sec_list)}
+    stat_rank = {c: i for i, c in enumerate(stat_only_list)}
+    later_rank = {c: i for i, c in enumerate(later_ideal_list)}
+
+    for cd in candidates:
+        nm = cd["cls"]
+        if cd["isPart1Dietrich"]:
+            if nm in prim_rank:
+                cd["roleFit"] = "role_primary"
+                cd["roleFitLabel"] = "⭐ 定位主推（第1部可用）"
+                cd["roleOrder"] = (0, prim_rank[nm])
+            elif nm in sec_rank:
+                cd["roleFit"] = "role_fit"
+                cd["roleFitLabel"] = "✓ 定位兼容（第1部可用）"
+                cd["roleOrder"] = (1, sec_rank[nm])
+            elif nm in stat_rank:
+                cd["roleFit"] = "stat_only"
+                cd["roleFitLabel"] = "💬 纯数值向（偏离定位·需讨论）"
+                cd["roleOrder"] = (2, stat_rank[nm])
+            else:
+                cd["roleFit"] = "other_part1"
+                cd["roleFitLabel"] = "第1部可选（非定位向）"
+                cd["roleOrder"] = (3, 99)
+        else:
+            if nm in later_rank:
+                cd["roleFit"] = "later_role"
+                cd["roleFitLabel"] = "🔒 定位契合（须他线/救世篇）"
+                cd["roleOrder"] = (4, later_rank[nm])
+            else:
+                cd["roleFit"] = "later_other"
+                cd["roleFitLabel"] = "🔒 他线/救世篇"
+                cd["roleOrder"] = (5, 99)
+
+    # 排序：先按角色定位契合组与顺序，组内按早转加权分、全窗口加权分、少训练排序
     candidates.sort(key=lambda x: (
+        x["roleOrder"][0],
+        x["roleOrder"][1],
         -x["earlyExam"]["total"],
         -x["bestExam"]["total"],
         x["trainRanks"],
         -len(x["potentialWins"]),
     ))
+    for cd in candidates:
+        cd.pop("roleOrder", None)
 
     avail_summary = {
         "unlocked": sum(1 for c in candidates if c["availGroup"] == "unlocked"),
@@ -536,16 +597,50 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         "laterNames": [c["cls"] for c in candidates if not c["isPart1Dietrich"]],
     }
     p1_cands = [c for c in candidates if c["isPart1Dietrich"]]
-    p1_top_cls = p1_cands[0]["cls"] if p1_cands else ""
+    p1_by_score = sorted(
+        p1_cands,
+        key=lambda x: (-x["earlyExam"]["total"], -x["bestExam"]["total"], x["trainRanks"]),
+    )
+    p1_role_cands = [c for c in p1_cands if c["roleFit"] in ("role_primary", "role_fit")]
+    p1_stat_only_cands = [c for c in p1_cands if c["roleFit"] == "stat_only"]
+    p1_role_top_cls = p1_role_cands[0]["cls"] if p1_role_cands else (p1_by_score[0]["cls"] if p1_by_score else "")
+    p1_top_cls = p1_role_top_cls
+    p1_stat_top_cls = p1_by_score[0]["cls"] if p1_by_score else ""
+    best_role_score = max(
+        (max(c["earlyExam"]["total"], c["bestExam"]["total"]) for c in p1_role_cands),
+        default=0,
+    )
+    stat_only_notable = [
+        c["cls"] for c in sorted(p1_stat_only_cands, key=lambda x: (-x["earlyExam"]["total"], -x["bestExam"]["total"]))
+        if c["earlyExam"]["total"] > best_role_score or c["bestExam"]["total"] > best_role_score
+    ]
+    role_plan = {
+        "intendedRole": str(rp_cfg.get("intendedRole") or ""),
+        "primaryPart1": prim_list,
+        "secondaryPart1": sec_list,
+        "statOnlyDiscuss": stat_only_list,
+        "statOnlyNotable": stat_only_notable,
+        "laterIdeal": later_ideal_list,
+        "rationale": str(rp_cfg.get("rationale") or ""),
+        "statDiscussionNote": str(rp_cfg.get("statDiscussionNote") or ""),
+    }
 
-    # 4) 双上级组合优选（同 S+1=12 乱数 → Lv45）：分别输出「迪线第 1 部可用双职」与「全周期（含他线/救世篇）双职」
+    # 4) 双上级组合优选（同 S+1=12 乱数 → Lv45）：输出「迪线第1部·含定位主推双职」「迪线第1部·全双职」「全周期双职」
     base12_no_exam = sim({}, S_pair)
     base12_one_skip = sim({skip_idx: "跳过"}, S_pair)
 
-    def _compute_pairs(cand_source: list[dict], limit_pool: int = 8) -> list[dict]:
+    def _compute_pairs(
+        cand_source: list[dict],
+        limit_pool: int = 8,
+        must_include_set: set[str] | None = None,
+        force_pool: list[str] | None = None,
+    ) -> list[dict]:
         pool_cls = []
-        for c in cand_source:
-            if c["trainRanks"] <= 4 or len(c["potentialWins"]) >= 2:
+        for nm_f in (force_pool or []):
+            if any(c["cls"] == nm_f for c in cand_source) and nm_f not in pool_cls:
+                pool_cls.append(nm_f)
+        for c in sorted(cand_source, key=lambda x: (-x["earlyExam"]["total"], -x["bestExam"]["total"], x["trainRanks"])):
+            if (c["trainRanks"] <= 4 or len(c["potentialWins"]) >= 2) and c["cls"] not in pool_cls:
                 pool_cls.append(c["cls"])
             if len(pool_cls) >= limit_pool:
                 break
@@ -553,10 +648,13 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             if c["trainRanks"] == 0 and c["cls"] not in pool_cls:
                 pool_cls.append(c["cls"])
         avail_by_cls = {c["cls"]: c["isPart1Dietrich"] for c in cand_source}
+        fit_by_cls = {c["cls"]: c.get("roleFit", "") for c in cand_source}
         pairs_out = []
         for i1 in range(len(pool_cls)):
             for i2 in range(i1 + 1, len(pool_cls)):
                 c1, c2 = pool_cls[i1], pool_cls[i2]
+                if must_include_set and not (c1 in must_include_set or c2 in must_include_set):
+                    continue
                 bp = None
                 for s1 in range(min(4, S_pair - 2)):
                     for s2 in range(s1 + 1, S_pair - 1):
@@ -576,6 +674,10 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
                         "secondLv": from_lv + bp["s2"] - 1,  # 第一次考试消耗 1 颗乱数不升级
                         "secondRoll": round(exam_roll(seeds[bp["s2"]]) / 10000.0, 2),
                         "isPart1Dietrich": bool(avail_by_cls.get(bp["first"]) and avail_by_cls.get(bp["second"])),
+                        "includesRolePrimary": bool(
+                            fit_by_cls.get(bp["first"]) == "role_primary"
+                            or fit_by_cls.get(bp["second"]) == "role_primary"
+                        ),
                         "endLv": bp["endLv"],
                         "pts": bp["pts"],
                         "total": bp["total"],
@@ -583,11 +685,15 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
                         "diffVsOneSkip": diff_runs(bp, f"{bp['first']}+{bp['second']}", base12_one_skip, "1跳不转上级"),
                         "diffVsNoExam": diff_runs(bp, f"{bp['first']}+{bp['second']}", base12_no_exam, "0考不转上级"),
                     })
-        pairs_out.sort(key=lambda x: (-x["total"], -x["pts"]))
+        pairs_out.sort(key=lambda x: (-x["total"], -x["pts"], 0 if x["includesRolePrimary"] else 1))
         return pairs_out[:6]
 
-    top_pairs_part1 = _compute_pairs(p1_cands, limit_pool=9)
-    top_pairs = _compute_pairs(candidates, limit_pool=8)
+    prim_set = set(prim_list)
+    top_pairs_part1_role = _compute_pairs(
+        p1_cands, limit_pool=9, must_include_set=prim_set if prim_set else None, force_pool=prim_list
+    )
+    top_pairs_part1 = _compute_pairs(p1_cands, limit_pool=9, force_pool=prim_list)
+    top_pairs = _compute_pairs(candidates, limit_pool=8, force_pool=prim_list)
 
     # 5) Lv45 最上级展望（全部在第 3 部救世篇解锁，迪线第 1 部暂不可转；筛选训练段 <= 4 的高匹配度职业）
     super_preview = []
@@ -595,7 +701,7 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         snm = sobj["name"]
         req_info = R.exam_req(name, snm)
         tr_ranks = req_info[1] if req_info else 99
-        if tr_ranks > 4:
+        if tr_ranks > 4 and snm not in later_rank:
             continue
         cbase = [(sobj.get("baseStats") or {}).get(k, 0) for k in _STAT_KEYS]
         bdiff_txt = " ".join(f"{STATS[k]}{cbase[k] - cur_base[k]:+d}" for k in range(9) if cbase[k] - cur_base[k]) or f"同{cur_cls}"
@@ -608,6 +714,7 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             "availGroup": "later_route",
             "availLabel": "第3部救世篇解锁（迪线第1部无）",
             "isPart1Dietrich": False,
+            "isRoleIdeal": snm in later_rank,
             "requirement": str(sobj.get("requirement") or ""),
             "trainNeed": R.train_need(name, snm),
             "trainRanks": tr_ranks,
@@ -616,7 +723,7 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             "mastery": mast,
             "masteryEffect": _SKILL_EFFECTS.get(mast, ""),
         })
-    super_preview.sort(key=lambda x: (x["trainRanks"], x["cls"]))
+    super_preview.sort(key=lambda x: (0 if x["isRoleIdeal"] else 1, x["trainRanks"], x["cls"]))
 
     return {
         "fromLv": from_lv,
@@ -626,7 +733,10 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         "ownedAt35": owned35,
         "bareAt35": bare35,
         "availSummary": avail_summary,
+        "rolePlan": role_plan,
         "part1TopCls": p1_top_cls,
+        "part1RoleTopCls": p1_role_top_cls,
+        "part1StatTopCls": p1_stat_top_cls,
         "lowRollSteps": [x for x in step_rolls if x["isLowRoll"]],
         "stepRolls": step_rolls,
         "baselines": {
@@ -644,6 +754,7 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             },
         },
         "candidates": candidates,
+        "topPairsPart1Role": top_pairs_part1_role,
         "topPairsPart1": top_pairs_part1,
         "topPairs": top_pairs,
         "superPreview": super_preview[:6],

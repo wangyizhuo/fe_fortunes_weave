@@ -49,7 +49,26 @@ ROUTE_OR_CODE_PREFIXES: tuple[str, ...] = (
     ".github/",
 )
 
+# 游戏基础静态数据文件（如世界地图/职业/技能/外传/支线/招募/道具元数据）：
+# 只有改动这些文件时才需要与外部数据源做一致性 verification；其余改动（含进度快照/库存/前端/规划代码）一律零外网！
+GAME_DATA_PREFIXES: tuple[str, ...] = (
+    "config/metadata/",
+    "levelup/rng/fw_classes.json",
+    "config/fireemblem_top_recruitment.json",
+    "config/sidequests_data.json",
+    "config/community_skills_ref.json",
+    "config/explore_map_ref.json",
+    "config/weapon_tier_ref.json",
+)
+
 DOC_ONLY_FILES = {"README.md", "AGENTS.md", ".gitignore"}
+
+
+def is_game_data_path(path: str) -> bool:
+    p = path.strip().lstrip("./")
+    if p in ("config/metadata/sync_manifest.json", "config/metadata/verification_ledger.json"):
+        return False
+    return any(p == pref or (pref.endswith("/") and p.startswith(pref)) for pref in GAME_DATA_PREFIXES)
 
 
 def _match_non_route_data(path: str) -> list[str]:
@@ -72,6 +91,7 @@ def _match_non_route_data(path: str) -> list[str]:
 def classify_paths(paths: Iterable[str]) -> dict[str, object]:
     """根据变更文件路径列表返回精确的构建与校验计划（纯函数，便于单元测试）。"""
     clean = [p.strip().lstrip("./") for p in paths if p and p.strip()]
+    game_data_files = [p for p in clean if is_game_data_path(p)]
     if not clean:
         return {
             "category": "full",
@@ -80,10 +100,12 @@ def classify_paths(paths: Iterable[str]) -> dict[str, object]:
             "run_unit_tests": ["tests.test_modules", "tests.test_logic_integrity", "tests.test_two_stage_planner"],
             "run_route_checks": True,
             "checks_args": [],
+            "game_data_changed": False,
+            "game_data_files": [],
             "files": [],
         }
 
-    if all(p in DOC_ONLY_FILES or p.startswith(".agents/") for p in clean):
+    if all(p in DOC_ONLY_FILES or p.startswith(".agents/") or p.startswith(".claude/") for p in clean):
         return {
             "category": "docs-only",
             "modules": [],
@@ -91,6 +113,8 @@ def classify_paths(paths: Iterable[str]) -> dict[str, object]:
             "run_unit_tests": [],
             "run_route_checks": False,
             "checks_args": [],
+            "game_data_changed": False,
+            "game_data_files": [],
             "files": clean,
         }
 
@@ -99,7 +123,7 @@ def classify_paths(paths: Iterable[str]) -> dict[str, object]:
     has_route_or_code = False
 
     for p in clean:
-        if p in DOC_ONLY_FILES or p.startswith(".agents/"):
+        if p in DOC_ONLY_FILES or p.startswith(".agents/") or p.startswith(".claude/"):
             continue
         if p.startswith("web/"):
             has_web = True
@@ -124,6 +148,8 @@ def classify_paths(paths: Iterable[str]) -> dict[str, object]:
             "run_unit_tests": ["tests.test_modules", "tests.test_logic_integrity", "tests.test_two_stage_planner"],
             "run_route_checks": True,
             "checks_args": [],
+            "game_data_changed": bool(game_data_files),
+            "game_data_files": game_data_files,
             "files": clean,
         }
 
@@ -135,6 +161,8 @@ def classify_paths(paths: Iterable[str]) -> dict[str, object]:
             "run_unit_tests": [],
             "run_route_checks": False,
             "checks_args": ["A1", "A2", "A3"],
+            "game_data_changed": False,
+            "game_data_files": [],
             "files": clean,
         }
 
@@ -146,6 +174,8 @@ def classify_paths(paths: Iterable[str]) -> dict[str, object]:
             "run_unit_tests": ["tests.test_modules"],
             "run_route_checks": False,
             "checks_args": ["A1", "A2"],
+            "game_data_changed": bool(game_data_files),
+            "game_data_files": game_data_files,
             "files": clean,
         }
 
@@ -157,6 +187,8 @@ def classify_paths(paths: Iterable[str]) -> dict[str, object]:
         "run_unit_tests": ["tests.test_modules"],
         "run_route_checks": False,
         "checks_args": ["A1", "A2", "A3"],
+        "game_data_changed": bool(game_data_files),
+        "game_data_files": game_data_files,
         "files": clean,
     }
 
@@ -174,16 +206,32 @@ def git_changed_files(base: str, head: str) -> list[str]:
         return []
 
 
+def git_staged_files() -> list[str]:
+    try:
+        out = subprocess.check_output(
+            ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
+            cwd=str(ROOT),
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        return [line.strip() for line in out.splitlines() if line.strip()]
+    except Exception:
+        return []
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="按文件路径分类变更，驱动增量构建与 CI")
     ap.add_argument("--base", default="", help="git diff base ref")
     ap.add_argument("--head", default="HEAD", help="git diff head ref")
+    ap.add_argument("--staged", action="store_true", help="检查当前 git staged 文件列表")
     ap.add_argument("--files", nargs="*", default=None, help="显式传入文件路径列表")
     ap.add_argument("--github-output", action="store_true", help="输出到 $GITHUB_OUTPUT")
     args = ap.parse_args()
 
     if args.files is not None:
         paths = args.files
+    elif args.staged:
+        paths = git_staged_files()
     elif args.base:
         paths = git_changed_files(args.base, args.head)
     else:

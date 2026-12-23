@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|WebSearch|WebFetch|google_search|browse",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .agents/hooks/guard_external_query.py"
+          }
+        ]
+      }
+    ]
+  }
+}

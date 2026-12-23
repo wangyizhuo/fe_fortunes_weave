@@ -44,21 +44,24 @@
      - `levelDiff`（等级差 `endA - endB`，附 `endA` / `endB` / `seeds`）
      - `extraSeeds`（额外消耗/未升级的乱数数组，每项含 `step`、`roll`、`nonLevelLabel`、`nonLevelLv`、`nonLevelAction`、**该乱数对应的能力值** `levelClass`/`levelStats`/`levelPts`/`levelW`、少升级方当前已有最佳职业 `bestOwned`、全职业上限 `bestAll`、以及该乱数按成长分组的完整职业可能排列 `groups`）
    - 上述数据结构与页面显式展示由 `checks.py` **`U12`** 自动守卫，缺项即拦截失败。
-8. **外部链接实测与大地图深链铁律**：
-   - **所有外部链接写入代码或发给用户前必须实测可用**：任何外部 URL（包括 `https://fireemblem.top/`、`https://fire-emblem-fw.site/`、攻略 Wiki、视频链接等），在写入代码/文档或发给用户前**必须先用 `curl -s -o /dev/null -w "%{http_code}" -L` 实测确认返回 2xx/3xx**，严禁盲猜路径或语言前缀（例如 `fireemblem.top` 的简体中文互动地图规范路径为 **`https://fireemblem.top/maps`**，`/zh-CN/maps` 返回 404）。
-   - **核对 SPA 精确参数与点位 key**：构造 `fireemblem.top/maps` 深链时，必须对照实机接口 `https://fireemblem.top/api/world-map` 确认 `chapter`（`カイ` / `ディートリヒ` / `セオドラ` / `レダ` / `救世編`，注意是日文汉字 `編`）与点位 key `k`（如 `ディートリヒ|2036`、`ディートリヒ|custom-alecto-20261029`），禁止拿其他站的 pin ID 直接硬拼不验证。
-   - **大地图地点附带 `fireemblem.top/maps` 深链**：对话中提及任意城镇、港口、关隘、采集点、迷宫或驿站（如帕恩朵拉港都、王都美盖拉、海都阿雷库托等）时，自动附带基于用户当前主角篇章与名声等级的**实测可用** `https://fireemblem.top/maps?...` 地图深链；若当前主角地图无独立 pin，则给对应篇章 pin 或 `q=<地名>&scope=all` 检索深链并注明。
+8. **大地图深链与外部链接管理铁律**：
+   - **常规问答严禁额外联网查链接**：本机 `out/data/fefw.db` 的 `world_map_pins` 表已入库经校验的全 5 线 `fetop_key` 与规范 `fetop_url`（`https://fireemblem.top/maps?...`，`chapter` 为 `カイ`/`ディートリヒ`/`セオドラ`/`レダ`/`救世編`）。对话中提及任意城镇、港口、关隘、采集点、迷宫或驿站时，直接通过 `python3 scripts/query_db.py --map-pin <地名> --route <路线>` 从本机取链接附带即可，**严禁在普通问答中额外 `curl` 外部站点**。
+   - **仅在新增/变更外部 URL 或本地游戏数据更新核验时测活**：只有在首次写入新外部 URL 到代码/配置、或运行 `scripts/verify_external_data.py --verify-remote` 核验游戏静态数据时，才用 `curl -s -o /dev/null -w "%{http_code}" -L` 确认返回 2xx/3xx。
 9. **全链路分层 Instrumentation 与持续优化铁律（详见 skill `fe-perf-optimization`）**：
    - 任何流水线/查询/前端关键路径必须按 **`phase`（阶段）/ `nature`（性质）/ `purpose`（目的）/ `module`（模块）** 打点计时并能产出 **`topHotspots`**：后端统一通过 `levelup/rng/timing.py`（写入 `out/perf_ledger.jsonl`），前端统一通过 `web/js/core/perf_logic.js`（`window.__FE_PERF__.report().hotspots`）。
    - 优化必须以实测遥测前/后对比为依据，禁止为了“缓存”破坏 `FE_NO_CACHE=1` 零误差复现性与前端单次冷启动渲染约束。
-10. **本机优先结构化元数据同步与 SQL 查询铁律（详见 skill `fe-local-structured-query`）**：
-   - 所有事实类检索（世界地图点位/材料分布、四主角章节与阶段、外传时间窗、魔法档案、角色招募/自带装备/技能/职业/商店）**一律优先本机 SQLite (`out/data/fefw.db`) + `scripts/query_db.py` 进行毫秒级程序化查询**，禁止通过自然语言攻略或大模型记忆直接凑答案。
-   - 仅从外部网站下载原始结构化 JSON 元数据（`scripts/sync_metadata.py` → `config/metadata/`），不拉取或依赖外部非结构化结论文本；新增维度须先建表与索引于 `modules/db/build_db.py`。
+10. **纯本机数据程序化问答与零额外外网查询铁律（由 Hook 与 `checks.py D7` 强制守卫，详见 skill `fe-local-structured-query`）**：
+   - **正常请求与问答 100% 纯本机程序化执行，严禁任何外部网络查询**：本机 `out/data/fefw.db`（26 张完整结构化表，含全职业解锁/成长/补正、全角色招募/装备/技能、Lv35→45 上级路线、全图点位/开路/材料/档案/支线/外传）+ `config/` + `levelup/rng/` 已经是完整权威数据源。**所有正常问答与分析必须通过 `scripts/query_db.py`（`--class` / `--plan45` / `--char` / `--item` / `--material` / `--archive` / `--map-pin` / `--unlock` / `--chapter` / `--route-diff` / 只读 SQL）由本机程序直接回答，严禁调用 `google_search`、`browse`、`curl`/`urllib` 访问外部攻略站、Wiki 或 API**。
+   - **仅在本地游戏基础静态数据更新时做外部 Verification**：只有当本地游戏静态数据文件（`GAME_DATA_FILES`：`config/metadata/**`、`levelup/rng/fw_classes.json`、`config/fireemblem_top_recruitment.json`、`config/sidequests_data.json`、`config/community_skills_ref.json`、`config/explore_map_ref.json`、`config/weapon_tier_ref.json`）发生变更、或用户明确要求同步/核验游戏新版本与 DLC 数据时，才允许通过 **`scripts/verify_external_data.py --verify-remote`**（或 `scripts/sync_metadata.py`）与外部原始结构化 JSON 做一致性核验，并将核验摘要与 SHA-256 写入 `config/metadata/verification_ledger.json`。
+   - **Hook 与代码守卫强制拦截**：
+     - Git Hook `.githooks/pre-commit`（`git config core.hooksPath .githooks`）：改动非游戏静态数据时直接跳过外部核验（零外网）；改动 `GAME_DATA_FILES` 时强制校验外部核验台账与本机 DB 一致性。
+     - Agent PreToolUse Hook `.agents/hooks/guard_external_query.py`（`.claude/settings.json`）：默认拦截普通问答中针对外部游戏站/攻略站的搜索与抓取，仅放行 `scripts/verify_external_data.py` 与 `scripts/sync_metadata.py`。
+     - `checks.py` **`D7`** 与单测守卫 `scripts/query_db.py` 和 `modules/db/` 绝对零网络模块导入。
 11. **Prompt 与命令全链路提速、轨迹复盘与每轮耗时分布铁律（详见 skill `fe-perf-optimization`）**：
-   - **禁止盲猜字段与返工**：查表结构先跑 `python3 scripts/query_db.py --schema [表名]`（~1ms），查角色路线等乱数差先跑 `python3 scripts/query_db.py --route-diff <角色> --exam <步:职业>`，严禁反复写一次性 `python3 -c` 撞 `KeyError`/`no such column`。
+   - **禁止盲猜字段、禁止无意义外网查询与返工**：查表结构先跑 `python3 scripts/query_db.py --schema [表名]`（~1ms），查职业/转职直接 `query_db.py --class <职业> --char <角色>`，查 Lv35→45 上级方案直接 `query_db.py --plan45 <角色> --part1-only`，查路线等乱数差直接 `query_db.py --route-diff <角色> --exam <步:职业>`；严禁在普通问答中做外部搜索或反复写一次性 `python3 -c` 撞 `KeyError`/`SyntaxError`。
    - **分层并行验证，严禁调试期全量串行重跑**：改完单点/修单测先用 `python3 scripts/fast_verify.py --fast`（<10s）或 `--e2e <域关键词>`（~8~15s）快速闭环，收尾再用 `python3 scripts/fast_verify.py --all --workers 2` 并发跑完全套验证，绝不在迭代排错期连续重跑 80s 串行 `unittest discover`。
    - **零 `sleep` 轮询空转**：后台长任务一律依赖系统 reactive wakeup 或并行处理其他独立步骤，严禁反复 `sleep 9` 空等；推送后仅做一次简洁非阻塞状态确认。
-   - **每次执行完毕必附耗时分布与优化分析**：每轮非平凡任务收尾时，用 `scripts/turn_timer.py --record` 记录本轮步骤耗时并向用户输出 **「⏱ 本次执行耗时分布与分析」**（按 `phase` / `nature` 拆解占比、头号 Hotspot、返工次数及基于历史轨迹 `scripts/analyze_trajectory.py` 的持续优化项）。
+   - **每次执行完毕必附耗时分布与优化分析**：每轮非平凡任务收尾时，用 `scripts/turn_timer.py --record` 记录本轮步骤耗时（自动检测普通问答是否违规触发外网查询）并向用户输出 **「⏱ 本次执行耗时分布与分析」**。
 
 ---
 
