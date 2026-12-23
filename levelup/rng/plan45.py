@@ -629,6 +629,134 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
     base12_no_exam = sim({}, S_pair)
     base12_one_skip = sim({skip_idx: "跳过"}, S_pair)
 
+    # 预计算每步 owned35 在「力量未逢 4 (无体格跳档)」与「力量逢 4 (力+1 触发 +3 体格加分)」两种状态下的最优升级，
+    # 配合无字符串/字典分配的纯数值打分器与跨表 pair_memo，将双职搜索从 ~95,000 次全量 sim 降至 O(1) 步进 + 唯一胜出者回放
+    owned_set = set(owned35)
+    best_owned_plain: list[tuple[int, int, list[int]]] = []
+    best_owned_mod4: list[tuple[int, int, list[int]]] = []
+    for i in range(S_pair):
+        bp0 = None
+        bp4 = None
+        for oc in owned35:
+            g, pts, sc = eval_cls(i, oc, from_lv + i)
+            c0 = (sc, pts, g)
+            if bp0 is None or c0[:2] > bp0[:2]:
+                bp0 = c0
+            sc4 = sc + (3 if g[1] else 0)
+            c4 = (sc4, pts, g)
+            if bp4 is None or c4[:2] > bp4[:2]:
+                bp4 = c4
+        best_owned_plain.append(bp0)
+        best_owned_mod4.append(bp4)
+
+    floors_by_adv: dict[str, list[int] | None] = {}
+    for nm_a in all_adv_names:
+        fl = R.FLOORS.get(nm_a)
+        # 若该职业所有保底都不超过 bare35，则任何等级下转职均不可能触发 floor 增量，可直接走零拷贝快路径
+        if fl and any(fl[k] > bare35[k] for k in range(9)):
+            floors_by_adv[nm_a] = fl
+        else:
+            floors_by_adv[nm_a] = None
+
+    def _fast_pair_score(s1: int, a: str, s2: int, b_cls: str) -> tuple[int, int]:
+        fl_a = floors_by_adv.get(a)
+        fl_b = floors_by_adv.get(b_cls)
+        need_bare = (fl_a is not None) or (fl_b is not None)
+        cur_bare = list(bare35) if need_bare else None
+        str_v = bare35[1]
+        tot_pts = 0
+        tot_w = 0
+        for i in range(S_pair):
+            if i == s1:
+                if fl_a is not None and cur_bare is not None:
+                    for k in range(9):
+                        if fl_a[k] > cur_bare[k]:
+                            d = fl_a[k] - cur_bare[k]
+                            cur_bare[k] = fl_a[k]
+                            tot_pts += d
+                            tot_w += d * wt[k]
+                    str_v = cur_bare[1]
+                continue
+            if i == s2:
+                if fl_b is not None and cur_bare is not None:
+                    for k in range(9):
+                        if fl_b[k] > cur_bare[k]:
+                            d = fl_b[k] - cur_bare[k]
+                            cur_bare[k] = fl_b[k]
+                            tot_pts += d
+                            tot_w += d * wt[k]
+                    str_v = cur_bare[1]
+                continue
+            mod4 = (str_v % 5) == 4
+            bo_w, bo_pts, bo_g = best_owned_mod4[i] if mod4 else best_owned_plain[i]
+            best_w = bo_w
+            best_pts = bo_pts
+            best_is_adv = 0
+            best_g = bo_g
+            if i > s1 and a not in owned_set:
+                ga, pa, sca = eval_cls(i, a)
+                wa = sca + (3 if (mod4 and ga[1]) else 0)
+                if (wa, pa, 1) > (best_w, best_pts, best_is_adv):
+                    best_w, best_pts, best_is_adv, best_g = wa, pa, 1, ga
+            if i > s2 and b_cls not in owned_set:
+                gb, pb, scb = eval_cls(i, b_cls)
+                wb = scb + (3 if (mod4 and gb[1]) else 0)
+                if (wb, pb, 1) > (best_w, best_pts, best_is_adv):
+                    best_w, best_pts, best_is_adv, best_g = wb, pb, 1, gb
+            tot_w += best_w
+            tot_pts += best_pts
+            str_v += best_g[1]
+            if cur_bare is not None:
+                for k in range(9):
+                    cur_bare[k] += best_g[k]
+        return tot_w, tot_pts
+
+    avail_all_map = {c["cls"]: c["isPart1Dietrich"] for c in candidates}
+    fit_all_map = {c["cls"]: c.get("roleFit", "") for c in candidates}
+    pair_memo: dict[tuple[str, str], dict | None] = {}
+
+    def _eval_unordered_pair(c1: str, c2: str) -> dict | None:
+        key = (c1, c2) if c1 <= c2 else (c2, c1)
+        if key in pair_memo:
+            return pair_memo[key]
+        best_key = None
+        best_cfg = None
+        for s1 in range(min(4, S_pair - 2)):
+            for s2 in range(s1 + 1, S_pair - 1):
+                for a, b_cls in ((c1, c2), (c2, c1)):
+                    sc_pair = _fast_pair_score(s1, a, s2, b_cls)
+                    if best_key is None or sc_pair > best_key:
+                        best_key = sc_pair
+                        best_cfg = (s1, a, s2, b_cls)
+        if best_cfg is None:
+            pair_memo[key] = None
+            return None
+        bs1, ba, bs2, bb = best_cfg
+        bp = sim({bs1: ba, bs2: bb}, S_pair)
+        res_item = {
+            "first": ba,
+            "firstStep": bs1 + 1,
+            "firstLv": from_lv + bs1,
+            "firstRoll": round(exam_roll(seeds[bs1]) / 10000.0, 2),
+            "second": bb,
+            "secondStep": bs2 + 1,
+            "secondLv": from_lv + bs2 - 1,  # 第一次考试消耗 1 颗乱数不升级
+            "secondRoll": round(exam_roll(seeds[bs2]) / 10000.0, 2),
+            "isPart1Dietrich": bool(avail_all_map.get(ba) and avail_all_map.get(bb)),
+            "includesRolePrimary": bool(
+                fit_all_map.get(ba) == "role_primary"
+                or fit_all_map.get(bb) == "role_primary"
+            ),
+            "endLv": bp["endLv"],
+            "pts": bp["pts"],
+            "total": bp["total"],
+            "strictWins": bp["strictWins"],
+            "diffVsOneSkip": diff_runs(bp, f"{ba}+{bb}", base12_one_skip, "1跳不转上级"),
+            "diffVsNoExam": diff_runs(bp, f"{ba}+{bb}", base12_no_exam, "0考不转上级"),
+        }
+        pair_memo[key] = res_item
+        return res_item
+
     def _compute_pairs(
         cand_source: list[dict],
         limit_pool: int = 8,
@@ -647,44 +775,15 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         for c in cand_source:
             if c["trainRanks"] == 0 and c["cls"] not in pool_cls:
                 pool_cls.append(c["cls"])
-        avail_by_cls = {c["cls"]: c["isPart1Dietrich"] for c in cand_source}
-        fit_by_cls = {c["cls"]: c.get("roleFit", "") for c in cand_source}
         pairs_out = []
         for i1 in range(len(pool_cls)):
             for i2 in range(i1 + 1, len(pool_cls)):
                 c1, c2 = pool_cls[i1], pool_cls[i2]
                 if must_include_set and not (c1 in must_include_set or c2 in must_include_set):
                     continue
-                bp = None
-                for s1 in range(min(4, S_pair - 2)):
-                    for s2 in range(s1 + 1, S_pair - 1):
-                        for a, b in ((c1, c2), (c2, c1)):
-                            r = sim({s1: a, s2: b}, S_pair)
-                            cand = {**r, "first": a, "s1": s1, "second": b, "s2": s2}
-                            if bp is None or (cand["total"], cand["pts"]) > (bp["total"], bp["pts"]):
-                                bp = cand
-                if bp is not None:
-                    pairs_out.append({
-                        "first": bp["first"],
-                        "firstStep": bp["s1"] + 1,
-                        "firstLv": from_lv + bp["s1"],
-                        "firstRoll": round(exam_roll(seeds[bp["s1"]]) / 10000.0, 2),
-                        "second": bp["second"],
-                        "secondStep": bp["s2"] + 1,
-                        "secondLv": from_lv + bp["s2"] - 1,  # 第一次考试消耗 1 颗乱数不升级
-                        "secondRoll": round(exam_roll(seeds[bp["s2"]]) / 10000.0, 2),
-                        "isPart1Dietrich": bool(avail_by_cls.get(bp["first"]) and avail_by_cls.get(bp["second"])),
-                        "includesRolePrimary": bool(
-                            fit_by_cls.get(bp["first"]) == "role_primary"
-                            or fit_by_cls.get(bp["second"]) == "role_primary"
-                        ),
-                        "endLv": bp["endLv"],
-                        "pts": bp["pts"],
-                        "total": bp["total"],
-                        "strictWins": bp["strictWins"],
-                        "diffVsOneSkip": diff_runs(bp, f"{bp['first']}+{bp['second']}", base12_one_skip, "1跳不转上级"),
-                        "diffVsNoExam": diff_runs(bp, f"{bp['first']}+{bp['second']}", base12_no_exam, "0考不转上级"),
-                    })
+                res_item = _eval_unordered_pair(c1, c2)
+                if res_item is not None:
+                    pairs_out.append(res_item)
         pairs_out.sort(key=lambda x: (-x["total"], -x["pts"], 0 if x["includesRolePrimary"] else 1))
         return pairs_out[:6]
 

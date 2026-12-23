@@ -209,8 +209,8 @@ test("summarizeOfflineChanges / buildCompactSyncDelta / backup 完整支持支�
     ...SAMPLE_EXPLORE,
     sidequests: {
       quests: [
-        { id: "SQ_1", name: "亡妹的饰品" },
-        { id: "SQ_2", name: "神明吃的东西" },
+        { id: "SQ_1", name: "亡妹的饰品", done: false },
+        { id: "SQ_2", name: "神明吃的东西", done: true },
       ],
     },
   };
@@ -241,3 +241,133 @@ test("summarizeOfflineChanges / buildCompactSyncDelta / backup 完整支持支�
   assert.equal(parsedDelta.ok, true);
   assert.deepEqual(parsedDelta.data.questDone, { SQ_1: true, SQ_2: false });
 });
+
+test("reconcileAuxiliaryLocalState 自动清理已被线上快照吸收的伪待同步项，同时完整保留真实本地改动", () => {
+  const routeWithSeeds = {
+    chars: [
+      { ...SAMPLE_ROUTE.chars[0], level: 27, curSeed: 555000 },
+      { name: "哥莱亚斯", level: 22, curSeed: 888999, owned: ["平民", "重装步兵"], steps: [] },
+      { name: "诺克裘拉", level: 22, curSeed: 388766040, owned: ["平民", "斗拳手"], steps: [] },
+    ],
+    routeProposals: SAMPLE_ROUTE.routeProposals,
+  };
+  const exploreRich = {
+    routes: {
+      dietrich: {
+        spots: [
+          { id: "sp_done", name: "已默认采集点", defaultVisited: true },
+          { id: "sp_todo", name: "帕恩朵拉海岸", defaultVisited: false },
+        ],
+      },
+    },
+    chapterPlan: {
+      mapNodes: [
+        { id: "lukka", name: "鲁卡关", kind: "关隘", defaultDone: true },
+        { id: "canaan", name: "迦南", kind: "城镇", defaultDone: false },
+      ],
+      paralogues: [
+        { id: "p_white_egg", code: "外传1", title: "白卵传说", defaultDone: false },
+      ],
+    },
+    sidequests: {
+      quests: [
+        { id: "SQ_DONE", name: "已完成支线", done: true },
+        { id: "SQ_OPEN", name: "进行中支线", done: false },
+      ],
+    },
+  };
+
+  const dirtyState = {
+    chapterDone: {
+      "node:lukka": true,        // 与 defaultDone: true 一致 -> 伪待同步，应自动清理
+      "node:canaan": true,       // 与 defaultDone: false 不同 -> 真实改动，应保留
+      "para:p_white_egg": false, // 与 defaultDone: false 一致 -> 伪待同步，应自动清理
+    },
+    questDone: {
+      SQ_DONE: true,             // 与 done: true 一致 -> 应自动清理
+      SQ_OPEN: true,             // 与 done: false 不同 -> 真实改动，应保留
+    },
+    exploreVisited: {
+      sp_done: true,             // 已默认采集 -> 应自动清理
+      sp_todo: true,             // 真实采集 -> 应保留
+    },
+    routePicks: {
+      迪托利希: { optionId: "optA", note: "" }, // 与 defaultPick 一致且无备注 -> 应自动清理
+    },
+    stargazeSaved: {
+      // 哥莱亚斯在 Lv20 保存过观星且 seedAfter=888999 已追平线上 curSeed -> 已吸收，应自动清理
+      哥莱亚斯: { level: 20, curClass: "重装步兵", seed: 111222, seedAfter: 888999, observations: [] },
+      // 迪托利希在当前等级 Lv27 刚点击「保存到离线同步包」 -> 尚未跨级吸收，应保留
+      迪托利希: { level: 27, curClass: "剑客", seed: 555000, seedAfter: 555000, observations: [] },
+      // 诺克裘拉虽记录为 Lv20，但种子 7654321 不在线上 curSeed 种子链上（重开新档反推的新种子） -> 绝不能误删，必须保留！
+      诺克裘拉: { level: 20, curClass: "斗拳手", seed: 7654321, seedAfter: 7654321, observations: [] },
+    },
+  };
+
+  const rec = SYNC.reconcileAuxiliaryLocalState(dirtyState, routeWithSeeds, exploreRich);
+  assert.equal(rec.changed, true);
+  assert.equal(rec.prunedCount, 6);
+  assert.deepEqual(rec.chapterDone, { "node:canaan": true });
+  assert.deepEqual(rec.questDone, { SQ_OPEN: true });
+  assert.deepEqual(rec.exploreVisited, { sp_todo: true });
+  assert.deepEqual(rec.routePicks, {});
+  assert.deepEqual(Object.keys(rec.stargazeSaved).sort(), ["迪托利希", "诺克裘拉"].sort());
+
+  // 即使在 reconcile 前直接调用 summarizeOfflineChanges，伪待同步项也不会混入计数
+  const sumBefore = SYNC.summarizeOfflineChanges(dirtyState, routeWithSeeds, exploreRich);
+  assert.equal(sumBefore.totalCount, 5);
+  assert.deepEqual(sumBefore.chapterDoneKeys, ["node:canaan"]);
+  assert.equal(sumBefore.chapterDoneItems[0].title, "迦南");
+  assert.deepEqual(sumBefore.questDoneKeys, ["SQ_OPEN"]);
+  assert.deepEqual(sumBefore.visitedSpots.map(s => s.id), ["sp_todo"]);
+  assert.deepEqual(sumBefore.stargazeSaved.map(s => s.char).sort(), ["迪托利希", "诺克裘拉"].sort());
+});
+
+test("待同步安全盘 buildPendingSyncItems 与 revertPendingSyncItem 支持逐条精准定位和无损单条撤销", () => {
+  const ch = SAMPLE_ROUTE.chars[0];
+  const sl = U.slug(ch);
+  const k0 = U.keyOf(ch, ch.steps[0]);
+  const exploreRich = {
+    ...SAMPLE_EXPLORE,
+    chapterPlan: {
+      mapNodes: [{ id: "canaan", name: "迦南", kind: "城镇", defaultDone: false }],
+    },
+    sidequests: {
+      quests: [{ id: "SQ_1", name: "亡妹的饰品", done: false }],
+    },
+  };
+
+  let curState = {
+    prog: { [k0]: { choice: "佣兵", ok: true, done: true } },
+    exploreVisited: { sp1: true },
+    chapterDone: { "node:canaan": true },
+    questDone: { SQ_1: true },
+    planComments: [{ id: "cmt-9", targetLabel: "迪托利希", viewHash: "#plan", anchorId: "dietrich", text: "测试安全盘单条撤销", resolved: false }],
+  };
+
+  let sum = SYNC.summarizeOfflineChanges(curState, SAMPLE_ROUTE, exploreRich);
+  assert.equal(sum.totalCount, 6);
+  assert.equal(sum.pendingItems.length, 6);
+
+  // 验证每一项都带有可读 badge / title / jump 定位目标与 revert 描述
+  const byKind = Object.fromEntries(sum.pendingItems.map(it => [it.kind, it]));
+  assert.equal(byKind.choice.jump.view, "plan");
+  assert.equal(byKind.spot.jump.spotId, "sp1");
+  assert.equal(byKind.chapter.jump.nodeId, "canaan");
+  assert.equal(byKind.quest.jump.questId, "SQ_1");
+  assert.equal(byKind.comment.jump.anchorId, "dietrich");
+
+  // 逐条点击「撤销」直到全部清零，每次只减少 1 项且不影响其余项
+  while (sum.pendingItems.length > 0) {
+    const first = sum.pendingItems[0];
+    const prevCount = sum.totalCount;
+    const rev = SYNC.revertPendingSyncItem(curState, first.revert);
+    assert.equal(rev.changed, true, `撤销 ${first.id} 应生效`);
+    curState = rev.nextState;
+    sum = SYNC.summarizeOfflineChanges(curState, SAMPLE_ROUTE, exploreRich);
+    assert.equal(sum.totalCount, prevCount - 1);
+  }
+  assert.equal(sum.hasChanges, false);
+  assert.deepEqual(curState.prog, {});
+});
+

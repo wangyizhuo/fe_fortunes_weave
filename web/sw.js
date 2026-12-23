@@ -1,4 +1,4 @@
-/* 万紫千红养成规划台 · Service Worker（全站 7 大模块离线缓存与自动更新） */
+/* 万紫千红养成规划台 · Service Worker（按单文件 SHA-256 指纹增量差量缓存 + 全站离线运行） */
 /* global self, caches, fetch, Response, Request, URL, importScripts */
 importScripts("./js/core/offline_logic.js");
 try {
@@ -8,17 +8,78 @@ try {
 }
 
 const OL = self.FE.offlineLogic;
-const PREC = OL.buildPrecacheList(self.__FE_SW_MANIFEST__);
-const NAMES = OL.buildCacheNames(PREC.version);
+let ACTIVE_PREC = OL.buildPrecacheList(self.__FE_SW_MANIFEST__);
+const NAMES = OL.buildCacheNames(ACTIVE_PREC.version);
+let MEM_META = null;
 
 function scopeUrlOf(relPath) {
   return new URL(relPath, self.registration.scope).href;
 }
 
-async function cacheAssetList(cacheName, relPaths, fetchMode) {
-  const cache = await caches.open(cacheName);
+function metaEntryUrl() {
+  return scopeUrlOf("./__fe_sw_cache_meta__.json");
+}
+
+async function readCacheMeta() {
+  if (MEM_META) return MEM_META;
+  try {
+    const metaCache = await caches.open(NAMES.metaCache);
+    const res = await metaCache.match(metaEntryUrl());
+    if (res && res.ok) {
+      const parsed = await res.json();
+      if (parsed && typeof parsed === "object") {
+        MEM_META = parsed;
+        return parsed;
+      }
+    }
+  } catch (_) {}
+  return { version: "", builtAt: "", assetHashes: {}, lastSync: null };
+}
+
+async function writeCacheMeta(metaObj) {
+  MEM_META = metaObj;
+  try {
+    const metaCache = await caches.open(NAMES.metaCache);
+    await metaCache.put(
+      metaEntryUrl(),
+      new Response(JSON.stringify(metaObj), {
+        status: 200,
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+      })
+    );
+  } catch (_) {}
+}
+
+async function migrateLegacyV1CachesIfNeeded(stCache, dtCache) {
+  const [stKeys, dtKeys] = await Promise.all([stCache.keys(), dtCache.keys()]);
+  if (stKeys.length > 0 || dtKeys.length > 0) return;
+  try {
+    const allNames = await caches.keys();
+    for (const cname of allNames) {
+      if (cname === NAMES.staticCache || cname === NAMES.dataCache || cname === NAMES.metaCache || cname === NAMES.fontCache) {
+        continue;
+      }
+      if (cname.startsWith("fe-fw-static-")) {
+        const oldC = await caches.open(cname);
+        for (const req of await oldC.keys()) {
+          const hit = await oldC.match(req);
+          if (hit) await stCache.put(req, hit.clone());
+        }
+      } else if (cname.startsWith("fe-fw-data-")) {
+        const oldC = await caches.open(cname);
+        for (const req of await oldC.keys()) {
+          const hit = await oldC.match(req);
+          if (hit) await dtCache.put(req, hit.clone());
+        }
+      }
+    }
+  } catch (_) {}
+}
+
+async function cacheAssetList(cache, relPaths, fetchMode) {
   const failed = [];
-  let cached = 0;
+  const succeeded = [];
+  if (!relPaths.length) return { cached: 0, succeeded, failed };
   let cursor = 0;
   const concurrency = 6;
   const worker = async () => {
@@ -30,7 +91,7 @@ async function cacheAssetList(cacheName, relPaths, fetchMode) {
         const res = await fetch(req);
         if (res && res.ok) {
           await cache.put(fullUrl, res.clone());
-          cached += 1;
+          succeeded.push(rel);
         } else {
           failed.push(rel);
         }
@@ -40,20 +101,110 @@ async function cacheAssetList(cacheName, relPaths, fetchMode) {
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, Math.max(1, relPaths.length)) }, worker));
-  return { cached, failed };
+  return { cached: succeeded.length, succeeded, failed };
 }
 
-async function precacheAll() {
-  const [stRes, dtRes] = await Promise.all([
-    cacheAssetList(NAMES.staticCache, PREC.staticAssets, "reload"),
-    cacheAssetList(NAMES.dataCache, PREC.dataAssets, "reload"),
+async function pruneAssetList(cache, relPaths) {
+  if (!relPaths || !relPaths.length) return;
+  await Promise.all(relPaths.map(rel => cache.delete(scopeUrlOf(rel)).catch(() => false)));
+}
+
+async function fetchLatestPrecacheManifest() {
+  try {
+    const res = await fetch(new Request(scopeUrlOf("./sw-assets.js"), { cache: "no-store" }));
+    if (res && res.ok) {
+      const txt = await res.text();
+      const parsed = OL.parseSwManifestScript(txt);
+      if (parsed) {
+        ACTIVE_PREC = OL.buildPrecacheList(parsed);
+        return ACTIVE_PREC;
+      }
+    }
+  } catch (_) {}
+  return ACTIVE_PREC;
+}
+
+/**
+ * 增量同步本地缓存：
+ * 对比已有 __fe_sw_cache_meta__.json 的逐文件 SHA-256 与实际 Cache Storage 键列表，
+ * 仅拉取有版本/内容变化或缺失的文件，其余未变本地缓存（地图大图、未变模块 JSON、未变脚本）100% 直接复用。
+ */
+async function syncCacheIncrementally(prec, opts) {
+  const target = prec || ACTIVE_PREC;
+  const forceAll = Boolean(opts && opts.forceAll);
+  const [stCache, dtCache, prevMeta] = await Promise.all([
+    caches.open(NAMES.staticCache),
+    caches.open(NAMES.dataCache),
+    readCacheMeta(),
   ]);
+  await migrateLegacyV1CachesIfNeeded(stCache, dtCache);
+
+  const [stKeys, dtKeys] = await Promise.all([stCache.keys(), dtCache.keys()]);
+  const scopeHref = self.registration.scope;
+  const cachedStaticRels = stKeys.map(r => OL.urlToScopeRel(r.url, scopeHref)).filter(Boolean);
+  const cachedDataRels = dtKeys.map(r => OL.urlToScopeRel(r.url, scopeHref)).filter(Boolean);
+
+  const plan = OL.planIncrementalCacheSync({
+    prevHashes: prevMeta.assetHashes || {},
+    nextHashes: target.assetHashes || {},
+    assetSizes: target.assetSizes || {},
+    staticAssets: target.staticAssets,
+    dataAssets: target.dataAssets,
+    cachedStaticRels,
+    cachedDataRels,
+    moduleLabels: target.moduleLabels,
+    forceAll,
+  });
+
+  const [stRes, dtRes] = await Promise.all([
+    cacheAssetList(stCache, plan.fetchStatic, "reload"),
+    cacheAssetList(dtCache, plan.fetchData, "reload"),
+    pruneAssetList(stCache, plan.pruneStatic),
+    pruneAssetList(dtCache, plan.pruneData),
+  ]);
+
+  const appliedHashes = {};
+  const nextHashes = target.assetHashes || {};
+  const prevHashes = prevMeta.assetHashes || {};
+  for (const rel of [...plan.reuseStatic, ...plan.reuseData]) {
+    if (nextHashes[rel]) appliedHashes[rel] = nextHashes[rel];
+  }
+  for (const rel of [...stRes.succeeded, ...dtRes.succeeded]) {
+    if (nextHashes[rel]) appliedHashes[rel] = nextHashes[rel];
+  }
+  for (const rel of [...stRes.failed, ...dtRes.failed]) {
+    if (prevHashes[rel]) appliedHashes[rel] = prevHashes[rel];
+  }
+
+  const fetchedCount = stRes.cached + dtRes.cached;
+  const failed = [...stRes.failed, ...dtRes.failed];
+  const lastSync = {
+    at: new Date().toISOString(),
+    version: target.version,
+    builtAt: target.builtAt,
+    mode: plan.mode,
+    fetchedCount,
+    reusedCount: plan.reusedCount,
+    totalCount: plan.totalCount,
+    fetchedBytes: plan.fetchedBytes,
+    reusedBytes: plan.reusedBytes,
+    updatedDataModules: plan.updatedDataModules,
+    reusedDataModules: plan.reusedDataModules,
+    updatedStaticCount: stRes.cached,
+    updatedDataRels: dtRes.succeeded,
+    summaryText: plan.summaryText,
+  };
+
+  await writeCacheMeta({
+    version: target.version,
+    builtAt: target.builtAt,
+    assetHashes: appliedHashes,
+    lastSync,
+  });
+
   return {
-    staticCached: stRes.cached,
-    dataCached: dtRes.cached,
-    cachedCount: stRes.cached + dtRes.cached,
-    totalCount: PREC.staticAssets.length + PREC.dataAssets.length,
-    failed: [...stRes.failed, ...dtRes.failed],
+    ...lastSync,
+    failed,
   };
 }
 
@@ -104,6 +255,7 @@ async function handleDataJson(request) {
   const cleanUrl = new URL(request.url);
   cleanUrl.hash = "";
   const cacheKey = cleanUrl.href;
+  const rel = OL.urlToScopeRel(cacheKey, self.registration.scope);
   const cached = (await dataCache.match(cacheKey)) || (await caches.match(cacheKey));
   const isFreshMeta =
     cleanUrl.pathname.endsWith("/data/manifest.json") ||
@@ -111,19 +263,19 @@ async function handleDataJson(request) {
     cleanUrl.pathname.endsWith("/data/changelog.json") ||
     cleanUrl.pathname.endsWith("changelog.json");
 
-  const revalidate = () =>
-    fetch(new Request(cacheKey, { cache: "no-cache" }))
-      .then(res => {
-        if (res && res.ok) {
-          dataCache.put(cacheKey, res.clone()).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() => null);
-
-  // 大体量数据模块（route/explore/items/affinity/classes/skills）：已缓存时走 Stale-While-Revalidate 秒开
+  // 大体量数据模块（route/explore/items/affinity/classes/skills）：
+  // 若本地已缓存且其 SHA-256 指纹已与当前版本校验一致，直接 0 流量命中本地缓存，绝不每次打开页面都在后台重下 6MB+ JSON！
   if (!isFreshMeta && cached) {
-    revalidate();
+    const meta = await readCacheMeta();
+    const expectedHash = rel && ACTIVE_PREC.assetHashes ? ACTIVE_PREC.assetHashes[rel] : "";
+    const verifiedHash = rel && meta && meta.assetHashes ? meta.assetHashes[rel] : "";
+    if (!expectedHash || expectedHash !== verifiedHash) {
+      fetch(new Request(cacheKey, { cache: "no-cache" }))
+        .then(res => {
+          if (res && res.ok) dataCache.put(cacheKey, res.clone()).catch(() => {});
+        })
+        .catch(() => null);
+    }
     return cached;
   }
 
@@ -186,28 +338,30 @@ async function handleFont(request) {
 }
 
 async function collectStatus() {
-  const [stCache, dtCache] = await Promise.all([
+  const [stCache, dtCache, meta] = await Promise.all([
     caches.open(NAMES.staticCache),
     caches.open(NAMES.dataCache),
+    readCacheMeta(),
   ]);
   const [stKeys, dtKeys] = await Promise.all([stCache.keys(), dtCache.keys()]);
   const cachedCount = stKeys.length + dtKeys.length;
-  const totalCount = PREC.staticAssets.length + PREC.dataAssets.length;
-  const hasAllData = dtKeys.length >= PREC.dataAssets.length && PREC.dataAssets.length > 0;
-  const hasShell = stKeys.length >= Math.min(3, PREC.staticAssets.length);
+  const totalCount = ACTIVE_PREC.staticAssets.length + ACTIVE_PREC.dataAssets.length;
+  const hasAllData = dtKeys.length >= ACTIVE_PREC.dataAssets.length && ACTIVE_PREC.dataAssets.length > 0;
+  const hasShell = stKeys.length >= Math.min(3, ACTIVE_PREC.staticAssets.length);
   return {
-    version: PREC.version,
-    builtAt: PREC.builtAt,
+    version: (meta && meta.version) || ACTIVE_PREC.version,
+    builtAt: (meta && meta.builtAt) || ACTIVE_PREC.builtAt,
     staticCached: stKeys.length,
     dataCached: dtKeys.length,
     cachedCount,
     totalCount,
     ready: hasAllData && hasShell,
+    lastSync: (meta && meta.lastSync) || null,
   };
 }
 
 self.addEventListener("install", event => {
-  event.waitUntil(precacheAll());
+  event.waitUntil(syncCacheIncrementally(ACTIVE_PREC, { forceAll: false }));
 });
 
 self.addEventListener("activate", event => {
@@ -257,7 +411,8 @@ self.addEventListener("message", event => {
   }
   if (msg.type === "REFRESH_CACHE") {
     event.waitUntil(
-      precacheAll()
+      fetchLatestPrecacheManifest()
+        .then(latestPrec => syncCacheIncrementally(latestPrec, { forceAll: Boolean(msg.forceAll) }))
         .then(async res => {
           const st = await collectStatus();
           reply({ type: "REFRESH_DONE", ok: res.failed.length === 0, ...res, ...st });

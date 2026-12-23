@@ -42,6 +42,27 @@
     const hasPendingUpdate = Boolean(offlineState.hasUpdate);
     const refreshing = Boolean(offlineState.refreshing);
     const canRefresh = offlineState.supported !== false && offlineState.online !== false && !refreshing;
+    const lastSync = offlineState.lastSync || null;
+    const OL = root.FE && root.FE.offlineLogic;
+    const modEntries = Object.entries((manifest && manifest.modules) || {});
+    const updatedModIds = new Set(
+      ((lastSync && lastSync.updatedDataModules) || []).map(m => m && m.id).filter(Boolean)
+    );
+    const modChipsHtml = modEntries.length
+      ? `<div class="chg-mod-strip" id="sec-chg-modules">
+          <div class="chg-mod-hd">
+            <b>📦 各模块离线数据指纹（按单文件 SHA-256 增量更新，未变更本地缓存直接复用）</b>
+            ${lastSync && lastSync.summaryText ? `<span class="hint">${U.esc(lastSync.summaryText)}</span>` : ""}
+          </div>
+          <div class="chg-mod-chips">${modEntries.map(([modId, mInfo]) => {
+            const lbl = (mInfo && mInfo.label) || (OL && OL.DATA_MODULE_LABELS && OL.DATA_MODULE_LABELS[modId]) || modId;
+            const h = (mInfo && mInfo.hash) || "—";
+            const sz = mInfo && mInfo.bytes != null && OL ? OL.formatBytes(mInfo.bytes) : "";
+            const isUpd = updatedModIds.has(modId);
+            return `<span class="chg-mod-chip${isUpd ? " is-updated" : ""}" data-chg-mod="${U.esc(modId)}"><b>${U.esc(lbl)}</b> <code>${U.esc(h)}</code>${sz ? ` <small>${U.esc(sz)}</small>` : ""}${isUpd ? ` <em class="tag ok">本次更新</em>` : ""}</span>`;
+          }).join("")}</div>
+        </div>`
+      : "";
 
     const lastDiffHtml = lastNotice && lastNotice.diff
       ? `<section class="card chg-recent-card" id="sec-chg-recent" data-chg-recent="1">
@@ -51,6 +72,7 @@
           </div></div>
           <div class="sec">
             <p class="txt"><b>${U.esc(CL.formatUpdateHeadline(lastNotice.diff, manifest))}</b>${lastNotice.at ? ` <span class="hint">（${U.esc(fmtLocalTime(lastNotice.at))} · ${U.esc(lastNotice.triggerLabel || "离线更新")}）</span>` : ""}</p>
+            ${(lastNotice.cacheSync && lastNotice.cacheSync.summaryText) ? `<p class="hint" style="margin:4px 0 0">📦 ${U.esc(lastNotice.cacheSync.summaryText)}</p>` : ""}
             ${(lastNotice.diff.entries || []).length ? `<ul class="chg-diff-list">${lastNotice.diff.entries.map(e => `<li><code class="chg-ver-code">v${U.esc(e.version)}</code> <span class="hint">${U.esc(e.date || "")}</span> <span class="cat-pill">${U.esc(e.category || "更新")}</span> ${U.esc(e.title || "")}</li>`).join("")}</ul>` : ""}
           </div>
         </section>`
@@ -58,7 +80,7 @@
 
     const historyRows = updateHistory.length
       ? `<div class="scroll"><table class="chg-hist-tbl">
-          <thead><tr><th>更新时间</th><th>触发方式</th><th>版本变化</th><th>状态与说明</th></tr></thead>
+          <thead><tr><th>更新时间</th><th>触发方式</th><th>版本变化</th><th>状态与增量更新说明</th></tr></thead>
           <tbody>${updateHistory.map(h => {
             const fromLbl = h.fromShort || h.fromRaw ? CL.formatVersionLabel(h.fromShort || h.fromRaw) : "首次缓存";
             const toLbl = CL.formatVersionLabel(h.toShort || h.toRaw);
@@ -75,7 +97,7 @@
             </tr>`;
           }).join("")}</tbody>
         </table></div>`
-      : `<p class="hint">本机尚未记录过版本切换历史。之后每次点击右上角「立即更新离线缓存」或「立即切换新版」，都会自动在此记录旧版本 → 新版本与更新明细。</p>`;
+      : `<p class="hint">本机尚未记录过版本切换历史。之后每次点击右上角「立即更新离线缓存」或「立即切换新版」，都会自动在此记录旧版本 → 新版本与增量缓存明细。</p>`;
 
     const catBtns = [
       `<button type="button" class="pill${curCat === "全部" ? " on" : ""}" data-chg-cat="全部">全部（${rawEntries.length}）</button>`,
@@ -106,15 +128,16 @@
 
     return `<section class="alerts chg-hero" id="sec-changelog-head">
         <h2>📜 版本更新日志（Changelog）</h2>
-        <p class="lede">完整记录万紫千红养成规划台的每一次版本迭代、快照同步、规划规则变更与离线缓存更新历史。每次在离线面板点击「立即更新离线缓存」或「立即切换新版」后，顶部都会明确展示 <b>旧版本 → 新版本</b> 与跨越的全部更新内容。</p>
+        <p class="lede">完整记录万紫千红养成规划台的每一次版本迭代、快照同步、规划规则变更与离线增量缓存明细。每次离线更新仅按 SHA-256 指纹差量拉取有变化的模块与文件，未变更本地缓存直接复用。</p>
         <div class="chg-meta-grid">
           <div class="chg-meta-box"><span class="hint">当前数据版本</span><b data-chg-cur-ver="${U.esc(curVer)}">${U.esc(verLabel)}</b>${latestTitle ? `<small class="hint">${U.esc(latestTitle)}</small>` : ""}</div>
           <div class="chg-meta-box"><span class="hint">离线缓存指纹</span><b>${U.esc(swVer || verLabel)}</b><small class="hint">${builtAt ? `构建于 ${U.esc(builtAt)}` : "本地预览"}</small></div>
           <div class="chg-meta-box"><span class="hint">当前实机快照</span><b>${U.esc(shotKey || "—")}</b><small class="hint">${renown != null ? `名声 Lv${renown}` : ""} · 共收录 ${rawEntries.length} 个版本</small></div>
         </div>
+        ${modChipsHtml}
         <div class="toolbar" style="margin-top:10px">
           ${hasPendingUpdate ? `<button type="button" class="btn pri" data-chg-apply-update>↻ 发现新版，立即切换生效</button>` : ""}
-          <button type="button" class="btn${hasPendingUpdate ? "" : " pri"}" data-chg-refresh${canRefresh ? "" : " disabled"}>${refreshing ? "正在检查并更新离线版本…" : "↻ 检查并更新离线版本"}</button>
+          <button type="button" class="btn${hasPendingUpdate ? "" : " pri"}" data-chg-refresh${canRefresh ? "" : " disabled"}>${refreshing ? "正在增量校验离线版本…" : "↻ 增量检查并更新离线版本"}</button>
           <a href="#next" class="btn ghost">← 返回路线规划</a>
         </div>
         ${offlineState.feedback ? `<p class="offline-panel-fb" style="margin-top:8px">${U.esc(offlineState.feedback)}</p>` : ""}

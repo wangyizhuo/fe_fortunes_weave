@@ -2045,19 +2045,39 @@ class TestBrowserE2E(unittest.TestCase):
 
         page.click("[data-sync-import-toggle]")
         page.wait_for_selector("[data-sync-import-ta]")
+        # 同时注入一条与线上 defaultDone: true 完全一致的伪待同步项（para:para_05_anna），验证自动消解不产生幽灵「待同步」
         page.fill(
             "[data-sync-import-ta]",
-            '{"schemaVersion":1,"data":{"exploreVisited":{"spot_test_1":true},"stargazeSaved":{"哥莱亚斯":{"level":20,"curClass":"重装步兵","seed":7654321,"seedAfter":7654321,"observations":[]}}}}',
+            '{"schemaVersion":1,"data":{"chapterDone":{"para:para_05_anna":true},"exploreVisited":{"spot_test_1":true},"stargazeSaved":{"哥莱亚斯":{"level":20,"curClass":"重装步兵","seed":7654321,"seedAfter":7654321,"observations":[]}}}}',
         )
         page.click('[data-sync-import-apply="merge"]')
-        page.wait_for_timeout(20)
+        page.wait_for_timeout(30)
         sync_txt = " ".join(page.inner_text("#offlineSyncSec").split())
         self.assertIn("观星种子 2", sync_txt)
         self.assertIn("探索采集 1", sync_txt)
-        page.click("[data-offline-close]")
+        self.assertNotIn("章节清单", sync_txt, "与线上 defaultDone 一致的章节勾选应自动消解，不计入伪待同步")
+        self.assertIn("待同步 3", page.inner_text("#offlineBtn"))
 
-        # 8) 恢复网络，确认状态自动切回「离线可用」，点击「立即更新离线缓存」明确报出当前版本号，
-        #    并模拟离线切换新版（fe-fw-pending-update: v旧 → v新）验证顶部 #updateBanner 与 #changelog 本机更新记录
+        # 验证「🛡 待同步明细与安全盘」(#syncSafetyPanel)：逐条展示清晰标题、两步防误触单条撤销、一键 🎯 定位跳转
+        self.assertEqual(page.locator('#syncSafetyPanel[data-sync-safety="active"] .sync-item-row').count(), 3)
+        safety_txt = page.inner_text("#syncSafetyPanel")
+        self.assertIn("迪托利希", safety_txt)
+        self.assertIn("哥莱亚斯", safety_txt)
+        self.assertIn("spot_test_1", safety_txt)
+        page.click('[data-sync-revert-ask="spot:spot_test_1"]')
+        page.wait_for_selector("[data-sync-revert-ok]")
+        page.click("[data-sync-revert-ok]")
+        page.wait_for_timeout(30)
+        self.assertEqual(page.locator('#syncSafetyPanel[data-sync-safety="active"] .sync-item-row').count(), 2)
+        self.assertIn("待同步 2", page.inner_text("#offlineBtn"), "单条撤销后待同步计数应精准从 3 减为 2")
+        # 点击第一条的「🎯 定位」按钮，应自动关闭面板并定位到对应页面
+        page.click('[data-sync-jump="0"]')
+        page.wait_for_timeout(40)
+        self.assertTrue(page.evaluate("() => document.getElementById('offlinePanel')?.hidden === true"))
+        self.assertTrue(page.evaluate("() => location.hash.startsWith('#stargaze')"))
+
+        # 8) 恢复网络，确认状态自动切回「离线可用」，点击「立即更新离线缓存」按单文件 SHA-256 指纹增量校验复用（0 个文件需重新下载），
+        #    并模拟离线切换新版（fe-fw-pending-update: v旧 → v新）验证顶部 #updateBanner 与 #changelog 模块指纹条及更新记录
         ctx.set_offline(False)
         page.evaluate("() => window.dispatchEvent(new Event('online'))")
         page.wait_for_function(
@@ -2080,6 +2100,11 @@ class TestBrowserE2E(unittest.TestCase):
             }}""",
             timeout=15000,
         )
+        refresh_fb = page.inner_text("#offlinePanel .offline-panel-fb")
+        self.assertTrue(
+            ("0 个文件需重新下载" in refresh_fb) or ("直接复用" in refresh_fb),
+            f"增量刷新离线缓存应原地复用未变更本地缓存而非全量重拉: {refresh_fb}",
+        )
         page.click("[data-offline-close]")
 
         # 模拟用户点击「立即切换新版」后从 old_ver 重载到 cur_ver（同源 hash 跳转不触发重载，必须真实 reload）
@@ -2099,16 +2124,17 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn(f"v{old_ver} → v{cur_ver}", banner_txt, f"#updateBanner 应明确显示版本变化: {banner_txt}")
         self.assertIn("新增 2 个版本变化", banner_txt)
         self.assertIn(chg_data["entries"][0]["title"], banner_txt)
-        # 点击横幅直达 #changelog，验证「最近一次版本更新变化」与「本机离线更新记录」完整展示且 390px 零横向溢出
+        # 点击横幅直达 #changelog，验证「数据模块指纹与增量离线缓存」、「最近一次版本更新变化」与「本机离线更新记录」完整展示且 390px 零横向溢出
         page.click('[data-upd-goto-changelog]')
         page.wait_for_selector("#sec-chg-recent")
+        self.assertEqual(page.locator("#sec-chg-modules .chg-mod-chip").count(), 7, "#changelog 应展示全部 7 大数据模块指纹卡片")
         chg_page_txt = page.inner_text("#view")
         self.assertIn(f"v{old_ver} → v{cur_ver}", chg_page_txt)
         self.assertGreaterEqual(page.locator("#sec-chg-history tbody tr").count(), 2, "本机离线更新记录应包含刷新与切换新版两条记录")
         self.assertLessEqual(
             page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth"),
             1,
-            "390px 下 #changelog（含更新记录表）不应横向溢出",
+            "390px 下 #changelog（含模块指纹与更新记录表）不应横向溢出",
         )
 
         self.assertEqual(page_errors, [], f"离线/移动端 E2E 出现 pageerror: {page_errors}")

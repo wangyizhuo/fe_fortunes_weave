@@ -2,22 +2,157 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const OL = require("../js/core/offline_logic.js");
 
-test("buildCacheNames and findObsoleteCacheNames isolate managed caches and preserve active/font caches", () => {
-  const names = OL.buildCacheNames("6d52e10-abc1234567");
-  assert.equal(names.staticCache, "fe-fw-static-6d52e10-abc1234567");
-  assert.equal(names.dataCache, "fe-fw-data-6d52e10-abc1234567");
-  assert.equal(names.fontCache, "fe-fw-fonts-v1");
+test("buildCacheNames uses persistent shared v2 buckets across versions and findObsoleteCacheNames cleans legacy v1 buckets", () => {
+  const namesA = OL.buildCacheNames("6d52e10-abc1234567");
+  const namesB = OL.buildCacheNames("9f88c21-def9876543");
+  assert.equal(namesA.version, "6d52e10-abc1234567");
+  assert.equal(namesB.version, "9f88c21-def9876543");
+  assert.equal(namesA.staticCache, "fe-fw-static-v2");
+  assert.equal(namesA.dataCache, "fe-fw-data-v2");
+  assert.equal(namesA.metaCache, "fe-fw-meta-v2");
+  assert.equal(namesA.fontCache, "fe-fw-fonts-v1");
+  assert.equal(namesA.staticCache, namesB.staticCache);
+  assert.equal(namesA.dataCache, namesB.dataCache);
 
   const existing = [
     "fe-fw-static-old1",
     "fe-fw-data-old1",
     "fe-fw-static-6d52e10-abc1234567",
-    "fe-fw-data-6d52e10-abc1234567",
+    "fe-fw-static-v2",
+    "fe-fw-data-v2",
+    "fe-fw-meta-v2",
     "fe-fw-fonts-v1",
     "unrelated-third-party-cache",
   ];
-  const obsolete = OL.findObsoleteCacheNames(existing, names);
-  assert.deepEqual(obsolete, ["fe-fw-static-old1", "fe-fw-data-old1"]);
+  const obsolete = OL.findObsoleteCacheNames(existing, namesA);
+  assert.deepEqual(obsolete, [
+    "fe-fw-static-old1",
+    "fe-fw-data-old1",
+    "fe-fw-static-6d52e10-abc1234567",
+  ]);
+});
+
+test("parseSwManifestScript, urlToScopeRel, dataModuleIdOfRel, and planIncrementalCacheSync perform per-file SHA-256 delta updates", () => {
+  const scope = "https://wangyizhuo.github.io/fe_fortunes_weave/";
+  assert.equal(OL.urlToScopeRel("https://wangyizhuo.github.io/fe_fortunes_weave/", scope), "./");
+  assert.equal(OL.urlToScopeRel("https://wangyizhuo.github.io/fe_fortunes_weave/data/route.json", scope), "./data/route.json");
+  assert.equal(OL.urlToScopeRel("https://example.com/data/route.json", scope), "");
+  assert.equal(OL.dataModuleIdOfRel("./data/route.json"), "route");
+  assert.equal(OL.dataModuleLabelOfRel("./data/changelog.json"), "版本更新日志");
+
+  const parsed = OL.parseSwManifestScript('/* auto */\nself.__FE_SW_MANIFEST__ = {"schemaVersion":2,"version":"v2","assetHashes":{"./styles.css":"111111111111"}};\n');
+  assert.equal(parsed.version, "v2");
+  assert.equal(parsed.assetHashes["./styles.css"], "111111111111");
+  assert.equal(OL.parseSwManifestScript("invalid script"), null);
+
+  const staticAssets = ["./", "./index.html", "./styles.css", "./assets/world_map.jpg"];
+  const dataAssets = ["./data/manifest.json", "./data/route.json", "./data/explore.json", "./data/skills.json"];
+  const prevHashes = {
+    "./": "h_idx",
+    "./index.html": "h_idx",
+    "./styles.css": "h_css",
+    "./assets/world_map.jpg": "h_map",
+    "./data/manifest.json": "h_man_1",
+    "./data/route.json": "h_route_1",
+    "./data/explore.json": "h_exp_1",
+    "./data/skills.json": "h_sk_1",
+  };
+  const sizes = {
+    "./": 4000,
+    "./index.html": 4000,
+    "./styles.css": 50000,
+    "./assets/world_map.jpg": 266000,
+    "./data/manifest.json": 1200,
+    "./data/route.json": 3700000,
+    "./data/explore.json": 1400000,
+    "./data/skills.json": 1300000,
+  };
+
+  // 1) 冷启动首次全量安装
+  const cold = OL.planIncrementalCacheSync({
+    prevHashes: {},
+    nextHashes: prevHashes,
+    assetSizes: sizes,
+    staticAssets,
+    dataAssets,
+    cachedStaticRels: [],
+    cachedDataRels: [],
+  });
+  assert.equal(cold.mode, "initial_full");
+  assert.equal(cold.fetchedCount, 8);
+  assert.equal(cold.reusedCount, 0);
+
+  // 2) 仅 route.json + manifest.json 发生更新：其余 6 个文件（含地图、explore、skills、CSS）全部原地复用
+  const nextHashes = {
+    ...prevHashes,
+    "./data/manifest.json": "h_man_2",
+    "./data/route.json": "h_route_2",
+  };
+  const inc = OL.planIncrementalCacheSync({
+    prevHashes,
+    nextHashes,
+    assetSizes: sizes,
+    staticAssets,
+    dataAssets,
+    cachedStaticRels: [...staticAssets, "./js/obsolete_old.js"],
+    cachedDataRels: [...dataAssets, "./data/obsolete_old.json"],
+  });
+  assert.equal(inc.mode, "incremental");
+  assert.deepEqual(inc.fetchStatic, []);
+  assert.deepEqual(inc.fetchData, ["./data/manifest.json", "./data/route.json"]);
+  assert.equal(inc.reusedCount, 6);
+  assert.deepEqual(inc.pruneStatic, ["./js/obsolete_old.js"]);
+  assert.deepEqual(inc.pruneData, ["./data/obsolete_old.json"]);
+  assert.deepEqual(inc.updatedDataModules.map(m => m.id), ["route"]);
+  assert.deepEqual(inc.reusedDataModules.map(m => m.id), ["explore", "skills"]);
+  assert.equal(inc.fetchedBytes, 3701200);
+  assert.equal(inc.reusedBytes, 4000 + 4000 + 50000 + 266000 + 1400000 + 1300000);
+  assert.match(inc.summaryText, /仅增量更新 2 个变更文件/);
+  assert.match(inc.summaryText, /路线规划/);
+  assert.match(inc.summaryText, /直接复用 6 个未变更本地缓存/);
+
+  // 3) 自愈：若某个未变更文件（如 world_map.jpg）被浏览器清理不在 Cache Storage 中，必须自动补拉
+  const healed = OL.planIncrementalCacheSync({
+    prevHashes: nextHashes,
+    nextHashes,
+    assetSizes: sizes,
+    staticAssets,
+    dataAssets,
+    cachedStaticRels: ["./", "./index.html", "./styles.css"],
+    cachedDataRels: dataAssets,
+  });
+  assert.deepEqual(healed.fetchStatic, ["./assets/world_map.jpg"]);
+  assert.deepEqual(healed.fetchData, []);
+
+  // 4) 完全无变更：0 个文件需重新下载
+  const upToDate = OL.planIncrementalCacheSync({
+    prevHashes: nextHashes,
+    nextHashes,
+    assetSizes: sizes,
+    staticAssets,
+    dataAssets,
+    cachedStaticRels: staticAssets,
+    cachedDataRels: dataAssets,
+  });
+  assert.equal(upToDate.mode, "up_to_date");
+  assert.equal(upToDate.fetchedCount, 0);
+  assert.equal(upToDate.reusedCount, 8);
+  assert.match(upToDate.summaryText, /0 个文件需重新下载/);
+
+  // 5) 强制全量重拉（forceAll: true）
+  const forced = OL.planIncrementalCacheSync({
+    prevHashes: nextHashes,
+    nextHashes,
+    assetSizes: sizes,
+    staticAssets,
+    dataAssets,
+    cachedStaticRels: staticAssets,
+    cachedDataRels: dataAssets,
+    forceAll: true,
+  });
+  assert.equal(forced.mode, "force_full");
+  assert.equal(forced.fetchedCount, 8);
+  assert.equal(forced.reusedCount, 0);
 });
 
 test("classifyRequest routes GitHub Pages subdirectory URLs accurately across navigate/data/static/font/passthrough", () => {

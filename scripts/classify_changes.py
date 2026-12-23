@@ -20,6 +20,10 @@ from pathlib import Path
 from typing import Iterable
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from modules.registry import COMPUTED_DATA_MODULES  # noqa: E402
 
 # 非路线纯数据文件 → 对应 build_site.py 模块名（无需触发 route 规划器与重型检查）
 NON_ROUTE_DATA_PREFIXES: tuple[tuple[str, str], ...] = (
@@ -95,7 +99,7 @@ def classify_paths(paths: Iterable[str]) -> dict[str, object]:
     if not clean:
         return {
             "category": "full",
-            "modules": ["affinity", "items", "explore", "classes", "skills", "route"],
+            "modules": list(COMPUTED_DATA_MODULES),
             "run_js_tests": True,
             "run_unit_tests": ["tests.test_modules", "tests.test_logic_integrity", "tests.test_two_stage_planner"],
             "run_route_checks": True,
@@ -143,7 +147,7 @@ def classify_paths(paths: Iterable[str]) -> dict[str, object]:
     if has_route_or_code:
         return {
             "category": "full",
-            "modules": ["affinity", "items", "explore", "classes", "skills", "route"],
+            "modules": list(COMPUTED_DATA_MODULES),
             "run_js_tests": True,
             "run_unit_tests": ["tests.test_modules", "tests.test_logic_integrity", "tests.test_two_stage_planner"],
             "run_route_checks": True,

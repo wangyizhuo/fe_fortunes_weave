@@ -44,7 +44,6 @@ _PER_CHAR_DICT_KEYS = (
     "levelFix",
     "extraAfter",
     "recordFix",
-    "replanFromShot",
     "keepAfterShot",
     "boost",
     "confident",
@@ -57,6 +56,24 @@ _PER_CHAR_DICT_KEYS = (
     "advClasses",
     "hiddenDone",
     "mount",
+)
+
+# 路由配置中以角色名列表存储的字段（仅记录 name in list 布尔值）
+_PER_CHAR_LIST_KEYS = (
+    "replanFromShot",
+    "confirmedNewBest",
+    "confirmedBaseline",
+    "p0",
+    "p2",
+)
+
+# 不影响任何单角色种子/路线数学结果的纯展示或全局统计字段
+_IGNORED_META_KEYS = (
+    "schemaVersion",
+    "description",
+    "shotKey",
+    "order",
+    "examPassInventory",
 )
 
 _FILE_HASH_MEMO: dict[str, str] = {}
@@ -84,19 +101,31 @@ def _load_json_memo(rel_path: str) -> Any:
     return _SHARED_JSON_MEMO[rel_path]
 
 
-def _char_config_slice(name: str) -> dict[str, Any]:
+def _char_config_slice(name: str, scope: str = "") -> dict[str, Any]:
     cfg = _load_json_memo("config/route_config.json") or {}
     out: dict[str, Any] = {}
     for k, v in cfg.items():
+        if k in _IGNORED_META_KEYS:
+            continue
+        if k == "advRolePlan" and scope != "plan45":
+            # advRolePlan 仅用于 plan45 Lv35→45 角色定位分析，不影响 Lv1→35 主规划器与其余脚本
+            continue
         if k in _PER_CHAR_DICT_KEYS and isinstance(v, dict):
             if name in v:
                 out[k] = v[name]
-        elif k in ("p0", "p2") and isinstance(v, list):
+        elif k in _PER_CHAR_LIST_KEYS and isinstance(v, list):
             out[k] = name in v
-        elif k == "order":
-            continue
-        elif k == "examPassInventory":
-            continue
+        elif k == "tiers" and isinstance(v, dict):
+            out[k] = {tk: (name in tv) for tk, tv in v.items() if isinstance(tv, list)}
+        elif k == "classes" and isinstance(v, dict):
+            cls_slice: dict[str, Any] = {}
+            for ck, cv in v.items():
+                if ck in ("advExtra", "advGroup") and isinstance(cv, dict):
+                    if name in cv:
+                        cls_slice[ck] = cv[name]
+                else:
+                    cls_slice[ck] = cv
+            out[k] = cls_slice
         else:
             out[k] = v
     return out
@@ -129,7 +158,7 @@ def char_cache_key(
     for cf in sorted(set(code_files) | set(SHARED_DATA_FILES)):
         h.update(f"{cf}:{_file_sha256(cf)}\0".encode("utf-8"))
     slice_obj = {
-        "cfg": _char_config_slice(name),
+        "cfg": _char_config_slice(name, scope=scope),
         "stats": _char_stats_slice(name),
         "backup": _char_backup_slice(name),
         "extra": extra_inputs,

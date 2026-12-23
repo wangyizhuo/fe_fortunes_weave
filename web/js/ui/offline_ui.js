@@ -13,6 +13,8 @@
     const getChangelog = typeof o.getChangelog === "function" ? o.getChangelog : () => null;
     const refreshRemoteMeta = typeof o.refreshRemoteMeta === "function" ? o.refreshRemoteMeta : async () => null;
     const onStateChange = typeof o.onStateChange === "function" ? o.onStateChange : () => {};
+    const onJumpToSyncItem = typeof o.onJumpToSyncItem === "function" ? o.onJumpToSyncItem : () => {};
+    const onModulesUpdated = typeof o.onModulesUpdated === "function" ? o.onModulesUpdated : async () => {};
     const getSyncContext = typeof o.getSyncContext === "function" ? o.getSyncContext : () => null;
     const btn = document.getElementById("offlineBtn");
     const labelEl = document.getElementById("offlineLabel");
@@ -42,10 +44,13 @@
       refreshing: false,
       version: "",
       builtAt: "",
+      lastSync: null,
       storageUsage: null,
       feedback: "",
       syncFeedback: "",
       syncFeedbackWarn: false,
+      confirmRevertId: "",
+      confirmClearAll: false,
       importOpen: false,
       importDraft: "",
       previewOpen: false,
@@ -207,6 +212,10 @@
       const headline = CL.formatUpdateHeadline(diff, m);
       const items = (diff.entries || []).slice(0, 5);
       const extraCount = Math.max(0, (diff.entries || []).length - items.length);
+      const syncSumTxt = (notice.cacheSync && notice.cacheSync.summaryText) || (st.lastSync && st.lastSync.summaryText) || "";
+      const cacheNoteHtml = syncSumTxt
+        ? `<p class="upd-banner-cache">📦 <b>本地缓存增量更新：</b>${U.esc(syncSumTxt)}</p>`
+        : "";
       const listHtml = items.length
         ? `<ul class="upd-banner-list">${items.map(e => `<li><code>v${U.esc(e.version)}</code> <span class="hint">${U.esc(e.date || "")}</span> <span class="cat-pill">${U.esc(e.category || "更新")}</span> ${U.esc(e.title || "")}</li>`).join("")}${extraCount > 0 || diff.isTruncated ? `<li class="hint">… 还有更多历史变化，点击「查看完整更新日志」浏览全部。</li>` : ""}</ul>`
         : "";
@@ -222,6 +231,7 @@
             <button type="button" class="btn ghost" data-upd-dismiss>知道了</button>
           </div>
         </div>
+        ${cacheNoteHtml}
         ${listHtml}`;
     }
 
@@ -253,6 +263,7 @@
           diff,
           trigger: trig,
           triggerLabel: CL.TRIGGER_LABELS[trig] || "点击「立即切换新版」",
+          cacheSync: st.lastSync || null,
           at: new Date().toISOString(),
         };
         st.bannerDismissed = false;
@@ -279,6 +290,7 @@
           diff,
           trigger: "auto_reload",
           triggerLabel: CL.TRIGGER_LABELS.auto_reload,
+          cacheSync: st.lastSync || null,
           at: new Date().toISOString(),
         };
         st.bannerDismissed = false;
@@ -367,6 +379,59 @@
       renderUi();
     }
 
+    function renderSafetyInspector(summary) {
+      const items = Array.isArray(summary.pendingItems) ? summary.pendingItems : [];
+      if (!items.length) {
+        return `<div class="sync-safety-clean" id="syncSafetyPanel" data-sync-safety="clean">
+          🛡 <b>安全盘：</b>当前本机 <b>0</b> 项待同步改动（已被线上快照吸收的勾选会自动对齐清理），所有状态与线上最新快照完全一致。
+        </div>`;
+      }
+
+      const rowsHtml = items.map((it, idx) => {
+        const isConfirming = st.confirmRevertId === it.id;
+        const revUi = isConfirming
+          ? `<span class="sync-inline-cfm">
+              <button type="button" class="btn pri sync-mini-btn" data-sync-revert-ok="${idx}">✓ 确认撤销</button>
+              <button type="button" class="btn ghost sync-mini-btn" data-sync-revert-cancel>取消</button>
+            </span>`
+          : `<button type="button" class="btn ghost sync-mini-btn" data-sync-revert-ask="${U.esc(it.id)}" title="仅撤销这一项本地改动">↩ 撤销</button>`;
+        return `<li class="sync-item-row" data-sync-item="${U.esc(it.id)}">
+          <div class="sync-item-main">
+            <span class="sync-item-badge">${U.esc(it.badge)}</span>
+            <b class="sync-item-title">${U.esc(it.title)}</b>
+            <span class="sync-item-det">${U.esc(it.detail)}</span>
+          </div>
+          <div class="sync-item-acts">
+            <button type="button" class="btn sync-mini-btn" data-sync-jump="${idx}" title="直接跳转到该改动所在页面与位置">🎯 定位</button>
+            ${revUi}
+          </div>
+        </li>`;
+      }).join("");
+
+      const clearFootHtml = st.confirmClearAll
+        ? `<div class="sync-clear-confirm" data-sync-clear-box>
+            <p>⚠️ 确认清空本机全部 <b>${items.length}</b> 项待同步记录，并恢复为线上最新快照？（如需备份可先点「先导出备份 JSON」）</p>
+            <div class="offline-panel-acts">
+              <button type="button" class="btn pri" data-sync-clear-all-ok>✓ 确认安全清空 (${items.length})</button>
+              <button type="button" class="btn" data-sync-export-json>💾 先导出备份 JSON</button>
+              <button type="button" class="btn ghost" data-sync-clear-all-cancel>取消</button>
+            </div>
+          </div>`
+        : `<div class="sync-safety-foot">
+            <span class="hint">找不到「待同步」在哪里？点右侧 <b>🎯 定位</b> 一键跳到对应页面位置并高亮；误点勾选点 <b>↩ 撤销</b> 即可单条还原。</span>
+            <button type="button" class="btn ghost sync-danger-btn" data-sync-clear-all-ask>🛡 安全清空全部 (${items.length})</button>
+          </div>`;
+
+      return `<div class="sync-safety-box" id="syncSafetyPanel" data-sync-safety="active">
+        <div class="sync-safety-hd">
+          <b>🛡 待同步明细与安全盘（共 ${items.length} 项）</b>
+          <span class="hint">逐条定位 · 单条安全撤销</span>
+        </div>
+        <ul class="sync-item-list">${rowsHtml}</ul>
+        ${clearFootHtml}
+      </div>`;
+    }
+
     function renderSyncSection(syncData) {
       if (!syncData) return "";
       const { ctx, summary } = syncData;
@@ -395,6 +460,7 @@
         </div>
         <p class="offline-panel-txt">断网时你在页面勾选升级/考试、展开步骤改选转职、修改角色属性/职业、离线观星反推种子或标记采集点，都会实时保存在本机并立刻重算路线；联网后一键复制同步包发给 AI，或导出 JSON 在手机/电脑间互传。</p>
         ${pills.length ? `<div class="sync-pills">${pills.join("")}</div>` : ""}
+        ${renderSafetyInspector(summary)}
         ${st.syncFeedback ? `<p class="offline-panel-fb${st.syncFeedbackWarn ? " warn" : ""}">${U.esc(st.syncFeedback)}</p>` : ""}
         <div class="offline-panel-acts">
           <button type="button" class="btn pri" data-sync-copy-md>📋 复制全部离线改动给 AI 同步${summary.hasChanges ? ` (${summary.totalCount})` : ""}</button>
@@ -443,7 +509,7 @@
       renderVersionPill();
 
       btn.className = "offline-pill " + info.tone;
-      btn.title = pendingCount > 0 ? `${info.title} · 本机有 ${pendingCount} 项离线改动待同步` : info.title;
+      btn.title = pendingCount > 0 ? `${info.title} · 本机有 ${pendingCount} 项离线改动待同步（点击打开安全盘定位或撤销）` : info.title;
       btn.setAttribute("aria-expanded", st.panelOpen ? "true" : "false");
       labelEl.textContent = pendingCount > 0 ? `${info.label} · 待同步 ${pendingCount}` : info.label;
 
@@ -478,6 +544,9 @@
         metaParts.push(`已缓存 ${st.cachedCount}${st.totalCount ? "/" + st.totalCount : ""} 个文件${U.esc(usageTxt)}`);
       }
       const latestTitle = (manifest && manifest.latestTitle) || "";
+      const syncSummaryLine = st.lastSync && st.lastSync.summaryText
+        ? `<br><span>📦 增量缓存策略：${U.esc(st.lastSync.summaryText)}</span>`
+        : `<br><span>📦 增量缓存策略：按单文件 SHA-256 指纹差量更新，未变更本地缓存直接复用</span>`;
 
       const installSection = installInfo.mode === "prompt"
         ? `<button type="button" class="btn pri" data-offline-install>⬇ 安装到桌面 / 主屏幕</button>`
@@ -493,11 +562,12 @@
           <button type="button" class="btn ghost offline-close-btn" data-offline-close>收起</button>
         </div>
         <p class="offline-panel-txt">${U.esc(info.detail)}</p>
-        ${metaParts.length ? `<p class="offline-panel-meta">${metaParts.join(" ｜ ")}${latestTitle ? `<br><span>最新更新：${U.esc(latestTitle)}</span>` : ""}</p>` : ""}
+        ${metaParts.length ? `<p class="offline-panel-meta">${metaParts.join(" ｜ ")}${latestTitle ? `<br><span>最新更新：${U.esc(latestTitle)}</span>` : ""}${syncSummaryLine}</p>` : ""}
         ${st.feedback ? `<p class="offline-panel-fb">${U.esc(st.feedback)}</p>` : ""}
         <div class="offline-panel-acts">
           ${st.hasUpdate ? `<button type="button" class="btn pri" data-offline-apply-update>${U.esc(applyLabel)}</button>` : ""}
-          ${st.supported ? `<button type="button" class="btn" data-offline-refresh${refreshDisabled ? " disabled" : ""}>${st.refreshing ? "正在刷新缓存…" : "↻ 立即更新离线缓存"}</button>` : ""}
+          ${st.supported ? `<button type="button" class="btn" data-offline-refresh${refreshDisabled ? " disabled" : ""}>${st.refreshing ? "正在增量校验缓存…" : "↻ 立即更新离线缓存"}</button>` : ""}
+          ${st.supported ? `<button type="button" class="btn ghost" data-offline-force-full${refreshDisabled ? " disabled" : ""} title="忽略本地指纹强制重拉全部静态与数据文件">全量重拉</button>` : ""}
           <a href="#changelog" class="btn ghost" data-offline-goto-changelog>📜 版本更新日志 (${U.esc(curLbl)})</a>
           ${installSection}
         </div>
@@ -510,6 +580,7 @@
         const res = await sendSwMessage(waitingWorker, { type: "GET_STATUS" }, 3000);
         if (res && res.version) {
           st.waitingVersion = String(res.version);
+          if (res.lastSync) st.lastSync = res.lastSync;
           return st.waitingVersion;
         }
       } catch (_) {}
@@ -536,6 +607,7 @@
           st.cachedCount = Number(res.cachedCount || 0);
           st.totalCount = Number(res.totalCount || 0);
           st.cacheReady = Boolean(res.ready || st.cachedCount > 0);
+          if (res.lastSync) st.lastSync = res.lastSync;
           st.error = "";
         }
         if (st.registration && st.registration.waiting) {
@@ -546,6 +618,9 @@
       }
       if (!st.versionReconciled) {
         reconcileVersionNotice();
+      } else if (st.lastNotice && !st.lastNotice.cacheSync && st.lastSync) {
+        st.lastNotice.cacheSync = st.lastSync;
+        if (!st.bannerDismissed) renderUpdateBanner();
       }
       await refreshStorageEstimate();
       renderUi();
@@ -564,7 +639,7 @@
       if (reg && reg.waiting) {
         const CL = getCL();
         const targetLbl = st.waitingVersion && CL ? CL.formatVersionLabel(st.waitingVersion) : "新版本";
-        st.feedback = `正在切换到 ${targetLbl}…`;
+        st.feedback = `正在切换到 ${targetLbl}（仅增量激活变更缓存，未变更本地文件直接保留）…`;
         renderUi();
         reg.waiting.postMessage({ type: "SKIP_WAITING" });
       } else {
@@ -572,7 +647,7 @@
       }
     }
 
-    async function forceRefreshCache() {
+    async function forceRefreshCache(forceAll) {
       if (!st.online || st.refreshing) return;
       const CL = getCL();
       const beforeManifest = getManifest();
@@ -584,7 +659,7 @@
       renderUi();
       onStateChange();
       try {
-        if (st.supported && st.registration) {
+        if (st.supported && st.registration && !forceAll) {
           await st.registration.update().catch(() => {});
           if (st.registration.waiting) {
             st.hasUpdate = true;
@@ -599,25 +674,33 @@
             const fromLbl = CL ? CL.formatVersionLabel(beforeShort || beforeSw) : beforeShort;
             const toLbl = CL ? CL.formatVersionLabel(targetRaw) : targetRaw;
             const titleHint = (diff && diff.latestEntry && diff.latestEntry.title) || (afterM && afterM.latestTitle) || "";
+            const incHint = st.lastSync && st.lastSync.summaryText ? ` ｜ ${st.lastSync.summaryText}` : "";
             st.refreshing = false;
-            st.feedback = `发现新版本：${fromLbl} → ${toLbl}${titleHint ? `（${titleHint}）` : ""}，点击「立即切换新版」生效！`;
+            st.feedback = `发现新版本：${fromLbl} → ${toLbl}${titleHint ? `（${titleHint}）` : ""}${incHint}，点击「立即切换新版」生效！`;
             renderUi();
             onStateChange();
             return;
           }
         }
+        let swSyncRes = null;
         const worker = st.supported
           ? (navigator.serviceWorker.controller || (st.registration && st.registration.active))
           : null;
         if (worker) {
-          const res = await sendSwMessage(worker, { type: "REFRESH_CACHE" }, 20000);
+          const res = await sendSwMessage(worker, { type: "REFRESH_CACHE", forceAll: Boolean(forceAll) }, 20000);
+          swSyncRes = res;
           st.version = res.version || st.version;
           st.builtAt = res.builtAt || st.builtAt;
           st.cachedCount = Number(res.cachedCount || st.cachedCount);
           st.totalCount = Number(res.totalCount || st.totalCount);
           st.cacheReady = Boolean(res.ready || st.cachedCount > 0);
+          if (res.lastSync) st.lastSync = res.lastSync;
+          else if (res.summaryText) st.lastSync = res;
         }
         const refreshed = await refreshRemoteMeta().catch(() => null);
+        if (swSyncRes && Array.isArray(swSyncRes.updatedDataRels) && swSyncRes.updatedDataRels.length) {
+          await onModulesUpdated(swSyncRes.updatedDataRels).catch(() => {});
+        }
         const afterM = (refreshed && refreshed.manifest) || getManifest() || beforeManifest;
         const afterShort = CL
           ? (CL.normalizeVersionId((afterM && afterM.version) || st.version || "") || getCurrentShortVersion())
@@ -626,19 +709,24 @@
         const afterBuiltAt = (afterM && afterM.builtAt) || st.builtAt || "";
         const entries = getChangelogEntries();
         const latestTitle = (afterM && afterM.latestTitle) || (entries[0] && entries[0].title) || "";
+        const incSummary = (swSyncRes && swSyncRes.summaryText) || (st.lastSync && st.lastSync.summaryText) || "";
 
         const useSw = Boolean(beforeSw && afterSw && CL && CL.normalizeVersionId(beforeSw) === CL.normalizeVersionId(afterSw));
         const fromRaw = useSw ? beforeSw : (beforeShort || beforeSw);
         const toRaw = useSw ? afterSw : (afterShort || afterSw);
         const diff = CL ? CL.computeVersionDiff(entries, fromRaw, toRaw) : null;
         if (diff) {
-          recordHistory(diff, "manual_refresh", latestTitle);
+          const histTitle = incSummary
+            ? `${latestTitle ? latestTitle + " ｜ " : ""}${incSummary}`
+            : latestTitle;
+          recordHistory(diff, "manual_refresh", histTitle);
           writeLastSeen(afterShort, afterSw, afterBuiltAt);
           if (diff.status === "updated" || diff.status === "content_refreshed") {
             st.lastNotice = {
               diff,
               trigger: "manual_refresh",
               triggerLabel: CL.TRIGGER_LABELS.manual_refresh,
+              cacheSync: st.lastSync || null,
               at: new Date().toISOString(),
             };
             st.bannerDismissed = false;
@@ -646,10 +734,12 @@
           }
           const headTxt = CL.formatUpdateHeadline(diff, afterM);
           const builtHint = afterBuiltAt ? ` · 构建于 ${afterBuiltAt}` : "";
-          const filesHint = st.cachedCount > 0 ? `（已校验 ${st.cachedCount} 个离线文件）` : "";
+          const filesHint = incSummary
+            ? ` ｜ ${incSummary}`
+            : (st.cachedCount > 0 ? `（已校验 ${st.cachedCount} 个离线文件）` : "");
           st.feedback = `${headTxt}${builtHint}${filesHint}`;
         } else {
-          st.feedback = `已更新全部离线缓存（${st.cachedCount} 个文件），当前版本 ${afterShort || "最新"}。`;
+          st.feedback = incSummary || `已校验离线缓存（${st.cachedCount} 个文件），当前版本 ${afterShort || "最新"}。`;
         }
       } catch (err) {
         st.error = err && err.message ? err.message : String(err);
@@ -794,11 +884,80 @@
         return;
       }
       if (e.target.closest("[data-offline-refresh]")) {
-        await forceRefreshCache();
+        await forceRefreshCache(false);
+        return;
+      }
+      if (e.target.closest("[data-offline-force-full]")) {
+        await forceRefreshCache(true);
         return;
       }
       if (e.target.closest("[data-offline-install]")) {
         await triggerInstall();
+        return;
+      }
+      const jumpBtn = e.target.closest("[data-sync-jump]");
+      if (jumpBtn) {
+        const syncData = computeSyncSummary();
+        const idx = Number(jumpBtn.dataset.syncJump);
+        const item = syncData && syncData.summary && Array.isArray(syncData.summary.pendingItems)
+          ? syncData.summary.pendingItems[idx]
+          : null;
+        if (item && item.jump) {
+          st.panelOpen = false;
+          renderUi();
+          onJumpToSyncItem(item.jump);
+        }
+        return;
+      }
+      const revAsk = e.target.closest("[data-sync-revert-ask]");
+      if (revAsk) {
+        st.confirmRevertId = revAsk.dataset.syncRevertAsk || "";
+        st.confirmClearAll = false;
+        renderUi();
+        return;
+      }
+      if (e.target.closest("[data-sync-revert-cancel]")) {
+        st.confirmRevertId = "";
+        renderUi();
+        return;
+      }
+      const revOk = e.target.closest("[data-sync-revert-ok]");
+      if (revOk) {
+        const syncData = computeSyncSummary();
+        const idx = Number(revOk.dataset.syncRevertOk);
+        const item = syncData && syncData.summary && Array.isArray(syncData.summary.pendingItems)
+          ? syncData.summary.pendingItems[idx]
+          : null;
+        st.confirmRevertId = "";
+        if (item && item.revert && syncData.ctx && syncData.ctx.store && syncData.ctx.store.revertSyncItem) {
+          syncData.ctx.store.revertSyncItem(item.revert);
+          st.syncFeedback = `✓ 已安全撤销「${item.title}」，待同步计数已实时更新。`;
+          st.syncFeedbackWarn = false;
+        }
+        renderUi();
+        return;
+      }
+      if (e.target.closest("[data-sync-clear-all-ask]")) {
+        st.confirmClearAll = true;
+        st.confirmRevertId = "";
+        renderUi();
+        return;
+      }
+      if (e.target.closest("[data-sync-clear-all-cancel]")) {
+        st.confirmClearAll = false;
+        renderUi();
+        return;
+      }
+      if (e.target.closest("[data-sync-clear-all-ok]")) {
+        const syncData = computeSyncSummary();
+        st.confirmClearAll = false;
+        st.confirmRevertId = "";
+        if (syncData && syncData.ctx && syncData.ctx.store && syncData.ctx.store.clearAllOfflineChanges) {
+          syncData.ctx.store.clearAllOfflineChanges();
+          st.syncFeedback = "✓ 已安全清空全部本机待同步记录，页面已恢复为线上最新快照状态。";
+          st.syncFeedbackWarn = false;
+        }
+        renderUi();
         return;
       }
       if (e.target.closest("[data-sync-copy-md]")) {
@@ -942,6 +1101,7 @@
         refreshing: st.refreshing,
         version: st.version,
         builtAt: st.builtAt,
+        lastSync: st.lastSync,
         feedback: st.feedback,
         error: st.error,
       };

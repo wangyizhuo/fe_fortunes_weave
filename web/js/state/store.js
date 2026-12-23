@@ -467,11 +467,82 @@
       onRender();
     }
 
+    function reconcileAuxState(routeData, exploreData) {
+      const SL = root.FE && root.FE.syncLogic;
+      if (!SL || !SL.reconcileAuxiliaryLocalState) return false;
+      const res = SL.reconcileAuxiliaryLocalState(state, routeData, exploreData);
+      if (!res.changed) return false;
+      state.chapterDone = res.chapterDone;
+      state.questDone = res.questDone;
+      state.exploreVisited = res.exploreVisited;
+      state.routePicks = res.routePicks;
+      state.stargazeSaved = res.stargazeSaved;
+      if (!state.db) saveLocal();
+      return true;
+    }
+
+    function revertSyncItem(revertSpec) {
+      const SL = root.FE && root.FE.syncLogic;
+      if (!SL || !SL.revertPendingSyncItem || !revertSpec) return false;
+      const res = SL.revertPendingSyncItem(state, revertSpec);
+      if (!res.changed) return false;
+      const ns = res.nextState;
+      state.prog = ns.prog || {};
+      state.info = ns.info || {};
+      state.routePicks = ns.routePicks || {};
+      state.planComments = Array.isArray(ns.planComments) ? ns.planComments : [];
+      state.exploreVisited = ns.exploreVisited || {};
+      state.chapterDone = ns.chapterDone || {};
+      state.questDone = ns.questDone || {};
+      state.stargazeSaved = ns.stargazeSaved || {};
+
+      if (state.db) {
+        if (revertSpec.kind === "prog_field" && revertSpec.progKey) {
+          const entry = state.prog[revertSpec.progKey];
+          queue("progress/" + revertSpec.progKey, entry ? { ...entry, at: new Date().toISOString() } : null);
+        } else if (revertSpec.kind === "info" && revertSpec.slug) {
+          queue("chars/" + revertSpec.slug, null);
+        } else if (revertSpec.kind === "route_pick" && revertSpec.charName) {
+          queue("routePicks/" + U.slug({ name: revertSpec.charName }), null);
+        } else if (revertSpec.kind === "comment" && revertSpec.commentId) {
+          queue("planComments/" + revertSpec.commentId, null);
+        }
+      }
+      saveLocal();
+      onRender();
+      return true;
+    }
+
+    function clearAllOfflineChanges() {
+      const progKeys = Object.keys(state.prog || {});
+      const infoKeys = Object.keys(state.info || {});
+      const pickNames = Object.keys(state.routePicks || {});
+      const cmtIds = (state.planComments || []).map(c => c && c.id).filter(Boolean);
+      state.prog = {};
+      state.info = {};
+      state.routePicks = {};
+      state.routePickDrafts = {};
+      state.planComments = [];
+      state.exploreVisited = {};
+      state.chapterDone = {};
+      state.questDone = {};
+      state.stargazeSaved = {};
+      if (state.db) {
+        for (const k of progKeys) queue("progress/" + k, null);
+        for (const k of infoKeys) queue("chars/" + k, null);
+        for (const n of pickNames) queue("routePicks/" + U.slug({ name: n }), null);
+        for (const id of cmtIds) queue("planComments/" + id, null);
+      }
+      saveLocal();
+      onRender();
+    }
+
     return {
-      state, loadLocal, reconcileSnapshot, loadFocus, setFocus, setProg, setCharInfo,
+      state, loadLocal, reconcileSnapshot, reconcileAuxState, loadFocus, setFocus, setProg, setCharInfo,
       setRoutePick, clearRoutePick, resetAllRoutePicks,
       addPlanComment, updatePlanComment, toggleResolvePlanComment, deletePlanComment, clearAllPlanComments,
-      setExploreVisited, setChapterDone, setQuestDone, saveStargaze, deleteStargaze, importBackupState,
+      setExploreVisited, setChapterDone, setQuestDone, saveStargaze, deleteStargaze,
+      revertSyncItem, clearAllOfflineChanges, importBackupState,
       initSync, syncSheet,
     };
   }

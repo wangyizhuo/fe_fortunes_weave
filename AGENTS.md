@@ -4,30 +4,35 @@
 
 ---
 
-## 1. 三大功能模块边界（严禁混写）
+## 1. 全站 7+1 模块边界与单一权威注册表（严禁混写）
 
-仓库按功能清晰划分为三个独立业务模块，前后端一一对应：
+仓库围绕 **1. 可用性（Usability）**、**2. 速度（Speed）**、**3. 可扩展性（Extensibility）** 划分为 **7 个前端独立数据模块 + 1 个本机结构化 SQLite 数据库**，统一在 [`modules/registry.py`](modules/registry.py) 单点注册（新增模块只需在 `modules/registry.py` 注册一次，`build_site.py`、`scripts/classify_changes.py`、`out/sw-assets.js` 与 `checks.py` `A1`/`A3`/`A4` 自动同步）：
 
 | 功能模块 | 纯配置 / 原始数据 | Python 纯业务逻辑 | 独立构建产物 | 前端纯核心逻辑（零 DOM） | 前端视图渲染 |
 |---|---|---|---|---|---|
-| **友好度培养** | `meals/meal_config.json`, `meals/diet_tab.json` | `modules/affinity/` | `out/data/affinity.json` | `web/js/core/affinity_logic.js` | `web/js/views/affinity_view.js` |
-| **道具 / 材料采集** | `config/items_config.json`, `dietrich/shops-src/weapons.tsv` | `modules/items/` | `out/data/items.json` | `web/js/core/items_logic.js` | `web/js/views/items_view.js` |
-| **路线规划** | `config/route_config.json`, `levelup/rng/*.json`, `levelup/观星凹点模拟备份-导入.json` | `modules/route/`, `levelup/rng/{fe_growth,planner,run_plans}.py` | `out/data/route.json` | `web/js/core/route_logic.js` | `web/js/views/route_views.js` |
+| **友好度培养** (`affinity`) | `meals/meal_config.json`, `meals/diet_tab.json` | `modules/affinity/` | `out/data/affinity.json` | `web/js/core/affinity_logic.js` | `web/js/views/affinity_view.js` |
+| **道具 / 材料采集** (`items`) | `config/items_config.json`, `config/weapon_tier_ref.json`, `dietrich/shops-src/` | `modules/items/` | `out/data/items.json` | `web/js/core/items_logic.js` | `web/js/views/items_view.js` |
+| **探索与章节规划** (`explore`) | `config/explore_config.json`, `config/chapter_plan.json`, `config/sidequests_data.json` | `modules/explore/` | `out/data/explore.json` | `web/js/core/{explore,chapter,quests,place_links}_logic.js` | `web/js/views/{explore,chapter,quests}_view.js` |
+| **职业图鉴** (`classes`) | `levelup/rng/fw_{classes,skills,weapons,mounts}.json` | `modules/classes/` | `out/data/classes.json` | `web/js/core/classes_logic.js` | `web/js/views/classes_view.js` |
+| **技能与角色图鉴** (`skills`) | `config/skills_config.json`, `config/fireemblem_top_recruitment.json`, `config/character_tiers.json` | `modules/skills/` | `out/data/skills.json` | `web/js/core/skills_logic.js` | `web/js/views/{skills,chars}_view.js` |
+| **路线规划与观星** (`route`) | `config/route_config.json`, `config/growth_audit_config.json`, `levelup/rng/*.json` | `modules/route/`, `levelup/rng/{fe_growth,planner,run_plans,plan45}.py` | `out/data/route.json` | `web/js/core/{route,audit,stargaze}_logic.js` | `web/js/views/{route_views,audit_view,stargaze_view}.js` |
+| **版本更新日志** (`changelog`) | `levelup/rng/decisions.json`, Git 提交历史, 模块指纹 | `modules/changelog/` | `out/data/changelog.json` | `web/js/core/changelog_logic.js` | `web/js/views/changelog_view.js` |
+| **本机结构化库** (`db`) | `config/metadata/**` + 上述全部结构化配置 | `modules/db/build_db.py`, `scripts/query_db.py` | `out/data/fefw.db`（仅本机 CLI，禁止打入 SW 缓存） | — | — |
 
 ---
 
-## 2. 八条不可违反的工程铁律
+## 2. 十三条不可违反的工程铁律
 
 1. **数据与逻辑分离**：
    - 角色优先级、已有/必考/排除职业、特批训练、跳过条件、商店翻译、以物易物配置等**必须写在 `config/*.json` 或 `meals/meal_config.json`**，禁止把配置表硬编码回 `.py` 文件。
    - 已有职业必须以 `config/route_config.json`（`owned`）为**唯一数据源**，禁止在视图层或导出脚本中打 `CUR_CLASS_EXTRA` 类补丁。
 2. **网页生成逻辑与数据分离**：
-   - `build_site.py --data-only` 只负责生成 `out/data/*.json`（及 `file://` 回退用 `out/data/bundle_data.js`）。
-   - `build_site.py --web-only` 只负责拷贝纯静态前端 `web/` 到 `out/`，**不得依赖任何 Python 规划算法**。
+   - `build_site.py --data-only` 只负责生成 `out/data/*.json`（含带逐模块 SHA-256 `hash` 与 `bytes` 的 `manifest.json`，及 `file://` 回退用 `out/data/bundle_data.js`）。
+   - `build_site.py --web-only` 只负责拷贝纯静态前端 `web/` 到 `out/` 并生成 `out/sw-assets.js`，**不得依赖任何 Python 规划算法**。
    - `web/index.html` 必须是标准 HTML5（含 `<!DOCTYPE html>`、`<meta charset="utf-8">`、`<meta name="viewport">`），**禁止把 JSON 数据内联进 HTML**（禁止 `/*ROUTE_DATA*/` 占位符）。
-3. **核心逻辑脱离 HTML/DOM，且必须可单元测试**：
-   - 前端计算逻辑（步进推演 `walk`、体格加分 `remain`、过滤、反查、表格导出等）必须放在 `web/js/core/*.js`，**严禁出现 `document.`、`localStorage`、`innerHTML`、`addEventListener`**（由 `checks.py` 的 `A2` 强制拦截）。
-   - 每个 `web/js/core/*.js` 文件都必须使用 UMD 导出，并在 `web/tests/*.test.js` 中配有 Node.js 单元测试。
+3. **核心逻辑脱离 HTML/DOM，且必须 1:1 可单元测试**：
+   - 前端计算逻辑（步进推演 `walk`、体格加分 `remain`、离线增量缓存规划 `planIncrementalCacheSync`、快照消解 `reconcileAuxiliaryLocalState`、过滤、反查等）必须放在 `web/js/core/*.js`，**严禁出现 `document.`、`localStorage`、`innerHTML`、`addEventListener`**（由 `checks.py` 的 `A2` 强制拦截）。
+   - 每个 `web/js/core/*_logic.js` 文件都必须使用 UMD 导出，并在 `web/tests/*_logic.test.js` 中配有 1:1 的 Node.js 单元测试（`A2` 自动校验配对）。
 4. **前端文案由数据驱动，禁止硬编码会过时的规则**：
    - 优先级名单、截图快照标识、名声等级、跳过规则说明等，必须从 `route.json` 的 `rulesMeta` 动态读取渲染，禁止在 HTML/JS 中手写诸如 `11-05 截图`、`法毕欧在 P0`、`不再要求中级` 等易过时文字。
 5. **保持净值与成功率判定口径唯一**：
@@ -62,6 +67,12 @@
    - **分层并行验证，严禁调试期全量串行重跑**：改完单点/修单测先用 `python3 scripts/fast_verify.py --fast`（<10s）或 `--e2e <域关键词>`（~8~15s）快速闭环，收尾再用 `python3 scripts/fast_verify.py --all --workers 2` 并发跑完全套验证，绝不在迭代排错期连续重跑 80s 串行 `unittest discover`。
    - **零 `sleep` 轮询空转**：后台长任务一律依赖系统 reactive wakeup 或并行处理其他独立步骤，严禁反复 `sleep 9` 空等；推送后仅做一次简洁非阻塞状态确认。
    - **每次执行完毕必附耗时分布与优化分析**：每轮非平凡任务收尾时，用 `scripts/turn_timer.py --record` 记录本轮步骤耗时（自动检测普通问答是否违规触发外网查询）并向用户输出 **「⏱ 本次执行耗时分布与分析」**。
+12. **离线增量缓存（单文件 SHA-256 差量复用）、快照自动消解与待同步安全盘铁律（可用性 & 速度，由 `checks.py A4` 与 PWA E2E 强制守卫）**：
+   - **离线缓存严禁整库推倒重拉**：Service Worker 必须使用持久共享的 v2 缓存桶（`fe-fw-static-v2`、`fe-fw-data-v2`、`fe-fw-meta-v2`、`fe-fw-fonts-v1`），以 `out/sw-assets.js` 中逐文件 `assetHashes`（SHA-256）与 `out/data/manifest.json` 中逐模块 `hash` 为依据做**单文件增量更新**（`offline_logic.planIncrementalCacheSync`）。每次版本更新只下载哈希变更或本地缺失的文件，100% 原地复用未变更的本地缓存（如未改动的 `route.json`、`explore.json`、`skills.json`、`world_map.jpg` 及 JS/CSS），禁止把 `bundle_data.js`、`fefw.db`、`page_data.json` 等非 HTTP 重型产物塞入 SW 预缓存清单，并在 `#offlinePanel`、`#updateBanner` 与 `#changelog` 中明确告知用户本次更新了哪些数据模块、复用了多少本地缓存文件。
+   - **伪待同步自动消解与「🛡 待同步明细与安全盘」**：任何新增或既有的本地离线状态（`prog`、`info`、`chapterDone`、`questDone`、`exploreVisited`、`routePicks`、`stargazeSaved`、`planComments`）必须接入 `sync_logic.reconcileAuxiliaryLocalState`（当本地勾选已被线上最新快照 `defaultDone` / 等级推进吸收时自动静默清理，杜绝找不到来源的幽灵「待同步 N」），并同步接入 `#syncSafetyPanel`（`buildPendingSyncItems` / `revertPendingSyncItem`），确保每一条待同步项在离线面板中都有清晰可读标题、一键 `🎯 定位` 跳转高亮与两步防误触的 `↩ 撤销` / `🛡 安全清空全部` 能力。
+13. **可扩展性单点注册与单角色缓存切片隔离铁律（可扩展性 & 速度，由 `checks.py A1/A3/A4` 守卫）**：
+   - **新增业务模块单点注册**：新增任何前端独立数据模块或顶层 JSON 配置，必须首先在 `modules/registry.py`（`COMPUTED_DATA_MODULE_SPECS` / `REQUIRED_CONFIG_JSONS`）注册，禁止在 `build_site.py`、`scripts/classify_changes.py`、`checks.py` 中分散手写第二份模块列表。
+   - **单角色规划缓存精准切片**：在 `config/route_config.json` 新增任何字段时，必须在 `levelup/rng/rng_cache.py` 明确归入 `_PER_CHAR_DICT_KEYS`、`_PER_CHAR_LIST_KEYS`、`_IGNORE_GLOBAL_KEYS`（仅展示元数据如 `shotKey`）或特定 `scope`（如仅 `plan45` 消费 `advRolePlan`），确保修改单个角色或更新 `shotKey` 时绝不连带击穿其余 10 名未改动角色的规划缓存。
 
 ---
 

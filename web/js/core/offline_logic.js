@@ -6,11 +6,24 @@
   root.FE.offlineLogic = api;
 })(typeof globalThis !== "undefined" ? globalThis : (typeof self !== "undefined" ? self : window), function () {
   const CACHE_PREFIX = "fe-fw-";
+  const STATIC_CACHE_NAME = "fe-fw-static-v2";
+  const DATA_CACHE_NAME = "fe-fw-data-v2";
+  const META_CACHE_NAME = "fe-fw-meta-v2";
   const FONT_CACHE_NAME = "fe-fw-fonts-v1";
   const FONT_ORIGINS = new Set([
     "https://fonts.googleapis.com",
     "https://fonts.gstatic.com",
   ]);
+  const DATA_MODULE_LABELS = {
+    route: "路线规划",
+    explore: "探索与章节规划",
+    items: "道具与材料采集",
+    affinity: "友好度培养",
+    classes: "职业图鉴",
+    skills: "技能与角色图鉴",
+    changelog: "版本更新日志",
+    manifest: "版本清单",
+  };
   const DEFAULT_STATIC_ASSETS = [
     "./",
     "./index.html",
@@ -41,12 +54,17 @@
     return clean || "dev";
   }
 
+  /**
+   * 持久共享的 v2 缓存桶名称：
+   * 每次版本更新不再整桶作废重拉全部 60+ 个文件，而是在稳定共享桶内按单文件 SHA-256 指纹做差量替换。
+   */
   function buildCacheNames(version) {
     const v = sanitizeVersion(version);
     return {
       version: v,
-      staticCache: `${CACHE_PREFIX}static-${v}`,
-      dataCache: `${CACHE_PREFIX}data-${v}`,
+      staticCache: STATIC_CACHE_NAME,
+      dataCache: DATA_CACHE_NAME,
+      metaCache: META_CACHE_NAME,
       fontCache: FONT_CACHE_NAME,
     };
   }
@@ -60,6 +78,7 @@
       [
         activeNames && activeNames.staticCache,
         activeNames && activeNames.dataCache,
+        activeNames && activeNames.metaCache,
         activeNames && activeNames.fontCache,
       ].filter(Boolean)
     );
@@ -78,13 +97,41 @@
     }
   }
 
+  function urlToScopeRel(fullUrl, scopeUrl) {
+    const scope = normalizeScopeBase(scopeUrl);
+    if (!scope) return "";
+    try {
+      const u = new URL(fullUrl, scope.href);
+      if (u.origin !== scope.origin || !u.pathname.startsWith(scope.pathname)) return "";
+      const sub = u.pathname.slice(scope.pathname.length);
+      return sub ? `./${sub}` : "./";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function dataModuleIdOfRel(relPath) {
+    const s = String(relPath || "").trim();
+    const m = s.match(/(?:^|\/)data\/([a-zA-Z0-9_-]+)\.json$/);
+    return m ? m[1] : "";
+  }
+
+  function dataModuleLabelOfRel(relPath, customLabels) {
+    const id = dataModuleIdOfRel(relPath);
+    if (!id) return "";
+    const labels = (customLabels && typeof customLabels === "object")
+      ? { ...DATA_MODULE_LABELS, ...customLabels }
+      : DATA_MODULE_LABELS;
+    return labels[id] || id;
+  }
+
   /**
    * 对任意 GET 请求分类，驱动 Service Worker 采用最优离线策略：
    *  - "font"        : Google Fonts 样式表与字体文件（Cache-First + 离线静默降级）
    *  - "passthrough" : 其他跨域或作用域外请求（外链地图、Google Sheets 等，不拦截）
    *  - "navigate"    : 同作用域 HTML 导航请求（Network-First + 离线回退 index.html）
-   *  - "data"        : 同作用域 ./data/*.json 模块数据（Network-First + 离线缓存回退）
-   *  - "static"      : 同作用域 CSS / JS / 图片 / 图标 / manifest（版本化 Cache-First）
+   *  - "data"        : 同作用域 ./data/*.json 模块数据（SWR / Network-First + 离线缓存回退）
+   *  - "static"      : 同作用域 CSS / JS / 图片 / 图标 / manifest（按内容指纹增量更新 + Cache-First）
    */
   function classifyRequest(requestUrl, scopeUrl, isNavigate) {
     let req;
@@ -104,7 +151,7 @@
       return "passthrough";
     }
     const rel = req.pathname.slice(scope.pathname.length);
-    // sw.js 与 sw-assets.js 始终直连网络，由浏览器 SW 更新机制接管
+    // sw.js 与 sw-assets.js 始终直连网络，由浏览器 SW 更新机制与增量指纹比对接管
     if (rel === "sw.js" || rel === "sw-assets.js") {
       return "passthrough";
     }
@@ -140,7 +187,157 @@
       Array.isArray(m.dataAssets) && m.dataAssets.length ? m.dataAssets : DEFAULT_DATA_ASSETS
     );
     const allAssets = dedupeAssets([...staticAssets, ...dataAssets]);
-    return { version, builtAt, staticAssets, dataAssets, allAssets };
+    const assetHashes = (m.assetHashes && typeof m.assetHashes === "object") ? { ...m.assetHashes } : {};
+    const assetSizes = (m.assetSizes && typeof m.assetSizes === "object") ? { ...m.assetSizes } : {};
+    const moduleLabels = (m.moduleLabels && typeof m.moduleLabels === "object")
+      ? { ...DATA_MODULE_LABELS, ...m.moduleLabels }
+      : { ...DATA_MODULE_LABELS };
+    return {
+      version,
+      builtAt,
+      staticAssets,
+      dataAssets,
+      allAssets,
+      assetHashes,
+      assetSizes,
+      moduleLabels,
+    };
+  }
+
+  /**
+   * 安全解析 sw-assets.js 文本（无需 eval），用于 REFRESH_CACHE 在线获取最新逐文件 SHA-256 指纹。
+   */
+  function parseSwManifestScript(scriptText) {
+    const txt = String(scriptText || "");
+    const idx = txt.indexOf("__FE_SW_MANIFEST__");
+    if (idx < 0) return null;
+    const braceStart = txt.indexOf("{", idx);
+    const braceEnd = txt.lastIndexOf("}");
+    if (braceStart < 0 || braceEnd <= braceStart) return null;
+    try {
+      const obj = JSON.parse(txt.slice(braceStart, braceEnd + 1));
+      return obj && typeof obj === "object" ? obj : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /**
+   * 按单文件 SHA-256 内容指纹规划「离线缓存增量更新」：
+   *  - 仅当文件指纹变化或本地 Cache Storage 缺失该文件时才重新拉取；
+   *  - 未变化的本地缓存（如 3.7MB route.json、1.3MB skills.json、world_map.jpg 与未改动的 JS/CSS）100% 原地复用；
+   *  - 同时自动识别已从新清单移除的过期缓存项并输出清晰可读的模块级更新摘要。
+   */
+  function planIncrementalCacheSync(opts) {
+    const o = opts && typeof opts === "object" ? opts : {};
+    const prevHashes = (o.prevHashes && typeof o.prevHashes === "object") ? o.prevHashes : {};
+    const nextHashes = (o.nextHashes && typeof o.nextHashes === "object") ? o.nextHashes : {};
+    const assetSizes = (o.assetSizes && typeof o.assetSizes === "object") ? o.assetSizes : {};
+    const staticAssets = dedupeAssets(o.staticAssets || []);
+    const dataAssets = dedupeAssets(o.dataAssets || []);
+    const cachedStaticSet = new Set(o.cachedStaticRels || []);
+    const cachedDataSet = new Set(o.cachedDataRels || []);
+    const labels = (o.moduleLabels && typeof o.moduleLabels === "object")
+      ? { ...DATA_MODULE_LABELS, ...o.moduleLabels }
+      : DATA_MODULE_LABELS;
+    const forceAll = Boolean(o.forceAll);
+    const hasNextHashes = Object.keys(nextHashes).length > 0;
+
+    const fetchStatic = [];
+    const reuseStatic = [];
+    for (const rel of staticAssets) {
+      const isCached = cachedStaticSet.has(rel);
+      const nextH = nextHashes[rel] || "";
+      const prevH = prevHashes[rel] || "";
+      const unchanged = !forceAll && isCached && hasNextHashes && Boolean(nextH) && nextH === prevH;
+      if (unchanged) reuseStatic.push(rel);
+      else fetchStatic.push(rel);
+    }
+
+    const fetchData = [];
+    const reuseData = [];
+    for (const rel of dataAssets) {
+      const isCached = cachedDataSet.has(rel);
+      const nextH = nextHashes[rel] || "";
+      const prevH = prevHashes[rel] || "";
+      const unchanged = !forceAll && isCached && hasNextHashes && Boolean(nextH) && nextH === prevH;
+      if (unchanged) reuseData.push(rel);
+      else fetchData.push(rel);
+    }
+
+    const staticTargetSet = new Set(staticAssets);
+    const dataTargetSet = new Set(dataAssets);
+    const pruneStatic = [...cachedStaticSet].filter(rel => rel && !staticTargetSet.has(rel));
+    const pruneData = [...cachedDataSet].filter(rel => rel && !dataTargetSet.has(rel));
+
+    const updatedDataModules = [];
+    const reusedDataModules = [];
+    let manifestUpdated = false;
+    for (const rel of fetchData) {
+      const id = dataModuleIdOfRel(rel);
+      if (id === "manifest") {
+        manifestUpdated = true;
+      } else if (id) {
+        updatedDataModules.push({ id, label: labels[id] || id, rel });
+      }
+    }
+    for (const rel of reuseData) {
+      const id = dataModuleIdOfRel(rel);
+      if (id && id !== "manifest") {
+        reusedDataModules.push({ id, label: labels[id] || id, rel });
+      }
+    }
+
+    const sumSize = list => list.reduce((acc, rel) => acc + (Number(assetSizes[rel]) || 0), 0);
+    const fetchedCount = fetchStatic.length + fetchData.length;
+    const reusedCount = reuseStatic.length + reuseData.length;
+    const totalCount = staticAssets.length + dataAssets.length;
+    const fetchedBytes = sumSize(fetchStatic) + sumSize(fetchData);
+    const reusedBytes = sumSize(reuseStatic) + sumSize(reuseData);
+
+    let mode = "incremental";
+    let summaryText = "";
+    if (fetchedCount === 0) {
+      mode = "up_to_date";
+      summaryText = `本地缓存校验一致：全部 ${reusedCount} 个离线文件均为最新（0 个文件需重新下载）`;
+    } else if (forceAll) {
+      mode = "force_full";
+      summaryText = `已强制全量重拉全部 ${fetchedCount} 个离线文件`;
+    } else if (reusedCount === 0) {
+      mode = "initial_full";
+      summaryText = `首次建立完整离线缓存：共写入 ${fetchedCount} 个文件`;
+    } else {
+      const parts = [];
+      if (updatedDataModules.length) {
+        parts.push(`数据模块：${updatedDataModules.map(m => m.label).join("、")}`);
+      } else if (manifestUpdated) {
+        parts.push("版本清单 1 项");
+      }
+      if (fetchStatic.length) {
+        parts.push(`静态资源 ${fetchStatic.length} 个`);
+      }
+      summaryText = `仅增量更新 ${fetchedCount} 个变更文件（${parts.join("；")}），直接复用 ${reusedCount} 个未变更本地缓存`;
+    }
+
+    return {
+      mode,
+      forceAll,
+      fetchStatic,
+      reuseStatic,
+      fetchData,
+      reuseData,
+      pruneStatic,
+      pruneData,
+      fetchedCount,
+      reusedCount,
+      totalCount,
+      fetchedBytes,
+      reusedBytes,
+      manifestUpdated,
+      updatedDataModules,
+      reusedDataModules,
+      summaryText,
+    };
   }
 
   function shouldRegisterServiceWorker(loc) {
@@ -314,15 +511,24 @@
 
   return {
     CACHE_PREFIX,
+    STATIC_CACHE_NAME,
+    DATA_CACHE_NAME,
+    META_CACHE_NAME,
     FONT_CACHE_NAME,
+    DATA_MODULE_LABELS,
     DEFAULT_STATIC_ASSETS,
     DEFAULT_DATA_ASSETS,
     sanitizeVersion,
     buildCacheNames,
     isManagedCacheName,
     findObsoleteCacheNames,
+    urlToScopeRel,
+    dataModuleIdOfRel,
+    dataModuleLabelOfRel,
     classifyRequest,
     buildPrecacheList,
+    parseSwManifestScript,
+    planIncrementalCacheSync,
     shouldRegisterServiceWorker,
     formatBytes,
     formatOfflineBadgeState,

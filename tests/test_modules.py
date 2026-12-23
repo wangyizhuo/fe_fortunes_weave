@@ -1057,7 +1057,87 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         sw_assets_txt = (ROOT / "out" / "sw-assets.js").read_text(encoding="utf-8")
         self.assertIn("./data/changelog.json", sw_assets_txt)
 
+    def test_registry_incremental_sw_and_rng_cache_slicing(self):
+        from unittest import mock
+        from modules.registry import (
+            ALL_SITE_MODULES,
+            COMPUTED_DATA_MODULES,
+            MODULE_INPUT_PATHS,
+            SW_FORBIDDEN_ASSETS,
+        )
+        from scripts import classify_changes
+        import rng_cache
+
+        # 1) 单一注册表与 build_site / classify_changes 完全一致
+        self.assertEqual(
+            ALL_SITE_MODULES,
+            ("affinity", "items", "explore", "classes", "skills", "route", "changelog"),
+        )
+        self.assertEqual(build_site.ALL_DATA_MODULES, COMPUTED_DATA_MODULES)
+        self.assertEqual(build_site.MODULE_INPUT_PATHS, MODULE_INPUT_PATHS)
+        self.assertEqual(classify_changes.COMPUTED_DATA_MODULES, COMPUTED_DATA_MODULES)
+
+        # 2) write_sw_assets_manifest 生成逐文件 SHA-256 指纹且仅对变更文件更新哈希
+        with tempfile.TemporaryDirectory() as td:
+            out_dir = Path(td)
+            build_site.build_web(out_dir)
+            (out_dir / "data").mkdir()
+            (out_dir / "data" / "manifest.json").write_text('{"v":1}', encoding="utf-8")
+            (out_dir / "data" / "route.json").write_text('{"r":1}', encoding="utf-8")
+            (out_dir / "data" / "explore.json").write_text('{"e":1}', encoding="utf-8")
+            # 放入禁止进入 SW 预缓存的重型非 HTTP 文件，确认被过滤
+            (out_dir / "data" / "bundle_data.js").write_text("window.__B=1;", encoding="utf-8")
+            (out_dir / "data" / "fefw.db").write_bytes(b"SQLite format 3\x00")
+            (out_dir / "page_data.json").write_text("{}", encoding="utf-8")
+
+            m1 = build_site.write_sw_assets_manifest(out_dir)
+            self.assertEqual(m1["schemaVersion"], 2)
+            for fb in SW_FORBIDDEN_ASSETS:
+                self.assertNotIn(fb, m1["staticAssets"])
+                self.assertNotIn(fb, m1["dataAssets"])
+            for rel in m1["staticAssets"] + m1["dataAssets"]:
+                self.assertIn(rel, m1["assetHashes"])
+                self.assertEqual(len(m1["assetHashes"][rel]), 12)
+                self.assertIn(rel, m1["assetSizes"])
+
+            # 仅修改 route.json，其余所有静态资源与 explore.json 的指纹必须 100% 保持不变
+            (out_dir / "data" / "route.json").write_text('{"r":2}', encoding="utf-8")
+            m2 = build_site.write_sw_assets_manifest(out_dir)
+            self.assertNotEqual(m1["assetHashes"]["./data/route.json"], m2["assetHashes"]["./data/route.json"])
+            self.assertEqual(m1["assetHashes"]["./data/explore.json"], m2["assetHashes"]["./data/explore.json"])
+            self.assertEqual(m1["assetHashes"]["./styles.css"], m2["assetHashes"]["./styles.css"])
+
+        # 3) rng_cache._char_config_slice 单角色切片隔离：改 shotKey / 他人字段 / advRolePlan 不击穿无关缓存
+        base_cfg = json.loads((ROOT / "config" / "route_config.json").read_text(encoding="utf-8"))
+        mutated_cfg = json.loads(json.dumps(base_cfg))
+        mutated_cfg["shotKey"] = "shot_9999_future"
+        mutated_cfg["description"] = "changed description"
+        mutated_cfg["examPassInventory"] = {"mid": 99}
+        mutated_cfg["owned"]["伊欧"] = list(mutated_cfg["owned"]["伊欧"]) + ["重装步兵"]
+        mutated_cfg["confirmedNewBest"] = [x for x in mutated_cfg.get("confirmedNewBest", []) if x != "伊欧"] + ["伊欧"]
+        mutated_cfg["replanFromShot"] = list(mutated_cfg.get("replanFromShot", [])) + ["诺克裘拉"]
+        mutated_cfg.setdefault("advRolePlan", {})["迪托利希"] = {"primaryPart1": ["勇士"]}
+
+        with mock.patch.dict(rng_cache._SHARED_JSON_MEMO, {"config/route_config.json": base_cfg}, clear=False):
+            dt_plan_1 = rng_cache._char_config_slice("迪托利希", scope="checks_plan_v2")
+            dt_p45_1 = rng_cache._char_config_slice("迪托利希", scope="plan45")
+        with mock.patch.dict(rng_cache._SHARED_JSON_MEMO, {"config/route_config.json": mutated_cfg}, clear=False):
+            dt_plan_2 = rng_cache._char_config_slice("迪托利希", scope="checks_plan_v2")
+            dt_p45_2 = rng_cache._char_config_slice("迪托利希", scope="plan45")
+
+        self.assertEqual(
+            dt_plan_1,
+            dt_plan_2,
+            "修改 shotKey、伊欧/诺克裘拉配置及 advRolePlan 时，迪托利希 Lv35 主规划缓存切片必须完全不变",
+        )
+        self.assertNotEqual(
+            dt_p45_1,
+            dt_p45_2,
+            "修改迪托利希自身 advRolePlan 时，plan45 作用域缓存切片必须随之更新",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
+
 

@@ -3031,4 +3031,116 @@ tr.is-skipped td { opacity: .68; }
   .chg-date { margin-left: 0; }
 }
 
+/* ===== 待同步明细安全盘 (#syncSafetyPanel) · 定位高亮 (.sync-jump-flash) · 模块增量缓存指纹条 ===== */
+.upd-banner-cache {
+  margin: 6px 0 0; font-size: 12px; line-height: 1.45;
+  color: var(--ink); padding: 5px 9px; border-radius: 7px;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--good) 40%, var(--line));
+}
+
+.sync-safety-clean {
+  margin: 8px 0 10px; padding: 8px 11px; border-radius: 8px;
+  font-size: 12.5px; line-height: 1.5; color: var(--good);
+  background: color-mix(in srgb, var(--good-bg) 48%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--good) 38%, var(--line));
+}
+.sync-safety-box {
+  margin: 8px 0 10px; padding: 10px 12px; border-radius: 10px;
+  background: var(--bg);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  display: grid; gap: 8px; min-width: 0;
+}
+.sync-safety-hd {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 4px 10px; font-size: 13px; color: var(--ink);
+}
+.sync-item-list {
+  margin: 0; padding: 0; list-style: none;
+  display: grid; gap: 6px; max-height: 260px; overflow-y: auto;
+}
+.sync-item-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 6px 10px; padding: 7px 9px; border-radius: 8px;
+  background: var(--panel); border: 1px solid var(--line);
+  min-width: 0;
+}
+.sync-item-main {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px;
+  min-width: 0; flex: 1 1 220px; font-size: 12.5px; line-height: 1.45;
+}
+.sync-item-badge {
+  font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+  background: color-mix(in srgb, var(--tint) 78%, var(--panel));
+  color: var(--accent-ink); border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  white-space: nowrap;
+}
+.sync-item-title { color: var(--ink); word-break: break-word; }
+.sync-item-det { color: var(--muted); word-break: break-word; }
+.sync-item-acts {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; flex-shrink: 0;
+}
+.sync-mini-btn {
+  padding: 3px 8px !important; font-size: 11.5px !important; min-height: 28px;
+}
+.sync-inline-cfm {
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.sync-safety-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 6px 10px; padding-top: 6px; border-top: 1px dashed var(--line);
+}
+.sync-danger-btn {
+  color: var(--bad) !important; border-color: color-mix(in srgb, var(--bad) 38%, var(--line)) !important;
+  font-size: 12px !important; padding: 4px 9px !important;
+}
+.sync-clear-confirm {
+  padding: 9px 11px; border-radius: 8px;
+  background: color-mix(in srgb, var(--exam-bg) 55%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--line));
+  font-size: 12.5px; line-height: 1.5;
+}
+.sync-clear-confirm p { margin: 0 0 8px; color: var(--ink); }
+
+@keyframes feSyncFlash {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  25%, 65% { box-shadow: 0 0 0 3px var(--accent); background: color-mix(in srgb, var(--tint) 70%, var(--panel)); }
+}
+.sync-jump-flash {
+  animation: feSyncFlash 1.8s ease-out;
+  border-radius: 6px;
+}
+
+.chg-mod-strip {
+  margin-top: 10px; padding: 10px 12px; border-radius: 9px;
+  background: var(--bg); border: 1px solid var(--line);
+  display: grid; gap: 7px; min-width: 0;
+}
+.chg-mod-hd {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 4px 10px; font-size: 12.5px; color: var(--ink);
+}
+.chg-mod-chips {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.chg-mod-chip {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  padding: 3px 8px; border-radius: 7px;
+  background: var(--panel); border: 1px solid var(--line);
+  font-size: 12px; color: var(--ink); max-width: 100%;
+}
+.chg-mod-chip.is-updated {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good-bg) 42%, var(--panel));
+}
+.chg-mod-chip code {
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+}
+.chg-mod-chip small { color: var(--muted); font-family: var(--mono); font-size: 11px; }
+
+@media (max-width: 768px) {
+  .sync-item-acts { width: 100%; justify-content: flex-end; }
+  .sync-safety-foot .sync-danger-btn { width: 100%; text-align: center; justify-content: center; }
+}
+
 

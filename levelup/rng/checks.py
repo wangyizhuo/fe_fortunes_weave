@@ -691,10 +691,14 @@ def u_no_handwritten_numbers():
 
 # ============================== A 架构守卫 ==============================
 
-@check("A1", "网页与数据分离：web/index.html 含标准 HTML5/UTF-8 头且不内联业务数据；out/data/ 独立输出三大模块 JSON")
+@check("A1", "网页与数据分离：web/index.html 含标准 HTML5/UTF-8/viewport 头且不内联业务数据；out/data/ 完整输出注册表全部 7 大模块 JSON 与含指纹的 manifest.json")
 def a_web_data_separation():
-    bad = []
     root = os.path.normpath(os.path.join(HERE, "..", ".."))
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from modules.registry import ALL_SITE_MODULE_SPECS
+
+    bad = []
     idx_path = os.path.join(root, "web", "index.html")
     if not os.path.exists(idx_path):
         return ["缺少 web/index.html"]
@@ -703,21 +707,34 @@ def a_web_data_separation():
         bad.append("web/index.html 缺少 <!DOCTYPE html>")
     if 'charset="utf-8"' not in html.lower():
         bad.append("web/index.html 缺少 UTF-8 charset 声明")
+    if 'name="viewport"' not in html.lower():
+        bad.append("web/index.html 缺少 viewport 声明")
     if "/*ROUTE_DATA*/" in html:
         bad.append("web/index.html 不应内联 /*ROUTE_DATA*/ 数据占位符")
     data_dir = os.path.join(OUT_DIR, "data")
-    if os.path.exists(os.path.join(OUT_DIR, "page_data.json")):
-        for fn in ("manifest.json", "affinity.json", "items.json", "route.json"):
-            if not os.path.exists(os.path.join(data_dir, fn)):
-                bad.append(f"out/data/{fn} 缺失（请运行 build_site.py）")
+    manifest_path = os.path.join(data_dir, "manifest.json")
+    if os.path.exists(os.path.join(OUT_DIR, "page_data.json")) or os.path.exists(manifest_path):
+        if not os.path.exists(manifest_path):
+            bad.append("out/data/manifest.json 缺失（请运行 build_site.py）")
+        else:
+            mf = json.load(open(manifest_path, encoding="utf-8"))
+            mods = mf.get("modules") or {}
+            for spec in ALL_SITE_MODULE_SPECS:
+                fp = os.path.join(data_dir, spec.filename)
+                if not os.path.exists(fp):
+                    bad.append(f"out/data/{spec.filename} 缺失（模块 {spec.name}，请运行 build_site.py）")
+                m_entry = mods.get(spec.name) or {}
+                if not m_entry.get("hash") or not isinstance(m_entry.get("bytes"), int):
+                    bad.append(f"out/data/manifest.json 中 modules.{spec.name} 缺少 SHA-256 hash 或 bytes 元数据")
     return bad
 
 
-@check("A2", "前端核心逻辑与 HTML/DOM 解耦：web/js/core/*.js 禁止直接访问 document / localStorage，保证 Node.js 可单测")
+@check("A2", "前端核心逻辑与 HTML/DOM 解耦：web/js/core/*.js 禁止直接访问 document / localStorage，且每个 *_logic.js 均配有 Node.js 单测")
 def a_frontend_core_pure():
     bad = []
     root = os.path.normpath(os.path.join(HERE, "..", ".."))
     core_dir = os.path.join(root, "web", "js", "core")
+    test_dir = os.path.join(root, "web", "tests")
     if not os.path.isdir(core_dir):
         return ["缺少 web/js/core/ 目录"]
     for fn in sorted(os.listdir(core_dir)):
@@ -727,14 +744,26 @@ def a_frontend_core_pure():
         for forbidden in ("document.", "localStorage", "innerHTML", "addEventListener"):
             if forbidden in src:
                 bad.append(f"web/js/core/{fn} 耦合了浏览器/DOM API：{forbidden}")
+        if "module.exports" not in src:
+            bad.append(f"web/js/core/{fn} 缺少 UMD module.exports 导出")
+        if fn.endswith("_logic.js"):
+            test_fn = fn[:-3] + ".test.js"
+            if not os.path.isfile(os.path.join(test_dir, test_fn)):
+                bad.append(f"web/js/core/{fn} 缺少配套单元测试 web/tests/{test_fn}")
     return bad
 
 
-@check("A3", "三大功能模块配置独立且合法：config/route_config.json、config/items_config.json、meals/meal_config.json")
+@check("A3", "全站模块单一注册表（modules/registry.py）与全部业务配置 JSON 独立合法")
 def a_module_configs():
-    bad = []
     root = os.path.normpath(os.path.join(HERE, "..", ".."))
-    for rel in ("config/route_config.json", "config/items_config.json", "meals/meal_config.json"):
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from modules.registry import ALL_SITE_MODULES, REQUIRED_CONFIG_JSONS
+
+    bad = []
+    if len(ALL_SITE_MODULES) < 7:
+        bad.append(f"modules/registry.py 注册模块不完整：{ALL_SITE_MODULES}")
+    for rel in REQUIRED_CONFIG_JSONS:
         p = os.path.join(root, rel)
         if not os.path.exists(p):
             bad.append(f"缺少配置文件 {rel}")
@@ -743,6 +772,55 @@ def a_module_configs():
             json.load(open(p, encoding="utf-8"))
         except Exception as e:
             bad.append(f"配置文件 {rel} JSON 损坏：{e}")
+    return bad
+
+
+@check("A4", "离线增量缓存清单与前端引用完整性：sw-assets.js 含逐文件 SHA-256 指纹、不打包重型非 HTTP 产物，且 index.html 脚本引用全部存在")
+def a_incremental_sw_and_refs():
+    root = os.path.normpath(os.path.join(HERE, "..", ".."))
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from modules.registry import SW_FORBIDDEN_ASSETS
+
+    bad = []
+    idx_path = os.path.join(root, "web", "index.html")
+    html = open(idx_path, encoding="utf-8").read() if os.path.isfile(idx_path) else ""
+    script_srcs = re.findall(r'<script\b[^>]*\bsrc="(\./[^"?]+)', html)
+    for rel in script_srcs:
+        disk_p = os.path.join(root, "web", rel[2:])
+        if not os.path.isfile(disk_p):
+            bad.append(f"web/index.html 引用了不存在的前端脚本：{rel}")
+
+    sw_manifest_p = os.path.join(OUT_DIR, "sw-assets.js")
+    if os.path.isfile(sw_manifest_p):
+        txt = open(sw_manifest_p, encoding="utf-8").read()
+        b0, b1 = txt.find("{"), txt.rfind("}")
+        if b0 < 0 or b1 <= b0:
+            return ["out/sw-assets.js 缺少合法 JSON 对象载荷"]
+        try:
+            mf = json.loads(txt[b0 : b1 + 1])
+        except Exception as e:
+            return [f"out/sw-assets.js JSON 解析失败：{e}"]
+        if (mf.get("schemaVersion") or 0) < 2:
+            bad.append(f"out/sw-assets.js schemaVersion 应 >= 2（支持增量指纹缓存），实为 {mf.get('schemaVersion')}")
+        static_assets = mf.get("staticAssets") or []
+        data_assets = mf.get("dataAssets") or []
+        hashes = mf.get("assetHashes") or {}
+        sizes = mf.get("assetSizes") or {}
+        all_assets = list(static_assets) + list(data_assets)
+        for fb in SW_FORBIDDEN_ASSETS:
+            if fb in all_assets:
+                bad.append(f"out/sw-assets.js 禁止将重型非 HTTP 产物打入预缓存：{fb}")
+        for rel in all_assets:
+            h = hashes.get(rel) or ""
+            if not re.fullmatch(r"[0-9a-f]{12,64}", str(h)):
+                bad.append(f"out/sw-assets.js 缺少文件指纹 assetHashes[{rel!r}]")
+            if rel not in sizes or not isinstance(sizes[rel], int) or sizes[rel] < 0:
+                bad.append(f"out/sw-assets.js 缺少文件大小 assetSizes[{rel!r}]")
+        static_set = set(static_assets)
+        for rel in script_srcs:
+            if rel not in ("./sw.js", "./sw-assets.js") and rel not in static_set:
+                bad.append(f"web/index.html 脚本 {rel} 未纳入 sw-assets.js staticAssets")
     return bad
 
 

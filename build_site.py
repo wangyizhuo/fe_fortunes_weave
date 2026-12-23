@@ -31,6 +31,11 @@ from modules.classes.service import build_classes_data  # noqa: E402
 from modules.db.build_db import build_sqlite_db  # noqa: E402
 from modules.explore.service import build_explore_data  # noqa: E402
 from modules.items.service import build_items_data  # noqa: E402
+from modules.registry import (  # noqa: E402
+    COMPUTED_DATA_MODULES,
+    MODULE_INPUT_PATHS,
+    MODULE_LABELS_ZH,
+)
 from modules.route.service import build_route_data  # noqa: E402
 from modules.skills.service import build_skills_data  # noqa: E402
 
@@ -41,7 +46,7 @@ import timing  # noqa: E402
 
 WEB_SRC = ROOT / "web"
 DEFAULT_OUT = Path(os.environ.get("FE_OUT_DIR") or (ROOT / "out"))
-ALL_DATA_MODULES = ("affinity", "items", "explore", "classes", "skills", "route")
+ALL_DATA_MODULES = COMPUTED_DATA_MODULES
 
 MODULE_BUILDERS: dict[str, Callable[[], dict[str, Any]]] = {
     "affinity": build_affinity_data,
@@ -50,57 +55,6 @@ MODULE_BUILDERS: dict[str, Callable[[], dict[str, Any]]] = {
     "classes": build_classes_data,
     "skills": build_skills_data,
     "route": build_route_data,
-}
-
-# 每个数据模块的精确输入依赖（文件或目录），用于 --incremental SHA-256 增量判断
-MODULE_INPUT_PATHS: dict[str, tuple[str, ...]] = {
-    "affinity": ("meals", "modules/affinity"),
-    "items": ("config/items_config.json", "config/weapon_tier_ref.json", "dietrich/shops-src", "modules/items"),
-    "explore": (
-        "config/explore_config.json",
-        "config/chapter_plan.json",
-        "config/sidequests_data.json",
-        "config/explore_map_ref.json",
-        "config/weapon_tier_ref.json",
-        "config/route_config.json",
-        "meals/meal_config.json",
-        "meals/diet_tab.json",
-        "modules/explore",
-    ),
-    "classes": (
-        "levelup/rng/fw_classes.json",
-        "levelup/rng/fw_skills.json",
-        "levelup/rng/fw_weapons.json",
-        "levelup/rng/fw_mounts.json",
-        "config/route_config.json",
-        "levelup/rng/current_stats.json",
-        "modules/classes",
-    ),
-    "skills": (
-        "levelup/rng/fw_skills.json",
-        "levelup/rng/fw_classes.json",
-        "levelup/rng/fw_characters.json",
-        "levelup/rng/growth_data.json",
-        "meals/meal_config.json",
-        "meals/diet_tab.json",
-        "meals/four_routes_recruit.json",
-        "config/fireemblem_top_recruitment.json",
-        "config/skills_config.json",
-        "config/community_skills_ref.json",
-        "config/character_tiers.json",
-        "config/route_config.json",
-        "levelup/rng/current_stats.json",
-        "modules/skills",
-    ),
-    "route": (
-        "config/route_config.json",
-        "config/growth_audit_config.json",
-        "config/character_tiers.json",
-        "meals/four_routes_recruit.json",
-        "levelup/rng",
-        "levelup/观星凹点模拟备份-导入.json",
-        "modules/route",
-    ),
 }
 
 
@@ -265,8 +219,16 @@ def build_data(
         for e in (changelog.get("entries") or [])[:12]
     ]
 
+    def _text_meta(raw_s: str, mod_key: str) -> dict[str, Any]:
+        b = raw_s.encode("utf-8")
+        return {
+            "label": MODULE_LABELS_ZH.get(mod_key, mod_key),
+            "hash": hashlib.sha256(b).hexdigest()[:12],
+            "bytes": len(b),
+        }
+
     manifest = {
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "version": _git_short_version(),
         "shotKey": (route.get("rulesMeta") or {}).get("shotKey") or "",
         "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -276,35 +238,42 @@ def build_data(
         "modules": {
             "affinity": {
                 "path": "./data/affinity.json",
+                **_text_meta(raw_texts["affinity"], "affinity"),
                 "dishes": len(affinity["dishes"]),
                 "perfectDishes": sum(1 for d in affinity["dishes"] if d["perfect"]),
             },
             "items": {
                 "path": "./data/items.json",
+                **_text_meta(raw_texts["items"], "items"),
                 **items["summary"],
             },
             "explore": {
                 "path": "./data/explore.json",
+                **_text_meta(raw_texts["explore"], "explore"),
                 "routeCount": explore["summary"]["routeCount"],
                 "totalSpots": explore["summary"]["totalSpots"],
             },
             "classes": {
                 "path": "./data/classes.json",
+                **_text_meta(raw_texts["classes"], "classes"),
                 "classCount": classes["summary"]["classCount"],
                 "tierCount": classes["summary"]["tierCount"],
             },
             "skills": {
                 "path": "./data/skills.json",
+                **_text_meta(raw_texts["skills"], "skills"),
                 "skillCount": skills["summary"]["skillCount"],
                 "charCount": skills["summary"]["charCount"],
             },
             "route": {
                 "path": "./data/route.json",
+                **_text_meta(raw_texts["route"], "route"),
                 "characters": len(route["chars"]),
                 "decisions": len(route["decisions"]),
             },
             "changelog": {
                 "path": "./data/changelog.json",
+                **_text_meta(raw_changelog, "changelog"),
                 "entryCount": len(changelog.get("entries") or []),
                 "latestVersion": changelog.get("currentVersion") or "",
             },
@@ -401,8 +370,8 @@ def build_data(
 
 
 def write_sw_assets_manifest(out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
-    """扫描 out/ 下的静态资源与模块数据 JSON，生成带内容指纹的 out/sw-assets.js，
-    确保每次代码或数据更新都能自动触发浏览器 Service Worker 离线缓存更新。
+    """扫描 out/ 下的静态资源与模块数据 JSON，生成带逐文件内容指纹（assetHashes）的 out/sw-assets.js，
+    驱动 Service Worker 按文件 SHA-256 增量差量更新本地缓存（未变更文件直接复用，无需全量重拉）。
     """
     static_rels: list[str] = []
     if (out_dir / "index.html").exists():
@@ -424,25 +393,38 @@ def write_sw_assets_manifest(out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
             data_rels.append(f"./data/{name}")
 
     h = hashlib.sha256()
+    asset_hashes: dict[str, str] = {}
+    asset_sizes: dict[str, int] = {}
     for rel in [*static_rels, *data_rels]:
         if rel == "./":
             continue
         fp = out_dir / rel[2:]
         if fp.is_file():
+            raw = fp.read_bytes()
+            file_hash = hashlib.sha256(raw).hexdigest()[:12]
+            asset_hashes[rel] = file_hash
+            asset_sizes[rel] = len(raw)
             h.update(rel.encode("utf-8"))
             h.update(b"\0")
-            h.update(fp.read_bytes())
+            h.update(raw)
             h.update(b"\0")
+    if "./" in static_rels and "./index.html" in asset_hashes:
+        asset_hashes["./"] = asset_hashes["./index.html"]
+        asset_sizes["./"] = asset_sizes["./index.html"]
 
     sw_manifest = {
+        "schemaVersion": 2,
         "version": f"{_git_short_version()}-{h.hexdigest()[:10]}",
         "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "staticAssets": static_rels,
         "dataAssets": data_rels,
+        "assetHashes": asset_hashes,
+        "assetSizes": asset_sizes,
+        "moduleLabels": MODULE_LABELS_ZH,
     }
     sw_manifest_path = out_dir / "sw-assets.js"
     sw_manifest_path.write_text(
-        "/* Auto-generated by build_site.py for Service Worker offline precaching */\n"
+        "/* Auto-generated by build_site.py for Service Worker incremental offline precaching */\n"
         "self.__FE_SW_MANIFEST__ = "
         + json.dumps(sw_manifest, ensure_ascii=False)
         + ";\n",

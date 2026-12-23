@@ -182,11 +182,17 @@
     return { manifest: MANIFEST, changelog: DATA.changelog };
   }
 
+  function reconcileAuxOnData() {
+    if (!store || !store.reconcileAuxState) return false;
+    return store.reconcileAuxState(DATA.route, DATA.explore);
+  }
+
   function reconcileRouteSnapshotOnce() {
     if (routeReconciled || !DATA.route) return;
     routeReconciled = true;
     const shotKey = (DATA.route && DATA.route.rulesMeta && DATA.route.rulesMeta.shotKey) || "";
     store.reconcileSnapshot((DATA.route && DATA.route.chars) || [], shotKey);
+    reconcileAuxOnData();
     store.loadFocus((DATA.route && DATA.route.chars) || []);
   }
 
@@ -198,6 +204,8 @@
       if (b) {
         MANIFEST = MANIFEST || b.manifest;
         DATA = b;
+        reconcileRouteSnapshotOnce();
+        reconcileAuxOnData();
         refreshRegistry();
         return;
       }
@@ -205,6 +213,7 @@
     }
     try {
       let needRegistry = false;
+      let needAux = false;
       await Promise.all(
         list.map(mod => {
           if (DATA[mod]) return Promise.resolve(DATA[mod]);
@@ -213,18 +222,22 @@
               DATA[mod] = d;
               if (mod === "classes" || mod === "skills") needRegistry = true;
               if (mod === "route") reconcileRouteSnapshotOnce();
+              if (mod === "explore" || mod === "route") needAux = true;
               return d;
             });
           }
           return MODULE_PROMISES[mod];
         })
       );
+      if (needAux) reconcileAuxOnData();
       if (needRegistry) refreshRegistry();
     } catch (err) {
       const b = await loadBundleScript().catch(() => null);
       if (b) {
         MANIFEST = MANIFEST || b.manifest;
         DATA = b;
+        reconcileRouteSnapshotOnce();
+        reconcileAuxOnData();
         refreshRegistry();
         return;
       }
@@ -232,11 +245,48 @@
     }
   }
 
+  async function hotReloadUpdatedModules(updatedDataRels) {
+    const OL = root.FE && root.FE.offlineLogic;
+    if (!OL || !Array.isArray(updatedDataRels) || !updatedDataRels.length) return;
+    const toReload = [];
+    for (const rel of updatedDataRels) {
+      const mod = OL.dataModuleIdOfRel(rel);
+      if (!mod || mod === "manifest" || mod === "changelog") continue;
+      if (DATA[mod]) toReload.push(mod);
+    }
+    if (!toReload.length) return;
+    let needRegistry = false;
+    await Promise.all(
+      toReload.map(async mod => {
+        const fresh = await fetchJson(`./data/${mod}.json`).catch(() => null);
+        if (fresh) {
+          DATA[mod] = fresh;
+          MODULE_PROMISES[mod] = Promise.resolve(fresh);
+          if (mod === "classes" || mod === "skills") needRegistry = true;
+          if (mod === "route") {
+            routeReconciled = false;
+            reconcileRouteSnapshotOnce();
+          }
+        }
+      })
+    );
+    reconcileAuxOnData();
+    if (needRegistry) refreshRegistry();
+    const curReq = requiredModulesForView(store.state.view);
+    if (toReload.some(m => curReq.includes(m))) {
+      render();
+    }
+  }
+
   function prefetchRemainingModules() {
     const rem = ALL_MODULE_NAMES.filter(m => !DATA[m] && !MODULE_PROMISES[m]);
     if (!rem.length) return Promise.resolve();
-    // 后台静默预取剩余 JSON 与更新 ENTITY_REGISTRY，严禁触发第二次 render()
-    return ensureModules(rem).catch(() => {});
+    // 后台静默预取剩余 JSON、消解已吸收辅助勾选并刷新顶部离线徽章，严禁触发第二次主视图 render()
+    return ensureModules(rem)
+      .then(() => {
+        if (offlineCtrl) offlineCtrl.render();
+      })
+      .catch(() => {});
   }
 
   async function loadModuleData(initialView) {
@@ -2179,6 +2229,81 @@
     }
   }
 
+  async function jumpToSyncItem(jump) {
+    if (!jump || !jump.view) return;
+    const targetView = ALL_VIEWS.includes(jump.view) ? jump.view : "next";
+    await ensureModules(requiredModulesForView(targetView));
+
+    if (jump.slug && (targetView === "plan" || targetView === "next")) {
+      store.setFocus(jump.slug);
+    }
+    if (targetView === "explore" && jump.spotId) {
+      store.state.exploreHideVisited = false;
+      store.state.explorePriorities = ["P0", "P1", "P2"];
+      store.state.exploreTypes = ["矿石", "道具", "鱼", "蔬菜"];
+      store.state.exploreOnlyBarterLack = false;
+      store.state.exploreOnlyArchives = false;
+      store.state.exploreQuery = "";
+      store.state.exploreSelectedId = jump.spotId;
+    } else if (targetView === "chapter") {
+      store.state.chapterHideDone = false;
+      store.state.chapterTrip = "all";
+      store.state.chapterPhase = "all";
+      store.state.chapterKind = "all";
+      store.state.chapterQuery = "";
+      if (jump.nodeId) store.state.chapterSelectedId = jump.nodeId;
+    } else if (targetView === "quests") {
+      store.state.questScope = "all";
+      store.state.questStatus = "all";
+      store.state.questFilter = "all";
+      store.state.questQuery = jump.questName || "";
+    }
+
+    store.state.view = targetView;
+    const nextHash = "#" + targetView;
+    if (location.hash !== nextHash) {
+      history.replaceState(null, "", nextHash);
+    }
+    render();
+
+    if (targetView === "stargaze" && jump.charName && sgCtrl && sgCtrl.selectPreset) {
+      sgCtrl.selectPreset(jump.charName);
+    }
+
+    const escSel = v => (window.CSS && CSS.escape ? CSS.escape(String(v)) : String(v).replace(/"/g, '\\"'));
+    let hit = null;
+    if (jump.slug && jump.stepKey) {
+      const card = document.querySelector(`#view [data-slug="${escSel(jump.slug)}"]`);
+      const det = card && (card.tagName === "DETAILS" ? card : card.querySelector("details.cbody"));
+      if (det && !det.open) {
+        det.open = true;
+        if (root.FE.views && root.FE.views.hydrateLazyIn) root.FE.views.hydrateLazyIn(card);
+      }
+      hit = document.querySelector(`#view [data-slug="${escSel(jump.slug)}"] [data-key="${escSel(jump.stepKey)}"]`) || card;
+    } else if (jump.slug) {
+      hit = document.querySelector(`#view [data-slug="${escSel(jump.slug)}"]`);
+    } else if (jump.spotId) {
+      hit = document.querySelector(`#view tr[data-exp-row="${escSel(jump.spotId)}"]`) || document.getElementById("expCanvasWrap");
+    } else if (jump.chapterKey) {
+      hit = document.querySelector(`#view [data-chp-done="${escSel(jump.chapterKey)}"]`)?.closest("tr,li,.chp-wk-card,.card")
+        || (jump.nodeId ? document.querySelector(`#view tr[data-chp-row="${escSel(jump.nodeId)}"]`) : null);
+    } else if (jump.questId) {
+      hit = document.querySelector(`#view [data-q-done="${escSel(jump.questId)}"]`)?.closest("tr,li,.card");
+    } else if (jump.charName && targetView === "mine") {
+      hit = document.querySelector(`#view [data-rpick="${escSel(jump.charName)}"]`)?.closest(".card,section,tr");
+    } else if (jump.anchorId) {
+      hit = document.getElementById(jump.anchorId);
+    }
+
+    if (hit) {
+      hit.scrollIntoView({ behavior: "smooth", block: "center" });
+      hit.classList.add("sync-jump-flash");
+      setTimeout(() => hit.classList.remove("sync-jump-flash"), 2000);
+    } else {
+      scrollTo(0, 0);
+    }
+  }
+
   async function boot() {
     perfMark("bootStart");
     bindEvents();
@@ -2190,6 +2315,8 @@
           getManifest: () => MANIFEST,
           getChangelog: () => DATA.changelog,
           refreshRemoteMeta,
+          onModulesUpdated: hotReloadUpdatedModules,
+          onJumpToSyncItem: jumpToSyncItem,
           onStateChange: () => {
             if (store.state.view === "changelog") render();
           },
