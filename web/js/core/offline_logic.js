@@ -26,6 +26,7 @@
   ];
   const DEFAULT_DATA_ASSETS = [
     "./data/manifest.json",
+    "./data/changelog.json",
     "./data/affinity.json",
     "./data/items.json",
     "./data/explore.json",

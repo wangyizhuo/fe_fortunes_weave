@@ -105,7 +105,11 @@ async function handleDataJson(request) {
   cleanUrl.hash = "";
   const cacheKey = cleanUrl.href;
   const cached = (await dataCache.match(cacheKey)) || (await caches.match(cacheKey));
-  const isManifest = cleanUrl.pathname.endsWith("/data/manifest.json") || cleanUrl.pathname.endsWith("manifest.json");
+  const isFreshMeta =
+    cleanUrl.pathname.endsWith("/data/manifest.json") ||
+    cleanUrl.pathname.endsWith("manifest.json") ||
+    cleanUrl.pathname.endsWith("/data/changelog.json") ||
+    cleanUrl.pathname.endsWith("changelog.json");
 
   const revalidate = () =>
     fetch(new Request(cacheKey, { cache: "no-cache" }))
@@ -118,14 +122,14 @@ async function handleDataJson(request) {
       .catch(() => null);
 
   // 大体量数据模块（route/explore/items/affinity/classes/skills）：已缓存时走 Stale-While-Revalidate 秒开
-  if (!isManifest && cached) {
+  if (!isFreshMeta && cached) {
     revalidate();
     return cached;
   }
 
   try {
     const netRes = cached
-      ? await fetchWithTimeout(new Request(cacheKey, { cache: "no-cache" }), isManifest ? 2000 : 3500)
+      ? await fetchWithTimeout(new Request(cacheKey, { cache: "no-cache" }), isFreshMeta ? 2000 : 3500)
       : await fetch(new Request(cacheKey, { cache: "no-cache" }));
     if (netRes && netRes.ok) {
       dataCache.put(cacheKey, netRes.clone()).catch(() => {});

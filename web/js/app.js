@@ -11,10 +11,10 @@
   const EM = root.FE.ui.exploreMap;
 
   const ROUTE_VIEWS = PM.ROUTE_VIEWS;
-  const ALL_VIEWS = [...ROUTE_VIEWS, "meal", "chapter", "quests", "explore", "items", "classes", "skills", "chars"];
+  const ALL_VIEWS = [...ROUTE_VIEWS, "meal", "chapter", "quests", "explore", "items", "classes", "skills", "chars", "changelog"];
 
   let MANIFEST = null;
-  let DATA = { affinity: null, items: null, explore: null, classes: null, skills: null, route: null };
+  let DATA = { affinity: null, items: null, explore: null, classes: null, skills: null, route: null, changelog: null };
   let ENTITY_REGISTRY = null;
   let pending = false;
   let lastRenderedView = null;
@@ -45,6 +45,7 @@
     if (v === "classes") return "classes";
     if (v === "skills") return "skills";
     if (v === "chars") return "chars";
+    if (v === "changelog") return "changelog";
     return "route";
   }
 
@@ -87,12 +88,13 @@
     });
   }
 
-  const ALL_MODULE_NAMES = ["route", "affinity", "items", "explore", "classes", "skills"];
+  const ALL_MODULE_NAMES = ["route", "affinity", "items", "explore", "classes", "skills", "changelog"];
   const MODULE_PROMISES = {};
   let manifestPromise = null;
   let routeReconciled = false;
 
   function requiredModulesForView(view) {
+    if (view === "changelog") return ["changelog"];
     if (view === "explore" || view === "chapter" || view === "quests") return ["explore"];
     if (view === "items") return ["items"];
     if (view === "meal") return ["affinity"];
@@ -162,6 +164,22 @@
       });
     }
     return manifestPromise;
+  }
+
+  async function refreshRemoteMeta() {
+    if (location.protocol !== "http:" && location.protocol !== "https:") {
+      return { manifest: MANIFEST, changelog: DATA.changelog };
+    }
+    const [mRes, cRes] = await Promise.all([
+      fetch("./data/manifest.json", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+      fetch("./data/changelog.json", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+    if (mRes && typeof mRes === "object") MANIFEST = mRes;
+    if (cRes && typeof cRes === "object") {
+      DATA.changelog = cRes;
+      MODULE_PROMISES.changelog = Promise.resolve(cRes);
+    }
+    return { manifest: MANIFEST, changelog: DATA.changelog };
   }
 
   function reconcileRouteSnapshotOnce() {
@@ -326,6 +344,11 @@
       });
     }
 
+    const versionBtn = document.getElementById("versionBtn");
+    if (versionBtn) {
+      versionBtn.setAttribute("aria-current", view === "changelog" ? "page" : "false");
+    }
+
     const chars = (DATA.route && DATA.route.chars) || [];
     const whoEl = document.getElementById("who");
     whoEl.hidden = dom !== "route" || view === "stargaze";
@@ -374,11 +397,16 @@
       affinityData: DATA.affinity,
       classesData: DATA.classes,
       skillsData: DATA.skills,
+      manifest: MANIFEST,
+      offlineState: offlineCtrl && offlineCtrl.getStateSnapshot ? offlineCtrl.getStateSnapshot() : null,
+      updateHistory: offlineCtrl && offlineCtrl.getUpdateHistory ? offlineCtrl.getUpdateHistory() : [],
+      lastNotice: offlineCtrl && offlineCtrl.getLastNotice ? offlineCtrl.getLastNotice() : null,
     };
 
     const tRender0 = perfNow();
     let html = "";
-    if (view === "meal") html = V.renderAffinityView(DATA.affinity, store.state, ctx);
+    if (view === "changelog") html = V.renderChangelogView(DATA.changelog, store.state, ctx);
+    else if (view === "meal") html = V.renderAffinityView(DATA.affinity, store.state, ctx);
     else if (view === "items") html = V.renderItemsView(DATA.items, store.state, ctx);
     else if (view === "chapter") html = V.renderChapterView(DATA.explore, store.state, ctx);
     else if (view === "quests") html = V.renderQuestsView(DATA.explore, store.state, ctx);
@@ -464,11 +492,15 @@
     });
 
     const foot = document.getElementById("foot");
-    if (foot && DATA.route) {
-      const rm = DATA.route.rulesMeta || {};
-      const ver = MANIFEST && MANIFEST.version ? ` · 版本 v${MANIFEST.version}` : "";
-      const built = MANIFEST && MANIFEST.builtAt ? ` · 数据构建于 ${MANIFEST.builtAt}` : "";
-      foot.textContent = `架构：七大模块（路线规划 / 友好度培养 / 探索规划 / 道具与材料采集 / 职业图鉴 / 技能图鉴 / 角色图鉴）前后端数据与逻辑解耦加载，全站职业·技能·角色稳定深链互通（当前快照 ${rm.shotKey || "latest"}，名声 Lv${rm.renown ?? "?"}${ver}${built}）。页面勾选、采集进度、选择与 Plan Mode 批注均保存在当前浏览器本地存储。`;
+    if (foot && (DATA.route || MANIFEST)) {
+      const rm = (DATA.route && DATA.route.rulesMeta) || {};
+      const shotTxt = rm.shotKey || (MANIFEST && MANIFEST.shotKey) || "latest";
+      const renownTxt = rm.renown != null ? `，名声 Lv${rm.renown}` : "";
+      const verLink = MANIFEST && MANIFEST.version
+        ? ` · 版本 <a href="#changelog">v${U.esc(MANIFEST.version)}（查看更新日志）</a>`
+        : ` · <a href="#changelog">版本更新日志</a>`;
+      const built = MANIFEST && MANIFEST.builtAt ? ` · 数据构建于 ${U.esc(MANIFEST.builtAt)}` : "";
+      foot.innerHTML = `架构：七大模块（路线规划 / 友好度培养 / 探索规划 / 道具与材料采集 / 职业图鉴 / 技能图鉴 / 角色图鉴）前后端数据与逻辑解耦加载，全站职业·技能·角色稳定深链互通（当前快照 ${U.esc(shotTxt)}${U.esc(renownTxt)}${verLink}${built}）。页面勾选、采集进度、选择与 Plan Mode 批注均保存在当前浏览器本地存储。`;
     }
 
     if (focusInputId) {
@@ -541,7 +573,10 @@
   }
 
   function applySearchInput(target) {
-    if (target.matches("[data-aff-q]")) {
+    if (target.matches("[data-chg-q]")) {
+      store.state.changelogQuery = target.value;
+      render();
+    } else if (target.matches("[data-aff-q]")) {
       store.state.affinityQuery = target.value;
       render();
     } else if (target.matches("[data-item-q]")) {
@@ -818,6 +853,32 @@
         } else {
           clearEntityFocusFor(store.state.view);
           render();
+        }
+        return;
+      }
+
+      // --- 版本更新日志 (#changelog) 交互 ---
+      const chgCat = e.target.closest("[data-chg-cat]");
+      if (chgCat) {
+        store.state.changelogCategory = chgCat.dataset.chgCat || "全部";
+        render();
+        return;
+      }
+      if (e.target.closest("[data-chg-clear]")) {
+        store.state.changelogCategory = "全部";
+        store.state.changelogQuery = "";
+        render();
+        return;
+      }
+      if (e.target.closest("[data-chg-refresh]")) {
+        if (offlineCtrl && offlineCtrl.refresh) {
+          offlineCtrl.refresh();
+        }
+        return;
+      }
+      if (e.target.closest("[data-chg-apply-update]")) {
+        if (offlineCtrl && offlineCtrl.applyUpdate) {
+          offlineCtrl.applyUpdate();
         }
         return;
       }
@@ -2127,6 +2188,11 @@
     offlineCtrl = root.FE && root.FE.ui && root.FE.ui.offline
       ? root.FE.ui.offline.init({
           getManifest: () => MANIFEST,
+          getChangelog: () => DATA.changelog,
+          refreshRemoteMeta,
+          onStateChange: () => {
+            if (store.state.view === "changelog") render();
+          },
           getSyncContext: () => ({
             state: store.state,
             routeData: DATA.route,
@@ -2141,6 +2207,9 @@
       const initParsed = LL.parseRouteHash(location.hash, ALL_VIEWS, "next");
       store.loadLocal();
       await loadModuleData(initParsed.view);
+      if (offlineCtrl && offlineCtrl.reconcileVersionNotice) {
+        offlineCtrl.reconcileVersionNotice();
+      }
       if (offlineCtrl) offlineCtrl.render();
       reconcileRouteSnapshotOnce();
       await setViewFromHash({ skipEnsure: true });

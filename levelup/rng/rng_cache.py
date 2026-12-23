@@ -38,6 +38,7 @@ _PER_CHAR_DICT_KEYS = (
     "exclude",
     "required",
     "requiredAdv",
+    "advRolePlan",
     "skipTake",
     "prefer",
     "levelFix",

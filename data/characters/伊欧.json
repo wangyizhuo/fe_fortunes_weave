@@ -937,13 +937,13 @@
      "part1Names": [
       "荣光骑士",
       "森林骑士",
+      "巨型重甲兵",
       "勇士",
       "游侠",
       "先知",
       "主教",
       "侍道",
       "狙击手",
-      "巨型重甲兵",
       "锻造师"
      ],
      "laterNames": [
@@ -956,13 +956,14 @@
      ]
     },
     "rolePlan": {
-     "intendedRole": "骑兵/战车高机动主力（专属坐骑罗西南特化）",
+     "intendedRole": "重装+骑兵（铁甲骑兵 / 英勇骑士）｜魔防向转职或战车兵涨数据",
      "primaryPart1": [
-      "荣光骑士",
       "卫士",
+      "荣光骑士",
       "森林骑士"
      ],
      "secondaryPart1": [
+      "巨型重甲兵",
       "勇士",
       "游侠"
      ],
@@ -973,13 +974,14 @@
      "statOnlyNotable": [],
      "laterIdeal": [
       "铁甲骑兵",
+      "英勇骑士",
       "奥利哈铁骑"
      ],
-     "rationale": "目标上级「铁甲骑兵」须赛奥朵拉篇解锁（迪线首周目第 1 部暂不可转）；迪线第 1 部内 0 训「荣光骑士」完美契合骑兵路线（移动+圣盾，早转164/晚转168分）且与已解锁 0 训「卫士」并列物理系最高，兼顾罗西南坐骑特性。",
-     "statDiscussionNote": "纯法系「先知」(165/168分) 与「主教」(164/167分) 需硬练 6 段魔法，成长仅比 0 训本命「荣光骑士」多 0~1 分，完全不值得为数值跨系。"
+     "rationale": "未来终极职业为「重装 + 骑兵」双兵种线（上级铁甲骑兵仅差 1 段重装术 E→E+，须赛奥朵拉篇/救世篇解锁；最上级英勇骑士需重装术 D + 枪/斧 A，救世篇解锁），两者魔防成长均偏低（25% / 20%）。迪线第 1 部两条互补打法都很强：① 为补魔防转职：0 训「卫士」（迪线已解锁 ✓，面板魔防+4/防+1、魔防成长 40%）或 0 训「荣光骑士」（名声 Lv8，骑兵移 6 + 精通圣盾减魔伤、魔防成长 40%），在 S+5（Lv39 烂种子）白嫖转职，Lv35→45 可拿 47 点 / 168 分（vs 1 跳纯赚魔防 +1 / +5 分）；② 用「战车兵」涨数据：吃满罗西南亲密 Lv4 双倍坐骑成长（总有效成长高达 465%，碾压所有上级与最上级），0 考直上 Lv46 拿 48 点 / 172 分（平时升级优先战车兵/卫士/荣光骑士，后期打硬仗再切铁甲骑兵/英勇骑士吃大盾/猛盾与高防）。",
+     "statDiscussionNote": "法系魔防职「先知」(6段黑魔·165/168分) 与「主教」(6段白魔·164/167分) 在 Lv35→45 同样只在 S+7 多 1 点魔防却倒扣 1 点防御，性价比远不如 0 训「卫士 / 荣光骑士」；纯「战车兵」0 考（Lv46·48点/172分）比转上级多升 1 级，可在「战车兵多 1 级总数据」与「卫士/荣光骑士补魔防+1 与魔防+4面板/圣盾」之间按需取舍。"
     },
-    "part1TopCls": "荣光骑士",
-    "part1RoleTopCls": "荣光骑士",
+    "part1TopCls": "卫士",
+    "part1RoleTopCls": "卫士",
     "part1StatTopCls": "先知",
     "lowRollSteps": [
      {
@@ -2150,6 +2152,414 @@
     },
     "candidates": [
      {
+      "cls": "卫士",
+      "tier": "上级",
+      "move": 5,
+      "usableSkills": [
+       "枪术",
+       "白魔术",
+       "步兵术"
+      ],
+      "renownReq": 8,
+      "unlock": "迪托利希篇：通关「寻求挑战者！飞枪伊尔·伊拉」",
+      "unlockTag": "迪线名声6挑战已解锁 ✓（名声8转）",
+      "availGroup": "unlocked",
+      "availLabel": "已解锁 ✓（名声8可转）",
+      "isPart1Dietrich": true,
+      "requirement": "主要 枪术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [],
+      "trainRanks": 0,
+      "growth": [
+       10,
+       10,
+       0,
+       0,
+       5,
+       10,
+       15,
+       5,
+       5
+      ],
+      "growthTotal": 60,
+      "baseStatsDiff": "HP+2 防+1 魔防+4 魅-1",
+      "baseStatsDiffVec": [
+       2,
+       0,
+       0,
+       0,
+       0,
+       1,
+       4,
+       0,
+       -1
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "魔法回复+10"
+      ],
+      "mastery": "绷紧神经",
+      "masteryEffect": "击败敌人后，物防减伤+3，持续至己方下次行动开始。",
+      "potentialWins": [
+       {
+        "step": 7,
+        "lv": 41,
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       }
+      ],
+      "earlyExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 87.56,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 45,
+       "total": 164,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "卫士",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         -1,
+         1,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         -1
+        ],
+        "statDiffText": "HP-1 力+1 防-1 魔防+1 魅-1",
+        "pts": -1,
+        "w": 1,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 87.56,
+          "nonLevelLabel": "转卫士",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 卫士",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 35,
+          "levelClass": "轻骑兵",
+          "levelStats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "levelPts": 4,
+          "levelW": 13,
+          "bestOwned": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "技",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "轻骑兵",
+            "平民",
+            "战车兵",
+            "恶棍"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "技",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "轻骑兵",
+            "平民",
+            "战车兵",
+            "恶棍",
+            "侍道",
+            "勇士",
+            "狙击手",
+            "森林骑士",
+            "巨型重甲兵",
+            "荣光骑士",
+            "先知",
+            "主教",
+            "神鸵兵",
+            "驭龙兵",
+            "游唱诗人",
+            "卫士",
+            "锻造师",
+            "铁甲骑兵",
+            "游侠",
+            "舞者",
+            "战象兵"
+           ]
+          },
+          "line": "第 1 颗乱数（转卫士 Lv35 考 卫士，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+         },
+         {
+          "step": 5,
+          "roll": 40.0,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 39,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转卫士",
+          "levelLv": 38,
+          "levelClass": "卫士",
+          "levelStats": [
+           "力",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 12,
+          "bestOwned": {
+           "pts": 2,
+           "w": 9,
+           "stats": [
+            "力",
+            "技"
+           ],
+           "classes": [
+            "轻骑兵",
+            "平民",
+            "战车兵",
+            "恶棍"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 14,
+           "stats": [
+            "力",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 40.0%）：转卫士 Lv38 用 卫士 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         -1,
+         -1,
+         1,
+         0,
+         -1
+        ],
+        "statDiffText": "HP-1 技-1 防-1 魔防+1 魅-1",
+        "pts": -3,
+        "w": -8,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 87.56,
+          "nonLevelLabel": "转卫士",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 卫士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "轻骑兵",
+          "levelStats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "levelPts": 4,
+          "levelW": 13,
+          "bestOwned": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "技",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "轻骑兵",
+            "平民",
+            "战车兵",
+            "恶棍"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "技",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "轻骑兵",
+            "平民",
+            "战车兵",
+            "恶棍",
+            "侍道",
+            "勇士",
+            "狙击手",
+            "森林骑士",
+            "巨型重甲兵",
+            "荣光骑士",
+            "先知",
+            "主教",
+            "神鸵兵",
+            "驭龙兵",
+            "游唱诗人",
+            "卫士",
+            "锻造师",
+            "铁甲骑兵",
+            "游侠",
+            "舞者",
+            "战象兵"
+           ]
+          },
+          "line": "第 1 颗乱数（转卫士 Lv35 考 卫士，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 5,
+       "examLv": 39,
+       "examRoll": 40.0,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 47,
+       "total": 168,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "卫士",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 5,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         -1,
+         0,
+         0,
+         -1,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "力-1 技-1 魔防+1",
+        "pts": -1,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 5,
+          "roll": 40.0,
+          "nonLevelLabel": "转卫士",
+          "nonLevelLv": 39,
+          "nonLevelAction": "考 卫士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 39,
+          "levelClass": "轻骑兵",
+          "levelStats": [
+           "力",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 12,
+          "bestOwned": {
+           "pts": 2,
+           "w": 9,
+           "stats": [
+            "力",
+            "技"
+           ],
+           "classes": [
+            "轻骑兵",
+            "平民",
+            "战车兵",
+            "恶棍"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 14,
+           "stats": [
+            "力",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 5 颗乱数（转卫士 Lv39 考 卫士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
+         }
+        ]
+       }
+      },
+      "roleFit": "role_primary",
+      "roleFitLabel": "⭐ 定位主推（第1部可用）"
+     },
+     {
       "cls": "荣光骑士",
       "tier": "上级",
       "move": 6,
@@ -2559,414 +2969,6 @@
       "roleFitLabel": "⭐ 定位主推（第1部可用）"
      },
      {
-      "cls": "卫士",
-      "tier": "上级",
-      "move": 5,
-      "usableSkills": [
-       "枪术",
-       "白魔术",
-       "步兵术"
-      ],
-      "renownReq": 8,
-      "unlock": "迪托利希篇：通关「寻求挑战者！飞枪伊尔·伊拉」",
-      "unlockTag": "迪线名声6挑战已解锁 ✓（名声8转）",
-      "availGroup": "unlocked",
-      "availLabel": "已解锁 ✓（名声8可转）",
-      "isPart1Dietrich": true,
-      "requirement": "主要 枪术 B · 推荐 Lv35 · 名声 Lv8",
-      "trainNeed": [],
-      "trainRanks": 0,
-      "growth": [
-       10,
-       10,
-       0,
-       0,
-       5,
-       10,
-       15,
-       5,
-       5
-      ],
-      "growthTotal": 60,
-      "baseStatsDiff": "HP+2 防+1 魔防+4 魅-1",
-      "baseStatsDiffVec": [
-       2,
-       0,
-       0,
-       0,
-       0,
-       1,
-       4,
-       0,
-       -1
-      ],
-      "floorGains": [],
-      "innate": [
-       "战技装备+2",
-       "魔法回复+10"
-      ],
-      "mastery": "绷紧神经",
-      "masteryEffect": "击败敌人后，物防减伤+3，持续至己方下次行动开始。",
-      "potentialWins": [
-       {
-        "step": 7,
-        "lv": 41,
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "魔防+1"
-       }
-      ],
-      "earlyExam": {
-       "examStep": 1,
-       "examLv": 35,
-       "examRoll": 87.56,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 45,
-       "total": 164,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "卫士",
-         "deltaW": 5,
-         "deltaPts": 1,
-         "diffText": "魔防+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         -1,
-         1,
-         0,
-         0,
-         0,
-         -1,
-         1,
-         0,
-         -1
-        ],
-        "statDiffText": "HP-1 力+1 防-1 魔防+1 魅-1",
-        "pts": -1,
-        "w": 1,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 1,
-          "roll": 87.56,
-          "nonLevelLabel": "转卫士",
-          "nonLevelLv": 35,
-          "nonLevelAction": "考 卫士",
-          "levelLabel": "1跳不转上级",
-          "levelLv": 35,
-          "levelClass": "轻骑兵",
-          "levelStats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 13,
-          "bestOwned": {
-           "pts": 4,
-           "w": 13,
-           "stats": [
-            "HP",
-            "技",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "轻骑兵",
-            "平民",
-            "战车兵",
-            "恶棍"
-           ]
-          },
-          "bestAll": {
-           "pts": 4,
-           "w": 13,
-           "stats": [
-            "HP",
-            "技",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "轻骑兵",
-            "平民",
-            "战车兵",
-            "恶棍",
-            "侍道",
-            "勇士",
-            "狙击手",
-            "森林骑士",
-            "巨型重甲兵",
-            "荣光骑士",
-            "先知",
-            "主教",
-            "神鸵兵",
-            "驭龙兵",
-            "游唱诗人",
-            "卫士",
-            "锻造师",
-            "铁甲骑兵",
-            "游侠",
-            "舞者",
-            "战象兵"
-           ]
-          },
-          "line": "第 1 颗乱数（转卫士 Lv35 考 卫士，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
-         },
-         {
-          "step": 5,
-          "roll": 40.0,
-          "nonLevelLabel": "1跳不转上级",
-          "nonLevelLv": 39,
-          "nonLevelAction": "跳过",
-          "levelLabel": "转卫士",
-          "levelLv": 38,
-          "levelClass": "卫士",
-          "levelStats": [
-           "力",
-           "技"
-          ],
-          "levelPts": 2,
-          "levelW": 12,
-          "bestOwned": {
-           "pts": 2,
-           "w": 9,
-           "stats": [
-            "力",
-            "技"
-           ],
-           "classes": [
-            "轻骑兵",
-            "平民",
-            "战车兵",
-            "恶棍"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 14,
-           "stats": [
-            "力",
-            "速",
-            "技"
-           ],
-           "classes": [
-            "舞者"
-           ]
-          },
-          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 40.0%）：转卫士 Lv38 用 卫士 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
-         }
-        ]
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         0,
-         0,
-         -1,
-         -1,
-         1,
-         0,
-         -1
-        ],
-        "statDiffText": "HP-1 技-1 防-1 魔防+1 魅-1",
-        "pts": -3,
-        "w": -8,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 1,
-          "roll": 87.56,
-          "nonLevelLabel": "转卫士",
-          "nonLevelLv": 35,
-          "nonLevelAction": "考 卫士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 35,
-          "levelClass": "轻骑兵",
-          "levelStats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 13,
-          "bestOwned": {
-           "pts": 4,
-           "w": 13,
-           "stats": [
-            "HP",
-            "技",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "轻骑兵",
-            "平民",
-            "战车兵",
-            "恶棍"
-           ]
-          },
-          "bestAll": {
-           "pts": 4,
-           "w": 13,
-           "stats": [
-            "HP",
-            "技",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "轻骑兵",
-            "平民",
-            "战车兵",
-            "恶棍",
-            "侍道",
-            "勇士",
-            "狙击手",
-            "森林骑士",
-            "巨型重甲兵",
-            "荣光骑士",
-            "先知",
-            "主教",
-            "神鸵兵",
-            "驭龙兵",
-            "游唱诗人",
-            "卫士",
-            "锻造师",
-            "铁甲骑兵",
-            "游侠",
-            "舞者",
-            "战象兵"
-           ]
-          },
-          "line": "第 1 颗乱数（转卫士 Lv35 考 卫士，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
-         }
-        ]
-       }
-      },
-      "bestExam": {
-       "examStep": 5,
-       "examLv": 39,
-       "examRoll": 40.0,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 47,
-       "total": 168,
-       "strictWins": [
-        {
-         "step": 7,
-         "lv": 40,
-         "cls": "卫士",
-         "deltaW": 5,
-         "deltaPts": 1,
-         "diffText": "魔防+1"
-        }
-       ],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         1,
-         0,
-         0
-        ],
-        "statDiffText": "魔防+1",
-        "pts": 1,
-        "w": 5,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         0,
-         -1,
-         0,
-         0,
-         -1,
-         0,
-         1,
-         0,
-         0
-        ],
-        "statDiffText": "力-1 技-1 魔防+1",
-        "pts": -1,
-        "w": -4,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 5,
-          "roll": 40.0,
-          "nonLevelLabel": "转卫士",
-          "nonLevelLv": 39,
-          "nonLevelAction": "考 卫士",
-          "levelLabel": "0考不转上级",
-          "levelLv": 39,
-          "levelClass": "轻骑兵",
-          "levelStats": [
-           "力",
-           "技"
-          ],
-          "levelPts": 2,
-          "levelW": 12,
-          "bestOwned": {
-           "pts": 2,
-           "w": 9,
-           "stats": [
-            "力",
-            "技"
-           ],
-           "classes": [
-            "轻骑兵",
-            "平民",
-            "战车兵",
-            "恶棍"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 14,
-           "stats": [
-            "力",
-            "速",
-            "技"
-           ],
-           "classes": [
-            "舞者"
-           ]
-          },
-          "line": "第 5 颗乱数（转卫士 Lv39 考 卫士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
-         }
-        ]
-       }
-      },
-      "roleFit": "role_primary",
-      "roleFitLabel": "⭐ 定位主推（第1部可用）"
-     },
-     {
       "cls": "森林骑士",
       "tier": "上级",
       "move": 6,
@@ -3350,6 +3352,391 @@
       },
       "roleFit": "role_primary",
       "roleFitLabel": "⭐ 定位主推（第1部可用）"
+     },
+     {
+      "cls": "巨型重甲兵",
+      "tier": "上级",
+      "move": 4,
+      "usableSkills": [
+       "枪术",
+       "斧术",
+       "步兵术",
+       "重装术"
+      ],
+      "renownReq": 8,
+      "unlock": "",
+      "unlockTag": "名声 Lv8 常规开放",
+      "availGroup": "part1_dietrich",
+      "availLabel": "迪线第1部可开（名声Lv8）",
+      "isPart1Dietrich": true,
+      "requirement": "主要 重装术 D · 任选其一 枪术 B 斧术 B · 推荐 Lv35 · 名声 Lv8",
+      "trainNeed": [
+       "重装术 E→D（2 段）"
+      ],
+      "trainRanks": 2,
+      "growth": [
+       15,
+       15,
+       -5,
+       -10,
+       5,
+       30,
+       -10,
+       0,
+       5
+      ],
+      "growthTotal": 45,
+      "baseStatsDiff": "HP+4 力+2 速-6 防+7 魔防-1 魅-1",
+      "baseStatsDiffVec": [
+       4,
+       2,
+       0,
+       -6,
+       0,
+       7,
+       -1,
+       0,
+       -1
+      ],
+      "floorGains": [],
+      "innate": [
+       "战技装备+2",
+       "后攻防守+5"
+      ],
+      "mastery": "集中反击",
+      "masteryEffect": "敌方先攻时，战斗中自身命中+10。",
+      "potentialWins": [],
+      "earlyExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 87.56,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 44,
+       "total": 159,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         -1,
+         1,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "HP-1 力+1 防-1 魅-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 87.56,
+          "nonLevelLabel": "转巨型重甲兵",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 巨型重甲兵",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 35,
+          "levelClass": "轻骑兵",
+          "levelStats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "levelPts": 4,
+          "levelW": 13,
+          "bestOwned": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "技",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "轻骑兵",
+            "平民",
+            "战车兵",
+            "恶棍"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "技",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "轻骑兵",
+            "平民",
+            "战车兵",
+            "恶棍",
+            "侍道",
+            "勇士",
+            "狙击手",
+            "森林骑士",
+            "巨型重甲兵",
+            "荣光骑士",
+            "先知",
+            "主教",
+            "神鸵兵",
+            "驭龙兵",
+            "游唱诗人",
+            "卫士",
+            "锻造师",
+            "铁甲骑兵",
+            "游侠",
+            "舞者",
+            "战象兵"
+           ]
+          },
+          "line": "第 1 颗乱数（转巨型重甲兵 Lv35 考 巨型重甲兵，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+         },
+         {
+          "step": 5,
+          "roll": 40.0,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 39,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转巨型重甲兵",
+          "levelLv": 38,
+          "levelClass": "巨型重甲兵",
+          "levelStats": [
+           "力",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 12,
+          "bestOwned": {
+           "pts": 2,
+           "w": 9,
+           "stats": [
+            "力",
+            "技"
+           ],
+           "classes": [
+            "轻骑兵",
+            "平民",
+            "战车兵",
+            "恶棍"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 14,
+           "stats": [
+            "力",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 40.0%）：转巨型重甲兵 Lv38 用 巨型重甲兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         -1,
+         -1,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "HP-1 技-1 防-1 魅-1",
+        "pts": -4,
+        "w": -13,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 87.56,
+          "nonLevelLabel": "转巨型重甲兵",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 巨型重甲兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "轻骑兵",
+          "levelStats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "levelPts": 4,
+          "levelW": 13,
+          "bestOwned": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "技",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "轻骑兵",
+            "平民",
+            "战车兵",
+            "恶棍"
+           ]
+          },
+          "bestAll": {
+           "pts": 4,
+           "w": 13,
+           "stats": [
+            "HP",
+            "技",
+            "防",
+            "魅"
+           ],
+           "classes": [
+            "轻骑兵",
+            "平民",
+            "战车兵",
+            "恶棍",
+            "侍道",
+            "勇士",
+            "狙击手",
+            "森林骑士",
+            "巨型重甲兵",
+            "荣光骑士",
+            "先知",
+            "主教",
+            "神鸵兵",
+            "驭龙兵",
+            "游唱诗人",
+            "卫士",
+            "锻造师",
+            "铁甲骑兵",
+            "游侠",
+            "舞者",
+            "战象兵"
+           ]
+          },
+          "line": "第 1 颗乱数（转巨型重甲兵 Lv35 考 巨型重甲兵，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+         }
+        ]
+       }
+      },
+      "bestExam": {
+       "examStep": 5,
+       "examLv": 39,
+       "examRoll": 40.0,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 46,
+       "total": 163,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         -1,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "力-1 技-1",
+        "pts": -2,
+        "w": -9,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 5,
+          "roll": 40.0,
+          "nonLevelLabel": "转巨型重甲兵",
+          "nonLevelLv": 39,
+          "nonLevelAction": "考 巨型重甲兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 39,
+          "levelClass": "轻骑兵",
+          "levelStats": [
+           "力",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 12,
+          "bestOwned": {
+           "pts": 2,
+           "w": 9,
+           "stats": [
+            "力",
+            "技"
+           ],
+           "classes": [
+            "轻骑兵",
+            "平民",
+            "战车兵",
+            "恶棍"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 14,
+           "stats": [
+            "力",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 5 颗乱数（转巨型重甲兵 Lv39 考 巨型重甲兵，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
+         }
+        ]
+       }
+      },
+      "roleFit": "role_fit",
+      "roleFitLabel": "✓ 定位兼容（第1部可用）"
      },
      {
       "cls": "勇士",
@@ -5761,391 +6148,6 @@
            ]
           },
           "line": "第 5 颗乱数（转狙击手 Lv39 考 狙击手，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
-         }
-        ]
-       }
-      },
-      "roleFit": "other_part1",
-      "roleFitLabel": "第1部可选（非定位向）"
-     },
-     {
-      "cls": "巨型重甲兵",
-      "tier": "上级",
-      "move": 4,
-      "usableSkills": [
-       "枪术",
-       "斧术",
-       "步兵术",
-       "重装术"
-      ],
-      "renownReq": 8,
-      "unlock": "",
-      "unlockTag": "名声 Lv8 常规开放",
-      "availGroup": "part1_dietrich",
-      "availLabel": "迪线第1部可开（名声Lv8）",
-      "isPart1Dietrich": true,
-      "requirement": "主要 重装术 D · 任选其一 枪术 B 斧术 B · 推荐 Lv35 · 名声 Lv8",
-      "trainNeed": [
-       "重装术 E→D（2 段）"
-      ],
-      "trainRanks": 2,
-      "growth": [
-       15,
-       15,
-       -5,
-       -10,
-       5,
-       30,
-       -10,
-       0,
-       5
-      ],
-      "growthTotal": 45,
-      "baseStatsDiff": "HP+4 力+2 速-6 防+7 魔防-1 魅-1",
-      "baseStatsDiffVec": [
-       4,
-       2,
-       0,
-       -6,
-       0,
-       7,
-       -1,
-       0,
-       -1
-      ],
-      "floorGains": [],
-      "innate": [
-       "战技装备+2",
-       "后攻防守+5"
-      ],
-      "mastery": "集中反击",
-      "masteryEffect": "敌方先攻时，战斗中自身命中+10。",
-      "potentialWins": [],
-      "earlyExam": {
-       "examStep": 1,
-       "examLv": 35,
-       "examRoll": 87.56,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 44,
-       "total": 159,
-       "strictWins": [],
-       "diffVsSkip": {
-        "g": [
-         -1,
-         1,
-         0,
-         0,
-         0,
-         -1,
-         0,
-         0,
-         -1
-        ],
-        "statDiffText": "HP-1 力+1 防-1 魅-1",
-        "pts": -2,
-        "w": -4,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 1,
-          "roll": 87.56,
-          "nonLevelLabel": "转巨型重甲兵",
-          "nonLevelLv": 35,
-          "nonLevelAction": "考 巨型重甲兵",
-          "levelLabel": "1跳不转上级",
-          "levelLv": 35,
-          "levelClass": "轻骑兵",
-          "levelStats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 13,
-          "bestOwned": {
-           "pts": 4,
-           "w": 13,
-           "stats": [
-            "HP",
-            "技",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "轻骑兵",
-            "平民",
-            "战车兵",
-            "恶棍"
-           ]
-          },
-          "bestAll": {
-           "pts": 4,
-           "w": 13,
-           "stats": [
-            "HP",
-            "技",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "轻骑兵",
-            "平民",
-            "战车兵",
-            "恶棍",
-            "侍道",
-            "勇士",
-            "狙击手",
-            "森林骑士",
-            "巨型重甲兵",
-            "荣光骑士",
-            "先知",
-            "主教",
-            "神鸵兵",
-            "驭龙兵",
-            "游唱诗人",
-            "卫士",
-            "锻造师",
-            "铁甲骑兵",
-            "游侠",
-            "舞者",
-            "战象兵"
-           ]
-          },
-          "line": "第 1 颗乱数（转巨型重甲兵 Lv35 考 巨型重甲兵，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
-         },
-         {
-          "step": 5,
-          "roll": 40.0,
-          "nonLevelLabel": "1跳不转上级",
-          "nonLevelLv": 39,
-          "nonLevelAction": "跳过",
-          "levelLabel": "转巨型重甲兵",
-          "levelLv": 38,
-          "levelClass": "巨型重甲兵",
-          "levelStats": [
-           "力",
-           "技"
-          ],
-          "levelPts": 2,
-          "levelW": 12,
-          "bestOwned": {
-           "pts": 2,
-           "w": 9,
-           "stats": [
-            "力",
-            "技"
-           ],
-           "classes": [
-            "轻骑兵",
-            "平民",
-            "战车兵",
-            "恶棍"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 14,
-           "stats": [
-            "力",
-            "速",
-            "技"
-           ],
-           "classes": [
-            "舞者"
-           ]
-          },
-          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 40.0%）：转巨型重甲兵 Lv38 用 巨型重甲兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
-         }
-        ]
-       },
-       "diffVsNoExam": {
-        "g": [
-         -1,
-         0,
-         0,
-         0,
-         -1,
-         -1,
-         0,
-         0,
-         -1
-        ],
-        "statDiffText": "HP-1 技-1 防-1 魅-1",
-        "pts": -4,
-        "w": -13,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 1,
-          "roll": 87.56,
-          "nonLevelLabel": "转巨型重甲兵",
-          "nonLevelLv": 35,
-          "nonLevelAction": "考 巨型重甲兵",
-          "levelLabel": "0考不转上级",
-          "levelLv": 35,
-          "levelClass": "轻骑兵",
-          "levelStats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "levelPts": 4,
-          "levelW": 13,
-          "bestOwned": {
-           "pts": 4,
-           "w": 13,
-           "stats": [
-            "HP",
-            "技",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "轻骑兵",
-            "平民",
-            "战车兵",
-            "恶棍"
-           ]
-          },
-          "bestAll": {
-           "pts": 4,
-           "w": 13,
-           "stats": [
-            "HP",
-            "技",
-            "防",
-            "魅"
-           ],
-           "classes": [
-            "轻骑兵",
-            "平民",
-            "战车兵",
-            "恶棍",
-            "侍道",
-            "勇士",
-            "狙击手",
-            "森林骑士",
-            "巨型重甲兵",
-            "荣光骑士",
-            "先知",
-            "主教",
-            "神鸵兵",
-            "驭龙兵",
-            "游唱诗人",
-            "卫士",
-            "锻造师",
-            "铁甲骑兵",
-            "游侠",
-            "舞者",
-            "战象兵"
-           ]
-          },
-          "line": "第 1 颗乱数（转巨型重甲兵 Lv35 考 巨型重甲兵，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
-         }
-        ]
-       }
-      },
-      "bestExam": {
-       "examStep": 5,
-       "examLv": 39,
-       "examRoll": 40.0,
-       "isLowRoll": false,
-       "endLv": 45,
-       "pts": 46,
-       "total": 163,
-       "strictWins": [],
-       "diffVsSkip": {
-        "g": [
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "相同",
-        "pts": 0,
-        "w": 0,
-        "levelDiff": 0,
-        "endA": 45,
-        "endB": 45,
-        "seeds": 11,
-        "extraSeeds": []
-       },
-       "diffVsNoExam": {
-        "g": [
-         0,
-         -1,
-         0,
-         0,
-         -1,
-         0,
-         0,
-         0,
-         0
-        ],
-        "statDiffText": "力-1 技-1",
-        "pts": -2,
-        "w": -9,
-        "levelDiff": -1,
-        "endA": 45,
-        "endB": 46,
-        "seeds": 11,
-        "extraSeeds": [
-         {
-          "step": 5,
-          "roll": 40.0,
-          "nonLevelLabel": "转巨型重甲兵",
-          "nonLevelLv": 39,
-          "nonLevelAction": "考 巨型重甲兵",
-          "levelLabel": "0考不转上级",
-          "levelLv": 39,
-          "levelClass": "轻骑兵",
-          "levelStats": [
-           "力",
-           "技"
-          ],
-          "levelPts": 2,
-          "levelW": 12,
-          "bestOwned": {
-           "pts": 2,
-           "w": 9,
-           "stats": [
-            "力",
-            "技"
-           ],
-           "classes": [
-            "轻骑兵",
-            "平民",
-            "战车兵",
-            "恶棍"
-           ]
-          },
-          "bestAll": {
-           "pts": 3,
-           "w": 14,
-           "stats": [
-            "力",
-            "速",
-            "技"
-           ],
-           "classes": [
-            "舞者"
-           ]
-          },
-          "line": "第 5 颗乱数（转巨型重甲兵 Lv39 考 巨型重甲兵，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
          }
         ]
        }
@@ -9064,262 +9066,6 @@
       "firstStep": 1,
       "firstLv": 35,
       "firstRoll": 87.56,
-      "second": "荣光骑士",
-      "secondStep": 5,
-      "secondLv": 38,
-      "secondRoll": 40.0,
-      "isPart1Dietrich": true,
-      "includesRolePrimary": true,
-      "endLv": 45,
-      "pts": 51,
-      "total": 170,
-      "strictWins": [
-       {
-        "step": 7,
-        "lv": 39,
-        "cls": "荣光骑士",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "魔防+1"
-       },
-       {
-        "step": 12,
-        "lv": 44,
-        "cls": "先知",
-        "deltaW": 1,
-        "deltaPts": 1,
-        "diffText": "魔+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        -1,
-        0,
-        6,
-        0,
-        -1,
-        -1,
-        1,
-        0,
-        -1
-       ],
-       "statDiffText": "HP-1 魔+6 技-1 防-1 魔防+1 魅-1",
-       "pts": 3,
-       "w": -2,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 1,
-         "roll": 87.56,
-         "nonLevelLabel": "先知+荣光骑士",
-         "nonLevelLv": 35,
-         "nonLevelAction": "考 先知",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 35,
-         "levelClass": "轻骑兵",
-         "levelStats": [
-          "HP",
-          "技",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 13,
-         "bestOwned": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍",
-           "侍道",
-           "勇士",
-           "狙击手",
-           "森林骑士",
-           "巨型重甲兵",
-           "荣光骑士",
-           "先知",
-           "主教",
-           "神鸵兵",
-           "驭龙兵",
-           "游唱诗人",
-           "卫士",
-           "锻造师",
-           "铁甲骑兵",
-           "游侠",
-           "舞者",
-           "战象兵"
-          ]
-         },
-         "line": "第 1 颗乱数（先知+荣光骑士 Lv35 考 先知，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -1,
-        -1,
-        6,
-        0,
-        -2,
-        -1,
-        1,
-        0,
-        -1
-       ],
-       "statDiffText": "HP-1 力-1 魔+6 技-2 防-1 魔防+1 魅-1",
-       "pts": 1,
-       "w": -11,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 1,
-         "roll": 87.56,
-         "nonLevelLabel": "先知+荣光骑士",
-         "nonLevelLv": 35,
-         "nonLevelAction": "考 先知",
-         "levelLabel": "0考不转上级",
-         "levelLv": 35,
-         "levelClass": "轻骑兵",
-         "levelStats": [
-          "HP",
-          "技",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 13,
-         "bestOwned": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍",
-           "侍道",
-           "勇士",
-           "狙击手",
-           "森林骑士",
-           "巨型重甲兵",
-           "荣光骑士",
-           "先知",
-           "主教",
-           "神鸵兵",
-           "驭龙兵",
-           "游唱诗人",
-           "卫士",
-           "锻造师",
-           "铁甲骑兵",
-           "游侠",
-           "舞者",
-           "战象兵"
-          ]
-         },
-         "line": "第 1 颗乱数（先知+荣光骑士 Lv35 考 先知，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
-        },
-        {
-         "step": 5,
-         "roll": 40.0,
-         "nonLevelLabel": "先知+荣光骑士",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 荣光骑士",
-         "levelLabel": "0考不转上级",
-         "levelLv": 39,
-         "levelClass": "轻骑兵",
-         "levelStats": [
-          "力",
-          "技"
-         ],
-         "levelPts": 2,
-         "levelW": 12,
-         "bestOwned": {
-          "pts": 2,
-          "w": 9,
-          "stats": [
-           "力",
-           "技"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍"
-          ]
-         },
-         "bestAll": {
-          "pts": 3,
-          "w": 14,
-          "stats": [
-           "力",
-           "速",
-           "技"
-          ],
-          "classes": [
-           "舞者"
-          ]
-         },
-         "line": "第 5 颗乱数（先知+荣光骑士 Lv38 考 荣光骑士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
-        }
-       ]
-      }
-     },
-     {
-      "first": "先知",
-      "firstStep": 1,
-      "firstLv": 35,
-      "firstRoll": 87.56,
       "second": "卫士",
       "secondStep": 5,
       "secondLv": 38,
@@ -9572,19 +9318,19 @@
       }
      },
      {
-      "first": "荣光骑士",
+      "first": "先知",
       "firstStep": 1,
       "firstLv": 35,
       "firstRoll": 87.56,
-      "second": "勇士",
+      "second": "荣光骑士",
       "secondStep": 5,
       "secondLv": 38,
       "secondRoll": 40.0,
       "isPart1Dietrich": true,
       "includesRolePrimary": true,
       "endLv": 45,
-      "pts": 46,
-      "total": 168,
+      "pts": 51,
+      "total": 170,
       "strictWins": [
        {
         "step": 7,
@@ -9595,19 +9341,19 @@
         "diffText": "魔防+1"
        },
        {
-        "step": 9,
-        "lv": 41,
-        "cls": "勇士",
-        "deltaW": 7,
+        "step": 12,
+        "lv": 44,
+        "cls": "先知",
+        "deltaW": 1,
         "deltaPts": 1,
-        "diffText": "力+1"
+        "diffText": "魔+1"
        }
       ],
       "diffVsOneSkip": {
        "g": [
         -1,
-        1,
         0,
+        6,
         0,
         -1,
         -1,
@@ -9615,9 +9361,9 @@
         0,
         -1
        ],
-       "statDiffText": "HP-1 力+1 技-1 防-1 魔防+1 魅-1",
-       "pts": -2,
-       "w": -4,
+       "statDiffText": "HP-1 魔+6 技-1 防-1 魔防+1 魅-1",
+       "pts": 3,
+       "w": -2,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -9626,9 +9372,9 @@
         {
          "step": 1,
          "roll": 87.56,
-         "nonLevelLabel": "荣光骑士+勇士",
+         "nonLevelLabel": "先知+荣光骑士",
          "nonLevelLv": 35,
-         "nonLevelAction": "考 荣光骑士",
+         "nonLevelAction": "考 先知",
          "levelLabel": "1跳不转上级",
          "levelLv": 35,
          "levelClass": "轻骑兵",
@@ -9689,15 +9435,15 @@
            "战象兵"
           ]
          },
-         "line": "第 1 颗乱数（荣光骑士+勇士 Lv35 考 荣光骑士，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+         "line": "第 1 颗乱数（先知+荣光骑士 Lv35 考 先知，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
         }
        ]
       },
       "diffVsNoExam": {
        "g": [
         -1,
-        0,
-        0,
+        -1,
+        6,
         0,
         -2,
         -1,
@@ -9705,9 +9451,9 @@
         0,
         -1
        ],
-       "statDiffText": "HP-1 技-2 防-1 魔防+1 魅-1",
-       "pts": -4,
-       "w": -13,
+       "statDiffText": "HP-1 力-1 魔+6 技-2 防-1 魔防+1 魅-1",
+       "pts": 1,
+       "w": -11,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -9716,9 +9462,9 @@
         {
          "step": 1,
          "roll": 87.56,
-         "nonLevelLabel": "荣光骑士+勇士",
+         "nonLevelLabel": "先知+荣光骑士",
          "nonLevelLv": 35,
-         "nonLevelAction": "考 荣光骑士",
+         "nonLevelAction": "考 先知",
          "levelLabel": "0考不转上级",
          "levelLv": 35,
          "levelClass": "轻骑兵",
@@ -9779,14 +9525,14 @@
            "战象兵"
           ]
          },
-         "line": "第 1 颗乱数（荣光骑士+勇士 Lv35 考 荣光骑士，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+         "line": "第 1 颗乱数（先知+荣光骑士 Lv35 考 先知，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
         },
         {
          "step": 5,
          "roll": 40.0,
-         "nonLevelLabel": "荣光骑士+勇士",
+         "nonLevelLabel": "先知+荣光骑士",
          "nonLevelLv": 38,
-         "nonLevelAction": "考 勇士",
+         "nonLevelAction": "考 荣光骑士",
          "levelLabel": "0考不转上级",
          "levelLv": 39,
          "levelClass": "轻骑兵",
@@ -9822,7 +9568,7 @@
            "舞者"
           ]
          },
-         "line": "第 5 颗乱数（荣光骑士+勇士 Lv38 考 勇士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
+         "line": "第 5 颗乱数（先知+荣光骑士 Lv38 考 荣光骑士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
         }
        ]
       }
@@ -10079,6 +9825,262 @@
           ]
          },
          "line": "第 5 颗乱数（卫士+勇士 Lv38 考 勇士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "荣光骑士",
+      "firstStep": 1,
+      "firstLv": 35,
+      "firstRoll": 87.56,
+      "second": "勇士",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 40.0,
+      "isPart1Dietrich": true,
+      "includesRolePrimary": true,
+      "endLv": 45,
+      "pts": 46,
+      "total": 168,
+      "strictWins": [
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "荣光骑士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "勇士",
+        "deltaW": 7,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        0,
+        0,
+        -1,
+        -1,
+        1,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 技-1 防-1 魔防+1 魅-1",
+       "pts": -2,
+       "w": -4,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 87.56,
+         "nonLevelLabel": "荣光骑士+勇士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 荣光骑士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 35,
+         "levelClass": "轻骑兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 13,
+         "bestOwned": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 1 颗乱数（荣光骑士+勇士 Lv35 考 荣光骑士，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        0,
+        0,
+        -2,
+        -1,
+        1,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 技-2 防-1 魔防+1 魅-1",
+       "pts": -4,
+       "w": -13,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 87.56,
+         "nonLevelLabel": "荣光骑士+勇士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 荣光骑士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 35,
+         "levelClass": "轻骑兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 13,
+         "bestOwned": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 1 颗乱数（荣光骑士+勇士 Lv35 考 荣光骑士，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+        },
+        {
+         "step": 5,
+         "roll": 40.0,
+         "nonLevelLabel": "荣光骑士+勇士",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "轻骑兵",
+         "levelStats": [
+          "力",
+          "技"
+         ],
+         "levelPts": 2,
+         "levelW": 12,
+         "bestOwned": {
+          "pts": 2,
+          "w": 9,
+          "stats": [
+           "力",
+           "技"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 14,
+          "stats": [
+           "力",
+           "速",
+           "技"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 5 颗乱数（荣光骑士+勇士 Lv38 考 勇士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
         }
        ]
       }
@@ -10344,7 +10346,7 @@
       "firstStep": 1,
       "firstLv": 35,
       "firstRoll": 87.56,
-      "second": "荣光骑士",
+      "second": "卫士",
       "secondStep": 6,
       "secondLv": 39,
       "secondRoll": 99.88,
@@ -10365,7 +10367,7 @@
        {
         "step": 7,
         "lv": 39,
-        "cls": "荣光骑士",
+        "cls": "卫士",
         "deltaW": 5,
         "deltaPts": 1,
         "diffText": "魔防+1"
@@ -10394,7 +10396,7 @@
         {
          "step": 1,
          "roll": 87.56,
-         "nonLevelLabel": "游侠+荣光骑士",
+         "nonLevelLabel": "游侠+卫士",
          "nonLevelLv": 35,
          "nonLevelAction": "考 游侠",
          "levelLabel": "1跳不转上级",
@@ -10457,7 +10459,7 @@
            "战象兵"
           ]
          },
-         "line": "第 1 颗乱数（游侠+荣光骑士 Lv35 考 游侠，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+         "line": "第 1 颗乱数（游侠+卫士 Lv35 考 游侠，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
         },
         {
          "step": 5,
@@ -10465,7 +10467,7 @@
          "nonLevelLabel": "1跳不转上级",
          "nonLevelLv": 39,
          "nonLevelAction": "跳过",
-         "levelLabel": "游侠+荣光骑士",
+         "levelLabel": "游侠+卫士",
          "levelLv": 38,
          "levelClass": "游侠",
          "levelStats": [
@@ -10501,14 +10503,14 @@
            "舞者"
           ]
          },
-         "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 40.0%）：游侠+荣光骑士 Lv38 用 游侠 升级涨 力 技 幸（3点/14分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
+         "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 40.0%）：游侠+卫士 Lv38 用 游侠 升级涨 力 技 幸（3点/14分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
         },
         {
          "step": 6,
          "roll": 99.88,
-         "nonLevelLabel": "游侠+荣光骑士",
+         "nonLevelLabel": "游侠+卫士",
          "nonLevelLv": 39,
-         "nonLevelAction": "考 荣光骑士",
+         "nonLevelAction": "考 卫士",
          "levelLabel": "1跳不转上级",
          "levelLv": 39,
          "levelClass": "轻骑兵",
@@ -10566,7 +10568,7 @@
            "战象兵"
           ]
          },
-         "line": "第 6 颗乱数（游侠+荣光骑士 Lv39 考 荣光骑士，判定 99.88%）：1跳不转上级 Lv39 用 轻骑兵 升级涨 HP 魔防 幸（3点/10分）；已有最佳 轻骑兵/平民/战车兵/恶棍（3点/10分）"
+         "line": "第 6 颗乱数（游侠+卫士 Lv39 考 卫士，判定 99.88%）：1跳不转上级 Lv39 用 轻骑兵 升级涨 HP 魔防 幸（3点/10分）；已有最佳 轻骑兵/平民/战车兵/恶棍（3点/10分）"
         }
        ]
       },
@@ -10593,7 +10595,7 @@
         {
          "step": 1,
          "roll": 87.56,
-         "nonLevelLabel": "游侠+荣光骑士",
+         "nonLevelLabel": "游侠+卫士",
          "nonLevelLv": 35,
          "nonLevelAction": "考 游侠",
          "levelLabel": "0考不转上级",
@@ -10656,14 +10658,14 @@
            "战象兵"
           ]
          },
-         "line": "第 1 颗乱数（游侠+荣光骑士 Lv35 考 游侠，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+         "line": "第 1 颗乱数（游侠+卫士 Lv35 考 游侠，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
         },
         {
          "step": 6,
          "roll": 99.88,
-         "nonLevelLabel": "游侠+荣光骑士",
+         "nonLevelLabel": "游侠+卫士",
          "nonLevelLv": 39,
-         "nonLevelAction": "考 荣光骑士",
+         "nonLevelAction": "考 卫士",
          "levelLabel": "0考不转上级",
          "levelLv": 40,
          "levelClass": "轻骑兵",
@@ -10721,269 +10723,13 @@
            "战象兵"
           ]
          },
-         "line": "第 6 颗乱数（游侠+荣光骑士 Lv39 考 荣光骑士，判定 99.88%）：0考不转上级 Lv40 用 轻骑兵 升级涨 HP 魔防 幸（3点/10分）；已有最佳 轻骑兵/平民/战车兵/恶棍（3点/10分）"
+         "line": "第 6 颗乱数（游侠+卫士 Lv39 考 卫士，判定 99.88%）：0考不转上级 Lv40 用 轻骑兵 升级涨 HP 魔防 幸（3点/10分）；已有最佳 轻骑兵/平民/战车兵/恶棍（3点/10分）"
         }
        ]
       }
      }
     ],
     "topPairsPart1": [
-     {
-      "first": "先知",
-      "firstStep": 1,
-      "firstLv": 35,
-      "firstRoll": 87.56,
-      "second": "荣光骑士",
-      "secondStep": 5,
-      "secondLv": 38,
-      "secondRoll": 40.0,
-      "isPart1Dietrich": true,
-      "includesRolePrimary": true,
-      "endLv": 45,
-      "pts": 51,
-      "total": 170,
-      "strictWins": [
-       {
-        "step": 7,
-        "lv": 39,
-        "cls": "荣光骑士",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "魔防+1"
-       },
-       {
-        "step": 12,
-        "lv": 44,
-        "cls": "先知",
-        "deltaW": 1,
-        "deltaPts": 1,
-        "diffText": "魔+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        -1,
-        0,
-        6,
-        0,
-        -1,
-        -1,
-        1,
-        0,
-        -1
-       ],
-       "statDiffText": "HP-1 魔+6 技-1 防-1 魔防+1 魅-1",
-       "pts": 3,
-       "w": -2,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 1,
-         "roll": 87.56,
-         "nonLevelLabel": "先知+荣光骑士",
-         "nonLevelLv": 35,
-         "nonLevelAction": "考 先知",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 35,
-         "levelClass": "轻骑兵",
-         "levelStats": [
-          "HP",
-          "技",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 13,
-         "bestOwned": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍",
-           "侍道",
-           "勇士",
-           "狙击手",
-           "森林骑士",
-           "巨型重甲兵",
-           "荣光骑士",
-           "先知",
-           "主教",
-           "神鸵兵",
-           "驭龙兵",
-           "游唱诗人",
-           "卫士",
-           "锻造师",
-           "铁甲骑兵",
-           "游侠",
-           "舞者",
-           "战象兵"
-          ]
-         },
-         "line": "第 1 颗乱数（先知+荣光骑士 Lv35 考 先知，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -1,
-        -1,
-        6,
-        0,
-        -2,
-        -1,
-        1,
-        0,
-        -1
-       ],
-       "statDiffText": "HP-1 力-1 魔+6 技-2 防-1 魔防+1 魅-1",
-       "pts": 1,
-       "w": -11,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 1,
-         "roll": 87.56,
-         "nonLevelLabel": "先知+荣光骑士",
-         "nonLevelLv": 35,
-         "nonLevelAction": "考 先知",
-         "levelLabel": "0考不转上级",
-         "levelLv": 35,
-         "levelClass": "轻骑兵",
-         "levelStats": [
-          "HP",
-          "技",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 13,
-         "bestOwned": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍",
-           "侍道",
-           "勇士",
-           "狙击手",
-           "森林骑士",
-           "巨型重甲兵",
-           "荣光骑士",
-           "先知",
-           "主教",
-           "神鸵兵",
-           "驭龙兵",
-           "游唱诗人",
-           "卫士",
-           "锻造师",
-           "铁甲骑兵",
-           "游侠",
-           "舞者",
-           "战象兵"
-          ]
-         },
-         "line": "第 1 颗乱数（先知+荣光骑士 Lv35 考 先知，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
-        },
-        {
-         "step": 5,
-         "roll": 40.0,
-         "nonLevelLabel": "先知+荣光骑士",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 荣光骑士",
-         "levelLabel": "0考不转上级",
-         "levelLv": 39,
-         "levelClass": "轻骑兵",
-         "levelStats": [
-          "力",
-          "技"
-         ],
-         "levelPts": 2,
-         "levelW": 12,
-         "bestOwned": {
-          "pts": 2,
-          "w": 9,
-          "stats": [
-           "力",
-           "技"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍"
-          ]
-         },
-         "bestAll": {
-          "pts": 3,
-          "w": 14,
-          "stats": [
-           "力",
-           "速",
-           "技"
-          ],
-          "classes": [
-           "舞者"
-          ]
-         },
-         "line": "第 5 颗乱数（先知+荣光骑士 Lv38 考 荣光骑士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
-        }
-       ]
-      }
-     },
      {
       "first": "先知",
       "firstStep": 1,
@@ -11236,6 +10982,262 @@
           ]
          },
          "line": "第 5 颗乱数（先知+卫士 Lv38 考 卫士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "先知",
+      "firstStep": 1,
+      "firstLv": 35,
+      "firstRoll": 87.56,
+      "second": "荣光骑士",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 40.0,
+      "isPart1Dietrich": true,
+      "includesRolePrimary": true,
+      "endLv": 45,
+      "pts": 51,
+      "total": 170,
+      "strictWins": [
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "荣光骑士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "先知",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        0,
+        6,
+        0,
+        -1,
+        -1,
+        1,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 魔+6 技-1 防-1 魔防+1 魅-1",
+       "pts": 3,
+       "w": -2,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 87.56,
+         "nonLevelLabel": "先知+荣光骑士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 35,
+         "levelClass": "轻骑兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 13,
+         "bestOwned": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 1 颗乱数（先知+荣光骑士 Lv35 考 先知，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        -1,
+        6,
+        0,
+        -2,
+        -1,
+        1,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力-1 魔+6 技-2 防-1 魔防+1 魅-1",
+       "pts": 1,
+       "w": -11,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 87.56,
+         "nonLevelLabel": "先知+荣光骑士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "0考不转上级",
+         "levelLv": 35,
+         "levelClass": "轻骑兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 13,
+         "bestOwned": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 1 颗乱数（先知+荣光骑士 Lv35 考 先知，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+        },
+        {
+         "step": 5,
+         "roll": 40.0,
+         "nonLevelLabel": "先知+荣光骑士",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 荣光骑士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "轻骑兵",
+         "levelStats": [
+          "力",
+          "技"
+         ],
+         "levelPts": 2,
+         "levelW": 12,
+         "bestOwned": {
+          "pts": 2,
+          "w": 9,
+          "stats": [
+           "力",
+           "技"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 14,
+          "stats": [
+           "力",
+           "速",
+           "技"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 5 颗乱数（先知+荣光骑士 Lv38 考 荣光骑士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
         }
        ]
       }
@@ -11505,262 +11507,6 @@
       }
      },
      {
-      "first": "荣光骑士",
-      "firstStep": 1,
-      "firstLv": 35,
-      "firstRoll": 87.56,
-      "second": "勇士",
-      "secondStep": 5,
-      "secondLv": 38,
-      "secondRoll": 40.0,
-      "isPart1Dietrich": true,
-      "includesRolePrimary": true,
-      "endLv": 45,
-      "pts": 46,
-      "total": 168,
-      "strictWins": [
-       {
-        "step": 7,
-        "lv": 39,
-        "cls": "荣光骑士",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "魔防+1"
-       },
-       {
-        "step": 9,
-        "lv": 41,
-        "cls": "勇士",
-        "deltaW": 7,
-        "deltaPts": 1,
-        "diffText": "力+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        -1,
-        1,
-        0,
-        0,
-        -1,
-        -1,
-        1,
-        0,
-        -1
-       ],
-       "statDiffText": "HP-1 力+1 技-1 防-1 魔防+1 魅-1",
-       "pts": -2,
-       "w": -4,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 1,
-         "roll": 87.56,
-         "nonLevelLabel": "荣光骑士+勇士",
-         "nonLevelLv": 35,
-         "nonLevelAction": "考 荣光骑士",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 35,
-         "levelClass": "轻骑兵",
-         "levelStats": [
-          "HP",
-          "技",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 13,
-         "bestOwned": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍",
-           "侍道",
-           "勇士",
-           "狙击手",
-           "森林骑士",
-           "巨型重甲兵",
-           "荣光骑士",
-           "先知",
-           "主教",
-           "神鸵兵",
-           "驭龙兵",
-           "游唱诗人",
-           "卫士",
-           "锻造师",
-           "铁甲骑兵",
-           "游侠",
-           "舞者",
-           "战象兵"
-          ]
-         },
-         "line": "第 1 颗乱数（荣光骑士+勇士 Lv35 考 荣光骑士，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -1,
-        0,
-        0,
-        0,
-        -2,
-        -1,
-        1,
-        0,
-        -1
-       ],
-       "statDiffText": "HP-1 技-2 防-1 魔防+1 魅-1",
-       "pts": -4,
-       "w": -13,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 1,
-         "roll": 87.56,
-         "nonLevelLabel": "荣光骑士+勇士",
-         "nonLevelLv": 35,
-         "nonLevelAction": "考 荣光骑士",
-         "levelLabel": "0考不转上级",
-         "levelLv": 35,
-         "levelClass": "轻骑兵",
-         "levelStats": [
-          "HP",
-          "技",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 13,
-         "bestOwned": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍",
-           "侍道",
-           "勇士",
-           "狙击手",
-           "森林骑士",
-           "巨型重甲兵",
-           "荣光骑士",
-           "先知",
-           "主教",
-           "神鸵兵",
-           "驭龙兵",
-           "游唱诗人",
-           "卫士",
-           "锻造师",
-           "铁甲骑兵",
-           "游侠",
-           "舞者",
-           "战象兵"
-          ]
-         },
-         "line": "第 1 颗乱数（荣光骑士+勇士 Lv35 考 荣光骑士，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
-        },
-        {
-         "step": 5,
-         "roll": 40.0,
-         "nonLevelLabel": "荣光骑士+勇士",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 勇士",
-         "levelLabel": "0考不转上级",
-         "levelLv": 39,
-         "levelClass": "轻骑兵",
-         "levelStats": [
-          "力",
-          "技"
-         ],
-         "levelPts": 2,
-         "levelW": 12,
-         "bestOwned": {
-          "pts": 2,
-          "w": 9,
-          "stats": [
-           "力",
-           "技"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍"
-          ]
-         },
-         "bestAll": {
-          "pts": 3,
-          "w": 14,
-          "stats": [
-           "力",
-           "速",
-           "技"
-          ],
-          "classes": [
-           "舞者"
-          ]
-         },
-         "line": "第 5 颗乱数（荣光骑士+勇士 Lv38 考 勇士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
-        }
-       ]
-      }
-     },
-     {
       "first": "卫士",
       "firstStep": 1,
       "firstLv": 35,
@@ -12012,6 +11758,262 @@
           ]
          },
          "line": "第 5 颗乱数（卫士+勇士 Lv38 考 勇士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "荣光骑士",
+      "firstStep": 1,
+      "firstLv": 35,
+      "firstRoll": 87.56,
+      "second": "勇士",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 40.0,
+      "isPart1Dietrich": true,
+      "includesRolePrimary": true,
+      "endLv": 45,
+      "pts": 46,
+      "total": 168,
+      "strictWins": [
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "荣光骑士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 9,
+        "lv": 41,
+        "cls": "勇士",
+        "deltaW": 7,
+        "deltaPts": 1,
+        "diffText": "力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        1,
+        0,
+        0,
+        -1,
+        -1,
+        1,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力+1 技-1 防-1 魔防+1 魅-1",
+       "pts": -2,
+       "w": -4,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 87.56,
+         "nonLevelLabel": "荣光骑士+勇士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 荣光骑士",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 35,
+         "levelClass": "轻骑兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 13,
+         "bestOwned": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 1 颗乱数（荣光骑士+勇士 Lv35 考 荣光骑士，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        0,
+        0,
+        0,
+        -2,
+        -1,
+        1,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 技-2 防-1 魔防+1 魅-1",
+       "pts": -4,
+       "w": -13,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 87.56,
+         "nonLevelLabel": "荣光骑士+勇士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 荣光骑士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 35,
+         "levelClass": "轻骑兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 13,
+         "bestOwned": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 1 颗乱数（荣光骑士+勇士 Lv35 考 荣光骑士，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+        },
+        {
+         "step": 5,
+         "roll": 40.0,
+         "nonLevelLabel": "荣光骑士+勇士",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 勇士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "轻骑兵",
+         "levelStats": [
+          "力",
+          "技"
+         ],
+         "levelPts": 2,
+         "levelW": 12,
+         "bestOwned": {
+          "pts": 2,
+          "w": 9,
+          "stats": [
+           "力",
+           "技"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 14,
+          "stats": [
+           "力",
+           "速",
+           "技"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 5 颗乱数（荣光骑士+勇士 Lv38 考 勇士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
         }
        ]
       }
@@ -13077,262 +13079,6 @@
       "firstStep": 1,
       "firstLv": 35,
       "firstRoll": 87.56,
-      "second": "荣光骑士",
-      "secondStep": 5,
-      "secondLv": 38,
-      "secondRoll": 40.0,
-      "isPart1Dietrich": true,
-      "includesRolePrimary": true,
-      "endLv": 45,
-      "pts": 51,
-      "total": 170,
-      "strictWins": [
-       {
-        "step": 7,
-        "lv": 39,
-        "cls": "荣光骑士",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "魔防+1"
-       },
-       {
-        "step": 12,
-        "lv": 44,
-        "cls": "先知",
-        "deltaW": 1,
-        "deltaPts": 1,
-        "diffText": "魔+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        -1,
-        0,
-        6,
-        0,
-        -1,
-        -1,
-        1,
-        0,
-        -1
-       ],
-       "statDiffText": "HP-1 魔+6 技-1 防-1 魔防+1 魅-1",
-       "pts": 3,
-       "w": -2,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 1,
-         "roll": 87.56,
-         "nonLevelLabel": "先知+荣光骑士",
-         "nonLevelLv": 35,
-         "nonLevelAction": "考 先知",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 35,
-         "levelClass": "轻骑兵",
-         "levelStats": [
-          "HP",
-          "技",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 13,
-         "bestOwned": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍",
-           "侍道",
-           "勇士",
-           "狙击手",
-           "森林骑士",
-           "巨型重甲兵",
-           "荣光骑士",
-           "先知",
-           "主教",
-           "神鸵兵",
-           "驭龙兵",
-           "游唱诗人",
-           "卫士",
-           "锻造师",
-           "铁甲骑兵",
-           "游侠",
-           "舞者",
-           "战象兵"
-          ]
-         },
-         "line": "第 1 颗乱数（先知+荣光骑士 Lv35 考 先知，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -1,
-        -1,
-        6,
-        0,
-        -2,
-        -1,
-        1,
-        0,
-        -1
-       ],
-       "statDiffText": "HP-1 力-1 魔+6 技-2 防-1 魔防+1 魅-1",
-       "pts": 1,
-       "w": -11,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 12,
-       "extraSeeds": [
-        {
-         "step": 1,
-         "roll": 87.56,
-         "nonLevelLabel": "先知+荣光骑士",
-         "nonLevelLv": 35,
-         "nonLevelAction": "考 先知",
-         "levelLabel": "0考不转上级",
-         "levelLv": 35,
-         "levelClass": "轻骑兵",
-         "levelStats": [
-          "HP",
-          "技",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 13,
-         "bestOwned": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 13,
-          "stats": [
-           "HP",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍",
-           "侍道",
-           "勇士",
-           "狙击手",
-           "森林骑士",
-           "巨型重甲兵",
-           "荣光骑士",
-           "先知",
-           "主教",
-           "神鸵兵",
-           "驭龙兵",
-           "游唱诗人",
-           "卫士",
-           "锻造师",
-           "铁甲骑兵",
-           "游侠",
-           "舞者",
-           "战象兵"
-          ]
-         },
-         "line": "第 1 颗乱数（先知+荣光骑士 Lv35 考 先知，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
-        },
-        {
-         "step": 5,
-         "roll": 40.0,
-         "nonLevelLabel": "先知+荣光骑士",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 荣光骑士",
-         "levelLabel": "0考不转上级",
-         "levelLv": 39,
-         "levelClass": "轻骑兵",
-         "levelStats": [
-          "力",
-          "技"
-         ],
-         "levelPts": 2,
-         "levelW": 12,
-         "bestOwned": {
-          "pts": 2,
-          "w": 9,
-          "stats": [
-           "力",
-           "技"
-          ],
-          "classes": [
-           "轻骑兵",
-           "平民",
-           "战车兵",
-           "恶棍"
-          ]
-         },
-         "bestAll": {
-          "pts": 3,
-          "w": 14,
-          "stats": [
-           "力",
-           "速",
-           "技"
-          ],
-          "classes": [
-           "舞者"
-          ]
-         },
-         "line": "第 5 颗乱数（先知+荣光骑士 Lv38 考 荣光骑士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
-        }
-       ]
-      }
-     },
-     {
-      "first": "先知",
-      "firstStep": 1,
-      "firstLv": 35,
-      "firstRoll": 87.56,
       "second": "卫士",
       "secondStep": 5,
       "secondLv": 38,
@@ -13580,6 +13326,262 @@
           ]
          },
          "line": "第 5 颗乱数（先知+卫士 Lv38 考 卫士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
+        }
+       ]
+      }
+     },
+     {
+      "first": "先知",
+      "firstStep": 1,
+      "firstLv": 35,
+      "firstRoll": 87.56,
+      "second": "荣光骑士",
+      "secondStep": 5,
+      "secondLv": 38,
+      "secondRoll": 40.0,
+      "isPart1Dietrich": true,
+      "includesRolePrimary": true,
+      "endLv": 45,
+      "pts": 51,
+      "total": 170,
+      "strictWins": [
+       {
+        "step": 7,
+        "lv": 39,
+        "cls": "荣光骑士",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "魔防+1"
+       },
+       {
+        "step": 12,
+        "lv": 44,
+        "cls": "先知",
+        "deltaW": 1,
+        "deltaPts": 1,
+        "diffText": "魔+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        -1,
+        0,
+        6,
+        0,
+        -1,
+        -1,
+        1,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 魔+6 技-1 防-1 魔防+1 魅-1",
+       "pts": 3,
+       "w": -2,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 87.56,
+         "nonLevelLabel": "先知+荣光骑士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 35,
+         "levelClass": "轻骑兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 13,
+         "bestOwned": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 1 颗乱数（先知+荣光骑士 Lv35 考 先知，判定 87.56%）：1跳不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        -1,
+        -1,
+        6,
+        0,
+        -2,
+        -1,
+        1,
+        0,
+        -1
+       ],
+       "statDiffText": "HP-1 力-1 魔+6 技-2 防-1 魔防+1 魅-1",
+       "pts": 1,
+       "w": -11,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 12,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 87.56,
+         "nonLevelLabel": "先知+荣光骑士",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "0考不转上级",
+         "levelLv": 35,
+         "levelClass": "轻骑兵",
+         "levelStats": [
+          "HP",
+          "技",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 13,
+         "bestOwned": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 13,
+          "stats": [
+           "HP",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍",
+           "侍道",
+           "勇士",
+           "狙击手",
+           "森林骑士",
+           "巨型重甲兵",
+           "荣光骑士",
+           "先知",
+           "主教",
+           "神鸵兵",
+           "驭龙兵",
+           "游唱诗人",
+           "卫士",
+           "锻造师",
+           "铁甲骑兵",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 1 颗乱数（先知+荣光骑士 Lv35 考 先知，判定 87.56%）：0考不转上级 Lv35 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵/恶棍（4点/13分）"
+        },
+        {
+         "step": 5,
+         "roll": 40.0,
+         "nonLevelLabel": "先知+荣光骑士",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 荣光骑士",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "轻骑兵",
+         "levelStats": [
+          "力",
+          "技"
+         ],
+         "levelPts": 2,
+         "levelW": 12,
+         "bestOwned": {
+          "pts": 2,
+          "w": 9,
+          "stats": [
+           "力",
+           "技"
+          ],
+          "classes": [
+           "轻骑兵",
+           "平民",
+           "战车兵",
+           "恶棍"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 14,
+          "stats": [
+           "力",
+           "速",
+           "技"
+          ],
+          "classes": [
+           "舞者"
+          ]
+         },
+         "line": "第 5 颗乱数（先知+荣光骑士 Lv38 考 荣光骑士，判定 40.0%）：0考不转上级 Lv39 用 轻骑兵 升级涨 力 技（2点/12分）；已有最佳 轻骑兵/平民/战车兵/恶棍（2点/9分）"
         }
        ]
       }
@@ -14134,6 +14136,36 @@
       "masteryEffect": "战斗中自身不会受到追击。"
      },
      {
+      "cls": "英勇骑士",
+      "move": 6,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "马术",
+       "重装术"
+      ],
+      "unlock": "救世篇第3区分修复柯雷尔神殿后，通关支线任务",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
+      "isRoleIdeal": true,
+      "requirement": "主要 重装术 D 马术 D · 任选其一 斧术 A 枪术 A · 推荐 Lv45",
+      "trainNeed": [
+       "重装术 E→D（2 段）",
+       "枪术 B+→A（1 段）（任选一项）"
+      ],
+      "trainRanks": 3,
+      "baseStatsDiff": "HP+11 力+4 速-5 技+2 防+3 魅-1",
+      "innate": [
+       "乘降术",
+       "战技装备+2",
+       "后攻防守+5"
+      ],
+      "mastery": "猛盾",
+      "masteryEffect": "己方主动攻击时，战斗中受到的伤害减半（触发率 50%）。"
+     },
+     {
       "cls": "圣枪师",
       "move": 5,
       "usableSkills": [
@@ -14187,36 +14219,6 @@
       ],
       "mastery": "袭击",
       "masteryEffect": "处于无法进入的地形上时，攻击 +4。"
-     },
-     {
-      "cls": "英勇骑士",
-      "move": 6,
-      "usableSkills": [
-       "剑术",
-       "枪术",
-       "斧术",
-       "马术",
-       "重装术"
-      ],
-      "unlock": "救世篇第3区分修复柯雷尔神殿后，通关支线任务",
-      "availGroup": "later_route",
-      "availLabel": "第3部救世篇解锁（迪线第1部无）",
-      "isPart1Dietrich": false,
-      "isRoleIdeal": false,
-      "requirement": "主要 重装术 D 马术 D · 任选其一 斧术 A 枪术 A · 推荐 Lv45",
-      "trainNeed": [
-       "重装术 E→D（2 段）",
-       "枪术 B+→A（1 段）（任选一项）"
-      ],
-      "trainRanks": 3,
-      "baseStatsDiff": "HP+11 力+4 速-5 技+2 防+3 魅-1",
-      "innate": [
-       "乘降术",
-       "战技装备+2",
-       "后攻防守+5"
-      ],
-      "mastery": "猛盾",
-      "masteryEffect": "己方主动攻击时，战斗中受到的伤害减半（触发率 50%）。"
      },
      {
       "cls": "刀剑将领",

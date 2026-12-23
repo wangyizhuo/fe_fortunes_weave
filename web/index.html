@@ -28,6 +28,7 @@
         <h1>万紫千红养成规划</h1>
         <span class="live" id="live"><i></i><span id="status">正在加载模块数据…</span></span>
         <span class="sp">
+          <a href="#changelog" class="ver-pill" id="versionBtn" title="查看全站版本更新日志 (Changelog)">v—</a>
           <button type="button" class="offline-pill muted" id="offlineBtn" aria-expanded="false" aria-controls="offlinePanel" title="离线访问与缓存状态"><i></i><span id="offlineLabel">准备离线缓存…</span></button>
           <button type="button" class="btn offline-inst-btn" id="installAppBtn" hidden>⬇ 安装应用</button>
           <button type="button" class="btn pri offline-upd-btn" id="offlineUpdateBtn" hidden>↻ 切换新版</button>
@@ -69,6 +70,7 @@
 
   <div class="gut">
     <div class="in">
+      <div class="upd-banner" id="updateBanner" hidden role="status" aria-live="polite"></div>
       <div class="who" id="who" role="group" aria-label="只看某个角色"></div>
       <main id="view"></main>
       <p class="foot" id="foot"></p>
@@ -95,6 +97,7 @@
   <script src="./js/core/perf_logic.js"></script>
   <script src="./js/core/sticky_header_logic.js"></script>
   <script src="./js/core/offline_logic.js"></script>
+  <script src="./js/core/changelog_logic.js"></script>
   <script src="./js/core/links_logic.js"></script>
   <script src="./js/core/route_logic.js"></script>
   <script src="./js/core/stargaze_logic.js"></script>
@@ -132,6 +135,7 @@
   <script src="./js/views/stargaze_view.js"></script>
   <script src="./js/views/audit_view.js"></script>
   <script src="./js/views/route_views.js"></script>
+  <script src="./js/views/changelog_view.js"></script>
   <!-- 应用装配与路由入口 -->
   <script src="./js/app.js"></script>
 </body>

@@ -26,6 +26,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from modules.affinity.service import build_affinity_data  # noqa: E402
+from modules.changelog.service import build_changelog_data  # noqa: E402
 from modules.classes.service import build_classes_data  # noqa: E402
 from modules.db.build_db import build_sqlite_db  # noqa: E402
 from modules.explore.service import build_explore_data  # noqa: E402
@@ -249,11 +250,29 @@ def build_data(
     for mod in reused:
         new_fps.setdefault(mod, cur_fps[mod])
 
+    with timing.timed("build_site.mod:changelog", module="build_site", phase="compute", nature="io_disk", purpose="build_changelog"):
+        changelog = build_changelog_data()
+    with timing.timed("build_site.write:changelog", module="build_site", phase="build", nature="serialize_build", purpose="write_changelog"):
+        _, raw_changelog = _write_json_raw(data_dir / "changelog.json", changelog)
+
+    recent_changelog = [
+        {
+            "version": e.get("version") or "",
+            "date": e.get("date") or "",
+            "category": e.get("category") or "更新",
+            "title": e.get("title") or e.get("rawSubject") or "",
+        }
+        for e in (changelog.get("entries") or [])[:12]
+    ]
+
     manifest = {
         "schemaVersion": 2,
         "version": _git_short_version(),
         "shotKey": (route.get("rulesMeta") or {}).get("shotKey") or "",
         "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "latestTitle": changelog.get("latestTitle") or "",
+        "latestDate": changelog.get("latestDate") or "",
+        "recentChangelog": recent_changelog,
         "modules": {
             "affinity": {
                 "path": "./data/affinity.json",
@@ -284,6 +303,11 @@ def build_data(
                 "characters": len(route["chars"]),
                 "decisions": len(route["decisions"]),
             },
+            "changelog": {
+                "path": "./data/changelog.json",
+                "entryCount": len(changelog.get("entries") or []),
+                "latestVersion": changelog.get("currentVersion") or "",
+            },
         },
     }
 
@@ -307,6 +331,8 @@ def build_data(
             raw_texts["skills"],
             ",\"route\":",
             raw_texts["route"],
+            ",\"changelog\":",
+            raw_changelog,
             "};\n",
         ]
         bundle_txt = "".join(parts)
@@ -359,7 +385,8 @@ def build_data(
         f"explore:{explore['summary']['totalSpots']} spots ({explore['summary']['routeCount']} routes), "
         f"classes:{classes['summary']['classCount']} classes, "
         f"skills:{skills['summary']['skillCount']} skills/{skills['summary']['charCount']} chars, "
-        f"route:{len(route['chars'])} chars"
+        f"route:{len(route['chars'])} chars, "
+        f"changelog:{len(changelog.get('entries') or [])} versions"
     )
     return {
         "manifest": manifest,
@@ -369,6 +396,7 @@ def build_data(
         "classes": classes,
         "skills": skills,
         "route": route,
+        "changelog": changelog,
     }
 
 
@@ -391,7 +419,7 @@ def write_sw_assets_manifest(out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
 
     data_rels: list[str] = []
     data_dir = out_dir / "data"
-    for name in ("manifest.json", *(f"{m}.json" for m in ALL_DATA_MODULES)):
+    for name in ("manifest.json", "changelog.json", *(f"{m}.json" for m in ALL_DATA_MODULES)):
         if (data_dir / name).exists():
             data_rels.append(f"./data/{name}")
 

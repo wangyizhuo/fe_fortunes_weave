@@ -1943,7 +1943,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(20)
         self.assertIn("离线模式", page.inner_text("#syncStatus"))
 
-        # 7) 保持 100% 断网状态，验证全部 7 大模块 + 当前章节规划 + 离线观星（含世界地图图片）均可离线访问且零横向溢出
+        # 7) 保持 100% 断网状态，验证全部 7 大模块 + 当前章节规划 + 离线观星 + 版本更新日志（含世界地图图片）均可离线访问且零横向溢出
         for tab_hash, expected_text in (
             ("plan", "迪托利希"),
             ("audit", "全程成长诊断"),
@@ -1956,6 +1956,7 @@ class TestBrowserE2E(unittest.TestCase):
             ("classes", "剑客"),
             ("skills", "技能"),
             ("chars", "迪托利希"),
+            ("changelog", "版本更新日志"),
         ):
             page.evaluate(f"() => {{ location.hash = '#{tab_hash}'; }}")
             page.wait_for_timeout(200)
@@ -1965,6 +1966,14 @@ class TestBrowserE2E(unittest.TestCase):
             })""")
             self.assertIn(expected_text, res["txt"], f"断网下 #{tab_hash} 应完整渲染「{expected_text}」")
             self.assertLessEqual(res["overflow"], 1, f"断网 390px 下 #{tab_hash} 发生横向溢出: {res['overflow']}px")
+
+        # 7.2) 断网状态下验证 #changelog 搜索筛选与当前版本显示
+        self.assertGreaterEqual(page.locator("#sec-chg-timeline .chg-item").count(), 5, "断网下 #changelog 应展示完整版本时间线")
+        page.fill("#chgSearch", "侍道")
+        page.wait_for_timeout(30)
+        self.assertIn("侍道", page.inner_text("#sec-chg-timeline"))
+        page.click("[data-chg-clear]")
+        page.wait_for_timeout(30)
 
         # 7.5) 100% 断网状态实测 #stargaze：切换诺克裘拉（已解出唯一 31 位种子 388766040）应直接推演未来乱数表
         page.evaluate("() => { location.hash = '#stargaze'; }")
@@ -2047,7 +2056,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("探索采集 1", sync_txt)
         page.click("[data-offline-close]")
 
-        # 8) 恢复网络，确认状态自动切回「离线可用」且全程零报错
+        # 8) 恢复网络，确认状态自动切回「离线可用」，点击「立即更新离线缓存」明确报出当前版本号，
+        #    并模拟离线切换新版（fe-fw-pending-update: v旧 → v新）验证顶部 #updateBanner 与 #changelog 本机更新记录
         ctx.set_offline(False)
         page.evaluate("() => window.dispatchEvent(new Event('online'))")
         page.wait_for_function(
@@ -2057,6 +2067,50 @@ class TestBrowserE2E(unittest.TestCase):
             }""",
             timeout=10000,
         )
+        chg_data = _json.loads((OUT_DIR / "data" / "changelog.json").read_text(encoding="utf-8"))
+        cur_ver = chg_data["currentVersion"]
+        old_ver = chg_data["entries"][2]["version"]
+        page.click("#offlineBtn")
+        page.wait_for_selector("[data-offline-refresh]:not([disabled])")
+        page.click("[data-offline-refresh]")
+        page.wait_for_function(
+            f"""() => {{
+                const fb = document.querySelector('#offlinePanel .offline-panel-fb');
+                return fb && fb.textContent.includes('v{cur_ver}');
+            }}""",
+            timeout=15000,
+        )
+        page.click("[data-offline-close]")
+
+        # 模拟用户点击「立即切换新版」后从 old_ver 重载到 cur_ver（同源 hash 跳转不触发重载，必须真实 reload）
+        page.evaluate(
+            f"""() => {{
+                localStorage.setItem('fe-fw-pending-update', JSON.stringify({{
+                    fromVersion: '{old_ver}',
+                    fromSwVersion: '',
+                    trigger: 'apply_update',
+                    at: new Date().toISOString()
+                }}));
+            }}"""
+        )
+        page.reload(wait_until="load")
+        page.wait_for_selector("#updateBanner:not([hidden])")
+        banner_txt = page.inner_text("#updateBanner")
+        self.assertIn(f"v{old_ver} → v{cur_ver}", banner_txt, f"#updateBanner 应明确显示版本变化: {banner_txt}")
+        self.assertIn("新增 2 个版本变化", banner_txt)
+        self.assertIn(chg_data["entries"][0]["title"], banner_txt)
+        # 点击横幅直达 #changelog，验证「最近一次版本更新变化」与「本机离线更新记录」完整展示且 390px 零横向溢出
+        page.click('[data-upd-goto-changelog]')
+        page.wait_for_selector("#sec-chg-recent")
+        chg_page_txt = page.inner_text("#view")
+        self.assertIn(f"v{old_ver} → v{cur_ver}", chg_page_txt)
+        self.assertGreaterEqual(page.locator("#sec-chg-history tbody tr").count(), 2, "本机离线更新记录应包含刷新与切换新版两条记录")
+        self.assertLessEqual(
+            page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth"),
+            1,
+            "390px 下 #changelog（含更新记录表）不应横向溢出",
+        )
+
         self.assertEqual(page_errors, [], f"离线/移动端 E2E 出现 pageerror: {page_errors}")
         self.assertEqual(console_errors, [], f"离线/移动端 E2E 出现 console.error: {console_errors}")
         page.close()

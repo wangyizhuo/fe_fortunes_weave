@@ -602,5 +602,11 @@
   "scope": "全员 11 人高级职业定位契合优先（迪托利希纳入侍道）与纯本机问答/Hook 守卫",
   "rule": "① 将「侍道」加入 config/route_config.json 迪托利希 requiredAdv（Lv44 判 80.06% 零成长差转职，总分 256 / 净值 256.0 与原 1 跳完全相同，同时保留 Lv30→35 0 考路线），并在 route_config.json 新增全员 11 人 advRolePlan：以角色定位与成长路线契合为第一优先（迪托利希→侍道/游侠、法毕欧→先知/主教、艾丝梅拉尔达→勇士/重甲/卫士、米迦艾拉→重甲/勇士/卫士、伊欧→荣光骑士/卫士、奇洛伊卡→游侠/狙击手、杨界→主教/先知、努蒂奴→锻造师/荣光骑士/卫士、乌尔坦德→主教/先知、哥莱亚斯→重甲/卫士/锻造师、诺克裘拉→勇士），将仅为了凹升级数值的跨系职业单独划入「纯数值向（需额外讨论）」并修复 mk45 排除非迪线第1部职业（游唱诗人/驭龙兵）；② 落地 AGENTS.md 铁律 10 + .githooks/pre-commit + .agents/hooks/guard_external_query.py + scripts/verify_external_data.py，强制普通问答 100% 纯本机 SQLite 程序化回答（零额外外网查询），仅在本地游戏静态数据更新时执行外部 verification。",
   "where": "levelup/rng/plan45.py#_build_future_adv"
+ },
+ {
+  "date": "2026-12-23",
+  "scope": "伊欧重装+骑兵/魔防转职/战车兵涨数据规划与全站版本更新日志（Changelog）+ 离线更新版本提示",
+  "rule": "① 更新 config/route_config.json advRolePlan['伊欧'] 与 config/growth_audit_config.json：明确伊欧未来终极路线含「重装+骑兵」双兵种线（上级铁甲骑兵 1 段重装术 E→E+、最上级英勇骑士 2 段重装术 E→D + 1 段枪术 B+→A，补充英勇骑士至 laterIdeal），针对重装骑兵魔防短板在迪线第 1 部明确两条互补打法——「为补魔防转职」0 训卫士（已解锁·面板魔防+4·40%魔防成长）或 0 训荣光骑士（名声 8·骑兵圣盾·40%魔防成长，Lv39 烂种子白嫖 47 点/168 分、vs 1 跳纯赚魔防+1/+5 分），或「用战车兵涨数据」吃满罗西南亲密 Lv4 双倍加成（总有效成长 465% 碾压全上级/最上级，0 考 Lv46 拿 48 点/172 分）；同步修复 rng_cache.py 将 advRolePlan 纳入单角色指纹键；② 全站新增 #changelog 版本更新日志与离线更新版本对比提示（build_site.py 生成 out/data/changelog.json 与 manifest 摘要并纳入 sw-assets.js 离线预缓存；每次点击「立即更新离线缓存」或「立即切换新版」后均明确告知 v旧 → v新 版本变化明细并记录本机更新历史）。",
+  "where": "modules/changelog/service.py#build_changelog_data"
  }
 ]

@@ -1,18 +1,29 @@
-/* 离线访问、PWA 安装与离线记录同步中心 UI 控制器 */
+/* 离线访问、PWA 安装、版本变化提示与离线记录同步中心 UI 控制器 */
 (function (root) {
   const U = root.FE.utils;
   const OL = root.FE.offlineLogic;
 
+  const VER_SEEN_KEY = "fe-fw-last-seen-version";
+  const VER_PENDING_KEY = "fe-fw-pending-update";
+  const VER_HISTORY_KEY = "fe-fw-update-history";
+
   function init(opts) {
     const o = opts || {};
     const getManifest = typeof o.getManifest === "function" ? o.getManifest : () => null;
+    const getChangelog = typeof o.getChangelog === "function" ? o.getChangelog : () => null;
+    const refreshRemoteMeta = typeof o.refreshRemoteMeta === "function" ? o.refreshRemoteMeta : async () => null;
+    const onStateChange = typeof o.onStateChange === "function" ? o.onStateChange : () => {};
     const getSyncContext = typeof o.getSyncContext === "function" ? o.getSyncContext : () => null;
     const btn = document.getElementById("offlineBtn");
     const labelEl = document.getElementById("offlineLabel");
+    const versionBtn = document.getElementById("versionBtn");
+    const updateBanner = document.getElementById("updateBanner");
     const updateBtn = document.getElementById("offlineUpdateBtn");
     const installHeaderBtn = document.getElementById("installAppBtn");
     const panel = document.getElementById("offlinePanel");
     if (!btn || !labelEl || !panel) return null;
+
+    const getCL = () => root.FE && root.FE.changelogLogic;
 
     const swSupported =
       typeof navigator !== "undefined" &&
@@ -27,6 +38,7 @@
       cachedCount: 0,
       totalCount: 0,
       hasUpdate: false,
+      waitingVersion: "",
       refreshing: false,
       version: "",
       builtAt: "",
@@ -42,7 +54,249 @@
       deferredPrompt: null,
       registration: null,
       reloading: false,
+      lastNotice: null,
+      bannerDismissed: false,
+      versionReconciled: false,
     };
+
+    function safeGetLS(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function safeSetLS(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (_) {}
+    }
+
+    function safeRemoveLS(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (_) {}
+    }
+
+    function readLastSeen() {
+      const raw = safeGetLS(VER_SEEN_KEY);
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          return {
+            version: String(parsed.version || ""),
+            swVersion: String(parsed.swVersion || ""),
+            builtAt: String(parsed.builtAt || ""),
+          };
+        }
+      } catch (_) {}
+      return { version: String(raw).trim(), swVersion: "", builtAt: "" };
+    }
+
+    function writeLastSeen(version, swVersion, builtAt) {
+      if (!version && !swVersion) return;
+      safeSetLS(
+        VER_SEEN_KEY,
+        JSON.stringify({
+          version: String(version || ""),
+          swVersion: String(swVersion || ""),
+          builtAt: String(builtAt || ""),
+          at: new Date().toISOString(),
+        })
+      );
+    }
+
+    function readPending() {
+      const raw = safeGetLS(VER_PENDING_KEY);
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writePending(obj) {
+      safeSetLS(VER_PENDING_KEY, JSON.stringify(obj));
+    }
+
+    function clearPending() {
+      safeRemoveLS(VER_PENDING_KEY);
+    }
+
+    function readHistory() {
+      const raw = safeGetLS(VER_HISTORY_KEY);
+      if (!raw) return [];
+      try {
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function recordHistory(diff, trigger, latestTitleFallback) {
+      const CL = getCL();
+      if (!CL || !diff) return readHistory();
+      const prev = readHistory();
+      const next = CL.appendVersionHistory(
+        prev,
+        {
+          at: new Date().toISOString(),
+          trigger,
+          status: diff.status,
+          fromRaw: diff.fromRaw || diff.fromShort || "",
+          toRaw: diff.toRaw || diff.toShort || "",
+          fromShort: diff.fromShort || "",
+          toShort: diff.toShort || "",
+          count: diff.count || 0,
+          latestTitle: (diff.latestEntry && diff.latestEntry.title) || latestTitleFallback || "",
+          entryVersions: (diff.entries || []).map(e => e.version).filter(Boolean),
+        },
+        24
+      );
+      safeSetLS(VER_HISTORY_KEY, JSON.stringify(next));
+      return next;
+    }
+
+    function getChangelogEntries() {
+      const ch = getChangelog();
+      if (ch && Array.isArray(ch.entries) && ch.entries.length) return ch.entries;
+      const m = getManifest();
+      if (m && Array.isArray(m.recentChangelog) && m.recentChangelog.length) return m.recentChangelog;
+      return [];
+    }
+
+    function getCurrentShortVersion() {
+      const CL = getCL();
+      const m = getManifest();
+      const ch = getChangelog();
+      const raw = (m && m.version) || (ch && ch.currentVersion) || st.version || "";
+      return CL ? (CL.normalizeVersionId(raw) || raw) : raw;
+    }
+
+    function renderVersionPill() {
+      if (!versionBtn) return;
+      const CL = getCL();
+      const m = getManifest();
+      const curShort = getCurrentShortVersion();
+      const lbl = CL ? CL.formatVersionLabel(curShort) : (curShort ? `v${curShort}` : "v—");
+      const latestTitle = (m && m.latestTitle) || "";
+      const hasAlert = Boolean(st.hasUpdate || (st.lastNotice && !st.bannerDismissed));
+      versionBtn.textContent = st.hasUpdate ? `${lbl} · 新版` : lbl;
+      versionBtn.classList.toggle("has-new", hasAlert);
+      versionBtn.title = latestTitle
+        ? `当前版本 ${lbl}（${latestTitle}）· 点击查看完整更新日志`
+        : `当前版本 ${lbl} · 点击查看完整更新日志`;
+    }
+
+    function renderUpdateBanner() {
+      if (!updateBanner) return;
+      const CL = getCL();
+      const notice = st.lastNotice;
+      if (!notice || !notice.diff || st.bannerDismissed || !CL) {
+        updateBanner.hidden = true;
+        updateBanner.innerHTML = "";
+        return;
+      }
+      const m = getManifest();
+      const diff = notice.diff;
+      const headline = CL.formatUpdateHeadline(diff, m);
+      const items = (diff.entries || []).slice(0, 5);
+      const extraCount = Math.max(0, (diff.entries || []).length - items.length);
+      const listHtml = items.length
+        ? `<ul class="upd-banner-list">${items.map(e => `<li><code>v${U.esc(e.version)}</code> <span class="hint">${U.esc(e.date || "")}</span> <span class="cat-pill">${U.esc(e.category || "更新")}</span> ${U.esc(e.title || "")}</li>`).join("")}${extraCount > 0 || diff.isTruncated ? `<li class="hint">… 还有更多历史变化，点击「查看完整更新日志」浏览全部。</li>` : ""}</ul>`
+        : "";
+      updateBanner.hidden = false;
+      updateBanner.innerHTML = `<div class="upd-banner-hd">
+          <div class="upd-banner-title">
+            <span class="sev ok">版本已更新</span>
+            <b>${U.esc(headline)}</b>
+            ${notice.triggerLabel ? `<span class="hint">（${U.esc(notice.triggerLabel)}）</span>` : ""}
+          </div>
+          <div class="upd-banner-acts">
+            <a href="#changelog" class="btn pri" data-upd-goto-changelog>📜 查看完整更新日志</a>
+            <button type="button" class="btn ghost" data-upd-dismiss>知道了</button>
+          </div>
+        </div>
+        ${listHtml}`;
+    }
+
+    function reconcileVersionNotice() {
+      const CL = getCL();
+      if (!CL) return false;
+      const m = getManifest();
+      const entries = getChangelogEntries();
+      const curShort = CL.normalizeVersionId((m && m.version) || (getChangelog() && getChangelog().currentVersion) || st.version || "");
+      const curSw = st.version || "";
+      const curBuiltAt = (m && m.builtAt) || st.builtAt || "";
+      const latestTitle = (m && m.latestTitle) || (entries[0] && entries[0].title) || "";
+      if (!curShort && !curSw) {
+        renderVersionPill();
+        return false;
+      }
+
+      const pending = readPending();
+      if (pending) {
+        clearPending();
+        const fromSw = String(pending.fromSwVersion || "");
+        const fromVer = String(pending.fromVersion || "");
+        const useSw = Boolean(fromSw && curSw && CL.normalizeVersionId(fromSw) === curShort);
+        const fromRaw = useSw ? fromSw : (fromVer || fromSw);
+        const toRaw = useSw ? curSw : (curShort || curSw);
+        const diff = CL.computeVersionDiff(entries, fromRaw, toRaw);
+        const trig = pending.trigger || "apply_update";
+        st.lastNotice = {
+          diff,
+          trigger: trig,
+          triggerLabel: CL.TRIGGER_LABELS[trig] || "点击「立即切换新版」",
+          at: new Date().toISOString(),
+        };
+        st.bannerDismissed = false;
+        st.versionReconciled = true;
+        recordHistory(diff, trig, latestTitle);
+        writeLastSeen(curShort, curSw, curBuiltAt);
+        renderVersionPill();
+        renderUpdateBanner();
+        return true;
+      }
+
+      const lastSeen = readLastSeen();
+      if (!lastSeen || (!lastSeen.version && !lastSeen.swVersion)) {
+        writeLastSeen(curShort, curSw, curBuiltAt);
+        st.versionReconciled = true;
+        renderVersionPill();
+        return false;
+      }
+
+      const prevShort = CL.normalizeVersionId(lastSeen.version || lastSeen.swVersion);
+      if (prevShort && curShort && prevShort !== curShort) {
+        const diff = CL.computeVersionDiff(entries, lastSeen.version || lastSeen.swVersion, curShort);
+        st.lastNotice = {
+          diff,
+          trigger: "auto_reload",
+          triggerLabel: CL.TRIGGER_LABELS.auto_reload,
+          at: new Date().toISOString(),
+        };
+        st.bannerDismissed = false;
+        st.versionReconciled = true;
+        recordHistory(diff, "auto_reload", latestTitle);
+        writeLastSeen(curShort, curSw, curBuiltAt);
+        renderVersionPill();
+        renderUpdateBanner();
+        return true;
+      }
+
+      if (curSw && lastSeen.swVersion !== curSw) {
+        writeLastSeen(curShort, curSw, curBuiltAt);
+      }
+      st.versionReconciled = true;
+      renderVersionPill();
+      return false;
+    }
 
     function computeSyncSummary() {
       const SL_SYNC = root.FE && root.FE.syncLogic;
@@ -168,6 +422,7 @@
 
     function renderUi() {
       const manifest = getManifest();
+      const CL = getCL();
       const info = OL.formatOfflineBadgeState({
         supported: st.supported,
         protocol: st.protocol,
@@ -185,6 +440,8 @@
       const syncData = computeSyncSummary();
       const pendingCount = syncData && syncData.summary ? syncData.summary.totalCount : 0;
 
+      renderVersionPill();
+
       btn.className = "offline-pill " + info.tone;
       btn.title = pendingCount > 0 ? `${info.title} · 本机有 ${pendingCount} 项离线改动待同步` : info.title;
       btn.setAttribute("aria-expanded", st.panelOpen ? "true" : "false");
@@ -192,6 +449,11 @@
 
       if (updateBtn) {
         updateBtn.hidden = !info.showUpdateBtn;
+        if (st.waitingVersion && CL) {
+          updateBtn.textContent = `↻ 切换到 ${CL.formatVersionLabel(st.waitingVersion)}`;
+        } else {
+          updateBtn.textContent = "↻ 切换新版";
+        }
       }
 
       if (installHeaderBtn) {
@@ -203,9 +465,11 @@
       if (!st.panelOpen) return;
 
       const usageTxt = st.storageUsage != null ? ` · 占用约 ${OL.formatBytes(st.storageUsage)}` : "";
+      const curShort = getCurrentShortVersion();
+      const curLbl = CL ? CL.formatVersionLabel(curShort) : (curShort ? `v${curShort}` : "v—");
       const metaParts = [];
-      if (st.version || (manifest && manifest.version)) {
-        metaParts.push(`缓存版本 ${U.esc(st.version || manifest.version)}`);
+      if (curShort) {
+        metaParts.push(`当前版本 ${U.esc(curLbl)}${st.version && st.version !== curShort ? `（指纹 ${U.esc(st.version)}）` : ""}`);
       }
       if (st.builtAt || (manifest && manifest.builtAt)) {
         metaParts.push(`构建于 ${U.esc(st.builtAt || manifest.builtAt)}`);
@@ -213,26 +477,43 @@
       if (st.cachedCount > 0) {
         metaParts.push(`已缓存 ${st.cachedCount}${st.totalCount ? "/" + st.totalCount : ""} 个文件${U.esc(usageTxt)}`);
       }
+      const latestTitle = (manifest && manifest.latestTitle) || "";
 
       const installSection = installInfo.mode === "prompt"
         ? `<button type="button" class="btn pri" data-offline-install>⬇ 安装到桌面 / 主屏幕</button>`
         : `<span class="hint">${U.esc(installInfo.guide)}</span>`;
 
       const refreshDisabled = !st.supported || !st.online || st.refreshing;
+      const applyLabel = st.waitingVersion && CL
+        ? `↻ 立即切换到 ${CL.formatVersionLabel(st.waitingVersion)}`
+        : "↻ 立即切换新版";
       panel.innerHTML = `<div class="offline-panel-head">
           <b>📡 离线访问与移动 App 安装</b>
           <span class="sev ${U.esc(info.tone === "muted" ? "soon" : info.tone)}">${U.esc(info.label)}</span>
           <button type="button" class="btn ghost offline-close-btn" data-offline-close>收起</button>
         </div>
         <p class="offline-panel-txt">${U.esc(info.detail)}</p>
-        ${metaParts.length ? `<p class="offline-panel-meta">${metaParts.join(" ｜ ")}</p>` : ""}
+        ${metaParts.length ? `<p class="offline-panel-meta">${metaParts.join(" ｜ ")}${latestTitle ? `<br><span>最新更新：${U.esc(latestTitle)}</span>` : ""}</p>` : ""}
         ${st.feedback ? `<p class="offline-panel-fb">${U.esc(st.feedback)}</p>` : ""}
         <div class="offline-panel-acts">
-          ${st.hasUpdate ? `<button type="button" class="btn pri" data-offline-apply-update>↻ 立即切换新版</button>` : ""}
+          ${st.hasUpdate ? `<button type="button" class="btn pri" data-offline-apply-update>${U.esc(applyLabel)}</button>` : ""}
           ${st.supported ? `<button type="button" class="btn" data-offline-refresh${refreshDisabled ? " disabled" : ""}>${st.refreshing ? "正在刷新缓存…" : "↻ 立即更新离线缓存"}</button>` : ""}
+          <a href="#changelog" class="btn ghost" data-offline-goto-changelog>📜 版本更新日志 (${U.esc(curLbl)})</a>
           ${installSection}
         </div>
         ${renderSyncSection(syncData)}`;
+    }
+
+    async function probeWaitingVersion(waitingWorker) {
+      if (!waitingWorker) return "";
+      try {
+        const res = await sendSwMessage(waitingWorker, { type: "GET_STATUS" }, 3000);
+        if (res && res.version) {
+          st.waitingVersion = String(res.version);
+          return st.waitingVersion;
+        }
+      } catch (_) {}
+      return st.waitingVersion || "";
     }
 
     async function pollWorkerStatus() {
@@ -257,17 +538,33 @@
           st.cacheReady = Boolean(res.ready || st.cachedCount > 0);
           st.error = "";
         }
+        if (st.registration && st.registration.waiting) {
+          await probeWaitingVersion(st.registration.waiting);
+        }
       } catch (_) {
         // 首次安装中若 worker 尚在 installing，待激活后再次同步
+      }
+      if (!st.versionReconciled) {
+        reconcileVersionNotice();
       }
       await refreshStorageEstimate();
       renderUi();
     }
 
     function applyWaitingUpdate() {
+      const m = getManifest();
+      writePending({
+        fromVersion: getCurrentShortVersion(),
+        fromSwVersion: st.version || "",
+        fromBuiltAt: st.builtAt || (m && m.builtAt) || "",
+        trigger: "apply_update",
+        at: new Date().toISOString(),
+      });
       const reg = st.registration;
       if (reg && reg.waiting) {
-        st.feedback = "正在切换到新版本…";
+        const CL = getCL();
+        const targetLbl = st.waitingVersion && CL ? CL.formatVersionLabel(st.waitingVersion) : "新版本";
+        st.feedback = `正在切换到 ${targetLbl}…`;
         renderUi();
         reg.waiting.postMessage({ type: "SKIP_WAITING" });
       } else {
@@ -276,25 +573,42 @@
     }
 
     async function forceRefreshCache() {
-      if (!st.supported || !st.online || st.refreshing) return;
+      if (!st.online || st.refreshing) return;
+      const CL = getCL();
+      const beforeManifest = getManifest();
+      const beforeShort = getCurrentShortVersion();
+      const beforeSw = st.version || "";
       st.refreshing = true;
       st.feedback = "";
       st.error = "";
       renderUi();
+      onStateChange();
       try {
-        if (st.registration) {
+        if (st.supported && st.registration) {
           await st.registration.update().catch(() => {});
           if (st.registration.waiting) {
             st.hasUpdate = true;
+            const waitVer = await probeWaitingVersion(st.registration.waiting);
+            const refreshed = await refreshRemoteMeta().catch(() => null);
+            const afterM = (refreshed && refreshed.manifest) || getManifest() || beforeManifest;
+            const entries = getChangelogEntries();
+            const targetRaw = waitVer || (afterM && afterM.version) || "";
+            const diff = CL
+              ? CL.computeVersionDiff(entries, beforeSw || beforeShort, targetRaw)
+              : null;
+            const fromLbl = CL ? CL.formatVersionLabel(beforeShort || beforeSw) : beforeShort;
+            const toLbl = CL ? CL.formatVersionLabel(targetRaw) : targetRaw;
+            const titleHint = (diff && diff.latestEntry && diff.latestEntry.title) || (afterM && afterM.latestTitle) || "";
             st.refreshing = false;
-            st.feedback = "发现新版本离线缓存，点击「立即切换新版」生效。";
+            st.feedback = `发现新版本：${fromLbl} → ${toLbl}${titleHint ? `（${titleHint}）` : ""}，点击「立即切换新版」生效！`;
             renderUi();
+            onStateChange();
             return;
           }
         }
-        const worker =
-          navigator.serviceWorker.controller ||
-          (st.registration && st.registration.active);
+        const worker = st.supported
+          ? (navigator.serviceWorker.controller || (st.registration && st.registration.active))
+          : null;
         if (worker) {
           const res = await sendSwMessage(worker, { type: "REFRESH_CACHE" }, 20000);
           st.version = res.version || st.version;
@@ -302,9 +616,40 @@
           st.cachedCount = Number(res.cachedCount || st.cachedCount);
           st.totalCount = Number(res.totalCount || st.totalCount);
           st.cacheReady = Boolean(res.ready || st.cachedCount > 0);
-          st.feedback = res.ok
-            ? `已更新全部离线缓存（${st.cachedCount} 个文件），断网可直接使用。`
-            : `已刷新 ${st.cachedCount} 个文件（部分文件暂未更新，可稍后重试）。`;
+        }
+        const refreshed = await refreshRemoteMeta().catch(() => null);
+        const afterM = (refreshed && refreshed.manifest) || getManifest() || beforeManifest;
+        const afterShort = CL
+          ? (CL.normalizeVersionId((afterM && afterM.version) || st.version || "") || getCurrentShortVersion())
+          : getCurrentShortVersion();
+        const afterSw = st.version || "";
+        const afterBuiltAt = (afterM && afterM.builtAt) || st.builtAt || "";
+        const entries = getChangelogEntries();
+        const latestTitle = (afterM && afterM.latestTitle) || (entries[0] && entries[0].title) || "";
+
+        const useSw = Boolean(beforeSw && afterSw && CL && CL.normalizeVersionId(beforeSw) === CL.normalizeVersionId(afterSw));
+        const fromRaw = useSw ? beforeSw : (beforeShort || beforeSw);
+        const toRaw = useSw ? afterSw : (afterShort || afterSw);
+        const diff = CL ? CL.computeVersionDiff(entries, fromRaw, toRaw) : null;
+        if (diff) {
+          recordHistory(diff, "manual_refresh", latestTitle);
+          writeLastSeen(afterShort, afterSw, afterBuiltAt);
+          if (diff.status === "updated" || diff.status === "content_refreshed") {
+            st.lastNotice = {
+              diff,
+              trigger: "manual_refresh",
+              triggerLabel: CL.TRIGGER_LABELS.manual_refresh,
+              at: new Date().toISOString(),
+            };
+            st.bannerDismissed = false;
+            renderUpdateBanner();
+          }
+          const headTxt = CL.formatUpdateHeadline(diff, afterM);
+          const builtHint = afterBuiltAt ? ` · 构建于 ${afterBuiltAt}` : "";
+          const filesHint = st.cachedCount > 0 ? `（已校验 ${st.cachedCount} 个离线文件）` : "";
+          st.feedback = `${headTxt}${builtHint}${filesHint}`;
+        } else {
+          st.feedback = `已更新全部离线缓存（${st.cachedCount} 个文件），当前版本 ${afterShort || "最新"}。`;
         }
       } catch (err) {
         st.error = err && err.message ? err.message : String(err);
@@ -313,6 +658,7 @@
         st.refreshing = false;
         await refreshStorageEstimate();
         renderUi();
+        onStateChange();
       }
     }
 
@@ -327,15 +673,18 @@
 
         if (reg.waiting && navigator.serviceWorker.controller) {
           st.hasUpdate = true;
+          await probeWaitingVersion(reg.waiting);
         }
 
         const watchInstalling = w => {
           if (!w) return;
-          w.addEventListener("statechange", () => {
+          w.addEventListener("statechange", async () => {
             if (w.state === "installed") {
               if (navigator.serviceWorker.controller) {
                 st.hasUpdate = true;
+                await probeWaitingVersion(w);
                 renderUi();
+                onStateChange();
               } else {
                 pollWorkerStatus();
               }
@@ -351,6 +700,16 @@
         navigator.serviceWorker.addEventListener("controllerchange", () => {
           if (st.hasUpdate && !st.reloading) {
             st.reloading = true;
+            if (!readPending()) {
+              const m = getManifest();
+              writePending({
+                fromVersion: getCurrentShortVersion(),
+                fromSwVersion: st.version || "",
+                fromBuiltAt: st.builtAt || (m && m.builtAt) || "",
+                trigger: "apply_update",
+                at: new Date().toISOString(),
+              });
+            }
             location.reload();
             return;
           }
@@ -363,6 +722,20 @@
         st.error = err && err.message ? err.message : String(err);
         renderUi();
       }
+    }
+
+    if (updateBanner) {
+      updateBanner.addEventListener("click", e => {
+        if (e.target.closest("[data-upd-dismiss]")) {
+          st.bannerDismissed = true;
+          renderUpdateBanner();
+          renderVersionPill();
+        } else if (e.target.closest("[data-upd-goto-changelog]")) {
+          st.bannerDismissed = true;
+          renderUpdateBanner();
+          renderVersionPill();
+        }
+      });
     }
 
     btn.addEventListener("click", () => {
@@ -407,6 +780,11 @@
 
     panel.addEventListener("click", async e => {
       if (e.target.closest("[data-offline-close]")) {
+        st.panelOpen = false;
+        renderUi();
+        return;
+      }
+      if (e.target.closest("[data-offline-goto-changelog]")) {
         st.panelOpen = false;
         renderUi();
         return;
@@ -552,6 +930,23 @@
       }
     }
 
+    function getStateSnapshot() {
+      return {
+        supported: st.supported,
+        online: st.online,
+        cacheReady: st.cacheReady,
+        cachedCount: st.cachedCount,
+        totalCount: st.totalCount,
+        hasUpdate: st.hasUpdate,
+        waitingVersion: st.waitingVersion,
+        refreshing: st.refreshing,
+        version: st.version,
+        builtAt: st.builtAt,
+        feedback: st.feedback,
+        error: st.error,
+      };
+    }
+
     renderUi();
     if (!o.deferRegister) {
       startRegister();
@@ -560,7 +955,12 @@
     return {
       register: startRegister,
       refresh: forceRefreshCache,
+      applyUpdate: applyWaitingUpdate,
       pollStatus: pollWorkerStatus,
+      reconcileVersionNotice,
+      getStateSnapshot,
+      getUpdateHistory: readHistory,
+      getLastNotice: () => st.lastNotice,
       isOnline: () => st.online,
       openPanel,
       render: renderUi,

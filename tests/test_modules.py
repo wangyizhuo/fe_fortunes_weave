@@ -1017,6 +1017,46 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertTrue(anna.get("defaultDone"))
         self.assertNotIn("Lv31 恶棍", json.dumps(cp, ensure_ascii=False))
 
+    def test_io_armored_cav_res_plan_and_changelog_build(self):
+        # 1) 伊欧未来规划：重装+骑兵（铁甲骑兵/英勇骑士）+ 第1部补魔防（卫士/荣光骑士）+ 战车兵涨数据
+        p45 = json.loads((ROOT / "levelup" / "rng" / "plan45.json").read_text(encoding="utf-8"))
+        io_fa = p45["伊欧"]["futureAdv"]
+        io_rp = io_fa["rolePlan"]
+        self.assertEqual(io_rp["primaryPart1"], ["卫士", "荣光骑士", "森林骑士"])
+        self.assertIn("巨型重甲兵", io_rp["secondaryPart1"])
+        self.assertIn("铁甲骑兵", io_rp["laterIdeal"])
+        self.assertIn("英勇骑士", io_rp["laterIdeal"])
+        self.assertIn("魔防", io_rp["rationale"])
+        self.assertIn("战车兵", io_rp["rationale"])
+        super_by_cls = {sp["cls"]: sp for sp in io_fa["superPreview"]}
+        self.assertIn("英勇骑士", super_by_cls)
+        self.assertTrue(super_by_cls["英勇骑士"]["isRoleIdeal"])
+        self.assertEqual(io_fa["baselines"]["noExam"]["total"], 172)
+        cand_by_cls = {c["cls"]: c for c in io_fa["candidates"]}
+        self.assertEqual(cand_by_cls["卫士"]["bestExam"]["total"], 168)
+        self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["total"], 168)
+
+        # 2) 全站版本更新日志（changelog.json + manifest.json + sw-assets.js）数据契约
+        from modules.changelog.service import build_changelog_data
+        chg_live = build_changelog_data(limit=20)
+        self.assertGreaterEqual(len(chg_live["entries"]), 5)
+        self.assertTrue(chg_live["currentVersion"])
+        self.assertTrue(chg_live["latestTitle"])
+
+        chg_path = ROOT / "out" / "data" / "changelog.json"
+        self.assertTrue(chg_path.exists(), "缺少 out/data/changelog.json")
+        chg_out = json.loads(chg_path.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(chg_out["entries"]), 10)
+        self.assertEqual(chg_out["currentVersion"], chg_out["entries"][0]["version"])
+
+        manifest_out = json.loads((ROOT / "out" / "data" / "manifest.json").read_text(encoding="utf-8"))
+        self.assertIn("changelog", manifest_out["modules"])
+        self.assertTrue(manifest_out.get("latestTitle"))
+        self.assertGreaterEqual(len(manifest_out.get("recentChangelog") or []), 5)
+
+        sw_assets_txt = (ROOT / "out" / "sw-assets.js").read_text(encoding="utf-8")
+        self.assertIn("./data/changelog.json", sw_assets_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

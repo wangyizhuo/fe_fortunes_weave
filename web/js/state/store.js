@@ -102,6 +102,8 @@
       questStatus: "all",
       questQuery: "",
       questShowRules: false,
+      changelogCategory: "全部",
+      changelogQuery: "",
       copyFeedback: "",
       stargazeSaved: {},
       db: null,
