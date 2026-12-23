@@ -217,7 +217,7 @@
         ? `<p class="upd-banner-cache">📦 <b>本地缓存增量更新：</b>${U.esc(syncSumTxt)}</p>`
         : "";
       const listHtml = items.length
-        ? `<ul class="upd-banner-list">${items.map(e => `<li><code>v${U.esc(e.version)}</code> <span class="hint">${U.esc(e.date || "")}</span> <span class="cat-pill">${U.esc(e.category || "更新")}</span> ${U.esc(e.title || "")}</li>`).join("")}${extraCount > 0 || diff.isTruncated ? `<li class="hint">… 还有更多历史变化，点击「查看完整更新日志」浏览全部。</li>` : ""}</ul>`
+        ? `<ul class="upd-banner-list">${items.map(e => `<li><code>${U.esc(CL.formatVersionLabel(e.version))}</code> <span class="hint">${U.esc(e.date || "")}</span> <span class="cat-pill">${U.esc(e.category || "更新")}</span> ${U.esc(e.title || "")}</li>`).join("")}${extraCount > 0 || diff.isTruncated ? `<li class="hint">… 还有更多历史变化，点击「查看完整更新日志」浏览全部。</li>` : ""}</ul>`
         : "";
       updateBanner.hidden = false;
       updateBanner.innerHTML = `<div class="upd-banner-hd">
@@ -286,6 +286,13 @@
       const prevShort = CL.normalizeVersionId(lastSeen.version || lastSeen.swVersion);
       if (prevShort && curShort && prevShort !== curShort) {
         const diff = CL.computeVersionDiff(entries, lastSeen.version || lastSeen.swVersion, curShort);
+        if (diff.status !== "updated") {
+          // 兼容旧版浏览器从 Git 短哈希平滑迁移至同一版 SemVer，不弹虚假更新横幅
+          writeLastSeen(curShort, curSw, curBuiltAt);
+          st.versionReconciled = true;
+          renderVersionPill();
+          return false;
+        }
         st.lastNotice = {
           diff,
           trigger: "auto_reload",

@@ -1036,26 +1036,42 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual(cand_by_cls["卫士"]["bestExam"]["total"], 168)
         self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["total"], 168)
 
-        # 2) 全站版本更新日志（changelog.json + manifest.json + sw-assets.js）数据契约
-        from modules.changelog.service import build_changelog_data
+        # 2) 全站版本更新日志（SemVer 2.0.0：changelog.json + manifest.json + sw-assets.js）数据契约
+        import re as _re
+        from modules.changelog.service import build_changelog_data, classify_semver_bump, is_valid_semver
+        self.assertEqual(classify_semver_bump("feat(offline): add safety panel"), "minor")
+        self.assertEqual(classify_semver_bump("fix(mobile): sticky header"), "patch")
+        self.assertEqual(classify_semver_bump("同步 12-22 实机快照"), "patch")
+        self.assertEqual(classify_semver_bump("feat!: breaking schema change"), "major")
+
         chg_live = build_changelog_data(limit=20)
         self.assertGreaterEqual(len(chg_live["entries"]), 5)
-        self.assertTrue(chg_live["currentVersion"])
+        self.assertEqual(chg_live["versionFormat"], "semver")
+        self.assertTrue(is_valid_semver(chg_live["currentVersion"]), f"currentVersion 非合法 SemVer: {chg_live['currentVersion']}")
+        self.assertTrue(chg_live["currentCommit"])
         self.assertTrue(chg_live["latestTitle"])
+        live_tuples = [tuple(int(x) for x in e["version"].split(".")) for e in chg_live["entries"]]
+        for prev_t, next_t in zip(live_tuples, live_tuples[1:]):
+            self.assertGreater(prev_t, next_t, f"changelog SemVer 必须按时间严格递减: {prev_t} <= {next_t}")
 
         chg_path = ROOT / "out" / "data" / "changelog.json"
         self.assertTrue(chg_path.exists(), "缺少 out/data/changelog.json")
         chg_out = json.loads(chg_path.read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(chg_out["entries"]), 10)
+        self.assertTrue(is_valid_semver(chg_out["currentVersion"]))
         self.assertEqual(chg_out["currentVersion"], chg_out["entries"][0]["version"])
 
         manifest_out = json.loads((ROOT / "out" / "data" / "manifest.json").read_text(encoding="utf-8"))
         self.assertIn("changelog", manifest_out["modules"])
+        self.assertTrue(is_valid_semver(manifest_out["version"]), f"manifest.json version 非合法 SemVer: {manifest_out['version']}")
+        self.assertEqual(manifest_out["version"], chg_out["currentVersion"])
         self.assertTrue(manifest_out.get("latestTitle"))
         self.assertGreaterEqual(len(manifest_out.get("recentChangelog") or []), 5)
 
         sw_assets_txt = (ROOT / "out" / "sw-assets.js").read_text(encoding="utf-8")
         self.assertIn("./data/changelog.json", sw_assets_txt)
+        sw_obj = json.loads(sw_assets_txt[sw_assets_txt.find("{") : sw_assets_txt.rfind("}") + 1])
+        self.assertRegex(sw_obj["version"], _re.compile(r"^\d+\.\d+\.\d+\+[0-9a-f]{10}$"))
 
     def test_registry_incremental_sw_and_rng_cache_slicing(self):
         from unittest import mock

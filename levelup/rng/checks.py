@@ -691,11 +691,12 @@ def u_no_handwritten_numbers():
 
 # ============================== A 架构守卫 ==============================
 
-@check("A1", "网页与数据分离：web/index.html 含标准 HTML5/UTF-8/viewport 头且不内联业务数据；out/data/ 完整输出注册表全部 7 大模块 JSON 与含指纹的 manifest.json")
+@check("A1", "网页与数据分离与 SemVer 版本规范：web/index.html 含标准 HTML5/UTF-8/viewport 头且不内联业务数据；out/data/ 完整输出 7 大模块与 SemVer 2.0.0 版本号")
 def a_web_data_separation():
     root = os.path.normpath(os.path.join(HERE, "..", ".."))
     if root not in sys.path:
         sys.path.insert(0, root)
+    from modules.changelog.service import is_valid_semver
     from modules.registry import ALL_SITE_MODULE_SPECS
 
     bad = []
@@ -718,6 +719,8 @@ def a_web_data_separation():
             bad.append("out/data/manifest.json 缺失（请运行 build_site.py）")
         else:
             mf = json.load(open(manifest_path, encoding="utf-8"))
+            if not is_valid_semver(str(mf.get("version") or "")):
+                bad.append(f"out/data/manifest.json version 必须遵循 SemVer 2.0.0，实为 {mf.get('version')!r}")
             mods = mf.get("modules") or {}
             for spec in ALL_SITE_MODULE_SPECS:
                 fp = os.path.join(data_dir, spec.filename)
@@ -726,6 +729,15 @@ def a_web_data_separation():
                 m_entry = mods.get(spec.name) or {}
                 if not m_entry.get("hash") or not isinstance(m_entry.get("bytes"), int):
                     bad.append(f"out/data/manifest.json 中 modules.{spec.name} 缺少 SHA-256 hash 或 bytes 元数据")
+            chg_fp = os.path.join(data_dir, "changelog.json")
+            if os.path.exists(chg_fp):
+                chg = json.load(open(chg_fp, encoding="utf-8"))
+                if not is_valid_semver(str(chg.get("currentVersion") or "")):
+                    bad.append(f"out/data/changelog.json currentVersion 必须遵循 SemVer 2.0.0，实为 {chg.get('currentVersion')!r}")
+                for e in (chg.get("entries") or [])[:50]:
+                    if not is_valid_semver(str(e.get("version") or "")):
+                        bad.append(f"changelog.json 条目版本号不符合 SemVer：{e.get('version')!r}")
+                        break
     return bad
 
 
@@ -775,11 +787,12 @@ def a_module_configs():
     return bad
 
 
-@check("A4", "离线增量缓存清单与前端引用完整性：sw-assets.js 含逐文件 SHA-256 指纹、不打包重型非 HTTP 产物，且 index.html 脚本引用全部存在")
+@check("A4", "离线增量缓存清单与前端引用完整性：sw-assets.js 采用 SemVer+Build 版本号、含逐文件 SHA-256 指纹、不打包重型非 HTTP 产物")
 def a_incremental_sw_and_refs():
     root = os.path.normpath(os.path.join(HERE, "..", ".."))
     if root not in sys.path:
         sys.path.insert(0, root)
+    from modules.changelog.service import is_valid_semver
     from modules.registry import SW_FORBIDDEN_ASSETS
 
     bad = []
@@ -803,6 +816,9 @@ def a_incremental_sw_and_refs():
             return [f"out/sw-assets.js JSON 解析失败：{e}"]
         if (mf.get("schemaVersion") or 0) < 2:
             bad.append(f"out/sw-assets.js schemaVersion 应 >= 2（支持增量指纹缓存），实为 {mf.get('schemaVersion')}")
+        sw_ver = str(mf.get("version") or "")
+        if not is_valid_semver(sw_ver) or "+" not in sw_ver:
+            bad.append(f"out/sw-assets.js version 必须为 SemVer 2.0.0 MAJOR.MINOR.PATCH+<build>，实为 {sw_ver!r}")
         static_assets = mf.get("staticAssets") or []
         data_assets = mf.get("dataAssets") or []
         hashes = mf.get("assetHashes") or {}

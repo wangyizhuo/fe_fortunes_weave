@@ -2090,6 +2090,9 @@ class TestBrowserE2E(unittest.TestCase):
         chg_data = _json.loads((OUT_DIR / "data" / "changelog.json").read_text(encoding="utf-8"))
         cur_ver = chg_data["currentVersion"]
         old_ver = chg_data["entries"][2]["version"]
+        self.assertRegex(cur_ver, r"^\d+\.\d+\.\d+$", f"当前版本号应为标准 SemVer: {cur_ver}")
+        self.assertRegex(old_ver, r"^\d+\.\d+\.\d+$", f"历史版本号应为标准 SemVer: {old_ver}")
+        self.assertIn(f"v{cur_ver}", page.inner_text("#versionBtn"), "顶部版本徽章应显示 SemVer 版本号")
         page.click("#offlineBtn")
         page.wait_for_selector("[data-offline-refresh]:not([disabled])")
         page.click("[data-offline-refresh]")

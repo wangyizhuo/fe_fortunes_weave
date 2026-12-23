@@ -27,6 +27,7 @@
       : (Array.isArray(manifest.recentChangelog) ? manifest.recentChangelog : []);
 
     const curVer = (changelogData && changelogData.currentVersion) || manifest.version || "local";
+    const curCommit = (changelogData && changelogData.currentCommit) || manifest.commit || "";
     const swVer = offlineState.version || "";
     const builtAt = (changelogData && changelogData.builtAt) || manifest.builtAt || "";
     const shotKey = (changelogData && changelogData.shotKey) || manifest.shotKey || "";
@@ -73,7 +74,7 @@
           <div class="sec">
             <p class="txt"><b>${U.esc(CL.formatUpdateHeadline(lastNotice.diff, manifest))}</b>${lastNotice.at ? ` <span class="hint">（${U.esc(fmtLocalTime(lastNotice.at))} · ${U.esc(lastNotice.triggerLabel || "离线更新")}）</span>` : ""}</p>
             ${(lastNotice.cacheSync && lastNotice.cacheSync.summaryText) ? `<p class="hint" style="margin:4px 0 0">📦 ${U.esc(lastNotice.cacheSync.summaryText)}</p>` : ""}
-            ${(lastNotice.diff.entries || []).length ? `<ul class="chg-diff-list">${lastNotice.diff.entries.map(e => `<li><code class="chg-ver-code">v${U.esc(e.version)}</code> <span class="hint">${U.esc(e.date || "")}</span> <span class="cat-pill">${U.esc(e.category || "更新")}</span> ${U.esc(e.title || "")}</li>`).join("")}</ul>` : ""}
+            ${(lastNotice.diff.entries || []).length ? `<ul class="chg-diff-list">${lastNotice.diff.entries.map(e => `<li><code class="chg-ver-code">${U.esc(CL.formatVersionLabel(e.version))}</code>${e.commit ? ` <code class="chg-commit-code">#${U.esc(e.commit)}</code>` : ""} <span class="hint">${U.esc(e.date || "")}</span> <span class="cat-pill">${U.esc(e.category || "更新")}</span> ${U.esc(e.title || "")}</li>`).join("")}</ul>` : ""}
           </div>
         </section>`
       : "";
@@ -114,8 +115,9 @@
           const tagHtml = (e.tags || []).map(t => `<span class="chg-tag">${U.esc(t)}</span>`).join("");
           return `<article class="chg-item${isCur ? " is-current" : ""}" data-chg-ver="${U.esc(e.version)}">
             <div class="chg-item-hd">
-              <code class="chg-ver-code${isCur ? " is-cur" : ""}">v${U.esc(e.version)}</code>
-              ${isCur ? `<span class="tag ok">当前线上版本</span>` : (idx === 0 && !curQ && curCat === "全部" ? `<span class="tag">最新提交</span>` : "")}
+              <code class="chg-ver-code${isCur ? " is-cur" : ""}">${U.esc(CL.formatVersionLabel(e.version))}</code>
+              ${e.commit ? `<code class="chg-commit-code" title="Git 提交哈希">#${U.esc(e.commit)}</code>` : ""}
+              ${isCur ? `<span class="tag ok">当前线上版本</span>` : (idx === 0 && !curQ && curCat === "全部" ? `<span class="tag">最新版本</span>` : "")}
               <span class="cat-pill">${U.esc(e.category || "更新")}</span>
               ${tagHtml}
               <span class="chg-date">${U.esc(e.date || "")}</span>
@@ -128,10 +130,10 @@
 
     return `<section class="alerts chg-hero" id="sec-changelog-head">
         <h2>📜 版本更新日志（Changelog）</h2>
-        <p class="lede">完整记录万紫千红养成规划台的每一次版本迭代、快照同步、规划规则变更与离线增量缓存明细。每次离线更新仅按 SHA-256 指纹差量拉取有变化的模块与文件，未变更本地缓存直接复用。</p>
+        <p class="lede">采用 <b>SemVer 2.0.0（语义化版本 MAJOR.MINOR.PATCH）</b> 记录万紫千红养成规划台的每一次功能新增（minor）、问题修复/快照同步（patch）与离线增量缓存明细。</p>
         <div class="chg-meta-grid">
-          <div class="chg-meta-box"><span class="hint">当前数据版本</span><b data-chg-cur-ver="${U.esc(curVer)}">${U.esc(verLabel)}</b>${latestTitle ? `<small class="hint">${U.esc(latestTitle)}</small>` : ""}</div>
-          <div class="chg-meta-box"><span class="hint">离线缓存指纹</span><b>${U.esc(swVer || verLabel)}</b><small class="hint">${builtAt ? `构建于 ${U.esc(builtAt)}` : "本地预览"}</small></div>
+          <div class="chg-meta-box"><span class="hint">当前版本（SemVer）</span><b data-chg-cur-ver="${U.esc(curVer)}">${U.esc(verLabel)}</b><small class="hint">${curCommit ? `提交 #${U.esc(curCommit)}${latestTitle ? " · " + U.esc(latestTitle) : ""}` : U.esc(latestTitle)}</small></div>
+          <div class="chg-meta-box"><span class="hint">构建指纹（SemVer+Build）</span><b>${U.esc(swVer || verLabel)}</b><small class="hint">${builtAt ? `构建于 ${U.esc(builtAt)}` : "本地预览"}</small></div>
           <div class="chg-meta-box"><span class="hint">当前实机快照</span><b>${U.esc(shotKey || "—")}</b><small class="hint">${renown != null ? `名声 Lv${renown}` : ""} · 共收录 ${rawEntries.length} 个版本</small></div>
         </div>
         ${modChipsHtml}

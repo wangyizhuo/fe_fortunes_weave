@@ -50,7 +50,7 @@
 
   function sanitizeVersion(version) {
     const raw = String(version || "dev").trim();
-    const clean = raw.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
+    const clean = raw.replace(/[^a-zA-Z0-9._+-]+/g, "-").replace(/^-+|-+$/g, "");
     return clean || "dev";
   }
 
@@ -363,7 +363,12 @@
     const s = info && typeof info === "object" ? info : {};
     const online = s.online !== false;
     const protocol = String(s.protocol || "");
-    const version = s.version ? `版本 ${s.version}` : "";
+    const rawVer = String(s.version || "").trim();
+    const coreVer = rawVer.split("+")[0];
+    const fmtVer = coreVer
+      ? (/^\d+\.\d+\.\d+/.test(coreVer) ? `v${coreVer}` : coreVer)
+      : "";
+    const version = fmtVer ? `版本 ${fmtVer}` : "";
     const builtAt = s.builtAt ? `构建 ${s.builtAt}` : "";
     const meta = [version, builtAt].filter(Boolean).join(" · ");
     const countTxt = s.cachedCount > 0

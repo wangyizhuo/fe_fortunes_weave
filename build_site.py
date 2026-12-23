@@ -26,7 +26,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from modules.affinity.service import build_affinity_data  # noqa: E402
-from modules.changelog.service import build_changelog_data  # noqa: E402
+from modules.changelog.service import build_changelog_data, get_current_semver_info  # noqa: E402
 from modules.classes.service import build_classes_data  # noqa: E402
 from modules.db.build_db import build_sqlite_db  # noqa: E402
 from modules.explore.service import build_explore_data  # noqa: E402
@@ -56,19 +56,6 @@ MODULE_BUILDERS: dict[str, Callable[[], dict[str, Any]]] = {
     "skills": build_skills_data,
     "route": build_route_data,
 }
-
-
-def _git_short_version() -> str:
-    try:
-        sha = subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"],
-            cwd=str(ROOT),
-            stderr=subprocess.DEVNULL,
-            text=True,
-        ).strip()
-        return sha or "dev"
-    except Exception:
-        return "dev"
 
 
 def _write_json(path: Path, payload: Any) -> int:
@@ -212,6 +199,8 @@ def build_data(
     recent_changelog = [
         {
             "version": e.get("version") or "",
+            "commit": e.get("commit") or "",
+            "bump": e.get("bump") or "",
             "date": e.get("date") or "",
             "category": e.get("category") or "更新",
             "title": e.get("title") or e.get("rawSubject") or "",
@@ -227,9 +216,12 @@ def build_data(
             "bytes": len(b),
         }
 
+    ver_info = get_current_semver_info()
     manifest = {
         "schemaVersion": 3,
-        "version": _git_short_version(),
+        "version": changelog.get("currentVersion") or ver_info["version"],
+        "versionFormat": "semver",
+        "commit": changelog.get("currentCommit") or ver_info["commit"],
         "shotKey": (route.get("rulesMeta") or {}).get("shotKey") or "",
         "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "latestTitle": changelog.get("latestTitle") or "",
@@ -412,9 +404,12 @@ def write_sw_assets_manifest(out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
         asset_hashes["./"] = asset_hashes["./index.html"]
         asset_sizes["./"] = asset_sizes["./index.html"]
 
+    ver_info = get_current_semver_info()
     sw_manifest = {
         "schemaVersion": 2,
-        "version": f"{_git_short_version()}-{h.hexdigest()[:10]}",
+        "version": f"{ver_info['version']}+{h.hexdigest()[:10]}",
+        "semver": ver_info["version"],
+        "commit": ver_info["commit"],
         "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "staticAssets": static_rels,
         "dataAssets": data_rels,

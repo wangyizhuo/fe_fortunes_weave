@@ -3004,6 +3004,11 @@ tr.is-skipped td { opacity: .68; }
 .chg-ver-code.is-cur {
   background: var(--good-bg); border-color: var(--good); color: var(--good);
 }
+.chg-commit-code {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  padding: 1px 5px; border-radius: 5px;
+  color: var(--muted); background: transparent; border: 1px dashed var(--line);
+}
 .chg-tag {
   font-size: 11px; padding: 1px 6px; border-radius: 999px;
   background: color-mix(in srgb, var(--tint) 75%, var(--panel));
