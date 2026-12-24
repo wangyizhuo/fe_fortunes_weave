@@ -233,7 +233,29 @@
 
     function setCharInfo(c, ci) {
       const k = U.slug(c);
-      state.info[k] = { level: ci.level, owned: ci.owned, skills: ci.skills };
+      const next = {
+        level: ci.level,
+        owned: ci.owned,
+        skills: ci.skills,
+      };
+      if (ci.curClass) next.curClass = ci.curClass;
+      if (ci.curClassLv != null) next.curClassLv = ci.curClassLv;
+
+      const baseOwned = (c && c.owned) || [];
+      const sameLv = next.level == null || next.level === c.level;
+      const sameCls = !next.curClass || next.curClass === (c.curClass || "");
+      const sameOwned = !Array.isArray(next.owned) || (
+        next.owned.length === baseOwned.length && baseOwned.every(x => next.owned.includes(x))
+      );
+      const sameSkills = !next.skills || Object.entries(next.skills).every(
+        ([sk, rk]) => !rk || rk === ((c.skills && c.skills[sk]) || "")
+      );
+      if (sameLv && sameCls && sameOwned && sameSkills) {
+        delete state.info[k];
+        queue("chars/" + k, null);
+        return;
+      }
+      state.info[k] = next;
       queue("chars/" + k, { ...state.info[k], at: new Date().toISOString() });
     }
 
@@ -337,7 +359,12 @@
       watch("chars", v => {
         state.info = {};
         for (const [k, d] of Object.entries(v)) {
-          if (d) state.info[k] = { level: d.level, owned: d.owned, skills: d.skills || {} };
+          if (d) {
+            const entry = { level: d.level, owned: d.owned, skills: d.skills || {} };
+            if (d.curClass) entry.curClass = d.curClass;
+            if (d.curClassLv != null) entry.curClassLv = d.curClassLv;
+            state.info[k] = entry;
+          }
         }
       });
       watch("routePicks", v => {
@@ -472,6 +499,7 @@
       if (!SL || !SL.reconcileAuxiliaryLocalState) return false;
       const res = SL.reconcileAuxiliaryLocalState(state, routeData, exploreData);
       if (!res.changed) return false;
+      if (res.info) state.info = res.info;
       state.chapterDone = res.chapterDone;
       state.questDone = res.questDone;
       state.exploreVisited = res.exploreVisited;

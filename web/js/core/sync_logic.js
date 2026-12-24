@@ -211,6 +211,7 @@
 
     const nextStargazeSaved = { ...(st.stargazeSaved || {}) };
     const chars = (routeData && routeData.chars) || [];
+    const nextInfo = { ...(st.info || {}) };
     if (chars.length > 0) {
       const charByName = new Map(chars.map(c => [c.name, c]));
       for (const [nm, entry] of Object.entries(nextStargazeSaved)) {
@@ -220,11 +221,30 @@
           prunedCount += 1;
         }
       }
+      const charBySlug = new Map(chars.map(c => [U.slug(c), c]));
+      for (const [sl, inf] of Object.entries(nextInfo)) {
+        const c = charBySlug.get(sl);
+        if (!c || !inf || typeof inf !== "object") continue;
+        const sameLv = inf.level == null || inf.level === c.level;
+        const sameCls = !inf.curClass || inf.curClass === (c.curClass || "");
+        const baseOwned = c.owned || [];
+        const sameOwned = !Array.isArray(inf.owned) || (
+          inf.owned.length === baseOwned.length && baseOwned.every(x => inf.owned.includes(x))
+        );
+        const sameSkills = !inf.skills || Object.entries(inf.skills).every(
+          ([sk, rk]) => !rk || rk === ((c.skills && c.skills[sk]) || "")
+        );
+        if (sameLv && sameCls && sameOwned && sameSkills) {
+          delete nextInfo[sl];
+          prunedCount += 1;
+        }
+      }
     }
 
     return {
       changed: prunedCount > 0,
       prunedCount,
+      info: nextInfo,
       chapterDone: nextChapterDone,
       questDone: nextQuestDone,
       exploreVisited: nextExploreVisited,
@@ -509,6 +529,9 @@
         const diffs = [];
         if (inf.level != null && inf.level !== c.level) {
           diffs.push(`等级 Lv${c.level ?? "?"}→Lv${inf.level}`);
+        }
+        if (inf.curClass && inf.curClass !== (c.curClass || "")) {
+          diffs.push(`当前职业 ${c.curClass || "—"}→${inf.curClass}`);
         }
         if (Array.isArray(inf.owned)) {
           const baseSet = new Set(c.owned || []);

@@ -198,6 +198,9 @@
         : `当前版本 ${lbl} · 点击查看完整更新日志`;
     }
 
+    let autoSyncedRemoteVer = "";
+    let lastVisibilityUpdateAt = 0;
+
     function renderUpdateBanner() {
       if (!updateBanner) return;
       const CL = getCL();
@@ -216,6 +219,15 @@
       const cacheNoteHtml = syncSumTxt
         ? `<p class="upd-banner-cache">📦 <b>缓存同步：</b>${U.esc(syncSumTxt)}</p>`
         : "";
+      const planDiffRes = CL.collectDiffPlanChanges
+        ? CL.collectDiffPlanChanges(diff.entries, 5)
+        : null;
+      const planDiffs = planDiffRes && Array.isArray(planDiffRes.items)
+        ? planDiffRes.items.filter(p => p && p.kind !== "snapshot")
+        : [];
+      const planDiffHtml = planDiffs.length
+        ? `<div class="upd-banner-plans" data-upd-plans="1">📊 <b>本次规划与建议变化：</b><ul>${planDiffs.map(p => `<li>${p.char ? `<a href="${U.esc(p.targetHash || "#plan")}" class="chg-plan-char">${U.esc(p.char)}</a>：` : ""}<b>${U.esc(p.summary || "")}</b>${p.detail ? ` <span class="hint">（${U.esc(p.detail)}）</span>` : ""}</li>`).join("")}</ul></div>`
+        : "";
       const listHtml = items.length
         ? `<ul class="upd-banner-list">${items.map(e => `<li><code>${U.esc(CL.formatVersionLabel(e.version))}</code> <span class="hint">${U.esc(e.date || "")}</span> <span class="cat-pill">${U.esc(e.category || "更新")}</span> ${U.esc(e.title || "")}</li>`).join("")}${extraCount > 0 || diff.isTruncated ? `<li class="hint">… 更多变化见「查看更新日志」。</li>` : ""}</ul>`
         : "";
@@ -232,6 +244,7 @@
           </div>
         </div>
         ${cacheNoteHtml}
+        ${planDiffHtml}
         ${listHtml}`;
     }
 
@@ -596,6 +609,37 @@
       return st.waitingVersion || "";
     }
 
+    async function autoSyncStaleModulesIfNeeded() {
+      const CL = getCL();
+      const m = getManifest();
+      if (!CL || !m || !m.version || !st.version || !st.online || st.refreshing || st.hasUpdate) return;
+      const remoteSemver = CL.normalizeVersionId(m.version);
+      const swSemver = CL.normalizeVersionId(st.version);
+      if (!remoteSemver || !swSemver || remoteSemver === swSemver) return;
+      if (CL.compareSemver(remoteSemver, swSemver) <= 0) return;
+      if (autoSyncedRemoteVer === remoteSemver) return;
+      autoSyncedRemoteVer = remoteSemver;
+      const worker = navigator.serviceWorker.controller || (st.registration && st.registration.active);
+      if (!worker) return;
+      try {
+        const res = await sendSwMessage(worker, { type: "REFRESH_CACHE", forceAll: false }, 20000);
+        if (res && typeof res === "object") {
+          st.version = res.version || st.version;
+          st.builtAt = res.builtAt || st.builtAt;
+          st.cachedCount = Number(res.cachedCount || st.cachedCount);
+          st.totalCount = Number(res.totalCount || st.totalCount);
+          st.cacheReady = Boolean(res.ready || st.cachedCount > 0);
+          if (res.lastSync) st.lastSync = res.lastSync;
+          else if (res.summaryText) st.lastSync = res;
+          if (Array.isArray(res.updatedDataRels) && res.updatedDataRels.length) {
+            await onModulesUpdated(res.updatedDataRels).catch(() => {});
+          }
+          renderUi();
+          onStateChange();
+        }
+      } catch (_) {}
+    }
+
     async function pollWorkerStatus() {
       if (!st.supported) {
         renderUi();
@@ -633,6 +677,7 @@
       }
       await refreshStorageEstimate();
       renderUi();
+      autoSyncStaleModulesIfNeeded();
     }
 
     function applyWaitingUpdate() {
@@ -672,22 +717,9 @@
           await st.registration.update().catch(() => {});
           if (st.registration.waiting) {
             st.hasUpdate = true;
-            const waitVer = await probeWaitingVersion(st.registration.waiting);
-            const refreshed = await refreshRemoteMeta().catch(() => null);
-            const afterM = (refreshed && refreshed.manifest) || getManifest() || beforeManifest;
-            const entries = getChangelogEntries();
-            const targetRaw = waitVer || (afterM && afterM.version) || "";
-            const diff = CL
-              ? CL.computeVersionDiff(entries, beforeSw || beforeShort, targetRaw)
-              : null;
-            const fromLbl = CL ? CL.formatVersionLabel(beforeShort || beforeSw) : beforeShort;
-            const toLbl = CL ? CL.formatVersionLabel(targetRaw) : targetRaw;
-            const titleHint = (diff && diff.latestEntry && diff.latestEntry.title) || (afterM && afterM.latestTitle) || "";
-            const incHint = st.lastSync && st.lastSync.summaryText ? ` ｜ ${st.lastSync.summaryText}` : "";
+            await probeWaitingVersion(st.registration.waiting);
             st.refreshing = false;
-            st.feedback = `发现新版本：${fromLbl} → ${toLbl}${titleHint ? `（${titleHint}）` : ""}${incHint}，点击「立即切换新版」生效！`;
-            renderUi();
-            onStateChange();
+            applyWaitingUpdate();
             return;
           }
         }
@@ -767,7 +799,10 @@
         return;
       }
       try {
-        const reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+        const reg = await navigator.serviceWorker.register("./sw.js", {
+          scope: "./",
+          updateViaCache: "none",
+        });
         st.registration = reg;
 
         if (reg.waiting && navigator.serviceWorker.controller) {
@@ -815,7 +850,18 @@
           pollWorkerStatus();
         });
 
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState !== "visible" || !st.online || !st.registration) return;
+          const now = Date.now();
+          if (now - lastVisibilityUpdateAt < 30000) return;
+          lastVisibilityUpdateAt = now;
+          st.registration.update().catch(() => {});
+        });
+
         await navigator.serviceWorker.ready;
+        if (st.online) {
+          reg.update().catch(() => {});
+        }
         await pollWorkerStatus();
       } catch (err) {
         st.error = err && err.message ? err.message : String(err);

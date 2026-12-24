@@ -64,7 +64,16 @@ def exam_why(p, c, mids_in_route):
     if fb:
         return fb["how"]
     if c in p.required:
-        return "你指定必考"
+        if _TIER.get(c) == "上级":
+            rcfg = getattr(p, "adv_early_timing_rule", None) or {}
+            pts_lv = rcfg.get("ptsPerEarlyLevel", 1.5)
+            z_pen = rcfg.get("zeroUsePenalty", 3.0)
+            return (
+                f"必考上级（route_config.requiredAdv）+ 上级早转时效规则"
+                f"（距终点每早 1 级 +{pts_lv:g} 时效分、0 级使用 −{z_pen:g} 分，避免拖到窗口末尾 0 级使用）："
+                f"在 Lv35+ 首个必过且不浪费高分升级的乱数早转，提前享上级实战面板与精通"
+            )
+        return "你指定必考（route_config.required）"
     if c in (getattr(p, "skip_take", ()) or ()):
         return "你指定：要跳过时用考这个职业来跳，保证拿到"
     if getattr(p, "require_mid", False) and _TIER.get(c) == "中级" and mids_in_route == [c]:

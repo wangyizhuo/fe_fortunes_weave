@@ -1382,6 +1382,17 @@ test("classifyClassSwitch extracts reasonTag and reasonNote for balance/build/dy
     s: {
       cls: "重装步兵",
       note: "均衡：速20 比 力15 高 5；速20 比 技16 高 4，所以用重装步兵换飞鸵兵（多 技、少 速）",
+      balanceDetail: {
+        shortTag: "均衡补技",
+        rawWeightsText: "力5/速5/技4",
+        effWeightsText: "速5→4.25、技4→4.25",
+        statsGapText: "裸速20>力15(+5)、裸速20>技16(+4)",
+        gapThreshold: 3,
+        balScorePick: 10.25,
+        balScoreOrig: 10.25,
+        isBalTie: true,
+        tieRule: "同分按中级>初级破平选重装步兵",
+      },
       opts: [
         { classes: ["飞鸵兵", "平民"], gains: ["HP", "速", "防", "魅"], cnt: 4, score: 11 },
         { classes: ["重装步兵"], gains: ["HP", "技", "防", "魅"], cnt: 4, score: 10 },
@@ -1392,6 +1403,9 @@ test("classifyClassSwitch extracts reasonTag and reasonNote for balance/build/dy
   assert.equal(swBal.mandatory, true);
   assert.equal(swBal.scoreDiff, -1);
   assert.equal(swBal.reasonTag, "均衡补技");
+  assert.match(swBal.reasonSummary, /原始 力5\/速5\/技4/);
+  assert.match(swBal.reasonSummary, /速5→4\.25、技4→4\.25/);
+  assert.match(swBal.reasonSummary, /10\.25=10\.25 平·同分按中级>初级破平选重装步兵/);
   assert.match(swBal.reasonNote, /均衡：速20/);
 
   // 2) 均衡 + 凑体格（复合标签）
@@ -1411,14 +1425,18 @@ test("classifyClassSwitch extracts reasonTag and reasonNote for balance/build/dy
   const swCombo = RL.classifyClassSwitch(comboRow, "猎兵");
   assert.equal(swCombo.reasonTag, "均衡补力·凑体格");
 
-  // 3) 动态力权重
+  // 3) 动态力权重（含结构化 dynStrInfo）
   const dynRow = {
     choice: "重装步兵",
     ownedBefore: ["牧师", "重装步兵"],
     r: { classes: ["重装步兵"], gains: ["力", "防"], cnt: 2, score: 9 },
     s: {
       cls: "重装步兵",
-      note: "动态力权重：当前力 17（÷10 余 7），未来 5 级正常仅到 18<20，力权重 3→5",
+      note: "动态力权重：当前裸力 17（÷10 余 7），未来 5 级正常 +1 仅到 18<20，力权重 3→5",
+      dynStrInfo: {
+        curStr: 17, remainder: 7, lookaheadLevels: 5, gainInWindow: 1,
+        projectedStr: 18, nextThreshold: 20, baseWeight: 3, weight: 5,
+      },
       opts: [
         { classes: ["牧师"], gains: ["速", "魔防"], cnt: 2, score: 8 },
         { classes: ["重装步兵"], gains: ["力", "防"], cnt: 2, score: 9 },
@@ -1427,4 +1445,63 @@ test("classifyClassSwitch extracts reasonTag and reasonNote for balance/build/dy
   };
   const swDyn = RL.classifyClassSwitch(dynRow, "牧师");
   assert.equal(swDyn.reasonTag, "动态力权重");
+  assert.match(swDyn.reasonSummary, /裸力17\(÷10余7\)/);
+  assert.match(swDyn.reasonSummary, /力权重 3→5/);
 });
+
+test("applyClassSwitchOnly updates current class without leveling up, clearing immediate switch while keeping next level-up intact", () => {
+  const nut = {
+    name: "努蒂奴",
+    tier: "P2",
+    strengthTier: "B",
+    level: 18,
+    curClass: "飞鸵兵",
+    owned: ["飞鸵兵", "重装步兵", "平民"],
+    planFrom: 18,
+    steps: [
+      {
+        key: "1", src: "plan", exam: false, cls: "重装步兵", frm: 18,
+        gains: ["HP", "技", "防", "魅"], cnt: 4, score: 10,
+        opts: [
+          { classes: ["飞鸵兵"], owned: [true], gains: ["HP", "速", "防", "魅"], cnt: 4, score: 11 },
+          { classes: ["重装步兵"], owned: [true], gains: ["HP", "技", "防", "魅"], cnt: 4, score: 10 },
+        ],
+      },
+      {
+        key: "2", src: "plan", exam: false, cls: "飞鸵兵", frm: 19,
+        gains: ["HP", "力", "速"], cnt: 3, score: 12,
+        opts: [
+          { classes: ["飞鸵兵"], owned: [true], gains: ["HP", "力", "速"], cnt: 3, score: 12 },
+          { classes: ["重装步兵"], owned: [true], gains: ["HP", "力", "防"], cnt: 3, score: 10 },
+        ],
+      },
+    ],
+  };
+
+  // 初始：Lv18 飞鸵兵 -> 当级必须换职 重装步兵
+  const w0 = RL.walk(nut, {}, {});
+  assert.equal(w0.cur, "飞鸵兵");
+  const s0 = RL.summarizeNextActions([nut], {}, {})[0];
+  assert.equal(s0.immediate.kind, "switch");
+  assert.equal(s0.levelsToAction, 0);
+
+  // 仅确认已换职（未升级）：等级保持 Lv18，当前职业变为重装步兵，立刻要做变为「直升 Lv18→19」，下次停下变为「1 级后 Lv19 换飞鸵兵」
+  const nextCi = RL.applyClassSwitchOnly(nut, w0, "重装步兵");
+  assert.equal(nextCi.level, 18);
+  assert.equal(nextCi.curClass, "重装步兵");
+  assert.equal(nextCi.curClassLv, 18);
+
+  const infoMap = { [U.slug(nut)]: nextCi };
+  const w1 = RL.walk(nut, {}, infoMap);
+  assert.equal(w1.cur, "重装步兵");
+  assert.equal(w1.rows[0].done, false);
+  const s1 = RL.summarizeNextActions([nut], {}, infoMap)[0];
+  assert.equal(s1.curLv, 18);
+  assert.equal(s1.curClass, "重装步兵");
+  assert.equal(s1.immediate.kind, "level");
+  assert.equal(s1.levelsToAction, 1);
+  assert.equal(s1.nextStop.kind, "switch");
+  assert.equal(s1.nextStop.lv, 19);
+  assert.equal(s1.nextStop.toCls, "飞鸵兵");
+});
+

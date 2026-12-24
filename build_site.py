@@ -196,17 +196,7 @@ def build_data(
     with timing.timed("build_site.write:changelog", module="build_site", phase="build", nature="serialize_build", purpose="write_changelog"):
         _, raw_changelog = _write_json_raw(data_dir / "changelog.json", changelog)
 
-    recent_changelog = [
-        {
-            "version": e.get("version") or "",
-            "commit": e.get("commit") or "",
-            "bump": e.get("bump") or "",
-            "date": e.get("date") or "",
-            "category": e.get("category") or "更新",
-            "title": e.get("title") or e.get("rawSubject") or "",
-        }
-        for e in (changelog.get("entries") or [])[:12]
-    ]
+    recent_changelog = _build_recent_changelog_slice(changelog)
 
     def _text_meta(raw_s: str, mod_key: str) -> dict[str, Any]:
         b = raw_s.encode("utf-8")
@@ -361,6 +351,79 @@ def build_data(
     }
 
 
+def _build_recent_changelog_slice(changelog: dict[str, Any]) -> list[dict[str, Any]]:
+    return [
+        {
+            "version": e.get("version") or "",
+            "commit": e.get("commit") or "",
+            "bump": e.get("bump") or "",
+            "date": e.get("date") or "",
+            "category": e.get("category") or "更新",
+            "title": e.get("title") or e.get("rawSubject") or "",
+            "ruleChanges": list((e.get("ruleChanges") or [])[:4]),
+            "planChanges": list((e.get("planChanges") or [])[:8]),
+        }
+        for e in (changelog.get("entries") or [])[:12]
+    ]
+
+
+def sync_version_metadata(out_dir: Path = DEFAULT_OUT) -> None:
+    """轻量刷新 out/data/changelog.json 与 out/data/manifest.json 的 SemVer 版本信息（<35ms，零路线算法依赖），
+    确保 --web-only 构建在 Git 提交后也不会让 manifest.json 滞留在旧版本号。"""
+    data_dir = out_dir / "data"
+    manifest_path = data_dir / "manifest.json"
+    if not manifest_path.is_file():
+        return
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if not isinstance(manifest, dict):
+            return
+    except Exception:
+        return
+    changelog = build_changelog_data()
+    _, raw_changelog = _write_json_raw(data_dir / "changelog.json", changelog)
+    ver_info = get_current_semver_info()
+    cur_ver = changelog.get("currentVersion") or ver_info["version"]
+    cur_commit = changelog.get("currentCommit") or ver_info["commit"]
+    manifest["version"] = cur_ver
+    manifest["versionFormat"] = "semver"
+    manifest["commit"] = cur_commit
+    manifest["builtAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    manifest["latestTitle"] = changelog.get("latestTitle") or ""
+    manifest["latestDate"] = changelog.get("latestDate") or ""
+    manifest["recentChangelog"] = _build_recent_changelog_slice(changelog)
+    mods = manifest.setdefault("modules", {})
+    chg_bytes = raw_changelog.encode("utf-8")
+    mods["changelog"] = {
+        "path": "./data/changelog.json",
+        "label": MODULE_LABELS_ZH.get("changelog", "changelog"),
+        "hash": hashlib.sha256(chg_bytes).hexdigest()[:12],
+        "bytes": len(chg_bytes),
+        "entryCount": len(changelog.get("entries") or []),
+        "latestVersion": cur_ver,
+    }
+    _write_json_raw(manifest_path, manifest)
+
+
+def _stamp_sw_script_version(out_dir: Path, sw_version: str, commit: str) -> None:
+    """在 out/sw.js 首行写入构建版本指纹注释，保证任意数据或前端提交都会使 sw.js 字节发生变化，
+    彻底消除浏览器 / iOS PWA 因 sw.js 字节未变而跳过 Service Worker 更新检查的问题。"""
+    sw_dst = out_dir / "sw.js"
+    sw_src = WEB_SRC / "sw.js"
+    base_txt = ""
+    if sw_src.is_file():
+        base_txt = sw_src.read_text(encoding="utf-8")
+    elif sw_dst.is_file():
+        base_txt = sw_dst.read_text(encoding="utf-8")
+    if not base_txt:
+        return
+    if base_txt.startswith("/* FE-SW-VERSION:"):
+        nl = base_txt.find("\n")
+        base_txt = base_txt[nl + 1 :] if nl >= 0 else ""
+    banner = f"/* FE-SW-VERSION: {sw_version} | commit:{commit} */\n"
+    sw_dst.write_text(banner + base_txt, encoding="utf-8")
+
+
 def write_sw_assets_manifest(out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
     """扫描 out/ 下的静态资源与模块数据 JSON，生成带逐文件内容指纹（assetHashes）的 out/sw-assets.js，
     驱动 Service Worker 按文件 SHA-256 增量差量更新本地缓存（未变更文件直接复用，无需全量重拉）。
@@ -405,9 +468,10 @@ def write_sw_assets_manifest(out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
         asset_sizes["./"] = asset_sizes["./index.html"]
 
     ver_info = get_current_semver_info()
+    sw_ver_full = f"{ver_info['version']}+{h.hexdigest()[:10]}"
     sw_manifest = {
         "schemaVersion": 2,
-        "version": f"{ver_info['version']}+{h.hexdigest()[:10]}",
+        "version": sw_ver_full,
         "semver": ver_info["version"],
         "commit": ver_info["commit"],
         "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -425,10 +489,12 @@ def write_sw_assets_manifest(out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
         + ";\n",
         encoding="utf-8",
     )
+    if (out_dir / "sw.js").exists() or (WEB_SRC / "sw.js").exists():
+        _stamp_sw_script_version(out_dir, sw_ver_full, ver_info["commit"])
     return sw_manifest
 
 
-def build_web(out_dir: Path = DEFAULT_OUT) -> list[str]:
+def build_web(out_dir: Path = DEFAULT_OUT, *, sync_meta: bool = False) -> list[str]:
     """前端层构建：将纯静态前端 web/ 部署到 out/，完全不依赖业务数据与规划算法。"""
     t0 = time.perf_counter()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -463,6 +529,8 @@ def build_web(out_dir: Path = DEFAULT_OUT) -> list[str]:
             if p.is_file():
                 copied.append(str(p.relative_to(out_dir)))
 
+    if sync_meta:
+        sync_version_metadata(out_dir)
     write_sw_assets_manifest(out_dir)
     copied.append("sw-assets.js")
 
@@ -494,7 +562,7 @@ def main() -> None:
     if not args.web_only:
         build_data(out_dir, only_modules=only_modules, incremental=args.incremental)
     if not args.data_only:
-        build_web(out_dir)
+        build_web(out_dir, sync_meta=bool(args.web_only))
 
 
 if __name__ == "__main__":

@@ -280,11 +280,19 @@ async function handleDataJson(request) {
   }
 
   try {
+    const fetchCacheMode = isFreshMeta ? "no-store" : "no-cache";
     const netRes = cached
-      ? await fetchWithTimeout(new Request(cacheKey, { cache: "no-cache" }), isFreshMeta ? 2000 : 3500)
-      : await fetch(new Request(cacheKey, { cache: "no-cache" }));
+      ? await fetchWithTimeout(new Request(cacheKey, { cache: fetchCacheMode }), isFreshMeta ? 2500 : 3500)
+      : await fetch(new Request(cacheKey, { cache: fetchCacheMode }));
     if (netRes && netRes.ok) {
       dataCache.put(cacheKey, netRes.clone()).catch(() => {});
+      if (isFreshMeta && cleanUrl.pathname.endsWith("manifest.json")) {
+        netRes.clone().json().then(m => {
+          if (m && m.version && ACTIVE_PREC && m.version !== ACTIVE_PREC.semver) {
+            fetchLatestPrecacheManifest().catch(() => {});
+          }
+        }).catch(() => {});
+      }
       return netRes;
     }
     if (cached) return cached;

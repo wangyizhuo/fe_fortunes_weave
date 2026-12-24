@@ -1161,8 +1161,73 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
             "修改迪托利希自身 advRolePlan 时，plan45 作用域缓存切片必须随之更新",
         )
 
+    def test_concrete_explanations_changelog_impacts_and_sw_version_sync(self):
+        from modules.changelog.service import build_changelog_data
+        from modules.route.service import build_route_data
+
+        # 1) route.json 暴露具体规则元数据、努蒂奴 Lv18 balanceDetail 与迪托利希 Lv36 l45Use
+        rd = build_route_data()
+        rm = rd["rulesMeta"]
+        self.assertIn("advEarlyTimingRule", rm)
+        self.assertIn("balanceRule", rm)
+        self.assertEqual(rm["balanceRule"]["gap"], 3)
+        self.assertAlmostEqual(rm["balanceRule"]["transferPerPt"], 0.25)
+
+        by_name = {c["name"]: c for c in rd["chars"]}
+        nut = by_name["努蒂奴"]
+        self.assertEqual(nut["weights"][3], 5, "努蒂奴原始速度权重必须保持 5")
+        nut_st1 = next(st for st in nut["steps"] if st.get("src") == "plan" and st.get("frm") == 18)
+        bd = nut_st1.get("balanceDetail")
+        self.assertIsNotNone(bd, "努蒂奴 Lv18 均衡换职步应携带结构化 balanceDetail")
+        self.assertIn("原始权重 力5/速5/技4", bd["inlineExplain"])
+        self.assertIn("10.25=10.25", bd["inlineExplain"])
+        self.assertIn("中级>初级", bd["inlineExplain"])
+
+        dt = by_name["迪托利希"]
+        dt_exam = next(st for st in dt["steps"] if st.get("src") == "plan" and st.get("exam") and st.get("cls") == "侍道")
+        self.assertEqual(dt_exam["l45Use"]["usedLevels"], 6)
+        self.assertEqual(dt_exam["l45Use"]["endLv"], 45)
+
+        # 2) changelog.json 提取逐版具体规划/建议变化（planChanges）且版本号严格单调递增
+        chg = build_changelog_data()
+        entries = chg["entries"]
+        self.assertGreaterEqual(len(entries), 10)
+        for i in range(len(entries) - 1):
+            v_cur = tuple(int(x) for x in entries[i]["version"].split("."))
+            v_older = tuple(int(x) for x in entries[i + 1]["version"].split("."))
+            self.assertGreater(v_cur, v_older, f"SemVer 必须严格递增: {entries[i]['version']} vs {entries[i+1]['version']}")
+        has_plan_changes = [e for e in entries if e.get("planChanges")]
+        self.assertGreaterEqual(len(has_plan_changes), 5, "历史版本中应提取出多条具体规划与建议变化")
+        v161 = next((e for e in entries if e["version"] == "1.61.0"), None)
+        if v161:
+            self.assertTrue(
+                any(pc.get("char") == "迪托利希" and "侍道" in pc.get("summary", "") for pc in v161.get("planChanges", [])),
+                f"v1.61.0 应在 planChanges 中反映迪托利希 Lv36 考侍道: {v161}",
+            )
+
+        # 3) build_site.build_web(sync_meta=True)（对应 --web-only）必须同步更新 manifest.json / changelog.json 并写入 sw.js 版本头
+        with tempfile.TemporaryDirectory() as td:
+            out_dir = Path(td)
+            (out_dir / "data").mkdir(parents=True)
+            (out_dir / "data" / "manifest.json").write_text(
+                json.dumps({"version": "1.0.0", "commit": "0000000", "modules": {}}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            (out_dir / "data" / "route.json").write_text('{"ok":1}', encoding="utf-8")
+            build_site.build_web(out_dir, sync_meta=True)
+            synced_manifest = json.loads((out_dir / "data" / "manifest.json").read_text(encoding="utf-8"))
+            synced_chg = json.loads((out_dir / "data" / "changelog.json").read_text(encoding="utf-8"))
+            sw_js_first_line = (out_dir / "sw.js").read_text(encoding="utf-8").splitlines()[0]
+            self.assertEqual(synced_manifest["version"], chg["currentVersion"])
+            self.assertEqual(synced_chg["currentVersion"], chg["currentVersion"])
+            self.assertTrue(
+                sw_js_first_line.startswith(f"/* FE-SW-VERSION: {chg['currentVersion']}+"),
+                f"out/sw.js 首行必须印刻最新 SemVer+hash 指纹以触发浏览器 SW 更新: {sw_js_first_line}",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
 

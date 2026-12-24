@@ -111,7 +111,7 @@ test("appendVersionHistory deduplicates rapid duplicates and caps list length", 
   assert.equal(hist[0].status, "up_to_date");
 });
 
-test("filterChangelogEntries matches SemVer version, commit hash, category, and keywords", () => {
+test("filterChangelogEntries matches SemVer version, commit hash, category, planChanges, and keywords", () => {
   const cats = CL.summarizeChangelogCategories(SAMPLE_ENTRIES);
   assert.equal(cats[0].name, "路线规划");
   assert.equal(cats[0].count, 2);
@@ -121,4 +121,34 @@ test("filterChangelogEntries matches SemVer version, commit hash, category, and 
   assert.equal(CL.filterChangelogEntries(SAMPLE_ENTRIES, { query: "bb347e3" }).length, 1);
   assert.equal(CL.filterChangelogEntries(SAMPLE_ENTRIES, { query: "shot_1222" }).length, 1);
   assert.equal(CL.filterChangelogEntries(SAMPLE_ENTRIES, { category: "路线规划", query: "侍道" }).length, 1);
+});
+
+test("collectDiffPlanChanges aggregates and prioritizes concrete replan & recommendation changes ahead of snapshot advances", () => {
+  const entriesWithImpacts = [
+    {
+      version: "1.61.0",
+      title: "统一单一数据源",
+      ruleChanges: ["单一规划器入口"],
+      planChanges: [
+        { char: "迪托利希", kind: "replan", kindLabel: "路线变更", summary: "+考 Lv36 侍道；终点 Lv38→Lv37", detail: "点数 -4 · 加权 -11 分" },
+      ],
+    },
+    {
+      version: "1.60.1",
+      title: "早转时效择时",
+      planChanges: [
+        { char: "法毕欧", kind: "snapshot", kindLabel: "快照推进", summary: "实机 Lv22→Lv23" },
+        { char: "米迦艾拉", kind: "adv_plan", kindLabel: "Lv45早转择时", summary: "巨型重甲兵 Lv42→Lv35" },
+      ],
+    },
+  ];
+  assert.equal(CL.filterChangelogEntries(entriesWithImpacts, { query: "巨型重甲兵" }).length, 1);
+  assert.equal(CL.filterChangelogEntries(entriesWithImpacts, { query: "单一规划器入口" }).length, 1);
+
+  const agg = CL.collectDiffPlanChanges(entriesWithImpacts, 5);
+  assert.equal(agg.totalCount, 3);
+  assert.equal(agg.actionCount, 2);
+  assert.equal(agg.snapshotCount, 1);
+  assert.deepEqual(agg.items.map(x => x.char), ["迪托利希", "米迦艾拉", "法毕欧"]);
+  assert.equal(agg.items[0].version, "1.61.0");
 });

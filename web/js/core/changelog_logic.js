@@ -291,6 +291,10 @@
           item.rawSubject,
           item.category,
           ...(Array.isArray(item.tags) ? item.tags : []),
+          ...(Array.isArray(item.ruleChanges) ? item.ruleChanges : []),
+          ...(Array.isArray(item.planChanges)
+            ? item.planChanges.map(pc => `${pc.char || ""} ${pc.kindLabel || ""} ${pc.summary || ""} ${pc.detail || ""}`)
+            : []),
           ...(Array.isArray(item.decisions) ? item.decisions.map(d => `${d.scope || ""} ${d.rule || ""}`) : []),
         ]
           .join(" ")
@@ -299,6 +303,35 @@
       }
       return true;
     });
+  }
+
+  /**
+   * 汇总一段版本更新区间（如 v1.59.0 → v1.62.0）内跨越的全部具体规划变化与培养建议变化，
+   * 优先展示「路线变更 / Lv45上级建议 / 定位与拍板建议 / 新角色」，快照推进排后。
+   */
+  function collectDiffPlanChanges(diffEntries, maxItems) {
+    const list = Array.isArray(diffEntries) ? diffEntries : [];
+    const cap = Number(maxItems) > 0 ? Number(maxItems) : 8;
+    const actionItems = [];
+    const snapshotItems = [];
+    for (const entry of list) {
+      if (!entry || !Array.isArray(entry.planChanges)) continue;
+      const ver = entry.version || "";
+      for (const pc of entry.planChanges) {
+        if (!pc || !pc.summary) continue;
+        const enriched = { ...pc, version: ver };
+        if (pc.kind === "snapshot") snapshotItems.push(enriched);
+        else actionItems.push(enriched);
+      }
+    }
+    const all = [...actionItems, ...snapshotItems];
+    return {
+      totalCount: all.length,
+      actionCount: actionItems.length,
+      snapshotCount: snapshotItems.length,
+      items: all.slice(0, cap),
+      truncatedCount: Math.max(0, all.length - cap),
+    };
   }
 
   function summarizeChangelogCategories(entries) {
@@ -325,6 +358,7 @@
     formatUpdateHeadline,
     appendVersionHistory,
     filterChangelogEntries,
+    collectDiffPlanChanges,
     summarizeChangelogCategories,
     TRIGGER_LABELS,
   };

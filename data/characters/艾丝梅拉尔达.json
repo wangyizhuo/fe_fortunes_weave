@@ -19618,7 +19618,7 @@
       30,
       33
      ],
-     "why": "你指定必考",
+     "why": "你指定必考（route_config.required）",
      "floor": [],
      "trainRanks": 0,
      "trainSkills": [],

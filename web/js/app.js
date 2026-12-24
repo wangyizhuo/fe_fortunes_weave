@@ -108,13 +108,13 @@
     return requiredModulesForView(view).filter(m => !DATA[m]);
   }
 
-  const fetchJson = async url => {
+  const fetchJson = async (url, cacheMode) => {
     let lastErr = null;
     const shortName = url.split("/").pop() || url;
     for (let attempt = 0; attempt < 2; attempt++) {
       const tFetch0 = perfNow();
       try {
-        const r = await fetch(url, { cache: "no-cache" });
+        const r = await fetch(url, { cache: cacheMode || "no-cache" });
         if (!r.ok) throw new Error(`HTTP ${r.status}: ${url}`);
         const text = await r.text();
         const tFetch1 = perfNow();
@@ -158,7 +158,8 @@
   async function ensureManifest() {
     if (MANIFEST) return MANIFEST;
     if (!manifestPromise) {
-      manifestPromise = fetchJson("./data/manifest.json").then(m => {
+      const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
+      manifestPromise = fetchJson("./data/manifest.json", isOnline ? "no-store" : "no-cache").then(m => {
         MANIFEST = m;
         return m;
       });
@@ -1593,7 +1594,14 @@
         const pc = store.state.pendingConfirm;
         store.state.pendingConfirm = null;
         const chars = (DATA.route && DATA.route.chars) || [];
-        if (pc && pc.kind === "done-step") {
+        if (pc && pc.kind === "switch-class") {
+          const c = chars.find(x => U.slug(x) === pc.slug);
+          if (c && pc.toCls) {
+            const w = RL.walk(c, store.state.prog, store.state.info);
+            const nextCi = RL.applyClassSwitchOnly(c, w, pc.toCls);
+            store.setCharInfo(c, nextCi);
+          }
+        } else if (pc && pc.kind === "done-step") {
           const c = chars.find(x => U.slug(x) === pc.slug);
           if (c) {
             const w = RL.walk(c, store.state.prog, store.state.info);
@@ -1602,6 +1610,10 @@
               if (!row.r.exam) {
                 const ci = RL.charInfo(c, store.state.info);
                 ci.level = Math.max(ci.level || 0, row.to);
+                const effCur = w.cur || ci.curClass || c.curClass || "";
+                const swNow = RL.classifyClassSwitch(row, effCur);
+                ci.curClass = swNow.optional ? (effCur || row.choice) : (row.choice || effCur);
+                ci.curClassLv = ci.level;
                 store.setCharInfo(c, ci);
                 store.setProg(c, row.s, p => { if (p.done === false) delete p.done; });
               } else {
@@ -1799,6 +1811,20 @@
       }
 
       const chars = (DATA.route && DATA.route.chars) || [];
+      const stgSwitch = e.target.closest("[data-stage-switch]");
+      if (stgSwitch) {
+        e.preventDefault();
+        store.state.pendingConfirm = {
+          kind: "switch-class",
+          slug: stgSwitch.dataset.switchSlug,
+          toCls: stgSwitch.dataset.switchCls,
+          lv: stgSwitch.dataset.switchLv ? Number(stgSwitch.dataset.switchLv) : null,
+          label: stgSwitch.dataset.switchLabel || "",
+          scope: stgSwitch.dataset.switchScope || "overview",
+        };
+        render();
+        return;
+      }
       const stgDone = e.target.closest("[data-stage-done]");
       if (stgDone) {
         e.preventDefault();
@@ -1857,6 +1883,12 @@
           const lvVal = lvEl ? parseInt(lvEl.value, 10) : NaN;
           if (lvVal > 0) ci.level = lvVal;
           ci.owned = [...form.querySelectorAll('[data-sf="owned"]:checked')].map(x => x.value);
+          const curClsEl = form.querySelector('[data-sf="curClass"]');
+          if (curClsEl && curClsEl.value) {
+            ci.curClass = curClsEl.value;
+            ci.curClassLv = ci.level ?? c.level;
+            if (!ci.owned.includes(ci.curClass)) ci.owned.push(ci.curClass);
+          }
           const skills = { ...ci.skills };
           form.querySelectorAll('[data-sf="skill"]').forEach(sel => {
             if (sel.value) skills[sel.dataset.k] = sel.value;

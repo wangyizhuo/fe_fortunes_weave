@@ -51,6 +51,8 @@
     const i = (infoMap && infoMap[U.slug(c)]) || {};
     return {
       level: i.level ?? c.level,
+      curClass: i.curClass || c.curClass || "",
+      curClassLv: i.curClassLv ?? null,
       owned: i.owned ? [...i.owned] : [...(c.owned || [])],
       skills: { ...(c.skills || {}), ...(i.skills || {}) },
     };
@@ -192,13 +194,17 @@
       };
     }
 
-    const actionTxt = baseW !== forcedW ? `力权重 ${baseW}→${forcedW}` : `力权重锁定 ${forcedW}`;
-    const note = `动态力权重：当前力 ${sVal}（÷${modBase} 余 ${rem}），未来 ${lookahead} 级正常仅到 ${projectedStr}<${nextThreshold}，${actionTxt}`;
+    const actionTxt = baseW !== forcedW
+      ? `力权重 ${baseW}→${forcedW}（锁定不降）`
+      : `力权重锁定 ${forcedW}（免受均衡下调）`;
+    const remRange = rems.length ? `${Math.min(...rems)}~${Math.max(...rems)}` : "7~9";
+    const note = `动态力权重：当前裸力 ${sVal}（÷${modBase} 余 ${rem}；规则余${remRange}且${lookahead}级达不到整${modBase}体格线→力权重恒${forcedW}），未来 ${lookahead} 级正常 +${gainInWindow} 仅到 ${projectedStr}<${nextThreshold}，${actionTxt}`;
     return {
       weight: forcedW,
       baseWeight: baseW,
       active: true,
       locked: true,
+      curStr: sVal,
       remainder: rem,
       nextThreshold,
       gainInWindow,
@@ -372,11 +378,43 @@
       }
     }
 
+    const rawInfo = (infoMap && infoMap[U.slug(c)]) || {};
     let cur = c.curClass;
+    let lastDoneUpLv = c.level ?? 0;
     for (const row of out) {
-      if (row.done && !row.r.exam && (c.level == null || row.to > c.level)) cur = row.choice;
+      if (row.done && !row.r.exam && (c.level == null || row.to > c.level)) {
+        cur = row.choice;
+        if (row.to != null) lastDoneUpLv = row.to;
+      }
+    }
+    if (rawInfo.curClass) {
+      const switchLv = rawInfo.curClassLv != null ? Number(rawInfo.curClassLv) : (rawInfo.level ?? c.level ?? 0);
+      if (switchLv >= lastDoneUpLv) {
+        cur = rawInfo.curClass;
+      }
     }
     return { rows: out, endLevel: lv, ci, cur };
+  }
+
+  /**
+   * 仅执行「换职」（更新角色当前职业为 targetCls），不推进等级、不消耗乱数步。
+   * 返回可直接传给 store.setCharInfo(c, nextCi) 的纯 charInfo 对象。
+   */
+  function applyClassSwitchOnly(c, w, targetCls) {
+    const walkRes = w || walk(c, {}, {});
+    const ci = walkRes.ci || charInfo(c, {});
+    const firstUndone = (walkRes.rows || []).find(r => !r.done);
+    const effLv = firstUndone ? firstUndone.frm : (ci.level ?? (c && c.level) ?? null);
+    const cls = String(targetCls || "").trim();
+    const nextOwned = Array.isArray(ci.owned) ? [...ci.owned] : [...((c && c.owned) || [])];
+    if (cls && !nextOwned.includes(cls)) nextOwned.push(cls);
+    return {
+      ...ci,
+      level: ci.level ?? (c && c.level) ?? effLv,
+      curClass: cls || ci.curClass || (c && c.curClass) || "",
+      curClassLv: effLv,
+      owned: nextOwned,
+    };
   }
 
   function remain(c, w, stats = U.DEFAULT_STATS) {
@@ -826,18 +864,31 @@
       removedStats = fromGains.filter(k => !toSet.has(k));
     }
     const rawNote = String((s && (s.note || s.why)) || "");
+    const bdet = (s && s.balanceDetail && typeof s.balanceDetail === "object") ? s.balanceDetail : null;
+    const dynInfo = (s && s.dynStrInfo && typeof s.dynStrInfo === "object") ? s.dynStrInfo : null;
     const reasonTags = [];
-    if (/均衡：/.test(rawNote)) {
-      reasonTags.push(addedStats.length === 1 ? `均衡补${addedStats[0]}` : "均衡加点");
+    if (bdet || /均衡：/.test(rawNote)) {
+      reasonTags.push((bdet && bdet.shortTag) || (addedStats.length === 1 ? `均衡补${addedStats[0]}` : "均衡加点"));
     }
     if (/体格：/.test(rawNote)) {
       reasonTags.push(/\+3 分/.test(rawNote) ? "体格+1" : "凑体格");
     }
-    if (/动态力权重：/.test(rawNote) && ((scoreDiff != null && scoreDiff <= 0) || addedStats.includes("力"))) {
+    if ((dynInfo || /动态力权重/.test(rawNote)) && ((scoreDiff != null && scoreDiff <= 0) || addedStats.includes("力"))) {
       reasonTags.push("动态力权重");
     }
     const reasonTag = reasonTags.join("·");
     const reasonNote = String((s && s.note) || "");
+    let reasonSummary = reasonTag;
+    if (bdet && bdet.rawWeightsText && bdet.effWeightsText) {
+      const gapCompact = String(bdet.statsGapText || "").replace(/裸/g, "");
+      const tiePart = bdet.isBalTie
+        ? `均衡分 ${bdet.balScorePick}=${bdet.balScoreOrig} 平·${bdet.tieRule || "按职业阶级破平"}`
+        : `均衡分 ${bdet.pick || toCls} ${bdet.balScorePick}>${bdet.orig || fromCls} ${bdet.balScoreOrig}`;
+      reasonSummary = `${bdet.shortTag || reasonTag || "均衡调权"}：原始 ${bdet.rawWeightsText} → 因裸${gapCompact}超差${bdet.gapThreshold ?? 3}调权 ${bdet.effWeightsText}，${tiePart}`;
+    } else if (dynInfo && addedStats.includes("力")) {
+      const wAct = dynInfo.baseWeight !== dynInfo.weight ? `力权重 ${dynInfo.baseWeight}→${dynInfo.weight}` : `力权重锁 ${dynInfo.weight}`;
+      reasonSummary = `动态力权重：裸力${dynInfo.curStr}(÷10余${dynInfo.remainder})，${dynInfo.lookaheadLevels}级正常+${dynInfo.gainInWindow}仅到${dynInfo.projectedStr}<${dynInfo.nextThreshold} → ${wAct}`;
+    }
     return {
       isSwitch: true,
       optional: false,
@@ -858,7 +909,10 @@
       addedStats,
       removedStats,
       reasonTag,
+      reasonSummary,
       reasonNote,
+      balanceDetail: bdet,
+      dynStrInfo: dynInfo,
     };
   }
 
@@ -2337,7 +2391,7 @@
 
   return {
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, eqName,
-    examVerdict, walk, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
+    examVerdict, walk, applyClassSwitchOnly, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
     resolveRoutePick, summarizeRoutePicks, getChangedRoutePicks, formatRoutePicksExport,
     tierOrderOf, sortCharsByTier, groupCharsByTier, examSeedOpportunityCost, classifyClassSwitch, annotateRouteSwitches, summarizeNextActions, isImmediateActionRow, partitionNextActions, sortNextActionsByUrgency,
     summarizeOptionHighlights, diffOptionGains,

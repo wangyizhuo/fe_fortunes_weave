@@ -47,6 +47,7 @@ class PlanRow:
     skip_none: bool = False   # 没有任何初级考试可以拿来跳过
     level_at: int = None      # 考试/跳过发生时的等级
     str_weight: int = None    # 该步实际生效的动态力量权重
+    balance_detail: dict = None  # 均衡换职的完整结构化解释（原始权重/裸值/规则/调权结果/均衡分/破平依据）
 
 
 @dataclass
@@ -132,10 +133,15 @@ def compute_dynamic_str_weight(
             "note": "",
         }
 
-    action_txt = f"力权重 {base_w}→{forced_w}" if base_w != forced_w else f"力权重锁定 {forced_w}"
+    action_txt = (
+        f"力权重 {base_w}→{forced_w}（锁定不降）"
+        if base_w != forced_w
+        else f"力权重锁定 {forced_w}（免受均衡下调）"
+    )
+    rem_range_txt = f"{min(rems)}~{max(rems)}" if rems else "7~9"
     note = (
-        f"动态力权重：当前力 {s_val}（÷{mod_base} 余 {rem}），"
-        f"未来 {lookahead} 级正常仅到 {proj_str}<{next_thr}，{action_txt}"
+        f"动态力权重：当前裸力 {s_val}（÷{mod_base} 余 {rem}；规则余{rem_range_txt}且{lookahead}级达不到整{mod_base}体格线→力权重恒{forced_w}），"
+        f"未来 {lookahead} 级正常 +{gain_sum} 仅到 {proj_str}<{next_thr}，{action_txt}"
     )
     return {
         "weight": forced_w,
@@ -590,8 +596,10 @@ class Planner:
         actions = tuple(("考试", "跳过") if a == "考试" and c != "跳过" and c not in used and c not in self.keep_classes else (a, c)
                         for a, c in actions)
         rows = self._rows(actions)
+        bdet_map = notes.get("balance_detail") or {}
         for r in rows:
             r.balance_note = notes.get(r.step, "")
+            r.balance_detail = bdet_map.get(r.step)
         total = sum(r.score + r.bonus for r in rows if r.action == "升级")
         pl = Plan(sum(a == "考试" for a, _ in actions), total, rows)
         pl.raw_actions = raw_actions
@@ -873,9 +881,27 @@ class Planner:
                         raw_best = max(lv_pool, key=lambda x: (raw_sc_map[x][0], x == best))
                         if raw_best != best:
                             g0, g1 = raw_sc_map[raw_best][1], best_sc_g[1]
-                            more = [STATS[i] for i in range(9) if g1[i] > g0[i]]
-                            less = [STATS[i] for i in range(9) if g1[i] < g0[i]]
-                            notes[step] = f"均衡：{why}，所以用{best}换{raw_best}（多 {' '.join(more) or '—'}、少 {' '.join(less) or '—'}）"
+                            rv_orig = raw_sc_map[raw_best][0]
+                            rv_pick = best_sc_g[0] + best_sc_g[2]
+                            step_base_w = (w_self[0], w_str, *w_self[2:])
+                            bdet = self.describe_balance_switch(
+                                step=step,
+                                lv=lv,
+                                stats=stats,
+                                pick_cls=best,
+                                orig_cls=raw_best,
+                                g_pick=g1,
+                                g_orig=g0,
+                                raw_score_pick=int(rv_pick),
+                                raw_score_orig=int(rv_orig),
+                                w_bal=w,
+                                step_base_w=step_base_w,
+                                why=why,
+                                sb_pick=best_sc_g[2],
+                                sb_orig=int(rv_orig - (raw_sc_map[raw_best][0] - (str_bonus if (has_str and g0[1] and str_mod + g0[1] >= 5) else 0))),
+                            )
+                            notes[step] = bdet["fullNote"]
+                            notes.setdefault("balance_detail", {})[step] = bdet
             if a == "考试":
                 if c != "跳过" and c is not None and exam_ok_cached(step, c, lv):
                     owned.append(c)
@@ -1623,8 +1649,10 @@ class Planner:
         keep_exam = used | lifted_cls | set(self.keep_classes)
         shown = tuple(("考试", "跳过") if a == "考试" and c != "跳过" and c not in keep_exam else (a, c) for a, c in acts)
         rows = self._rows(shown)
+        bdet_map = notes.get("balance_detail") or {}
         for r in rows:
             r.balance_note = notes.get(r.step, "")
+            r.balance_detail = bdet_map.get(r.step)
         total = sum(r.score + r.bonus for r in rows if r.action == "升级")
         pl = Plan(sum(a == "考试" for a, _ in acts), total, rows)
         pl.why = notes.get("why", {})
@@ -1733,6 +1761,105 @@ class Planner:
             return w, ""
         return w, "；".join(notes)
 
+    def describe_balance_switch(
+        self,
+        *,
+        step: int,
+        lv: int,
+        stats: list[int] | tuple[int, ...] | None,
+        pick_cls: str,
+        orig_cls: str,
+        g_pick: list[int] | tuple[int, ...],
+        g_orig: list[int] | tuple[int, ...],
+        raw_score_pick: int,
+        raw_score_orig: int,
+        w_bal: list[float] | tuple[float, ...],
+        step_base_w: list[int] | tuple[int, ...],
+        why: str,
+        sb_pick: int = 0,
+        sb_orig: int = 0,
+    ) -> dict:
+        def _fmt_num(v: float) -> str:
+            return str(int(round(v))) if abs(v - round(v)) < 1e-6 else f"{v:.2f}".rstrip("0").rstrip(".")
+
+        more_idx = [i for i in range(9) if g_pick[i] > g_orig[i]]
+        less_idx = [i for i in range(9) if g_pick[i] < g_orig[i]]
+        more_names = [STATS[i] for i in more_idx]
+        less_names = [STATS[i] for i in less_idx]
+        core_idx = [i for i in range(9) if self.weights[i] in (4, 5)]
+        shifted_idx = [i for i in range(9) if abs(w_bal[i] - step_base_w[i]) > 1e-6]
+        rel_idx = sorted({*more_idx, *less_idx, *core_idx, *shifted_idx})
+        raw_weights_txt = "/".join(f"{STATS[i]}{step_base_w[i]}" for i in rel_idx)
+        eff_shift_parts = [f"{STATS[i]}{step_base_w[i]}→{_fmt_num(w_bal[i])}" for i in shifted_idx]
+        eff_shift_txt = "、".join(eff_shift_parts)
+
+        bal_pick = round(sum(g_pick[i] * w_bal[i] for i in range(9)) + sb_pick, 4)
+        bal_orig = round(sum(g_orig[i] * w_bal[i] for i in range(9)) + sb_orig, 4)
+        is_bal_tie = abs(bal_pick - bal_orig) < 1e-6
+        tier_pick = _TIER.get(pick_cls, "")
+        tier_orig = _TIER.get(orig_cls, "")
+        rk_pick = _TIER_RANK.get(tier_pick, 0)
+        rk_orig = _TIER_RANK.get(tier_orig, 0)
+        if is_bal_tie:
+            if rk_pick > rk_orig and tier_pick and tier_orig:
+                tie_rule = f"同分按{tier_pick}>{tier_orig}破平选{pick_cls}"
+            elif pick_cls in self.required:
+                tie_rule = f"同分优先必考{pick_cls}"
+            else:
+                tie_rule = f"同分按优先序选{pick_cls}"
+            bal_cmp_txt = f"{_fmt_num(bal_pick)}={_fmt_num(bal_orig)} 打平，{tie_rule}"
+        else:
+            tie_rule = ""
+            bal_cmp_txt = f"{pick_cls} {_fmt_num(bal_pick)}>{orig_cls} {_fmt_num(bal_orig)}"
+
+        stats_gap_parts = []
+        if stats:
+            for i in core_idx:
+                for j in core_idx:
+                    gap = stats[i] - stats[j]
+                    if gap > self.balance_gap:
+                        if abs(step_base_w[1] - 5) < 1e-6 and i == 1 and abs(w_bal[1] - 5.0) < 1e-6 and self.weights[1] != 5:
+                            continue
+                        stats_gap_parts.append(f"裸{STATS[i]}{stats[i]}>{STATS[j]}{stats[j]}(+{gap})")
+        stats_gap_txt = "、".join(stats_gap_parts) or why
+        transfer_per_pt = round(self.balance_step / 2.0, 4)
+        short_tag = f"均衡补{more_names[0]}" if len(more_names) == 1 else "均衡加点"
+        raw_dsc = int(raw_score_pick - raw_score_orig)
+        inline_explain = (
+            f"原始权重 {raw_weights_txt}（{orig_cls}{raw_score_orig} vs {pick_cls}{raw_score_pick}，{raw_dsc:+d}分）；"
+            f"因{stats_gap_txt}超差{self.balance_gap}阈值（每超1点转{_fmt_num(transfer_per_pt)}权重，限4~5），"
+            f"调权 {eff_shift_txt}，均衡分 {bal_cmp_txt}"
+        )
+        summary = f"{short_tag}：{inline_explain}"
+        full_note = (
+            f"均衡：{why}（规则：权重≥4项差>{self.balance_gap}每超1点转{_fmt_num(transfer_per_pt)}权重，限4~5；"
+            f"原始权重 {raw_weights_txt} → 调权 {eff_shift_txt}；均衡分 {bal_cmp_txt}），"
+            f"所以用{pick_cls}换{orig_cls}（多 {' '.join(more_names) or '—'}、少 {' '.join(less_names) or '—'}）"
+        )
+        return {
+            "lv": lv,
+            "pick": pick_cls,
+            "orig": orig_cls,
+            "more": more_names,
+            "less": less_names,
+            "rawWeightsText": raw_weights_txt,
+            "effWeightsText": eff_shift_txt,
+            "statsGapText": stats_gap_txt,
+            "gapThreshold": self.balance_gap,
+            "transferPerPt": transfer_per_pt,
+            "rawScorePick": int(raw_score_pick),
+            "rawScoreOrig": int(raw_score_orig),
+            "rawScoreDiff": raw_dsc,
+            "balScorePick": bal_pick,
+            "balScoreOrig": bal_orig,
+            "isBalTie": is_bal_tie,
+            "tieRule": tie_rule,
+            "shortTag": short_tag,
+            "inlineExplain": inline_explain,
+            "summary": summary,
+            "fullNote": full_note,
+        }
+
     def rebalance(self, actions):
         """按成长均衡重选每一级的职业（考试位置不变），返回新动作和每步说明。"""
         if not self.stats:
@@ -1765,10 +1892,28 @@ class Planner:
             if pick != cls and not any(g1_[i] > g0_[i] for i in boosted):
                 pick = cls    # 换了也补不到落后的那项，不换
             if pick != cls and bal(pick) > bal(cls) + 1e-9:
-                g0, g1 = self.result(step, lv, cls)[1], self.result(step, lv, pick)[1]
-                more = [STATS[i] for i in range(9) if g1[i] > g0[i]]
-                less = [STATS[i] for i in range(9) if g1[i] < g0[i]]
-                notes[step] = f"均衡：{why}，所以用{pick}换{cls}（多 {' '.join(more) or '—'}、少 {' '.join(less) or '—'}）"
+                sc0, g0 = self.score_at(step, lv, cls, cur_str, usable_t)
+                sc1, g1 = self.score_at(step, lv, pick, cur_str, usable_t)
+                sb0 = self.str_gain_bonus(cur_str, g0) if cur_str is not None else 0
+                sb1 = self.str_gain_bonus(cur_str, g1) if cur_str is not None else 0
+                bdet = self.describe_balance_switch(
+                    step=step,
+                    lv=lv,
+                    stats=stats,
+                    pick_cls=pick,
+                    orig_cls=cls,
+                    g_pick=g1,
+                    g_orig=g0,
+                    raw_score_pick=int(sc1 + sb1),
+                    raw_score_orig=int(sc0 + sb0),
+                    w_bal=w,
+                    step_base_w=step_w,
+                    why=why,
+                    sb_pick=sb1,
+                    sb_orig=sb0,
+                )
+                notes[step] = bdet["fullNote"]
+                notes.setdefault("balance_detail", {})[step] = bdet
             else:
                 pick = cls
             out.append((act, pick))

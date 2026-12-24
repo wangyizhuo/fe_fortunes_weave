@@ -131,6 +131,15 @@ def build_rules_meta(cfg: Any, tiers_data: dict[str, Any] | None = None) -> dict
         "tiers": {"P0": p0_list, "P1": p1_list, "P2": p2_list},
         "skipRule": cfg.skip_rule,
         "dynamicStrWeightRule": dict(cfg.dynamic_str_weight_rule),
+        "advEarlyTimingRule": dict(cfg.adv_early_timing_rule),
+        "balanceRule": {
+            "minWeight": 4,
+            "gap": 3,
+            "step": 0.5,
+            "transferPerPt": 0.25,
+            "clamp": [4, 5],
+            "tiebreakRule": "职业阶级（上级 > 中级 > 初级 > 基础）→ 必考职业 → 角色优先序",
+        },
         "permitGold": cfg.permit_gold,
         "examPassInventory": cfg.exam_pass_inventory,
         "trainAllowed": cfg.train_allowed,
@@ -394,6 +403,7 @@ def _build_owned_char_plan_uncached(
     hv_bal = list(R.OWNED[name])
     for r in plan.rows:
         note = getattr(r, "balance_note", "")
+        bdet = getattr(r, "balance_detail", None)
         if r.action == "升级":
             if note:
                 m = re.search(r"均衡：(.*)，所以用(\S+?)换(\S+?)（多 (.*?)、少 (.*?)）", note)
@@ -402,7 +412,7 @@ def _build_owned_char_plan_uncached(
                     hv_bal_t = tuple(hv_bal)
                     s1 = p.score_at(r.step, r.level_from, pick, cs_bal, hv_bal_t)[0]
                     s0 = p.score_at(r.step, r.level_from, orig, cs_bal, hv_bal_t)[0]
-                    bal.append({
+                    bal_entry: dict[str, Any] = {
                         "lv": f"Lv{r.level_from}→{r.level_from + 1}",
                         "pick": pick,
                         "orig": orig,
@@ -410,7 +420,12 @@ def _build_owned_char_plan_uncached(
                         "less": less,
                         "why": why,
                         "dsc": s1 - s0,
-                    })
+                    }
+                    if isinstance(bdet, dict):
+                        for bk in ("rawWeightsText", "effWeightsText", "statsGapText", "balScorePick", "balScoreOrig", "isBalTie", "tieRule", "shortTag", "inlineExplain", "summary"):
+                            if bk in bdet:
+                                bal_entry[bk] = bdet[bk]
+                    bal.append(bal_entry)
             if cs_bal is not None:
                 cs_bal += r.gains[1]
         elif r.cls in p_exam_set and r.cls not in hv_bal:
@@ -584,6 +599,21 @@ def _build_owned_char_plan_uncached(
             "strWeight": dyn_info["weight"],
             "dynStrActive": bool(dyn_info["active"]),
             "dynStrNote": dyn_info["note"],
+            "dynStrInfo": (
+                {
+                    "curStr": int(cur_str_step) if cur_str_step is not None else None,
+                    "remainder": dyn_info["remainder"],
+                    "gainInWindow": dyn_info["gainInWindow"],
+                    "projectedStr": dyn_info["projectedStr"],
+                    "nextThreshold": dyn_info["nextThreshold"],
+                    "baseWeight": dyn_info["baseWeight"],
+                    "weight": dyn_info["weight"],
+                    "lookaheadLevels": dyn_info["lookaheadLevels"],
+                }
+                if dyn_info["active"]
+                else None
+            ),
+            "balanceDetail": dict(r.balance_detail) if isinstance(getattr(r, "balance_detail", None), dict) else None,
             "note": "；".join(x for x in (r.balance_note, r.str_note) if x),
             "opts": opts,
             "ownedAfter": list(have),
@@ -798,6 +828,31 @@ def build_route_data() -> dict[str, Any]:
         # 3) 合并档案、期望、长线、Lv45、攻略与长期选择
         if name in plan45_map:
             c["l45"] = plan45_map[name]
+            p45_entry = plan45_map[name] or {}
+            fa_entry = p45_entry.get("futureAdv") or {}
+            cand_by_cls = {cd.get("cls"): cd for cd in (fa_entry.get("candidates") or []) if isinstance(cd, dict) and cd.get("cls")}
+            for st in c["steps"]:
+                if st.get("src") == "plan" and st.get("exam") and st.get("cls") in cand_by_cls:
+                    cd = cand_by_cls[st["cls"]]
+                    be = cd.get("bestExam") or {}
+                    pg = cd.get("pureGrowthExam") or {}
+                    p45_adv = p45_entry.get("adv") or {}
+                    used_l45 = be.get("advUsedLevels")
+                    if used_l45 is None and p45_adv.get("exam") == st["cls"]:
+                        used_l45 = p45_adv.get("usedLevels")
+                    st["l45Use"] = {
+                        "endLv": be.get("endLv") or 45,
+                        "usedLevels": int(used_l45 or 0),
+                        "baseStatsDiff": cd.get("baseStatsDiff") or "",
+                        "baseStatsDiffW": cd.get("baseStatsDiffW") or 0,
+                        "mastery": cd.get("mastery") or "",
+                        "pureGrowthLv": pg.get("examLv"),
+                        "pureGrowthUsedLevels": pg.get("advUsedLevels"),
+                        "pureGrowthTotal": pg.get("total"),
+                        "earlyTotal": be.get("total"),
+                        "ptsPerEarlyLevel": cfg.adv_early_timing_rule.get("ptsPerEarlyLevel", 1.5),
+                        "zeroUsePenalty": cfg.adv_early_timing_rule.get("zeroUsePenalty", 3.0),
+                    }
         if name in guide_map:
             c["guide"] = guide_map[name]
         d = detail_map.get(name)

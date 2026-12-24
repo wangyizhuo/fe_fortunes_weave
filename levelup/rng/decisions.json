@@ -626,5 +626,11 @@
   "scope": "全部（单一数据源统一 + 迪托利希 Lv36 侍道纳入主路线表格 + 全站文案对抗审阅精简）",
   "rule": "① 根治 #plan 主路线表格与 #l45 上级路线数据源割裂（Split-Brain）：将 run_plans.make_planner(name, target) 确立为全站唯一权威规划器入口，统一纳入窗口抵达 Lv35+ 且迪线第 1 部可转的 requiredAdv（active_required_adv），消除 plan45 / service / make_detail / make_sheet / make_options / make_choices / export_data 各自硬编码 EXAM_OPTIONS 与 REQUIRED 的双轨逻辑，并在 checks.py D7 中强守卫 make_planner、route.json(#plan) 与 plan45.json(#l45) 全部直接产出迪托利希 Lv36 考试 侍道（同 8 乱数 Lv30→37、128 分、3000G、0 训，对比原 0 考 Lv30→38 139 分：levelDiff=-1、HP-1 速-1 防-1 魅-1 / -4 点 / -11 分、+3000G，提前吃到侍道面板与精通）；② 经两轮对抗审阅（Subagent Adversarial Review）全面精简 #next 与全站 7 大模块文案：统一「换职（已有职业自由切）」与「考试（消耗手形与乱数）」术语、消除 #next「立刻要做」与「下次行动」双列重复、为负分必须换职（如努蒂奴 Lv18 飞鸵兵→重装步兵 -1 分）直接显式标出「均衡补技」等原因、统一离线更新按钮与安全盘标签并移除硬编码过时日期/内部路径。",
   "where": "levelup/rng/run_plans.py#make_planner; levelup/rng/run_plans.py#active_required_adv; levelup/rng/checks.py#d_local_structured_and_adv_roles"
+ },
+ {
+  "date": "2026-12-24",
+  "scope": "全部（均衡换职/动态力权重/上级早转具体数据与规则解释 + #next 换职与升级独立按钮 + 更新日志逐版规划变化明细 + SW 版本强同步）",
+  "rule": "① 消除反直觉路线决策的误导性简写（努蒂奴原始权重已为 速5/力5/技4，路线数学不变）：为所有均衡换职（如努蒂奴 Lv18 飞鸵兵→重装步兵原始分 -1、奇洛伊卡 Lv20、哥莱亚斯 Lv28）、动态力权重=5 与上级早转规则（如迪托利希 Lv36 侍道在 #plan 截于 Lv37 显示 0 级、延伸至 Lv45 共用 6 级）补全具体原始权重、当前裸属性差距、规则阈值公式、调权后均衡分与职业阶位同分破平依据（中级>初级）；② 在 #next（升级前先看、全员下一步总览、角色卡片）将「换职」与「升级」彻底拆分为两个独立单动作确认按钮（⇄ 仅换职 / ✓ 已升 Lv…），换好职业未升级时可直接单独确认换职（更新当前职业而等级不变，同步接入待同步安全盘与快照自动消解）；③ #changelog 与 #updateBanner 新增逐版结构化「规划与建议变化」（自动对比每版 golden_plans / plan45 / route_config / decisions 增量）；④ 强制每次构建递增并同步 SemVer：build_site.py（含 --web-only）统一同步 manifest.json / changelog.json / sw-assets.js 并在 out/sw.js 首行写入 FE-SW-VERSION 指纹（由 checks.py A4 强校验单调递增与三处一致），前端启用 updateViaCache:'none'、manifest no-store 与点击「立即更新离线缓存」一键激活新版 SW。",
+  "where": "levelup/rng/planner.py#describe_balance_switch; web/js/core/route_logic.js#applyClassSwitchOnly; modules/changelog/service.py#_extract_release_impacts; build_site.py#sync_version_metadata"
  }
 ]

@@ -371,3 +371,41 @@ test("待同步安全盘 buildPendingSyncItems 与 revertPendingSyncItem 支持�
   assert.deepEqual(curState.prog, {});
 });
 
+test("仅换职（info.curClass 变更、等级不变）接入安全盘与同步报告，且线上快照追平后自动消解", () => {
+  const routeNut = {
+    chars: [
+      {
+        name: "努蒂奴",
+        level: 18,
+        curClass: "飞鸵兵",
+        owned: ["平民", "飞鸵兵", "重装步兵"],
+        skills: { 斧术: "C" },
+        steps: [],
+      },
+    ],
+    routeProposals: [],
+  };
+  const sl = U.slug(routeNut.chars[0]);
+  const st = {
+    info: {
+      [sl]: { level: 18, curClass: "重装步兵", curClassLv: 18, owned: ["平民", "飞鸵兵", "重装步兵"], skills: { 斧术: "C" } },
+    },
+  };
+  const sum = SYNC.summarizeOfflineChanges(st, routeNut, SAMPLE_EXPLORE);
+  assert.equal(sum.totalCount, 1);
+  assert.equal(sum.charInfoEdits.length, 1);
+  assert.deepEqual(sum.charInfoEdits[0].diffs, ["当前职业 飞鸵兵→重装步兵"]);
+  assert.equal(sum.pendingItems[0].kind, "info");
+  assert.match(sum.pendingItems[0].detail, /当前职业 飞鸵兵→重装步兵/);
+
+  // 线上快照已更新为 curClass="重装步兵" 时，reconcileAuxiliaryLocalState 自动清理冗余 info，0 伪待同步
+  const serverUpdatedRoute = {
+    chars: [{ ...routeNut.chars[0], curClass: "重装步兵" }],
+    routeProposals: [],
+  };
+  const rec = SYNC.reconcileAuxiliaryLocalState(st, serverUpdatedRoute, SAMPLE_EXPLORE);
+  assert.equal(rec.changed, true);
+  assert.deepEqual(rec.info, {});
+});
+
+

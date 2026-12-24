@@ -839,6 +839,32 @@ def a_incremental_sw_and_refs():
         for rel in script_srcs:
             if rel not in ("./sw.js", "./sw-assets.js") and rel not in static_set:
                 bad.append(f"web/index.html 脚本 {rel} 未纳入 sw-assets.js staticAssets")
+
+        sw_js_p = os.path.join(OUT_DIR, "sw.js")
+        if os.path.isfile(sw_js_p):
+            sw_first = open(sw_js_p, encoding="utf-8").readline().strip()
+            if not sw_first.startswith(f"/* FE-SW-VERSION: {sw_ver} "):
+                bad.append(f"out/sw.js 首行未注入最新构建版本指纹 FE-SW-VERSION（期望 {sw_ver}，实得 {sw_first!r}）")
+
+        mf_data_p = os.path.join(OUT_DIR, "data", "manifest.json")
+        chg_data_p = os.path.join(OUT_DIR, "data", "changelog.json")
+        if os.path.isfile(mf_data_p) and os.path.isfile(chg_data_p):
+            mf_data = json.load(open(mf_data_p, encoding="utf-8"))
+            chg_data = json.load(open(chg_data_p, encoding="utf-8"))
+            v_mf = str(mf_data.get("version") or "")
+            v_chg = str(chg_data.get("currentVersion") or "")
+            v_sw_sem = str(mf.get("semver") or sw_ver.split("+")[0])
+            if not (v_mf and v_mf == v_chg == v_sw_sem):
+                bad.append(f"版本号未全局同步：manifest.json={v_mf!r}, changelog.json={v_chg!r}, sw-assets.js={v_sw_sem!r}")
+            ver_tuples = [
+                tuple(int(x) for x in str(e.get("version") or "0.0.0").split("."))
+                for e in (chg_data.get("entries") or [])
+                if re.fullmatch(r"\d+\.\d+\.\d+", str(e.get("version") or ""))
+            ]
+            for prev_v, next_v in zip(ver_tuples, ver_tuples[1:]):
+                if not (prev_v > next_v):
+                    bad.append(f"changelog.json 版本号未严格递增（出现重复或倒退）：{prev_v} <= {next_v}")
+                    break
     return bad
 
 

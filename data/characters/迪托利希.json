@@ -19387,7 +19387,7 @@
      "usedStrict": 0,
      "usedTied": 0,
      "strictLvs": [],
-     "why": "你指定必考",
+     "why": "必考上级（route_config.requiredAdv）+ 上级早转时效规则（距终点每早 1 级 +1.5 时效分、0 级使用 −3 分，避免拖到窗口末尾 0 级使用）：在 Lv35+ 首个必过且不浪费高分升级的乱数早转，提前享上级实战面板与精通",
      "floor": [],
      "trainRanks": 0,
      "trainSkills": [],
