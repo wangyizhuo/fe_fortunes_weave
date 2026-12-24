@@ -118,18 +118,52 @@ class TestAdvEarlyTiming(unittest.TestCase):
         self.assertEqual((io.get("adv") or {}).get("exam"), "铁甲骑兵")
         self.assertEqual((io.get("adv") or {}).get("lv"), 33)
 
-        # 2) rng_cache 切片隔离：修改 advEarlyTimingRule 仅刷新 plan45 缓存，绝不击穿 Lv1→35 主规划缓存
+        # 2) rng_cache 切片隔离：修改 advEarlyTimingRule 仅刷新 plan45 及配置了 requiredAdv 的角色（迪托利希），
+        # 绝不击穿其余无 requiredAdv 角色（如法毕欧）的 Lv1→35 主规划缓存
         base_cfg = json.loads((ROOT / "config" / "route_config.json").read_text(encoding="utf-8"))
         mut_cfg = copy.deepcopy(base_cfg)
         mut_cfg["advEarlyTimingRule"]["ptsPerEarlyLevel"] = 2.5
         with mock.patch.object(rng_cache, "_load_json_memo", return_value=base_cfg):
-            s_main_1 = rng_cache._char_config_slice("迪托利希", scope="checks_plan_v2")
+            s_fb_main_1 = rng_cache._char_config_slice("法毕欧", scope="checks_plan_v2")
+            s_di_main_1 = rng_cache._char_config_slice("迪托利希", scope="checks_plan_v2")
             s_p45_1 = rng_cache._char_config_slice("迪托利希", scope="plan45")
         with mock.patch.object(rng_cache, "_load_json_memo", return_value=mut_cfg):
-            s_main_2 = rng_cache._char_config_slice("迪托利希", scope="checks_plan_v2")
+            s_fb_main_2 = rng_cache._char_config_slice("法毕欧", scope="checks_plan_v2")
+            s_di_main_2 = rng_cache._char_config_slice("迪托利希", scope="checks_plan_v2")
             s_p45_2 = rng_cache._char_config_slice("迪托利希", scope="plan45")
-        self.assertEqual(s_main_1, s_main_2, "修改 advEarlyTimingRule 不得击穿 Lv1→35 主规划缓存")
+        self.assertEqual(s_fb_main_1, s_fb_main_2, "修改 advEarlyTimingRule 不得击穿无 requiredAdv 角色的主规划缓存")
+        self.assertNotEqual(s_di_main_1, s_di_main_2, "配置了 requiredAdv 的角色（迪托利希）主规划必须随 advEarlyTimingRule 刷新")
         self.assertNotEqual(s_p45_1, s_p45_2, "修改 advEarlyTimingRule 必须刷新 plan45 缓存")
+
+    def test_single_source_of_truth_dietrich_shido_in_main_planner_and_route_json(self):
+        # 唯一数据源 make_planner(TARGET=37) 必须直接产出迪托利希 Lv36 考侍道，与 #plan route.json 和 #l45 plan45.json 完全一致
+        p_main = R.make_planner("迪托利希", R.TARGET["迪托利希"])
+        self.assertIn("侍道", p_main.required)
+        self.assertIn("侍道", p_main.exam_options)
+        pl_main = p_main.rule_plan()
+        self.assertIsNotNone(pl_main)
+        self.assertEqual(pl_main.total, 128)
+        self.assertEqual(pl_main.gold, 3000)
+        ex_rows = []
+        cur_lv = p_main.level
+        for r in pl_main.rows:
+            if r.action == "升级":
+                cur_lv += 1
+            else:
+                ex_rows.append((r.step, cur_lv, r.cls))
+        self.assertEqual(ex_rows, [(6, 36, "侍道")])
+
+        # 校验 out/data/route.json 中 #plan 表格 steps 与 route 均直接包含 Lv36 考侍道
+        route_path = ROOT / "out" / "data" / "route.json"
+        if route_path.exists():
+            rt = json.loads(route_path.read_text(encoding="utf-8"))
+            di = next(c for c in rt["chars"] if c["name"] == "迪托利希")
+            self.assertIn("侍道", di.get("required") or [])
+            plan_exams = [s for s in di.get("steps") or [] if s.get("src") == "plan" and s.get("exam") and s.get("cls") == "侍道"]
+            self.assertEqual(len(plan_exams), 1)
+            self.assertEqual(plan_exams[0].get("key"), "7")
+            self.assertEqual(di["l45"]["adv"]["exam"], "侍道")
+            self.assertEqual(di["l45"]["adv"]["lv"], 36)
 
 
 if __name__ == "__main__":

@@ -216,16 +216,16 @@
       : "";
 
     return `
-      <p class="lede">技能图鉴：收录全 <b>${data.summary.skillCount}</b> 项技能/战技/魔法/职业精通/个人特技，全部效果与数值已汉化，按习得条件整理角色并清晰区分「全员通用（职业获取）」「全员通用（熟练度）」「角色表限定」「稀有习得」与「角色特有」。点击任意<b>职业</b>或<b>角色</b>可直接跳转对应图鉴页（全 <b>${charCount}</b> 位角色总览请见 <a href="#chars" class="ent-link">角色图鉴 →</a>）。</p>
+      <p class="lede">全 <b>${data.summary.skillCount}</b> 项技能/战技/魔法/职业精通与个人特技，支持按评级、获取范围、分类与生效兵种筛选（全 <b>${charCount}</b> 位角色见 <a href="#chars" class="ent-link">角色图鉴</a>）。</p>
       <section class="alerts">
         <div class="sk-legend">${tierLegend}</div>
-        <p class="hint" style="margin:6px 0 0">${U.esc(meta.ratingNote || "")}<br>数据与参考来源：${srcLinks}</p>
+        <p class="hint" style="margin:6px 0 0">${U.esc(meta.ratingNote || "")}<br>来源：${srcLinks}</p>
       </section>
       ${focusBanner}
       <div class="toolbar">
         <input type="search" id="skSearch" data-sk-q value="${U.esc(state.skillsQuery || "")}" placeholder="搜技能中/英文、效果、职业（如 重装步兵）或角色（如 迪托利希 / 传送 / 体格）…">
         <select data-sk-disc class="sk-select">${discOpts}</select>
-        <label class="chk"><input type="checkbox" data-sk-rec${state.skillsOnlyRecruited ? " checked" : ""}> 只看已招 ${recCount} 人可获取（含全员通用职业）</label>
+        <label class="chk"><input type="checkbox" data-sk-rec${state.skillsOnlyRecruited ? " checked" : ""}> 只看已招 ${recCount} 人可获取</label>
         ${hasFilter ? `<button type="button" class="btn ghost" data-sk-clear>清空筛选</button>` : ""}
         <span class="meta">命中 <b>${sum.total}</b> 项（S ${sum.byRating.S} · A ${sum.byRating.A} · B ${sum.byRating.B} · C ${sum.byRating.C}｜特有 ${sum.byScope.unique} · 稀有 ${sum.byScope.rare} · 职业通用 ${sum.byScope.common_class} · 熟练度通用 ${sum.byScope.common_rank} · 角色表限定 ${sum.byScope.common_learn}）</span>
       </div>
@@ -233,8 +233,13 @@
       <div class="sk-filter-row"><span class="sk-flbl">获取范围</span><div class="pills">${scopeBtns}</div></div>
       <div class="sk-filter-row"><span class="sk-flbl">分类</span><div class="pills">${catBtns}</div></div>
       <div class="sk-filter-row"><span class="sk-flbl">生效兵种</span><div class="skill-cbs">${utChecks}</div></div>
-      <div class="sk-callout"><b>获取范围 &amp; 生效兵种说明：</b>「<b>全员通用（职业获取）</b>」指任意角色转职该职业即可获得的职业固有/精通技能；「<b>全员通用（熟练度）</b>」指全员练到对应熟练度即自动习得的通用特技（含<b>马术 / 飞行术 D~S+ 全 5 项</b>（限可骑乘/转职 59 人）、<b>步兵术 A/S+ 步行移动术/+</b>、<b>重装术 A/S+ 体格/+</b>、<b>指挥术 S+ 计略达人</b>与 <b>7 系 S+ 奥妙</b>）；「<b>角色表限定（N/${charCount} 人熟练度）</b>」指仅部分角色个人熟练度表才有的差异化技能（如<b>传送</b>、<b>重装移动术+1</b>、<b>穿行</b>）。<b>生效兵种</b>按自身兵种条件标注（如 <code>【重装】</code>、<code>【步兵】</code>、<code>【骑兵】</code>、<code>【飞行】</code>；<b>体格 / 体格+ / 大防御</b> 虽属重装术习得但<b>无兵种限制</b>，任意职业都能生效）。</div>
-      ${shown.length ? `<div class="scroll"><table class="sk-tbl"><colgroup><col class="sk-col-tier"><col class="sk-col-name"><col class="sk-col-scope"><col class="sk-col-eff"><col class="sk-col-src"></colgroup><thead><tr><th class="sk-c-tier">评级</th><th>技能名</th><th>获取范围</th><th>效果与数值</th><th>习得途径（按习得条件整理）</th></tr></thead><tbody>${rows}</tbody></table></div>${moreBtn}` : `<section class="alerts"><p class="txt">没有符合条件的技能，试试放宽筛选或清空搜索词。</p></section>`}
+      ${shown.length ? `<div class="scroll"><table class="sk-tbl"><colgroup><col class="sk-col-tier"><col class="sk-col-name"><col class="sk-col-scope"><col class="sk-col-eff"><col class="sk-col-src"></colgroup><thead><tr><th class="sk-c-tier">评级</th><th>技能名</th><th>获取范围</th><th>效果与数值</th><th>习得途径</th></tr></thead><tbody>${rows}</tbody></table></div>${moreBtn}` : `<section class="alerts"><p class="txt">没有符合条件的技能，试试放宽筛选或清空搜索词。</p></section>`}
+      <details class="notes"><summary>获取范围与生效兵种说明</summary><ul>
+        <li><b>全员通用（职业获取）</b>：任意角色转职对应职业即可获得该职业固有/精通技能。</li>
+        <li><b>全员通用（熟练度）</b>：练到对应熟练度自动习得（含可骑乘/飞行角色的马术/飞行术 D~S+、步兵术 A/S+ 步行移动术/+、重装术 A/S+ 体格/+、指挥术 S+ 计略达人及 7 系 S+ 奥妙）。</li>
+        <li><b>角色表限定（N/${charCount} 人熟练度）</b>：仅部分角色个人熟练度表才有的差异化技能（如传送、重装移动术+1、穿行）。</li>
+        <li><b>生效兵种</b>：按技能自身兵种条件标注（如【重装】【步兵】【骑兵】【飞行】）；体格 / 体格+ / 大防御虽由重装术习得但无兵种限制。</li>
+      </ul></details>
     `;
   }
 

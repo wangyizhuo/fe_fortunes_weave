@@ -547,10 +547,10 @@
       const shotTxt = rm.shotKey || (MANIFEST && MANIFEST.shotKey) || "latest";
       const renownTxt = rm.renown != null ? `，名声 Lv${rm.renown}` : "";
       const verLink = MANIFEST && MANIFEST.version
-        ? ` · 版本 <a href="#changelog">v${U.esc(MANIFEST.version)}（查看更新日志）</a>`
-        : ` · <a href="#changelog">版本更新日志</a>`;
-      const built = MANIFEST && MANIFEST.builtAt ? ` · 数据构建于 ${U.esc(MANIFEST.builtAt)}` : "";
-      foot.innerHTML = `架构：七大模块（路线规划 / 友好度培养 / 探索规划 / 道具与材料采集 / 职业图鉴 / 技能图鉴 / 角色图鉴）前后端数据与逻辑解耦加载，全站职业·技能·角色稳定深链互通（当前快照 ${U.esc(shotTxt)}${U.esc(renownTxt)}${verLink}${built}）。页面勾选、采集进度、选择与 Plan Mode 批注均保存在当前浏览器本地存储。`;
+        ? ` · 版本 <a href="#changelog">v${U.esc(MANIFEST.version)}（更新日志）</a>`
+        : ` · <a href="#changelog">更新日志</a>`;
+      const built = MANIFEST && MANIFEST.builtAt ? ` · 构建 ${U.esc(MANIFEST.builtAt)}` : "";
+      foot.innerHTML = `快照 ${U.esc(shotTxt)}${U.esc(renownTxt)}${verLink}${built} · 勾选、采集进度、方案选择与批注均保存在本机浏览器。`;
     }
 
     if (focusInputId) {

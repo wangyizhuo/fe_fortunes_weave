@@ -5,7 +5,7 @@
 
   const FILTER_CHIPS = [
     { key: "all", label: "全部期限" },
-    { key: "urgent", label: "🚨 9/19与10/4紧急" },
+    { key: "urgent", label: "🚨 临期紧急" },
     { key: "same_chapter", label: "⚠️ 仅限当章" },
     { key: "zero_turn", label: "🏙 城内0回合/秒交" },
     { key: "ready_bag", label: "🎒 背包可秒交" },
@@ -21,10 +21,8 @@
     const out = [];
     if (q.category) out.push(`<span class="cat-pill">${U.esc(q.category)}</span>`);
     if (q.missable) out.push(`<span class="q-badge danger">🚨 隐藏必做</span>`);
-    if (q.sameChapterOnly) out.push(`<span class="q-badge warn">⚠️ 当章止</span>`);
     if (q.readyInBag) out.push(`<span class="q-badge ok">🎒 背包秒交</span>`);
     if (q.alreadyRecruited) out.push(`<span class="q-badge ok">✅ 已入队</span>`);
-    else if (q.done) out.push(`<span class="q-badge ok">✅ 已完成</span>`);
     if (q.renownReq != null) {
       out.push(
         `<span class="q-badge ${q.renownMet !== false ? "ok" : "lock"}">${q.renownMet !== false ? "" : "🔒 "}名声Lv${U.esc(String(q.renownReq))}</span>`
@@ -75,12 +73,12 @@
 
     const destLinks = [];
     if (q.destUrl) {
-      destLinks.push(`<a class="q-mini-link" href="${U.esc(q.destUrl)}" target="_blank" rel="noopener">fireemblem.top ↗</a>`);
+      destLinks.push(`<a class="q-mini-link" href="${U.esc(q.destUrl)}" target="_blank" rel="noopener" title="在 fireemblem.top 打开">外图↗</a>`);
     }
     if (q.exploreSpotId) {
-      destLinks.push(`<button type="button" class="q-mini-btn" data-q-jump-spot="${U.esc(q.exploreSpotId)}">📍 本站地图</button>`);
+      destLinks.push(`<button type="button" class="q-mini-btn" data-q-jump-spot="${U.esc(q.exploreSpotId)}">📍 地图</button>`);
     } else if (thumbTarget) {
-      destLinks.push(`<button type="button" class="q-mini-btn" data-pl-jump="explore" data-pl-name="${U.esc(thumbTarget.name)}" data-pl-x="${U.esc(String(thumbTarget.x))}" data-pl-y="${U.esc(String(thumbTarget.y))}" data-pl-node="${U.esc(thumbTarget.chapterNodeId || "")}" data-pl-spot="${U.esc(thumbTarget.exploreSpotId || "")}" data-pl-fe="${U.esc(thumbTarget.feMapUrl || q.destUrl || "")}">📍 本站地图</button>`);
+      destLinks.push(`<button type="button" class="q-mini-btn" data-pl-jump="explore" data-pl-name="${U.esc(thumbTarget.name)}" data-pl-x="${U.esc(String(thumbTarget.x))}" data-pl-y="${U.esc(String(thumbTarget.y))}" data-pl-node="${U.esc(thumbTarget.chapterNodeId || "")}" data-pl-spot="${U.esc(thumbTarget.exploreSpotId || "")}" data-pl-fe="${U.esc(thumbTarget.feMapUrl || q.destUrl || "")}">📍 地图</button>`);
     }
 
     const ic = q.inventoryCheck;
@@ -108,7 +106,7 @@
     const spanFlag = q.sameChapterOnly ? "仅限当章" : "跨章保留";
 
     const turnsMain = q.readyInBag
-      ? `<b>0 回合</b><div class="hint">背包已有，城内直交（原估 ${U.esc(q.turnsText || "")}）</div>`
+      ? `<b>0 回合</b><div class="hint">城内直交（原估 ${U.esc(q.turnsText || "")}）</div>`
       : `<b>${U.esc(q.turnsText || "—")}</b>${q.via ? `<div class="hint">${lp(q.via)}</div>` : ""}`;
 
     const rowCls = [
@@ -185,6 +183,7 @@
     const curFilter = st.questFilter || "all";
     const curStatus = st.questStatus || "all";
     const curQuery = st.questQuery || "";
+    const curCh = sq.currentChapter || 9;
 
     const filtered = QL.filterSidequests(
       allQuests,
@@ -246,23 +245,23 @@
           </section>`;
         }).join("")
       : `<section class="card"><div class="sec q-empty">
-          <p>当前筛选条件下没有匹配的第 1 线支线任务（第 1 线 + 救世篇共收录 ${sum.total} 个支线；${sum.hiddenCycle23Count || 0} 个仅第 2/3 线起追加支线已自动隐藏）。</p>
+          <p>当前筛选条件下没有匹配的支线（第 1 线 + 救世篇共 ${sum.total} 个；${sum.hiddenCycle23Count || 0} 个仅第 2/3 线起项已隐藏）。</p>
           <button type="button" class="btn pri" data-q-clear>重置全部筛选</button>
         </div></section>`;
 
     const hiddenMultiRouteCard = sum.hiddenCycle23Count > 0
       ? `<div class="q-other-card">
           <div class="q-other-hd"><b>仅第 2/3 线起追加支线（1 线已隐藏）</b><span class="cat-pill">${U.esc(String(sum.hiddenCycle23Count))} 个</span></div>
-          <p>须先通完至少 1 条主角线第 1 部后才会刷出（含旅舍「鱼酱、鱼酱、鱼酱！」、曼达朗商会「幻之虫珍珠 1～3」等），第 1 条主角线不会出现，已从上方列表与统计中全部移除。</p>
+          <p>须通完至少 1 条主角线第 1 部后解锁（如旅舍「鱼酱、鱼酱、鱼酱！」、曼达朗商会「幻之虫珍珠 1～3」）。</p>
         </div>`
       : "";
 
     const otherRoutesHtml = ((sq.otherRoutes || []).length || hiddenMultiRouteCard)
       ? `<section class="card" id="sec-quests-other-routes">
           <div class="ch"><div class="ct">
-            <h3>🌐 其他三条主角线与多周目参考（不出现在当前第 1 线）</h3>
+            <h3>🌐 其他主角线与多周目参考（不出现在当前第 1 线）</h3>
             <span class="r">
-              ${sq.sourceUrl ? `<a class="btn ghost" href="${U.esc(sq.sourceUrl)}" target="_blank" rel="noopener">完整全线支线库 ↗</a>` : ""}
+              ${sq.sourceUrl ? `<a class="btn ghost" href="${U.esc(sq.sourceUrl)}" target="_blank" rel="noopener">完整支线库 ↗</a>` : ""}
             </span>
           </div></div>
           <div class="sec">
@@ -281,11 +280,11 @@
     return `
       <section class="card q-hero" id="sec-quests-hero">
         <div class="ch"><div class="ct">
-          <h2>📜 全支线任务一览与回合期限规划（${U.esc(sq.currentRouteName || "迪托利希篇")} · 第 ${U.esc(String(sq.currentChapter || 9))} 章 · 名声 Lv${U.esc(String(sq.currentRenown ?? "?"))}）</h2>
+          <h2>📜 全支线任务（${U.esc(sq.currentRouteName || "迪托利希篇")} · 第 ${U.esc(String(curCh))} 章 · 名声 Lv${U.esc(String(sq.currentRenown ?? "?"))}）</h2>
           <span class="r">
-            <a class="btn ghost" href="#chapter">📌 第 ${U.esc(String(sq.currentChapter || 9))} 章路线与外传日历</a>
-            ${sq.dagsionMapUrl ? `<a class="btn ghost" href="${U.esc(sq.dagsionMapUrl)}" target="_blank" rel="noopener">帝都大地图 ↗</a>` : ""}
-            ${sq.sourceUrl ? `<a class="btn ghost" href="${U.esc(sq.sourceUrl)}" target="_blank" rel="noopener">解包数据库 ↗</a>` : ""}
+            <a class="btn ghost" href="#chapter">📌 第 ${U.esc(String(curCh))} 章路线与日历</a>
+            ${sq.dagsionMapUrl ? `<a class="btn ghost" href="${U.esc(sq.dagsionMapUrl)}" target="_blank" rel="noopener">帝都外图 ↗</a>` : ""}
+            ${sq.sourceUrl ? `<a class="btn ghost" href="${U.esc(sq.sourceUrl)}" target="_blank" rel="noopener">资料库 ↗</a>` : ""}
           </span>
         </div></div>
         <div class="sec">
@@ -297,14 +296,14 @@
 
           <div class="chp-kpi-row">
             <div class="chp-kpi">
-              <span>迪线 1 线可跨章比例</span>
+              <span>第 1 线可跨章</span>
               <b>${sum.crossChapterP1} / ${sum.p1Total}</b>
-              <small>仅 ${sum.sameChapterP1} 个限当章（已隐 ${sum.hiddenCycle23Count || 0} 个多线项）</small>
+              <small>仅 ${sum.sameChapterP1} 个限当章（隐 ${sum.hiddenCycle23Count || 0} 个多线项）</small>
             </div>
             <div class="chp-kpi">
               <span>🚨 9/19 即将过期</span>
               <b>${sum.urgent919Todo} / ${sum.urgent919Total}</b>
-              <small>待清 / Ch6～8 遗留</small>
+              <small>待清 / 前章遗留</small>
             </div>
             <div class="chp-kpi">
               <span>⏰ 10/4 截止</span>
@@ -319,15 +318,15 @@
             <div class="chp-kpi">
               <span>1 线全库进度</span>
               <b>${sum.doneCount} / ${sum.total}</b>
-              <small>含救世篇 · 本地离线保存</small>
+              <small>含救世篇 · 本地保存</small>
             </div>
           </div>
 
           <details class="q-rules-fold"${st.questShowRules ? " open" : ""}>
-            <summary data-q-rules-sum>⏱ 展开查看：回合消耗换算规则 · 第 9 章省回合打包路线 · 多线继承与补做机制</summary>
+            <summary data-q-rules-sum>⏱ 回合规则 · 本章打包建议 · 多线补做</summary>
             <div class="q-rules-body">
               <div class="q-rules-grid">${turnRulesHtml}</div>
-              ${mech.ch9BatchTip ? `<div class="q-tip-box"><b>🚀 第 9 章省回合打包建议：</b>${lp(mech.ch9BatchTip)}</div>` : ""}
+              ${mech.ch9BatchTip ? `<div class="q-tip-box"><b>🚀 第 ${U.esc(String(curCh))} 章省回合打包建议：</b>${lp(mech.ch9BatchTip)}</div>` : ""}
               ${mech.multiRouteNote ? `<p class="hint" style="margin:8px 0 0">🔁 ${lp(mech.multiRouteNote)}</p>` : ""}
             </div>
           </details>

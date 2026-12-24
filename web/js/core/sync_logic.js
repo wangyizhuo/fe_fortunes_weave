@@ -257,9 +257,9 @@
       items.push({
         id: `choice:${x.slug}:${x.key}`,
         kind: "choice",
-        badge: "更改转职",
+        badge: "改选职业",
         title: `${x.char} · ${x.lvLabel}`,
-        detail: `原「${x.from}」→ 改为「${x.to}」`,
+        detail: `${x.from} → ${x.to}`,
         jump: { view: "plan", slug: x.slug, stepKey: String(x.key) },
         revert: { kind: "prog_field", progKey: pk, slug: x.slug, stepKey: String(x.key), field: "choice" },
       });
@@ -271,7 +271,7 @@
         kind: "chance",
         badge: "实测概率",
         title: `${x.char} · ${x.lvLabel} 考 ${x.cls}`,
-        detail: `录入游戏显示成功率 ${x.chance}%`,
+        detail: `实测成功率 ${x.chance}%`,
         jump: { view: "plan", slug: x.slug, stepKey: String(x.key) },
         revert: { kind: "prog_field", progKey: pk, slug: x.slug, stepKey: String(x.key), field: "chance" },
       });
@@ -281,7 +281,7 @@
         id: `info:${x.slug}`,
         kind: "info",
         badge: "角色状态",
-        title: `${x.char}（等级 / 职业 / 技能）`,
+        title: `${x.char}`,
         detail: (x.diffs || []).join("；"),
         jump: { view: "next", slug: x.slug },
         revert: { kind: "info", slug: x.slug },
@@ -306,7 +306,7 @@
         id: `pick:${x.char}`,
         kind: "pick",
         badge: "方案改选",
-        title: `${x.char}（路线方案）`,
+        title: `${x.char}`,
         detail: `${x.title}${x.note ? " ｜ 备注：" + x.note : ""}`,
         jump: { view: "mine", charName: x.char },
         revert: { kind: "route_pick", charName: x.char },
@@ -316,9 +316,9 @@
       items.push({
         id: `spot:${s.id}`,
         kind: "spot",
-        badge: "地图采集",
-        title: `采集点 · ${s.name}`,
-        detail: `本地标记为「已采集」`,
+        badge: "探索采集",
+        title: s.name,
+        detail: "标为已采集",
         jump: { view: "explore", spotId: s.id },
         revert: { kind: "explore_spot", spotId: s.id },
       });
@@ -329,7 +329,7 @@
         kind: "chapter",
         badge: "章节清单",
         title: `${ch.kindLabel} · ${ch.title}`,
-        detail: ch.done ? "本地勾选「已完成」" : "本地取消「已完成」",
+        detail: ch.done ? "标为已完成" : "取消完成",
         jump: { view: "chapter", chapterKey: ch.key, nodeId: ch.nodeId || "" },
         revert: { kind: "chapter_done", chapterKey: ch.key },
       });
@@ -339,8 +339,8 @@
         id: `quest:${q.id}`,
         kind: "quest",
         badge: "支线任务",
-        title: `支线 · ${q.name}`,
-        detail: q.done ? "本地勾选「已完成」" : "本地改为「未完成」",
+        title: q.name,
+        detail: q.done ? "标为已完成" : "标为未完成",
         jump: { view: "quests", questId: q.id, questName: q.name },
         revert: { kind: "quest_done", questId: q.id },
       });

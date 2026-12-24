@@ -807,6 +807,8 @@
         cntDiff: 0,
         addedStats: [],
         removedStats: [],
+        reasonTag: "",
+        reasonNote: "",
       };
     }
 
@@ -823,6 +825,19 @@
       addedStats = toGains.filter(k => !fromSet.has(k));
       removedStats = fromGains.filter(k => !toSet.has(k));
     }
+    const rawNote = String((s && (s.note || s.why)) || "");
+    const reasonTags = [];
+    if (/均衡：/.test(rawNote)) {
+      reasonTags.push(addedStats.length === 1 ? `均衡补${addedStats[0]}` : "均衡加点");
+    }
+    if (/体格：/.test(rawNote)) {
+      reasonTags.push(/\+3 分/.test(rawNote) ? "体格+1" : "凑体格");
+    }
+    if (/动态力权重：/.test(rawNote) && ((scoreDiff != null && scoreDiff <= 0) || addedStats.includes("力"))) {
+      reasonTags.push("动态力权重");
+    }
+    const reasonTag = reasonTags.join("·");
+    const reasonNote = String((s && s.note) || "");
     return {
       isSwitch: true,
       optional: false,
@@ -842,6 +857,8 @@
       cntDiff,
       addedStats,
       removedStats,
+      reasonTag,
+      reasonNote,
     };
   }
 
@@ -1180,11 +1197,11 @@
         if (!nx.length) return "";
         if (immediate.kind === "exam") return `Lv${immediate.lv} 考 ${immediate.cls}`;
         if (immediate.kind === "skip") return `Lv${immediate.lv} 跳过`;
-        if (immediate.kind === "switch") return `必须转职 ${immediate.fromCls}→${immediate.cls} 并升 Lv${immediate.lv}→${immediate.to}`;
+        if (immediate.kind === "switch") return `必须换职 ${immediate.fromCls}→${immediate.cls}，升 Lv${immediate.lv}→${immediate.to}`;
         if (immediate.kind === "missing") return `需先考 ${immediate.cls}（用于 Lv${immediate.lv}→${immediate.to}）`;
         if (immediate.kind === "level") {
           if (immediate.optionalSwitch) {
-            return `用 ${immediate.cls} 升 Lv${immediate.lv}→${immediate.to}（可选切 ${immediate.optionalSwitch.toCls}，同成长）`;
+            return `用 ${immediate.cls} 升 Lv${immediate.lv}→${immediate.to}（可选换 ${immediate.optionalSwitch.toCls}）`;
           }
           return `用 ${immediate.cls} 升 Lv${immediate.lv}→${immediate.to}`;
         }

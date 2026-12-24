@@ -162,8 +162,8 @@
     `;
 
     const sortHintHtml = sortLabel
-      ? ` · 当前各阶段内排序：<b>${U.esc(sortLabel)} ${sortDir === "desc" ? "↓（从高到低）" : "↑（从低到高）"}</b>`
-      : ` · 提示：点击下方表格的<b>成长率</b>或<b>职业保底</b>任意属性列头即可在各阶段内排序`;
+      ? ` · 阶段内排序：<b>${U.esc(sortLabel)} ${sortDir === "desc" ? "↓" : "↑"}</b>`
+      : "";
 
     const hasAnyFilter = focusName || selectedSkills.length || selectedStats.length || selectedTier !== "全部" || selectedFamily !== "全部" || query || sortKey;
     const modeHtml = `<div class="skill-ctrl">
@@ -414,8 +414,8 @@
     const unifiedSectionHtml = groups.length
       ? `<section class="alerts cls-unified-sec" data-cls-unified>
           <div class="cls-sec-head">
-            <h2>全职业总览（${filtered.length} 个 · ${groups.length} 个阶段）</h2>
-            ${sortLabel ? `<span class="cat-pill">各阶段内按 ${U.esc(sortLabel)} ${sortDir === "desc" ? "↓ 降序" : "↑ 升序"}</span>` : `<span class="hint">最左侧「阶段」列已按阶别合并区分 · 点击任意属性列头可在各阶段内独立排序</span>`}
+            <h2>全职业总览（${filtered.length} 个 · ${groups.length} 阶段）</h2>
+            ${sortLabel ? `<span class="cat-pill">各阶段按 ${U.esc(sortLabel)} ${sortDir === "desc" ? "↓ 降序" : "↑ 升序"}</span>` : `<span class="hint">点击任意属性列头可在各阶段内排序</span>`}
           </div>
           <div class="scroll cls-scroll"><table class="cls-tbl">
             <thead>
@@ -423,10 +423,10 @@
                 <th rowspan="2" class="cls-tier-th">阶段</th>
                 <th rowspan="2" class="cls-sticky-th">职业</th>
                 <th rowspan="2">可用技能</th>
-                <th rowspan="2">裸职业优势 / 劣势</th>
-                <th colspan="10" class="grp">成长率补正（% · ${activeMount ? `含${U.esc(activeMount.name)}亲密${selectedBond}·仅${U.esc(activeMount.type)}系` : "裸职业"} · 点击排序）</th>
-                <th colspan="10" class="grp cls-grp-sep">职业保底 / 转职保底（每属性一列 · 点击排序）</th>
-                <th rowspan="2" class="cls-grp-sep">转职要求 / 技能 EXP</th>
+                <th rowspan="2">优势 / 劣势</th>
+                <th colspan="10" class="grp">成长率补正（% · ${activeMount ? `含${U.esc(activeMount.name)}亲密${selectedBond}` : "裸职业"}）</th>
+                <th colspan="10" class="grp cls-grp-sep">转职保底（每属性一列）</th>
+                <th rowspan="2" class="cls-grp-sep">转职要求 / EXP</th>
                 <th rowspan="2" class="cls-grp-sep">固有特技</th>
                 <th rowspan="2">精通</th>
               </tr>
@@ -438,7 +438,7 @@
             ${bodiesHtml}
           </table></div>
         </section>`
-      : `<section class="alerts"><p class="txt">没有符合当前阶段、兵系、技能或优势属性条件的职业，可尝试切到「任一满足（OR）」或清空筛选。</p></section>`;
+      : `<section class="alerts"><p class="txt">没有符合条件的职业，可切到「任一满足（OR）」或清空筛选。</p></section>`;
 
     const sourcesList = (D.sources || []).map(s =>
       `<li><a href="${U.esc(s.url)}" target="_blank" rel="noopener noreferrer">${U.esc(s.name)}</a>（${U.esc(s.url)}）</li>`
@@ -455,7 +455,7 @@
       return `（当前默认 ${U.esc(defMount.owner || "")} ${U.esc(dm.name)} 亲密 ${bLv}：${U.esc(dm.type)}系 ×1 为 ${U.esc(x1)}${dm.type === "马" ? `，战车兵 ×2 为 ${U.esc(x2)}` : ""}）`;
     })();
 
-    return `<p class="lede">职业图鉴（升职数据）：单表整合全阶段职业的<b>中英双语名称</b>、可用技能、<b>裸职业优势 / 劣势属性</b>、成长率补正（%，<b>支持按坐骑与亲密度实时叠加，战车兵自动计 ×2 双倍坐骑奖励</b>）、<b>职业保底（转职保底，每属性一列）</b>、转职要求、<b>固有特技</b>与<b>精通奖励</b>。</p>
+    return `<p class="lede">全阶段职业图鉴：成长率补正（支持叠加坐骑与战车兵 ×2）、转职保底、转职要求与固有/精通特技。</p>
       ${focusBanner}
       <div class="filterbar">
         <input type="search" id="clsQuery" data-cls-q placeholder="搜职业中/英文名、兵系、优势属性、固有特技、精通，比如 重装、战车、Myrmidon、天翼、乘降术" value="${U.esc(query)}" aria-label="搜索职业">
@@ -463,7 +463,7 @@
         <div class="fchips">${familyChips}</div>
       </div>
       <section class="alerts skill-panel">
-        <h2>按坐骑亲密度、可用技能与优势属性筛选职业</h2>
+        <h2>坐骑、可用技能与优势属性筛选</h2>
         ${mountPanelHtml}
         ${skillGroupsHtml}
         ${statCheckboxesHtml}

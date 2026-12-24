@@ -220,7 +220,7 @@
         `<span class="ch-sk-chip tier-B" title="${U.esc(ch.name)} 入队携带 ${U.esc(e.item)}（${U.esc(e.levelText || "")}）"><span>${U.esc(e.item)}</span><small class="ch-sk-rk">${U.esc(e.levelText || "")}</small></span>`
       ).join("");
       return `<div class="ch-sub-box" data-ch-join-eq="${U.esc(ch.name)}">
-        <div class="ch-sub-hd"><span>🎒 入队自带装备（按入队等级）</span><small class="hint">可在角色图鉴搜索栏直接搜武器名（如 铁枪 / 雷电剑）</small></div>
+        <div class="ch-sub-hd"><span>🎒 入队自带装备</span><small class="hint">按入队等级</small></div>
         <div class="ch-hi-list">${chips}</div>
       </div>`;
     };
@@ -260,7 +260,7 @@
       const hiSkills = SL.getCharHighlightSkills(ch.matrix, discs);
       const hiHtml = hiSkills.length
         ? `<div class="ch-hi-box">
-            <span class="ch-hi-lab">✨ 核心差异化习得技能（个人 S / A / 特有 · 不含全员通用 · 悬停看详情）</span>
+            <span class="ch-hi-lab">✨ 核心差异化习得（个人 S / A / 特有 · 悬停看详情）</span>
             <div class="ch-hi-list">${hiSkills.map(it => {
               const inner = `${it.rating === "S" ? `<i class="ch-sk-rt rt-S">S</i>` : it.rating === "A" ? `<i class="ch-sk-rt rt-A">A</i>` : ""}<span>${U.esc(it.name)}</span><small>${U.esc(it.disc.replace(/术$/, ""))}${U.esc(it.rank || "")}</small>${it.scope === "unique" ? `<i class="sk-star">★</i>` : ""}`;
               return LL.renderEntityLink(reg, "skill", it.name, {
@@ -277,10 +277,10 @@
       const matHeadHtml = matInfo.universalCount > 0 || activeDiscs.length
         ? `<div class="ch-mat-hd">
             <span class="ch-mat-title">📚 熟练度习得表（D → S+）</span>
-            ${matInfo.universalCount > 0 ? `<label class="chk ch-univ-toggle"><input type="checkbox" data-ch-hide-univ${hideUniv ? " checked" : ""}> 只看角色差异化特技（隐藏 ${matInfo.universalCount} 项全员通用）</label>` : ""}
+            ${matInfo.universalCount > 0 ? `<label class="chk ch-univ-toggle"><input type="checkbox" data-ch-hide-univ${hideUniv ? " checked" : ""}> 只看差异化特技（隐藏 ${matInfo.universalCount} 项通用）</label>` : ""}
           </div>
           ${univMeta.summaryNote ? `<div class="hint ch-mat-note">${U.esc(univMeta.summaryNote)}</div>` : ""}
-          ${ch.mountRestricted ? `<div class="hint ch-mat-note ch-mount-note">🐴 注：本角色无法转职骑兵/飞行（${U.esc(univMeta.mountRestrictedReason || "职业/个人特技限制")}），因此不习得马术与飞行术的通用特技。</div>` : ""}`
+          ${ch.mountRestricted ? `<div class="hint ch-mat-note ch-mount-note">🐴 注：本角色无法转职骑兵/飞行（${U.esc(univMeta.mountRestrictedReason || "职业/个人特技限制")}），不习得马术与飞行术通用特技。</div>` : ""}`
         : "";
       const matTableHtml = activeDiscs.length
         ? `${matHeadHtml}<div class="scroll"><table class="ch-sk-tbl">
@@ -354,7 +354,7 @@
 
       const routeSlug = U.SLUG && U.SLUG[ch.name];
       const routeLink = routeSlug
-        ? `<a class="btn pri" href="#plan" data-go="${U.esc(routeSlug)}" style="font-size:12px;padding:3px 10px">查看路线规划 →</a>`
+        ? `<a class="btn pri" href="#plan" data-go="${U.esc(routeSlug)}" style="font-size:12px;padding:3px 10px">查看路线 →</a>`
         : "";
 
       const startClsHtml = ch.startClass
@@ -380,8 +380,8 @@
           </span>
         </div></div>
         <div class="sec">
-          ${ch.tierSummary ? `<p class="sk-review" style="margin:0 0 6px"><b>综合评价（${U.esc(ch.strengthTier)} / ${U.esc(ch.pserTier)}）：</b>${U.esc(ch.tierSummary)}</p>` : ""}
-          ${ch.priorityNote ? `<p class="hint" style="margin:0 0 6px">📌 迪线优先级说明：${U.esc(ch.priorityNote)}</p>` : ""}
+          ${ch.tierSummary ? `<p class="sk-review" style="margin:0 0 6px"><b>综合评价：</b>${U.esc(ch.tierSummary)}</p>` : ""}
+          ${ch.priorityNote ? `<p class="hint" style="margin:0 0 6px">📌 迪线优先级：${U.esc(ch.priorityNote)}</p>` : ""}
           ${ch.note ? `<p class="hint" style="margin:0 0 8px">技能要点：${U.esc(ch.note)}</p>` : ""}
           ${growthBoxHtml}
           ${recruitBoxHtml}
@@ -396,10 +396,10 @@
     // 详情页模式（点击任意角色名或外部深链 #chars/<角色名>）
     if (focusName) {
       const focusBanner = `<div class="ent-focus-bar">
-        <span>🎯 当前定位角色：<b>${LL.formatBilingualHtml(reg, "char", focusName)}</b>（含 9 项个人成长率、四线招募条件与 12 学科 6 档技能表；悬停技能看详情）</span>
+        <span>🎯 <b>${LL.formatBilingualHtml(reg, "char", focusName)}</b></span>
         <span class="ent-focus-acts">
-          <a class="btn pri" href="#chars" data-ch-showall>← 返回角色强度列表</a>
-          <button type="button" class="btn ghost" data-ent-back>← 返回上一页</button>
+          <a class="btn pri" href="#chars" data-ch-showall>全部角色</a>
+          <button type="button" class="btn ghost" data-ent-back>← 返回</button>
         </span>
       </div>`;
       return `
@@ -466,20 +466,20 @@
       return `<section class="alerts ch-tier-sec" data-ch-tier-sec="${U.esc(t)}">
         <div class="ch-tier-hd">
           <span class="ctier ctier-${U.esc(t)}">${U.esc(t)} 档</span>
-          <span class="hint">共 <b>${list.length}</b> 位角色 · 点击任意角色名或「详情」查看完整四线招募表与 12 学科 6 档技能表</span>
+          <span class="hint"><b>${list.length}</b> 人</span>
         </div>
         <div class="scroll"><table class="ch-list-tbl">
-          <thead><tr><th>角色（强度 / 定位）</th><th>个人成长率（%）</th><th>不同线招募条件（凯/迪/赛/蕾）</th><th>个人特技 & 核心 S / A 技能</th><th>操作</th></tr></thead>
+          <thead><tr><th>角色（强度 / 定位）</th><th>个人成长率（%）</th><th>各线招募（凯/迪/赛/蕾）</th><th>特技 &amp; 核心 S / A 技能</th><th>操作</th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div>
       </section>`;
     }).join("");
 
     return `
-      <p class="lede">角色图鉴：支持按<b>四条主角线</b>（迪线已招 / 迪线可招 / 凯伊线 / 赛奥朵拉线 / 蕾达线 / 全角色）与综合强度（<b>SS~D</b>）联动筛选，直接展示 <b>9 项个人成长率</b> 与 <b>各线招募条件</b>（悬停色标看该线完整条件，点击角色进入完整详情页）。</p>
+      <p class="lede">按主角线与强度（SS~D）筛选全角色个人成长率、各线招募条件与核心特技，点角色进入完整详情。</p>
       <div class="toolbar">
         <div class="pills">${grpBtns}</div>
-        <input type="search" id="charSearch" data-ch-q value="${U.esc(query)}" placeholder="搜角色名、定位、强度、初始职业、技能名或招募条件（如 铁枪 / 3000G / 外传 / 自动）…">
+        <input type="search" id="charSearch" data-ch-q value="${U.esc(query)}" placeholder="搜角色名、定位、强度、初始职业、技能、入队装备或招募条件（如 铁枪 / 3000G / 外传）…">
         ${query.trim() || ctier !== "全部" ? `<a class="btn ghost" href="#chars" data-ch-clear>清空筛选</a>` : ""}
         <span class="meta">展示 <b>${chars.length}</b> 位角色</span>
       </div>

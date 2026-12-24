@@ -180,7 +180,7 @@
         ${commentMode ? `<button type="button" class="btn ghost" data-cmt-open="${U.esc(defaultTid)}" data-cmt-label="${U.esc(defaultLbl)}">+ ${isRouteDom ? "全局批注" : "本页批注"}</button>` : ""}
         ${planComments.length ? `<button type="button" class="btn ghost" data-pm-clear>清空批注</button>` : ""}
       </div>
-      ${commentMode ? `<div class="pm-tip">💡 全站 Plan Mode 已开启：点击行内 <b>💬</b> 或<b>划选任意文字</b>即可弹窗批注（不跳滚动位置）；所有批注保存在本地，可一键复制发给 AI。</div>` : ""}
+      ${commentMode ? `<div class="pm-tip">点行内 <b>💬</b> 或<b>划选文字</b>就地批注（存本机，可复制给 AI）。</div>` : ""}
       ${st.copyFeedback ? `<div class="ok" style="font-size:13px;margin-top:6px">${U.esc(st.copyFeedback)}</div>` : ""}
       ${st.commentDrawerOpen ? `<div class="pm-drawer">${drawerItems}</div>` : ""}
       ${pageThreadHtml}

@@ -44,7 +44,7 @@ def gain_names(g: list[int] | tuple[int, ...]) -> list[str]:
 def step_routes(name: str, p: Any, step: int, lv: int, have: list[str], cur_str: int | None = None) -> dict[str, Any]:
     """每一级的四种走法（正常/转职/考试/跳过），Lv35+ 自动纳入可考上级职业，使用精确 exam_ok 避免浮点舍入偏差。"""
     roll = round(p.exam_value(step), 2)
-    exam_pool = list(R.EXAM_OPTIONS[name])
+    exam_pool = list(p.exam_options)
     if lv >= 35:
         for adv_cls in R.ADV_CLASSES.get(name, []):
             if adv_cls not in exam_pool:
@@ -186,6 +186,7 @@ def _build_owned_char_plan_uncached(
     with timing.timed("route.char_plan_all"):
         p = R.make_planner(name, R.TARGET[name])
         plans, k = plan_all(p, R.MAX_EXAMS)
+    p_exam_set = set(p.exam_options)
     plan = plans[k]
     precomputed_baselines[name] = (p, plan)
     c.update({
@@ -412,7 +413,7 @@ def _build_owned_char_plan_uncached(
                     })
             if cs_bal is not None:
                 cs_bal += r.gains[1]
-        elif r.cls in R.EXAM_OPTIONS[name] and r.cls not in hv_bal:
+        elif r.cls in p_exam_set and r.cls not in hv_bal:
             hv_bal.append(r.cls)
     c["balance"] = bal
 
@@ -440,7 +441,7 @@ def _build_owned_char_plan_uncached(
                 seg.append(["up", r.cls, lv2, lv2 + 1])
             lv2 += 1
         else:
-            real = r.cls in R.EXAM_OPTIONS[name]
+            real = r.cls in p_exam_set
             pc = p.exam_pct(r.cls, lv2) if real else None
             roll_seg = round(p.exam_value(r.step), 2)
             sk_seg = _exam_skill_details(p, r.cls, lv2, roll=roll_seg) if real else None
@@ -460,7 +461,7 @@ def _build_owned_char_plan_uncached(
             if cs_ is not None:
                 cs_ += r.gains[1]
             lv_ += 1
-        elif r.cls in R.EXAM_OPTIONS[name] and r.cls not in have_:
+        elif r.cls in p_exam_set and r.cls not in have_:
             have_.append(r.cls)
     for x in seg:
         if x[0] != "exam" or not x[1]:
@@ -511,6 +512,7 @@ def _build_owned_char_plan_uncached(
     c["str0"] = p.str_start
     c["dynamicStrRule"] = dict(R.DYNAMIC_STR_WEIGHT_RULE)
     c["tieOrder"] = list(p.tiebreak)
+    c["required"] = list(p.required)
 
     have = list(R.OWNED[name])
     raw_cur = list(p.raw_stats) if getattr(p, "raw_stats", None) else None
@@ -520,19 +522,19 @@ def _build_owned_char_plan_uncached(
     for r in plan.rows:
         exam = r.action != "升级"
         adv_step = list(R.ADV_CLASSES.get(name, [])) if lv >= 35 else []
-        pool = list(dict.fromkeys(have + list(R.EXAM_OPTIONS[name]) + adv_step))
+        pool = list(dict.fromkeys(have + list(p.exam_options) + adv_step))
         have_before = list(have)
         have_before_t = tuple(have_before)
         dyn_info = p.dynamic_str_weight_info(r.step, lv, cur_str_step, have_before_t)
         w_step = list(p.weights_at(r.step, lv, cur_str_step, have_before_t))
         opts = grouped_options(name, p.seed_at(r.step), lv, pool, have, w_step)
-        if exam and r.cls in R.EXAM_OPTIONS[name] and r.cls not in have:
+        if exam and r.cls in p_exam_set and r.cls not in have:
             have.append(r.cls)
-        pct = p.exam_pct(r.cls, lv) if exam and r.cls in R.EXAM_OPTIONS[name] else None
+        pct = p.exam_pct(r.cls, lv) if exam and r.cls in p_exam_set else None
         roll_v = round(p.exam_value(r.step), 2)
         sk_det = (
             _exam_skill_details(p, r.cls, lv, roll=roll_v)
-            if exam and r.cls in R.EXAM_OPTIONS[name]
+            if exam and r.cls in p_exam_set
             else None
         )
         routes = step_routes(name, p, r.step, lv, have_before, cur_str=cur_str_step)
@@ -574,7 +576,7 @@ def _build_owned_char_plan_uncached(
             "minTrainRanks": sk_det["minTrainRanks"] if sk_det else None,
             "minPassPct": sk_det["minPassPct"] if sk_det else None,
             "minReqText": sk_det["minReqText"] if sk_det else None,
-            "cls": r.cls if (not exam or r.cls in R.EXAM_OPTIONS[name]) else "",
+            "cls": r.cls if (not exam or r.cls in p_exam_set) else "",
             "frm": lv if not exam else None,
             "gains": gain_names(r.gains) if not exam else [],
             "cnt": sum(r.gains) if not exam else 0,
@@ -628,7 +630,7 @@ def _build_owned_char_plan_uncached(
                     raw_cur[i] = fl_vec[i]
 
     lookahead_extra = max(0, int(R.DYNAMIC_STR_WEIGHT_RULE.get("lookaheadLevels", 5)))
-    la_pool = list(dict.fromkeys(have + list(R.EXAM_OPTIONS[name]) + (list(R.ADV_CLASSES.get(name, [])) if lv >= 35 else [])))
+    la_pool = list(dict.fromkeys(have + list(p.exam_options) + (list(R.ADV_CLASSES.get(name, [])) if lv >= 35 else [])))
     c["lookaheadOpts"] = [
         {
             "step": len(plan.rows) + j + 1,
@@ -639,6 +641,7 @@ def _build_owned_char_plan_uncached(
     ]
 
     used = {r.cls for r in plan.rows if r.action == "升级"}
+    req_set = set(p.required)
     c["trainPlan"] = [
         {
             "key": s_["key"],
@@ -648,7 +651,7 @@ def _build_owned_char_plan_uncached(
             "ranks": (getattr(p, "exam_train_ranks", {}) or {}).get(s_["cls"], 0),
         }
         for s_ in c["steps"]
-        if s_.get("src") == "plan" and s_["exam"] and s_.get("train") and s_["trainOk"] and (s_["cls"] in used or bool(s_.get("floor")))
+        if s_.get("src") == "plan" and s_["exam"] and s_.get("train") and s_["trainOk"] and (s_["cls"] in used or s_["cls"] in req_set or bool(s_.get("floor")))
     ]
 
     plan_steps = c.pop("steps")
@@ -679,8 +682,10 @@ def build_route_data() -> dict[str, Any]:
         ct = get_character_tier(name, tiers_data)
         # 严格以 R.OWNED 为单一数据源（移除已过时的 CUR_CLASS_EXTRA 脏补丁）
         owned = list(dict.fromkeys(R.OWNED.get(name, [])))
-        adv_for_char = R.ADV_CLASSES.get(name, []) if R.TARGET.get(name, 0) >= 35 else []
-        opts_pool = list(dict.fromkeys(owned + R.EXAM_OPTIONS.get(name, []) + adv_for_char))
+        tgt_lv = R.TARGET.get(name, 35)
+        req_adv_active = R.active_required_adv(name, tgt_lv)
+        adv_for_char = R.ADV_CLASSES.get(name, []) if tgt_lv >= 35 else []
+        opts_pool = list(dict.fromkeys(owned + R.EXAM_OPTIONS.get(name, []) + req_adv_active + adv_for_char))
         mount_info = None
         if name in R.MOUNT:
             m_id, m_fn = R.MOUNT[name]
@@ -710,7 +715,7 @@ def build_route_data() -> dict[str, Any]:
             "owned": owned,
             "classChoices": opts_pool,
             "weights": w,
-            "required": R.REQUIRED.get(name, []),
+            "required": list(dict.fromkeys(list(R.REQUIRED.get(name, [])) + req_adv_active)),
             "mount": mount_info,
             "strengthTier": ct["strengthTier"],
             "pserTier": ct["pserTier"],

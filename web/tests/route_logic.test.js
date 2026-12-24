@@ -1373,4 +1373,58 @@ test("walk and buildStepMatrixData dynamically recompute per-level STR weights a
   assert.equal(mxEdit.baseRow.score + mxEdit.remain.statScore, mxEdit.endRow.score);
 });
 
+test("classifyClassSwitch extracts reasonTag and reasonNote for balance/build/dynamic-str mandatory switches", () => {
+  // 1) 均衡补技（如努蒂奴 Lv18 飞鸵兵 → 重装步兵，+技 −速，-1 分）
+  const balRow = {
+    choice: "重装步兵",
+    ownedBefore: ["重装步兵", "飞鸵兵", "平民"],
+    r: { classes: ["重装步兵"], gains: ["HP", "技", "防", "魅"], cnt: 4, score: 10 },
+    s: {
+      cls: "重装步兵",
+      note: "均衡：速20 比 力15 高 5；速20 比 技16 高 4，所以用重装步兵换飞鸵兵（多 技、少 速）",
+      opts: [
+        { classes: ["飞鸵兵", "平民"], gains: ["HP", "速", "防", "魅"], cnt: 4, score: 11 },
+        { classes: ["重装步兵"], gains: ["HP", "技", "防", "魅"], cnt: 4, score: 10 },
+      ],
+    },
+  };
+  const swBal = RL.classifyClassSwitch(balRow, "飞鸵兵");
+  assert.equal(swBal.mandatory, true);
+  assert.equal(swBal.scoreDiff, -1);
+  assert.equal(swBal.reasonTag, "均衡补技");
+  assert.match(swBal.reasonNote, /均衡：速20/);
 
+  // 2) 均衡 + 凑体格（复合标签）
+  const comboRow = {
+    choice: "平民",
+    ownedBefore: ["猎兵", "平民"],
+    r: { classes: ["平民"], gains: ["HP", "力"], cnt: 2, score: 6 },
+    s: {
+      cls: "平民",
+      note: "均衡：速23 比 力16 高 7；体格：这一级比最高分少 1 分，换 1 点力量",
+      opts: [
+        { classes: ["猎兵"], gains: ["HP", "技"], cnt: 2, score: 7 },
+        { classes: ["平民"], gains: ["HP", "力"], cnt: 2, score: 6 },
+      ],
+    },
+  };
+  const swCombo = RL.classifyClassSwitch(comboRow, "猎兵");
+  assert.equal(swCombo.reasonTag, "均衡补力·凑体格");
+
+  // 3) 动态力权重
+  const dynRow = {
+    choice: "重装步兵",
+    ownedBefore: ["牧师", "重装步兵"],
+    r: { classes: ["重装步兵"], gains: ["力", "防"], cnt: 2, score: 9 },
+    s: {
+      cls: "重装步兵",
+      note: "动态力权重：当前力 17（÷10 余 7），未来 5 级正常仅到 18<20，力权重 3→5",
+      opts: [
+        { classes: ["牧师"], gains: ["速", "魔防"], cnt: 2, score: 8 },
+        { classes: ["重装步兵"], gains: ["力", "防"], cnt: 2, score: 9 },
+      ],
+    },
+  };
+  const swDyn = RL.classifyClassSwitch(dynRow, "牧师");
+  assert.equal(swDyn.reasonTag, "动态力权重");
+});

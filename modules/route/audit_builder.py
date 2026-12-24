@@ -308,10 +308,12 @@ def build_growth_audit_data() -> dict[str, Any]:
                     "chariotBonus": [v * 2 for v in stage_vec],
                 }
 
+        tgt_lv = int(R.TARGET.get(name, 35))
+        eff_required = list(dict.fromkeys(list(R.REQUIRED.get(name, [])) + R.active_required_adv(name, tgt_lv)))
         quick_classes = list(dict.fromkeys([
             cur_cls,
             *(goal.get("pivotCandidates") or []),
-            *(R.REQUIRED.get(name) or []),
+            *eff_required,
             *(R.OWNED.get(name) or []),
             "个人基础",
         ]))
@@ -324,10 +326,10 @@ def build_growth_audit_data() -> dict[str, Any]:
             "pserTier": ct.get("pserTier", ""),
             "tierSummary": ct.get("tierSummary", ""),
             "weights": list(R.W[name]),
-            "targetLevel": int(R.TARGET.get(name, 35)),
+            "targetLevel": tgt_lv,
             "skipRule": {"cap": skip_rule["cap"], "pct": skip_rule["pct"], "or": bool(skip_rule["or"])},
             "owned": list(R.OWNED.get(name, [])),
-            "required": list(R.REQUIRED.get(name, [])),
+            "required": eff_required,
             "excluded": list(R.EXCLUDE.get(name, [])),
             "mount": mount_info,
             "personal": personal,

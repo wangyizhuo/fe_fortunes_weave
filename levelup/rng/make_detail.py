@@ -111,12 +111,14 @@ def _build_uncached(name):
     # ---------- 未来 ----------
     import timing
     p = make_planner(name, _TARGETS[name])
+    p_exam_set = set(p.exam_options)
+    p_req_set = set(p.required)
     W = p.weights
     with timing.timed("make_detail.plan_all"):
         plans, k = plan_all(p, MAX_EXAMS)
     plan = plans[k]
-    everyone = list(dict.fromkeys(list(OWNED[name]) + list(EXAM_OPTIONS[name])))
-    have = list(OWNED[name])
+    everyone = list(dict.fromkeys(list(p.owned) + list(p.exam_options)))
+    have = list(p.owned)
     fut = []
     stats = list(raw_start)
     cur_str = p.str_start
@@ -140,7 +142,7 @@ def _build_uncached(name):
                     why.append(f"已有职业里分最高（{r.score} 分）" + (f"，和{'、'.join(tied)}同分" if tied else ""))
                 if r.str_note:
                     why.append(r.str_note)
-                if r.cls in REQUIRED.get(name, []) or r.cls in (p.prefer or {}):
+                if r.cls in p_req_set or r.cls in (p.prefer or {}):
                     why.append(f"同分或差一点时优先用{r.cls}，练兵种精通")
                 better = [o for o in opts if not o["owned"] and o["s"] > r.score]
                 if better:
@@ -153,7 +155,7 @@ def _build_uncached(name):
                                 opts=opts, why="；".join(why), stats=list(stats)))
             else:
                 v = p.exam_value(r.step)
-                real = r.cls in EXAM_OPTIONS[name]
+                real = r.cls in p_exam_set
                 lv_ex = p.level + sum(f["kind"] == "升级" for f in fut)
                 if real and r.cls not in have:
                     have.append(r.cls)
@@ -232,7 +234,7 @@ def _build_uncached(name):
                               wdiff=base_w_all - alt_w_all, floorW=base_fl_w - alt_fl_w,
                               endBase=base_end_lv, endAlt=alt_end_lv,
                               alt_exams=alt_exams, alt_label=alt_lbl,
-                              req=f["cls"] in REQUIRED.get(name, []),
+                              req=f["cls"] in p_req_set,
                               dgold=base_gold - alt_gold,
                               net=round(base_net - alt_net, 1),
                               **cf))
@@ -245,9 +247,9 @@ def _build_uncached(name):
                  raw=raw_now, after=after, raw_start=raw_start, start_lv=p.level),
         future=fut, total=total_g, wtotal=plan.total, exams_n=plan.exams,
         plan_scores=[pl.total if pl and pl.rows else None for pl in plans],
-        exam_benefit=exams, owned=list(OWNED[name]),
-        options=[c for c in EXAM_OPTIONS[name] if c not in OWNED[name]],
-        required=REQUIRED.get(name, []),
+        exam_benefit=exams, owned=list(p.owned),
+        options=[c for c in p.exam_options if c not in p.owned],
+        required=list(p.required),
         end=stats,
     )
 

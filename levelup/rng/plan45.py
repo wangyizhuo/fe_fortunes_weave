@@ -20,10 +20,7 @@ ADV = R.ADV_CLASSES
 RANKS = ["E", "E+", "D", "D+", "C", "C+", "B", "B+", "A", "A+", "S", "S+"]
 
 
-def adv_ok(name, cls):
-    """上级职业：现在的技能离要求差 ≤ 2 段（到 35 级练得到）才算能转。"""
-    r = R.exam_req(name, cls)
-    return r is not None and r[1] <= 2
+adv_ok = R.adv_ok
 
 
 def net(p, plan):
@@ -40,38 +37,13 @@ def best_net(p, k):
     return max(plans, key=lambda x: (net(p, x), -x.exams))
 
 
-def _is_part1_adv_name(cls_name: str) -> bool:
-    cobj = R._CLASSES.get(cls_name)
-    if not cobj:
-        return True
-    return _dietrich_part1_avail(cobj, R.renown_req(cls_name))[2]
+_is_part1_adv_name = R.is_part1_dietrich_adv
+_dietrich_part1_avail = R.dietrich_part1_avail
 
 
 def mk45(name):
-    p = R.make_planner(name, 45)
-    req_adv = [c for c in R.REQUIRED_ADV.get(name, []) if c not in p.owned]
-    # 11-17（审查）+ 12-22（迪线第1部约束）：非迪线第1部可用或名声高于当前名声（R.RENOWN）的上级默认不纳入自动考池；
-    # 但用户明确指定的 Lv35+ 上级目标（requiredAdv，如迪托利希「侍道」）假定后期名声达标并必考。
-    adv = [
-        c for c in ADV[name]
-        if c not in p.owned
-        and adv_ok(name, c)
-        and (
-            (_is_part1_adv_name(c) and (R.renown_req(c) or 0) <= (R.RENOWN or 99))
-            or c in req_adv
-        )
-    ]
-    for c in req_adv:
-        if c not in adv:
-            adv.append(c)
-    p.exam_options = tuple(p.exam_options) + tuple(adv)
-    for c in adv:
-        p.exam_req[c] = (35, 0)
-        p.confident.add(c)
-    if req_adv:
-        p.required = tuple(dict.fromkeys(list(p.required) + req_adv))
-    p.adv_cap = 1
-    return p
+    """单一数据源：直接复用 run_plans.make_planner(name, 45, include_part1_adv_pool=True)。"""
+    return R.make_planner(name, 45, include_part1_adv_pool=True)
 
 
 def steps_of(p, plan):
@@ -110,30 +82,6 @@ if os.path.exists(_sk_ref_path):
 
 _STAT_KEYS = ("hp", "str", "mag", "spd", "dex", "def", "res", "lck", "cha")
 _LOW_ROLL_THRESHOLD = 20.0
-
-
-def _dietrich_part1_avail(cls_obj: dict, rn: int | None) -> tuple[str, str, bool]:
-    """判定该职业在「迪托利希篇作为首周目第 1 条线（第 1 部）」的可获取性。
-
-    返回 (availGroup, availLabel, isPart1Dietrich)：
-      - unlocked       : 迪线当前已通关解锁（卫士 ✓，名声升 Lv8 即考）
-      - part1_dietrich : 迪线第 1 部内可解锁（名声 Lv8 常规 8 职 + 锻造师 + 迪线名声 Lv10 游侠）
-      - later_route    : 须后续他线（凯伊/赛奥朵拉/蕾达）或第 3 部救世篇解锁，迪线首周目第 1 部无法转
-    """
-    nm = str(cls_obj.get("name") or "")
-    tier = str(cls_obj.get("tier") or "")
-    ul = str(cls_obj.get("unlock") or "").strip()
-    if tier == "最上级":
-        return ("later_route", "第3部救世篇解锁（迪线第1部无）", False)
-    if nm == "卫士":
-        return ("unlocked", "已解锁 ✓（名声8可转）", True)
-    if not ul:
-        return ("part1_dietrich", f"迪线第1部可开（名声Lv{rn}）" if rn else "迪线第1部可开", True)
-    if "战技强化" in ul:
-        return ("part1_dietrich", "迪线第1部可开（战技强化10次）", True)
-    if "迪托利希篇" in ul:
-        return ("part1_dietrich", "迪线第1部可开（名声Lv10挑战）", True)
-    return ("later_route", "须他线/救世篇（迪线首周目无）", False)
 
 
 def _unlock_tag(cls_obj: dict, rn: int | None) -> str:

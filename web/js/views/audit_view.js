@@ -251,7 +251,6 @@
             <span class="au-lv-span">Lv${item.includeGap ? ch.join.baseLevel : rec.fromLevel} → Lv${ch.now.level}(${U.esc(ch.now.curClass)}) → Lv${ch.now.level + item.futureLevels}</span>
           </h3>
           <span class="r">
-            <span class="au-badge ${U.esc(d.cultivation.tone)}">${U.esc(d.cultivation.label)}</span>
             <span class="au-big-diff t-${diffTone(tot.fullDiff)}">全周期 ${U.esc(AL.fmtSigned(tot.fullDiff))}</span>
             ${cmtBtn}
           </span>
@@ -262,13 +261,13 @@
 
         <div class="au-dec-grid">
           <div class="au-dec-box tone-${U.esc(d.cultivation.tone)}">
-            <div class="au-dec-hd"><b>🎯 培养目的与结论</b><span class="au-badge ${U.esc(d.cultivation.tone)}">${U.esc(d.cultivation.label)}</span></div>
-            <p class="au-dec-sub"><b>原培养目的：</b>${U.esc((ch.goal && ch.goal.purpose) || ch.tierSummary || "—")}（核心项：${U.esc(((ch.goal && ch.goal.coreStats) || []).join(" / "))}）</p>
+            <div class="au-dec-hd"><b>🎯 培养结论</b><span class="au-badge ${U.esc(d.cultivation.tone)}">${U.esc(d.cultivation.label)}</span></div>
+            <p class="au-dec-sub"><b>定位：</b>${U.esc((ch.goal && ch.goal.purpose) || ch.tierSummary || "—")}（核心：${U.esc(((ch.goal && ch.goal.coreStats) || []).join(" / "))}）</p>
             <p>${U.esc(d.cultivation.reason)}</p>
           </div>
 
           <div class="au-dec-box tone-${U.esc(d.fusion.tone)}">
-            <div class="au-dec-hd"><b>🧬 多线因果融合（合成）建议</b><span class="au-badge ${U.esc(d.fusion.tone)}">${U.esc(d.fusion.label)}</span></div>
+            <div class="au-dec-hd"><b>🧬 因果融合</b><span class="au-badge ${U.esc(d.fusion.tone)}">${U.esc(d.fusion.label)}</span></div>
             <div class="au-rt-row"><span class="hint">可招路线(${ch.fourRoutes.totalRoutes}/4)：</span>${fourRoutePills}</div>
             ${(d.fusion.myLineExports.length || d.fusion.otherLineNeeds.length)
               ? `<div class="au-fusion-io">
@@ -277,11 +276,11 @@
                 </div>`
               : ""}
             <p>${U.esc(d.fusion.detail)}</p>
-            ${ch.goal && ch.goal.keyMasteries ? `<p class="hint" style="margin-top:4px">🏅 融合高价值精通参考：${U.esc(ch.goal.keyMasteries)}</p>` : ""}
+            ${ch.goal && ch.goal.keyMasteries ? `<p class="hint" style="margin-top:4px">🏅 融合高价值精通：${U.esc(ch.goal.keyMasteries)}</p>` : ""}
           </div>
 
           <div class="au-dec-box tone-${U.esc(d.roleShift.tone)}">
-            <div class="au-dec-hd"><b>🔀 角色定位是否有变化</b><span class="au-badge ${U.esc(d.roleShift.tone)}">${U.esc(d.roleShift.label)}</span></div>
+            <div class="au-dec-hd"><b>🔀 定位与转型</b><span class="au-badge ${U.esc(d.roleShift.tone)}">${U.esc(d.roleShift.label)}</span></div>
             <div class="au-role-flow">
               <span class="au-role-old">${U.esc(d.roleShift.originalRole)}</span>
               <span class="au-role-arr">→</span>
@@ -291,11 +290,9 @@
           </div>
 
           <div class="au-dec-box tone-info">
-            <div class="au-dec-hd"><b>🛡 职业转型与补救动作</b><span class="au-badge info">规划路径：${U.esc(((ch.goal && ch.goal.plannedPath) || []).join(" → "))}</span></div>
+            <div class="au-dec-hd"><b>🛡 推荐职业与补救</b><span class="au-badge info">规划：${U.esc(((ch.goal && ch.goal.plannedPath) || []).join(" → "))}</span></div>
             ${pivotClassChips ? `<div class="au-pivot-row">${pivotClassChips}</div>` : ""}
-            <ul class="au-act-ul">
-              ${d.pivotAdvice.actionBullets.map(b => `<li>${U.esc(b)}</li>`).join("")}
-            </ul>
+            ${d.pivotAdvice.actionBullets.length ? `<ul class="au-act-ul">${d.pivotAdvice.actionBullets.map(b => `<li>${U.esc(b)}</li>`).join("")}</ul>` : ""}
           </div>
         </div>
 
@@ -305,12 +302,12 @@
               <tr>
                 <th>能力</th>
                 <th class="n">入队基准</th>
-                <th class="n">过去已升 (${item.pastLevels}级)</th>
+                <th class="n">已升 (${item.pastLevels}级)</th>
                 <th class="n">当前裸值</th>
                 <th class="n">未来 ${item.futureLevels} 级 (${U.esc(item.futureClass)})</th>
-                <th class="n">全周期累计偏离</th>
+                <th class="n">全周期偏离</th>
                 <th class="n">+${item.futureLevels}级裸值</th>
-                <th>走势信号</th>
+                <th>走势</th>
               </tr>
             </thead>
             <tbody>${statRowsHtml}</tbody>
@@ -371,8 +368,8 @@
     const overviewHtml = (!focusSlug)
       ? `<section class="card" id="sec-audit-matrix">
           <div class="ch"><div class="ct">
-            <h3>📋 全员成长偏离与培养 / 合成 / 转型决策总览（${visibleItems.length} / ${allComputed.length} 人）</h3>
-            <span class="r"><span class="hint">${includeGap ? "口径：入队基准→当前→+40级（含晚入队自动升折损）" : "口径：仅逐级观星实录→+40级（剥离入队前自动升）"}</span></span>
+            <h3>📋 全员诊断总览（${visibleItems.length} / ${allComputed.length} 人）</h3>
+            <span class="r"><span class="hint">${includeGap ? "口径：入队基准 → 当前 → +40 级（含入队前自动升）" : "口径：仅逐级观星实录 → +40 级（剥离入队前自动升）"}</span></span>
           </div></div>
           <div class="sec q-tbl-sec">
             <div class="au-tbl-wrap">
@@ -380,11 +377,11 @@
                 <thead>
                   <tr>
                     <th>角色</th>
-                    <th>全周期总偏离</th>
+                    <th>全周期偏离</th>
                     <th>关键属性偏离（★核心）</th>
                     <th>培养结论</th>
-                    <th>多线因果融合（合成）</th>
-                    <th>定位变化与转型</th>
+                    <th>因果融合</th>
+                    <th>定位与转型</th>
                     <th>详情</th>
                   </tr>
                 </thead>
@@ -407,7 +404,7 @@
     return `
       <section class="card au-hero" id="sec-audit-hero">
         <div class="ch"><div class="ct">
-          <h2>📊 全程成长诊断 · 偏离审计与合成 / 转型建议（快照 ${U.esc(ga.shotKey || "latest")}）</h2>
+          <h2>📊 全程成长诊断（快照 ${U.esc(ga.shotKey || "latest")}）</h2>
           <span class="r">
             <a class="btn ghost" href="#long">🔭 长线观星细表</a>
             <a class="btn ghost" href="#past">📜 过去升级回顾</a>
@@ -432,8 +429,8 @@
             <div class="sk-filter-row">
               <span class="sk-flbl">过去统计口径</span>
               <div class="pills">
-                <button type="button" class="pill${includeGap ? " on" : ""}" data-au-gap="1">📊 全盘口径（含入队前自动升/未录段）</button>
-                <button type="button" class="pill${!includeGap ? " on" : ""}" data-au-gap="0">✋ 纯手操实录口径（仅逐级实录 + 未来40级）</button>
+                <button type="button" class="pill${includeGap ? " on" : ""}" data-au-gap="1">📊 全盘（含入队前自动升）</button>
+                <button type="button" class="pill${!includeGap ? " on" : ""}" data-au-gap="0">✋ 纯实录（仅逐级实录 + 未来 40 级）</button>
               </div>
             </div>
             ${!focusSlug ? `<div class="sk-filter-row">
@@ -441,7 +438,7 @@
               <div class="pills">${filterBtns}</div>
             </div>` : ""}
           </div>
-          <p class="hint" style="margin:6px 0 0">ℹ️ 期望值按每级真实有效成长率（个人 + 职业 + 坐骑）累加，与 <code>#long</code> 保持同一口径；每张角色卡均可实时切换「未来 40 级基准职业」查看转型后的全周期变化。</p>
+          <p class="hint" style="margin:6px 0 0">期望值按每级有效成长率（个人 + 职业 + 坐骑）累加；各角色卡可实时切换「未来 40 级基准职业」。</p>
         </div>
       </section>
 

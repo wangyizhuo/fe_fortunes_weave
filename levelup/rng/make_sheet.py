@@ -36,12 +36,15 @@ def _build_char_sheet(name):
                 BACKTEST.get(name, "—"), NOTES.get(name, ""), "2026-12-12"]
     route_rows = []
     p = make_planner(name, TARGET[name])
+    p_exam_set = set(p.exam_options)
+    p_req_list = list(p.required)
+    p_req_set = set(p_req_list)
     plans, k = plan_all(p, MAX_EXAMS)
     plan = plans[k]
     route_rows.append([f"{name}  Lv{p.level}→{p.level + sum(r.action == '升级' for r in plan.rows)}（{p.n_seeds} 个乱数）", "", "", "", "",
-                       "、".join(OWNED[name]), *[""] * 9, "",
+                       "、".join(p.owned), *[""] * 9, "",
                        "考试上限→总分：" + "  ".join(f"{i}次 {pl.total if pl and pl.rows else '不可行'}" for i, pl in enumerate(plans)),
-                       (f"必考：{'、'.join(REQUIRED[name])}（练精通，同分时优先用它升级）；" if name in REQUIRED else "") + f"建议考 {plan.exams} 次" + (f"（比不考多 {plan.total - plans[0].total} 分）" if plans[0] and plans[0].rows else "") + f"；可考：{'、'.join(c for c in EXAM_OPTIONS[name] if c not in OWNED[name])}", ""])
+                       (f"必考：{'、'.join(p_req_list)}（练精通，同分时优先用它升级）；" if p_req_list else "") + f"建议考 {plan.exams} 次" + (f"（比不考多 {plan.total - plans[0].total} 分）" if plans[0] and plans[0].rows else "") + f"；可考：{'、'.join(c for c in p.exam_options if c not in p.owned)}", ""])
     # 每次换职业的好处：和「主职业」（OWNED 第一个）同一级相比，多涨/少涨了什么
     main = OWNED[name][0]
     benefit, uses = {}, {}
@@ -54,12 +57,12 @@ def _build_char_sheet(name):
         if more or less:
             text = f"比{main}多 {' '.join(more) or '—'}" + (f"、少 {' '.join(less)}" if less else "") + f"（+{r.score - base_score} 分）"
         else:
-            text = f"加点和{main}一样" + ("，用它练精通" if r.cls in REQUIRED.get(name, []) else "")
+            text = f"加点和{main}一样" + ("，用它练精通" if r.cls in p_req_set else "")
         benefit[r.step] = text
         uses.setdefault(r.cls, []).append(f"Lv{r.level_from}→{r.level_from + 1}：{text}")
 
     sums = [0] * 9
-    have = list(OWNED[name])
+    have = list(p.owned)
     for i, r in enumerate(plan.rows):
         tip = f"先观星确认：用{r.cls if r.action == '升级' else '当前职业'}应看到「{gains_text(r.gains)}」，对上说明种子没错位" if i == 0 else ""
         if r.action == "升级":
@@ -69,11 +72,11 @@ def _build_char_sheet(name):
                                *[g if g else "" for g in r.gains], r.score, r.compare,
                                "；".join(x for x in (r.balance_note, why, tip) if x), r.alternatives])
         else:
-            if r.cls in EXAM_OPTIONS[name] and r.cls not in have:
+            if r.cls in p_exam_set and r.cls not in have:
                 have.append(r.cls)
-            if r.cls in EXAM_OPTIONS[name]:
+            if r.cls in p_exam_set:
                 gain = "；".join(uses.get(r.cls, [])) or "后面没用上"
-                extra = "；为了拿精通技能" if r.cls in REQUIRED.get(name, []) else ""
+                extra = "；为了拿精通技能" if r.cls in p_req_set else ""
                 v = p.exam_value(r.step)
                 ch = (EXAM_CHANCE.get(name) or {}).get(r.cls)
                 verdict = (f"游戏显示成功率 {ch}% → {'能过' if v < ch else '会失败'}" if ch is not None
@@ -81,7 +84,7 @@ def _build_char_sheet(name):
                 what = f"考{r.cls}：判定值 {v:.2f}%，{verdict}。好处：{gain}{extra}"
             else:
                 what = f"跳过：用任意一场初级考试吃掉这一级（判定值 {p.exam_value(r.step):.2f}%，过不过都行）"
-            route_rows.append([name, r.step + 1, "", "跳过（考试）", r.cls if r.cls in EXAM_OPTIONS[name] else "", "、".join(have), *[""] * 9, "",
+            route_rows.append([name, r.step + 1, "", "跳过（考试）", r.cls if r.cls in p_exam_set else "", "、".join(have), *[""] * 9, "",
                                r.compare, f"{what}；这一步升级最多只有 {r.score} 分（{gains_text(r.gains)}）" + ("；" + tip if tip else ""), ""])
     route_rows.append([name, "", "合计", "", "", "", *sums, plan.total, "", "", ""])
     route_rows.append([""] * 19)

@@ -575,7 +575,7 @@
 
     const wk = cp.weeklySchedule;
     if (wk && Array.isArray(wk.cycles) && wk.cycles.length) {
-      lines.push("## 1.5、每周六/周日半价训练与 13 天周六回城排期（周日 06:00 刷新）");
+      lines.push("## 二、每周半价训练与 13 天周六回城排期（周日 06:00 刷新）");
       if (wk.headline) lines.push(wk.headline);
       for (const cy of wk.cycles) {
         const wkT = cy.turnsLabel || (cy.estTurns != null ? `${cy.estTurns}T` : "");
@@ -585,7 +585,7 @@
     }
 
     if (cp.calendarMarks && cp.calendarMarks.length) {
-      lines.push("## 二、日历必标日期与行动时间轴");
+      lines.push("## 三、日历必标日期与行动时间轴");
       for (const c of cp.calendarMarks) {
         const skipTxt = c.skippedByChoice ? " [按选择跳过]" : "";
         lines.push(`- ${chk(`cal:${c.id}`, !!c.defaultDone)} **${c.date}** [${c.chapterTag}]${skipTxt} ${c.title}（${c.where}）`);
@@ -597,7 +597,7 @@
     const curParas = (cp.paralogues || []).filter(p => p.scope === "current");
     const upParas = (cp.paralogues || []).filter(p => p.scope !== "current");
     if (curParas.length) {
-      lines.push("## 三、本章外传清单");
+      lines.push("## 四、本章外传清单");
       for (const p of curParas) {
         const skipTxt = p.skippedByChoice ? " [按选择跳过]" : "";
         lines.push(`- ${chk(`para:${p.id}`, !!p.defaultDone)} ${p.code} 《${p.title}》（${p.owner}）${skipTxt}｜窗口：${p.acceptWindow}｜截止：${p.deadline}｜接取：${p.npcAndPlace} → ${p.battlePlace}｜报酬：${p.rewards}｜解锁：${p.unlocks}`);
@@ -605,7 +605,7 @@
       lines.push("");
     }
     if (upParas.length) {
-      lines.push("### 后续章节外传提前标日历（10~11 章）");
+      lines.push("### 后续章节外传提前标日历");
       for (const p of upParas) {
         lines.push(`- ${chk(`para:${p.id}`, false)} ${p.code} 《${p.title}》（${p.owner} · ${p.chapter}）｜窗口：${p.acceptWindow}｜日历提醒：${p.calendarTip}｜解锁：${p.unlocks}`);
       }
@@ -613,7 +613,7 @@
     }
 
     if (cp.recruits && cp.recruits.length) {
-      lines.push("## 四、本章招募规划");
+      lines.push("## 五、本章招募规划");
       const grps = groupRecruits(cp.recruits);
       const secNames = [
         ["now", "现在就能立刻挖角"],
@@ -633,7 +633,7 @@
     }
 
     if (cp.quests && cp.quests.length) {
-      lines.push("## 五、本章支线与名声挑战状");
+      lines.push("## 六、本章支线与名声挑战状");
       for (const q of cp.quests) {
         lines.push(`- ${chk(`quest:${q.id}`, q.defaultDone)} [${q.priority}·${q.kind}] **${q.title}**（期限 ${q.deadline}）｜${q.acceptAt} → ${q.place}｜报酬：${q.rewards}`);
       }
@@ -641,7 +641,7 @@
     }
 
     if (cp.readyBarterNow && cp.readyBarterNow.length) {
-      lines.push("## 六、库存已齐 · 本章立换道具（范达尔商会）");
+      lines.push("## 七、库存已齐 · 本章立换道具（范达尔商会）");
       for (const b of cp.readyBarterNow) {
         lines.push(`- [${b.priority}] **${b.item}** @ ${b.place}（${b.costText}）`);
       }
@@ -649,7 +649,7 @@
     }
 
     if (cp.bossPrep && cp.bossPrep.tips && cp.bossPrep.tips.length) {
-      lines.push(`## 七、主线终战备战：${cp.bossPrep.battleName || ""}`);
+      lines.push(`## 八、主线终战备战：${cp.bossPrep.battleName || ""}`);
       for (const t of cp.bossPrep.tips) lines.push(`- ${t}`);
       lines.push("");
     }

@@ -359,7 +359,65 @@ def _TIER_RANK_OF(c):
     return _TIER_RANK.get(_TIER.get(c, ""), 0)
 
 
-def make_planner(name, target=None):
+def dietrich_part1_avail(cls_obj_or_name, rn: int | None = None) -> tuple[str, str, bool]:
+    """判定该职业在「迪托利希篇作为首周目第 1 条线（第 1 部）」的可获取性（全站单一数据源）。
+
+    返回 (availGroup, availLabel, isPart1Dietrich)：
+      - unlocked       : 迪线当前已通关解锁（卫士 ✓，名声升 Lv8 即考）
+      - part1_dietrich : 迪线第 1 部内可解锁（名声 Lv8 常规 8 职 + 锻造师 + 迪线名声 Lv10 游侠）
+      - later_route    : 须后续他线（凯伊/赛奥朵拉/蕾达）或第 3 部救世篇解锁，迪线首周目第 1 部无法转
+    """
+    cls_obj = _CLASSES.get(cls_obj_or_name) if isinstance(cls_obj_or_name, str) else cls_obj_or_name
+    if not cls_obj:
+        return ("part1_dietrich", "迪线第1部可开", True)
+    nm = str(cls_obj.get("name") or "")
+    tier = str(cls_obj.get("tier") or "")
+    ul = str(cls_obj.get("unlock") or "").strip()
+    if rn is None:
+        rn = renown_req(nm)
+    if tier == "最上级":
+        return ("later_route", "第3部救世篇解锁（迪线第1部无）", False)
+    if nm == "卫士":
+        return ("unlocked", "已解锁 ✓（名声8可转）", True)
+    if not ul:
+        return ("part1_dietrich", f"迪线第1部可开（名声Lv{rn}）" if rn else "迪线第1部可开", True)
+    if "战技强化" in ul:
+        return ("part1_dietrich", "迪线第1部可开（战技强化10次）", True)
+    if "迪托利希篇" in ul:
+        return ("part1_dietrich", "迪线第1部可开（名声Lv10挑战）", True)
+    return ("later_route", "须他线/救世篇（迪线首周目无）", False)
+
+
+def is_part1_dietrich_adv(cls_name: str) -> bool:
+    return dietrich_part1_avail(cls_name)[2]
+
+
+def adv_ok(name: str, cls: str) -> bool:
+    """上级职业：现在的技能离要求差 ≤ 2 段（到 Lv35 练得到）才算能转。"""
+    r = exam_req(name, cls)
+    return r is not None and r[1] <= 2
+
+
+def active_required_adv(name: str, target_level: int | None) -> list[str]:
+    """返回在 target_level 规划窗口内应生效的必考上级职业（单一权威口径）：
+    - target_level < 35：未到上级窗口，返回 []；
+    - 35 <= target_level < 45（主路线 #plan/#next/#opts）：纳入迪线第 1 部可转的 requiredAdv（如迪托利希「侍道」），
+      确保 #plan 表格、#next 与 #l45 100% 同源；他线/救世篇职（如伊欧「铁甲骑兵」）留到 Lv45 展望；
+    - target_level >= 45：纳入该角色全部 requiredAdv。
+    """
+    if target_level is None or target_level < 35:
+        return []
+    owned = set(OWNED.get(name, ()))
+    out = []
+    for c in REQUIRED_ADV.get(name, []):
+        if c in owned:
+            continue
+        if target_level >= 45 or is_part1_dietrich_adv(c):
+            out.append(c)
+    return out
+
+
+def make_planner(name, target=None, *, include_part1_adv_pool: bool = False):
     seed, level = current_state(name)
     p = _mk(name, seed, level, target)
     p.confident = set(CONFIDENT.get(name, []))
@@ -386,12 +444,12 @@ def make_planner(name, target=None):
         for c, r in p.renown_req.items():
             if RENOWN < r:
                 p.exam_chance = dict(p.exam_chance or {}, **{c: 0})
-    # Lv35+ 逐级「改为考试」支持查算上级职业通过率（不加入 p.exam_options，不影响主路线规划）
+    # Lv35+ 逐级「改为考试」支持查算上级职业通过率
     for c in ADV_CLASSES.get(name, []):
         if c not in p.exam_req:
-            req_adv = exam_req(name, c)
-            if req_adv:
-                p.exam_req[c] = req_adv
+            req_adv_info = exam_req(name, c)
+            if req_adv_info:
+                p.exam_req[c] = req_adv_info
     p.exam_train_ranks = {}
     p.skip_pool = [
         c for c, x in _CLASSES.items()
@@ -419,6 +477,35 @@ def make_planner(name, target=None):
     if tb:
         p.tiebreak = list(tb)
         p.exam_options = tuple(sorted(p.exam_options, key=lambda c: tb.index(c) if c in tb else len(tb)))
+
+    # 单一数据源：当规划窗口抵达 Lv35+ 时，统一纳入必考上级（requiredAdv）与可选第 1 部上级池（plan45），
+    # 保证 #plan / #next / #opts / #mine / #l45 / detail / fefw.db 全部出自同一规划器结果。
+    req_adv = active_required_adv(name, p.target_level)
+    if include_part1_adv_pool:
+        adv_to_add = [
+            c for c in ADV_CLASSES.get(name, [])
+            if c not in p.owned
+            and adv_ok(name, c)
+            and ((is_part1_dietrich_adv(c) and (renown_req(c) or 0) <= (RENOWN or 99)) or c in req_adv)
+        ]
+        for c in req_adv:
+            if c not in adv_to_add:
+                adv_to_add.append(c)
+    else:
+        adv_to_add = list(req_adv)
+    if adv_to_add:
+        p.exam_options = tuple(dict.fromkeys(list(p.exam_options) + adv_to_add))
+        for c in adv_to_add:
+            p.exam_req[c] = (35, 0)
+            p.confident.add(c)
+            rn_c = renown_req(c)
+            if rn_c is not None:
+                p.renown_req[c] = rn_c
+            if c in req_adv and c in (p.exam_chance or {}):
+                p.exam_chance = {k: v for k, v in p.exam_chance.items() if k != c}
+        if req_adv:
+            p.required = tuple(dict.fromkeys(list(p.required) + req_adv))
+        p.adv_cap = 1
     return p
 
 

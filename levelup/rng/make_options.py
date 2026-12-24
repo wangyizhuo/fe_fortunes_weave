@@ -232,13 +232,14 @@ _CACHE_CODE_FILES = (
 
 def _build_uncached(name):
     T = R.TARGET[name]
-    req_list = list(R.REQUIRED.get(name, []))
+    rp = R.make_planner(name, T)
+    req_list = list(rp.required)
+    req_set = set(req_list)
     base_label = f"仅考必考({'+'.join(req_list)})基准" if req_list else "不考新职业基准"
     out = {"name": name, "tier": R.tier_of(name), "level": R.current_state(name)[1], "target": T,
            "owned": list(R.OWNED[name]), "required": req_list, "baselineLabel": base_label,
            "trainAllowed": R.TRAIN_ALLOWED[R.tier_of(name)], "options": []}
     pT = planner(name, T, True)
-    rp = R.make_planner(name, T)
     import timing
     with timing.timed("make_options.rec_plan"):
         rec = rp.rule_plan()
@@ -253,7 +254,7 @@ def _build_uncached(name):
             pR.exam_train_ranks = {mid_ok: pR.exam_req[mid_ok][1]}
             pR.exam_req = dict(pR.exam_req, **{mid_ok: (pR.exam_req[mid_ok][0], 0)})
             pR.exam_chance = {k: v for k, v in (pR.exam_chance or {}).items() if k != mid_ok}
-    out["recommended"] = [c for a, c in rec.raw_actions if a == "考试" and c != "跳过" and c not in R.REQUIRED.get(name, [])]
+    out["recommended"] = [c for a, c in rec.raw_actions if a == "考试" and c != "跳过" and c not in req_set]
     # 基准路线只算一次（此前在每个职业循环内重复算 15 遍）；且 PR40 已移除「→45 额外影响」列，不再做无效 p45 求解
     with timing.timed("make_options.baseline"):
         bR = run(pR, [], S=S_T)
@@ -270,8 +271,8 @@ def _build_uncached(name):
             rT = run(pR, out["recommended"], S=S_T)
         dT = diff(rT, bR, pR, "推荐组合", base_label)
         out["recRow"] = {"toT": dT, "after": None}
-    for c in R.EXAM_OPTIONS[name]:
-        if c in R.OWNED[name] or c in R.REQUIRED.get(name, []):
+    for c in rp.exam_options:
+        if c in R.OWNED[name] or c in req_set:
             continue
         P, b_cur, blocked = pR, bR, False
         with timing.timed("make_options.cls_toT"):

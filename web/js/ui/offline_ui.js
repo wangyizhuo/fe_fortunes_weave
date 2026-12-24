@@ -214,10 +214,10 @@
       const extraCount = Math.max(0, (diff.entries || []).length - items.length);
       const syncSumTxt = (notice.cacheSync && notice.cacheSync.summaryText) || (st.lastSync && st.lastSync.summaryText) || "";
       const cacheNoteHtml = syncSumTxt
-        ? `<p class="upd-banner-cache">📦 <b>本地缓存增量更新：</b>${U.esc(syncSumTxt)}</p>`
+        ? `<p class="upd-banner-cache">📦 <b>缓存同步：</b>${U.esc(syncSumTxt)}</p>`
         : "";
       const listHtml = items.length
-        ? `<ul class="upd-banner-list">${items.map(e => `<li><code>${U.esc(CL.formatVersionLabel(e.version))}</code> <span class="hint">${U.esc(e.date || "")}</span> <span class="cat-pill">${U.esc(e.category || "更新")}</span> ${U.esc(e.title || "")}</li>`).join("")}${extraCount > 0 || diff.isTruncated ? `<li class="hint">… 还有更多历史变化，点击「查看完整更新日志」浏览全部。</li>` : ""}</ul>`
+        ? `<ul class="upd-banner-list">${items.map(e => `<li><code>${U.esc(CL.formatVersionLabel(e.version))}</code> <span class="hint">${U.esc(e.date || "")}</span> <span class="cat-pill">${U.esc(e.category || "更新")}</span> ${U.esc(e.title || "")}</li>`).join("")}${extraCount > 0 || diff.isTruncated ? `<li class="hint">… 更多变化见「查看更新日志」。</li>` : ""}</ul>`
         : "";
       updateBanner.hidden = false;
       updateBanner.innerHTML = `<div class="upd-banner-hd">
@@ -227,7 +227,7 @@
             ${notice.triggerLabel ? `<span class="hint">（${U.esc(notice.triggerLabel)}）</span>` : ""}
           </div>
           <div class="upd-banner-acts">
-            <a href="#changelog" class="btn pri" data-upd-goto-changelog>📜 查看完整更新日志</a>
+            <a href="#changelog" class="btn pri" data-upd-goto-changelog>📜 查看更新日志</a>
             <button type="button" class="btn ghost" data-upd-dismiss>知道了</button>
           </div>
         </div>
@@ -390,7 +390,7 @@
       const items = Array.isArray(summary.pendingItems) ? summary.pendingItems : [];
       if (!items.length) {
         return `<div class="sync-safety-clean" id="syncSafetyPanel" data-sync-safety="clean">
-          🛡 <b>安全盘：</b>当前本机 <b>0</b> 项待同步改动（已被线上快照吸收的勾选会自动对齐清理），所有状态与线上最新快照完全一致。
+          🛡 <b>安全盘：</b>本机 <b>0</b> 项待同步，已与线上最新快照一致。
         </div>`;
       }
 
@@ -409,7 +409,7 @@
             <span class="sync-item-det">${U.esc(it.detail)}</span>
           </div>
           <div class="sync-item-acts">
-            <button type="button" class="btn sync-mini-btn" data-sync-jump="${idx}" title="直接跳转到该改动所在页面与位置">🎯 定位</button>
+            <button type="button" class="btn sync-mini-btn" data-sync-jump="${idx}" title="跳到该改动所在位置">🎯 定位</button>
             ${revUi}
           </div>
         </li>`;
@@ -417,7 +417,7 @@
 
       const clearFootHtml = st.confirmClearAll
         ? `<div class="sync-clear-confirm" data-sync-clear-box>
-            <p>⚠️ 确认清空本机全部 <b>${items.length}</b> 项待同步记录，并恢复为线上最新快照？（如需备份可先点「先导出备份 JSON」）</p>
+            <p>⚠️ 确认清空全部 <b>${items.length}</b> 项待同步记录并还原为线上快照？（如需备份可先导出 JSON）</p>
             <div class="offline-panel-acts">
               <button type="button" class="btn pri" data-sync-clear-all-ok>✓ 确认安全清空 (${items.length})</button>
               <button type="button" class="btn" data-sync-export-json>💾 先导出备份 JSON</button>
@@ -425,14 +425,13 @@
             </div>
           </div>`
         : `<div class="sync-safety-foot">
-            <span class="hint">找不到「待同步」在哪里？点右侧 <b>🎯 定位</b> 一键跳到对应页面位置并高亮；误点勾选点 <b>↩ 撤销</b> 即可单条还原。</span>
+            <span class="hint">点 <b>🎯 定位</b> 跳转高亮；误点可单条 <b>↩ 撤销</b>。</span>
             <button type="button" class="btn ghost sync-danger-btn" data-sync-clear-all-ask>🛡 安全清空全部 (${items.length})</button>
           </div>`;
 
       return `<div class="sync-safety-box" id="syncSafetyPanel" data-sync-safety="active">
         <div class="sync-safety-hd">
-          <b>🛡 待同步明细与安全盘（共 ${items.length} 项）</b>
-          <span class="hint">逐条定位 · 单条安全撤销</span>
+          <b>🛡 待同步明细与安全盘（${items.length} 项）</b>
         </div>
         <ul class="sync-item-list">${rowsHtml}</ul>
         ${clearFootHtml}
@@ -444,9 +443,9 @@
       const { ctx, summary } = syncData;
       const SL_SYNC = root.FE && root.FE.syncLogic;
       const pills = [];
-      if (summary.doneChanges.length) pills.push(`<span class="sync-pill">已完成步骤 <b>${summary.doneChanges.length}</b></span>`);
-      if (summary.classOverrides.length) pills.push(`<span class="sync-pill acc">更改转职 <b>${summary.classOverrides.length}</b></span>`);
-      if (summary.examChances.length) pills.push(`<span class="sync-pill">实测考试 <b>${summary.examChances.length}</b></span>`);
+      if (summary.doneChanges.length) pills.push(`<span class="sync-pill">步骤勾选 <b>${summary.doneChanges.length}</b></span>`);
+      if (summary.classOverrides.length) pills.push(`<span class="sync-pill acc">改选职业 <b>${summary.classOverrides.length}</b></span>`);
+      if (summary.examChances.length) pills.push(`<span class="sync-pill">实测概率 <b>${summary.examChances.length}</b></span>`);
       if (summary.charInfoEdits.length) pills.push(`<span class="sync-pill">角色状态 <b>${summary.charInfoEdits.length}</b></span>`);
       if (summary.stargazeSaved.length) pills.push(`<span class="sync-pill ok">观星种子 <b>${summary.stargazeSaved.length}</b></span>`);
       if (summary.routePickChanges.length) pills.push(`<span class="sync-pill">方案改选 <b>${summary.routePickChanges.length}</b></span>`);
@@ -463,31 +462,31 @@
       return `<div class="offline-sync-sec" id="offlineSyncSec">
         <div class="offline-panel-head">
           <b>📤 离线记录与同步中心</b>
-          <span class="sev ${summary.hasChanges ? "soon" : "ok"}">${summary.hasChanges ? `待同步 ${summary.totalCount} 项` : "已与当前快照一致"}</span>
+          <span class="sev ${summary.hasChanges ? "soon" : "ok"}">${summary.hasChanges ? `待同步 ${summary.totalCount} 项` : "已同步"}</span>
         </div>
-        <p class="offline-panel-txt">断网时你在页面勾选升级/考试、展开步骤改选转职、修改角色属性/职业、离线观星反推种子或标记采集点，都会实时保存在本机并立刻重算路线；联网后一键复制同步包发给 AI，或导出 JSON 在手机/电脑间互传。</p>
+        <p class="offline-panel-txt">离线改动均存本机；联网后一键复制给 AI，或导出 JSON 备份。</p>
         ${pills.length ? `<div class="sync-pills">${pills.join("")}</div>` : ""}
         ${renderSafetyInspector(summary)}
         ${st.syncFeedback ? `<p class="offline-panel-fb${st.syncFeedbackWarn ? " warn" : ""}">${U.esc(st.syncFeedback)}</p>` : ""}
         <div class="offline-panel-acts">
-          <button type="button" class="btn pri" data-sync-copy-md>📋 复制全部离线改动给 AI 同步${summary.hasChanges ? ` (${summary.totalCount})` : ""}</button>
+          <button type="button" class="btn pri" data-sync-copy-md>📋 复制同步包给 AI${summary.hasChanges ? ` (${summary.totalCount})` : ""}</button>
           <button type="button" class="btn" data-sync-export-json>💾 导出备份 JSON</button>
-          <button type="button" class="btn" data-sync-import-toggle>${st.importOpen ? "收起导入" : "📂 导入恢复备份"}</button>
-          <button type="button" class="btn ghost" data-sync-preview-toggle>${st.previewOpen ? "隐藏同步内容" : "👁 预览同步报告"}</button>
+          <button type="button" class="btn" data-sync-import-toggle>${st.importOpen ? "收起导入" : "📂 导入备份"}</button>
+          <button type="button" class="btn ghost" data-sync-preview-toggle>${st.previewOpen ? "收起预览" : "👁 预览报告"}</button>
         </div>
         ${st.previewOpen ? `<div class="sync-box">
-          <label class="sync-box-lbl">以下内容可直接全选复制发给 AI，自动写回仓库配置并重算全员路线：</label>
+          <label class="sync-box-lbl">可直接全选复制发给 AI 写回仓库并重算路线：</label>
           <textarea class="sync-ta" readonly rows="8" data-sync-preview-ta>${U.esc(previewMd)}</textarea>
         </div>` : ""}
         ${st.importOpen ? `<div class="sync-box">
-          <label class="sync-box-lbl">选择之前导出的 <code>.json</code> 备份文件，或直接粘贴备份 JSON 文本（跨手机/电脑同步）：</label>
+          <label class="sync-box-lbl">选择 <code>.json</code> 备份文件或粘贴备份 JSON：</label>
           <div class="sync-import-row">
             <input type="file" accept=".json,application/json" data-sync-file-input>
           </div>
-          <textarea class="sync-ta" rows="5" placeholder='粘贴导出的备份 JSON（含 "prog" / "info" / "stargazeSaved" 等）…' data-sync-import-ta>${U.esc(st.importDraft)}</textarea>
+          <textarea class="sync-ta" rows="5" placeholder='粘贴导出的备份 JSON…' data-sync-import-ta>${U.esc(st.importDraft)}</textarea>
           <div class="offline-panel-acts">
-            <button type="button" class="btn pri" data-sync-import-apply="merge">✓ 合并导入（保留本机其余记录）</button>
-            <button type="button" class="btn" data-sync-import-apply="replace">↻ 完全覆盖本机记录</button>
+            <button type="button" class="btn pri" data-sync-import-apply="merge">✓ 合并导入</button>
+            <button type="button" class="btn" data-sync-import-apply="replace">↻ 覆盖导入</button>
           </div>
         </div>` : ""}
       </div>`;
@@ -516,7 +515,7 @@
       renderVersionPill();
 
       btn.className = "offline-pill " + info.tone;
-      btn.title = pendingCount > 0 ? `${info.title} · 本机有 ${pendingCount} 项离线改动待同步（点击打开安全盘定位或撤销）` : info.title;
+      btn.title = pendingCount > 0 ? `${info.title} · 本机有 ${pendingCount} 项待同步（点击打开安全盘）` : info.title;
       btn.setAttribute("aria-expanded", st.panelOpen ? "true" : "false");
       labelEl.textContent = pendingCount > 0 ? `${info.label} · 待同步 ${pendingCount}` : info.label;
 
@@ -525,7 +524,7 @@
         if (st.waitingVersion && CL) {
           updateBtn.textContent = `↻ 切换到 ${CL.formatVersionLabel(st.waitingVersion)}`;
         } else {
-          updateBtn.textContent = "↻ 切换新版";
+          updateBtn.textContent = "↻ 立即切换新版";
         }
       }
 
@@ -537,26 +536,29 @@
       panel.hidden = !st.panelOpen;
       if (!st.panelOpen) return;
 
-      const usageTxt = st.storageUsage != null ? ` · 占用约 ${OL.formatBytes(st.storageUsage)}` : "";
+      const usageTxt = st.storageUsage != null ? ` · 约 ${OL.formatBytes(st.storageUsage)}` : "";
       const curShort = getCurrentShortVersion();
       const curLbl = CL ? CL.formatVersionLabel(curShort) : (curShort ? `v${curShort}` : "v—");
       const metaParts = [];
       if (curShort) {
-        metaParts.push(`当前版本 ${U.esc(curLbl)}${st.version && st.version !== curShort ? `（指纹 ${U.esc(st.version)}）` : ""}`);
+        const buildSuffix = st.version && st.version !== curShort
+          ? (st.version.startsWith(curShort + "+") ? `（+${st.version.slice(curShort.length + 1)}）` : `（${st.version}）`)
+          : "";
+        metaParts.push(`版本 ${U.esc(curLbl)}${U.esc(buildSuffix)}`);
       }
       if (st.builtAt || (manifest && manifest.builtAt)) {
-        metaParts.push(`构建于 ${U.esc(st.builtAt || manifest.builtAt)}`);
+        metaParts.push(`构建 ${U.esc(st.builtAt || manifest.builtAt)}`);
       }
       if (st.cachedCount > 0) {
-        metaParts.push(`已缓存 ${st.cachedCount}${st.totalCount ? "/" + st.totalCount : ""} 个文件${U.esc(usageTxt)}`);
+        metaParts.push(`已缓存 ${st.cachedCount}${st.totalCount ? "/" + st.totalCount : ""} 项${U.esc(usageTxt)}`);
       }
       const latestTitle = (manifest && manifest.latestTitle) || "";
       const syncSummaryLine = st.lastSync && st.lastSync.summaryText
-        ? `<br><span>📦 增量缓存策略：${U.esc(st.lastSync.summaryText)}</span>`
-        : `<br><span>📦 增量缓存策略：按单文件 SHA-256 指纹差量更新，未变更本地缓存直接复用</span>`;
+        ? `<br><span>📦 ${U.esc(st.lastSync.summaryText)}</span>`
+        : `<br><span>📦 增量缓存：仅拉取变更文件，未变更缓存原地复用</span>`;
 
       const installSection = installInfo.mode === "prompt"
-        ? `<button type="button" class="btn pri" data-offline-install>⬇ 安装到桌面 / 主屏幕</button>`
+        ? `<button type="button" class="btn pri" data-offline-install>⬇ 安装应用</button>`
         : `<span class="hint">${U.esc(installInfo.guide)}</span>`;
 
       const refreshDisabled = !st.supported || !st.online || st.refreshing;
@@ -564,18 +566,18 @@
         ? `↻ 立即切换到 ${CL.formatVersionLabel(st.waitingVersion)}`
         : "↻ 立即切换新版";
       panel.innerHTML = `<div class="offline-panel-head">
-          <b>📡 离线访问与移动 App 安装</b>
+          <b>📡 离线状态与缓存</b>
           <span class="sev ${U.esc(info.tone === "muted" ? "soon" : info.tone)}">${U.esc(info.label)}</span>
           <button type="button" class="btn ghost offline-close-btn" data-offline-close>收起</button>
         </div>
         <p class="offline-panel-txt">${U.esc(info.detail)}</p>
-        ${metaParts.length ? `<p class="offline-panel-meta">${metaParts.join(" ｜ ")}${latestTitle ? `<br><span>最新更新：${U.esc(latestTitle)}</span>` : ""}${syncSummaryLine}</p>` : ""}
+        ${metaParts.length ? `<p class="offline-panel-meta">${metaParts.join(" ｜ ")}${latestTitle ? `<br><span>最新：${U.esc(latestTitle)}</span>` : ""}${syncSummaryLine}</p>` : ""}
         ${st.feedback ? `<p class="offline-panel-fb">${U.esc(st.feedback)}</p>` : ""}
         <div class="offline-panel-acts">
           ${st.hasUpdate ? `<button type="button" class="btn pri" data-offline-apply-update>${U.esc(applyLabel)}</button>` : ""}
-          ${st.supported ? `<button type="button" class="btn" data-offline-refresh${refreshDisabled ? " disabled" : ""}>${st.refreshing ? "正在增量校验缓存…" : "↻ 立即更新离线缓存"}</button>` : ""}
-          ${st.supported ? `<button type="button" class="btn ghost" data-offline-force-full${refreshDisabled ? " disabled" : ""} title="忽略本地指纹强制重拉全部静态与数据文件">全量重拉</button>` : ""}
-          <a href="#changelog" class="btn ghost" data-offline-goto-changelog>📜 版本更新日志 (${U.esc(curLbl)})</a>
+          ${st.supported ? `<button type="button" class="btn" data-offline-refresh${refreshDisabled ? " disabled" : ""}>${st.refreshing ? "增量校验中…" : "↻ 立即更新离线缓存"}</button>` : ""}
+          ${st.supported ? `<button type="button" class="btn ghost" data-offline-force-full${refreshDisabled ? " disabled" : ""} title="忽略本地指纹强制重拉全部文件">全量重拉</button>` : ""}
+          <a href="#changelog" class="btn ghost" data-offline-goto-changelog>📜 更新日志 (${U.esc(curLbl)})</a>
           ${installSection}
         </div>
         ${renderSyncSection(syncData)}`;
@@ -862,7 +864,7 @@
         const reader = new FileReader();
         reader.onload = () => {
           st.importDraft = String(reader.result || "");
-          st.syncFeedback = `已读取文件「${file.name}」，点击下方「合并导入」或「完全覆盖」即可恢复。`;
+          st.syncFeedback = `已读取「${file.name}」，点下方「合并导入」或「覆盖导入」恢复。`;
           st.syncFeedbackWarn = false;
           renderUi();
         };
@@ -1010,7 +1012,7 @@
           st.syncFeedback = `✓ 已导出备份文件 fe-offline-backup-${stamp}.json（含 ${syncData.summary.totalCount} 项本地改动）。`;
           st.syncFeedbackWarn = false;
         } catch (_) {
-          st.syncFeedback = "无法触发下载，请点击「复制全部离线改动给 AI 同步」。";
+          st.syncFeedback = "无法触发下载，请点「复制同步包给 AI」。";
           st.syncFeedbackWarn = true;
         }
         renderUi();

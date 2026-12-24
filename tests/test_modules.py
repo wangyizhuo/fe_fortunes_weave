@@ -265,7 +265,7 @@ class TestClassesModule(unittest.TestCase):
             else:
                 self.assertEqual(p["status"], "identical", f"{p['name']} 应已新旧一致")
                 self.assertEqual(p["defaultPick"], "new_best", f"{p['name']} 应默认确认 new_best")
-        self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "不考新职业")
+        self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "Lv36 考侍道")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "不考新职业")

@@ -31,11 +31,12 @@ def tot(plan):
 def exams_of(name, p, plan):
     out = []
     lv = p.level
+    exam_set = set(p.exam_options)
     for r in plan.rows:
         if r.action == "升级":
             lv += 1
             continue
-        real = r.cls in EXAM_OPTIONS[name]
+        real = r.cls in exam_set
         tier = CLS.get(r.cls, {}).get("tier", "中级") if real else "初级"
         pct = p.exam_pct(r.cls, lv) if real else None
         out.append({"cls": r.cls if real else "", "roll": round(p.exam_value(r.step), 2), "tier": tier, "step": r.step + 1, "pct": pct})

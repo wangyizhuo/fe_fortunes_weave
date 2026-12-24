@@ -325,13 +325,14 @@ def p_reach_target():
     return bad
 
 
-@check("P3", "必考职业都考到，排除的职业不出现（Yizhuo：迪必考恶棍、法毕欧必考萨满；迪不要重装步兵）")
+@check("P3", "必考职业都考到，排除的职业不出现（Yizhuo：迪必考侍道、艾丝重装、米迦/奇洛弓箭手、伊欧恶棍+战车；迪不要重装步兵）")
 def p_required_excluded():
     bad = []
     for n in ORDER:
         p, pl = plan(n)
         ex = {c for a, c in pl.raw_actions if a == "考试"}
-        bad += [f"{n}：必考的 {c} 没考" for c in R.REQUIRED.get(n, []) if c not in ex and c not in p.owned]
+        req_all = list(dict.fromkeys(list(R.REQUIRED.get(n, [])) + list(p.required)))
+        bad += [f"{n}：必考的 {c} 没考" for c in req_all if c not in ex and c not in p.owned]
         for c in R.EXCLUDE.get(n, []):
             if c in p.exam_options or any(r.cls == c for r in pl.rows):
                 bad.append(f"{n}：排除的 {c} 还在候选或路线里")
@@ -570,7 +571,7 @@ def u_all_options():
         return []
     bad = []
     for c in _plan_chars(pg):
-        want = set(c["owned"]) | set(R.EXAM_OPTIONS[c["name"]])
+        want = set(c["owned"]) | set(R.EXAM_OPTIONS[c["name"]]) | set(R.active_required_adv(c["name"], R.TARGET.get(c["name"], 35)))
         for s in c["steps"]:
             if s["src"] != "plan":
                 continue
@@ -1070,6 +1071,19 @@ def d_local_policy_and_role_adv():
     dt_sam = next((x for x in (dt_fa.get("candidates") or []) if x.get("cls") == "侍道"), None)
     if dt_sam and (dt_sam.get("bestExam") or {}).get("examLv") != 36:
         bad.append(f"plan45.json：迪托利希 futureAdv 侍道推荐时机应为 Lv36，实得 {dt_sam.get('bestExam')}")
+    # 单一数据源守卫：#plan 主规划、out/data/route.json 表格步骤与 plan45.json 必须一致包含迪托利希 Lv36 考侍道
+    _, dt_main_pl = plan("迪托利希")
+    dt_main_shido = [r for r in dt_main_pl.rows if r.action == "考试" and r.cls == "侍道" and r.level_at == 36]
+    if not dt_main_shido:
+        bad.append("主规划 checks.plan('迪托利希') 未在 Lv36 安排考试「侍道」（与 plan45 割裂）")
+    route_json_path = os.path.join(OUT_DIR, "data", "route.json")
+    if os.path.isfile(route_json_path):
+        rj = json.load(open(route_json_path, encoding="utf-8"))
+        dt_ch = next((c for c in (rj.get("chars") or []) if c.get("name") == "迪托利希"), None)
+        if dt_ch:
+            dt_tbl_shido = [s for s in (dt_ch.get("steps") or []) if s.get("src") == "plan" and s.get("exam") and s.get("cls") == "侍道" and s.get("trainLv") == 36]
+            if not dt_tbl_shido:
+                bad.append("out/data/route.json：迪托利希 #plan 表格步骤未反映 Lv36 考试「侍道」（单一数据源未同步）")
     return bad
 
 

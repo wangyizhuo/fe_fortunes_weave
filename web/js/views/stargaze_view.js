@@ -63,7 +63,7 @@
   function renderMountCompatBadge(compat, mountLevel) {
     if (!compat) return "";
     if (compat.status === "foot") {
-      return `<span class="sg-m-pill muted">步兵 / 下马职业（不计坐骑加成）</span>`;
+      return `<span class="sg-m-pill muted">步兵 / 下马（无坐骑加成）</span>`;
     }
     if (compat.status === "matched") {
       const xTxt = compat.mountX > 1 ? ` ×${compat.mountX}` : "";
@@ -71,9 +71,9 @@
       return `<span class="sg-m-pill ok">🐎 坐骑生效：<b>${U.esc(compat.mountName)}</b> Lv${mountLevel}${U.esc(xTxt)} → ${U.esc(bTxt)}</span>`;
     }
     if (compat.status === "mismatch") {
-      return `<span class="sg-m-pill warn">⚠ 当前职业需要【${U.esc(compat.reqType)}】坐骑，已选「${U.esc(compat.mountName)}（${U.esc(compat.mountType)}）」未生效（按 0 加成算）</span>`;
+      return `<span class="sg-m-pill warn">⚠ 需【${U.esc(compat.reqType)}】坐骑；已选「${U.esc(compat.mountName)}（${U.esc(compat.mountType)}）」不生效</span>`;
     }
-    return `<span class="sg-m-pill soon">🐎 当前职业可配【${U.esc(compat.reqType)}】坐骑（未选或 Lv0 时按默认 0 加成计算）</span>`;
+    return `<span class="sg-m-pill soon">🐎 可配【${U.esc(compat.reqType)}】坐骑（未选或 Lv0 计 0 加成）</span>`;
   }
 
   function renderObsCard(obs, idx, totalObs, sg, gd, classMeta, rosterMounts, allClasses, ownedClasses) {
@@ -100,9 +100,7 @@
       </button>`;
     }).join("");
 
-    const badgeTxt = mode === "skip"
-      ? "跳过 / 考试空步（+1 乱数）"
-      : (mode === "same" ? "同级换职对照（复用上一行乱数）" : `第 ${idx + 1} 条 · 升级（+1 乱数）`);
+    const badgeTxt = `#${idx + 1}`;
 
     const obsMountVal = obs.mountId === undefined ? "__global__" : obs.mountId;
     const showObsMlv = obsMountVal !== "__global__" && obsMountVal !== "";
@@ -116,7 +114,7 @@
       </select>` : ""}
       ${mCompat && mCompat.status === "matched" && mCompat.bonusText
         ? `<span class="sg-obs-mbonus">${U.esc(mCompat.mountName)} Lv${effM.mountLevel}${mCompat.mountX > 1 ? ` ×${mCompat.mountX}` : ""}：${U.esc(mCompat.bonusText)}</span>`
-        : `<span class="hint">当前按默认 0 加成</span>`}
+        : `<span class="hint">默认 0 加成</span>`}
     </div>` : "";
 
     return `<div class="sg-obs-card mode-${mode}" data-sg-obs-row="${idx}">
@@ -124,14 +122,14 @@
         <span class="sg-obs-idx">${U.esc(badgeTxt)}</span>
         <div class="sg-obs-ctrl">
           <select class="sg-sel sm" data-sg-obs-mode="${idx}" aria-label="记录类型">
-            <option value="level"${mode === "level" ? " selected" : ""}>正常升级（消耗1乱数）</option>
-            ${idx > 0 ? `<option value="same"${mode === "same" ? " selected" : ""}>同级换职对照（同种子）</option>` : ""}
-            <option value="skip"${mode === "skip" ? " selected" : ""}>考试 / 漏记空步（跳过）</option>
+            <option value="level"${mode === "level" ? " selected" : ""}>升级（+1 乱数）</option>
+            ${idx > 0 ? `<option value="same"${mode === "same" ? " selected" : ""}>同级换职对照（复用乱数）</option>` : ""}
+            <option value="skip"${mode === "skip" ? " selected" : ""}>考试 / 跳过空步（+1 乱数）</option>
           </select>
           ${mode !== "skip" ? `
             <label class="sg-inline-lbl">Lv<input type="number" class="sg-num" min="1" max="99" value="${U.esc(obs.lv)}" data-sg-obs-lv="${idx}"></label>
             <select class="sg-sel sm" data-sg-obs-cls="${idx}" aria-label="观星职业">${renderGroupedClassOptions(allClasses, classMeta, ownedClasses, obs.cls)}</select>
-          ` : `<span class="hint">此步只推进 1 颗乱数，不比对加点</span>`}
+          ` : `<span class="hint">仅推进 1 颗乱数</span>`}
           ${totalObs > 1 ? `<button type="button" class="btn ghost sg-del-btn" data-sg-obs-del="${idx}" title="删除此条">✕</button>` : ""}
         </div>
       </div>
@@ -533,7 +531,7 @@
             <button type="button" class="sg-chip-x" data-sg-del-saved="${U.esc(nm)}" title="移除本机保存">×</button>
           </span>`;
         }).join("")}
-        <button type="button" class="btn" data-sg-open-sync>📤 打开离线同步中心复制给 AI</button>
+        <button type="button" class="btn" data-sg-open-sync>📤 去同步中心复制给 AI</button>
       </div>
     </div>` : "";
 
@@ -549,7 +547,7 @@
           <h2>🔭 离线观星算乱数 &amp; 未来推演</h2>
           ${PM.renderCommentBtn(appState, "route:stargaze", "离线观星算乱数", { compact: true })}
         </div>
-        <p class="sg-hero-sub">支持全游戏 <b>${allChars.length} 名角色 × ${allClasses.length} 种职业（含贵族、特殊职与下马态）× ${Object.keys(gd.mounts || {}).length} 种坐骑（亲密 Lv1~5）</b> 100% 离线观星与推演；当前阵容内已有角色、职业与坐骑全部置顶一键直达。</p>
+        <p class="sg-hero-sub">支持全图鉴 <b>${allChars.length} 角色 × ${allClasses.length} 职业 × ${Object.keys(gd.mounts || {}).length} 坐骑（亲密 Lv1~5）</b> 离线观星反推与推演；当前阵容与已有职业/坐骑置顶。</p>
       </div>
 
       ${savedBanner}
@@ -565,20 +563,20 @@
         </div>
 
         <div class="sg-roster-box">
-          <div class="sg-sub-lbl">★ 当前阵容（${presets.length} 人 · 一键载入当前等级、职业、坐骑与种子）</div>
+          <div class="sg-sub-lbl">★ 当前阵容（${presets.length} 人 · 一键载入存档等级、职业、坐骑与种子）</div>
           <div class="sg-preset-bar" role="group" aria-label="当前阵容快捷选择">${presetBtns}</div>
         </div>
 
         <div class="sg-allchar-bar">
           <label class="sg-field sg-search-field">
-            <span>🔍 搜索全图鉴 ${allChars.length} 名角色（支持中文 / 英文 / 别名如「救世主」）</span>
+            <span>🔍 搜索角色（中文 / 英文 / 别名）</span>
             <div class="sg-search-wrap">
               <input type="search" id="sgCharQuery" class="sg-in" value="${U.esc(sg.charQuery || "")}" placeholder="搜蕾达、凯伊、赛奥朵拉、救世主、安娜…" data-sg-char-q>
               ${sg.charQuery ? `<button type="button" class="btn ghost sg-clr-btn" data-sg-char-q-clear>清空</button>` : ""}
             </div>
           </label>
           <label class="sg-field sg-char-sel-field">
-            <span>切换任意角色（当前匹配 ${filteredChars.totalMatched}/${allChars.length}）</span>
+            <span>角色（匹配 ${filteredChars.totalMatched}/${allChars.length}）</span>
             <select class="sg-sel" data-sg-char>${charSelectHtml}</select>
           </label>
         </div>
@@ -592,7 +590,7 @@
             <input type="number" class="sg-in" min="1" max="99" value="${U.esc(sg.startLevel)}" data-sg-start-lv>
           </label>
           <label class="sg-field">
-            <span>默认职业（全 ${allClasses.length} 职 · 已有置顶）</span>
+            <span>默认职业</span>
             <select class="sg-sel" data-sg-cur-cls>${renderGroupedClassOptions(allClasses, classMeta, ownedClasses, sg.curClass)}</select>
           </label>
           <label class="sg-field">
@@ -604,11 +602,11 @@
             </select>
           </label>
           <label class="sg-field">
-            <span>坐骑（全 ${Object.keys(gd.mounts || {}).length} 种 · 已有与匹配置顶）</span>
+            <span>坐骑</span>
             <select class="sg-sel" data-sg-mount>${renderGroupedMountOptions(gd.mounts, curReqMount, rosterMounts, sg.mountId || "")}</select>
           </label>
           <label class="sg-field">
-            <span>坐骑亲密等级</span>
+            <span>坐骑亲密</span>
             <select class="sg-sel" data-sg-mount-lv${!sg.mountId ? " disabled" : ""}>
               ${[0, 1, 2, 3, 4, 5].map(n => `<option value="${n}"${(sg.mountLevel || 0) === n ? " selected" : ""}>${n === 0 ? "未激活 (0)" : `亲密 Lv${n}`}</option>`).join("")}
             </select>
@@ -633,15 +631,15 @@
           </div>
         </div>
         ${sg.feedback ? `<p class="sg-fb${sg.feedbackWarn ? " warn" : ""}">${U.esc(sg.feedback)}</p>` : ""}
-        ${curPreset && curPreset.note ? `<p class="hint">档案备注：${U.esc(curPreset.note)}${curSaved ? " ｜ 本机已有本地保存记录。" : ""}</p>` : ""}
+        ${curPreset && curPreset.note ? `<p class="hint">档案备注：${U.esc(curPreset.note)}${curSaved ? " ｜ 已有本地记录。" : ""}</p>` : ""}
       </section>
 
       <section class="sg-panel" id="sec-sg-solve">
         <div class="sg-panel-hd">
-          <h3>2. 观星记录录入 · 定位与离线反推种子</h3>
+          <h3>2. 观星记录录入 · 定位与离线反推</h3>
           <span class="sev ${estTone}">理论期望候选：${est.usableCount ? fmtNum(est.expectedCandidates) : "待录入"}</span>
         </div>
-        <p class="hint">${U.esc(est.recommendation)}（支持全 86 职业及骑乘职业单行独立换坐骑；同一等级切两个职业或不同坐骑观星，选「同级换职对照」不推进种子也能大幅压缩候选数！）</p>
+        <p class="hint">${U.esc(est.recommendation)}（支持全 ${allClasses.length} 职业与单行换坐骑；同级切两职业选「同级换职对照」可不耗乱数快速收敛候选）</p>
         <div class="sg-obs-list">
           ${sg.observations.map((obs, idx) => renderObsCard(obs, idx, sg.observations.length, sg, gd, classMeta, rosterMounts, allClasses, ownedClasses)).join("")}
         </div>

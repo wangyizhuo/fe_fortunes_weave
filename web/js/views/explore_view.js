@@ -159,14 +159,14 @@
   function renderSelectedCard(sp, visited, pendingConfirm, plReg, routeKey, fame) {
     const PL = root.FE.placeLinksLogic;
     if (!sp) {
-      return `<div class="exp-detail empty">👆 点击地图上任意彩色标记（或下方清单/置换表任意地点），即可查看完整产出素材、优先级理由、最近驿站、本地局部缩略图，并一键跳转 <code>fireemblem.top</code> 交互大地图定位。</div>`;
+      return `<div class="exp-detail empty">👆 点地图标记或下方地点查看产出、最近驿站与外图定位。</div>`;
     }
     const itemsHtml = (sp.items || []).map(it => {
       const exHtml = (it.exchanges || []).length
         ? ` <span class="exp-ex">⇄ ${U.esc(it.exchanges.map(e => `${e.reward}（${e.place}）`).join(" / "))}</span>`
         : "";
       const linkHtml = sp.type !== "商会" && sp.type !== "迷宫"
-        ? ` <a class="exp-ext-mini" href="${U.esc(feItemUrl(it.name, routeKey, fame))}" target="_blank" rel="noopener" title="在 fireemblem.top 交互地图搜索该素材全部产出点">fireemblem.top搜素材↗</a>`
+        ? ` <a class="exp-ext-mini" href="${U.esc(feItemUrl(it.name, routeKey, fame))}" target="_blank" rel="noopener" title="在 fireemblem.top 交互地图搜索该素材全部产出点">外图搜素材↗</a>`
         : "";
       return `<div class="exp-item-row">
         <span class="exp-tier t-${U.esc(it.tier)}">${U.esc(it.tier)}</span>
@@ -360,7 +360,7 @@
         <td>${badge}</td>
         <td>
           <button type="button" class="exp-mat-link" data-exp-mat="${U.esc(m.material)}" title="点击在本站地图只筛选「${U.esc(m.material)}」产出点"><b>${U.esc(m.material)}</b></button>
-          <div style="margin-top:3px"><a class="exp-ext-mini" href="${U.esc(feItemUrl(m.material, routeKey, fame))}" target="_blank" rel="noopener" title="在 fireemblem.top 交互地图搜索「${U.esc(m.material)}」全部产出点">🗺 fireemblem.top搜素材↗</a></div>
+          <div style="margin-top:3px"><a class="exp-ext-mini" href="${U.esc(feItemUrl(m.material, routeKey, fame))}" target="_blank" rel="noopener" title="在 fireemblem.top 交互地图搜索「${U.esc(m.material)}」全部产出点">外图搜素材↗</a></div>
         </td>
         <td class="n">
           <b>现有 ${m.have}</b>${creditHtml}<br>
@@ -447,15 +447,15 @@
                 <th>状态 / 缺口</th>
                 <th>采集材料（点此筛图）</th>
                 <th class="n">现有 / 需要</th>
-                <th>要换什么（优先级 · 数量 @ 兑换地点）</th>
-                <th>去哪里探索 / 下一步（带缩略图 · 点地名直达地图）</th>
+                <th>兑换目标（@ 地点）</th>
+                <th>探索点位 / 下一步</th>
               </tr>
             </thead>
             <tbody>${matGapRows}</tbody>
           </table>
         </div>
         <details class="more" style="margin-top:10px">
-          <summary>展开完整 ${bs.entries.length} 项商会置换重整表（含武器评级、实测库存、缺口与四线可达）</summary>
+          <summary>展开完整商会置换表（${bs.entries.length} 项 · 含四线可达）</summary>
           <div class="scroll" style="margin-top:8px">
             <table class="exp-tbl">
               <thead><tr><th>新优先级</th><th>道具（武器榜评级）</th><th>地点</th><th>配方（有/需）</th><th>缺口状态</th><th>四线可达（迪/凯/赛/蕾）</th><th>理由与来源</th></tr></thead>
@@ -498,8 +498,7 @@
         </td>`;
       }).join("");
       return `<tr>
-        <td><span class="exp-tier t-P0">${U.esc(ag.tier || "P0")}</span></td>
-        <td><b>${U.esc(ag.name)}</b> <a class="exp-ext-mini" href="${U.esc(ag.wikiUrl)}" target="_blank" rel="noopener">资料站↗</a><div class="hint">${U.esc(ag.spell || "")}</div></td>
+        <td><b>${U.esc(ag.name)}</b> <a class="exp-ext-mini" href="${U.esc(ag.wikiUrl)}" target="_blank" rel="noopener">外图↗</a><div class="hint">${U.esc(ag.spell || "")}</div></td>
         <td>${barterCell}</td>
         <td>${dungeonCell}</td>
         ${routeCells}
@@ -510,20 +509,18 @@
     const cmtBtn = PM ? PM.renderCommentBtn(state, "explore:archives", "探索规划 · 全魔法档案 P0 收集与四线核对", { compact: true }) : "";
     return `<section class="card" id="sec-exp-archives" style="margin-top:12px" data-cmt-target="explore:archives" data-cmt-label="探索规划 · 全魔法档案 P0 收集与四线核对">
       <div class="ch"><div class="ct">
-        <h3>📚 全魔法档案 P0 收集与四主角路线核对（共 ${list.length} 本）</h3>
+        <h3>📚 全魔法档案四线核对（${list.length} 本 · 全 P0）</h3>
         <span class="r">
-          <span class="exp-tier t-P0">全部 P0</span>
-          <button type="button" class="pill" data-exp-preset="archives">🗺 仅看地图档案相关点位</button>
+          <button type="button" class="pill" data-exp-preset="archives">🗺 仅看档案点位</button>
           ${cmtBtn}
         </span>
       </div></div>
       <div class="sec">
-        <p class="hint" style="margin:0 0 8px">帝都范达尔商会 <b>档案Γ（死神Γ）</b>、<b>档案B（史莱姆B）</b> 与迷宫/剧情档案（<b>档案Z / 档案Θ / 档案T / 阿格尼亚之书 / 芬布尔之书</b>）已全部升为 <b>P0</b>；当前高亮列为 <b>${U.esc((data.routes && data.routes[routeKey] && data.routes[routeKey].name) || routeKey)}</b>，点地名即可在本站地图定位或直达 <code>fireemblem.top</code>。</p>
+        <p class="hint" style="margin:0 0 8px">范达尔商会与迷宫/剧情魔法档案均列为 P0；高亮列为 <b>${U.esc((data.routes && data.routes[routeKey] && data.routes[routeKey].name) || routeKey)}</b>。</p>
         <div class="scroll">
           <table class="exp-tbl exp-arch-tbl">
             <thead>
               <tr>
-                <th>优先级</th>
                 <th>档案 / 魔法效果</th>
                 <th>范达尔商会</th>
                 <th>迷宫宝箱 / 事件</th>
@@ -715,8 +712,8 @@
           })()}
         </td>
         <td style="white-space:nowrap">
-          <button type="button" class="btn ghost" data-exp-focus="${U.esc(sp.id)}">本站定位</button>
-          <a class="btn ghost" href="${U.esc(extUrl)}" target="_blank" rel="noopener" title="在 fireemblem.top 交互地图定位该地点">fireemblem.top↗</a>
+          <button type="button" class="btn ghost" data-exp-focus="${U.esc(sp.id)}">📍 定位</button>
+          <a class="btn ghost" href="${U.esc(extUrl)}" target="_blank" rel="noopener" title="在 fireemblem.top 交互地图定位该地点">外图↗</a>
         </td>
       </tr>`;
     }).join("");
@@ -734,28 +731,28 @@
       const qTrim = String(query || "").trim();
       const matchedDone = qTrim && data.barterSummary && (data.barterSummary.entries || []).find(e => e.done && e.item.includes(qTrim));
       if (matchedDone) {
-        return `<p class="txt">「<b>${U.esc(matchedDone.item)}</b>」已在 <b>${U.esc(matchedDone.place)}范达尔商会</b> 换完（库存 0）；如需更多，请前往 <a href="#items">道具 / 商店页（#items）</a> 搜索「${U.esc(matchedDone.item)}」查看全服城镇武器屋最低价直购。</p>`;
+        return `<p class="txt">「<b>${U.esc(matchedDone.item)}</b>」已在 <b>${U.esc(matchedDone.place)}范达尔商会</b> 换完；如需更多请到 <a href="#items">道具 / 商店</a> 查城镇最低价。</p>`;
       }
       if (qTrim) {
-        return `<p class="hint">当前地图筛选未命中「${U.esc(qTrim)}」；可勾选更多优先级/点位类型，或去 <a href="#items">道具 / 商店页（#items）</a> 检索城镇商店与以物易物。</p>`;
+        return `<p class="hint">当前地图筛选未命中「${U.esc(qTrim)}」；可放宽筛选或到 <a href="#items">道具 / 商店</a> 检索。</p>`;
       }
-      return `<p class="hint">当前筛选条件没有命中点位，请勾选更多优先级或点位类型。</p>`;
+      return `<p class="hint">当前筛选条件没有命中点位，请放宽优先级或类型。</p>`;
     })();
 
     const chp = data && data.chapterPlan;
     const chpBanner = chp
       ? `<div class="chp-link-banner">
           <div>
-            <b>📌 当前章节具体规划：${U.esc(chp.routeName)} · ${U.esc(chp.part)} ${U.esc(chp.title)}（${U.esc(chp.dateRange)}，${U.esc(chp.freeTurns)} 回合）</b>
-            <div class="hint">含分阶段互动路线地图 + 日历必标日期 + 外传 / 招募 / 支线 / 挑战状文字版清单（全地点带本地缩略图与 fireemblem.top 外链）</div>
+            <b>📌 ${U.esc(chp.routeName)} · ${U.esc(chp.part)} ${U.esc(chp.title)}（${U.esc(chp.dateRange)} · ${U.esc(chp.freeTurns)}T）</b>
+            <div class="hint">分阶段路线图 · 日历死线 · 外传 / 招募 / 支线清单</div>
           </div>
-          <a class="btn pri" href="#chapter">打开当前章节规划（文字版 + 地图版）→</a>
+          <a class="btn pri" href="#chapter">打开章节规划 →</a>
         </div>`
       : "";
 
     return `
       ${chpBanner}
-      <p class="lede">在本站高清大地图上叠加<b>P0 必抢孤品 → P1 强力兑换/矿 → P2 常规食材</b>标记（在地图内双指捏合 / Ctrl+滚轮 / 双击 / ＋－按钮<b>仅缩放地图、不缩放整页</b>，普通滚轮正常滚页）；<b>所有地点均带本地局部地图缩略图（悬停放大预览）</b>，点击可在本站地图居中并支持外链 <code>fireemblem.top/maps</code> 精准点位定位与离线导出（当前名声 Lv${U.esc(data.currentRenown || "?")}）。</p>
+      <p class="lede">全图采集优先级（P0 孤品 → P1 强力兑换 → P2 食材 · 名声 Lv${U.esc(data.currentRenown || "?")}）；双指或 Ctrl+滚轮缩放地图，点地点可本站居中或跳外图。</p>
 
       <section class="alerts exp-ctrl">
         <div class="sk-filter-row"><span class="sk-flbl">主角路线</span><div class="pills">${routeBtns}</div></div>
@@ -764,18 +761,18 @@
         <div class="sk-filter-row"><span class="sk-flbl">点位类型</span><div class="skill-cbs">${typeChecks}</div></div>
         <div class="toolbar" style="margin:6px 0 0">
           <input type="search" id="expSearch" data-exp-q value="${U.esc(query)}" placeholder="搜地名、素材（尤那魅 / 挪亚果 / 佳兰 / 炼狱草 / 奥利哈钢）或目标（雷电剑 / 伏力萨 / 档案Γ / 指南书）…">
-          <label class="chk"><input type="checkbox" data-exp-opt="onlyBarterLack"${onlyBarterLack ? " checked" : ""}> 只看商会实测缺口</label>
-          <label class="chk"><input type="checkbox" data-exp-opt="onlyArchives"${onlyArchives ? " checked" : ""}> 只看档案相关点位</label>
-          <label class="chk"><input type="checkbox" data-exp-opt="labels"${showLabels ? " checked" : ""}> 常驻醒目标签</label>
-          <label class="chk"><input type="checkbox" data-exp-opt="stations"${showStations ? " checked" : ""}> 驿站路标</label>
+          <label class="chk"><input type="checkbox" data-exp-opt="onlyBarterLack"${onlyBarterLack ? " checked" : ""}> 只看商会缺口</label>
+          <label class="chk"><input type="checkbox" data-exp-opt="onlyArchives"${onlyArchives ? " checked" : ""}> 只看档案点位</label>
+          <label class="chk"><input type="checkbox" data-exp-opt="labels"${showLabels ? " checked" : ""}> 点位标签</label>
+          <label class="chk"><input type="checkbox" data-exp-opt="stations"${showStations ? " checked" : ""}> 驿站</label>
           <label class="chk"><input type="checkbox" data-exp-opt="arrows"${showArrows ? " checked" : ""}> 通行箭头</label>
-          <label class="chk"><input type="checkbox" data-exp-opt="hideVisited"${hideVisited ? " checked" : ""}> 隐藏已采集</label>
-          <span class="meta">当前地图显示 <b>${sum.total}</b> 处（🔴P0 ${sum.byTier.P0} · 🟠P1 ${sum.byTier.P1} · 🔵P2 ${sum.byTier.P2}｜已采 ${sum.visited}/${sum.total}）</span>
+          <label class="chk"><input type="checkbox" data-exp-opt="hideVisited"${hideVisited ? " checked" : ""}> 隐藏已采</label>
+          <span class="meta">显示 <b>${sum.total}</b> 处（🔴P0 ${sum.byTier.P0} · 🟠P1 ${sum.byTier.P1} · 🔵P2 ${sum.byTier.P2}｜已采 ${sum.visited}/${sum.total}）</span>
         </div>
         <div class="exp-actions">
-          <a class="btn pri" href="${U.esc(topFetopUrl)}" target="_blank" rel="noopener">🗺 打开交互世界地图（fireemblem.top）↗</a>
-          <button type="button" class="btn" data-exp-png>📥 下载高清标记地图 PNG</button>
-          <button type="button" class="btn" data-exp-html>📄 下载独立标记地图 HTML</button>
+          <a class="btn pri" href="${U.esc(topFetopUrl)}" target="_blank" rel="noopener">🗺 打开交互世界地图 ↗</a>
+          <button type="button" class="btn" data-exp-png>📥 导出 PNG</button>
+          <button type="button" class="btn" data-exp-html>📄 导出独立地图 HTML</button>
           ${extLinks}
         </div>
         ${feedback}
@@ -823,7 +820,7 @@
       <section class="card" style="margin-top:12px" data-cmt-target="explore:spots:${U.esc(routeKey)}" data-cmt-label="探索规划 · ${U.esc(routeObj.name)}优先级清单">
         <div class="ch"><div class="ct">
           <h3>${U.esc(routeObj.name)} · 按采集优先级排序清单（共 ${filtered.length} 处）</h3>
-          <span class="r"><span class="hint">点击任意行或缩略图可在上方地图立刻高亮定位 · 已采进度保存在当前浏览器</span> ${root.FE.ui && root.FE.ui.planMode ? root.FE.ui.planMode.renderCommentBtn(state, `explore:spots:${routeKey}`, `探索规划 · ${routeObj.name}优先级清单`, { compact: true }) : ""}</span>
+          <span class="r"><span class="hint">点行或缩略图在地图高亮定位</span> ${root.FE.ui && root.FE.ui.planMode ? root.FE.ui.planMode.renderCommentBtn(state, `explore:spots:${routeKey}`, `探索规划 · ${routeObj.name}优先级清单`, { compact: true }) : ""}</span>
         </div></div>
         <div class="sec">
           ${filtered.length ? `<div class="scroll"><table class="exp-tbl">

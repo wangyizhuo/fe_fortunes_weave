@@ -380,7 +380,7 @@
         tone: "ok",
         label: "本地离线文件",
         title: "当前以本地文件方式打开，无需联网即可完整使用",
-        detail: `当前以本地 file:// 方式运行（使用 bundle_data.js），已支持完整离线访问。${meta ? " " + meta : ""}`,
+        detail: "当前以本地 file:// 方式运行，无需联网即可完整使用全部模块。",
         showUpdateBtn: false,
       };
     }
@@ -390,7 +390,7 @@
         tone: "muted",
         label: online ? "浏览器不支持离线" : "当前离线",
         title: "当前浏览器环境不支持 Service Worker 离线缓存",
-        detail: "当前浏览器或非 HTTPS 环境不支持 Service Worker 离线缓存，请使用 HTTPS（如 GitHub Pages）或现代浏览器访问。",
+        detail: "当前浏览器或非 HTTPS 环境不支持 Service Worker 离线缓存，请使用 HTTPS 或现代浏览器访问。",
         showUpdateBtn: false,
       };
     }
@@ -400,7 +400,7 @@
         tone: "muted",
         label: "更新缓存中…",
         title: "正在拉取最新静态资源与全站数据并写入离线缓存",
-        detail: "正在刷新离线缓存（全部 7 大模块数据与地图资源）…",
+        detail: "正在增量校验并刷新离线缓存…",
         showUpdateBtn: false,
       };
     }
@@ -411,7 +411,7 @@
           tone: "opt",
           label: "离线模式",
           title: `当前无网络，已启用本地离线缓存${countTxt ? "（" + countTxt + "）" : ""}`,
-          detail: `当前处于离线状态，正在使用本地缓存完整运行全部 7 大模块。你的勾选、概率与批注均保存在本机，联网后可随时同步或更新。${countTxt ? "（" + countTxt + (meta ? " · " + meta : "") + "）" : ""}`,
+          detail: "当前离线，正在使用本地缓存运行全站模块；勾选、概率与批注均保存在本机，联网后可随时同步。",
           showUpdateBtn: false,
         };
       }
@@ -419,7 +419,7 @@
         tone: "warn",
         label: "离线（未缓存）",
         title: "当前离线且本地缓存尚未就绪，请联网打开一次完成缓存",
-        detail: "当前处于离线状态，尚未完成全站离线缓存；请在联网环境下打开一次本页，即可自动缓存全站数据。",
+        detail: "当前离线且尚未建立本地缓存；联网打开一次本页后即可断网使用。",
         showUpdateBtn: false,
       };
     }
@@ -429,7 +429,7 @@
         tone: "warn",
         label: "发现新版本",
         title: "已检测到站点新版本，点击即可切换到最新离线缓存",
-        detail: `检测到新的页面或数据版本已就绪，点击「立即切换新版」即可加载最新内容。${meta ? "（当前：" + meta + "）" : ""}`,
+        detail: "新版本已就绪，点击「立即切换新版」即可加载最新内容。",
         showUpdateBtn: true,
       };
     }
@@ -439,7 +439,7 @@
         tone: "ok",
         label: "离线可用",
         title: `离线缓存已就绪${countTxt ? "：" + countTxt : ""}${meta ? "（" + meta + "）" : ""}`,
-        detail: `全站 7 大模块与世界地图均已写入本地缓存，断网或飞行模式下也可直接打开当前链接使用。${countTxt ? "（" + countTxt + (meta ? " · " + meta : "") + "）" : ""}`,
+        detail: "全站模块与世界地图已缓存至本机，断网也可直接使用。",
         showUpdateBtn: false,
       };
     }
@@ -449,7 +449,7 @@
         tone: "warn",
         label: "离线缓存异常",
         title: `离线缓存初始化失败：${s.error}`,
-        detail: `离线缓存初始化遇到问题（${s.error}），在线访问不受影响，可点击「立即更新离线缓存」重试。`,
+        detail: `离线缓存初始化失败（${s.error}），在线访问不受影响，可点击「立即更新离线缓存」重试。`,
         showUpdateBtn: false,
       };
     }
@@ -458,7 +458,7 @@
       tone: "muted",
       label: "准备离线缓存…",
       title: "正在后台缓存全部 7 大模块数据，完成后断网也可打开",
-      detail: "正在后台写入离线缓存，数秒后即可断网访问全站 7 大模块。",
+      detail: "正在后台写入离线缓存，完成后断网也可打开。",
       showUpdateBtn: false,
     };
   }
@@ -470,7 +470,7 @@
         mode: "installed",
         showButton: false,
         buttonLabel: "",
-        guide: "已安装为独立 App，断网也可从桌面 / 主屏幕图标直接秒开。",
+        guide: "已安装为独立 App，断网也可从桌面 / 主屏幕直接打开。",
       };
     }
     if (String(e.protocol || "") === "file:") {
@@ -478,7 +478,7 @@
         mode: "file",
         showButton: false,
         buttonLabel: "",
-        guide: "当前为本地文件模式，已无需联网即可使用。",
+        guide: "当前为本地文件模式，无需联网即可使用。",
       };
     }
     if (e.hasDeferredPrompt) {
@@ -486,7 +486,7 @@
         mode: "prompt",
         showButton: true,
         buttonLabel: "⬇ 安装应用",
-        guide: "点击「安装应用」即可添加到手机主屏幕或电脑桌面，像原生 App 一样全屏离线运行。",
+        guide: "点击「安装应用」添加到主屏幕或桌面，支持全屏离线运行。",
       };
     }
     const ua = String(e.userAgent || "");
@@ -496,15 +496,15 @@
       return {
         mode: "ios",
         showButton: true,
-        buttonLabel: "⬇ 安装 App",
-        guide: "在 iPhone / iPad Safari 点击底部「分享」按钮 → 选择「添加到主屏幕」，即可像原生 App 一样离线使用。",
+        buttonLabel: "⬇ 安装应用",
+        guide: "在 Safari 点底部「分享」→「添加到主屏幕」，即可像原生 App 一样离线使用。",
       };
     }
     return {
       mode: "manual",
       showButton: false,
       buttonLabel: "",
-      guide: "可在浏览器菜单选择「安装应用 / 添加到主屏幕」，无网时点击图标直接打开。",
+      guide: "可在浏览器菜单选择「安装应用 / 添加到主屏幕」离线使用。",
     };
   }
 

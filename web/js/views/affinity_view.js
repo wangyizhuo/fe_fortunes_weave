@@ -47,7 +47,7 @@
 
     // 1) 四大主角（领主）卡片（点击「查看本线规划」或卡片按钮均可切换）
     const lordsHtml = (D.lords || []).length ? `<section class="alerts" data-cmt-target="affinity:lords" data-cmt-label="友好度 · 四大主角">
-      <div class="ct" style="align-items:center"><h2>主角 / 领主（4 位 · 当前查看：${chLink(activeLord)}${active.currentRenown != null ? ` · 当前声望 Lv${active.currentRenown}` : isSaveLord ? "" : " · 全路线模拟"}）</h2><span class="r">${cmtBtn("affinity:lords", "友好度 · 四大主角")}</span></div>
+      <div class="ct" style="align-items:center"><h2>主角 / 领主（当前：${chLink(activeLord)}${active.currentRenown != null ? ` · 名声 Lv${active.currentRenown}` : isSaveLord ? "" : " · 全线模拟"}）</h2><span class="r">${cmtBtn("affinity:lords", "友好度 · 四大主角")}</span></div>
       <div class="grid">${D.lords.map(l => {
         const isSel = l.name === activeLord;
         const rp = (D.routePlans && D.routePlans[l.name]) || null;
@@ -56,17 +56,17 @@
         return `<article class="card${isSel ? " ent-focused" : ""}" data-aff-lord-card="${U.esc(l.name)}" data-cmt-target="affinity:lord:${U.esc(l.name)}" data-cmt-label="友好度 · ${U.esc(l.name)}">
         <div class="ch"><div class="ct">
           <h3>${chLink(l.name, false, true)}</h3>${ctierBadge(l)}
-          ${isSel ? `<span class="tag ok">正在查看本线</span>` : `<button type="button" class="btn ghost" data-aff-lord="${U.esc(l.name)}" style="font-size:12px;padding:1px 8px">切换至本线吃饭</button>`}
+          ${isSel ? `<span class="tag ok">当前路线</span>` : `<button type="button" class="btn ghost" data-aff-lord="${U.esc(l.name)}" style="font-size:12px;padding:1px 8px">切换本线</button>`}
           ${l.isCurrent && !isSel ? `<span class="cat-pill">当前存档</span>` : ""}
-          <span class="r">本线待刷 ${tCnt} 人${pfCnt != null ? ` · ${pfCnt}/12 perfect` : ""} ${cmtBtn(`affinity:lord:${l.name}`, `友好度 · ${l.name}`)}</span>
+          <span class="r">待刷 ${tCnt} 人${pfCnt != null ? ` · ${pfCnt}/12 perfect` : ""} ${cmtBtn(`affinity:lord:${l.name}`, `友好度 · ${l.name}`)}</span>
         </div></div>
         <div class="sec">
           ${(l.favoriteDishes || []).length
             ? `<p class="txt"><span class="lab">最爱的菜</span>${U.esc(l.favoriteDishes.join("、"))}</p>`
             : `<p class="txt"><span class="lab">喜欢的菜</span>${U.esc((l.likedDishes || []).join("、") || "—")}</p>`}
           ${(l.hatedDishes || []).length ? `<p class="hint" style="margin:0">讨厌：${U.esc(l.hatedDishes.join("、"))}</p>` : ""}
-          ${(l.activeTargets || []).length ? `<p class="hint" style="margin:0">当前存档同步刷支援：<b>${LL.linkifyList(reg, "char", l.activeTargets, "、")}</b></p>` : ""}
-          ${(l.doneTargets || []).length ? `<p class="hint" style="margin:0"><span class="ok">✓ 已达标画勾（${l.doneTargets.length} 人）</span>：${LL.linkifyList(reg, "char", l.doneTargets, "、")}</p>` : ""}
+          ${(l.activeTargets || []).length ? `<p class="hint" style="margin:0">同步刷支援：<b>${LL.linkifyList(reg, "char", l.activeTargets, "、")}</b></p>` : ""}
+          ${(l.doneTargets || []).length ? `<p class="hint" style="margin:0"><span class="ok">✓ 已达标（${l.doneTargets.length} 人）</span>：${LL.linkifyList(reg, "char", l.doneTargets, "、")}</p>` : ""}
         </div>
       </article>`;
       }).join("")}</div>
@@ -74,12 +74,12 @@
 
     // 2) 主角与待挖角角色总览（随所选主角路线联动切换）
     const filterTabs = [
-      ["important", isSaveLord ? `迪线必招/可选（${rosterSum.importantTotal}）` : `${lordShort}线易/中招募与剧情（${rosterSum.importantTotal}）`],
-      ["met", `✓ ${lordShort}线友好度已满足（${rosterSum.dietMet}）`],
-      ["todo", `${lordShort}线待刷友好度（${rosterSum.dietTodo}）`],
-      ["recruited", isSaveLord ? `已入队（${rosterSum.recruited}）` : `剧情自动加入（${rosterSum.recruited}）`],
-      ["other", isSaveLord ? `别线更易（${rosterSum.otherRoute}）` : `难/极难招募（${rosterSum.otherRoute}）`],
-      ["all", `全部可招角色（${rosterSum.total}）`],
+      ["important", isSaveLord ? `迪线必招/可选（${rosterSum.importantTotal}）` : `${lordShort}线易/中招募（${rosterSum.importantTotal}）`],
+      ["met", `✓ 友好度已达标（${rosterSum.dietMet}）`],
+      ["todo", `待刷友好度（${rosterSum.dietTodo}）`],
+      ["recruited", isSaveLord ? `已入队（${rosterSum.recruited}）` : `剧情加入（${rosterSum.recruited}）`],
+      ["other", isSaveLord ? `别线更易（${rosterSum.otherRoute}）` : `难/极难（${rosterSum.otherRoute}）`],
+      ["all", `全部可招（${rosterSum.total}）`],
     ].map(([k, label]) =>
       `<button type="button" class="fchip" data-aff-rf="${k}" aria-pressed="${rFilter === k}">${U.esc(label)}</button>`
     ).join("");
@@ -114,7 +114,7 @@
     };
 
     const rosterRows = filteredRoster.map(x => `<tr class="${x.statusKey === "met" ? "cur" : ""}" data-cmt-target="affinity:char:${U.esc(activeLord)}:${U.esc(x.name)}" data-cmt-label="友好度 · ${U.esc(activeLord)}线 · ${U.esc(x.name)}">
-      <td>${x.statusKey === "met" || x.statusKey === "recruited" ? `<span class="ok" aria-label="已达标">✓ </span>` : ""}<b>${chLink(x.name, false, true)}</b>${ctierBadge(x)}${x.isLord ? ` <span class="cat-pill">主角</span>` : ""}</td>
+      <td><b>${chLink(x.name, false, true)}</b>${ctierBadge(x)}${x.isLord ? ` <span class="cat-pill">主角</span>` : ""}</td>
       <td><span class="cat-pill">${U.esc(x.dietTier || "—")}</span></td>
       <td class="n">${renownCell(x)}</td>
       <td class="n">${supportCell(x)}</td>
@@ -129,16 +129,10 @@
       : "";
 
     const rosterHtml = `<section class="alerts" data-cmt-target="affinity:roster:${U.esc(activeLord)}" data-cmt-label="友好度 · ${U.esc(activeLord)}线待挖角名册">
-      <div class="ct" style="align-items:center"><h2>主角与待挖角角色（${U.esc(activeLord)}线声望 &amp; 友好度要求${active.currentRenown != null ? ` · 当前声望 Lv${active.currentRenown}` : ""}${snapInfo}）</h2><span class="r">${cmtBtn(`affinity:roster:${activeLord}`, `友好度 · ${activeLord}线待挖角名册`)}</span></div>
-      <div class="lvsum" style="margin:4px 0 6px">
-        <div class="hi"><small>✓ ${U.esc(lordShort)}线友好度已满足（待招）</small><b>${rosterSum.dietMet} 人</b></div>
-        <div><small>${U.esc(lordShort)}线待刷友好度</small><b>${rosterSum.dietTodo} 人</b></div>
-        <div><small>${isSaveLord ? "已入队" : "剧情自动加入"}</small><b>${rosterSum.recruited} 人</b></div>
-        <div><small>${U.esc(lordShort)}线可招全表</small><b>${rosterSum.total} 人</b></div>
-      </div>
+      <div class="ct" style="align-items:center"><h2>${U.esc(activeLord)}线 · 待挖角名册（名声 &amp; 友好度${active.currentRenown != null ? ` · 当前名声 Lv${active.currentRenown}` : ""}${snapInfo}）</h2><span class="r">${cmtBtn(`affinity:roster:${activeLord}`, `友好度 · ${activeLord}线待挖角名册`)}</span></div>
       <div class="subtabs">${filterTabs}</div>
       <div class="scroll"><table>
-        <tr><th>角色</th><th>${U.esc(lordShort)}线分类</th><th class="n">${U.esc(lordShort)}线声望</th><th class="n">友好度进度 / 要求</th><th>${U.esc(lordShort)}线友好度状态</th><th>招募条件</th><th>最易 / 次易路线</th><th>最爱的菜</th></tr>
+        <tr><th>角色</th><th>分类</th><th class="n">名声要求</th><th class="n">支援进度 / 要求</th><th>状态</th><th>招募条件</th><th>最易 / 次易路线</th><th>最爱的菜</th></tr>
         ${rosterRows || `<tr><td colspan="8" class="note">当前筛选条件下没有匹配的角色</td></tr>`}
       </table></div>
     </section>`;
@@ -151,9 +145,9 @@
       + (t.filler && t.filler.length ? `（${t.filler.map(n => chLink(n, true)).join("、")} 凑数）` : "");
 
     const rows = filteredDishes.map(r => r.options.map((t, k) =>
-      `<tr data-cmt-target="affinity:dish:${U.esc(activeLord)}:${U.esc(r.dish)}" data-cmt-label="吃饭 · ${U.esc(activeLord)}线 · ${U.esc(r.dish)}">${k ? "" : `<td rowspan="${r.options.length}"><b>${U.esc(r.dish)}</b>${r.perfect ? "" : `<br><small class="note">没有 perfect，下面是备选</small>`}</td>`}
+      `<tr data-cmt-target="affinity:dish:${U.esc(activeLord)}:${U.esc(r.dish)}" data-cmt-label="吃饭 · ${U.esc(activeLord)}线 · ${U.esc(r.dish)}">${k ? "" : `<td rowspan="${r.options.length}"><b>${U.esc(r.dish)}</b>${r.perfect ? "" : `<br><small class="note">无 perfect，列备选</small>`}</td>`}
       <td>${k ? "" : "<b>"}${who(t)}${k ? "" : "</b>"}</td><td>${tag(t)}</td><td class="n">${spk(t)}</td><td class="n">${t.score}</td><td class="note">${why(t)}</td></tr>`
-    ).join("") || `<tr><td><b>${U.esc(r.dish)}</b></td><td colspan="5" class="note">${hatedSet.has(r.dish) ? `${U.esc(activeLord)}讨厌这道菜（好感 0），本线不建议点此菜` : "没有能用的组合"}</td></tr>`).join("");
+    ).join("") || `<tr><td><b>${U.esc(r.dish)}</b></td><td colspan="5" class="note">${hatedSet.has(r.dish) ? `${U.esc(activeLord)}讨厌这道菜（好感 0），本线不点` : "无可用组合"}</td></tr>`).join("");
 
     const tgtRows = matrix.map(x => {
       const supLabel = x.support === 2
@@ -170,35 +164,34 @@
 
     const notes = [
       isSaveLord
-        ? "名册来源：Google Sheet「Recruit - Diet」（meals/diet_tab.json）与当前存档进度 meals/meal_config.json（recruited、maxed、pairs_done）。"
-        : `名册来源：Google Sheet「万紫千红 四线招募表」（meals/four_routes_recruit.json）+ 12 道料理喜好表（meals/diet_tab.json），按 ${activeLord}线专属权重实时生成。`,
+        ? "名册同步自四线招募数据与当前存档支援快照（已招、满好感与支援已达标自动过滤）。"
+        : `名册同步自四线招募数据与 12 道料理喜好表，按 ${activeLord}线权重生成。`,
       ...(active.supportSnapshot && active.supportSnapshot.source ? [`实测支援快照：${U.esc(active.supportSnapshot.source)}。`] : []),
-      "规则：闪光 最爱 2、喜欢 1、普通 0；三人是 1+1+1 或 2+2+0 才算 perfect。讨厌这道菜的人不上桌。2+1+0 还没确认，只当备选。",
-      "只有领主和还要挖的目标上桌，每个座位都要涨有用的支援；剧情自动加入或已入队的人不上桌（吃饭是为了挖角）。",
+      "规则：闪光 最爱 2、喜欢 1、普通 0；三人 1+1+1 或 2+2+0 为 perfect，讨厌者不上桌；2+1+0 仅作备选。",
+      "只有领主与待挖目标上桌，剧情加入或已入队角色不占座；支援 1 即招者无需吃饭，每桌主角排第一。",
       ...(active.goals || []).map(g => "分数：" + U.esc(g)),
-      "支援 1 就能招的人不列进吃饭组合（不用吃饭）。每桌所选主角排第一。",
-      ...((active.pairsDone || []).length ? [`✓ 支援已经够了、不再刷：${active.pairsDone.map(([a, b]) => chLink(a, true) + "–" + chLink(b, true)).join("、")}。`] : []),
-      ...([...(active.maxed || []), ...(active.absent || [])].length ? [`不上桌：${[...(active.maxed || []).map(n => chLink(n) + "（好感满了）"), ...(active.absent || []).map(n => chLink(n) + "（不在）")].join("、")}。`] : []),
+      ...((active.pairsDone || []).length ? [`✓ 支援已达标：${active.pairsDone.map(([a, b]) => chLink(a, true) + "–" + chLink(b, true)).join("、")}。`] : []),
+      ...([...(active.maxed || []), ...(active.absent || [])].length ? [`不上桌：${[...(active.maxed || []).map(n => chLink(n) + "（满好感）"), ...(active.absent || []).map(n => chLink(n) + "（不在）")].join("、")}。`] : []),
     ];
 
-    return `<p class="lede">友好度培养模块：支持在 <b>迪托利希 / 蕾达 / 凯伊 / 赛奥朵拉</b> 四大主角路线间自由切换，实时查看对应主角的待挖角名册、12 道菜三人 perfect 吃饭组合与从目标查菜矩阵。点击任意角色名均可跳转 <a href="#chars" class="ent-link">角色图鉴</a>。</p>
+    return `<p class="lede">按四大主角路线切换查看待挖角名册、12 道菜三人 perfect 吃饭组合与从目标查菜矩阵。</p>
       ${lordTabsHtml}
       <div class="filterbar">
         <input type="search" id="affQuery" data-aff-q placeholder="搜角色、菜名或条件，比如 杰斯塔、哥莱亚斯、蕾达、糖浆炖梨" value="${U.esc(state.affinityQuery || "")}" aria-label="筛选角色或菜品">
-        <label class="showdone" style="margin:0"><input type="checkbox" data-aff-pf${state.affinityOnlyPerfect ? " checked" : ""}> 菜单只看能 perfect 的菜</label>
+        <label class="showdone" style="margin:0"><input type="checkbox" data-aff-pf${state.affinityOnlyPerfect ? " checked" : ""}> 只看 perfect 菜</label>
       </div>
       ${lordsHtml}
       ${rosterHtml}
       <section class="alerts" data-cmt-target="affinity:dishes:${U.esc(activeLord)}" data-cmt-label="友好度 · ${U.esc(activeLord)}线吃饭三人组合">
-        <div class="ct" style="align-items:center"><h2>${U.esc(activeLord)}线 · 每道菜带谁（${summary.perfectCount}/${summary.totalDishes} 道能 perfect，当前显示 ${filteredDishes.length} 道）</h2><span class="r">${cmtBtn(`affinity:dishes:${activeLord}`, `友好度 · ${activeLord}线吃饭三人组合`)}</span></div>
-        <div class="scroll"><table><tr><th>菜</th><th>三人</th><th></th><th class="n">闪光</th><th class="n">分</th><th>涨哪些支援</th></tr>${rows || `<tr><td colspan="6" class="note">没有匹配的菜品或角色</td></tr>`}</table></div>
+        <div class="ct" style="align-items:center"><h2>${U.esc(activeLord)}线 · 每道菜带谁（${summary.perfectCount}/${summary.totalDishes} 道 perfect，显示 ${filteredDishes.length} 道）</h2><span class="r">${cmtBtn(`affinity:dishes:${activeLord}`, `友好度 · ${activeLord}线吃饭三人组合`)}</span></div>
+        <div class="scroll"><table><tr><th>菜</th><th>三人组合</th><th>效果</th><th class="n">闪光</th><th class="n">分</th><th>涨支援</th></tr>${rows || `<tr><td colspan="6" class="note">没有匹配的菜品或角色</td></tr>`}</table></div>
       </section>
-      ${lv2.length ? `<section class="alerts"><h2>${chLink(activeLord, true)}线还要招、支援 2 就能招（${lv2.length}）</h2><p class="txt">${lv2.map(x => chLink(x.target, true)).join("、")}</p></section>` : ""}
+      ${lv2.length ? `<section class="alerts"><h2>${chLink(activeLord, true)}线支援 2 即招（${lv2.length} 人）</h2><p class="txt">${lv2.map(x => chLink(x.target, true)).join("、")}</p></section>` : ""}
       <section class="alerts" data-cmt-target="affinity:targets:${U.esc(activeLord)}" data-cmt-label="友好度 · ${U.esc(activeLord)}线从目标查菜">
-        <div class="ct" style="align-items:center"><h2>${U.esc(activeLord)}线 · 从目标查菜（共 ${matrix.length} 位待刷目标）</h2><span class="r">${cmtBtn(`affinity:targets:${activeLord}`, `友好度 · ${activeLord}线从目标查菜`)}</span></div>
-        <div class="scroll"><table><tr><th>支援</th><th class="n">分</th><th class="n">招募要 / 当前</th><th>perfect 的菜</th><th>只有备选的菜</th></tr>${tgtRows}</table></div>
+        <div class="ct" style="align-items:center"><h2>${U.esc(activeLord)}线 · 从目标查菜（${matrix.length} 位待刷目标）</h2><span class="r">${cmtBtn(`affinity:targets:${activeLord}`, `友好度 · ${activeLord}线从目标查菜`)}</span></div>
+        <div class="scroll"><table><tr><th>支援</th><th class="n">分</th><th class="n">招募要 / 当前</th><th>perfect 的菜</th><th>备选的菜</th></tr>${tgtRows}</table></div>
       </section>
-      <details class="notes"><summary>说明（友好度培养规则与数据来源）</summary><ul>${notes.map(x => `<li>${x}</li>`).join("")}</ul></details>`;
+      <details class="notes"><summary>规则说明与数据来源</summary><ul>${notes.map(x => `<li>${x}</li>`).join("")}</ul></details>`;
   }
 
   root.FE = root.FE || {};

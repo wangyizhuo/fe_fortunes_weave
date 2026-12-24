@@ -221,13 +221,13 @@
       const cntTxt = d.count > 0
         ? `（新增 ${d.count}${d.isTruncated ? "+" : ""} 个版本变化）`
         : "";
-      return `已更新版本：${fromLbl} → ${toLbl}${cntTxt}`;
+      return `${fromLbl} → ${toLbl}${cntTxt}`;
     }
     if (d.status === "content_refreshed") {
-      return `已刷新离线缓存构建：${d.fromRaw} → ${d.toRaw}（版本 ${toLbl}）`;
+      return `缓存构建刷新：${d.fromRaw} → ${d.toRaw}（${toLbl}）`;
     }
     if (d.status === "first_install") {
-      return `离线缓存就绪：当前版本 ${toLbl}${latestTitle ? " · " + latestTitle : ""}`;
+      return `离线缓存就绪：${toLbl}${latestTitle ? " · " + latestTitle : ""}`;
     }
     return `当前已是最新版本 ${toLbl}${latestTitle ? "（" + latestTitle + "）" : ""}`;
   }

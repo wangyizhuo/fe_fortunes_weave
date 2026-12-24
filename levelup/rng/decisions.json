@@ -620,5 +620,11 @@
   "scope": "全部（Lv35→45 上级转职，含迪托利希 Lv36 侍道）",
   "rule": "修复上级职业(Tier-3+)择时只看纯升级成长导致必考上级被拖到窗口末尾（如迪托利希被推迟到 Lv44 考侍道却仅用 0 级、白丢 8 级 HP+2/速+5/技+3/魔防+1 = +47 加权面板与 6 级精通「残心」）的算法缺陷：在 config/route_config.json 新增 advEarlyTimingRule（每提前 1 级计 1.5 分实战时效、0 级使用扣 3.0 分，仅作择时比较绝不写入真实成长分），统一接入 Planner._retime / _pair_polish 与 plan45._build_future_adv（同时透明保留 pureGrowthExam 纯成长晚转对照与 diffBestVsPureGrowth 同乱数对比）；修复后迪托利希主线推荐 Lv36（判 88.94%，估 100% 必过，0 训）早转侍道（同 16 乱数到 Lv45 78 点/249 分、3000G、侍道升级用 6 级，完整保留 Lv35 24 分神级），并在 #plan Lv36 步骤与 #l45 显式高亮提示。",
   "where": "planner.compute_adv_timing_bonus; planner._retime; plan45._build_future_adv"
+ },
+ {
+  "date": "2026-12-24",
+  "scope": "全部（单一数据源统一 + 迪托利希 Lv36 侍道纳入主路线表格 + 全站文案对抗审阅精简）",
+  "rule": "① 根治 #plan 主路线表格与 #l45 上级路线数据源割裂（Split-Brain）：将 run_plans.make_planner(name, target) 确立为全站唯一权威规划器入口，统一纳入窗口抵达 Lv35+ 且迪线第 1 部可转的 requiredAdv（active_required_adv），消除 plan45 / service / make_detail / make_sheet / make_options / make_choices / export_data 各自硬编码 EXAM_OPTIONS 与 REQUIRED 的双轨逻辑，并在 checks.py D7 中强守卫 make_planner、route.json(#plan) 与 plan45.json(#l45) 全部直接产出迪托利希 Lv36 考试 侍道（同 8 乱数 Lv30→37、128 分、3000G、0 训，对比原 0 考 Lv30→38 139 分：levelDiff=-1、HP-1 速-1 防-1 魅-1 / -4 点 / -11 分、+3000G，提前吃到侍道面板与精通）；② 经两轮对抗审阅（Subagent Adversarial Review）全面精简 #next 与全站 7 大模块文案：统一「换职（已有职业自由切）」与「考试（消耗手形与乱数）」术语、消除 #next「立刻要做」与「下次行动」双列重复、为负分必须换职（如努蒂奴 Lv18 飞鸵兵→重装步兵 -1 分）直接显式标出「均衡补技」等原因、统一离线更新按钮与安全盘标签并移除硬编码过时日期/内部路径。",
+  "where": "levelup/rng/run_plans.py#make_planner; levelup/rng/run_plans.py#active_required_adv; levelup/rng/checks.py#d_local_structured_and_adv_roles"
  }
 ]

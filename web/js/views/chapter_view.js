@@ -69,7 +69,7 @@
     const PL = root.FE.placeLinksLogic;
     const lp = txt => (PL && plReg ? PL.linkifyPlacesInText(plReg, txt, { scope: "chapter" }) : U.esc(txt));
     if (!nd) {
-      return `<div class="exp-detail empty">👆 点击章节路线图上的任意编号节点（或下方文字版任意地点缩略图/「📍 定位」按钮），即可查看该地点的行动清单、时机窗口、最近驿站与 <code>fireemblem.top</code> 交互地图深链。</div>`;
+      return `<div class="exp-detail empty">👆 点图上编号节点或下方「📍 定位」查看清单、时机与外图深链。</div>`;
     }
     const actionsHtml = (nd.actions || []).length
       ? `<ul class="chp-act-list">${nd.actions.map(a => `<li>${lp(a)}</li>`).join("")}</ul>`
@@ -193,7 +193,7 @@
 
     return `<section class="card chp-filter-card" id="sec-chapter-filters">
       <div class="ch"><div class="ct">
-        <h3>🎛 统一筛选控制（逐阶段图文 &amp; 全章互动大图实时同步）</h3>
+        <h3>🎛 筛选控制（图文与大图同步）</h3>
         <span class="r">
           <span class="cat-pill">命中 ${filteredTrips.length}/${trips.length} 阶段 · ${filteredNodes.length}/${allNodes.length} 点</span>
           ${hasFilter ? `<button type="button" class="btn ghost" data-chp-trip="all">重置全部</button>` : ""}
@@ -423,8 +423,7 @@
 
     return `<div class="chp-turn-tbl-wrap" id="sec-chp-turn-table">
       <div class="chp-turn-tbl-hd">
-        <b>⏱ 计划日数与 ${tbl.totalTurns}T 分阶段 T 数缩略总表（1 天 = 4T）</b>
-        <span class="hint">前 ${tbl.actionTripCount} 趟主线/支线实操 <b>${tbl.actionTurns}T</b>（约 ${(tbl.actionTurns / 4).toFixed(1)} 天）＋ 决战前缓冲 <b>${tbl.bufferTurns}T</b>（约 ${(tbl.bufferTurns / 4).toFixed(1)} 天）＝ <b>${tbl.allocatedTurns}T</b></span>
+        <b>⏱ 分阶段 T 数总表（1 天 = 4T）</b>
       </div>
       <div class="scroll">
         <table class="exp-tbl chp-turn-tbl" id="chpTurnSummaryTable">
@@ -600,14 +599,14 @@
         </td>
         <td style="white-space:nowrap">
           <button type="button" class="btn ghost" data-chp-focus="${U.esc(nd.id)}">定位</button>
-          ${nd.feMapUrl ? `<a class="btn ghost" href="${U.esc(nd.feMapUrl)}" target="_blank" rel="noopener">fireemblem.top↗</a>` : ""}
+          ${nd.feMapUrl ? `<a class="btn ghost" href="${U.esc(nd.feMapUrl)}" target="_blank" rel="noopener">外图↗</a>` : ""}
         </td>
       </tr>`;
     }).join("");
 
     return `<section class="card chp-map-card" id="sec-chapter-map" style="margin-top:12px">
       <div class="ch"><div class="ct">
-        <h3>🗺 全章互动大地图 · ${U.esc(cp.title)}（${filteredNodes.length}/${allNodes.length} 处关键点 · 自由缩放与拖拽）</h3>
+        <h3>🗺 全章互动大图（${filteredNodes.length}/${allNodes.length} 点）</h3>
         <span class="r">
           <button type="button" class="btn" data-chp-export-html>📄 导出离线章节地图 HTML</button>
         </span>
@@ -630,7 +629,7 @@
             </span>
           </div>
           <div class="chp-map-tip-strip">
-            <span>💡 <b>全局互动地图</b>：上方各阶段卡片已自带「本阶段路线图 → 文字」，这里用于自由缩放、对比跨趟动线，以及点击任意描述地点后的全图打点定位。</span>
+            <span>💡 可缩放拖拽对比跨趟动线；点文字内任意地名会在此打点定位。</span>
           </div>
           <div class="exp-canvas-wrap chp-canvas-wrap" id="chCanvasWrap">
             <svg id="chMapSvg" class="exp-svg" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid meet" data-map-w="${mapW}" data-map-h="${mapH}">
@@ -651,7 +650,7 @@
         </div>
 
         <details class="more" style="margin-top:10px"${state.chapterMode === "map" ? " open" : ""}>
-          <summary>展开按顺序排列的 ${filteredNodes.length} 个章节地图节点速查表（含本地缩略图 · 点击即可地图定位 / 勾选）</summary>
+          <summary>展开节点速查表（${filteredNodes.length} 点）</summary>
           <div class="scroll" style="margin-top:8px">
             <table class="exp-tbl chp-tbl">
               <thead><tr><th>步</th><th>类型</th><th>地点与本地缩略图</th><th>行动摘要</th><th>进度</th><th>定位</th></tr></thead>
@@ -691,7 +690,7 @@
       ? `<div class="chp-lv-box">
           <div class="chp-lv-head">
             <b>📈 ${U.esc(milestones[0])}</b>
-            <a class="btn ghost" href="#next">核对全员下一步转职 →</a>
+            <a class="btn ghost" href="#next">核对下一步换职 / 考试 →</a>
           </div>
           <div class="chp-lv-chips">
             ${milestones.slice(1).map(m => `<span class="chp-lv-chip">${U.esc(m)}</span>`).join("")}
@@ -751,8 +750,8 @@
                   ${nd && nd.kind ? `<span class="cat-pill">${U.esc(nd.kind)}</span>` : ""}
                   ${done ? `<span class="tag ok">已清</span>` : ""}
                   <span class="chp-tstep-acts">
-                    <button type="button" class="exp-place-btn" data-chp-jump="${U.esc(st.nodeId)}">📍 本站定位</button>
-                    ${st.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(st.feMapUrl)}" target="_blank" rel="noopener">fireemblem.top↗</a>` : ""}
+                    <button type="button" class="exp-place-btn" data-chp-jump="${U.esc(st.nodeId)}">📍 定位</button>
+                    ${st.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(st.feMapUrl)}" target="_blank" rel="noopener" title="在 fireemblem.top 打开">外图↗</a>` : ""}
                   </span>
                 </div>
                 <div class="chp-tstep-desc">${lp(st.action)}</div>
@@ -762,12 +761,15 @@
 
           const rewardsHtml = (tr.rewards || []).length
             ? `<div class="chp-tc-rewards">
-                <span class="chp-tc-rlbl">🏆 本趟收获</span>
+                <span class="chp-tc-rlbl">🏆 收获</span>
                 ${tr.rewards.map(r => `<span class="chp-rchip">${lp(r)}</span>`).join("")}
               </div>`
             : "";
 
           const tipHtml = tr.tip ? `<div class="chp-tc-tip">💡 ${lp(tr.tip)}</div>` : "";
+          const tripDatePill = tr.departDate || tr.returnByDate
+            ? `🗓 ${U.esc(tr.departDate || "—")} → ${U.esc(tr.returnByDate || "—")}`
+            : `🗓 ${U.esc(tr.window)}`;
 
           return `<article class="chp-trip-card${prog.isAllDone ? " is-all-done" : ""}" id="chp-trip-${U.esc(tr.id)}" style="--trip-c:${U.esc(tr.color)}">
             <header class="chp-tc-head">
@@ -777,10 +779,8 @@
                 <h4>${lp(tr.title)}</h4>
               </div>
               <div class="chp-tc-meta">
-                <span class="cat-pill">📊 累计 ${tRow.cumTurns}/${tbl.totalTurns}T（余 ${tRow.remTurns}T）</span>
-                <span class="cat-pill">🗓 ${U.esc(tr.window)}</span>
-                ${tr.departDate ? `<span class="cat-pill">🚀 出发 ${U.esc(tr.departDate)}</span>` : ""}
-                ${tr.returnByDate ? `<span class="cat-pill">🏠 回城 ${U.esc(tr.returnByDate)}</span>` : ""}
+                <span class="cat-pill">累计 ${tRow.cumTurns}/${tbl.totalTurns}T（余 ${tRow.remTurns}T）</span>
+                <span class="cat-pill">${tripDatePill}</span>
                 ${tr.weeklyCycleTag ? `<span class="cat-pill">${U.esc(tr.weeklyCycleTag)}</span>` : ""}
                 ${tr.estLevels ? `<span class="cat-pill">✨ ${U.esc(tr.estLevels)}</span>` : ""}
                 <span class="cat-pill${prog.isAllDone ? " chp-pill-ok" : ""}">进度 ${prog.done}/${prog.total}</span>
@@ -795,7 +795,7 @@
               </div>
               ${prepHtml}
               <div class="chp-tc-block">
-                <div class="chp-tc-blbl">🧭 本阶段实操文字步骤（含每步 T 数）</div>
+                <div class="chp-tc-blbl">🧭 实操步骤（含每步 T 数）</div>
                 <ol class="chp-step-chain">${stepsHtml}</ol>
               </div>
               ${rewardsHtml}
@@ -807,15 +807,15 @@
 
     return `<section class="card chp-itin-card" id="sec-chp-itinerary">
       <div class="ch"><div class="ct">
-        <h3>🧭 一、分趟次实操路线规划（逐阶段「路线图 → 文字」· 共 ${U.esc(tbl.totalTurns)}T）</h3>
-        <span class="r"><span class="hint">前 ${tbl.actionTripCount} 趟实操 <b>${tbl.actionTurns}T</b> · 缓冲 <b>${tbl.bufferTurns}T</b></span></span>
+        <h3>🧭 一、分趟次实操路线规划（共 ${U.esc(tbl.totalTurns)}T）</h3>
+        <span class="r"><span class="hint">前 ${tbl.actionTripCount} 趟 <b>${tbl.actionTurns}T</b> · 缓冲 <b>${tbl.bufferTurns}T</b></span></span>
       </div></div>
       <div class="sec">
         ${renderTurnSummaryTable(cp, state, doneMap, nodesById, tbl)}
         <div class="chp-budget-box">
           <div class="chp-budget-hd">
-            <b>📊 ${U.esc(tbl.totalTurns)}T 全程占比进度条</b>
-            <span class="hint">点色块聚焦全章大图，点下方图例直达对应阶段图文卡片</span>
+            <b>📊 ${U.esc(tbl.totalTurns)}T 全程占比</b>
+            <span class="hint">点色块聚焦大图，点图例直达阶段卡片</span>
           </div>
           <div class="chp-bbar" role="img" aria-label="${U.esc(tbl.totalTurns)} 回合分趟预算条">${budgetSegmentsHtml}</div>
           <div class="chp-bleg">${budgetLegendHtml}</div>
@@ -852,7 +852,7 @@
     const curCal = allCal.filter(c => c.markLevel !== "preview");
     const preCal = allCal.filter(c => c.markLevel === "preview");
 
-    // 可视化 9 月 & 本章关键日期横向速览条
+    // 可视化本章关键日期横向速览条
     const calStripHtml = curCal.length
       ? `<div class="chp-cal-strip">
           ${curCal.map(item => {
@@ -889,8 +889,8 @@
             <div>
               <div>${lp(item.where || "")}</div>
               <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
-                ${item.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(item.nodeId)}">📍 地图定位</button>` : ""}
-                ${item.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(item.feMapUrl)}" target="_blank" rel="noopener">fireemblem.top↗</a>` : ""}
+                ${item.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(item.nodeId)}">📍 定位</button>` : ""}
+                ${item.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(item.feMapUrl)}" target="_blank" rel="noopener" title="在 fireemblem.top 打开">外图↗</a>` : ""}
               </div>
             </div>
           </div>
@@ -908,7 +908,7 @@
       return `<tr class="${isOneDay ? "exp-gap-p0" : ""}${done ? " vis" : ""}${p.skippedByChoice ? " is-skipped" : ""}">
         <td style="white-space:nowrap">
           <label class="chk"><input type="checkbox" data-chp-done="para:${U.esc(p.id)}" data-chp-default="${p.defaultDone ? "1" : "0"}"${done ? " checked" : ""}> <b>${U.esc(p.code)} 《${U.esc(p.title)}》</b></label>
-          <div class="hint">${U.esc(p.owner)} · ${U.esc(p.chapter)}${p.skippedByChoice ? ` · <span class="tag opt">⏭ 按选择跳过（迪哥线不打）</span>` : ""}</div>
+          <div class="hint">${U.esc(p.owner)} · ${U.esc(p.chapter)}${p.skippedByChoice ? ` · <span class="tag opt">⏭ 按选择跳过</span>` : ""}</div>
         </td>
         <td>
           <div><b>${U.esc(p.acceptWindow)}</b></div>
@@ -922,8 +922,8 @@
               <div>接取：${lp(p.npcAndPlace)}</div>
               <div>战斗：<b>${lp(p.battlePlace)}</b></div>
               <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
-                ${p.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(p.nodeId)}">📍 地图</button>` : ""}
-                ${p.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(p.feMapUrl)}" target="_blank" rel="noopener">fireemblem.top↗</a>` : ""}
+                ${p.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(p.nodeId)}">📍 定位</button>` : ""}
+                ${p.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(p.feMapUrl)}" target="_blank" rel="noopener" title="在 fireemblem.top 打开">外图↗</a>` : ""}
               </div>
               ${p.feNote ? `<div class="hint">${lp(p.feNote)}</div>` : ""}
             </div>
@@ -980,8 +980,8 @@
           <td style="white-space:nowrap">
             <div style="display:flex;align-items:center;gap:4px">
               ${nodeThumb(r.nodeId)}
-              ${r.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(r.nodeId)}">📍 地图</button>` : ""}
-              ${r.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(r.feMapUrl)}" target="_blank" rel="noopener">外图↗</a>` : ""}
+              ${r.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(r.nodeId)}">📍 定位</button>` : ""}
+              ${r.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(r.feMapUrl)}" target="_blank" rel="noopener" title="在 fireemblem.top 打开">外图↗</a>` : ""}
             </div>
           </td>
         </tr>`;
@@ -1010,8 +1010,8 @@
               <div>接取：${lp(q.acceptAt)}</div>
               <div>目的地：<b>${lp(q.place)}</b></div>
               <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
-                ${q.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(q.nodeId)}">📍 地图定位</button>` : ""}
-                ${q.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(q.feMapUrl)}" target="_blank" rel="noopener">fireemblem.top↗</a>` : ""}
+                ${q.nodeId ? `<button type="button" class="exp-place-btn" data-chp-jump="${U.esc(q.nodeId)}">📍 定位</button>` : ""}
+                ${q.feMapUrl ? `<a class="exp-ext-mini" href="${U.esc(q.feMapUrl)}" target="_blank" rel="noopener" title="在 fireemblem.top 打开">外图↗</a>` : ""}
               </div>
             </div>
           </div>
@@ -1022,7 +1022,7 @@
 
     const barterBarHtml = (cp.readyBarterNow || []).length
       ? `<div class="exp-ready-bar" style="margin-bottom:10px">
-          <span class="exp-ready-tag">✅ 库存已齐 · 本章立换范达尔商会道具（实时联动探索库存）</span>
+          <span class="exp-ready-tag">✅ 库存已齐 · 立换范达尔商会道具</span>
           <div class="exp-ready-list">${cp.readyBarterNow.map(b =>
             `<span class="exp-ready-item"><span class="exp-tier t-${U.esc(b.priority)}">${U.esc(b.priority)}</span> ${b.weaponTier ? `<span class="ctier ctier-${U.esc(b.weaponTier)}">${U.esc(b.weaponTier)}</span> ` : ""}<b>${U.esc(b.item)}</b>（${U.esc(b.costText)}）@ ${lp(b.place)}</span>`
           ).join("")}</div>
@@ -1069,7 +1069,7 @@
       }).join("");
       return `<section class="card" id="sec-chp-weekly" style="margin-top:12px">
         <div class="ch"><div class="ct">
-          <h3>📆 1.5、每周半价训练 &amp; 周日出发→13天周六回城排期（共 ${summary.total} 周 · 已清 ${summary.done}/${summary.total}）</h3>
+          <h3>📆 二、每周半价与出城排期（${summary.done}/${summary.total} 周）</h3>
           <span class="r"><span class="hint">周日 06:00 刷新｜周六/日半价训练｜周日半价吃饭</span></span>
         </div></div>
         <div class="sec">
@@ -1091,19 +1091,19 @@
 
       <section class="card" id="sec-chp-calendar" style="margin-top:12px">
         <div class="ch"><div class="ct">
-          <h3>📅 二、9 月外传死线与日历必标时间轴（${U.esc(cp.dateRange)}）</h3>
+          <h3>📅 三、本章死线与日历必标时间轴（${U.esc(cp.dateRange)}）</h3>
           <span class="r"><span class="hint">标红日期务必提前在游戏内日历打标记</span></span>
         </div></div>
         <div class="sec">
           ${calStripHtml}
           <div class="scroll"><table class="exp-tbl chp-tbl">
-            <thead><tr><th>关键日期与标记级别</th><th>必做事项与防坑说明</th><th>地点与本地缩略图</th></tr></thead>
+            <thead><tr><th>关键日期与级别</th><th>事项与要点</th><th>地点</th></tr></thead>
             <tbody>${renderCalRows(curCal)}</tbody>
           </table></div>
           ${preCal.length ? `<details class="more" style="margin-top:10px">
-            <summary>展开下章（第 10~11 章）${preCal.length} 条提前标记日历预告</summary>
+            <summary>展开后续章节 ${preCal.length} 条日历预告</summary>
             <div class="scroll" style="margin-top:8px"><table class="exp-tbl chp-tbl">
-              <thead><tr><th>关键日期与标记级别</th><th>必做事项与防坑说明</th><th>地点与本地缩略图</th></tr></thead>
+              <thead><tr><th>关键日期与级别</th><th>事项与要点</th><th>地点</th></tr></thead>
               <tbody>${renderCalRows(preCal)}</tbody>
             </table></div>
           </details>` : ""}
@@ -1112,18 +1112,18 @@
 
       <section class="card" id="sec-chp-paralogues" style="margin-top:12px">
         <div class="ch"><div class="ct">
-          <h3>⚔️ 三、外传全规划（本章 ${curParas.length} 场${upParas.length ? ` + 后续 ${upParas.length} 场提前预警` : ""}）</h3>
-          <span class="r"><span class="hint">优先对齐限时窗口，解锁招募与后续羁绊</span></span>
+          <h3>⚔️ 四、外传规划（本章 ${curParas.length} 场${upParas.length ? ` + 后续 ${upParas.length} 场预告` : ""}）</h3>
+          <span class="r"><span class="hint">对齐限时窗口，解锁招募与羁绊</span></span>
         </div></div>
         <div class="sec">
           <div class="scroll"><table class="exp-tbl chp-tbl">
-            <thead><tr><th>外传与主角</th><th>接受窗口与日历标记</th><th>接取与战斗地（含缩略图）</th><th>报酬、解锁与策略</th></tr></thead>
+            <thead><tr><th>外传与主角</th><th>接受窗口与日历标记</th><th>接取与战斗地</th><th>报酬、解锁与策略</th></tr></thead>
             <tbody>${renderParaRows(curParas)}</tbody>
           </table></div>
           ${upParas.length ? `<details class="more" style="margin-top:10px">
-            <summary>展开后续章节 ${upParas.length} 场外传提前标记日历（${U.esc(upPreviewText)}）</summary>
+            <summary>展开后续章节 ${upParas.length} 场外传日历预告（${U.esc(upPreviewText)}）</summary>
             <div class="scroll" style="margin-top:8px"><table class="exp-tbl chp-tbl">
-              <thead><tr><th>外传与主角</th><th>接受窗口与日历标记</th><th>接取与战斗地（含缩略图）</th><th>报酬、解锁与策略</th></tr></thead>
+              <thead><tr><th>外传与主角</th><th>接受窗口与日历标记</th><th>接取与战斗地</th><th>报酬、解锁与策略</th></tr></thead>
               <tbody>${renderParaRows(upParas)}</tbody>
             </table></div>
           </details>` : ""}
@@ -1132,28 +1132,28 @@
 
       <section class="card" id="sec-chp-recruits" style="margin-top:12px">
         <div class="ch"><div class="ct">
-          <h3>🤝 四、本章招募规划（实时同步名声 ${U.esc(curRenownLabel || "?")} 与已刷支援记录）</h3>
+          <h3>🤝 五、本章招募规划（名声 ${U.esc(curRenownLabel || "?")}）</h3>
           <span class="r">
             ${supReqList.length ? `<span class="tag ok">✓ 亲密度已达标 ${supMetCount}/${supReqList.length} 人</span>` : ""}
-            <a class="btn ghost" href="#meal">去吃饭规划刷支援 →</a>
+            <a class="btn ghost" href="#meal">吃饭刷支援 →</a>
           </span>
         </div></div>
         <div class="sec">
-          ${renderRecGroup("✅ 现在就能立刻挖角（名声与支援均已达标）", "ok", recGroups.now)}
+          ${renderRecGroup("✅ 立刻可挖（名声与支援均达标）", "ok", recGroups.now)}
           ${renderRecGroup(`⏳ 名声已够 ${curRenownLabel} · 补支援 / 外传 / 道具即挖`, "soon", recGroups.prep)}
-          ${renderRecGroup("🌱 后续章节 / 第 2 部提前铺路", "muted", recGroups.future)}
+          ${renderRecGroup("🌱 后续章节 / 第 2 部铺路", "muted", recGroups.future)}
         </div>
       </section>
 
       <section class="card" id="sec-chp-quests" style="margin-top:12px">
         <div class="ch"><div class="ct">
-          <h3>📜 五、本章支线、名声挑战状与立换装备</h3>
-          <span class="r"><a class="btn ghost" href="#explore">去全图素材与商会 →</a></span>
+          <h3>📜 六、本章支线、名声挑战状与立换装备</h3>
+          <span class="r"><a class="btn ghost" href="#explore">全图素材与商会 →</a></span>
         </div></div>
         <div class="sec">
           ${barterBarHtml}
           <div class="scroll"><table class="exp-tbl chp-tbl">
-            <thead><tr><th>任务 / 挑战状与期限</th><th>接取与目的地（含缩略图）</th><th>报酬与说明</th></tr></thead>
+            <thead><tr><th>任务与期限</th><th>接取与目的地</th><th>报酬与说明</th></tr></thead>
             <tbody>${questRows}</tbody>
           </table></div>
         </div>
@@ -1161,16 +1161,16 @@
 
       <section class="card" id="sec-chp-prep" style="margin-top:12px">
         <div class="ch"><div class="ct">
-          <h3>🛡 六、${U.esc(cp.freeTurns)} 回合每周例行 &amp; 主线终战备战（${lp(boss.battleName || "")}）</h3>
-          <span class="r"><a class="btn pri" href="#next">核对全员下一步转职 →</a></span>
+          <h3>🛡 七、每周例行 &amp; 主线终战备战（${lp(boss.battleName || "")}）</h3>
+          <span class="r"><a class="btn pri" href="#next">核对下一步 →</a></span>
         </div></div>
         <div class="sec chp-prep-grid">
           <div class="chp-prep-box">
-            <h4>📆 每周固定例行节奏</h4>
+            <h4>📆 每周例行</h4>
             <ul class="chp-act-list">${routineHtml}</ul>
           </div>
           <div class="chp-prep-box">
-            <h4>⚔️ 主线终战要点（出击上限 ${U.esc(boss.deployLimit || cp.deployLimit || 7)} 人）</h4>
+            <h4>⚔️ 终战要点（出击上限 ${U.esc(boss.deployLimit || cp.deployLimit || 7)} 人）</h4>
             <ul class="chp-act-list">${bossTipsHtml}</ul>
           </div>
         </div>
@@ -1224,16 +1224,16 @@
       <div class="chp-alert sev-${U.esc(a.severity || "soon")}">
         <div class="chp-alert-hd">
           <b>${lp(a.title)}</b>
-          ${a.nodeId ? `<button type="button" class="btn ghost" data-chp-jump="${U.esc(a.nodeId)}">📍 在地图查看</button>` : ""}
+          ${a.nodeId ? `<button type="button" class="btn ghost" data-chp-jump="${U.esc(a.nodeId)}">📍 定位</button>` : ""}
         </div>
         <p>${lp(a.body)}</p>
       </div>
     `).join("");
 
     const modeTabs = [
-      { id: "both", label: "⚡ 逐阶段图文一体（图→文）" },
-      { id: "map", label: "🗺 仅看全章互动大图" },
-      { id: "text", label: "📝 仅看纯文字清单" },
+      { id: "both", label: "⚡ 逐阶段图文（图→文）" },
+      { id: "map", label: "🗺 仅全章大图" },
+      { id: "text", label: "📝 仅文字清单" },
     ].map(m => `<button type="button" class="pill${mode === m.id ? " on" : ""}" data-chp-mode="${m.id}" aria-pressed="${mode === m.id ? "true" : "false"}">${U.esc(m.label)}</button>`).join("");
 
     const jumpLinks = [];
@@ -1244,7 +1244,7 @@
       }
       if (cp.weeklySchedule && (cp.weeklySchedule.cycles || []).length) jumpLinks.push({ id: "sec-chp-weekly", label: "📆 半价排期" });
       jumpLinks.push(
-        { id: "sec-chp-calendar", label: "📅 9月日历" },
+        { id: "sec-chp-calendar", label: "📅 本章日历" },
         { id: "sec-chp-paralogues", label: "⚔️ 外传" },
         { id: "sec-chp-recruits", label: "🤝 招募" },
         { id: "sec-chp-quests", label: "📜 支线" },

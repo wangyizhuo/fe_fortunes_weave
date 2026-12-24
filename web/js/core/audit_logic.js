@@ -662,11 +662,6 @@
     const anyFloors = (ch.floorRescues || []).slice(0, 3);
 
     const actionBullets = [];
-    if (pivotClasses.length) {
-      actionBullets.push(
-        `推荐职业方向：${pivotClasses.slice(0, 3).map(p => `${p.cls}${p.reasons.length ? `（${p.reasons.join("，")}）` : ""}`).join("、")}。`
-      );
-    }
     if (coreFloors.length) {
       const f0 = coreFloors[0];
       actionBullets.push(
