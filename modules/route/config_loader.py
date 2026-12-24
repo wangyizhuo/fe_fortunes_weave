@@ -26,6 +26,7 @@ class RouteConfig:
     min_exam_gain: float
     p2_skip_below: int
     dynamic_str_weight_rule: dict[str, Any]
+    adv_early_timing_rule: dict[str, Any]
     order: list[str]
     p0: set[str]
     p2: set[str]
@@ -137,6 +138,18 @@ def load_route_config(path: str | Path = DEFAULT_ROUTE_CONFIG) -> RouteConfig:
                     "remainders": [7, 8, 9],
                     "lookaheadLevels": 5,
                     "forcedWeight": 5,
+                },
+            )
+        ),
+        adv_early_timing_rule=dict(
+            raw.get(
+                "advEarlyTimingRule",
+                {
+                    "enabled": True,
+                    "minTierRank": 3,
+                    "ptsPerEarlyLevel": 1.5,
+                    "minAdvUsedLevels": 1,
+                    "zeroUsePenalty": 3.0,
                 },
             )
         ),

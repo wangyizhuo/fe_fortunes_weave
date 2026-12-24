@@ -151,6 +151,40 @@ def compute_dynamic_str_weight(
     }
 
 
+DEFAULT_ADV_EARLY_TIMING_RULE = {
+    "enabled": True,
+    "minTierRank": 3,
+    "ptsPerEarlyLevel": 1.5,
+    "minAdvUsedLevels": 1,
+    "zeroUsePenalty": 3.0,
+}
+
+
+def compute_adv_timing_bonus(
+    exam_lv: int,
+    target_lv: int,
+    adv_used_levels: int,
+    rule: dict | None = None,
+) -> float:
+    """上级(Tier-3+)早转实战时效加分（2026-12-24 Yizhuo，纯函数，仅用于择时/比较，绝不计入真实成长分）。
+
+    - 每比终点 target_lv 提前 1 级进入上级职业，计 ptsPerEarlyLevel 分（反映上级面板跳升、固有特技与实战周期价值）；
+    - 若整个规划窗口内该上级职业升级使用级数 < minAdvUsedLevels（例如拖到 Lv44 考完即切回旧职，0 级使用），
+      施加 zeroUsePenalty 扣分，避免算法为省几分纯成长把必考上级推迟到窗口末尾吃 0 级实战与 0 精通。
+    """
+    cfg = DEFAULT_ADV_EARLY_TIMING_RULE if rule is None else rule
+    if not cfg or not cfg.get("enabled", True):
+        return 0.0
+    pts_per_lv = float(cfg.get("ptsPerEarlyLevel", 1.5))
+    min_used = int(cfg.get("minAdvUsedLevels", 1))
+    zero_pen = float(cfg.get("zeroUsePenalty", 3.0))
+    rem = max(0, int(target_lv) - int(exam_lv))
+    bonus = pts_per_lv * rem
+    if int(adv_used_levels) < min_used:
+        bonus -= zero_pen
+    return round(bonus, 6)
+
+
 def score(gains, weights):
     return sum(g * w for g, w in zip(gains, weights))
 
@@ -214,6 +248,7 @@ class Planner:
         self.str_start = self.stats[1] if self.stats else None
         self.require_mid = False    # 路线里至少要考进一个新的中级职业（Yizhuo 11-06）
         self.dynamic_str_rule = dict(DEFAULT_DYNAMIC_STR_WEIGHT_RULE)
+        self.adv_early_timing_rule = dict(DEFAULT_ADV_EARLY_TIMING_RULE)
 
     @property
     def keep_classes(self):
@@ -1095,6 +1130,24 @@ class Planner:
         gpp = getattr(self, "gold_per_pt", 62.5)
         return total + self.floor_value(acts) - gold_cost(gold, gpp) - self.train_ranks(acts) * self.TRAIN_PTS_PER_RANK
 
+    def adv_timing_bonus(self, acts):
+        """整条路线中全部上级(Tier-3+)考试的早转实战时效加分总和（无上级考试时恒为 0.0，绝不计入 pl.total）。"""
+        cfg = getattr(self, "adv_early_timing_rule", None)
+        if not cfg or not cfg.get("enabled", True):
+            return 0.0
+        min_rank = int(cfg.get("minTierRank", 3))
+        bonus = 0.0
+        done = 0
+        for st, (a, c) in enumerate(acts):
+            if a == "升级":
+                done += 1
+                continue
+            if c and c != "跳过" and _TIER_RANK.get(_TIER.get(c, ""), 0) >= min_rank:
+                exam_lv = self.level + done
+                used_lvs = sum(1 for a2, c2 in acts[st + 1:] if a2 == "升级" and c2 == c)
+                bonus += compute_adv_timing_bonus(exam_lv, self.target_level, used_lvs, cfg)
+        return round(bonus, 6)
+
     def rule_plan(self):
         with timing.timed(f"规划 {self.name}"):
             return self._rule_plan_timed()
@@ -1227,11 +1280,13 @@ class Planner:
             return pl
         self._polishing = True
         sv_at, sv_win = getattr(self, "exam_at", None), getattr(self, "window", None)
+        sv_ns = set(getattr(self, "no_skip_seeds", ()) or ())
+        ac = getattr(self, "adv_cap", None)
         try:
             def own(x):
                 self.window = len(x.raw_actions)
                 r = self.window_value(x.targets, self.window)
-                return r[3] if r else float("-inf")
+                return (r[3] + self.adv_timing_bonus(r[0])) if r else float("-inf")
             req = list(dict.fromkeys(self.required))
             S = len(pl.raw_actions)
             # 预筛候选：若某职业在窗口内所有可能等级下都无法通过任何一颗乱数，必不可能满足 must=tuple(tg)
@@ -1248,11 +1303,14 @@ class Planner:
             for k in (1, 2):
                 for combo in itertools.combinations(cands, k):
                     pool = req + list(combo)
+                    if ac is not None and sum(_TIER_RANK.get(_TIER.get(cx, ""), 0) >= 3 for cx in pool) > ac:
+                        continue
                     orders = list(itertools.permutations(pool)) if len(pool) <= 3 else [req + list(o) for o in itertools.permutations(combo)]
                     for order in orders:
                         tg = list(order)
                         q = self.window_value(tg, S, must=tuple(tg))   # 必须真的考进组合里的职业
-                        if q is None or q[3] <= mine + self.PAIR_TOL + 1e-9:
+                        q_obj = (q[3] + self.adv_timing_bonus(q[0])) if q is not None else float("-inf")
+                        if q is None or q_obj <= mine + self.PAIR_TOL + 1e-9:
                             continue
                         self.exam_at = None
                         x = self._rule_plan(fixed=tg, mid=getattr(self, "mid_trained", None))
@@ -1266,13 +1324,13 @@ class Planner:
                                 and (("升级", c) in x.raw_actions or c in x_lifted)
                                 for a, c in x.raw_actions):
                             continue
-                        v = self.plan_net(x.raw_actions, x.total, x.gold)
+                        v = self.plan_net(x.raw_actions, x.total, x.gold) + self.adv_timing_bonus(x.raw_actions)
                         if v > (best[0] if best else mine + self.PAIR_TOL) + 1e-9:
-                            best = (v, x, dict(self.exam_at or {}))
+                            best = (v, x, dict(self.exam_at or {}), set(getattr(self, "no_skip_seeds", ()) or ()))
             if best is None:
-                self.exam_at, self.window = sv_at, sv_win
+                self.exam_at, self.window, self.no_skip_seeds = sv_at, sv_win, sv_ns
                 return pl
-            self.exam_at = best[2]
+            self.exam_at, self.no_skip_seeds = best[2], best[3]
             return best[1]
         finally:
             self._polishing = False
@@ -1300,17 +1358,64 @@ class Planner:
         return n
 
     def _retime(self, targets, cur, run, net, got):
-        """11-17（审查）：考试用哪个种子考也要挑。
-        ① 每个要考的职业，试着换到窗口里别的能过的种子考，同样多的乱数下分更高就换（努蒂奴土匪别吃掉好种子）；
+        """11-17（审查）+ 12-24（上级早转择时）：考试用哪个种子考也要挑。
+        ① 初/中级职业：试着换到窗口里别的能过的种子考，同样多的乱数下纯净值更高就换（努蒂奴土匪别吃掉好种子）；
+           上级(Tier-3+)职业：按「真实净值 + adv_timing_bonus」在全部可行步（含不触发多余跳过的同终级变体）里择优，
+           避免为省几分纯成长把必考上级拖到窗口末尾（如 Lv44 考侍道却仅用 0 级、白丢 8 级上级战力与精通）；
         ② 考试和跳过挨着时，让跳过用判定值高的那个种子（更稳考不过，不会多拿职业），考试用低的（更稳考过），分不变才换（艾丝 Lv30）。"""
         if cur is None:
             return cur
         base_t = set(self.required)
         ov_cls = set((getattr(self, "exam_at_override", None) or {}).keys())
+        adv_cfg = getattr(self, "adv_early_timing_rule", None) or {}
+        adv_enabled = bool(adv_cfg.get("enabled", True))
+        adv_min_rank = int(adv_cfg.get("minTierRank", 3))
+        is_adv_cls = lambda x: adv_enabled and _TIER_RANK.get(_TIER.get(x, ""), 0) >= adv_min_rank
+        obj = lambda r: (net(r) + self.adv_timing_bonus(r[0])) if r is not None else float("-inf")
         for c in list(targets):
             if c in ov_cls:
                 continue
             n = len(cur[0])
+            if is_adv_cls(c):
+                cur_obj = obj(cur)
+                cur_lvs = sum(a == "升级" for a, _ in cur[0])
+                nk0 = set(getattr(self, "no_skip_seeds", ()) or ())
+                sv_at = self.exam_at
+                best_pick = None  # (key_tuple, score, trial, nk, r)
+                for st in range(n):
+                    if st < len(cur[0]) and cur[0][st][0] == "考试" and cur[0][st][1] not in ("跳过", c):
+                        continue
+                    trial = {k: v for k, v in (sv_at or {}).items() if v != c}
+                    trial[st] = c
+                    self.exam_at = trial
+                    self.no_skip_seeds = nk0
+                    r_raw = run(targets)
+                    cands_r = [(nk0, r_raw)]
+                    if r_raw is not None and (r_raw[3] > cur[3] or sum(a == "升级" for a, _ in r_raw[0]) < cur_lvs):
+                        # 提前转上级后若暴露出原本被上级考试吃掉的烂种子导致规则多跳一次：同时评估「保持不额外跳过」的同终级同金币变体
+                        extra = {
+                            self.seed_at(k) for k, (a, x) in enumerate(r_raw[0])
+                            if a == "考试" and x == "跳过"
+                            and (k >= len(cur[0]) or cur[0][k] != ("考试", "跳过"))
+                        }
+                        if extra:
+                            nk_ns = nk0 | extra
+                            self.no_skip_seeds = nk_ns
+                            r_ns = run(targets)
+                            cands_r.append((nk_ns, r_ns))
+                    self.exam_at, self.no_skip_seeds = sv_at, nk0
+                    for nk_try, r in cands_r:
+                        if r is None or ("考试", c) not in r[0] or list(r[0]).index(("考试", c)) != st:
+                            continue
+                        if not all(got(r, x) for x in targets if x not in base_t):
+                            continue
+                        sc = obj(r)
+                        key_cand = (round(sc, 6), -st)
+                        if best_pick is None or key_cand > best_pick[0]:
+                            best_pick = (key_cand, sc, trial, nk_try, r)
+                if best_pick is not None and best_pick[1] > cur_obj + 1e-9:
+                    _, _, self.exam_at, self.no_skip_seeds, cur = best_pick
+                continue
             for st in range(n):
                 trial = dict(self.exam_at or {})
                 trial = {k: v for k, v in trial.items() if v != c}
@@ -1325,7 +1430,7 @@ class Planner:
         # ③ 11-23 Yizhuo：差不多时早考（熟练度更高）。每个要考的职业，从最早的种子开始试，第一个「差不多」的就用
         tol = getattr(self, "early_exam_tol", self.EARLY_EXAM_TOL)
         for c in list(targets):
-            if c in ov_cls:
+            if c in ov_cls or is_adv_cls(c):
                 continue
             acts0 = list(cur[0])
             if ("考试", c) not in acts0:
@@ -1372,7 +1477,7 @@ class Planner:
             self.exam_at = trial
             r = run(targets)
             self.exam_at = sv
-            if r is not None and r[0][sk] == ("考试", c) and net(r) >= net(cur) - 1e-9:
+            if r is not None and r[0][sk] == ("考试", c) and obj(r) >= obj(cur) - 1e-9:
                 self.exam_at, cur = trial, r
                 acts = list(cur[0])
         return cur
@@ -1501,8 +1606,14 @@ class Planner:
                                  or not any(_TIER_RANK.get(_TIER.get(x, ""), 0) == 2 and got(cur, x) for x in targets)):
                         targets, cur, changed = rest, r, True
                         break
-        if fixed is None and cur is not None:
-            cur = self._retime([t for t in targets], cur, run, net, got)
+        if cur is not None:
+            adv_cfg = getattr(self, "adv_early_timing_rule", None) or {}
+            adv_min_rank = int(adv_cfg.get("minTierRank", 3))
+            has_adv_target = bool(adv_cfg.get("enabled", True)) and any(
+                _TIER_RANK.get(_TIER.get(t, ""), 0) >= adv_min_rank for t in targets
+            )
+            if fixed is None or (not self.exam_at and has_adv_target):
+                cur = self._retime([t for t in targets], cur, run, net, got)
         if cur is None:
             return None
         acts, notes, total, gold, pend = cur

@@ -1059,10 +1059,17 @@ def d_local_policy_and_role_adv():
         if not (fa.get("rolePlan") or {}).get("primaryPart1"):
             bad.append(f"plan45.json：{nm} 缺少 futureAdv.rolePlan.primaryPart1")
     dt_p45 = p45.get("迪托利希") or {}
-    if (dt_p45.get("adv") or {}).get("exam") != "侍道":
-        bad.append(f"plan45.json：迪托利希 Lv45 主路线应包含「侍道」，实得 {dt_p45.get('adv')}")
-    if (dt_p45.get("futureAdv") or {}).get("part1RoleTopCls") != "侍道":
-        bad.append(f"plan45.json：迪托利希第1部定位主推应为「侍道」，实得 {(dt_p45.get('futureAdv') or {}).get('part1RoleTopCls')}")
+    dt_adv = dt_p45.get("adv") or {}
+    if dt_adv.get("exam") != "侍道":
+        bad.append(f"plan45.json：迪托利希 Lv45 主路线应包含「侍道」，实得 {dt_adv}")
+    elif dt_adv.get("lv") != 36 or int(dt_adv.get("usedLevels") or 0) < 1:
+        bad.append(f"plan45.json：迪托利希侍道应早转于 Lv36 且实际升级使用 >=1 级，实得 {dt_adv}")
+    dt_fa = dt_p45.get("futureAdv") or {}
+    if dt_fa.get("part1RoleTopCls") != "侍道":
+        bad.append(f"plan45.json：迪托利希第1部定位主推应为「侍道」，实得 {dt_fa.get('part1RoleTopCls')}")
+    dt_sam = next((x for x in (dt_fa.get("candidates") or []) if x.get("cls") == "侍道"), None)
+    if dt_sam and (dt_sam.get("bestExam") or {}).get("examLv") != 36:
+        bad.append(f"plan45.json：迪托利希 futureAdv 侍道推荐时机应为 Lv36，实得 {dt_sam.get('bestExam')}")
     return bad
 
 

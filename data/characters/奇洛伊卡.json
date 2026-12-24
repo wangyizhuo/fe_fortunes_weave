@@ -1137,6 +1137,13 @@
      20,
      9
     ],
+    "advEarlyTimingRule": {
+     "enabled": true,
+     "minTierRank": 3,
+     "ptsPerEarlyLevel": 1.5,
+     "minAdvUsedLevels": 1,
+     "zeroUsePenalty": 3.0
+    },
     "availSummary": {
      "unlocked": 1,
      "part1": 10,
@@ -2365,6 +2372,7 @@
        1,
        -1
       ],
+      "baseStatsDiffW": 50,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -2397,6 +2405,10 @@
        "endLv": 45,
        "pts": 43,
        "total": 144,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 156.0,
        "strictWins": [
         {
          "step": 5,
@@ -2503,6 +2515,10 @@
        "endLv": 45,
        "pts": 43,
        "total": 144,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 156.0,
        "strictWins": [
         {
          "step": 5,
@@ -2601,6 +2617,117 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 43,
+       "total": 144,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 156.0,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "游侠",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "速+1",
+        "pts": 1,
+        "w": 5,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         1,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 速+1 防-1",
+        "pts": -1,
+        "w": 1,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转游侠",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游侠",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转游侠 Lv37 考 游侠，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "role_primary",
       "roleFitLabel": "⭐ 定位主推（第1部可用）"
      },
@@ -2647,6 +2774,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 42,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -2671,6 +2799,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -2768,6 +2900,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -2857,6 +2993,108 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 139,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转狙击手",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 狙击手",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转狙击手 Lv37 考 狙击手，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "role_primary",
       "roleFitLabel": "⭐ 定位主推（第1部可用）"
      },
@@ -2905,6 +3143,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 29,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -2922,6 +3161,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -3019,6 +3262,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -3108,6 +3355,108 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 139,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转森林骑士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 森林骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转森林骑士 Lv37 考 森林骑士，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "role_primary",
       "roleFitLabel": "⭐ 定位主推（第1部可用）"
      },
@@ -3155,6 +3504,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 46,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -3179,6 +3529,10 @@
        "endLv": 45,
        "pts": 43,
        "total": 144,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 156.0,
        "strictWins": [
         {
          "step": 5,
@@ -3285,6 +3639,10 @@
        "endLv": 45,
        "pts": 43,
        "total": 144,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 156.0,
        "strictWins": [
         {
          "step": 5,
@@ -3383,6 +3741,117 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 43,
+       "total": 144,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 156.0,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "侍道",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "速+1",
+        "pts": 1,
+        "w": 5,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         1,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 速+1 防-1",
+        "pts": -1,
+        "w": 1,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转侍道",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 侍道",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转侍道 Lv37 考 侍道，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "role_fit",
       "roleFitLabel": "✓ 定位兼容（第1部可用）"
      },
@@ -3431,6 +3900,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 19,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -3456,6 +3926,10 @@
        "endLv": 45,
        "pts": 43,
        "total": 141,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 153.0,
        "strictWins": [
         {
          "step": 9,
@@ -3562,6 +4036,10 @@
        "endLv": 45,
        "pts": 43,
        "total": 141,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 153.0,
        "strictWins": [
         {
          "step": 9,
@@ -3660,6 +4138,117 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 43,
+       "total": 141,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 153.0,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "勇士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "HP+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "防-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转勇士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 勇士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转勇士 Lv37 考 勇士，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "role_fit",
       "roleFitLabel": "✓ 定位兼容（第1部可用）"
      },
@@ -3709,6 +4298,7 @@
        3,
        3
       ],
+      "baseStatsDiffW": 19,
       "floorGains": [
        "魔 8→12",
        "魔防 8→12"
@@ -3728,6 +4318,10 @@
        "endLv": 45,
        "pts": 50,
        "total": 151,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 163.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -3825,6 +4419,10 @@
        "endLv": 45,
        "pts": 50,
        "total": 151,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 163.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -3914,6 +4512,108 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 50,
+       "total": 151,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 163.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         4,
+         0,
+         0,
+         0,
+         4,
+         0,
+         0
+        ],
+        "statDiffText": "魔+4 魔防+4",
+        "pts": 8,
+        "w": 12,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         4,
+         0,
+         0,
+         -1,
+         4,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 魔+4 防-1 魔防+4",
+        "pts": 6,
+        "w": 8,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转主教",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 主教",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转主教 Lv37 考 主教，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "stat_only",
       "roleFitLabel": "💬 纯数值向（偏离定位·需讨论）"
      },
@@ -3963,6 +4663,7 @@
        0,
        -1
       ],
+      "baseStatsDiffW": 38,
       "floorGains": [
        "魔 8→13",
        "魔防 8→10"
@@ -3982,6 +4683,10 @@
        "endLv": 45,
        "pts": 49,
        "total": 148,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 160.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4079,6 +4784,10 @@
        "endLv": 45,
        "pts": 49,
        "total": 148,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 160.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4168,6 +4877,108 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 49,
+       "total": 148,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 160.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         5,
+         0,
+         0,
+         0,
+         2,
+         0,
+         0
+        ],
+        "statDiffText": "魔+5 魔防+2",
+        "pts": 7,
+        "w": 9,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         5,
+         0,
+         0,
+         -1,
+         2,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 魔+5 防-1 魔防+2",
+        "pts": 5,
+        "w": 5,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转先知",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 先知",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转先知 Lv37 考 先知，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "stat_only",
       "roleFitLabel": "💬 纯数值向（偏离定位·需讨论）"
      },
@@ -4217,6 +5028,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 3,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -4241,6 +5053,10 @@
        "endLv": 45,
        "pts": 43,
        "total": 141,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 153.0,
        "strictWins": [
         {
          "step": 9,
@@ -4347,6 +5163,10 @@
        "endLv": 45,
        "pts": 43,
        "total": 141,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 153.0,
        "strictWins": [
         {
          "step": 9,
@@ -4445,6 +5265,117 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 43,
+       "total": 141,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 153.0,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "巨型重甲兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转巨型重甲兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 巨型重甲兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转巨型重甲兵 Lv37 考 巨型重甲兵，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "other_part1",
       "roleFitLabel": "第1部可选（非定位向）"
      },
@@ -4492,6 +5423,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 19,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -4516,6 +5448,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4613,6 +5549,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4702,6 +5642,108 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 139,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转卫士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 卫士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转卫士 Lv37 考 卫士，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "other_part1",
       "roleFitLabel": "第1部可选（非定位向）"
      },
@@ -4750,6 +5792,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 18,
       "floorGains": [],
       "innate": [
        "黑魔术的探究",
@@ -4774,6 +5817,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4871,6 +5918,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4960,6 +6011,108 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 139,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转锻造师",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 锻造师",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转锻造师 Lv37 考 锻造师，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "other_part1",
       "roleFitLabel": "第1部可选（非定位向）"
      },
@@ -5009,6 +6162,7 @@
        0,
        3
       ],
+      "baseStatsDiffW": 6,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -5033,6 +6187,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5130,6 +6288,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5219,6 +6381,108 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 139,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转荣光骑士",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 荣光骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转荣光骑士 Lv37 考 荣光骑士，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "other_part1",
       "roleFitLabel": "第1部可选（非定位向）"
      },
@@ -5267,6 +6531,7 @@
        0,
        3
       ],
+      "baseStatsDiffW": 10,
       "floorGains": [
        "魔 8→12",
        "魔防 8→12"
@@ -5295,6 +6560,10 @@
        "endLv": 45,
        "pts": 50,
        "total": 151,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 163.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5392,6 +6661,10 @@
        "endLv": 45,
        "pts": 50,
        "total": 151,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 163.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5481,6 +6754,108 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 50,
+       "total": 151,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 163.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         4,
+         0,
+         0,
+         0,
+         4,
+         0,
+         0
+        ],
+        "statDiffText": "魔+4 魔防+4",
+        "pts": 8,
+        "w": 12,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         4,
+         0,
+         0,
+         -1,
+         4,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 魔+4 防-1 魔防+4",
+        "pts": 6,
+        "w": 8,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转游唱诗人",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游唱诗人",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转游唱诗人 Lv37 考 游唱诗人，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      },
@@ -5530,6 +6905,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 20,
       "floorGains": [
        "魔防 8→12"
       ],
@@ -5556,6 +6932,10 @@
        "endLv": 45,
        "pts": 46,
        "total": 147,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 159.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5653,6 +7033,10 @@
        "endLv": 45,
        "pts": 46,
        "total": 147,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 159.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5742,6 +7126,108 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 46,
+       "total": 147,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 159.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         4,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+4",
+        "pts": 4,
+        "w": 8,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         4,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1 魔防+4",
+        "pts": 2,
+        "w": 4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转驭龙兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 驭龙兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转驭龙兵 Lv37 考 驭龙兵，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      },
@@ -5789,6 +7275,7 @@
        0,
        5
       ],
+      "baseStatsDiffW": 73,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -5820,6 +7307,10 @@
        "endLv": 45,
        "pts": 44,
        "total": 145,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 157.0,
        "strictWins": [
         {
          "step": 5,
@@ -5926,6 +7417,10 @@
        "endLv": 45,
        "pts": 44,
        "total": 145,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 157.0,
        "strictWins": [
         {
          "step": 5,
@@ -6024,6 +7519,117 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 44,
+       "total": 145,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 157.0,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "舞者",
+         "deltaW": 6,
+         "deltaPts": 2,
+         "diffText": "速+1 魅+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         1
+        ],
+        "statDiffText": "速+1 魅+1",
+        "pts": 2,
+        "w": 6,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         1,
+         0,
+         -1,
+         0,
+         0,
+         1
+        ],
+        "statDiffText": "HP-1 速+1 防-1 魅+1",
+        "pts": 0,
+        "w": 2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转舞者",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 舞者",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转舞者 Lv37 考 舞者，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      },
@@ -6069,6 +7675,7 @@
        0,
        3
       ],
+      "baseStatsDiffW": 25,
       "floorGains": [],
       "innate": [
        "战象装甲",
@@ -6101,6 +7708,10 @@
        "endLv": 45,
        "pts": 43,
        "total": 141,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 153.0,
        "strictWins": [
         {
          "step": 9,
@@ -6207,6 +7818,10 @@
        "endLv": 45,
        "pts": 43,
        "total": 141,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 153.0,
        "strictWins": [
         {
          "step": 9,
@@ -6305,6 +7920,117 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 43,
+       "total": 141,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 153.0,
+       "strictWins": [
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "战象兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "HP+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "防-1",
+        "pts": -1,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转战象兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 战象兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转战象兵 Lv37 考 战象兵，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      },
@@ -6356,6 +8082,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 16,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -6381,6 +8108,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -6478,6 +8209,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -6567,6 +8302,108 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 139,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转神鸵兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 神鸵兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转神鸵兵 Lv37 考 神鸵兵，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      },
@@ -6618,6 +8455,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 13,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -6635,6 +8473,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -6732,6 +8574,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 139,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -6821,6 +8667,108 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 48.63,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 139,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 151.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1",
+        "pts": -2,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 48.63,
+          "nonLevelLabel": "转铁甲骑兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 铁甲骑兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "猎兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 4,
+          "bestOwned": {
+           "pts": 2,
+           "w": 4,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "猎兵",
+            "斗士",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "战象兵"
+           ]
+          },
+          "line": "第 3 颗乱数（转铁甲骑兵 Lv37 考 铁甲骑兵，判定 48.63%）：0考不转上级 Lv37 用 猎兵 升级涨 HP 防（2点/4分）；已有最佳 猎兵/斗士/平民/弓箭手（2点/4分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      }

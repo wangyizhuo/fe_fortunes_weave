@@ -942,7 +942,10 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         p45 = json.loads((ROOT / "levelup" / "rng" / "plan45.json").read_text(encoding="utf-8"))
         self.assertIn("迪托利希", p45)
         self.assertEqual((p45["迪托利希"].get("adv") or {}).get("exam"), "侍道")
-        self.assertEqual(p45["迪托利希"]["total"], 256)
+        self.assertEqual((p45["迪托利希"].get("adv") or {}).get("lv"), 36)
+        self.assertEqual((p45["迪托利希"].get("adv") or {}).get("usedLevels"), 6)
+        self.assertEqual(p45["迪托利希"]["total"], 249)
+        self.assertEqual(p45["迪托利希"]["follow"]["total"], 249)
         fa = p45["迪托利希"].get("futureAdv")
         self.assertIsInstance(fa, dict)
         self.assertEqual(fa["seeds"], 11)
@@ -1033,8 +1036,14 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertTrue(super_by_cls["英勇骑士"]["isRoleIdeal"])
         self.assertEqual(io_fa["baselines"]["noExam"]["total"], 172)
         cand_by_cls = {c["cls"]: c for c in io_fa["candidates"]}
-        self.assertEqual(cand_by_cls["卫士"]["bestExam"]["total"], 168)
-        self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["total"], 168)
+        self.assertEqual(cand_by_cls["卫士"]["bestExam"]["examLv"], 35)
+        self.assertEqual(cand_by_cls["卫士"]["bestExam"]["total"], 164)
+        self.assertEqual(cand_by_cls["卫士"]["pureGrowthExam"]["examLv"], 39)
+        self.assertEqual(cand_by_cls["卫士"]["pureGrowthExam"]["total"], 168)
+        self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["examLv"], 35)
+        self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["total"], 164)
+        self.assertEqual(cand_by_cls["荣光骑士"]["pureGrowthExam"]["examLv"], 39)
+        self.assertEqual(cand_by_cls["荣光骑士"]["pureGrowthExam"]["total"], 168)
 
         # 2) 全站版本更新日志（SemVer 2.0.0：changelog.json + manifest.json + sw-assets.js）数据契约
         import re as _re

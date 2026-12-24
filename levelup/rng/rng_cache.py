@@ -107,8 +107,8 @@ def _char_config_slice(name: str, scope: str = "") -> dict[str, Any]:
     for k, v in cfg.items():
         if k in _IGNORED_META_KEYS:
             continue
-        if k == "advRolePlan" and scope != "plan45":
-            # advRolePlan 仅用于 plan45 Lv35→45 角色定位分析，不影响 Lv1→35 主规划器与其余脚本
+        if k in ("advRolePlan", "advEarlyTimingRule") and scope != "plan45":
+            # advRolePlan / advEarlyTimingRule 仅用于 plan45 Lv35→45 上级转职规划，不影响 Lv1→35 主规划器与其余脚本
             continue
         if k in _PER_CHAR_DICT_KEYS and isinstance(v, dict):
             if name in v:

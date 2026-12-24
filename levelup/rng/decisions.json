@@ -614,5 +614,11 @@
   "scope": "全部",
   "rule": "将全员每级的力量权重升级为动态方程（config/route_config.json dynamicStrWeightRule）：若任意角色在某级的当前力量除以 10 的余数为 7~9（距下一个 10 的整数倍体格阈值差 1~3 点），且未来 5 级内正常升级无法达到该 10 的整数倍体格阈值（cur_str + 未来 5 级正常升级力增量 < next_10），则该角色在该级的力量权重永远为 5（既把基础力权重 <5 的角色提升至 5，也锁定力权重为 5.0 绝不被均衡加点下调；一旦未来 5 级正常可达或力量已跨过 10 的倍数则自动恢复原权重），并重算全员路线。",
   "where": "levelup/rng/planner.py#compute_dynamic_str_weight"
+ },
+ {
+  "date": "2026-12-24",
+  "scope": "全部（Lv35→45 上级转职，含迪托利希 Lv36 侍道）",
+  "rule": "修复上级职业(Tier-3+)择时只看纯升级成长导致必考上级被拖到窗口末尾（如迪托利希被推迟到 Lv44 考侍道却仅用 0 级、白丢 8 级 HP+2/速+5/技+3/魔防+1 = +47 加权面板与 6 级精通「残心」）的算法缺陷：在 config/route_config.json 新增 advEarlyTimingRule（每提前 1 级计 1.5 分实战时效、0 级使用扣 3.0 分，仅作择时比较绝不写入真实成长分），统一接入 Planner._retime / _pair_polish 与 plan45._build_future_adv（同时透明保留 pureGrowthExam 纯成长晚转对照与 diffBestVsPureGrowth 同乱数对比）；修复后迪托利希主线推荐 Lv36（判 88.94%，估 100% 必过，0 训）早转侍道（同 16 乱数到 Lv45 78 点/249 分、3000G、侍道升级用 6 级，完整保留 Lv35 24 分神级），并在 #plan Lv36 步骤与 #l45 显式高亮提示。",
+  "where": "planner.compute_adv_timing_bonus; planner._retime; plan45._build_future_adv"
  }
 ]

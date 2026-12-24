@@ -361,10 +361,15 @@ def main() -> int:
                 }, ensure_ascii=False, indent=2))
             else:
                 if sum_row:
+                    adv_disp = (
+                        f"{sum_row['adv_exam']}@Lv{sum_row['adv_lv']}"
+                        if sum_row["adv_exam"] and sum_row["adv_lv"]
+                        else (sum_row["adv_exam"] or "无")
+                    )
                     print(
                         f"=== {ch_nm} Lv35→45 上级路线规划（纯本机 SQLite）===\n"
                         f"定位：{sum_row['intended_role']}\n"
-                        f"Lv45 主路线：{sum_row['pts']}点/{sum_row['total']}分 | 上级={sum_row['adv_exam'] or '无'} | 第1部定位主推={sum_row['primary_part1_json']} | 纯数值讨论={sum_row['stat_only_notable_json']}\n"
+                        f"Lv45 主路线：{sum_row['pts']}点/{sum_row['total']}分 | 上级={adv_disp} | 第1部定位主推={sum_row['primary_part1_json']} | 纯数值讨论={sum_row['stat_only_notable_json']}\n"
                         f"契合说明：{sum_row['rationale']}\n"
                         f"数值讨论：{sum_row['stat_discussion_note']}\n"
                         f"基准：0考 {sum_row['no_exam_pts']}点/{sum_row['no_exam_total']}分 | 1跳 {sum_row['one_skip_pts']}点/{sum_row['one_skip_total']}分\n"

@@ -91,6 +91,7 @@ NO_SKIP_SEEDS = CFG.no_skip_seeds
 EQUAL_SEEDS = CFG.equal_seeds
 ADV_CLASSES = CFG.adv_classes
 DYNAMIC_STR_WEIGHT_RULE = CFG.dynamic_str_weight_rule
+ADV_EARLY_TIMING_RULE = CFG.adv_early_timing_rule
 
 with open(os.path.join(HERE, "fw_characters.json"), encoding="utf-8") as _f:
     _SEX = {c["name"]: c.get("sex") for c in json.load(_f)}
@@ -430,6 +431,7 @@ def _mk(name, seed, level, target):
     )
     p.skip_take = tuple(SKIP_TAKE.get(name, ()))
     p.dynamic_str_rule = dict(DYNAMIC_STR_WEIGHT_RULE)
+    p.adv_early_timing_rule = dict(ADV_EARLY_TIMING_RULE)
     return p
 
 

@@ -832,7 +832,8 @@
    "adv": {
     "lv": 35,
     "exam": "锻造师",
-    "roll": 90.21
+    "roll": 90.21,
+    "usedLevels": 3
    },
    "exams": 4,
    "net": 315.0,
@@ -842,9 +843,9 @@
    "requiredAdv": [],
    "requiredAdvTrain": {},
    "follow": {
-    "total": 312,
+    "total": 311,
     "pts": 81,
-    "net": 312.0,
+    "net": 311.0,
     "exams": 4,
     "steps": [
      {
@@ -1014,30 +1015,24 @@
      },
      {
       "lv": 35,
-      "cls": "战车兵",
-      "gains": [
-       "HP",
-       "技",
-       "防",
-       "魅"
-      ],
-      "score": 14,
+      "exam": "锻造师",
       "roll": 93.0
      },
      {
-      "lv": 36,
-      "cls": "弓箭手",
+      "lv": 35,
+      "cls": "锻造师",
       "gains": [
        "HP",
+       "魔",
        "速",
        "技",
        "幸"
       ],
-      "score": 15,
+      "score": 16,
       "roll": 70.02
      },
      {
-      "lv": 37,
+      "lv": 36,
       "cls": "战车兵",
       "gains": [
        "HP",
@@ -1048,7 +1043,7 @@
       "roll": 37.71
      },
      {
-      "lv": 38,
+      "lv": 37,
       "cls": "战车兵",
       "gains": [
        "HP",
@@ -1060,18 +1055,19 @@
       "roll": 52.63
      },
      {
-      "lv": 39,
-      "cls": "弓箭手",
+      "lv": 38,
+      "cls": "锻造师",
       "gains": [
        "速",
        "技",
+       "魔防",
        "魅"
       ],
-      "score": 11,
+      "score": 13,
       "roll": 69.68
      },
      {
-      "lv": 40,
+      "lv": 39,
       "cls": "弓箭手",
       "gains": [
        "力",
@@ -1084,8 +1080,8 @@
       "roll": 41.48
      },
      {
-      "lv": 41,
-      "cls": "弓箭手",
+      "lv": 40,
+      "cls": "锻造师",
       "gains": [
        "力",
        "技",
@@ -1096,12 +1092,22 @@
       "roll": 29.39
      },
      {
-      "lv": 42,
-      "exam": "跳过",
+      "lv": 41,
+      "cls": "锻造师",
+      "gains": [
+       "力",
+       "防"
+      ],
+      "score": 10,
       "roll": 5.04
      }
     ],
-    "adv": null
+    "adv": {
+     "lv": 35,
+     "exam": "锻造师",
+     "roll": 93.0,
+     "usedLevels": 4
+    }
    },
    "diffs": [
     {
@@ -1115,7 +1121,7 @@
      ]
     }
    ],
-   "loss": 3.0,
+   "loss": 4.0,
    "plan35": {
     "total": 210
    },
@@ -1141,6 +1147,13 @@
      16,
      25
     ],
+    "advEarlyTimingRule": {
+     "enabled": true,
+     "minTierRank": 3,
+     "ptsPerEarlyLevel": 1.5,
+     "minAdvUsedLevels": 1,
+     "zeroUsePenalty": 3.0
+    },
     "availSummary": {
      "unlocked": 1,
      "part1": 10,
@@ -2411,6 +2424,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 38,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -2449,6 +2463,10 @@
        "endLv": 45,
        "pts": 36,
        "total": 135,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 150.0,
        "strictWins": [
         {
          "step": 3,
@@ -2570,6 +2588,10 @@
        "endLv": 45,
        "pts": 36,
        "total": 135,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 150.0,
        "strictWins": [
         {
          "step": 3,
@@ -2683,6 +2705,132 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 36,
+       "total": 135,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 150.0,
+       "strictWins": [
+        {
+         "step": 3,
+         "lv": 36,
+         "cls": "巨型重甲兵",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        },
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "巨型重甲兵",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        },
+        {
+         "step": 6,
+         "lv": 39,
+         "cls": "巨型重甲兵",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         3,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "防+3",
+        "pts": 3,
+        "w": 15,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         -1,
+         3,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 技-1 防+3",
+        "pts": 1,
+        "w": 7,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转巨型重甲兵",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 巨型重甲兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转巨型重甲兵 Lv35 考 巨型重甲兵，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "role_primary",
       "roleFitLabel": "⭐ 定位主推（第1部可用）"
      },
@@ -2729,6 +2877,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 27,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -2754,6 +2903,10 @@
        "endLv": 45,
        "pts": 33,
        "total": 122,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 137.0,
        "strictWins": [
         {
          "step": 5,
@@ -2859,6 +3012,10 @@
        "endLv": 45,
        "pts": 33,
        "total": 122,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 137.0,
        "strictWins": [
         {
          "step": 5,
@@ -2956,6 +3113,116 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 33,
+       "total": 122,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 137.0,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "勇士",
+         "deltaW": 2,
+         "deltaPts": 0,
+         "diffText": "HP+1 力+1 魔-1 速+1 技-1 防-1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         1,
+         -1,
+         1,
+         -1,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP+1 力+1 魔-1 速+1 技-1 防-1",
+        "pts": 0,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         1,
+         -1,
+         1,
+         -2,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "力+1 魔-1 速+1 技-2 防-1",
+        "pts": -2,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转勇士",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 勇士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转勇士 Lv35 考 勇士，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "role_primary",
       "roleFitLabel": "⭐ 定位主推（第1部可用）"
      },
@@ -3003,6 +3270,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 32,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -3034,6 +3302,10 @@
        "endLv": 45,
        "pts": 34,
        "total": 123,
+       "advUsedLevels": 10,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 138.0,
        "strictWins": [
         {
          "step": 5,
@@ -3147,6 +3419,10 @@
        "endLv": 45,
        "pts": 34,
        "total": 123,
+       "advUsedLevels": 10,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 138.0,
        "strictWins": [
         {
          "step": 5,
@@ -3252,6 +3528,124 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 34,
+       "total": 123,
+       "advUsedLevels": 10,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 138.0,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "卫士",
+         "deltaW": 1,
+         "deltaPts": 0,
+         "diffText": "力+1 魔-1 速+1 技-1 防-1 幸+1"
+        },
+        {
+         "step": 6,
+         "lv": 39,
+         "cls": "卫士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         1,
+         -1,
+         1,
+         -1,
+         -1,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "力+1 魔-1 速+1 技-1 防-1 魔防+1 幸+1",
+        "pts": 1,
+        "w": 3,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         1,
+         -1,
+         1,
+         -2,
+         -1,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "HP-1 力+1 魔-1 速+1 技-2 防-1 魔防+1 幸+1",
+        "pts": -1,
+        "w": -5,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转卫士",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 卫士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转卫士 Lv35 考 卫士，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "role_primary",
       "roleFitLabel": "⭐ 定位主推（第1部可用）"
      },
@@ -3299,6 +3693,7 @@
        1,
        -1
       ],
+      "baseStatsDiffW": 51,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -3331,6 +3726,10 @@
        "endLv": 45,
        "pts": 35,
        "total": 124,
+       "advUsedLevels": 8,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 139.0,
        "strictWins": [
         {
          "step": 4,
@@ -3444,6 +3843,10 @@
        "endLv": 45,
        "pts": 35,
        "total": 124,
+       "advUsedLevels": 8,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 139.0,
        "strictWins": [
         {
          "step": 4,
@@ -3549,6 +3952,124 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 35,
+       "total": 124,
+       "advUsedLevels": 8,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 139.0,
+       "strictWins": [
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "游侠",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        },
+        {
+         "step": 6,
+         "lv": 39,
+         "cls": "游侠",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "魔防+1 幸+1",
+        "pts": 2,
+        "w": 4,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "HP-1 技-1 魔防+1 幸+1",
+        "pts": 0,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转游侠",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 游侠",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转游侠 Lv35 考 游侠，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "role_fit",
       "roleFitLabel": "✓ 定位兼容（第1部可用）"
      },
@@ -3595,6 +4116,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 43,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -3619,6 +4141,10 @@
        "endLv": 45,
        "pts": 34,
        "total": 125,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 140.0,
        "strictWins": [
         {
          "step": 2,
@@ -3724,6 +4250,10 @@
        "endLv": 45,
        "pts": 34,
        "total": 125,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 140.0,
        "strictWins": [
         {
          "step": 2,
@@ -3821,6 +4351,116 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 34,
+       "total": 125,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 140.0,
+       "strictWins": [
+        {
+         "step": 2,
+         "lv": 35,
+         "cls": "狙击手",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "技+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "技+1",
+        "pts": 1,
+        "w": 5,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1",
+        "pts": -1,
+        "w": -3,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转狙击手",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 狙击手",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转狙击手 Lv35 考 狙击手，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "role_fit",
       "roleFitLabel": "✓ 定位兼容（第1部可用）"
      },
@@ -3870,6 +4510,7 @@
        0,
        -1
       ],
+      "baseStatsDiffW": 39,
       "floorGains": [],
       "innate": [
        "黑魔术的探究",
@@ -3915,6 +4556,10 @@
        "endLv": 45,
        "pts": 38,
        "total": 129,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 144.0,
        "strictWins": [
         {
          "step": 2,
@@ -4044,6 +4689,10 @@
        "endLv": 45,
        "pts": 38,
        "total": 129,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 144.0,
        "strictWins": [
         {
          "step": 2,
@@ -4165,6 +4814,140 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 38,
+       "total": 129,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 144.0,
+       "strictWins": [
+        {
+         "step": 2,
+         "lv": 35,
+         "cls": "先知",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "HP-1 魔+1 速+1"
+        },
+        {
+         "step": 3,
+         "lv": 36,
+         "cls": "先知",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "先知",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        },
+        {
+         "step": 6,
+         "lv": 39,
+         "cls": "先知",
+         "deltaW": 3,
+         "deltaPts": 2,
+         "diffText": "魔+1 魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         -1,
+         0,
+         3,
+         1,
+         0,
+         0,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "HP-1 魔+3 速+1 魔防+1 幸+1",
+        "pts": 5,
+        "w": 9,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -2,
+         0,
+         3,
+         1,
+         -1,
+         0,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "HP-2 魔+3 速+1 技-1 魔防+1 幸+1",
+        "pts": 3,
+        "w": 1,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转先知",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 先知",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转先知 Lv35 考 先知，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "stat_only",
       "roleFitLabel": "💬 纯数值向（偏离定位·需讨论）"
      },
@@ -4214,6 +4997,7 @@
        3,
        3
       ],
+      "baseStatsDiffW": 20,
       "floorGains": [],
       "innate": [
        "白魔术的探究",
@@ -4252,6 +5036,10 @@
        "endLv": 45,
        "pts": 37,
        "total": 126,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 141.0,
        "strictWins": [
         {
          "step": 3,
@@ -4373,6 +5161,10 @@
        "endLv": 45,
        "pts": 37,
        "total": 126,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 141.0,
        "strictWins": [
         {
          "step": 3,
@@ -4486,6 +5278,132 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 37,
+       "total": 126,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 141.0,
+       "strictWins": [
+        {
+         "step": 3,
+         "lv": 36,
+         "cls": "主教",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "主教",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        },
+        {
+         "step": 6,
+         "lv": 39,
+         "cls": "主教",
+         "deltaW": 3,
+         "deltaPts": 2,
+         "diffText": "魔+1 魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         2,
+         0,
+         0,
+         0,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "魔+2 魔防+1 幸+1",
+        "pts": 4,
+        "w": 6,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         2,
+         0,
+         -1,
+         0,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "HP-1 魔+2 技-1 魔防+1 幸+1",
+        "pts": 2,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转主教",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 主教",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转主教 Lv35 考 主教，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "stat_only",
       "roleFitLabel": "💬 纯数值向（偏离定位·需讨论）"
      },
@@ -4533,6 +5451,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 33,
       "floorGains": [],
       "innate": [
        "黑魔术的探究",
@@ -4564,6 +5483,10 @@
        "endLv": 45,
        "pts": 35,
        "total": 123,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 138.0,
        "strictWins": [
         {
          "step": 3,
@@ -4677,6 +5600,10 @@
        "endLv": 45,
        "pts": 35,
        "total": 123,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 138.0,
        "strictWins": [
         {
          "step": 3,
@@ -4782,6 +5709,124 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 35,
+       "total": 123,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 138.0,
+       "strictWins": [
+        {
+         "step": 3,
+         "lv": 36,
+         "cls": "锻造师",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 6,
+         "lv": 39,
+         "cls": "锻造师",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         1,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔+1 魔防+1",
+        "pts": 2,
+        "w": 3,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         1,
+         0,
+         -1,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 魔+1 技-1 魔防+1",
+        "pts": 0,
+        "w": -5,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转锻造师",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 锻造师",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转锻造师 Lv35 考 锻造师，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "other_part1",
       "roleFitLabel": "第1部可选（非定位向）"
      },
@@ -4831,6 +5876,7 @@
        0,
        3
       ],
+      "baseStatsDiffW": 12,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -4862,6 +5908,10 @@
        "endLv": 45,
        "pts": 34,
        "total": 123,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 138.0,
        "strictWins": [
         {
          "step": 5,
@@ -4975,6 +6025,10 @@
        "endLv": 45,
        "pts": 34,
        "total": 123,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 138.0,
        "strictWins": [
         {
          "step": 5,
@@ -5080,6 +6134,124 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 34,
+       "total": 123,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 138.0,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "荣光骑士",
+         "deltaW": 1,
+         "deltaPts": 0,
+         "diffText": "力+1 魔-1 速+1 技-1 防-1 幸+1"
+        },
+        {
+         "step": 6,
+         "lv": 39,
+         "cls": "荣光骑士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         1,
+         -1,
+         1,
+         -1,
+         -1,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "力+1 魔-1 速+1 技-1 防-1 魔防+1 幸+1",
+        "pts": 1,
+        "w": 3,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         1,
+         -1,
+         1,
+         -2,
+         -1,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "HP-1 力+1 魔-1 速+1 技-2 防-1 魔防+1 幸+1",
+        "pts": -1,
+        "w": -5,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转荣光骑士",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 荣光骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转荣光骑士 Lv35 考 荣光骑士，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "other_part1",
       "roleFitLabel": "第1部可选（非定位向）"
      },
@@ -5127,6 +6299,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 49,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -5143,6 +6316,10 @@
        "endLv": 45,
        "pts": 33,
        "total": 120,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 135.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5239,6 +6416,10 @@
        "endLv": 45,
        "pts": 33,
        "total": 120,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 135.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5327,6 +6508,107 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 33,
+       "total": 120,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 135.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 技-1",
+        "pts": -2,
+        "w": -8,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转侍道",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 侍道",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转侍道 Lv35 考 侍道，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "other_part1",
       "roleFitLabel": "第1部可选（非定位向）"
      },
@@ -5374,6 +6656,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 33,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -5391,6 +6674,10 @@
        "endLv": 45,
        "pts": 33,
        "total": 120,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 135.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5487,6 +6774,10 @@
        "endLv": 45,
        "pts": 33,
        "total": 120,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 135.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -5575,6 +6866,107 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 33,
+       "total": 120,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 135.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 技-1",
+        "pts": -2,
+        "w": -8,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转森林骑士",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 森林骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转森林骑士 Lv35 考 森林骑士，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "other_part1",
       "roleFitLabel": "第1部可选（非定位向）"
      },
@@ -5623,6 +7015,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 26,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -5654,6 +7047,10 @@
        "endLv": 45,
        "pts": 35,
        "total": 124,
+       "advUsedLevels": 8,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 139.0,
        "strictWins": [
         {
          "step": 4,
@@ -5767,6 +7164,10 @@
        "endLv": 45,
        "pts": 35,
        "total": 124,
+       "advUsedLevels": 8,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 139.0,
        "strictWins": [
         {
          "step": 4,
@@ -5872,6 +7273,124 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 35,
+       "total": 124,
+       "advUsedLevels": 8,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 139.0,
+       "strictWins": [
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "驭龙兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        },
+        {
+         "step": 6,
+         "lv": 39,
+         "cls": "驭龙兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "魔防+1 幸+1",
+        "pts": 2,
+        "w": 4,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "HP-1 技-1 魔防+1 幸+1",
+        "pts": 0,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转驭龙兵",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 驭龙兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转驭龙兵 Lv35 考 驭龙兵，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_role",
       "roleFitLabel": "🔒 定位契合（须他线/救世篇）"
      },
@@ -5917,6 +7436,7 @@
        0,
        3
       ],
+      "baseStatsDiffW": 58,
       "floorGains": [],
       "innate": [
        "战象装甲",
@@ -5963,6 +7483,10 @@
        "endLv": 45,
        "pts": 37,
        "total": 139,
+       "advUsedLevels": 10,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 154.0,
        "strictWins": [
         {
          "step": 2,
@@ -6092,6 +7616,10 @@
        "endLv": 45,
        "pts": 37,
        "total": 139,
+       "advUsedLevels": 10,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 154.0,
        "strictWins": [
         {
          "step": 2,
@@ -6213,6 +7741,140 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 37,
+       "total": 139,
+       "advUsedLevels": 10,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 154.0,
+       "strictWins": [
+        {
+         "step": 2,
+         "lv": 35,
+         "cls": "战象兵",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "技+1"
+        },
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "战象兵",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        },
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "战象兵",
+         "deltaW": 4,
+         "deltaPts": 1,
+         "diffText": "HP+1 力+1 魔-1 速+1 技-1 防-1 幸+1"
+        },
+        {
+         "step": 11,
+         "lv": 44,
+         "cls": "战象兵",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "技+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         1,
+         -1,
+         1,
+         1,
+         0,
+         0,
+         1,
+         0
+        ],
+        "statDiffText": "HP+1 力+1 魔-1 速+1 技+1 幸+1",
+        "pts": 4,
+        "w": 19,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         1,
+         -1,
+         1,
+         0,
+         0,
+         0,
+         1,
+         0
+        ],
+        "statDiffText": "力+1 魔-1 速+1 幸+1",
+        "pts": 2,
+        "w": 11,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转战象兵",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 战象兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转战象兵 Lv35 考 战象兵，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      },
@@ -6260,6 +7922,7 @@
        0,
        5
       ],
+      "baseStatsDiffW": 77,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -6298,6 +7961,10 @@
        "endLv": 45,
        "pts": 35,
        "total": 127,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 142.0,
        "strictWins": [
         {
          "step": 4,
@@ -6411,6 +8078,10 @@
        "endLv": 45,
        "pts": 35,
        "total": 127,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 142.0,
        "strictWins": [
         {
          "step": 4,
@@ -6516,6 +8187,124 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 35,
+       "total": 127,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 142.0,
+       "strictWins": [
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "舞者",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        },
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "舞者",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         0,
+         1,
+         0
+        ],
+        "statDiffText": "速+1 幸+1",
+        "pts": 2,
+        "w": 7,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         1,
+         -1,
+         0,
+         0,
+         1,
+         0
+        ],
+        "statDiffText": "HP-1 速+1 技-1 幸+1",
+        "pts": 0,
+        "w": -1,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转舞者",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 舞者",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转舞者 Lv35 考 舞者，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      },
@@ -6563,6 +8352,7 @@
        0,
        3
       ],
+      "baseStatsDiffW": 13,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -6602,6 +8392,10 @@
        "endLv": 45,
        "pts": 37,
        "total": 126,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 141.0,
        "strictWins": [
         {
          "step": 3,
@@ -6723,6 +8517,10 @@
        "endLv": 45,
        "pts": 37,
        "total": 126,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 141.0,
        "strictWins": [
         {
          "step": 3,
@@ -6836,6 +8634,132 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 37,
+       "total": 126,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 141.0,
+       "strictWins": [
+        {
+         "step": 3,
+         "lv": 36,
+         "cls": "游唱诗人",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "游唱诗人",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        },
+        {
+         "step": 6,
+         "lv": 39,
+         "cls": "游唱诗人",
+         "deltaW": 3,
+         "deltaPts": 2,
+         "diffText": "魔+1 魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         2,
+         0,
+         0,
+         0,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "魔+2 魔防+1 幸+1",
+        "pts": 4,
+        "w": 6,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         2,
+         0,
+         -1,
+         0,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "HP-1 魔+2 技-1 魔防+1 幸+1",
+        "pts": 2,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转游唱诗人",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 游唱诗人",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转游唱诗人 Lv35 考 游唱诗人，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      },
@@ -6886,6 +8810,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 21,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -6918,6 +8843,10 @@
        "endLv": 45,
        "pts": 35,
        "total": 123,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 138.0,
        "strictWins": [
         {
          "step": 3,
@@ -7031,6 +8960,10 @@
        "endLv": 45,
        "pts": 35,
        "total": 123,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 138.0,
        "strictWins": [
         {
          "step": 3,
@@ -7136,6 +9069,124 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 35,
+       "total": 123,
+       "advUsedLevels": 9,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 138.0,
+       "strictWins": [
+        {
+         "step": 3,
+         "lv": 36,
+         "cls": "神鸵兵",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 6,
+         "lv": 39,
+         "cls": "神鸵兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         1,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔+1 魔防+1",
+        "pts": 2,
+        "w": 3,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         1,
+         0,
+         -1,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 魔+1 技-1 魔防+1",
+        "pts": 0,
+        "w": -5,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转神鸵兵",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 神鸵兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转神鸵兵 Lv35 考 神鸵兵，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      },
@@ -7183,6 +9234,7 @@
        0,
        0
       ],
+      "baseStatsDiffW": 35,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -7200,6 +9252,10 @@
        "endLv": 45,
        "pts": 33,
        "total": 120,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 135.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -7296,6 +9352,10 @@
        "endLv": 45,
        "pts": 33,
        "total": 120,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 135.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -7384,6 +9444,107 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 90.21,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 33,
+       "total": 120,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 135.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 技-1",
+        "pts": -2,
+        "w": -8,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 90.21,
+          "nonLevelLabel": "转铁甲骑兵",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 铁甲骑兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "斗士",
+          "levelStats": [
+           "HP",
+           "技"
+          ],
+          "levelPts": 2,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 2,
+           "w": 8,
+           "stats": [
+            "HP",
+            "技"
+           ],
+           "classes": [
+            "斗士",
+            "士兵",
+            "平民",
+            "弓箭手"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 13,
+           "stats": [
+            "HP",
+            "速",
+            "技"
+           ],
+           "classes": [
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转铁甲骑兵 Lv35 考 铁甲骑兵，判定 90.21%）：0考不转上级 Lv35 用 斗士 升级涨 HP 技（2点/8分）；已有最佳 斗士/士兵/平民/弓箭手（2点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      }

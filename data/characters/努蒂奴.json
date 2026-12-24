@@ -1102,6 +1102,13 @@
      20,
      18
     ],
+    "advEarlyTimingRule": {
+     "enabled": true,
+     "minTierRank": 3,
+     "ptsPerEarlyLevel": 1.5,
+     "minAdvUsedLevels": 1,
+     "zeroUsePenalty": 3.0
+    },
     "availSummary": {
      "unlocked": 1,
      "part1": 10,
@@ -2472,6 +2479,7 @@
        -1,
        0
       ],
+      "baseStatsDiffW": 11,
       "floorGains": [],
       "innate": [
        "黑魔术的探究",
@@ -2510,6 +2518,10 @@
        "endLv": 45,
        "pts": 41,
        "total": 131,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 143.0,
        "strictWins": [
         {
          "step": 5,
@@ -2723,6 +2735,230 @@
        }
       },
       "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 67.7,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 41,
+       "total": 131,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 143.0,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "锻造师",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "锻造师",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 11,
+         "lv": 44,
+         "cls": "锻造师",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         1,
+         -1,
+         0,
+         1,
+         1,
+         -1,
+         0
+        ],
+        "statDiffText": "HP+1 魔+1 速-1 防+1 魔防+1 幸-1",
+        "pts": 2,
+        "w": 1,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转锻造师",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 锻造师",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转锻造师 Lv37 考 锻造师，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         },
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 39,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转锻造师",
+          "levelLv": 38,
+          "levelClass": "锻造师",
+          "levelStats": [
+           "HP",
+           "魔",
+           "防"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 95.09%）：转锻造师 Lv38 用 锻造师 升级涨 HP 魔 防（3点/6分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         1,
+         -1,
+         0,
+         0,
+         1,
+         -1,
+         0
+        ],
+        "statDiffText": "魔+1 速-1 魔防+1 幸-1",
+        "pts": 0,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转锻造师",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 锻造师",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转锻造师 Lv37 考 锻造师，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         }
+        ]
+       }
+      },
+      "pureGrowthExam": {
        "examStep": 5,
        "examLv": 39,
        "examRoll": 95.09,
@@ -2730,6 +2966,10 @@
        "endLv": 45,
        "pts": 41,
        "total": 133,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 142.0,
        "strictWins": [
         {
          "step": 7,
@@ -2836,6 +3076,121 @@
         ]
        }
       },
+      "diffBestVsPureGrowth": {
+       "g": [
+        1,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        -1,
+        0
+       ],
+       "statDiffText": "HP+1 速-1 防+1 幸-1",
+       "pts": 0,
+       "w": -2,
+       "levelDiff": 0,
+       "endA": 45,
+       "endB": 45,
+       "seeds": 11,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "推荐Lv37转锻造师",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "晚转Lv39转锻造师",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（推荐Lv37转锻造师 Lv37 考 锻造师，判定 67.7%）：晚转Lv39转锻造师 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 95.09,
+         "nonLevelLabel": "晚转Lv39转锻造师",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 锻造师",
+         "levelLabel": "推荐Lv37转锻造师",
+         "levelLv": 38,
+         "levelClass": "锻造师",
+         "levelStats": [
+          "HP",
+          "魔",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 5,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵",
+           "飞鸵兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "游侠",
+           "战象兵"
+          ]
+         },
+         "line": "第 5 颗乱数（晚转Lv39转锻造师 Lv39 考 锻造师，判定 95.09%）：推荐Lv37转锻造师 Lv38 用 锻造师 升级涨 HP 魔 防（3点/6分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+        }
+       ]
+      },
       "roleFit": "role_primary",
       "roleFitLabel": "⭐ 定位主推（第1部可用）"
      },
@@ -2885,6 +3240,7 @@
        -1,
        3
       ],
+      "baseStatsDiffW": -4,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -2909,6 +3265,10 @@
        "endLv": 45,
        "pts": 39,
        "total": 129,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 141.0,
        "strictWins": [
         {
          "step": 11,
@@ -3112,6 +3472,10 @@
        "endLv": 45,
        "pts": 40,
        "total": 132,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 141.0,
        "strictWins": [
         {
          "step": 11,
@@ -3210,6 +3574,117 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 5,
+       "examLv": 39,
+       "examRoll": 95.09,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 40,
+       "total": 132,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 141.0,
+       "strictWins": [
+        {
+         "step": 11,
+         "lv": 44,
+         "cls": "荣光骑士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1 魔防+1",
+        "pts": -1,
+        "w": -3,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "转荣光骑士",
+          "nonLevelLv": 39,
+          "nonLevelAction": "考 荣光骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 39,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 5,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（转荣光骑士 Lv39 考 荣光骑士，判定 95.09%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "role_primary",
       "roleFitLabel": "⭐ 定位主推（第1部可用）"
      },
@@ -3257,6 +3732,7 @@
        -1,
        0
       ],
+      "baseStatsDiffW": 12,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -3281,6 +3757,10 @@
        "endLv": 45,
        "pts": 39,
        "total": 129,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 141.0,
        "strictWins": [
         {
          "step": 11,
@@ -3484,6 +3964,10 @@
        "endLv": 45,
        "pts": 40,
        "total": 132,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 141.0,
        "strictWins": [
         {
          "step": 11,
@@ -3582,6 +4066,117 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 5,
+       "examLv": 39,
+       "examRoll": 95.09,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 40,
+       "total": 132,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 141.0,
+       "strictWins": [
+        {
+         "step": 11,
+         "lv": 44,
+         "cls": "卫士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1 魔防+1",
+        "pts": -1,
+        "w": -3,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "转卫士",
+          "nonLevelLv": 39,
+          "nonLevelAction": "考 卫士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 39,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 5,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（转卫士 Lv39 考 卫士，判定 95.09%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "role_primary",
       "roleFitLabel": "⭐ 定位主推（第1部可用）"
      },
@@ -3631,6 +4226,7 @@
        -1,
        0
       ],
+      "baseStatsDiffW": 4,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -3648,81 +4244,97 @@
        }
       ],
       "earlyExam": {
-       "examStep": 3,
-       "examLv": 37,
-       "examRoll": 67.7,
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 38.2,
        "isLowRoll": false,
        "endLv": 45,
        "pts": 38,
-       "total": 127,
-       "strictWins": [],
+       "total": 126,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 141.0,
+       "strictWins": [
+        {
+         "step": 2,
+         "lv": 35,
+         "cls": "巨型重甲兵",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        }
+       ],
        "diffVsSkip": {
         "g": [
-         1,
          0,
          -1,
-         -1,
          0,
-         1,
          0,
          -1,
-         0
+         2,
+         0,
+         0,
+         -1
         ],
-        "statDiffText": "HP+1 魔-1 速-1 防+1 幸-1",
+        "statDiffText": "力-1 技-1 防+2 魅-1",
         "pts": -1,
-        "w": -3,
+        "w": -4,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
         "seeds": 11,
         "extraSeeds": [
          {
-          "step": 3,
-          "roll": 67.7,
+          "step": 1,
+          "roll": 38.2,
           "nonLevelLabel": "转巨型重甲兵",
-          "nonLevelLv": 37,
+          "nonLevelLv": 35,
           "nonLevelAction": "考 巨型重甲兵",
           "levelLabel": "1跳不转上级",
-          "levelLv": 37,
-          "levelClass": "飞鸵兵",
+          "levelLv": 35,
+          "levelClass": "重装步兵",
           "levelStats": [
-           "魔",
-           "速",
-           "幸"
+           "HP",
+           "力",
+           "技",
+           "魅"
           ],
-          "levelPts": 3,
-          "levelW": 8,
+          "levelPts": 4,
+          "levelW": 15,
           "bestOwned": {
-           "pts": 3,
-           "w": 8,
+           "pts": 4,
+           "w": 12,
            "stats": [
-            "魔",
-            "速",
-            "幸"
+            "HP",
+            "力",
+            "技",
+            "魅"
            ],
            "classes": [
-            "飞鸵兵"
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
            ]
           },
           "bestAll": {
-           "pts": 3,
-           "w": 8,
+           "pts": 5,
+           "w": 14,
            "stats": [
-            "魔",
-            "速",
-            "幸"
+            "HP",
+            "力",
+            "技",
+            "幸",
+            "魅"
            ],
            "classes": [
-            "飞鸵兵",
-            "侍道",
-            "狙击手",
-            "森林骑士",
-            "神鸵兵",
+            "驭龙兵",
+            "游唱诗人",
             "游侠",
             "舞者"
            ]
           },
-          "line": "第 3 颗乱数（转巨型重甲兵 Lv37 考 巨型重甲兵，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+          "line": "第 1 颗乱数（转巨型重甲兵 Lv35 考 巨型重甲兵，判定 38.2%）：1跳不转上级 Lv35 用 重装步兵 升级涨 HP 力 技 魅（4点/15分）；已有最佳 重装步兵/飞鸵兵/平民（4点/12分）"
          },
          {
           "step": 5,
@@ -3772,76 +4384,292 @@
        },
        "diffVsNoExam": {
         "g": [
-         0,
-         0,
          -1,
          -1,
          0,
          0,
-         0,
          -1,
-         0
+         1,
+         0,
+         0,
+         -1
         ],
-        "statDiffText": "魔-1 速-1 幸-1",
+        "statDiffText": "HP-1 力-1 技-1 防+1 魅-1",
         "pts": -3,
-        "w": -8,
+        "w": -9,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
         "seeds": 11,
         "extraSeeds": [
          {
-          "step": 3,
-          "roll": 67.7,
+          "step": 1,
+          "roll": 38.2,
           "nonLevelLabel": "转巨型重甲兵",
-          "nonLevelLv": 37,
+          "nonLevelLv": 35,
           "nonLevelAction": "考 巨型重甲兵",
           "levelLabel": "0考不转上级",
-          "levelLv": 37,
-          "levelClass": "飞鸵兵",
+          "levelLv": 35,
+          "levelClass": "重装步兵",
           "levelStats": [
-           "魔",
-           "速",
-           "幸"
+           "HP",
+           "力",
+           "技",
+           "魅"
           ],
-          "levelPts": 3,
-          "levelW": 8,
+          "levelPts": 4,
+          "levelW": 15,
           "bestOwned": {
-           "pts": 3,
-           "w": 8,
+           "pts": 4,
+           "w": 12,
            "stats": [
-            "魔",
-            "速",
-            "幸"
+            "HP",
+            "力",
+            "技",
+            "魅"
            ],
            "classes": [
-            "飞鸵兵"
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
            ]
           },
           "bestAll": {
-           "pts": 3,
-           "w": 8,
+           "pts": 5,
+           "w": 14,
            "stats": [
-            "魔",
-            "速",
-            "幸"
+            "HP",
+            "力",
+            "技",
+            "幸",
+            "魅"
            ],
            "classes": [
-            "飞鸵兵",
-            "侍道",
-            "狙击手",
-            "森林骑士",
-            "神鸵兵",
+            "驭龙兵",
+            "游唱诗人",
             "游侠",
             "舞者"
            ]
           },
-          "line": "第 3 颗乱数（转巨型重甲兵 Lv37 考 巨型重甲兵，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+          "line": "第 1 颗乱数（转巨型重甲兵 Lv35 考 巨型重甲兵，判定 38.2%）：0考不转上级 Lv35 用 重装步兵 升级涨 HP 力 技 魅（4点/15分）；已有最佳 重装步兵/飞鸵兵/平民（4点/12分）"
          }
         ]
        }
       },
       "bestExam": {
+       "examStep": 1,
+       "examLv": 35,
+       "examRoll": 38.2,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 38,
+       "total": 126,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 10,
+       "timingBonus": 15.0,
+       "timingScore": 141.0,
+       "strictWins": [
+        {
+         "step": 2,
+         "lv": 35,
+         "cls": "巨型重甲兵",
+         "deltaW": 3,
+         "deltaPts": 1,
+         "diffText": "防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         -1,
+         0,
+         0,
+         -1,
+         2,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "力-1 技-1 防+2 魅-1",
+        "pts": -1,
+        "w": -4,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 38.2,
+          "nonLevelLabel": "转巨型重甲兵",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 巨型重甲兵",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 35,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "力",
+           "技",
+           "魅"
+          ],
+          "levelPts": 4,
+          "levelW": 15,
+          "bestOwned": {
+           "pts": 4,
+           "w": 12,
+           "stats": [
+            "HP",
+            "力",
+            "技",
+            "魅"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 5,
+           "w": 14,
+           "stats": [
+            "HP",
+            "力",
+            "技",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "驭龙兵",
+            "游唱诗人",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转巨型重甲兵 Lv35 考 巨型重甲兵，判定 38.2%）：1跳不转上级 Lv35 用 重装步兵 升级涨 HP 力 技 魅（4点/15分）；已有最佳 重装步兵/飞鸵兵/平民（4点/12分）"
+         },
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 39,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转巨型重甲兵",
+          "levelLv": 38,
+          "levelClass": "巨型重甲兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 5,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 95.09%）：转巨型重甲兵 Lv38 用 巨型重甲兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         -1,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         0,
+         -1
+        ],
+        "statDiffText": "HP-1 力-1 技-1 防+1 魅-1",
+        "pts": -3,
+        "w": -9,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 1,
+          "roll": 38.2,
+          "nonLevelLabel": "转巨型重甲兵",
+          "nonLevelLv": 35,
+          "nonLevelAction": "考 巨型重甲兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 35,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "力",
+           "技",
+           "魅"
+          ],
+          "levelPts": 4,
+          "levelW": 15,
+          "bestOwned": {
+           "pts": 4,
+           "w": 12,
+           "stats": [
+            "HP",
+            "力",
+            "技",
+            "魅"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 5,
+           "w": 14,
+           "stats": [
+            "HP",
+            "力",
+            "技",
+            "幸",
+            "魅"
+           ],
+           "classes": [
+            "驭龙兵",
+            "游唱诗人",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 1 颗乱数（转巨型重甲兵 Lv35 考 巨型重甲兵，判定 38.2%）：0考不转上级 Lv35 用 重装步兵 升级涨 HP 力 技 魅（4点/15分）；已有最佳 重装步兵/飞鸵兵/平民（4点/12分）"
+         }
+        ]
+       }
+      },
+      "pureGrowthExam": {
        "examStep": 5,
        "examLv": 39,
        "examRoll": 95.09,
@@ -3849,6 +4677,10 @@
        "endLv": 45,
        "pts": 39,
        "total": 130,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 139.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -3938,6 +4770,123 @@
         ]
        }
       },
+      "diffBestVsPureGrowth": {
+       "g": [
+        0,
+        -1,
+        0,
+        0,
+        -1,
+        2,
+        0,
+        0,
+        -1
+       ],
+       "statDiffText": "力-1 技-1 防+2 魅-1",
+       "pts": -1,
+       "w": -4,
+       "levelDiff": 0,
+       "endA": 45,
+       "endB": 45,
+       "seeds": 11,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 38.2,
+         "nonLevelLabel": "推荐Lv35转巨型重甲兵",
+         "nonLevelLv": 35,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "晚转Lv39转巨型重甲兵",
+         "levelLv": 35,
+         "levelClass": "重装步兵",
+         "levelStats": [
+          "HP",
+          "力",
+          "技",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 15,
+         "bestOwned": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "HP",
+           "力",
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "重装步兵",
+           "飞鸵兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 14,
+          "stats": [
+           "HP",
+           "力",
+           "技",
+           "幸",
+           "魅"
+          ],
+          "classes": [
+           "驭龙兵",
+           "游唱诗人",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 1 颗乱数（推荐Lv35转巨型重甲兵 Lv35 考 巨型重甲兵，判定 38.2%）：晚转Lv39转巨型重甲兵 Lv35 用 重装步兵 升级涨 HP 力 技 魅（4点/15分）；已有最佳 重装步兵/飞鸵兵/平民（4点/12分）"
+        },
+        {
+         "step": 5,
+         "roll": 95.09,
+         "nonLevelLabel": "晚转Lv39转巨型重甲兵",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 巨型重甲兵",
+         "levelLabel": "推荐Lv35转巨型重甲兵",
+         "levelLv": 38,
+         "levelClass": "巨型重甲兵",
+         "levelStats": [
+          "HP",
+          "防"
+         ],
+         "levelPts": 2,
+         "levelW": 5,
+         "bestOwned": {
+          "pts": 2,
+          "w": 5,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵",
+           "飞鸵兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "游侠",
+           "战象兵"
+          ]
+         },
+         "line": "第 5 颗乱数（晚转Lv39转巨型重甲兵 Lv39 考 巨型重甲兵，判定 95.09%）：推荐Lv35转巨型重甲兵 Lv38 用 巨型重甲兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+        }
+       ]
+      },
       "roleFit": "role_fit",
       "roleFitLabel": "✓ 定位兼容（第1部可用）"
      },
@@ -3986,6 +4935,7 @@
        -1,
        0
       ],
+      "baseStatsDiffW": 12,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -4003,6 +4953,10 @@
        "endLv": 45,
        "pts": 38,
        "total": 127,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 139.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4197,6 +5151,10 @@
        "endLv": 45,
        "pts": 39,
        "total": 130,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 139.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4286,6 +5244,108 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 5,
+       "examLv": 39,
+       "examRoll": 95.09,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 39,
+       "total": 130,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 139.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1",
+        "pts": -2,
+        "w": -5,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "转勇士",
+          "nonLevelLv": 39,
+          "nonLevelAction": "考 勇士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 39,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 5,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（转勇士 Lv39 考 勇士，判定 95.09%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "role_fit",
       "roleFitLabel": "✓ 定位兼容（第1部可用）"
      },
@@ -4333,6 +5393,7 @@
        0,
        -1
       ],
+      "baseStatsDiffW": 35,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -4386,6 +5447,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 140,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 152.0,
        "strictWins": [
         {
          "step": 4,
@@ -4614,6 +5679,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 140,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 152.0,
        "strictWins": [
         {
          "step": 4,
@@ -4834,6 +5903,239 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 67.7,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 140,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 152.0,
+       "strictWins": [
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "游侠",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        },
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "游侠",
+         "deltaW": 4,
+         "deltaPts": 1,
+         "diffText": "技+1"
+        },
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "游侠",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        },
+        {
+         "step": 11,
+         "lv": 44,
+         "cls": "游侠",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         -1,
+         0,
+         1,
+         1,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "HP+1 魔-1 技+1 防+1 魔防+1",
+        "pts": 3,
+        "w": 10,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转游侠",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游侠",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转游侠 Lv37 考 游侠，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         },
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 39,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转游侠",
+          "levelLv": 38,
+          "levelClass": "游侠",
+          "levelStats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "levelPts": 3,
+          "levelW": 9,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 95.09%）：转游侠 Lv38 用 游侠 升级涨 HP 技 防（3点/9分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         -1,
+         0,
+         1,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔-1 技+1 魔防+1",
+        "pts": 1,
+        "w": 5,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转游侠",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游侠",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转游侠 Lv37 考 游侠，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "stat_only",
       "roleFitLabel": "💬 纯数值向（偏离定位·需讨论）"
      },
@@ -4880,6 +6182,7 @@
        -1,
        0
       ],
+      "baseStatsDiffW": 26,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -4918,6 +6221,10 @@
        "endLv": 45,
        "pts": 41,
        "total": 137,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 149.0,
        "strictWins": [
         {
          "step": 5,
@@ -5138,6 +6445,10 @@
        "endLv": 45,
        "pts": 41,
        "total": 137,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 149.0,
        "strictWins": [
         {
          "step": 5,
@@ -5350,6 +6661,231 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 67.7,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 41,
+       "total": 137,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 149.0,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "狙击手",
+         "deltaW": 4,
+         "deltaPts": 1,
+         "diffText": "技+1"
+        },
+        {
+         "step": 8,
+         "lv": 41,
+         "cls": "狙击手",
+         "deltaW": 4,
+         "deltaPts": 1,
+         "diffText": "技+1"
+        },
+        {
+         "step": 11,
+         "lv": 44,
+         "cls": "狙击手",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         -1,
+         -1,
+         2,
+         1,
+         1,
+         -1,
+         0
+        ],
+        "statDiffText": "HP+1 魔-1 速-1 技+2 防+1 魔防+1 幸-1",
+        "pts": 2,
+        "w": 7,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转狙击手",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 狙击手",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转狙击手 Lv37 考 狙击手，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         },
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 39,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转狙击手",
+          "levelLv": 38,
+          "levelClass": "狙击手",
+          "levelStats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "levelPts": 3,
+          "levelW": 9,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 95.09%）：转狙击手 Lv38 用 狙击手 升级涨 HP 技 防（3点/9分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         -1,
+         -1,
+         2,
+         0,
+         1,
+         -1,
+         0
+        ],
+        "statDiffText": "魔-1 速-1 技+2 魔防+1 幸-1",
+        "pts": 0,
+        "w": 2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转狙击手",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 狙击手",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转狙击手 Lv37 考 狙击手，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "stat_only",
       "roleFitLabel": "💬 纯数值向（偏离定位·需讨论）"
      },
@@ -5399,6 +6935,7 @@
        -1,
        -1
       ],
+      "baseStatsDiffW": 23,
       "floorGains": [],
       "innate": [
        "黑魔术的探究",
@@ -5430,6 +6967,10 @@
        "endLv": 45,
        "pts": 41,
        "total": 132,
+       "advUsedLevels": 3,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 144.0,
        "strictWins": [
         {
          "step": 5,
@@ -5635,6 +7176,222 @@
        }
       },
       "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 67.7,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 41,
+       "total": 132,
+       "advUsedLevels": 3,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 144.0,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "先知",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔+1 技+1 防-1"
+        },
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "先知",
+         "deltaW": 3,
+         "deltaPts": 2,
+         "diffText": "魔+1 幸+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         1,
+         -1,
+         1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP+1 魔+1 速-1 技+1",
+        "pts": 2,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转先知",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 先知",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转先知 Lv37 考 先知，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         },
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 39,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转先知",
+          "levelLv": 38,
+          "levelClass": "先知",
+          "levelStats": [
+           "HP",
+           "魔",
+           "技"
+          ],
+          "levelPts": 3,
+          "levelW": 7,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 95.09%）：转先知 Lv38 用 先知 升级涨 HP 魔 技（3点/7分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         1,
+         -1,
+         1,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "魔+1 速-1 技+1 防-1",
+        "pts": 0,
+        "w": -3,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转先知",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 先知",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转先知 Lv37 考 先知，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         }
+        ]
+       }
+      },
+      "pureGrowthExam": {
        "examStep": 5,
        "examLv": 39,
        "examRoll": 95.09,
@@ -5642,6 +7399,10 @@
        "endLv": 45,
        "pts": 41,
        "total": 133,
+       "advUsedLevels": 2,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 142.0,
        "strictWins": [
         {
          "step": 7,
@@ -5740,6 +7501,121 @@
         ]
        }
       },
+      "diffBestVsPureGrowth": {
+       "g": [
+        1,
+        0,
+        0,
+        -1,
+        1,
+        0,
+        0,
+        -1,
+        0
+       ],
+       "statDiffText": "HP+1 速-1 技+1 幸-1",
+       "pts": 0,
+       "w": -1,
+       "levelDiff": 0,
+       "endA": 45,
+       "endB": 45,
+       "seeds": 11,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "推荐Lv37转先知",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "晚转Lv39转先知",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（推荐Lv37转先知 Lv37 考 先知，判定 67.7%）：晚转Lv39转先知 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 95.09,
+         "nonLevelLabel": "晚转Lv39转先知",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 先知",
+         "levelLabel": "推荐Lv37转先知",
+         "levelLv": 38,
+         "levelClass": "先知",
+         "levelStats": [
+          "HP",
+          "魔",
+          "技"
+         ],
+         "levelPts": 3,
+         "levelW": 7,
+         "bestOwned": {
+          "pts": 2,
+          "w": 5,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵",
+           "飞鸵兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "游侠",
+           "战象兵"
+          ]
+         },
+         "line": "第 5 颗乱数（晚转Lv39转先知 Lv39 考 先知，判定 95.09%）：推荐Lv37转先知 Lv38 用 先知 升级涨 HP 魔 技（3点/7分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+        }
+       ]
+      },
       "roleFit": "other_part1",
       "roleFitLabel": "第1部可选（非定位向）"
      },
@@ -5787,6 +7663,7 @@
        -1,
        0
       ],
+      "baseStatsDiffW": 32,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -5811,6 +7688,10 @@
        "endLv": 45,
        "pts": 39,
        "total": 132,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 144.0,
        "strictWins": [
         {
          "step": 4,
@@ -6014,6 +7895,10 @@
        "endLv": 45,
        "pts": 39,
        "total": 132,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 144.0,
        "strictWins": [
         {
          "step": 4,
@@ -6209,6 +8094,214 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 67.7,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 39,
+       "total": 132,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 144.0,
+       "strictWins": [
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "侍道",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         -1,
+         0,
+         0,
+         1,
+         0,
+         -1,
+         0
+        ],
+        "statDiffText": "HP+1 魔-1 防+1 幸-1",
+        "pts": 0,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转侍道",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 侍道",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转侍道 Lv37 考 侍道，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         },
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 39,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转侍道",
+          "levelLv": 38,
+          "levelClass": "侍道",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 5,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 95.09%）：转侍道 Lv38 用 侍道 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0
+        ],
+        "statDiffText": "魔-1 幸-1",
+        "pts": -2,
+        "w": -3,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转侍道",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 侍道",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转侍道 Lv37 考 侍道，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "other_part1",
       "roleFitLabel": "第1部可选（非定位向）"
      },
@@ -6258,6 +8351,7 @@
        2,
        3
       ],
+      "baseStatsDiffW": 8,
       "floorGains": [],
       "innate": [
        "白魔术的探究",
@@ -6282,6 +8376,10 @@
        "endLv": 45,
        "pts": 40,
        "total": 130,
+       "advUsedLevels": 2,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 142.0,
        "strictWins": [
         {
          "step": 7,
@@ -6485,6 +8583,10 @@
        "endLv": 45,
        "pts": 41,
        "total": 133,
+       "advUsedLevels": 2,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 142.0,
        "strictWins": [
         {
          "step": 7,
@@ -6583,6 +8685,117 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 5,
+       "examLv": 39,
+       "examRoll": 95.09,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 41,
+       "total": 133,
+       "advUsedLevels": 2,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 142.0,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "主教",
+         "deltaW": 3,
+         "deltaPts": 2,
+         "diffText": "魔+1 幸+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0
+        ],
+        "statDiffText": "魔+1 幸+1",
+        "pts": 2,
+        "w": 3,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         1,
+         0,
+         0,
+         -1,
+         0,
+         1,
+         0
+        ],
+        "statDiffText": "HP-1 魔+1 防-1 幸+1",
+        "pts": 0,
+        "w": -2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "转主教",
+          "nonLevelLv": 39,
+          "nonLevelAction": "考 主教",
+          "levelLabel": "0考不转上级",
+          "levelLv": 39,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 5,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（转主教 Lv39 考 主教，判定 95.09%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "other_part1",
       "roleFitLabel": "第1部可选（非定位向）"
      },
@@ -6630,6 +8843,7 @@
        -1,
        0
       ],
+      "baseStatsDiffW": 17,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -6655,6 +8869,10 @@
        "endLv": 45,
        "pts": 39,
        "total": 129,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 141.0,
        "strictWins": [
         {
          "step": 11,
@@ -6858,6 +9076,10 @@
        "endLv": 45,
        "pts": 40,
        "total": 132,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 141.0,
        "strictWins": [
         {
          "step": 11,
@@ -6956,6 +9178,117 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 5,
+       "examLv": 39,
+       "examRoll": 95.09,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 40,
+       "total": 132,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 141.0,
+       "strictWins": [
+        {
+         "step": 11,
+         "lv": 44,
+         "cls": "森林骑士",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1 魔防+1",
+        "pts": -1,
+        "w": -3,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "转森林骑士",
+          "nonLevelLv": 39,
+          "nonLevelAction": "考 森林骑士",
+          "levelLabel": "0考不转上级",
+          "levelLv": 39,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 5,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（转森林骑士 Lv39 考 森林骑士，判定 95.09%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "other_part1",
       "roleFitLabel": "第1部可选（非定位向）"
      },
@@ -7005,6 +9338,7 @@
        -1,
        0
       ],
+      "baseStatsDiffW": 10,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -7043,6 +9377,10 @@
        "endLv": 45,
        "pts": 40,
        "total": 131,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 143.0,
        "strictWins": [
         {
          "step": 7,
@@ -7254,6 +9592,10 @@
        "endLv": 45,
        "pts": 41,
        "total": 134,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 143.0,
        "strictWins": [
         {
          "step": 7,
@@ -7360,6 +9702,125 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 5,
+       "examLv": 39,
+       "examRoll": 95.09,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 41,
+       "total": 134,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 143.0,
+       "strictWins": [
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "驭龙兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "幸+1"
+        },
+        {
+         "step": 11,
+         "lv": 44,
+         "cls": "驭龙兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "魔防+1 幸+1",
+        "pts": 2,
+        "w": 4,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         1,
+         1,
+         0
+        ],
+        "statDiffText": "HP-1 防-1 魔防+1 幸+1",
+        "pts": 0,
+        "w": -1,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "转驭龙兵",
+          "nonLevelLv": 39,
+          "nonLevelAction": "考 驭龙兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 39,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 5,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（转驭龙兵 Lv39 考 驭龙兵，判定 95.09%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_role",
       "roleFitLabel": "🔒 定位契合（须他线/救世篇）"
      },
@@ -7407,6 +9868,7 @@
        -1,
        5
       ],
+      "baseStatsDiffW": 57,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -7459,6 +9921,10 @@
        "endLv": 45,
        "pts": 43,
        "total": 138,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 150.0,
        "strictWins": [
         {
          "step": 4,
@@ -7686,6 +10152,10 @@
        "endLv": 45,
        "pts": 43,
        "total": 138,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 150.0,
        "strictWins": [
         {
          "step": 4,
@@ -7905,6 +10375,238 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 67.7,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 43,
+       "total": 138,
+       "advUsedLevels": 7,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 150.0,
+       "strictWins": [
+        {
+         "step": 4,
+         "lv": 37,
+         "cls": "舞者",
+         "deltaW": 5,
+         "deltaPts": 1,
+         "diffText": "速+1"
+        },
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "舞者",
+         "deltaW": 3,
+         "deltaPts": 2,
+         "diffText": "幸+1 魅+1"
+        },
+        {
+         "step": 10,
+         "lv": 43,
+         "cls": "舞者",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魅+1"
+        },
+        {
+         "step": 11,
+         "lv": 44,
+         "cls": "舞者",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         -1,
+         0,
+         0,
+         1,
+         1,
+         0,
+         2
+        ],
+        "statDiffText": "HP+1 魔-1 防+1 魔防+1 魅+2",
+        "pts": 4,
+        "w": 8,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转舞者",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 舞者",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转舞者 Lv37 考 舞者，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         },
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 39,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转舞者",
+          "levelLv": 38,
+          "levelClass": "舞者",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 5,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 95.09%）：转舞者 Lv38 用 舞者 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0,
+         1,
+         0,
+         2
+        ],
+        "statDiffText": "魔-1 魔防+1 魅+2",
+        "pts": 2,
+        "w": 3,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转舞者",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 舞者",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转舞者 Lv37 考 舞者，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      },
@@ -7950,6 +10652,7 @@
        -1,
        3
       ],
+      "baseStatsDiffW": 20,
       "floorGains": [],
       "innate": [
        "战象装甲",
@@ -7989,6 +10692,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 137,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 149.0,
        "strictWins": [
         {
          "step": 5,
@@ -8209,6 +10916,10 @@
        "endLv": 45,
        "pts": 42,
        "total": 137,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 149.0,
        "strictWins": [
         {
          "step": 5,
@@ -8421,6 +11132,231 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 67.7,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 42,
+       "total": 137,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 149.0,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "战象兵",
+         "deltaW": 4,
+         "deltaPts": 1,
+         "diffText": "技+1"
+        },
+        {
+         "step": 9,
+         "lv": 42,
+         "cls": "战象兵",
+         "deltaW": 4,
+         "deltaPts": 2,
+         "diffText": "HP+1 幸+1"
+        },
+        {
+         "step": 11,
+         "lv": 44,
+         "cls": "战象兵",
+         "deltaW": 2,
+         "deltaPts": 1,
+         "diffText": "魔防+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         2,
+         0,
+         -1,
+         -1,
+         1,
+         1,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "HP+2 魔-1 速-1 技+1 防+1 魔防+1",
+        "pts": 3,
+        "w": 7,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转战象兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 战象兵",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转战象兵 Lv37 考 战象兵，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         },
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 39,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转战象兵",
+          "levelLv": 38,
+          "levelClass": "战象兵",
+          "levelStats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "levelPts": 3,
+          "levelW": 9,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 95.09%）：转战象兵 Lv38 用 战象兵 升级涨 HP 技 防（3点/9分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         1,
+         0,
+         -1,
+         -1,
+         1,
+         0,
+         1,
+         0,
+         0
+        ],
+        "statDiffText": "HP+1 魔-1 速-1 技+1 魔防+1",
+        "pts": 1,
+        "w": 2,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转战象兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 战象兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转战象兵 Lv37 考 战象兵，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      },
@@ -8468,6 +11404,7 @@
        -1,
        3
       ],
+      "baseStatsDiffW": -1,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -8507,6 +11444,10 @@
        "endLv": 45,
        "pts": 41,
        "total": 131,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 143.0,
        "strictWins": [
         {
          "step": 5,
@@ -8712,6 +11653,222 @@
        }
       },
       "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 67.7,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 41,
+       "total": 131,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 143.0,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "游唱诗人",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "游唱诗人",
+         "deltaW": 3,
+         "deltaPts": 2,
+         "diffText": "魔+1 幸+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         1,
+         -1,
+         0,
+         1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP+1 魔+1 速-1 防+1",
+        "pts": 2,
+        "w": 1,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转游唱诗人",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游唱诗人",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转游唱诗人 Lv37 考 游唱诗人，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         },
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 39,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转游唱诗人",
+          "levelLv": 38,
+          "levelClass": "游唱诗人",
+          "levelStats": [
+           "HP",
+           "魔",
+           "防"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 95.09%）：转游唱诗人 Lv38 用 游唱诗人 升级涨 HP 魔 防（3点/6分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "魔+1 速-1",
+        "pts": 0,
+        "w": -4,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转游唱诗人",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 游唱诗人",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转游唱诗人 Lv37 考 游唱诗人，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         }
+        ]
+       }
+      },
+      "pureGrowthExam": {
        "examStep": 5,
        "examLv": 39,
        "examRoll": 95.09,
@@ -8719,6 +11876,10 @@
        "endLv": 45,
        "pts": 41,
        "total": 133,
+       "advUsedLevels": 3,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 142.0,
        "strictWins": [
         {
          "step": 7,
@@ -8817,6 +11978,121 @@
         ]
        }
       },
+      "diffBestVsPureGrowth": {
+       "g": [
+        1,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        -1,
+        0
+       ],
+       "statDiffText": "HP+1 速-1 防+1 幸-1",
+       "pts": 0,
+       "w": -2,
+       "levelDiff": 0,
+       "endA": 45,
+       "endB": 45,
+       "seeds": 11,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "推荐Lv37转游唱诗人",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 游唱诗人",
+         "levelLabel": "晚转Lv39转游唱诗人",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（推荐Lv37转游唱诗人 Lv37 考 游唱诗人，判定 67.7%）：晚转Lv39转游唱诗人 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 95.09,
+         "nonLevelLabel": "晚转Lv39转游唱诗人",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 游唱诗人",
+         "levelLabel": "推荐Lv37转游唱诗人",
+         "levelLv": 38,
+         "levelClass": "游唱诗人",
+         "levelStats": [
+          "HP",
+          "魔",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 5,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵",
+           "飞鸵兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "游侠",
+           "战象兵"
+          ]
+         },
+         "line": "第 5 颗乱数（晚转Lv39转游唱诗人 Lv39 考 游唱诗人，判定 95.09%）：推荐Lv37转游唱诗人 Lv38 用 游唱诗人 升级涨 HP 魔 防（3点/6分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+        }
+       ]
+      },
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      },
@@ -8867,6 +12143,7 @@
        -1,
        0
       ],
+      "baseStatsDiffW": 6,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -8899,6 +12176,10 @@
        "endLv": 45,
        "pts": 40,
        "total": 129,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 141.0,
        "strictWins": [
         {
          "step": 5,
@@ -9104,6 +12385,222 @@
        }
       },
       "bestExam": {
+       "examStep": 3,
+       "examLv": 37,
+       "examRoll": 67.7,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 40,
+       "total": 129,
+       "advUsedLevels": 6,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 141.0,
+       "strictWins": [
+        {
+         "step": 5,
+         "lv": 38,
+         "cls": "神鸵兵",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        },
+        {
+         "step": 7,
+         "lv": 40,
+         "cls": "神鸵兵",
+         "deltaW": 1,
+         "deltaPts": 1,
+         "diffText": "魔+1"
+        }
+       ],
+       "diffVsSkip": {
+        "g": [
+         1,
+         0,
+         1,
+         -1,
+         0,
+         1,
+         0,
+         -1,
+         0
+        ],
+        "statDiffText": "HP+1 魔+1 速-1 防+1 幸-1",
+        "pts": 1,
+        "w": -1,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转神鸵兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 神鸵兵",
+          "levelLabel": "1跳不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转神鸵兵 Lv37 考 神鸵兵，判定 67.7%）：1跳不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         },
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "1跳不转上级",
+          "nonLevelLv": 39,
+          "nonLevelAction": "跳过",
+          "levelLabel": "转神鸵兵",
+          "levelLv": 38,
+          "levelClass": "神鸵兵",
+          "levelStats": [
+           "HP",
+           "魔",
+           "防"
+          ],
+          "levelPts": 3,
+          "levelW": 6,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（1跳不转上级 Lv39 跳过，判定 95.09%）：转神鸵兵 Lv38 用 神鸵兵 升级涨 HP 魔 防（3点/6分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       },
+       "diffVsNoExam": {
+        "g": [
+         0,
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         -1,
+         0
+        ],
+        "statDiffText": "魔+1 速-1 幸-1",
+        "pts": -1,
+        "w": -6,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 3,
+          "roll": 67.7,
+          "nonLevelLabel": "转神鸵兵",
+          "nonLevelLv": 37,
+          "nonLevelAction": "考 神鸵兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 37,
+          "levelClass": "飞鸵兵",
+          "levelStats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "levelPts": 3,
+          "levelW": 8,
+          "bestOwned": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 8,
+           "stats": [
+            "魔",
+            "速",
+            "幸"
+           ],
+           "classes": [
+            "飞鸵兵",
+            "侍道",
+            "狙击手",
+            "森林骑士",
+            "神鸵兵",
+            "游侠",
+            "舞者"
+           ]
+          },
+          "line": "第 3 颗乱数（转神鸵兵 Lv37 考 神鸵兵，判定 67.7%）：0考不转上级 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+         }
+        ]
+       }
+      },
+      "pureGrowthExam": {
        "examStep": 5,
        "examLv": 39,
        "examRoll": 95.09,
@@ -9111,6 +12608,10 @@
        "endLv": 45,
        "pts": 40,
        "total": 131,
+       "advUsedLevels": 4,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 140.0,
        "strictWins": [
         {
          "step": 7,
@@ -9209,6 +12710,121 @@
         ]
        }
       },
+      "diffBestVsPureGrowth": {
+       "g": [
+        1,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        0,
+        -1,
+        0
+       ],
+       "statDiffText": "HP+1 速-1 防+1 幸-1",
+       "pts": 0,
+       "w": -2,
+       "levelDiff": 0,
+       "endA": 45,
+       "endB": 45,
+       "seeds": 11,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 67.7,
+         "nonLevelLabel": "推荐Lv37转神鸵兵",
+         "nonLevelLv": 37,
+         "nonLevelAction": "考 神鸵兵",
+         "levelLabel": "晚转Lv39转神鸵兵",
+         "levelLv": 37,
+         "levelClass": "飞鸵兵",
+         "levelStats": [
+          "魔",
+          "速",
+          "幸"
+         ],
+         "levelPts": 3,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 8,
+          "stats": [
+           "魔",
+           "速",
+           "幸"
+          ],
+          "classes": [
+           "飞鸵兵",
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "神鸵兵",
+           "游侠",
+           "舞者"
+          ]
+         },
+         "line": "第 3 颗乱数（推荐Lv37转神鸵兵 Lv37 考 神鸵兵，判定 67.7%）：晚转Lv39转神鸵兵 Lv37 用 飞鸵兵 升级涨 魔 速 幸（3点/8分）；已有最佳 飞鸵兵（3点/8分）"
+        },
+        {
+         "step": 5,
+         "roll": 95.09,
+         "nonLevelLabel": "晚转Lv39转神鸵兵",
+         "nonLevelLv": 39,
+         "nonLevelAction": "考 神鸵兵",
+         "levelLabel": "推荐Lv37转神鸵兵",
+         "levelLv": 38,
+         "levelClass": "神鸵兵",
+         "levelStats": [
+          "HP",
+          "魔",
+          "防"
+         ],
+         "levelPts": 3,
+         "levelW": 6,
+         "bestOwned": {
+          "pts": 2,
+          "w": 5,
+          "stats": [
+           "HP",
+           "防"
+          ],
+          "classes": [
+           "重装步兵",
+           "飞鸵兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 9,
+          "stats": [
+           "HP",
+           "技",
+           "防"
+          ],
+          "classes": [
+           "狙击手",
+           "游侠",
+           "战象兵"
+          ]
+         },
+         "line": "第 5 颗乱数（晚转Lv39转神鸵兵 Lv39 考 神鸵兵，判定 95.09%）：推荐Lv37转神鸵兵 Lv38 用 神鸵兵 升级涨 HP 魔 防（3点/6分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+        }
+       ]
+      },
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      },
@@ -9258,6 +12874,7 @@
        -1,
        0
       ],
+      "baseStatsDiffW": 9,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -9275,6 +12892,10 @@
        "endLv": 45,
        "pts": 38,
        "total": 127,
+       "advUsedLevels": 5,
+       "earlyLevelsToToLv": 8,
+       "timingBonus": 12.0,
+       "timingScore": 139.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -9469,6 +13090,10 @@
        "endLv": 45,
        "pts": 39,
        "total": 130,
+       "advUsedLevels": 3,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 139.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -9558,6 +13183,108 @@
         ]
        }
       },
+      "pureGrowthExam": {
+       "examStep": 5,
+       "examLv": 39,
+       "examRoll": 95.09,
+       "isLowRoll": false,
+       "endLv": 45,
+       "pts": 39,
+       "total": 130,
+       "advUsedLevels": 3,
+       "earlyLevelsToToLv": 6,
+       "timingBonus": 9.0,
+       "timingScore": 139.0,
+       "strictWins": [],
+       "diffVsSkip": {
+        "g": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "相同",
+        "pts": 0,
+        "w": 0,
+        "levelDiff": 0,
+        "endA": 45,
+        "endB": 45,
+        "seeds": 11,
+        "extraSeeds": []
+       },
+       "diffVsNoExam": {
+        "g": [
+         -1,
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0
+        ],
+        "statDiffText": "HP-1 防-1",
+        "pts": -2,
+        "w": -5,
+        "levelDiff": -1,
+        "endA": 45,
+        "endB": 46,
+        "seeds": 11,
+        "extraSeeds": [
+         {
+          "step": 5,
+          "roll": 95.09,
+          "nonLevelLabel": "转铁甲骑兵",
+          "nonLevelLv": 39,
+          "nonLevelAction": "考 铁甲骑兵",
+          "levelLabel": "0考不转上级",
+          "levelLv": 39,
+          "levelClass": "重装步兵",
+          "levelStats": [
+           "HP",
+           "防"
+          ],
+          "levelPts": 2,
+          "levelW": 5,
+          "bestOwned": {
+           "pts": 2,
+           "w": 5,
+           "stats": [
+            "HP",
+            "防"
+           ],
+           "classes": [
+            "重装步兵",
+            "飞鸵兵",
+            "平民"
+           ]
+          },
+          "bestAll": {
+           "pts": 3,
+           "w": 9,
+           "stats": [
+            "HP",
+            "技",
+            "防"
+           ],
+           "classes": [
+            "狙击手",
+            "游侠",
+            "战象兵"
+           ]
+          },
+          "line": "第 5 颗乱数（转铁甲骑兵 Lv39 考 铁甲骑兵，判定 95.09%）：0考不转上级 Lv39 用 重装步兵 升级涨 HP 防（2点/5分）；已有最佳 重装步兵/飞鸵兵/平民（2点/5分）"
+         }
+        ]
+       }
+      },
+      "diffBestVsPureGrowth": null,
       "roleFit": "later_other",
       "roleFitLabel": "🔒 他线/救世篇"
      }

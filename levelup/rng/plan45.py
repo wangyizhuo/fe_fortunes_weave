@@ -8,7 +8,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import contextlib, io
 import run_plans as R
-from planner import plan_all, STATS, exam_tiers
+from planner import plan_all, STATS, exam_tiers, compute_adv_timing_bonus
 with contextlib.redirect_stdout(io.StringIO()):
     from run_plans import MAX_EXAMS
 
@@ -287,6 +287,7 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         floor_g = [0] * 9
         cur_lv = from_lv
         strict_wins: list[dict] = []
+        adv_used: dict[str, int] = {}
         rows_out = []
         dyn_rem_set = set(R.DYNAMIC_STR_WEIGHT_RULE.get("remainders", (7, 8, 9)))
         dyn_mod_base = int(R.DYNAMIC_STR_WEIGHT_RULE.get("modBase", 10))
@@ -334,6 +335,8 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
                 if best_p is None or cand[:3] > best_p[:3]:
                     best_p = cand
             _, pts, _, sc, b, g, c_pick = best_p
+            if c_pick not in owned35:
+                adv_used[c_pick] = adv_used.get(c_pick, 0) + 1
             if c_pick not in owned35 and (sc + b, pts) > best_o[:2]:
                 dvec = [g[k] - best_o[4][k] for k in range(9)]
                 dtxt = " ".join(f"{STATS[k]}{v:+d}" for k, v in enumerate(dvec) if v)
@@ -361,7 +364,7 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             "g": comb_g, "pts": sum(comb_g),
             "wStat": w_stat, "tg": tg, "floorW": fl_w, "floorPts": sum(floor_g),
             "total": w_stat + tg + fl_w,
-            "strictWins": strict_wins, "rows": rows_out,
+            "strictWins": strict_wins, "advUsed": adv_used, "rows": rows_out,
         }
 
     def build_extra_seed_item(si: int, non_lv: int, non_action: str, non_label: str, lv_row: dict, lv_label: str) -> dict:
@@ -473,26 +476,43 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
     # 3) 全部上级职业逐一评估（明确区分迪线第1部已解锁 / 迪线第1部可开 / 须他线或救世篇）
     candidates = []
     early_window = min(4, S)  # S+1..S+4 (Lv35~38)
+    adv_rule = R.ADV_EARLY_TIMING_RULE
     for cobj in adv_classes:
         nm = cobj["name"]
         if nm in owned35:
             continue
         best_all = None
+        best_pure = None
+        best_early = None
         for idx in range(S):
             r = sim({idx: nm}, S)
-            cand = {**r, "examIdx": idx}
-            if best_all is None or (cand["total"], cand["pts"], len(cand["strictWins"]), -idx) > (
-                best_all["total"], best_all["pts"], len(best_all["strictWins"]), -best_all["examIdx"]
+            used_cnt = int((r.get("advUsed") or {}).get(nm, 0))
+            exam_lv = from_lv + idx
+            t_bonus = compute_adv_timing_bonus(exam_lv, to_lv, used_cnt, adv_rule)
+            t_score = round(r["total"] + t_bonus, 6)
+            cand = {
+                **r,
+                "examIdx": idx,
+                "advUsedLevels": used_cnt,
+                "earlyLevelsToToLv": max(0, to_lv - exam_lv),
+                "timingBonus": t_bonus,
+                "timingScore": t_score,
+            }
+            key_timing = (t_score, cand["total"], cand["pts"], len(cand["strictWins"]), -idx)
+            key_pure = (cand["total"], cand["pts"], len(cand["strictWins"]), -idx)
+            if best_all is None or key_timing > (
+                best_all["timingScore"], best_all["total"], best_all["pts"], len(best_all["strictWins"]), -best_all["examIdx"]
             ):
                 best_all = cand
-        best_early = None
-        for idx in range(early_window):
-            r = sim({idx: nm}, S)
-            cand = {**r, "examIdx": idx}
-            if best_early is None or (cand["total"], cand["pts"], len(cand["strictWins"]), -idx) > (
-                best_early["total"], best_early["pts"], len(best_early["strictWins"]), -best_early["examIdx"]
+            if best_pure is None or key_pure > (
+                best_pure["total"], best_pure["pts"], len(best_pure["strictWins"]), -best_pure["examIdx"]
             ):
-                best_early = cand
+                best_pure = cand
+            if idx < early_window:
+                if best_early is None or key_timing > (
+                    best_early["timingScore"], best_early["total"], best_early["pts"], len(best_early["strictWins"]), -best_early["examIdx"]
+                ):
+                    best_early = cand
 
         # 收集该职业在全部 S 颗种子上相对已有职业严格更优的每一级
         potential_wins = []
@@ -509,6 +529,7 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
 
         cbase = [(cobj.get("baseStats") or {}).get(k, 0) for k in _STAT_KEYS]
         bdiff_vec = [cbase[k] - cur_base[k] for k in range(9)]
+        bdiff_w = sum(bdiff_vec[k] * wt[k] for k in range(9))
         bdiff_txt = " ".join(f"{STATS[k]}{v:+d}" for k, v in enumerate(bdiff_vec) if v) or f"同{cur_cls}"
         g_map = cobj.get("growth") or {}
         g_vec = [int(g_map.get(k, 0)) for k in _STAT_KEYS]
@@ -532,10 +553,25 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
                 "endLv": run_obj["endLv"],
                 "pts": run_obj["pts"],
                 "total": run_obj["total"],
+                "advUsedLevels": run_obj["advUsedLevels"],
+                "earlyLevelsToToLv": run_obj["earlyLevelsToToLv"],
+                "timingBonus": round(run_obj["timingBonus"], 2),
+                "timingScore": round(run_obj["timingScore"], 2),
                 "strictWins": run_obj["strictWins"],
                 "diffVsSkip": diff_runs(run_obj, f"转{nm}", best_skip, "1跳不转上级"),
                 "diffVsNoExam": diff_runs(run_obj, f"转{nm}", base_no_exam, "0考不转上级"),
             }
+
+        diff_best_vs_pure = (
+            diff_runs(
+                best_all,
+                f"推荐Lv{from_lv + best_all['examIdx']}转{nm}",
+                best_pure,
+                f"晚转Lv{from_lv + best_pure['examIdx']}转{nm}",
+            )
+            if best_all["examIdx"] != best_pure["examIdx"]
+            else None
+        )
 
         candidates.append({
             "cls": nm,
@@ -555,6 +591,7 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             "growthTotal": sum(g_vec),
             "baseStatsDiff": bdiff_txt,
             "baseStatsDiffVec": bdiff_vec,
+            "baseStatsDiffW": bdiff_w,
             "floorGains": fl_gains,
             "innate": list(cobj.get("innate") or []),
             "mastery": mast,
@@ -562,6 +599,8 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             "potentialWins": potential_wins,
             "earlyExam": pack_timing(best_early),
             "bestExam": pack_timing(best_all),
+            "pureGrowthExam": pack_timing(best_pure),
+            "diffBestVsPureGrowth": diff_best_vs_pure,
         })
 
     # 3.5) 读取 config/route_config.json 中的角色定位规划 advRolePlan（数据与逻辑分离）
@@ -637,12 +676,14 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
     p1_top_cls = p1_role_top_cls
     p1_stat_top_cls = p1_by_score[0]["cls"] if p1_by_score else ""
     best_role_score = max(
-        (max(c["earlyExam"]["total"], c["bestExam"]["total"]) for c in p1_role_cands),
+        (max(c["earlyExam"]["total"], c["bestExam"]["total"], c["pureGrowthExam"]["total"]) for c in p1_role_cands),
         default=0,
     )
     stat_only_notable = [
-        c["cls"] for c in sorted(p1_stat_only_cands, key=lambda x: (-x["earlyExam"]["total"], -x["bestExam"]["total"]))
-        if c["earlyExam"]["total"] > best_role_score or c["bestExam"]["total"] > best_role_score
+        c["cls"] for c in sorted(p1_stat_only_cands, key=lambda x: (-x["earlyExam"]["total"], -x["pureGrowthExam"]["total"]))
+        if c["earlyExam"]["total"] > best_role_score
+        or c["bestExam"]["total"] > best_role_score
+        or c["pureGrowthExam"]["total"] > best_role_score
     ]
     role_plan = {
         "intendedRole": str(rp_cfg.get("intendedRole") or ""),
@@ -861,6 +902,7 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         "curClass": cur_cls,
         "ownedAt35": owned35,
         "bareAt35": bare35,
+        "advEarlyTimingRule": dict(R.ADV_EARLY_TIMING_RULE),
         "availSummary": avail_summary,
         "rolePlan": role_plan,
         "part1TopCls": p1_top_cls,
@@ -910,10 +952,18 @@ def _build_one(name):
     with timing.timed("plan45.best45"):
         p = mk45(name)
         best = best_net(p, MAX45)
-    # 按 35 级路线走到 35，之后再最优（复用同一 Planner 实例的 _res_cache / _exam_rolls / _fut_memo）
+    # 按 35 级路线走到 35（仅锁定 lv < 35 的前半段，不覆盖 Lv35+ 上级转职决策），之后再最优
     with timing.timed("plan45.follow45"):
+        pre35_actions = []
+        lv_f = p35.level
+        for act_f in plan35.raw_actions:
+            if lv_f >= 35:
+                break
+            pre35_actions.append(act_f)
+            if act_f[0] == "升级":
+                lv_f += 1
         sv_forced = getattr(p, "forced", None)
-        p.forced = tuple(plan35.raw_actions)
+        p.forced = tuple(pre35_actions)
         try:
             follow = best_net(p, MAX45)
         finally:
@@ -924,14 +974,20 @@ def _build_one(name):
     s45 = steps_of(p, best)
     sf = steps_of(p, follow)
     # 会影响 45 级的只有 35 级前的转职/跳过（时机、次数、拿到哪些职业）；同一级换已有职业只影响那一级的加点
-    ex35 = [(x["lv"], x["exam"]) for x in s35 if "exam" in x]
+    ex35 = [(x["lv"], x["exam"]) for x in s35 if "exam" in x and x["lv"] < 35]
     ex45 = [(x["lv"], x["exam"]) for x in s45 if "exam" in x and x["lv"] < 35]
     diffs = []
     if ex35 != ex45:
         diffs.append({"r35": [f"Lv{l} {e}" for l, e in ex35], "r45": [f"Lv{l} {e}" for l, e in ex45]})
     adv_pool = set(ADV[name]) | set(R.REQUIRED_ADV.get(name, []))
-    adv = [x for x in s45 if "exam" in x and x["exam"] in adv_pool]
-    fadv = [x for x in sf if "exam" in x and x["exam"] in adv_pool]
+    adv = [
+        {**x, "usedLevels": sum(1 for y in s45 if y.get("cls") == x["exam"])}
+        for x in s45 if "exam" in x and x["exam"] in adv_pool
+    ]
+    fadv = [
+        {**x, "usedLevels": sum(1 for y in sf if y.get("cls") == x["exam"])}
+        for x in sf if "exam" in x and x["exam"] in adv_pool
+    ]
     req_adv = list(R.REQUIRED_ADV.get(name, []))
     req_adv_train = {c: R.train_need(name, c) for c in req_adv}
     return {
@@ -947,16 +1003,21 @@ def _build_one(name):
     }
 
 
-res = {}
-for name in R.OWNED:
-    entry = rng_cache.cached_char_build("plan45", name, _CACHE_CODE_FILES, lambda n=name: _build_one(n))
-    res[name] = entry
-    print(name, "45最优", entry["total"], entry["net"], "按35走", entry["follow"]["total"], entry["follow"]["net"],
-          "上级", entry["adv"], "转职", [(x["lv"], x["exam"]) for x in entry["steps"] if "exam" in x],
-          "可选上级", entry["advOptions"])
-    for d in entry["diffs"]:
-        print("    35:", d["r35"], " 45:", d["r45"])
-with timing.timed("plan45.json_dump"):
-    with open(os.path.join(HERE, "plan45.json"), "w", encoding="utf-8") as f:
-        json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
+def main():
+    res = {}
+    for name in R.OWNED:
+        entry = rng_cache.cached_char_build("plan45", name, _CACHE_CODE_FILES, lambda n=name: _build_one(n))
+        res[name] = entry
+        print(name, "45最优", entry["total"], entry["net"], "按35走", entry["follow"]["total"], entry["follow"]["net"],
+              "上级", entry["adv"], "转职", [(x["lv"], x["exam"]) for x in entry["steps"] if "exam" in x],
+              "可选上级", entry["advOptions"])
+        for d in entry["diffs"]:
+            print("    35:", d["r35"], " 45:", d["r45"])
+    with timing.timed("plan45.json_dump"):
+        with open(os.path.join(HERE, "plan45.json"), "w", encoding="utf-8") as f:
+            json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
+
+
+if __name__ == "__main__":
+    main()
 
