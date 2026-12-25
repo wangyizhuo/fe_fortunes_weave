@@ -8,7 +8,17 @@
     "https://game8.jp/fe-banshisenko/816863",
     "https://game8.jp/fe-banshisenko/816901",
     "https://game8.jp/fe-banshisenko/817160",
+    "https://gamewith.jp/fefw/574849",
+    "https://gamewith.jp/fefw/577185",
+    "https://gamewith.jp/fefw/579046",
     "https://gamewith.jp/fefw/579558",
+    "https://yuphastemple.com/guides/?guide=search-locations",
+    "https://yuphastemple.com/guides/?guide=vandahl-trading-company",
+    "https://yuphastemple.com/ja/guides/?guide=deploy-to-search-theodora",
+    "https://yuphastemple.com/guides/?guide=gate-of-the-gods",
+    "https://yuphastemple.com/map/baina-oasis/",
+    "https://k1persia.com/fe-banshi-baina-oasis/",
+    "https://kamikouryaku.net/fe_banshisenkou/?ワールドマップ",
     "https://lushgreengame.com/fe-bnssnk-olympia/",
     "https://lushgreengame.com/fe-bnssnk-aditi/",
     "https://lushgreengame.com/fe-bnssnk-sabaku-toride/",
@@ -20,25 +30,88 @@
     "https://lushgreengame.com/fe-bnssnk-theodora-gaiden/",
     "https://note.com/yyumaa/n/nccfdf6e922dc"
   ],
+  "movementRules": {
+    "normalRoad": {
+      "hoursPerTile": 2,
+      "tilesPerTurn": 3,
+      "turnFormula": "ceil(tiles / 3)（1T = 6 小时 = 最多连续走 3 格；中途停在 1~2 格也按整 1T 计）",
+      "bidirectional": true
+    },
+    "desertOneWay": {
+      "hoursPerTile": 6,
+      "tilesPerTurn": 1,
+      "turnFormula": "严格 1 格 = 1T（6 小时），每走一步身后沙路立刻消失不可折返",
+      "bidirectional": false,
+      "note": "因此进入拜纳绿洲务必先走外围正常 3 格/1T 公路抵「塔尔伯斯南道」（经索尔特北关，仅 5T 公路），再进沙漠走 5 步（5T）；若从东口「凯恩关 → 沙漠入口」入沙，一过沙漠入口即进入 1 格/1T 东区流沙，额外白耗 3~5T！"
+    },
+    "actionCosts": {
+      "townShopBarterTalk": "0T（进城镇、商店、市场、范达尔商会以物易物、NPC对话不耗回合）",
+      "searchSkirmishDungeon": "1T（6 小时：亲赴探索、遭遇战、迷宫攻略）",
+      "carriage": "1T（东西独立双马车网，踩亮驿站即互通）",
+      "shrineGate": "0T（帝都城内分殿 ↔ 野外主殿免费瞬移；第 1 部仅限本主角 1 座，迪线=马兹神殿）"
+    },
+    "unlockMechanisms": [
+      {"type": "renown", "name": "名声关卡", "desc": "名声 Lv1~7 自动放行关口（如索尔特北关 Lv5、里斯南关/阿雷乌斯关 Lv6、古拉尼亚关 Lv7）"},
+      {"type": "desert_oneway", "name": "沙漠单向流沙 + 绿洲反开南北路", "desc": "流沙 1T/格且身后路消失；首抵拜纳绿洲后永久打通南北双向大路（经亚达堡垒残迹↔迪莫尼库村↔凯隆站，返程仅 3T）；阿帝堤/沙影/革铁塔/麦哲伦均须由绿洲西入单向穿出"},
+      {"type": "terrain_detour", "name": "单向地形绕行踩通", "desc": "先绕行抵达终点后反向打通捷径（如蒙思→南→西→北进碧晶洞穴永通北往布雷斯顿；美盖拉逆时针绕行）"},
+      {"type": "explore_trigger", "name": "亲赴探索显形/开路", "desc": "在指定探索点亲手点「探索」显出隐藏点/隐路（沃丹岭→异教徒洞窟、帕恩朵拉鱼巢→无名岛、欧莱昂溪谷→托勒密）；赛奥朵拉的「探索派兵」无法触发显形！"},
+      {"type": "dungeon_exit", "name": "迷宫未达出口穿出开路", "desc": "通关迷宫后从未达出口穿出解锁新区域（封咒祭坛→黑翼之谷、瀑布内侧洞窟→希帕提娅、迷途之森跟蓝蝶 5 关→星生花园）"},
+      {"type": "npc_talk_or_quest", "name": "NPC对话 / 蕾达兴行 / 凯伊人助", "desc": "城镇情报显点、蕾达地方兴行显 11 处专属隐藏点、凯伊人助解锁弗格关/里贝鲁塔斯关与马车"},
+      {"type": "sea_route", "name": "海路开图", "desc": "迪 8 章 / 赛 10 章前 / 第 3 部第 2 区分起免费出海；东南群岛顺时针开图但可折返"},
+      {"type": "fast_travel", "name": "双马车网 / 神道之门 / 古代石碑", "desc": "东西独立驿站网 1T 互通；本线神殿分殿 0T 传送；6 座古代转送装置（含沙漠东侧通道深处麦哲伦）"}
+    ]
+  },
+  "explorationLogic": {
+    "directSearch": {
+      "turnCost": 1,
+      "baseOdds": {"perfect": "5%（6 件 + 必含稀有）", "good": "70%（3 件）", "bad": "25%（1 件，无稀有）"},
+      "skillStackingCap": "队伍内全部角色探索特技累加，Perfect 上限 50%（此时 Good 25% / Bad 25%）",
+      "skills": [
+        {"class": "恶棍", "skill": "探索", "bonus": "+3%"},
+        {"class": "游侠", "skill": "高等探索", "bonus": "+5%"},
+        {"class": "暗影追猎者", "skill": "探索大师", "bonus": "+10%"},
+        {"class": "灾厄神将", "skill": "终极探索", "bonus": "+20%"}
+      ],
+      "canDiscoverHidden": true
+    },
+    "deployToSearch": {
+      "availability": "赛奥朵拉篇 & 第 3 部救世篇",
+      "fixedOdds": {"perfect": "5%", "good": "70%", "bad": "25%"},
+      "usesSearchSkills": false,
+      "canDiscoverHidden": false,
+      "battalionLootCaps": "骑士团等级 E~S 决定单次上限（常规 8~25 件；相性匹配 10~30 件：探索点配恢复/解毒计略、迷宫配魔法计略）",
+      "maxConcurrent": "名声 1/5/7/9/第3部 对应 2/3/4/5/8 支",
+      "note": "探索派兵不吃队伍探索特技，也绝对无法触发沃丹岭/帕恩朵拉鱼巢/欧莱昂溪谷等隐藏点与隐路解锁！"
+    },
+    "moonBonusDays": {
+      "effect": "对应类型探索点 100% 触发大成功（单次必出 10 个 + 必含稀有素材）",
+      "part1_1449_ch9_window": {
+        "darkMoonVeggie": ["8/2", "9/1", "9/30", "10/30"],
+        "crystalGlowOre": ["8/17", "9/15", "10/15", "11/13"],
+        "springTideFish": ["8/2", "8/17", "9/1", "9/15", "9/30", "10/15"]
+      },
+      "ch9Highlights": "第 9 章关键双倍日：① 9/1（周六回城日）= 黑月丰收（蔬菜×10）+ 大潮日（鱼×10）；② 9/15（周六守 9/17 贝特兰前）= 晶耀之日（矿石×10）+ 大潮日（鱼×10）！"
+    }
+  },
   "checkpoints": [
     {"id": "cp_kavala", "name": "卡瓦拉关", "name_jp": "カヴァラ関", "fe_key_dt": "ディートリヒ|6023", "x": 1649.3, "y": 1029.0, "renown_req": 1, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "帝都东侧", "note": "名声 Lv1 通行"},
-    {"id": "cp_agris", "name": "阿格里斯关", "name_jp": "アグリス関", "fe_key_dt": "ディートリヒ|6018", "x": 1276.7, "y": 1146.9, "renown_req": 2, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "帝都西南", "note": "名声 Lv2 通行；帝都步行去禊祭坛/西南线必经"},
+    {"id": "cp_agris", "name": "阿格里斯关", "name_jp": "アグリス関", "fe_key_dt": "ディートリヒ|6018", "x": 1276.7, "y": 1146.9, "renown_req": 2, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "帝都西南", "note": "名声 Lv2 通行；帝都步行去禊祭坛/西南线与南入塔尔伯斯南道必经"},
     {"id": "cp_carmenta", "name": "卡尔门塔关", "name_jp": "カルメンタ関", "fe_key_dt": "ディートリヒ|6022", "x": 1822.8, "y": 969.8, "renown_req": 2, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "帝都正东", "note": "名声 Lv2 通行"},
-    {"id": "cp_zanta", "name": "赞塔关", "name_jp": "ザンタ関", "fe_key_dt": "ディートリヒ|6017", "x": 1358.4, "y": 864.2, "renown_req": 2, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "帝都西侧", "note": "名声 Lv2 通行；西出通往凯恩关/沙漠东口第一关"},
-    {"id": "cp_salt_south", "name": "索鲁特南关", "name_jp": "ソルト南関", "fe_key_dt": "ディートリヒ|6036", "x": 1195.0, "y": 1131.8, "renown_req": 2, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "西南盐湖", "note": "名声 Lv2 通行；通往禊祭坛/塔尔伯斯南道"},
+    {"id": "cp_zanta", "name": "赞塔关", "name_jp": "ザンタ関", "fe_key_dt": "ディートリヒ|6017", "x": 1358.4, "y": 864.2, "renown_req": 2, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "帝都西侧", "note": "名声 Lv2 通行；西出通往凯恩关/沙漠东口（去拜纳绿洲不推荐走此东口，过沙漠入口立刻 1T/格流沙更慢）"},
+    {"id": "cp_salt_south", "name": "索鲁特南关", "name_jp": "ソルト南関", "fe_key_dt": "ディートリヒ|6036", "x": 1195.0, "y": 1131.8, "renown_req": 2, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "西南盐湖", "note": "名声 Lv2 通行；南入沙漠最短公路起点（接索尔特湖→扎斯塔→盐湖→索尔特北关→塔尔伯斯南道，全程正常 3 格/1T！）"},
     {"id": "cp_gryps", "name": "库留普斯关", "name_jp": "クリュプス関", "fe_key_dt": "ディートリヒ|6037", "x": 1262.0, "y": 1464.0, "renown_req": 3, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "南部", "note": "名声 Lv3 通行"},
     {"id": "cp_hecaton", "name": "赫卡顿凯尔要塞", "name_jp": "ヘカトンケイル要塞", "fe_key_dt": "ディートリヒ|6024", "x": 1491.0, "y": 1178.1, "renown_req": 3, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "帝都正南", "note": "名声 Lv3 通行；第3部亦可由东南海路从海侧反向开路"},
     {"id": "cp_rudria", "name": "鲁多里亚关", "name_jp": "ルドリア関", "fe_key_dt": "ディートリヒ|6019", "x": 1469.9, "y": 743.5, "renown_req": 4, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "帝都北侧", "note": "名声 Lv4 通行"},
     {"id": "cp_liza", "name": "里札小门", "name_jp": "リーザ小門", "fe_key_dt": "ディートリヒ|6081", "x": 1272.1, "y": 714.5, "renown_req": 4, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "西北", "note": "名声 Lv4 通行"},
     {"id": "cp_silvas", "name": "席尔巴斯小门", "name_jp": "シルバス小門", "fe_key_dt": "ディートリヒ|6082", "x": 1272.1, "y": 800.8, "renown_req": 4, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "西北", "note": "名声 Lv4 通行"},
-    {"id": "cp_leiria", "name": "雷里亚关", "name_jp": "レイリア関", "fe_key_dt": "ディートリヒ|6042", "x": 975.7, "y": 1202.0, "renown_req": 4, "unlock_type": "renown", "routes": ["dietrich", "theodora", "leda"], "region": "西南", "note": "名声 Lv4 通行；连接城塞都市蒙思/凯隆站一带"},
+    {"id": "cp_leiria", "name": "雷里亚关", "name_jp": "レイリア関", "fe_key_dt": "ディートリヒ|6042", "x": 975.7, "y": 1202.0, "renown_req": 4, "unlock_type": "renown", "routes": ["dietrich", "theodora", "leda"], "region": "西南", "note": "名声 Lv4 通行；连接凯隆站→暗夜岭→笑面岩→索尔特北关（南入沙漠备选线）"},
     {"id": "cp_lemonte", "name": "禄·蒙提关", "name_jp": "ル・モンテ関", "fe_key_dt": "ディートリヒ|6038", "x": 1111.0, "y": 1296.5, "renown_req": 4, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "西南", "note": "名声 Lv4 通行；卡利斯托站西行去城塞都市蒙思必经"},
     {"id": "cp_muster", "name": "姆斯特桥关", "name_jp": "ムスター橋関", "fe_key_dt": "ディートリヒ|6039", "x": 1156.0, "y": 1351.6, "renown_req": 4, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "西南", "note": "名声 Lv4 通行"},
     {"id": "cp_hugo", "name": "弗格关", "name_jp": "フーゴ関", "fe_key_dt": "ディートリヒ|6021", "x": 1699.4, "y": 849.1, "renown_req": 5, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "东北", "note": "名声 Lv5 通行"},
     {"id": "cp_beretta", "name": "贝雷塔山关", "name_jp": "ベレッタ山関", "fe_key_dt": "ディートリヒ|6080", "x": 1888.0, "y": 788.9, "renown_req": 5, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "东北", "note": "名声 Lv5 通行"},
     {"id": "cp_galgo", "name": "加尔戈要塞", "name_jp": "ガルゴ要塞", "fe_key_dt": "ディートリヒ|6020", "x": 1532.3, "y": 734.4, "renown_req": 5, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "北侧", "note": "名声 Lv5 通行；欧露赫露外传战场"},
-    {"id": "cp_cayenne", "name": "凯恩关", "name_jp": "カイエン関", "fe_key_dt": "ディートリヒ|6090", "x": 1285.9, "y": 934.8, "renown_req": 5, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "沙漠东口", "note": "名声 Lv5 通行（凯伊篇第1部禁入沙漠）；进入塔尔伯斯平原/南道/北道关键关口"},
-    {"id": "cp_salt_north", "name": "索鲁特北关", "name_jp": "ソルト北関", "fe_key_dt": "ディートリヒ|6041", "x": 1093.1, "y": 1012.9, "renown_req": 5, "unlock_type": "renown", "routes": ["dietrich", "theodora", "leda"], "region": "沙漠东南口", "note": "名声 Lv5 通行；塔尔伯斯南道正南关键关口"},
+    {"id": "cp_cayenne", "name": "凯恩关", "name_jp": "カイエン関", "fe_key_dt": "ディートリヒ|6090", "x": 1285.9, "y": 934.8, "renown_req": 5, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "沙漠东口", "note": "名声 Lv5 通行（凯伊篇第1部禁入沙漠）；【注意绕坑】正常路在「沙漠入口」即止，往西立刻是 1T/格东区单向流沙（去拜纳绿洲比南口索尔特北关多耗 3~5T！）"},
+    {"id": "cp_salt_north", "name": "索鲁特北关", "name_jp": "ソルト北関", "fe_key_dt": "ディートリヒ|6041", "x": 1093.1, "y": 1012.9, "renown_req": 5, "unlock_type": "renown", "routes": ["dietrich", "theodora", "leda"], "region": "沙漠东南口", "note": "名声 Lv5 通行；【首进拜纳绿洲最短公路入口！】全程 3 格/1T 正常大路直通「塔尔伯斯南道」，彻底避开东口 1T/格东区流沙，省 2~4T！"},
     {"id": "cp_benyara", "name": "贝尼拉关", "name_jp": "ベニャラ関", "fe_key_dt": "ディートリヒ|6083", "x": 1069.3, "y": 709.9, "renown_req": 5, "unlock_type": "renown", "routes": ["dietrich", "theodora", "leda"], "region": "沙漠东北", "note": "名声 Lv5 估算；连接亚拉格纳站与塔尔伯斯北道/沙漠北侧"},
     {"id": "cp_libertas", "name": "里贝鲁塔斯关", "name_jp": "リーベルタス関", "fe_key_dt": "ディートリヒ|6052", "x": 1898.1, "y": 1035.4, "renown_req": 6, "unlock_type": "renown", "routes": ["kai", "dietrich", "theodora", "leda"], "region": "东南海岸", "note": "名声 Lv6 通行；经费罗尼亚站东进乌尔卡站/封咒祭坛必经"},
     {"id": "cp_urukuru", "name": "乌鲁克尔关", "name_jp": "ウルクル関", "fe_key_dt": "ディートリヒ|6084", "x": 1051.8, "y": 541.0, "renown_req": 6, "unlock_type": "renown", "routes": ["dietrich", "theodora", "leda"], "region": "西北极北", "note": "名声 Lv6 通行；通往卡尔托多站/欧莱昂溪谷"},
@@ -61,13 +134,13 @@
       "routes_allowed": ["dietrich", "theodora", "leda", "salvation"],
       "routes_blocked": ["kai_p1"],
       "prereq_renown": 5,
-      "prereq_action": "从沙漠东侧两个入口之一进入（推荐塔尔伯斯南道，比塔尔伯斯北道更近）",
-      "first_visit_from": "塔尔伯斯南道（经赞塔关Lv2→凯恩关Lv5，或卡利斯托站→索鲁特南关Lv2→索鲁特北关Lv5）",
-      "first_visit_path": "从「塔尔伯斯南道」入沙，逐格向西直行（经沙虫之巢向西，切勿向北/南大幅偏离）；沙漠虚线每次1格且身后道路消失不可折返",
-      "opens_connection": "首次抵达拜纳绿洲后，永久打通「拜纳绿洲 ↔ 沙漠外侧南北双向大道」（北接贝尼拉关/亚拉格纳站，南接迪莫尼库村/阿雷乌斯关→凯隆站），此后无需再走单向流沙即可直接进出拜纳绿洲",
-      "oneway_exit": "首次抵达即开放南北出口（南出可顺脚踩亮凯隆站坐马车1回合回帝都）",
-      "est_turns_hint": "帝都西出→塔尔伯斯南道→拜纳绿洲→南出凯隆站马车回城约 10~12 回合",
-      "pitfall": "绝对无法从西侧的费扎恩关或马兹神殿直接向东横穿沙漠！凯伊篇第1部沙漠关卡封锁，全程不可进入"
+      "prereq_action": "【推荐南侧正常公路绕行进入！】经「索尔特北关(Lv5) → 塔尔伯斯南道」入沙仅需 5T 沙路（单程 10T）；切勿从东口「凯恩关 → 沙漠入口」入沙（一过沙漠入口即 1T/格流沙，多耗 3~5T！）",
+      "first_visit_from": "塔尔伯斯南道（最优南入：帝都→阿格里斯关Lv2→索尔特南关Lv2→索尔特湖→扎斯塔聚落→加拉曼提斯盐湖→索尔特北关Lv5→塔尔伯斯南道，全程正常 3 格/1T 仅 5T；备选：西站1T马车→凯隆站→雷利亚关→笑面岩[顺采P0塞姆芋]→索尔特北关→塔尔伯斯南道 ~5T）",
+      "first_visit_path": "从「塔尔伯斯南道」入沙后仅需 5 步（5T，严格 1 格=1T 不可回头）：分叉选西南（勿往西北砂柱）→ 沙虫之巢（+3T）→ 向西（勿往南去托里斯坦）→ 拜纳绿洲（+2T）；总计单程仅 10T！相比东口「凯恩关→沙漠入口」（进沙漠入口后还要再走 3~5T 1T 流沙才到塔尔伯斯一线，单程 11~13T）实打实省 2~4T！（北侧「格尔贝亚关残迹→塔尔博斯北道→龙骨之森→拜纳」则需公路 4T+沙路 6T=10T，比南入多 1T 沙路）",
+      "opens_connection": "首次抵达拜纳绿洲后，永久打通「拜纳绿洲 ↔ 亚达堡垒残迹 ↔ 迪莫尼库村 ↔ 阿雷乌斯关 ↔ 凯隆站」南北双向大道（首抵前正南路关闭！），此后往返仅 3~5T，无需再走单向流沙",
+      "oneway_exit": "首次抵达即开放南北双向出口；南出经亚达堡垒残迹→迪莫尼库村→凯隆站（2T）再坐 1T 马车回帝都，返程仅 3T！",
+      "est_turns_hint": "最优南入往返精确 13T（南路公路 5T 到塔尔伯斯南道 + 沙路 5T 到拜纳绿洲 + 永开南路经凯隆站回城 3T）",
+      "pitfall": "① 切勿走东口「赞塔关→凯恩关→沙漠入口」（正常路在沙漠入口即止，西行立刻变成 1T/格单向流沙，比南入多花 3~5T！）；② 首抵前正南路（迪莫尼库村→亚达堡垒残迹→拜纳绿洲）不通；③ 无法从西侧费扎恩关/马兹神殿东穿沙漠；④ 凯伊篇第 1 部禁入沙漠"
     },
     {
       "id": "unlock_crystal_cave",

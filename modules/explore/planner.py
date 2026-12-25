@@ -137,7 +137,7 @@ def _build_barter_summary(
                 mname = cf["mat"]
                 cnt = len((r_spots_map.get(rkey) or {}).get(mname, []))
                 mat_counts[mname] = cnt
-                can_buy_oasis = (mname == "炼狱草") and ("拜纳绿洲" in r_pins)
+                can_buy_oasis = (mname in ("炼狱草", "椰枣", "槟迦舍")) and ("拜纳绿洲" in r_pins)
                 if cnt == 0 and not can_buy_oasis:
                     missing_mats.append(mname)
             reachable = bool(has_place and not missing_mats)
@@ -492,6 +492,7 @@ def build_explore_plan(
                 "qty": e["stock"],
                 "cost": cost_fmt,
                 "lackText": e["lackText"],
+                "canExchangeNow": e["canExchangeNow"],
                 "note": e["note"],
             })
             for cf in cost_fmt:

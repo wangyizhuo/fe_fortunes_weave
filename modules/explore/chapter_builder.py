@@ -483,6 +483,8 @@ def build_chapter_plan(
             "checkpoints": raw_ul.get("checkpoints") or [],
             "stations": raw_ul.get("stations") or [],
             "shrineGates": raw_ul.get("shrine_gates") or [],
+            "movementRules": raw_ul.get("movementRules") or {},
+            "explorationLogic": raw_ul.get("explorationLogic") or {},
         }
 
     return {

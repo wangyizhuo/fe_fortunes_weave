@@ -143,6 +143,16 @@ class TestItemsModule(unittest.TestCase):
         self.assertIn("海都阿雷库托", barter_by_cn["达·米纳斧"]["location"])
         self.assertIn("黑翼之谷", barter_by_cn["达·米纳弓"]["location"])
         self.assertIn("佐托湖", barter_by_cn["达·米纳手甲"]["location"])
+        for dm_cn in ("达·米纳剑", "达·米纳枪", "达·米纳弓", "达·米纳手甲"):
+            self.assertIn("优先范达尔商会兑换", barter_by_cn[dm_cn]["note"])
+        for mask_cn in ("魅惑面具", "迷人面具", "疯狂面具"):
+            self.assertIn(mask_cn, barter_by_cn)
+            self.assertIn("黑翼之谷", barter_by_cn[mask_cn]["location"])
+            self.assertIn("P0", barter_by_cn[mask_cn]["note"])
+        mons = next(t for t in d["towns"] if "蒙斯" in t["cn"])
+        silver_sh = next(it for it in mons["items"] if it["cn"] == "银盾")
+        self.assertIn("防守+5", silver_sh["note"])
+        self.assertIn("P0", silver_sh["note"])
         mats = {m["material"]: m for m in d["materials"]}
         self.assertIn("巴谷", mats)
         self.assertGreaterEqual(mats["巴谷"]["totalUses"], 2)
@@ -444,12 +454,20 @@ class TestExploreModule(unittest.TestCase):
         self.assertFalse(by_entry[("招募·穆", "帝都鞑古席翁")]["canExchangeNow"])
         self.assertEqual(by_entry[("达·米纳手甲", "佐托湖")]["priority"], "P1")
         self.assertEqual(by_entry[("达·米纳手甲", "佐托湖")]["weaponTier"], "A")
+        self.assertEqual(by_entry[("达·米纳剑", "王都布雷斯顿")]["priority"], "P1")
+        self.assertEqual(by_entry[("达·米纳枪", "菲那礁岩")]["priority"], "P1")
+        self.assertEqual(by_entry[("达·米纳弓", "黑翼之谷")]["priority"], "P1")
+        self.assertEqual(by_entry[("达·米纳盾", "戈拉草原带")]["priority"], "P1")
+        for mask_nm in ("魅惑面具", "迷人面具", "疯狂面具"):
+            self.assertEqual(by_entry[(mask_nm, "黑翼之谷")]["priority"], "P0", f"{mask_nm} 应为 P0")
+        self.assertTrue(by_entry[("魅惑面具", "黑翼之谷")]["canExchangeNow"])
         self.assertFalse(by_entry[("铁枪", "帝都鞑古席翁")]["done"])
         self.assertEqual(by_entry[("铁枪", "帝都鞑古席翁")]["priority"], "P2")
         self.assertTrue(by_entry[("风来宝珠", "佩鲁萨海岬")]["canExchangeNow"])
         self.assertTrue(by_entry[("达·米纳斧", "海都阿雷库托")]["done"])
         self.assertEqual(by_entry[("达·米纳斧", "海都阿雷库托")]["priority"], "—")
         self.assertTrue(by_entry[("祝胜宝珠", "戈拉草原带")]["done"])
+        self.assertTrue(by_entry[("必圣宝珠", "佐托湖")]["done"])
         self.assertEqual(by_entry[("青津吉（材料）", "桑塔纳桥")]["priority"], "P2")
         self.assertTrue(by_entry[("巨人戒指", "海都阿雷库托")]["done"])
         # 通用不变量：未换完且所有材料 lack==0 时 canExchangeNow 必须为 True，否则为 False
@@ -464,6 +482,9 @@ class TestExploreModule(unittest.TestCase):
         self.assertEqual(by_name["亚特拉山顶"]["priority"], "P0")
         self.assertIn("奥利哈钢", by_name["亚特拉山顶"]["highlights"])
         self.assertEqual(by_name["帝都鞑古席翁（范达尔商会）"]["highlights"][:3], ["战锤", "封魔盾", "档案B（史莱姆B）"])
+        self.assertEqual(by_name["黑翼之谷（范达尔商会）"]["priority"], "P0")
+        self.assertIn("魅惑面具", by_name["黑翼之谷（范达尔商会）"]["highlights"])
+        self.assertEqual(by_name["王都布雷斯顿（范达尔商会）"]["priority"], "P1")
         # 雷电剑已换，达玛先海岬保持 P2；挪亚果 0/1（封魔盾第2面）继续点亮观日岭为 P0；2026-12-22 穆已招且佳兰余 1/1 够档案Γ，巨人之丘等佳兰点降为非 P0
         self.assertEqual(by_name["达玛先海岬"]["priority"], "P2")
         self.assertFalse(by_name["达玛先海岬"]["hasBarterLack"])
@@ -472,8 +493,8 @@ class TestExploreModule(unittest.TestCase):
         for jialan_spot in ("巨人之丘", "奥加斯山道", "不归之森"):
             self.assertEqual(by_name[jialan_spot]["priority"], "P2", f"穆已招且佳兰 1/1 够档案Γ，{jialan_spot} 不应再抢占 P0")
             self.assertFalse(by_name[jialan_spot]["hasBarterLack"])
-        # 屠马弓已换完，阳光花园(恩黎艾特)自动降为 P2 不再干扰地图 P0
-        self.assertEqual(by_name["阳光花园"]["priority"], "P2")
+        # 屠马弓已换完，阳光花园不再为 P0（现仅因 P1 达·米纳弓菱花缺口亮 P1）
+        self.assertEqual(by_name["阳光花园"]["priority"], "P1")
         # 迷宫宝箱 S 级武器猎兽弓同步升为 P0
         self.assertEqual(by_name["迦连堡垒残迹"]["priority"], "P0")
         # 巨人戒指已换完且辉光鱼 2/1 已够招募妮涅，布隆提斯湖保持 P2
@@ -507,8 +528,16 @@ class TestExploreModule(unittest.TestCase):
         self.assertEqual(sum(int(t.get("estTurns") or 0) for t in cp["trips"]), cp["freeTurns"])
         t1 = next(t for t in cp["trips"] if t["id"] == "trip_1_west")
         t1_txt = json.dumps(t1, ensure_ascii=False)
-        for desert_spot in ("塔尔伯斯南道", "拜纳绿洲", "凯隆站"):
-            self.assertIn(desert_spot, t1_txt, f"第 1 趟应直奔沙漠开拜纳绿洲并经凯隆站回城: {desert_spot}")
+        for desert_spot in ("索尔特北关", "塔尔伯斯南道", "沙虫之巢", "拜纳绿洲", "凯隆站"):
+            self.assertIn(desert_spot, t1_txt, f"第 1 趟应走南路索尔特北关→塔尔伯斯南道入沙开拜纳并经凯隆站回城: {desert_spot}")
+        self.assertEqual(
+            [w["name"] for w in t1["stageRoute"]["waypoints"][:5]],
+            ["帝都鞑古席翁", "索尔特南关", "索尔特北关", "塔尔伯斯南道", "沙虫之巢"],
+        )
+        mul = cp.get("mapUnlockRules") or {}
+        self.assertEqual((mul.get("movementRules") or {}).get("normalRoad", {}).get("tilesPerTurn"), 3)
+        self.assertEqual((mul.get("movementRules") or {}).get("desertOneWay", {}).get("tilesPerTurn"), 1)
+        self.assertFalse((mul.get("explorationLogic") or {}).get("deployToSearch", {}).get("canDiscoverHidden", True))
         self.assertTrue(all(s.get("travelMode") in ("teleport", "carriage", "walk") and s.get("tripId") for s in cp["routeSegments"]))
         self.assertIsNone(
             _re.search(r"神道之门\s*[→\->传]+\s*(卡拉|芙托娜|柯雷尔|茱拉|史米尔诺斯|欧若拉)", json.dumps(cp, ensure_ascii=False)),

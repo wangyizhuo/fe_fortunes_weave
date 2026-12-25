@@ -632,5 +632,11 @@
   "scope": "全部（均衡换职/动态力权重/上级早转具体数据与规则解释 + #next 换职与升级独立按钮 + 更新日志逐版规划变化明细 + SW 版本强同步）",
   "rule": "① 消除反直觉路线决策的误导性简写（努蒂奴原始权重已为 速5/力5/技4，路线数学不变）：为所有均衡换职（如努蒂奴 Lv18 飞鸵兵→重装步兵原始分 -1、奇洛伊卡 Lv20、哥莱亚斯 Lv28）、动态力权重=5 与上级早转规则（如迪托利希 Lv36 侍道在 #plan 截于 Lv37 显示 0 级、延伸至 Lv45 共用 6 级）补全具体原始权重、当前裸属性差距、规则阈值公式、调权后均衡分与职业阶位同分破平依据（中级>初级）；② 在 #next（升级前先看、全员下一步总览、角色卡片）将「换职」与「升级」彻底拆分为两个独立单动作确认按钮（⇄ 仅换职 / ✓ 已升 Lv…），换好职业未升级时可直接单独确认换职（更新当前职业而等级不变，同步接入待同步安全盘与快照自动消解）；③ #changelog 与 #updateBanner 新增逐版结构化「规划与建议变化」（自动对比每版 golden_plans / plan45 / route_config / decisions 增量）；④ 强制每次构建递增并同步 SemVer：build_site.py（含 --web-only）统一同步 manifest.json / changelog.json / sw-assets.js 并在 out/sw.js 首行写入 FE-SW-VERSION 指纹（由 checks.py A4 强校验单调递增与三处一致），前端启用 updateViaCache:'none'、manifest no-store 与点击「立即更新离线缓存」一键激活新版 SW。",
   "where": "levelup/rng/planner.py#describe_balance_switch; web/js/core/route_logic.js#applyClassSwitchOnly; modules/changelog/service.py#_extract_release_impacts; build_site.py#sync_version_metadata"
+ },
+ {
+  "date": "2026-12-25",
+  "scope": "探索规划 / 道具商店 / 第 9 章地图与开路规则（P0 宝珠・黑翼 3 面具・银盾、P1 达·米纳优先兑换、沙漠南入省回合修正）",
+  "rule": "① 道具优先级统一固化：必圣宝珠、祝胜宝珠（均已换✓）、黑翼之谷 3 面具（魅惑/迷人/疯狂面具，其中魅惑面具巴谷10/5+菱花5/5现已凑齐，通封咒祭坛开谷即换）与银盾（修正为防守+5；9/9 蕾达外传免费 1 面 + 城塞都市蒙思 10,000G 第 1 部唯一商店）全部设为 P0；达·米纳全套武器与盾（剑/枪/斧/弓/手甲/盾/武具箱）统一设为 P1（不因武器榜 B 级降格），并明确优先范达尔商会以物易物换取（野外据点第 9 章立换、第 12 章帝都更有便宜版），不花 4,000G 商店直购；② 经实图与多站核验修正第 9 章第 1 趟进沙漠路线：正常公路 3 格/1T 而沙漠流沙 1 格/1T，东口凯恩关→沙漠入口立入 1T 东沙多耗 3~5T，改为南侧正常公路经索尔特南关→索尔特北关(Lv5)→塔尔伯斯南道(5T)再入沙仅 5T(沙虫之巢+3T→拜纳绿洲+2T)，市场买奥拉姆萝丝×1 + 椰枣×10(300G 供 P0 迷人面具与 12 章达·米纳) + 炼狱草×1(每章限购 1 个，修正旧文误写×3)，首抵永开南北大道后南出凯隆站 3T 返程（往返精确 13T，第 1~5 趟 13+13+10+5+11=52T 准时于 9/1 周六[黑月丰收+大潮日]回帝都）；③ 在 config/metadata/map_unlocks.json 补全 8 类开路机制、亲赴探索 vs 探索派兵（不吃探索技能且无法发现隐点）与第 9 章月相双倍日（9/1 & 9/15）。",
+  "where": "modules/explore/planner.py#_build_barter_summary; modules/explore/chapter_builder.py#build_chapter_plan"
  }
 ]
