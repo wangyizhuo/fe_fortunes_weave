@@ -6,6 +6,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from modules.character_tiers import (
     PRIORITY_ORDER,
@@ -83,6 +84,55 @@ def _parse_lv_skills_fallback(raw: list[str]) -> list[tuple[str, str]]:
 RECRUIT_ROUTES = ["凯伊", "迪托利希", "赛奥朵拉", "蕾达"]
 GROWTH_KEYS = ["hp", "str", "mag", "spd", "dex", "def", "res", "lck", "cha"]
 
+_FETOP_CH_BY_ROUTE: dict[str, str] = {
+    "kai": "カイ",
+    "dietrich": "ディートリヒ",
+    "theodora": "セオドラ",
+    "leda": "レダ",
+    "salvation": "救世編",
+}
+
+
+def _build_fetop_url_resolver():
+    """从本机 world_map_fetop.json 构建纯本地地点名 → fireemblem.top/maps 深链解析器（零外网）。"""
+    fetop_path = ROOT / "config" / "metadata" / "world_map_fetop.json"
+    by_ch_name: dict[tuple[str, str], str] = {}
+    salv_by_name: dict[str, str] = {}
+    any_by_name: dict[str, tuple[str, str]] = {}
+    if fetop_path.exists():
+        wm_fetop = _load_json(fetop_path)
+        for m in wm_fetop.get("maps") or []:
+            ch_id = str(m.get("id") or "")
+            if not ch_id:
+                continue
+            for fp in m.get("pins") or []:
+                fk = str(fp.get("k") or f"{ch_id}|{fp.get('id')}")
+                fn = str(fp.get("n") or "").strip()
+                if not fn:
+                    continue
+                by_ch_name.setdefault((ch_id, fn), fk)
+                if ch_id == "救世編":
+                    salv_by_name.setdefault(fn, fk)
+                any_by_name.setdefault(fn, (ch_id, fk))
+
+    def _resolve(place: str, route_key: str = "dietrich") -> str:
+        nm = str(place or "").strip()
+        if not nm:
+            return ""
+        ch_jp = _FETOP_CH_BY_ROUTE.get(route_key or "dietrich", "ディートリヒ")
+        if (ch_jp, nm) in by_ch_name:
+            fk = by_ch_name[(ch_jp, nm)]
+            return f"https://fireemblem.top/maps?chapter={quote(ch_jp, safe='')}&focus={quote(fk, safe='')}"
+        if nm in salv_by_name:
+            fk = salv_by_name[nm]
+            return f"https://fireemblem.top/maps?chapter={quote('救世編', safe='')}&focus={quote(fk, safe='')}"
+        if nm in any_by_name:
+            fb_ch, fk = any_by_name[nm]
+            return f"https://fireemblem.top/maps?chapter={quote(fb_ch, safe='')}&focus={quote(fk, safe='')}"
+        return ""
+
+    return _resolve
+
 
 def _dietrich_route_names() -> set[str]:
     path = ROOT / "meals" / "diet_tab.json"
@@ -114,6 +164,13 @@ def build_skills_catalog() -> dict[str, Any]:
     )
     fetop_map: dict[str, dict[str, Any]] = fetop_raw.get("characters") or {}
     four_routes_source: str = fetop_raw.get("source") or four_routes_raw.get("source") or ""
+
+    rq_path = ROOT / "config" / "recruit_quests.json"
+    rq_raw: dict[str, Any] = (
+        _load_json(rq_path) if rq_path.exists() else {"characters": {}, "verifiedAt": "", "sources": []}
+    )
+    rq_map: dict[str, list[dict[str, Any]]] = rq_raw.get("characters") or {}
+    resolve_fetop_url = _build_fetop_url_resolver()
 
     recruited_list: list[str] = list(meal_cfg.get("recruited") or [])
     recruited_set = set(recruited_list)
@@ -512,6 +569,34 @@ def build_skills_catalog() -> dict[str, Any]:
             if eq.get("item")
         ]
         join_loadouts = list(ft_entry.get("joinLoadouts") or [])
+        recruit_quests: list[dict[str, Any]] = []
+        for q in (rq_map.get(ch_name) or []):
+            dests = []
+            for d in (q.get("destinations") or []):
+                place = str(d.get("place") or "").strip()
+                rkey = str(d.get("routeKey") or "dietrich").strip()
+                fe_url = str(d.get("feMapUrl") or "") or resolve_fetop_url(place, rkey)
+                dests.append({
+                    "routes": list(d.get("routes") or []),
+                    "place": place,
+                    "detail": str(d.get("detail") or ""),
+                    "feMapUrl": fe_url,
+                })
+            recruit_quests.append({
+                "id": str(q.get("id") or ""),
+                "step": int(q.get("step") or len(recruit_quests) + 1),
+                "title": str(q.get("title") or ""),
+                "kind": str(q.get("kind") or "招募任务"),
+                "routes": list(q.get("routes") or []),
+                "acceptAt": str(q.get("acceptAt") or ""),
+                "needBattle": q.get("needBattle"),
+                "battleLabel": str(q.get("battleLabel") or ""),
+                "destinations": dests,
+                "objective": str(q.get("objective") or ""),
+                "deadline": str(q.get("deadline") or ""),
+                "unlocks": str(q.get("unlocks") or ""),
+                "note": str(q.get("note") or ""),
+            })
 
         characters_list.append({
             "name": ch_name,
@@ -527,6 +612,7 @@ def build_skills_catalog() -> dict[str, Any]:
             "mountRestricted": ch_name in mount_exclude_set,
             "recruitRoutes": recruit_routes,
             "recruitNote": recruit_note,
+            "recruitQuests": recruit_quests,
             "storyJoin": story_join,
             "specialStages": special_stages,
             "joinEquipment": join_equipment,
@@ -585,6 +671,9 @@ def build_skills_catalog() -> dict[str, Any]:
         for ut in UNIT_TYPE_ORDER
     }
 
+    quest_char_cnt = sum(1 for ch in characters_list if ch.get("recruitQuests"))
+    quest_total_cnt = sum(len(ch.get("recruitQuests") or []) for ch in characters_list)
+
     return {
         "meta": skills_cfg["meta"],
         "tiers": skills_cfg["tiers"],
@@ -594,6 +683,12 @@ def build_skills_catalog() -> dict[str, Any]:
         "priorityLinkNote": tiers_data.get("priorityLinkNote", ""),
         "recruitRouteKeys": RECRUIT_ROUTES,
         "recruitSource": four_routes_source,
+        "recruitQuestsMeta": {
+            "verifiedAt": str(rq_raw.get("verifiedAt") or ""),
+            "sources": list(rq_raw.get("sources") or []),
+            "charCount": quest_char_cnt,
+            "questCount": quest_total_cnt,
+        },
         "categories": CATEGORY_ORDER,
         "disciplines": DISCIPLINES,
         "unitTypes": UNIT_TYPE_ORDER,
@@ -605,6 +700,8 @@ def build_skills_catalog() -> dict[str, Any]:
             "scopeCounts": scope_counts,
             "strengthCounts": strength_counts,
             "unitTypeCounts": unit_type_counts,
+            "recruitQuestCharCount": quest_char_cnt,
+            "recruitQuestCount": quest_total_cnt,
         },
         "skills": skills_list,
         "characters": characters_list,

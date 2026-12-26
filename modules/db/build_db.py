@@ -31,6 +31,7 @@ PRAGMA synchronous = OFF;
 
 DROP TABLE IF EXISTS characters;
 DROP TABLE IF EXISTS character_recruitment;
+DROP TABLE IF EXISTS character_recruit_quests;
 DROP TABLE IF EXISTS character_join_equipment;
 DROP TABLE IF EXISTS character_skills;
 DROP TABLE IF EXISTS skills;
@@ -96,6 +97,25 @@ CREATE TABLE character_recruitment (
     PRIMARY KEY (char_name, route)
 );
 CREATE INDEX idx_rec_route_renown ON character_recruitment (route, recruitable, renown);
+
+CREATE TABLE character_recruit_quests (
+    char_name TEXT NOT NULL,
+    quest_id TEXT NOT NULL,
+    step INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    kind TEXT,
+    routes TEXT,
+    accept_at TEXT,
+    need_battle TEXT,
+    battle_label TEXT,
+    destinations_json TEXT,
+    objective TEXT,
+    deadline TEXT,
+    unlocks TEXT,
+    note TEXT,
+    PRIMARY KEY (char_name, quest_id)
+);
+CREATE INDEX idx_rec_quest_char ON character_recruit_quests (char_name, step);
 
 CREATE TABLE character_join_equipment (
     char_name TEXT NOT NULL,
@@ -582,6 +602,32 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
                     "INSERT INTO character_join_equipment VALUES (?,?,?,?,?)",
                     (cname, min_lv, max_lv, job, item_name),
                 )
+
+    for ch in skills_data.get("characters") or []:
+        cname = ch.get("name") or ""
+        for rq in ch.get("recruitQuests") or []:
+            nb = rq.get("needBattle")
+            nb_str = "true" if nb is True else ("false" if nb is False else str(nb or ""))
+            cur.execute(
+                """INSERT OR REPLACE INTO character_recruit_quests
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    cname,
+                    str(rq.get("id") or ""),
+                    int(rq.get("step") or 1),
+                    str(rq.get("title") or ""),
+                    str(rq.get("kind") or ""),
+                    "/".join(rq.get("routes") or []),
+                    str(rq.get("acceptAt") or ""),
+                    nb_str,
+                    str(rq.get("battleLabel") or ""),
+                    json.dumps(rq.get("destinations") or [], ensure_ascii=False),
+                    str(rq.get("objective") or ""),
+                    str(rq.get("deadline") or ""),
+                    str(rq.get("unlocks") or ""),
+                    str(rq.get("note") or ""),
+                ),
+            )
 
     # 2. skills
     for sk in skills_data.get("skills") or []:
@@ -1232,6 +1278,7 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
     for tbl in (
         "characters",
         "character_recruitment",
+        "character_recruit_quests",
         "character_join_equipment",
         "character_skills",
         "skills",

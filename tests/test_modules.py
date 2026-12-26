@@ -393,6 +393,48 @@ class TestSkillsModule(unittest.TestCase):
         self.assertEqual(sum(1 for ch in d["characters"] if ch.get("recruitRoutes")), 50)
         self.assertEqual(c_by_name["迪托利希"]["growth"]["spd"], 50)
         self.assertEqual(c_by_name["杨界"]["growth"]["str"], 35)
+
+        # 全角色招募任务详情核验：全部 26 名含任务/外传/隐藏支线/剧情战角色均有结构化 recruitQuests，
+        # 每条目的地均附已校验 fireemblem.top/maps 深链且零日文假名
+        self.assertEqual(d["recruitQuestsMeta"]["charCount"], 26)
+        self.assertGreaterEqual(d["recruitQuestsMeta"]["questCount"], 32)
+        jester_qs = c_by_name["杰斯塔"]["recruitQuests"]
+        self.assertEqual([q["title"] for q in jester_qs], ["杰斯塔的要求", "杰斯塔的要求2", "杰斯塔的要求3"])
+        self.assertTrue(all(q["needBattle"] is True for q in jester_qs))
+        self.assertEqual([dest["place"] for dest in jester_qs[1]["destinations"]], ["塞多堡垒", "瓦卢哈拉矿山"])
+        olympia_qs = c_by_name["奥琳琵娅"]["recruitQuests"]
+        self.assertEqual(len(olympia_qs), 3)
+        self.assertIs(olympia_qs[0]["needBattle"], False)
+        self.assertIs(olympia_qs[1]["needBattle"], False)
+        self.assertEqual(olympia_qs[2]["needBattle"], "route_varies")
+        self.assertEqual([dest["place"] for dest in olympia_qs[1]["destinations"]], ["拜纳绿洲", "克利提奥斯平原"])
+        self.assertEqual([dest["place"] for dest in olympia_qs[2]["destinations"]], ["碧晶洞穴", "瓦卢哈拉矿山"])
+        # 已核实修正：迪雅各全 4 线均须欧露赫露外传、伊欧凯伊篇 4000G、露露蒂雅迪线名声 9、沙兰蕾线名声 8、盛托利翁救援战
+        for rt in ("凯伊", "迪托利希", "赛奥朵拉", "蕾达"):
+            self.assertIn("欧露赫露外传", c_by_name["迪雅各"]["recruitRoutes"][rt]["condition"])
+        self.assertEqual(c_by_name["伊欧"]["recruitRoutes"]["凯伊"]["condition"], "支付4000G")
+        self.assertEqual(c_by_name["沙兰"]["recruitRoutes"]["蕾达"]["renown"], 8)
+        self.assertIn("迪托利希外传", c_by_name["法毕欧"]["recruitRoutes"]["蕾达"]["condition"])
+        self.assertEqual(c_by_name["盛托利翁"]["recruitQuests"][0]["destinations"][0]["place"], "埃利萨岭")
+        self.assertIs(c_by_name["盛托利翁"]["recruitQuests"][0]["needBattle"], True)
+        self.assertEqual(len(c_by_name["齐利科"]["recruitQuests"]), 2)
+        self.assertEqual(len(c_by_name["内森"]["recruitQuests"]), 2)
+        self.assertEqual([dest["place"] for dest in c_by_name["西提司"]["recruitQuests"][0]["destinations"]], ["欧加斯山道", "乌拉诺司山"])
+        self.assertEqual([dest["place"] for dest in c_by_name["西洛可"]["recruitQuests"][0]["destinations"]], ["亚特拉山顶", "秘奥祭坛"])
+        import json as _json, re as _re
+        for ch in d["characters"]:
+            for rq in ch.get("recruitQuests") or []:
+                self.assertTrue(rq["acceptAt"], f"{ch['name']} {rq['title']} 缺少接取位置")
+                self.assertTrue(rq["battleLabel"], f"{ch['name']} {rq['title']} 缺少是否战斗标签")
+                self.assertTrue(rq["destinations"], f"{ch['name']} {rq['title']} 缺少目的地")
+                for dest in rq["destinations"]:
+                    self.assertTrue(
+                        str(dest.get("feMapUrl") or "").startswith("https://fireemblem.top/maps?"),
+                        f"{ch['name']} {rq['title']} {dest.get('place')} 缺少 fireemblem.top/maps 定位链接",
+                    )
+        rq_payload = [ch.get("recruitQuests") or [] for ch in d["characters"]] + [d.get("recruitQuestsMeta")]
+        kana_hits = _re.findall(r"[\u3040-\u30ff]+", _json.dumps(rq_payload, ensure_ascii=False))
+        self.assertEqual(kana_hits, [], f"recruitQuests 不应包含日文假名: {kana_hits[:10]}")
         self.assertEqual(c_by_name["杨界"]["growthTotal"], 330)
         self.assertEqual(c_by_name["乌尔坦德"]["recruitRoutes"]["迪托利希"]["renown"], 5)
         self.assertIn("乌尔坦德的委托", c_by_name["乌尔坦德"]["recruitRoutes"]["迪托利希"]["condition"])
@@ -799,11 +841,12 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
             "map_shrine_gates",
             "plan45_summary",
             "plan45_candidates",
+            "character_recruit_quests",
         )
         with tempfile.TemporaryDirectory() as tmp:
-            db_path = Path(tmp) / "fefw_26.db"
+            db_path = Path(tmp) / "fefw_27.db"
             counts = build_sqlite_db(db_path)
-            self.assertEqual(len(counts), 26)
+            self.assertEqual(len(counts), 27)
             for tbl in new_tables:
                 self.assertGreater(counts.get(tbl, 0), 0, f"新表 {tbl} 行数应 > 0")
             self.assertEqual(counts.get("map_checkpoints"), 28)
@@ -812,10 +855,12 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
             self.assertEqual(counts.get("map_shrine_gates"), 7)
             self.assertEqual(counts.get("plan45_summary"), 11)
             self.assertGreaterEqual(counts.get("plan45_candidates", 0), 180)
+            self.assertGreaterEqual(counts.get("character_recruit_quests", 0), 32)
 
             cli = str(ROOT / "scripts" / "query_db.py")
             for args, check_fn in (
-                (["--tables", "--json"], lambda res: len(res) == 26 and {r["table"] for r in res} >= set(new_tables)),
+                (["--tables", "--json"], lambda res: len(res) == 27 and {r["table"] for r in res} >= set(new_tables)),
+                (["--char", "杰斯塔", "--json"], lambda res: isinstance(res, dict) and len(res.get("recruitQuests") or []) == 3),
                 (["--material", "佳兰", "--json"], lambda res: isinstance(res, dict) and len(res.get("materials") or []) > 0),
                 (["--archive", "--json"], lambda res: isinstance(res, dict) and len(res.get("archives") or []) == 7 and len(res.get("dungeonChests") or []) >= 5),
                 (["--map-pin", "帝都", "--route", "dietrich", "--json"], lambda res: len(res) > 0),

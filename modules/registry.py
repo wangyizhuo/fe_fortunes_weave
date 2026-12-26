@@ -80,6 +80,8 @@ COMPUTED_DATA_MODULE_SPECS: tuple[DataModuleSpec, ...] = (
             "meals/diet_tab.json",
             "meals/four_routes_recruit.json",
             "config/fireemblem_top_recruitment.json",
+            "config/recruit_quests.json",
+            "config/metadata/world_map_fetop.json",
             "config/skills_config.json",
             "config/community_skills_ref.json",
             "config/character_tiers.json",
@@ -131,6 +133,7 @@ REQUIRED_CONFIG_JSONS: tuple[str, ...] = (
     "config/chapter_plan.json",
     "config/sidequests_data.json",
     "config/skills_config.json",
+    "config/recruit_quests.json",
     "meals/meal_config.json",
     "meals/diet_tab.json",
 )

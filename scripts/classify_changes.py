@@ -37,6 +37,7 @@ NON_ROUTE_DATA_PREFIXES: tuple[tuple[str, str], ...] = (
     ("config/skills_config.json", "skills"),
     ("config/community_skills_ref.json", "skills"),
     ("config/fireemblem_top_recruitment.json", "skills"),
+    ("config/recruit_quests.json", "skills"),
     ("dietrich/shops-src/", "items"),
     ("meals/", "affinity"),
 )
@@ -59,6 +60,7 @@ GAME_DATA_PREFIXES: tuple[str, ...] = (
     "config/metadata/",
     "levelup/rng/fw_classes.json",
     "config/fireemblem_top_recruitment.json",
+    "config/recruit_quests.json",
     "config/sidequests_data.json",
     "config/community_skills_ref.json",
     "config/explore_map_ref.json",

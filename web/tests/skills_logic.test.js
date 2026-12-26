@@ -299,5 +299,88 @@ test("common_rank universal helpers filterCharMatrix and getCharHighlightSkills 
   assert.deepEqual(hi.map(x => x.name), ["托隆"]);
 });
 
+test("summarizeCharRecruitQuests summarizes battle/peace/mixed/paralogue quests accurately", () => {
+  assert.deepEqual(SL.summarizeCharRecruitQuests([]), {
+    count: 0,
+    hasQuests: false,
+    battleCount: 0,
+    noBattleCount: 0,
+    variesCount: 0,
+    badgeText: "",
+    tone: "none",
+  });
+
+  const jester = SL.summarizeCharRecruitQuests([
+    { title: "杰斯塔的要求", kind: "招募任务", needBattle: true },
+    { title: "杰斯塔的要求2", kind: "招募任务", needBattle: true },
+    { title: "杰斯塔的要求3", kind: "招募任务", needBattle: true },
+  ]);
+  assert.equal(jester.count, 3);
+  assert.equal(jester.battleCount, 3);
+  assert.equal(jester.tone, "battle");
+  assert.equal(jester.badgeText, "3步任务 · ⚔️全需战(3)");
+
+  const olympia = SL.summarizeCharRecruitQuests([
+    { title: "奥琳琵娅的要求", kind: "招募任务", needBattle: false },
+    { title: "奥琳琵娅的要求2", kind: "招募任务", needBattle: false },
+    { title: "奥琳琵娅的要求3", kind: "招募任务", needBattle: "route_varies" },
+  ]);
+  assert.equal(olympia.count, 3);
+  assert.equal(olympia.noBattleCount, 2);
+  assert.equal(olympia.variesCount, 1);
+  assert.equal(olympia.tone, "mixed");
+  assert.equal(olympia.badgeText, "3步任务 · 🔍/⚔️按线而异");
+
+  const ludia = SL.summarizeCharRecruitQuests([
+    { title: "露露蒂雅的要求", kind: "招募任务", needBattle: false },
+  ]);
+  assert.equal(ludia.tone, "peace");
+  assert.equal(ludia.badgeText, "招募任务 · 🔍免战");
+
+  const diego = SL.summarizeCharRecruitQuests([
+    { title: "欧露赫露外传 · 欧露赫露的牵挂", kind: "外传", needBattle: true },
+  ]);
+  assert.equal(diego.tone, "battle");
+  assert.equal(diego.badgeText, "欧露赫露外传 · ⚔️需战斗");
+});
+
+test("filterSkillChars matches recruitment quest titles, battle labels, and route destinations", () => {
+  const chars = [
+    {
+      name: "杰斯塔",
+      recruited: false,
+      matrix: {},
+      recruitQuests: [
+        {
+          title: "杰斯塔的要求2",
+          kind: "招募任务",
+          battleLabel: "⚔️ 需战斗（凯伊线地点不同）",
+          destinations: [
+            { routes: ["迪托利希"], place: "塞多堡垒", detail: "击败尸狱的杜南佐" },
+            { routes: ["凯伊"], place: "瓦卢哈拉矿山", detail: "击败尸狱的杜南佐" },
+          ],
+        },
+      ],
+    },
+    {
+      name: "露露蒂雅",
+      recruited: false,
+      matrix: {},
+      recruitQuests: [
+        {
+          title: "露露蒂雅的要求",
+          kind: "招募任务",
+          battleLabel: "💬 仅对话打听（免战）",
+          destinations: [{ routes: ["迪托利希"], place: "卡里亚涅拉港", detail: "找船员打听情报" }],
+        },
+      ],
+    },
+  ];
+  assert.deepEqual(SL.filterSkillChars(chars, { group: "all", query: "塞多堡垒" }).map(c => c.name), ["杰斯塔"]);
+  assert.deepEqual(SL.filterSkillChars(chars, { group: "all", query: "瓦卢哈拉" }).map(c => c.name), ["杰斯塔"]);
+  assert.deepEqual(SL.filterSkillChars(chars, { group: "all", query: "需战斗" }).map(c => c.name), ["杰斯塔"]);
+  assert.deepEqual(SL.filterSkillChars(chars, { group: "all", query: "免战" }).map(c => c.name), ["露露蒂雅"]);
+});
+
 
 

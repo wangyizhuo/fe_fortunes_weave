@@ -109,6 +109,10 @@
     };
 
     const renderRecruitInline = ch => {
+      const qSum = SL.summarizeCharRecruitQuests(ch.recruitQuests);
+      const qPillHtml = qSum.hasQuests
+        ? `<span class="ch-q-pill tone-${U.esc(qSum.tone)}" title="点击「详情」查看完整招募任务步骤、地点与是否战斗">📜 ${U.esc(qSum.badgeText)}</span>`
+        : "";
       if (ch.recruitRoutes) {
         const pills = routeKeys.map(rk => {
           const entry = ch.recruitRoutes[rk];
@@ -129,6 +133,7 @@
         }
         return `<div class="ch-rc-wrap" data-ch-recruit="${U.esc(ch.name)}">
           <div class="ch-rc-pills">${pills}</div>
+          ${qPillHtml}
           ${condLine ? `<div class="hint ch-rc-cond">${U.esc(condLine)}</div>` : ""}
         </div>`;
       }
@@ -137,7 +142,56 @@
         : "第2/3部·隐藏";
       return `<div class="ch-rc-wrap" data-ch-recruit="${U.esc(ch.name)}">
         <span class="ch-rc-chip tone-special"><b>${U.esc(sj)}</b></span>
+        ${qPillHtml}
         ${ch.recruitNote ? `<div class="hint ch-rc-cond">${U.esc(ch.recruitNote)}</div>` : ""}
+      </div>`;
+    };
+
+    const renderRecruitQuestsBox = ch => {
+      const quests = ch.recruitQuests || [];
+      if (!quests.length) return "";
+      const qMeta = skillsData.recruitQuestsMeta || {};
+      const qSum = SL.summarizeCharRecruitQuests(quests);
+      const cards = quests.map((q, idx) => {
+        const toneCls = q.needBattle === true ? "is-battle" : (q.needBattle === false ? "is-peace" : "is-mixed");
+        const stepLabel = quests.length > 1 ? `步骤 ${q.step || (idx + 1)}` : (q.kind || "任务");
+        const destsHtml = (q.destinations || []).length
+          ? `<div class="ch-q-dests">${(q.destinations || []).map(d => {
+              const rtTag = (d.routes || []).length
+                ? `<span class="ch-q-dest-rt">${U.esc(d.routes.join("/"))}</span>`
+                : "";
+              const placeHtml = d.feMapUrl
+                ? `<a class="ch-q-dest-link" href="${U.esc(d.feMapUrl)}" target="_blank" rel="noopener noreferrer" title="在 fireemblem.top 大地图定位「${U.esc(d.place)}」">${U.esc(d.place)} ↗</a>`
+                : `<b>${U.esc(d.place)}</b>`;
+              return `<div class="ch-q-dest">${rtTag}<span>🗺️ ${placeHtml}${d.detail ? `：${U.esc(d.detail)}` : ""}</span></div>`;
+            }).join("")}</div>`
+          : "";
+        return `<div class="ch-q-card ${toneCls}" data-ch-quest-id="${U.esc(q.id || "")}">
+          <div class="ch-q-top">
+            <span class="ch-q-step">${U.esc(stepLabel)}</span>
+            <span class="ch-q-title">${U.esc(q.title || "")}</span>
+            ${q.kind ? `<span class="ch-q-kind">${U.esc(q.kind)}</span>` : ""}
+            ${q.battleLabel ? `<span class="ch-q-btag ${toneCls}">${U.esc(q.battleLabel)}</span>` : ""}
+          </div>
+          <div class="ch-q-meta">
+            ${(q.routes || []).length ? `<span>🧭 适用：<b>${U.esc(q.routes.join(" / "))}</b></span>` : ""}
+            ${q.deadline ? `<span>⏳ 期限：<b>${U.esc(q.deadline)}</b></span>` : ""}
+          </div>
+          <div class="ch-q-rows">
+            ${q.acceptAt ? `<div><b>📍 接取：</b>${U.esc(q.acceptAt)}</div>` : ""}
+            ${destsHtml}
+            ${q.objective ? `<div><b>🎯 要求：</b>${U.esc(q.objective)}</div>` : ""}
+            ${q.unlocks ? `<div><b>✅ 解锁：</b>${U.esc(q.unlocks)}</div>` : ""}
+            ${q.note ? `<div class="ch-q-note">💡 ${U.esc(q.note)}</div>` : ""}
+          </div>
+        </div>`;
+      }).join("");
+      return `<div class="ch-q-box" data-ch-recruit-quests="${U.esc(ch.name)}">
+        <div class="ch-q-hd">
+          <span>📜 招募相关任务详情（共 ${quests.length} 项 · ${U.esc(qSum.badgeText)}）</span>
+          <small class="hint">${qMeta.verifiedAt ? `已交叉核验 ${U.esc(qMeta.verifiedAt)} · 含接取/目标地图/是否战斗` : "含接取地点、目标地图与是否需战斗"}</small>
+        </div>
+        <div class="ch-q-list">${cards}</div>
       </div>`;
     };
 
@@ -146,6 +200,7 @@
       const favLine = ros && (ros.favoriteDishes || []).length
         ? `<div class="hint" style="margin-top:6px">🍽️ <b>最爱的菜：</b>${U.esc(ros.favoriteDishes.join("、"))}${ros.easiestRoute ? ` · 最易招募线：${U.esc(ros.easiestRoute)}` : ""}</div>`
         : "";
+      const questsHtml = renderRecruitQuestsBox(ch);
       if (ch.recruitRoutes) {
         const trs = routeKeys.map(rk => {
           const entry = ch.recruitRoutes[rk];
@@ -184,11 +239,12 @@
             <thead><tr><th>路线</th><th>难度 / 状态</th><th class="n">名声</th><th class="n">支援</th><th>具体招募条件 / 出现位置</th></tr></thead>
             <tbody>${trs}</tbody>
           </table></div>
+          ${questsHtml}
           ${ch.recruitNote ? `<div class="hint" style="margin-top:6px">补充说明：${U.esc(ch.recruitNote)}</div>` : ""}
           ${favLine}
         </div>`;
       }
-      if (ch.recruitNote || (ch.storyJoin && Object.keys(ch.storyJoin).length) || (ch.specialStages && ch.specialStages.length)) {
+      if (ch.recruitNote || (ch.storyJoin && Object.keys(ch.storyJoin).length) || (ch.specialStages && ch.specialStages.length) || questsHtml) {
         const sj = ch.storyJoin && Object.keys(ch.storyJoin).length
           ? Object.entries(ch.storyJoin).map(([k, v]) => `${k}：${v}`).join("；")
           : "";
@@ -207,6 +263,7 @@
           ${sj ? `<div class="sk-ch-line"><b>加入阶段：</b><span>${U.esc(sj)}</span></div>` : ""}
           ${ch.recruitNote ? `<div class="sk-ch-line"><b>加入条件：</b><span>${U.esc(ch.recruitNote)}</span></div>` : ""}
           ${stagesHtml}
+          ${questsHtml}
           ${favLine}
         </div>`;
       }
@@ -479,7 +536,7 @@
       <p class="lede">按主角线与强度（SS~D）筛选全角色个人成长率、各线招募条件与核心特技，点角色进入完整详情。</p>
       <div class="toolbar">
         <div class="pills">${grpBtns}</div>
-        <input type="search" id="charSearch" data-ch-q value="${U.esc(query)}" placeholder="搜角色名、定位、强度、初始职业、技能、入队装备或招募条件（如 铁枪 / 3000G / 外传）…">
+        <input type="search" id="charSearch" data-ch-q value="${U.esc(query)}" placeholder="搜角色名、定位、强度、技能、入队装备或招募任务（如 铁枪 / 塞多堡垒 / 需战斗 / 免战 / 外传）…">
         ${query.trim() || ctier !== "全部" ? `<a class="btn ghost" href="#chars" data-ch-clear>清空筛选</a>` : ""}
         <span class="meta">展示 <b>${chars.length}</b> 位角色</span>
       </div>

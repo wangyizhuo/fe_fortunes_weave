@@ -939,6 +939,47 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(20)
         page.click('a[data-ch-showall]')
         page.wait_for_selector("#charSearch")
+        # 4.6) 角色图鉴招募任务详情 E2E：搜「塞多堡垒」命中杰斯塔，详情页核验杰斯塔 3 步全战、奥琳琵娅 3 步、迪雅各全4线欧露赫露外传、齐利科隐藏支线「亡妹的饰品」
+        page.click('button[data-ch-grp="dietrich"]')
+        page.wait_for_timeout(20)
+        page.fill("#charSearch", "塞多堡垒")
+        page.wait_for_timeout(20)
+        self.assertIn("杰斯塔", page.inner_text("#view"))
+        self.assertIn("3步任务", page.inner_text('tr[data-ch-list-row="杰斯塔"]'))
+        page.click('a.ch-detail-link[data-ent-name="杰斯塔"]')
+        page.wait_for_selector('[data-ch-recruit-quests="杰斯塔"]')
+        jes_txt = page.inner_text('[data-ch-recruit-quests="杰斯塔"]')
+        self.assertEqual(page.locator('[data-ch-recruit-quests="杰斯塔"] .ch-q-card').count(), 3)
+        for must_have in ("杰斯塔的要求", "杰斯塔的要求2", "杰斯塔的要求3", "达妲平原", "塞多堡垒", "瓦卢哈拉矿山", "低语岩", "需战斗"):
+            self.assertIn(must_have, jes_txt)
+        jes_links = page.evaluate("""() => [...document.querySelectorAll('[data-ch-recruit-quests="杰斯塔"] a.ch-q-dest-link')].map(a => a.href)""")
+        self.assertGreaterEqual(len(jes_links), 4)
+        self.assertTrue(all(u.startswith("https://fireemblem.top/maps?") for u in jes_links))
+
+        page = self._goto_safe(ctx, page, f"{self.base_url}#chars/%E5%A5%A5%E7%90%B3%E7%90%B5%E5%A8%85", on_err)
+        page.wait_for_selector('[data-ch-recruit-quests="奥琳琵娅"]')
+        oly_txt = page.inner_text('[data-ch-recruit-quests="奥琳琵娅"]')
+        self.assertEqual(page.locator('[data-ch-recruit-quests="奥琳琵娅"] .ch-q-card').count(), 3)
+        for must_have in ("拂晓平原", "拜纳绿洲", "克利提奥斯平原", "碧晶洞穴", "瓦卢哈拉矿山", "免战"):
+            self.assertIn(must_have, oly_txt)
+
+        page = self._goto_safe(ctx, page, f"{self.base_url}#chars/%E9%BD%90%E5%88%A9%E7%A7%91", on_err)
+        page.wait_for_selector('[data-ch-recruit-quests="齐利科"]')
+        crk_txt = page.inner_text('[data-ch-recruit-quests="齐利科"]')
+        for must_have in ("亡妹的饰品", "亚库席翁溪谷", "需战斗", "阿格里斯关"):
+            self.assertIn(must_have, crk_txt)
+
+        page = self._goto_safe(ctx, page, f"{self.base_url}#chars/%E8%BF%AA%E9%9B%85%E5%90%84", on_err)
+        page.wait_for_selector('[data-ch-recruit-quests="迪雅各"]')
+        die_txt = page.inner_text('[data-ch-recruit-detail="迪雅各"]')
+        self.assertIn("欧露赫露外传", die_txt)
+        self.assertIn("加尔戈要塞", die_txt)
+        self.assertNotIn("无额外条件", die_txt)
+
+        page = self._goto_safe(ctx, page, f"{self.base_url}#chars", on_err)
+        page.wait_for_selector("#charSearch")
+        page.click('[data-ch-clear]')
+        page.wait_for_timeout(20)
         # 切换赛奥朵拉线筛选
         page.click('button[data-ch-grp="theodora"]')
         page.wait_for_timeout(20)

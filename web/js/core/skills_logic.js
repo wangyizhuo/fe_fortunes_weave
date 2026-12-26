@@ -179,6 +179,13 @@
           for (const st of (ch.specialStages || [])) {
             recTexts.push(`${st.chapter || ""} ${st.condition || ""} ${st.joining || ""}`);
           }
+          for (const rq of (ch.recruitQuests || [])) {
+            if (!rq) continue;
+            recTexts.push(`${rq.title || ""} ${rq.kind || ""} ${rq.battleLabel || ""} ${rq.acceptAt || ""} ${rq.objective || ""} ${rq.deadline || ""} ${rq.unlocks || ""} ${rq.note || ""}`);
+            for (const d of (rq.destinations || [])) {
+              recTexts.push(`${d.place || ""} ${d.detail || ""} ${(d.routes || []).join(" ")}`);
+            }
+          }
         }
         const hay = [
           ch.name,
@@ -199,6 +206,69 @@
       }
       return true;
     });
+  }
+
+  /**
+   * 汇总单名角色的招募相关任务（委托/外传/隐藏支线/剧情战），供列表紧凑徽章与详情标题使用（纯逻辑，零 DOM）。
+   */
+  function summarizeCharRecruitQuests(quests) {
+    const list = Array.isArray(quests) ? quests.filter(Boolean) : [];
+    const count = list.length;
+    if (!count) {
+      return {
+        count: 0,
+        hasQuests: false,
+        battleCount: 0,
+        noBattleCount: 0,
+        variesCount: 0,
+        badgeText: "",
+        tone: "none",
+      };
+    }
+    let battleCount = 0;
+    let noBattleCount = 0;
+    let variesCount = 0;
+    const kinds = new Set();
+    for (const q of list) {
+      if (q.kind) kinds.add(q.kind);
+      if (q.needBattle === true) battleCount += 1;
+      else if (q.needBattle === false) noBattleCount += 1;
+      else variesCount += 1;
+    }
+    let battleSummary = "";
+    let tone = "peace";
+    if (battleCount === count) {
+      battleSummary = count > 1 ? `⚔️全需战(${battleCount})` : "⚔️需战斗";
+      tone = "battle";
+    } else if (noBattleCount === count) {
+      battleSummary = "🔍免战";
+      tone = "peace";
+    } else {
+      battleSummary = "🔍/⚔️按线而异";
+      tone = "mixed";
+    }
+    let kindPrefix = "";
+    if (count > 1 && kinds.has("招募任务")) {
+      kindPrefix = `${count}步任务`;
+    } else if (kinds.size === 1) {
+      const onlyKind = [...kinds][0];
+      kindPrefix = onlyKind === "外传" ? "外传" : onlyKind === "招募任务" ? "招募任务" : onlyKind;
+    } else {
+      kindPrefix = `${count}步条件`;
+    }
+    const firstTitle = list[0] && list[0].title ? String(list[0].title) : "";
+    const shortTitle = kinds.size === 1 && kinds.has("外传") && firstTitle.includes("外传")
+      ? firstTitle.split("·")[0].trim()
+      : kindPrefix;
+    return {
+      count,
+      hasQuests: true,
+      battleCount,
+      noBattleCount,
+      variesCount,
+      badgeText: `${shortTitle} · ${battleSummary}`,
+      tone,
+    };
   }
 
   /**
@@ -393,6 +463,7 @@
     formatRouteRecruitShort,
     filterSkills,
     filterSkillChars,
+    summarizeCharRecruitQuests,
     summarizeSkills,
     groupCharSourcesByCondition,
     countCharsByStrength,

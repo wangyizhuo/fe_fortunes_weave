@@ -762,10 +762,10 @@
       "迪托利希": {
         "recruitable": true,
         "auto": false,
-        "renown": 7,
+        "renown": 9,
         "support": 3,
-        "difficulty": "中",
-        "condition": "清支线「露露蒂雅的请求」 ?"
+        "difficulty": "难",
+        "condition": "清支线「露露蒂雅的要求」"
       },
       "赛奥朵拉": {
         "recruitable": true,
@@ -781,7 +781,7 @@
         "renown": 7,
         "support": 3,
         "difficulty": "中",
-        "condition": "清支线「露露蒂雅的请求」 ?"
+        "condition": "清支线「露露蒂雅的要求」"
       }
     },
     "希蒙": {
@@ -1084,10 +1084,10 @@
       "蕾达": {
         "recruitable": true,
         "auto": false,
-        "renown": 10,
+        "renown": 8,
         "support": 3,
-        "difficulty": "极难",
-        "condition": "清阿纳托利亚外传；问题依次答：知道了 → 萨拉米斯国 → 达·米纳 → 搁浅的巨船 ?"
+        "difficulty": "难",
+        "condition": "清爱娜特莉亚外传；交涉 4 题依次答：好的 → 萨拉弥斯王国 → 达·米纳 → 搁浅的巨船"
       }
     },
     "大刀": {

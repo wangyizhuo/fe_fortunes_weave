@@ -382,16 +382,27 @@ def main() -> int:
                 "SELECT route AS 路线, status AS 状态, renown AS 名声, support AS 支援, difficulty AS 难度, chapter AS 章节, condition AS 条件 FROM character_recruitment WHERE char_name = ?",
                 (args.char,),
             ).fetchall()
+            q_rows = conn.execute(
+                "SELECT step AS 步, title AS 任务名, kind AS 类型, battle_label AS 战斗, routes AS 路线, accept_at AS 接取, objective AS 目标, deadline AS 期限, destinations_json AS 地点JSON FROM character_recruit_quests WHERE char_name = ? ORDER BY step",
+                (args.char,),
+            ).fetchall()
             e_rows = conn.execute(
                 "SELECT item_name AS 装备, MIN(min_lv) AS 起始Lv, MAX(max_lv) AS 最高Lv FROM character_join_equipment WHERE char_name = ? GROUP BY item_name ORDER BY MIN(min_lv)",
                 (args.char,),
             ).fetchall()
             t_fmt0 = time.perf_counter()
             if args.json:
-                print(json.dumps({"recruitment": [dict(r) for r in r_rows], "equipment": [dict(r) for r in e_rows]}, ensure_ascii=False, indent=2))
+                print(json.dumps({
+                    "recruitment": [dict(r) for r in r_rows],
+                    "recruitQuests": [dict(r) for r in q_rows],
+                    "equipment": [dict(r) for r in e_rows],
+                }, ensure_ascii=False, indent=2))
             else:
                 print(f"=== 角色「{args.char}」四线招募 ===")
                 _print_rows(r_rows)
+                if q_rows:
+                    print(f"\n=== 角色「{args.char}」招募相关任务详情 ===")
+                    _print_rows(q_rows)
                 print(f"\n=== 角色「{args.char}」入队自带装备 ===")
                 _print_rows(e_rows)
             return finish(t_fmt0)
