@@ -1505,3 +1505,107 @@ test("applyClassSwitchOnly updates current class without leveling up, clearing i
   assert.equal(s1.nextStop.toCls, "飞鸵兵");
 });
 
+test("analyzeStepHighWeightTradeoffs lists weight>=4 tradeoffs only when current choice does not dominate all alternatives", () => {
+  // 权重：[HP=2, 力=5, 魔=1, 速=5, 技=5, 防=2, 魔防=2, 幸=2, 魅=1] -> 权重≥4 为 力/速/技
+  const w = [2, 5, 1, 5, 5, 2, 2, 2, 1];
+  const vec = gains => U.statVec(gains);
+
+  // 1) 当前选项全包其他所有选项（所有 9 维均 ≥ 备选）-> dominatesAll=true, hasTradeoff=false
+  const domRes = RL.analyzeStepHighWeightTradeoffs(
+    vec(["HP", "力", "速", "技", "防"]),
+    [
+      { kind: "owned", isCurrent: true, classes: ["弓箭手"], vec: vec(["HP", "力", "速", "技", "防"]), dScore: 0 },
+      { kind: "owned", isCurrent: false, classes: ["斗士"], vec: vec(["HP", "力", "速"]), dScore: -7 },
+      { kind: "need", isCurrent: false, classes: ["剑客"], vec: vec(["速", "技"]), dScore: -9 },
+    ],
+    w
+  );
+  assert.equal(domRes.dominatesAll, true);
+  assert.equal(domRes.hasTradeoff, false);
+  assert.deepEqual(domRes.all, []);
+
+  // 2) 未全包但仅在低权重（<4，如 魅=1 / 幸=2）落后 -> dominatesAll=false 但无权重≥4 取舍
+  const lowOnly = RL.analyzeStepHighWeightTradeoffs(
+    vec(["HP", "速", "技", "防"]),
+    [
+      { kind: "owned", isCurrent: true, classes: ["弓箭手"], vec: vec(["HP", "速", "技", "防"]), dScore: 0 },
+      { kind: "need", isCurrent: false, classes: ["轻骑兵"], vec: vec(["HP", "速", "技", "防", "魅"]), dScore: 1 },
+    ],
+    w
+  );
+  assert.equal(lowOnly.dominatesAll, false);
+  assert.equal(lowOnly.hasTradeoff, false);
+  assert.deepEqual(lowOnly.all, []);
+
+  // 3) 经典权≥4 取舍 + 同桶 Pareto 精简 + 未考已被已有覆盖去重：
+  //    当前选弓箭手(HP 速 技 防 幸)，已有斗士(+力 −技)，未考战车兵(+力，严格优于已有斗士，应保留)，
+  //    未考士兵/重装(+力 −技，已被已有斗士覆盖，应去重)
+  const mixed = RL.analyzeStepHighWeightTradeoffs(
+    vec(["HP", "速", "技", "防", "幸"]),
+    [
+      { kind: "owned", isCurrent: true, classes: ["弓箭手"], vec: vec(["HP", "速", "技", "防", "幸"]), dScore: 0 },
+      { kind: "owned", isCurrent: false, classes: ["斗士"], vec: vec(["HP", "力", "速", "防"]), dScore: -2 },
+      { kind: "need", isCurrent: false, classes: ["战车兵"], vec: vec(["HP", "力", "速", "技", "防", "幸"]), dScore: 5 },
+      { kind: "need", isCurrent: false, classes: ["轻骑兵"], vec: vec(["HP", "力", "速", "防", "幸"]), dScore: 0 },
+      { kind: "need", isCurrent: false, classes: ["士兵", "重装步兵"], vec: vec(["HP", "力", "速", "防"]), dScore: -2 },
+    ],
+    w
+  );
+  assert.equal(mixed.dominatesAll, false);
+  assert.equal(mixed.hasTradeoff, true);
+  assert.deepEqual(mixed.highWeightStats, ["力", "速", "技"]);
+  assert.equal(mixed.owned.length, 1);
+  assert.equal(mixed.owned[0].clsShort, "斗士");
+  assert.equal(mixed.owned[0].diffText, "+力 −技");
+  assert.equal(mixed.owned[0].dScore, -2);
+  assert.equal(mixed.unowned.length, 1);
+  assert.equal(mixed.unowned[0].clsShort, "战车兵");
+  assert.equal(mixed.unowned[0].diffText, "+力");
+  assert.equal(mixed.unowned[0].dScore, 5);
+
+  // 4) 同桶内严格高权支配精简：未考剑客/恶棍(+速+技 −魔) 支配 未考土匪(+技 −魔)
+  const wMage = [2, 1, 4, 5, 5, 2, 2, 3, 1];
+  const mageRes = RL.analyzeStepHighWeightTradeoffs(
+    vec(["HP", "魔", "防", "魔防"]),
+    [
+      { kind: "owned", isCurrent: true, classes: ["萨满巫师"], vec: vec(["HP", "魔", "防", "魔防"]), dScore: 0 },
+      { kind: "need", isCurrent: false, classes: ["剑客", "恶棍"], vec: vec(["速", "技", "防"]), dScore: -1 },
+      { kind: "need", isCurrent: false, classes: ["土匪"], vec: vec(["技", "防"]), dScore: -3 },
+    ],
+    wMage
+  );
+  assert.equal(mageRes.unowned.length, 1);
+  assert.equal(mageRes.unowned[0].clsShort, "剑客/恶棍");
+  assert.equal(mageRes.unowned[0].diffText, "+速+技 −魔");
+
+  // 5) buildStepMatrixData 集成：动态力权重 3→5 生效时，「力」应自动纳入权重≥4 取舍
+  const cDyn = {
+    name: "动态测试角色",
+    level: 25,
+    curClass: "牧师",
+    owned: ["牧师", "重装步兵"],
+    str0: 17,
+    weights: [2, 3, 5, 5, 5, 3, 3, 2, 1],
+    dynamicStrRule: { enabled: true, modBase: 10, remainders: [7, 8, 9], lookaheadLevels: 5, forcedWeight: 5 },
+    steps: [
+      {
+        key: "1", src: "plan", exam: false, cls: "牧师", frm: 25,
+        gains: ["速", "防"], cnt: 2, score: 8, strWeight: 5, dynStrActive: true,
+        opts: [
+          { classes: ["牧师"], owned: [true], gains: ["速", "防"], cnt: 2, score: 8 },
+          { classes: ["重装步兵"], owned: [true], gains: ["力", "防"], cnt: 2, score: 8 },
+        ],
+      },
+    ],
+    lookaheadOpts: [],
+  };
+  const wDyn = RL.walk(cDyn, {}, {});
+  const mxDyn = RL.buildStepMatrixData(cDyn, wDyn);
+  const ht = mxDyn.stepRows[0].hwTradeoff;
+  assert.equal(ht.hasTradeoff, true);
+  assert.ok(ht.highWeightStats.includes("力"), "动态力权重升至 5 时应纳入权重≥4 属性");
+  assert.equal(ht.owned[0].clsShort, "重装步兵");
+  assert.equal(ht.owned[0].diffText, "+力 −速");
+});
+
+

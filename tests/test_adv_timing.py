@@ -107,7 +107,7 @@ class TestAdvEarlyTiming(unittest.TestCase):
         self.assertEqual(len(diff["extraSeeds"]), 2)
 
     def test_other_chars_no_regression_and_cache_scope_isolation(self):
-        # 1) 非迪托利希关键角色无退化：法毕欧（shot_1227 升 Lv24 消耗 18 分）262/254.8，米迦艾拉 锻造师@Lv35，伊欧 铁甲骑兵@Lv33
+        # 1) 非迪托利希关键角色无退化：法毕欧（shot_1227 升 Lv24 消耗 18 分）262/254.8，米迦艾拉 锻造师@Lv35，伊欧（力权 4→5 后）铁甲骑兵@Lv35
         fabio = plan45._build_one("法毕欧")
         self.assertEqual(fabio["total"], 262)
         self.assertAlmostEqual(fabio["net"], 254.8, places=1)
@@ -116,7 +116,7 @@ class TestAdvEarlyTiming(unittest.TestCase):
         self.assertEqual((mika.get("adv") or {}).get("lv"), 35)
         io = plan45._build_one("伊欧")
         self.assertEqual((io.get("adv") or {}).get("exam"), "铁甲骑兵")
-        self.assertEqual((io.get("adv") or {}).get("lv"), 33)
+        self.assertEqual((io.get("adv") or {}).get("lv"), 35)
 
         # 2) rng_cache 切片隔离：修改 advEarlyTimingRule 仅刷新 plan45 及配置了 requiredAdv 的角色（迪托利希），
         # 绝不击穿其余无 requiredAdv 角色（如法毕欧）的 Lv1→35 主规划缓存

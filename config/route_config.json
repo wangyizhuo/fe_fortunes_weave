@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "description": "路线规划模块的纯配置数据（从 run_plans.py / plan45.py 抽离）。只改数据在这里改，不要把规则数据硬编码进逻辑代码。",
-  "shotKey": "shot_1227",
+  "shotKey": "shot_1227b",
   "horizon": {
     "minLevel": 35,
     "minSteps": 15,
@@ -59,13 +59,13 @@
     ]
   },
   "confirmedNewBest": [
-    "奇洛伊卡",
     "米迦艾拉",
     "杨界"
   ],
   "confirmedBaseline": [
     "伊欧",
-    "诺克裘拉"
+    "诺克裘拉",
+    "奇洛伊卡"
   ],
   "permitGold": {
     "初级": 300,
@@ -807,6 +807,13 @@
         "cls": "轻骑兵",
         "note": "2026-12-12 实机 Lv23→24 轻骑兵（速/技/魔防，Shot#08 实测完全吻合，重开后该步为实际升级而非旧档考试）"
       }
+    ],
+    "哥莱亚斯": [
+      {
+        "ok": true,
+        "cls": "平民",
+        "note": "2026-12-27 实机 Lv22→23 平民（力/技/防，与部队表 9 项 0 误差完全吻合）"
+      }
     ]
   },
   "recordFix": {
@@ -842,6 +849,20 @@
         "drop": true
       },
       "12": {
+        "drop": true
+      }
+    },
+    "哥莱亚斯": {
+      "3": {
+        "drop": true
+      },
+      "4": {
+        "drop": true
+      },
+      "5": {
+        "drop": true
+      },
+      "6": {
         "drop": true
       }
     }

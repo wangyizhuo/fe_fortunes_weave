@@ -855,7 +855,7 @@
       // 4) 逐级 tbody（每步一个 tbody[data-key]，展开按钮置于左侧固定列，横向空间高效分配且零重排）
       const scheduledAdvExams = new Set((c.steps || []).filter(st => st.src === "plan" && st.exam && st.cls).map(st => st.cls));
       const stepTbodies = mx.stepRows.map(item => {
-        const { row, s, r, isRecord, isExam, exCls, isOrigExam, rateObj, rollVal, isLowExamRoll, dynStr, floorList, floorPts, floorScore, vec, buildBonus, altGroups, altRows, ownedAltCount, needAltCount, bestOtherOwned, bestOtherUnowned, opp, passExams, failTargets } = item;
+        const { row, s, r, isRecord, isExam, exCls, isOrigExam, rateObj, rollVal, isLowExamRoll, dynStr, floorList, floorPts, floorScore, vec, buildBonus, altGroups, altRows, ownedAltCount, needAltCount, bestOtherOwned, bestOtherUnowned, hwTradeoff, opp, passExams, failTargets } = item;
         const isMod = row.choice !== RL.recOf(s);
         const origName = s.exam ? (s.cls ? `考 ${s.cls}` : "跳过") : s.cls;
         const isTogglingDone = pc && pc.kind === "toggle-done" && pc.slug === sl && pc.key === s.key;
@@ -938,12 +938,34 @@
             const advUseTxt = c.l45.adv.usedLevels != null ? ` · 升级用 ${c.l45.adv.usedLevels} 级` : "";
             hints.push(`<a class="tag ok" href="#l45" data-adv-rec="${U.esc(c.l45.adv.exam)}" title="Lv45 路线推荐本级考此上级职业（名声达标后可转${advUseTxt}），点击查看 #l45">⭐ 推荐转 ${U.esc(c.l45.adv.exam)}</a>`);
           }
-          if (bestOtherUnowned) {
+          const hwCoveredUnowned = Boolean(
+            bestOtherUnowned && hwTradeoff && hwTradeoff.hasTradeoff &&
+            hwTradeoff.unowned.some(t => t.classes.includes(bestOtherUnowned.need[0]))
+          );
+          const hwCoveredOwned = Boolean(
+            bestOtherOwned && hwTradeoff && hwTradeoff.hasTradeoff &&
+            hwTradeoff.owned.some(t => t.classes.includes(bestOtherOwned.have[0]))
+          );
+          if (hwTradeoff && hwTradeoff.hasTradeoff) {
+            const segs = [];
+            const tipSegs = [];
+            if (hwTradeoff.owned.length) {
+              segs.push(`已有 ${hwTradeoff.owned.map(t => `${U.esc(t.clsShort)}(<b>${U.esc(t.diffText)}</b>${t.dScore != null ? `·${U.sgn(t.dScore)}分` : ""})`).join("、")}`);
+              tipSegs.push(`已有：${hwTradeoff.owned.map(t => `${t.clsAll}(${t.diffText}${t.dScore != null ? `，${U.sgn(t.dScore)}分` : ""})`).join("；")}`);
+            }
+            if (hwTradeoff.unowned.length) {
+              segs.push(`未考 ${hwTradeoff.unowned.map(t => `${U.esc(t.clsShort)}(<b class="${t.dScore > 0 ? "up" : ""}">${U.esc(t.diffText)}</b>${t.dScore != null ? `·${U.sgn(t.dScore)}分` : ""})`).join("、")}`);
+              tipSegs.push(`未考：${hwTradeoff.unowned.map(t => `${t.clsAll}(${t.diffText}${t.dScore != null ? `，${U.sgn(t.dScore)}分` : ""})`).join("；")}`);
+            }
+            const hwTip = `当前选项未全包其他职业；权重≥${hwTradeoff.minWeight}（${hwTradeoff.highWeightStats.join("/")}）取舍 — ${tipSegs.join(" ｜ ")}`;
+            hints.push(`<span class="mx-hw-tradeoff" data-hw-tradeoff="1" title="${U.esc(hwTip)}">权≥${hwTradeoff.minWeight}取舍：${segs.join(" · ")}</span>`);
+          }
+          if (bestOtherUnowned && !hwCoveredUnowned) {
             hints.push(`<span class="mx-pill up-pill">未考更优：${U.esc(bestOtherUnowned.need[0])} ${U.sgn(bestOtherUnowned.dScore)}分</span>`);
           }
           if (altGroups.length <= 1) {
             hints.push(`<span class="hint">全职业同成长</span>`);
-          } else if (bestOtherOwned && !(!isMod && s.balanceDetail)) {
+          } else if (bestOtherOwned && !hwCoveredOwned && !(!isMod && s.balanceDetail)) {
             hints.push(`<span class="hint">已有其他：${U.esc(bestOtherOwned.have[0])}（${U.sgn(bestOtherOwned.dScore)}分）</span>`);
           }
           if (rollVal != null && !isLowExamRoll) hints.push(`<span class="hint">判定 ${rollVal}%</span>`);

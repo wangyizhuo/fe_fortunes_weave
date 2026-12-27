@@ -1929,10 +1929,148 @@
   }
 
   /**
+   * 当本步当前选项的 9 维加点未能「全包」其他所有职业选项时，提取权重 ≥ minWeight（默认 4）的属性取舍：
+   *  - 若当前选项对其他所有选项在全部 9 维上均 ≥（全包），返回 dominatesAll=true、空取舍列表；
+   *  - 否则，对所有未被当前选项全包的备选职业组，按「已有」与「未考」分组提取权重 ≥ minWeight 的
+   *    gainHigh（换去该职业可多拿的高权属性）与 loseHigh（换去该职业会少拿的高权属性）；
+   *  - 仅保留至少能多拿 1 项权重 ≥ minWeight 属性的取舍（若某备选仅在权重 < 4 属性上更高则不列），
+   *    并在各组内做相同取舍合并与高权维度 Pareto 精简；若「未考」的高权取舍已被「已有」同档或更优覆盖则去重。
+   */
+  function analyzeStepHighWeightTradeoffs(
+    curVec,
+    altRows,
+    effWeights,
+    stats = U.DEFAULT_STATS,
+    minWeight = 4
+  ) {
+    const empty = {
+      dominatesAll: true,
+      minWeight,
+      highWeightStats: [],
+      owned: [],
+      unowned: [],
+      all: [],
+      hasTradeoff: false,
+    };
+    if (!Array.isArray(curVec) || !curVec.length || !Array.isArray(altRows) || !altRows.length) {
+      return empty;
+    }
+    const n = stats.length;
+    const wt = Array.isArray(effWeights) ? effWeights : Array(n).fill(0);
+    const hwIndices = [];
+    for (let i = 0; i < n; i++) {
+      if ((Number(wt[i]) || 0) >= minWeight) hwIndices.push(i);
+    }
+    const highWeightStats = hwIndices.map(i => stats[i]);
+    const others = altRows.filter(r => r && !r.isCurrent && Array.isArray(r.vec));
+    if (!others.length) {
+      return { ...empty, highWeightStats };
+    }
+
+    const vecDominates = (a, b) => {
+      for (let i = 0; i < n; i++) {
+        if ((Number(a[i]) || 0) < (Number(b[i]) || 0)) return false;
+      }
+      return true;
+    };
+
+    const nonDom = others.filter(alt => !vecDominates(curVec, alt.vec));
+    if (!nonDom.length) {
+      return { ...empty, highWeightStats };
+    }
+
+    const collectBucket = kind => {
+      const bySig = new Map();
+      for (const alt of nonDom) {
+        if (alt.kind !== kind) continue;
+        const gainHigh = [];
+        const loseHigh = [];
+        for (const i of hwIndices) {
+          const d = (Number(alt.vec[i]) || 0) - (Number(curVec[i]) || 0);
+          if (d > 0) gainHigh.push(stats[i]);
+          else if (d < 0) loseHigh.push(stats[i]);
+        }
+        if (!gainHigh.length) continue;
+        const sig = `${gainHigh.join(",")}|${loseHigh.join(",")}`;
+        const prev = bySig.get(sig);
+        const clsList = Array.isArray(alt.classes) ? alt.classes : [];
+        if (!prev) {
+          bySig.set(sig, {
+            kind,
+            sig,
+            gainHigh,
+            loseHigh,
+            classes: [...clsList],
+            dScore: alt.dScore ?? null,
+            score: alt.score ?? null,
+          });
+        } else {
+          for (const cn of clsList) {
+            if (!prev.classes.includes(cn)) prev.classes.push(cn);
+          }
+          if (alt.dScore != null && (prev.dScore == null || alt.dScore > prev.dScore)) {
+            prev.dScore = alt.dScore;
+          }
+          if (alt.score != null && (prev.score == null || alt.score > prev.score)) {
+            prev.score = alt.score;
+          }
+        }
+      }
+      const list = [...bySig.values()];
+      // 高权维度 Pareto 精简：若 A 在 gainHigh 上包含 B 且在 loseHigh 上被 B 包含（严格更优），则剔除 B
+      const coversOnHigh = (a, b) =>
+        b.gainHigh.every(x => a.gainHigh.includes(x)) &&
+        a.loseHigh.every(x => b.loseHigh.includes(x));
+      const pruned = list.filter(b => !list.some(a => a !== b && coversOnHigh(a, b) && a.sig !== b.sig));
+      pruned.sort((a, b) =>
+        (a.loseHigh.length - b.loseHigh.length) ||
+        (b.gainHigh.length - a.gainHigh.length) ||
+        ((b.dScore ?? -999) - (a.dScore ?? -999))
+      );
+      return pruned;
+    };
+
+    const ownedRaw = collectBucket("owned");
+    const unownedAll = collectBucket("need");
+    const coversOnHigh = (a, b) =>
+      b.gainHigh.every(x => a.gainHigh.includes(x)) &&
+      a.loseHigh.every(x => b.loseHigh.includes(x));
+    const unownedRaw = unownedAll.filter(u => !ownedRaw.some(o => coversOnHigh(o, u)));
+
+    const decorate = item => {
+      const gainStr = item.gainHigh.map(x => `+${x}`).join("");
+      const loseStr = item.loseHigh.length ? ` ${item.loseHigh.map(x => `−${x}`).join("")}` : "";
+      const clsShort = item.classes.length <= 2
+        ? item.classes.join("/")
+        : `${item.classes[0]}/${item.classes[1]}等`;
+      return {
+        ...item,
+        diffText: `${gainStr}${loseStr}`,
+        clsShort,
+        clsAll: item.classes.join(" / "),
+      };
+    };
+
+    const owned = ownedRaw.map(decorate);
+    const unowned = unownedRaw.map(decorate);
+    const all = [...owned, ...unowned];
+    return {
+      dominatesAll: false,
+      minWeight,
+      highWeightStats,
+      owned,
+      unowned,
+      all,
+      hasTradeoff: all.length > 0,
+    };
+  }
+
+  /**
    * 构建 #plan 9 维属性逐级矩阵表格（类似 #past「每一级」表格）的纯数据结构：
    *  - baseRow：当前裸能力基线行（若无 hist.now.raw 则回退 c.stats）
    *  - stepRows：每步的主行 9 维增量、体格阈值加分、全职业成长分组（含相对当前选择的 9 维 diffVec）、
    *              拆分「已有」与「要先考试」为独立行且按职业阶级排序的 altRows、
+   *              未全包其他选项时的权重≥4属性取舍（hwTradeoff）、
    *              考试/跳过乱数若升级的 9 维机会成本（opp），以及本步全部可考职业转职数据（passExams）
    *  - examSummary：剩余（未完成）所有考试与跳过节点的转职数据汇总
    *  - remain / endRow：剩余升级 9 维合计与终点预测能力
@@ -2170,6 +2308,13 @@
         locked: true,
         note: s.dynStrNote || "",
       } : null);
+      const effStepWeights = [...wt];
+      if (dynStr && dynStr.active && dynStr.weight != null && effStepWeights.length > 1) {
+        effStepWeights[1] = Number(dynStr.weight);
+      }
+      const hwTradeoff = (!isRecord && !isExam)
+        ? analyzeStepHighWeightTradeoffs(vec, altRows, effStepWeights, stats, 4)
+        : null;
 
       const entry = {
         row,
@@ -2195,6 +2340,7 @@
         needAltCount: needRows.length,
         bestOtherOwned,
         bestOtherUnowned,
+        hwTradeoff,
         opp,
         passExams,
         failTargets,
@@ -2400,6 +2546,6 @@
     CLASS_TIER_ORDER, TIER_MIN_LEVEL, LOW_EXAM_ROLL_THRESHOLD, DEFAULT_DYNAMIC_STR_WEIGHT_RULE,
     computeDynamicStrWeight, stepWeightsAt, predictNormalFutureStrGains, rescoreOptsForStrWeight,
     isLowExamRoll, summarizeLowExamRolls, sortClassesByTier,
-    parseFloorVec, buildStepMatrixData, computeCharGrowthSummary,
+    parseFloorVec, analyzeStepHighWeightTradeoffs, buildStepMatrixData, computeCharGrowthSummary,
   };
 });
