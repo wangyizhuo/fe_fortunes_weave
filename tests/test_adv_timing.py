@@ -107,10 +107,10 @@ class TestAdvEarlyTiming(unittest.TestCase):
         self.assertEqual(len(diff["extraSeeds"]), 2)
 
     def test_other_chars_no_regression_and_cache_scope_isolation(self):
-        # 1) 非迪托利希关键角色无退化：法毕欧 280/272.8，米迦艾拉 锻造师@Lv35，伊欧 铁甲骑兵@Lv33
+        # 1) 非迪托利希关键角色无退化：法毕欧（shot_1227 升 Lv24 消耗 18 分）262/254.8，米迦艾拉 锻造师@Lv35，伊欧 铁甲骑兵@Lv33
         fabio = plan45._build_one("法毕欧")
-        self.assertEqual(fabio["total"], 280)
-        self.assertAlmostEqual(fabio["net"], 272.8, places=1)
+        self.assertEqual(fabio["total"], 262)
+        self.assertAlmostEqual(fabio["net"], 254.8, places=1)
         mika = plan45._build_one("米迦艾拉")
         self.assertEqual((mika.get("adv") or {}).get("exam"), "锻造师")
         self.assertEqual((mika.get("adv") or {}).get("lv"), 35)

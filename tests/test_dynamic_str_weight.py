@@ -233,14 +233,12 @@ class TestDynamicStrWeightPlannerIntegration(unittest.TestCase):
         self.assertEqual(pl.rows[0].score, 9)
 
     def test_real_roster_yokai_dynamic_3_to_5_to_3_trajectory(self):
-        # 实机杨界（基础力权重=3，Lv25 力=16）：
-        #   - Lv25（力=16，余 6）：力权重=3
+        # 实机杨界（2026-12-27 shot_1227 已升至 Lv26，基础力权重=3，当前裸力=17）：
         #   - Lv26~37（力=17→18，余 7/8，未来 5 级均达不到 20）：力权重全程为 5
         #   - Lv38（力=18，但 Lv40 与 Lv42 两级涨力进入 5 级前瞻窗口，18+2=20）：力权重自动回落为 3！
         p45 = R.make_planner("杨界", 45)
         pl45 = p45.best_plan(6)
         up_by_lv = {r.level_from: r for r in pl45.rows if r.action == "升级"}
-        self.assertEqual(up_by_lv[25].str_weight, 3)
         for lv in range(26, 38):
             self.assertEqual(up_by_lv[lv].str_weight, 5, f"杨界 Lv{lv} 力权重应为 5")
         self.assertEqual(up_by_lv[38].str_weight, 3)

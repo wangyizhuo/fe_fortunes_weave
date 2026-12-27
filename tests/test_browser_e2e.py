@@ -338,8 +338,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertGreater(page.locator("#chMapSvg .chp-seg.is-walk").count(), 0, "应区分渲染顺路徒步实线")
         self.assertGreaterEqual(page.locator("#sec-chp-itinerary .chp-trip-card").count(), 8)
         self.assertEqual(page.locator("#chpTurnSummaryTable tbody tr").count(), 8, "160T 缩略总表应展示全部 8 个阶段")
-        self.assertIn("37T", page.inner_text("#chpTurnSummaryTable"))
-        self.assertIn("46T", page.inner_text("#chpTurnSummaryTable"))
+        self.assertIn("53T", page.inner_text("#chpTurnSummaryTable"))
+        self.assertIn("33T", page.inner_text("#chpTurnSummaryTable"))
         self.assertGreaterEqual(page.locator("#sec-chp-itinerary .chp-step-t").count(), 12, "每步文字应显式展示 T 数徽标")
         self.assertNotIn("Lv31 恶棍", chp_txt, "章节文字版不应残留过期 Lv31 恶棍表述")
         self.assertIn("按选择跳过", chp_txt, "安娜外传应遵循用户选择标注跳过")
@@ -360,6 +360,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertEqual(len(interleave_chk), 8)
         self.assertTrue(all(x["hasMap"] and x["hasText"] and x["mapBeforeText"] for x in interleave_chk), f"每个阶段应严格呈现「图→文」顺序: {interleave_chk}")
         self.assertTrue(page.locator('input[data-chp-done="quest:q_chal_lv6"]').is_checked(), "已完成的名声 6 挑战状应默认勾选")
+        self.assertTrue(page.locator('input[data-chp-done="quest:q_olympia_2"]').is_checked(), "8/27 已完成的奥琳琵娅 #2 应默认勾选")
         # 验证全图常驻标签零重叠
         ov_lbls = page.evaluate("""() => {
             const boxes = [...document.querySelectorAll('#chMapSvg .chp-lbl-box')].map(el => ({
@@ -378,7 +379,7 @@ class TestBrowserE2E(unittest.TestCase):
             }
             return { count: boxes.length, bad };
         }""")
-        self.assertGreaterEqual(ov_lbls["count"], 18)
+        self.assertGreaterEqual(ov_lbls["count"], 17)
         self.assertEqual(ov_lbls["bad"], [], f"#chapter 地图标签不应发生重叠: {ov_lbls}")
         # 回归：闭合 <details> 内的节点速查表绝不能在滚动到 #sec-chp-calendar 时劫持吸顶表头
         phantom_chk = page.evaluate("""() => {
@@ -388,12 +389,12 @@ class TestBrowserE2E(unittest.TestCase):
             return { hidden: h.hidden, txt: (h.innerText || '').trim() };
         }""")
         self.assertNotIn("行动摘要", phantom_chk["txt"], f"闭合 <details> 表格不应劫持 #sec-chp-calendar 吸顶表头: {phantom_chk}")
-        # 按趟次聚焦路线图（第 3 趟：乌尔卡直飞封咒 + 瀑布档案B）并校验图文同步筛选、横幅、零重叠与恢复全图
+        # 按趟次聚焦路线图（第 2 趟：乌尔卡直飞封咒 + 瀑布档案B）并校验图文同步筛选、横幅、零重叠与恢复全图
         page.click('button[data-chp-trip="trip_2c_ne"]')
         page.wait_for_timeout(20)
         self.assertEqual(page.locator("#sec-chp-itinerary .chp-trip-card").count(), 1, "顶部按趟筛选时文字版阶段卡片应同步过滤")
         self.assertEqual(page.locator(".chp-trip-banner").count(), 1)
-        self.assertIn("第 3 趟", page.inner_text(".chp-trip-banner"))
+        self.assertIn("第 2 趟", page.inner_text(".chp-trip-banner"))
         self.assertEqual(page.locator("#chMapSvg .chp-pin").count(), 5)
         page.click('button[data-chp-trip="all"]')
         page.wait_for_timeout(20)
@@ -408,7 +409,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.locator('#sec-chp-itinerary button[data-chp-trip-jump="trip_3_south"]').first.click()
         page.wait_for_timeout(20)
         self.assertEqual(page.locator("#sec-chapter-map").count(), 1)
-        self.assertIn("第 2 趟", page.inner_text(".chp-trip-banner"))
+        self.assertIn("第 1 趟", page.inner_text(".chp-trip-banner"))
         page.click('button[data-chp-trip="all"]')
         page.wait_for_timeout(20)
         # 在纯文字版中点「📍 地图定位」应自动切回双显模式并居中对应节点
@@ -428,14 +429,14 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('button[data-chp-phase="all"]')
         page.click('button[data-chp-mode="both"]')
         page.wait_for_timeout(20)
-        # 校验 #sec-chp-weekly 8/19 起剩余排期（6 周期，W0~W1 默认已勾）与勾选持久化
-        self.assertEqual(page.locator("#sec-chp-weekly .chp-wk-card").count(), 6)
-        self.assertTrue(page.locator('input[data-chp-done="week:w0_open"]').is_checked(), "W0~W1 已完成周期应默认勾选")
-        page.locator('input[data-chp-done="week:w2_desert_south"]').check()
+        # 校验 #sec-chp-weekly 8/27 起剩余排期（5 周期，W0~W2 默认已勾）与勾选持久化
+        self.assertEqual(page.locator("#sec-chp-weekly .chp-wk-card").count(), 5)
+        self.assertTrue(page.locator('input[data-chp-done="week:w0_open"]').is_checked(), "W0~W2 已完成周期应默认勾选")
+        page.locator('input[data-chp-done="week:w3_olympia_east"]').check()
         page.wait_for_timeout(20)
-        stored_wk = page.evaluate("""() => (JSON.parse(localStorage.getItem("route-state2") || "{}").chapterDone || {})["week:w2_desert_south"] === true""")
+        stored_wk = page.evaluate("""() => (JSON.parse(localStorage.getItem("route-state2") || "{}").chapterDone || {})["week:w3_olympia_east"] === true""")
         self.assertTrue(stored_wk, "半价排期周次勾选应持久化到 localStorage")
-        page.locator('input[data-chp-done="week:w2_desert_south"]').uncheck()
+        page.locator('input[data-chp-done="week:w3_olympia_east"]').uncheck()
         page.wait_for_timeout(20)
         # 勾选完成项应写入 localStorage，并同步更新核心进度计数
         page.locator('input[data-chp-done="quest:q_god_food"]').check()
@@ -1035,18 +1036,18 @@ class TestBrowserE2E(unittest.TestCase):
         next_names = [r["name"] for r in next_rows]
         self.assertEqual(
             next_names,
-            ["努蒂奴", "乌尔坦德", "诺克裘拉", "伊欧", "杨界", "奇洛伊卡", "哥莱亚斯", "艾丝梅拉尔达", "迪托利希", "法毕欧", "米迦艾拉"],
+            ["努蒂奴", "杨界", "奇洛伊卡", "乌尔坦德", "诺克裘拉", "伊欧", "哥莱亚斯", "艾丝梅拉尔达", "法毕欧", "迪托利希", "米迦艾拉"],
             f"#next 应按距下次必须行动等级升序 → 当前等级升序排列，实际: {next_rows}",
         )
         nut_row = next(r for r in next_rows if r["name"] == "努蒂奴")
         self.assertEqual(nut_row["levelsToAction"], 0, "努蒂奴 Lv18 飞鸵兵→重装步兵 属当级必须换职，距下次必须行动应为 0")
         self.assertEqual(nut_row["group"], "immediate", "必须换职应把努蒂奴归入必须立刻停下组")
-        ut_row = next(r for r in next_rows if r["name"] == "乌尔坦德")
-        self.assertEqual(ut_row["levelsToAction"], 0, "乌尔坦德 Lv20 牧师→诅咒师 属当级必须换职，距下次必须行动应为 0")
-        self.assertEqual(ut_row["group"], "immediate", "必须换职应把乌尔坦德归入必须立刻停下组")
         yokai_row = next(r for r in next_rows if r["name"] == "杨界")
-        self.assertEqual(yokai_row["levelsToAction"], 1, "shot_1222 杨界已切回牧师，先升 1 级到 Lv26 再切重装步兵")
-        self.assertEqual(yokai_row["group"], "direct")
+        self.assertEqual(yokai_row["levelsToAction"], 0, "shot_1227 杨界已升 Lv26 牧师，当级须立刻切重装步兵，距下次必须行动应为 0")
+        self.assertEqual(yokai_row["group"], "immediate", "必须换职应把杨界归入必须立刻停下组")
+        ut_row = next(r for r in next_rows if r["name"] == "乌尔坦德")
+        self.assertEqual(ut_row["levelsToAction"], 1, "shot_1227 乌尔坦德已切回诅咒师，先升 1 级到 Lv21 再切牧师")
+        self.assertEqual(ut_row["group"], "direct")
         io_row = next(r for r in next_rows if r["name"] == "伊欧")
         self.assertEqual(io_row["levelsToAction"], 1, "伊欧 Lv24 轻骑兵应先升 1 级到 Lv25 再考战车兵（防 h3- 历史错位回归）")
         self.assertEqual(io_row["group"], "direct")
@@ -1219,8 +1220,10 @@ class TestBrowserE2E(unittest.TestCase):
         page.click("[data-offline-close]")
         page.wait_for_timeout(20)
         self.assertIn("Lv18 飞鸵兵", " ".join(page.inner_text('#sec-next-overview tr[data-next-row="努蒂奴"]').split()))
+        yk_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="杨界"]').split())
+        self.assertIn("必须换职 牧师 → 重装步兵", yk_tr_txt, "shot_1227 杨界 Lv26 牧师→重装步兵 应明确标注必须换职")
         ut_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="乌尔坦德"]').split())
-        self.assertIn("必须换职 牧师 → 诅咒师", ut_tr_txt, "乌尔坦德 Lv20 牧师→诅咒师 应明确标注必须换职")
+        self.assertIn("直升 Lv20→21", ut_tr_txt, "shot_1227 乌尔坦德已切回诅咒师，应直接显示直升 Lv20→21")
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
         rm_meta = self.route_data["rulesMeta"]
         inv_map = rm_meta["examPassInventory"]
@@ -1622,10 +1625,9 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(20)
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         yk_txt = page.inner_text("#view")
-        self.assertIn("Lv25→26", yk_txt)
+        self.assertIn("Lv26→27", yk_txt)
         self.assertIn("牧师", yk_txt)
         self.assertIn("重装步兵", yk_txt)
-        self.assertIn("当前裸属性已超全部可考初级/中级保底线", yk_txt)
         self.assertIn("考试（到 萨满巫师）", yk_txt)
         self.assertIn("想换本步更高的未考职业？", yk_txt)
         self.assertIn("改用 萨满巫师", yk_txt)
@@ -1713,6 +1715,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(20)
         page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
         es_steps_txt = page.inner_text("#view")
+        self.assertIn("当前裸属性已超全部可考初级/中级保底线", es_steps_txt)
         self.assertIn("当前不练 8%", es_steps_txt)
         self.assertIn("格斗术 E→C（4 段）", es_steps_txt)
         # 点击切到「📈 推荐路线与能力」Section，验证艾丝梅拉尔达推荐路线与完整角色快照
@@ -2259,6 +2262,74 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotEqual(desk_check["domains"], "none", "桌面端应显示顶部模块导航")
         desk_page.close()
         desk_ctx.close()
+
+        # 10) 端到端回归：模拟浏览器残留旧快照（shot_1222）的本地升级数据与标记状态，
+        #     验证首屏直开 #chapter 与 #next 均能即时自动清空全部旧升级/标记状态（仅保留未解决批注）并展示提示，
+        #     且同 shotKey 下 exploreSnapshotKey 推进仅清空标记状态、保留当期升级记录。
+        reset_ctx, reset_page = self._new_ctx_page(1200, 900)
+        reset_ctx.add_init_script(
+            """(() => {
+                if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+                if (sessionStorage.getItem('__seeded_old_snap')) return;
+                sessionStorage.setItem('__seeded_old_snap', '1');
+                localStorage.setItem('route-state2', JSON.stringify({
+                    progShotKey: 'shot_1222',
+                    exploreShotKey: '2026-12-22:oldhash000',
+                    prog: { 'dietrich-1': { done: true } },
+                    info: { 'yokai': { level: 26, curClass: '重装步兵', owned: ['平民', '牧师', '重装步兵'], skills: {} } },
+                    stargazeSaved: { '法毕欧': { level: 23, seed: 40235901, seedAfter: 29944871, observations: [{ lv: 23 }] } },
+                    chapterDone: { 'quest:q_olympia_2': true, 'node:ch9_crystal_cave': true },
+                    questDone: { 'SQID_オリンピア交渉2': true, 'SQID_オリンピア交渉3': true },
+                    exploreVisited: { 'dietrich-8141': true },
+                    routePicks: {},
+                    planComments: [
+                        { id: 'cmt-survive-1', targetLabel: '测试批注', viewHash: '#plan', text: '新快照不应误删未处理批注', resolved: false }
+                    ],
+                }));
+            })();"""
+        )
+        reset_page = self._goto_safe(reset_ctx, reset_page, f"{self.base_url}#chapter")
+        reset_page.wait_for_selector("#sec-chapter-text")
+        cleared_after_chp = reset_page.evaluate("""() => JSON.parse(localStorage.getItem('route-state2') || '{}')""")
+        self.assertEqual(cleared_after_chp.get("progShotKey"), "shot_1227", "首屏直开 #chapter 应即时推进 progShotKey 至 shot_1227")
+        self.assertRegex(str(cleared_after_chp.get("exploreShotKey") or ""), r"^2026-12-27:[0-9a-f]{10}$")
+        self.assertEqual(cleared_after_chp.get("prog"), {}, "旧快照本地升级进度 prog 应自动清空")
+        self.assertEqual(cleared_after_chp.get("info"), {}, "旧快照本地角色覆写 info 应自动清空")
+        self.assertEqual(cleared_after_chp.get("stargazeSaved"), {}, "旧快照本地观星记录 stargazeSaved 应自动清空")
+        self.assertEqual(cleared_after_chp.get("chapterDone"), {}, "旧快照本地章节标记 chapterDone 应自动清空")
+        self.assertEqual(cleared_after_chp.get("questDone"), {}, "旧快照本地支线标记 questDone 应自动清空")
+        self.assertEqual(cleared_after_chp.get("exploreVisited"), {}, "旧快照本地探索采集标记 exploreVisited 应自动清空")
+        self.assertEqual(len(cleared_after_chp.get("planComments") or []), 1, "未处理批注应完整保留")
+        self.assertIn("待同步 1", reset_page.inner_text("#offlineBtn"), "清空 6 类旧记录后顶部应仅余 1 条保留批注")
+        reset_page.click("#offlineBtn")
+        reset_page.wait_for_selector('#offlinePanel [data-snapshot-reset-notice="1"]')
+        notice_txt = reset_page.inner_text('#offlinePanel [data-snapshot-reset-notice="1"]')
+        self.assertIn("shot_1222 → shot_1227", notice_txt)
+        self.assertIn("已自动清空", notice_txt)
+        reset_page.click("[data-offline-close]")
+
+        # 进一步验证：同 shot_1227 下若仅 exploreSnapshotKey 过期（旧版探索/支线/材料快照），刷新 #chapter 自动清空标记状态但保留当期 prog
+        reset_page.evaluate(
+            """() => {
+                const cur = JSON.parse(localStorage.getItem('route-state2') || '{}');
+                cur.exploreShotKey = '2026-12-26:staleexp00';
+                cur.prog = { 'dietrich-1': { done: true } };
+                cur.chapterDone = { 'node:ch9_crystal_cave': true };
+                cur.questDone = { 'SQID_オリンピア交渉3': true };
+                cur.exploreVisited = { 'dietrich-8141': true };
+                localStorage.setItem('route-state2', JSON.stringify(cur));
+            }"""
+        )
+        reset_page.reload(wait_until="load")
+        reset_page.wait_for_selector("#sec-chapter-text")
+        cleared_exp = reset_page.evaluate("""() => JSON.parse(localStorage.getItem('route-state2') || '{}')""")
+        self.assertRegex(str(cleared_exp.get("exploreShotKey") or ""), r"^2026-12-27:[0-9a-f]{10}$")
+        self.assertEqual(cleared_exp.get("chapterDone"), {}, "exploreSnapshotKey 推进后 chapterDone 应自动清空")
+        self.assertEqual(cleared_exp.get("questDone"), {}, "exploreSnapshotKey 推进后 questDone 应自动清空")
+        self.assertEqual(cleared_exp.get("exploreVisited"), {}, "exploreSnapshotKey 推进后 exploreVisited 应自动清空")
+        self.assertEqual(cleared_exp.get("prog"), {"dietrich-1": {"done": True}}, "同 shotKey 下仅探索更新不应误清当期升级进度")
+        reset_page.close()
+        reset_ctx.close()
 
     def test_web_mobile_and_app_sticky_headers_and_usability(self):
         """端到端回归测试：覆盖 Web 桌面/窄屏、手机端（390/360px）与 PWA/APP 独立离线模式下的吸顶表头与基础可用性。"""

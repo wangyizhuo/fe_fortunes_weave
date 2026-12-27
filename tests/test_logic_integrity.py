@@ -199,22 +199,22 @@ class TestRouteDataIntegrity(unittest.TestCase):
     def test_promo_floor_vs_level_detects_higher_floor_and_guides_planner(self):
         from modules.route.two_stage_planner import _promo_floor_higher_steps
 
-        # 1) 杨界 0.10% 乱数（shot_1214 考过重装步兵后为第 1 颗，0-based step=0, roll 0.10%, Lv25）：当前裸属性已全面超标全部初级/中级保底线
+        # 1) 杨界 shot_1227 第 1 步（0-based step=0, Lv26 重装步兵 4 点 / 14 分）：当前裸属性已全面超标全部初级/中级保底线
         p = R.make_planner("杨界", R.TARGET["杨界"])
         pl = p.rule_plan()
         opps = p.promo_floor_opportunities(pl.raw_actions)
-        gold_seed = next((o for o in opps if abs(o["roll"] - 0.10) <= 0.02), None)
-        self.assertIsNotNone(gold_seed, "应找到杨界 0.10% 黄金乱数")
+        self.assertTrue(opps, "杨界应存在可用未来步用于保底对照校验")
+        gold_seed = opps[0]
         gold_step0 = gold_seed["step"] - 1
         self.assertEqual(gold_seed["levelPts"], 4)
-        self.assertEqual(gold_seed["levelW"], 13)
+        self.assertEqual(gold_seed["levelW"], 14)
         self.assertEqual(gold_seed["candidates"], [])
         self.assertFalse(gold_seed["hasHigher"])
 
-        # 2) 构造低裸防场景（裸防 2 vs 重装步兵下限 10 → 保底防+8 = 24分 > 该步升级 13分）
+        # 2) 构造低裸防场景（裸防 2 vs 重装步兵下限 10 → 保底防+8 = 24分 > 该步升级 14分）
         low_raw = list(p.raw_stats)
         low_raw[5] = 2  # 防=2
-        res_low = p.promo_floor_vs_level(gold_step0, 25, low_raw, ["诅咒师", "平民", "牧师"], candidates=["重装步兵"])
+        res_low = p.promo_floor_vs_level(gold_step0, p.level, low_raw, ["诅咒师", "平民", "牧师"], candidates=["重装步兵"])
         self.assertTrue(res_low["hasHigher"])
         self.assertEqual(len(res_low["candidates"]), 1)
         cand = res_low["candidates"][0]
@@ -224,7 +224,7 @@ class TestRouteDataIntegrity(unittest.TestCase):
         self.assertEqual(cand["diffW"], cand["floorW"] - res_low["levelW"])
         self.assertTrue(cand["higherThanLevel"])
 
-        # 3) 验证 two_stage_planner 的 _promo_floor_higher_steps 会命中该黄金保底步（构造尚未拥有重装步兵的测试态）
+        # 3) 验证 two_stage_planner 的 _promo_floor_higher_steps 会命中该高保底步（构造尚未拥有重装步兵的测试态）
         p_sim = R.make_planner("杨界", R.TARGET["杨界"])
         p_sim.owned = tuple(c for c in p_sim.owned if c != "重装步兵")
         p_sim.raw_stats = list(low_raw)

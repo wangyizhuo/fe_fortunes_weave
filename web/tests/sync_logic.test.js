@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const SYNC = require("../js/core/sync_logic.js");
+const RL = require("../js/core/route_logic.js");
 const U = require("../js/core/utils.js");
 
 const SAMPLE_ROUTE = {
@@ -407,5 +408,142 @@ test("仅换职（info.curClass 变更、等级不变）接入安全盘与同步
   assert.equal(rec.changed, true);
   assert.deepEqual(rec.info, {});
 });
+
+test("reconcileOnlineSnapshotReset：线上新数据上传（shotKey 推进）自动清空全部本地升级记录与标记状态，保留批注", () => {
+  const ch = SAMPLE_ROUTE.chars[0];
+  const sl = U.slug(ch);
+  const k0 = U.keyOf(ch, ch.steps[0]);
+
+  const dirtyOldState = {
+    progShotKey: "shot_1222",
+    exploreShotKey: "2026-12-22:oldhash000",
+    charSigs: { [sl]: "29|佣兵|佣兵,平民|12.34" },
+    prog: { [k0]: { done: true, choice: "佣兵", ok: true } },
+    info: { [sl]: { level: 30, curClass: "佣兵", owned: ["平民", "佣兵"], skills: { 剑术: "A" } } },
+    stargazeSaved: { 迪托利希: { level: 29, seed: 100, seedAfter: 200, observations: [{ lv: 29 }] } },
+    chapterDone: { "node:ch9_fezzan": true, "quest:q_olympia_2": true, "node:ch9_crystal_cave": true },
+    questDone: { SQID_オリンピア交渉2: true, SQ_CUSTOM: true },
+    exploreVisited: { sp1: true, sp2: true },
+    routePicks: {
+      迪托利希: { optionId: "new_best", note: "" },
+      努蒂奴: { optionId: "alt_plan", note: "手动改选保留" },
+    },
+    planComments: [
+      { id: "cmt-keep-1", targetLabel: "迪托利希", viewHash: "#plan", text: "保留用户未处理批注", resolved: false },
+    ],
+  };
+
+  const newRoute = {
+    ...SAMPLE_ROUTE,
+    rulesMeta: { shotKey: "shot_1227" },
+    routeProposals: [
+      { name: "迪托利希", defaultPick: "new_best", options: [{ id: "new_best", title: "最优" }] },
+      { name: "努蒂奴", defaultPick: "new_best", options: [{ id: "new_best", title: "最优" }, { id: "alt_plan", title: "备选" }] },
+    ],
+  };
+  const newExplore = {
+    ...SAMPLE_EXPLORE,
+    shotKey: "shot_1227",
+    exploreSnapshotKey: "2026-12-27:newhash123",
+  };
+
+  // 1) 首屏加载 #next（仅 route + explore）触发全量清空
+  const res = SYNC.reconcileOnlineSnapshotReset(dirtyOldState, newRoute, newExplore);
+  assert.equal(res.changed, true);
+  assert.equal(res.resetTriggered, true);
+  assert.equal(res.reason, "shotKey");
+  assert.equal(res.progShotKey, "shot_1227");
+  assert.equal(res.exploreShotKey, "2026-12-27:newhash123");
+  assert.deepEqual(res.prog, {}, "升级步骤 prog 应全部清空");
+  assert.deepEqual(res.info, {}, "角色状态覆盖 info 应全部清空");
+  assert.deepEqual(res.stargazeSaved, {}, "观星记录 stargazeSaved 应全部清空");
+  assert.deepEqual(res.chapterDone, {}, "章节标记 chapterDone 应全部清空");
+  assert.deepEqual(res.questDone, {}, "支线标记 questDone 应全部清空");
+  assert.deepEqual(res.exploreVisited, {}, "探索标记 exploreVisited 应全部清空");
+  assert.equal(res.upgradeCleared, 3);
+  assert.equal(res.markCleared, 7);
+  assert.equal(res.totalCleared, 10);
+  assert.match(res.notice, /shot_1222 → shot_1227/);
+  // 默认项无备注的 routePicks 剔除，非默认/带备注保留
+  assert.equal("迪托利希" in res.routePicks, false);
+  assert.equal(res.routePicks["努蒂奴"].optionId, "alt_plan");
+
+  // 2) 首屏直接打开 #chapter（routeData 尚未加载，仅 exploreData 含 shotKey）也能立刻清空全部旧升级与标记
+  const resExploreFirst = SYNC.reconcileOnlineSnapshotReset(dirtyOldState, null, newExplore);
+  assert.equal(resExploreFirst.resetTriggered, true);
+  assert.equal(resExploreFirst.reason, "shotKey");
+  assert.equal(resExploreFirst.progShotKey, "shot_1227");
+  assert.equal(resExploreFirst.exploreShotKey, "2026-12-27:newhash123");
+  assert.deepEqual(resExploreFirst.prog, {});
+  assert.deepEqual(resExploreFirst.info, {});
+  assert.deepEqual(resExploreFirst.stargazeSaved, {});
+  assert.deepEqual(resExploreFirst.chapterDone, {});
+  assert.deepEqual(resExploreFirst.questDone, {});
+  assert.deepEqual(resExploreFirst.exploreVisited, {});
+  assert.deepEqual(resExploreFirst.charSigs, {}, "routeData 未加载时置为空对象待 route.json 到达后采纳，且不误触发 legacy 清理");
+
+  // 随后后台预取加载 routeData（同一 shot_1227）时，不再误清用户刚刚新点的记录
+  const afterUserClick = {
+    ...dirtyOldState,
+    prog: { [k0]: { done: true } },
+    info: {},
+    stargazeSaved: {},
+    chapterDone: { "node:ch9_crystal_cave": true },
+    questDone: {},
+    exploreVisited: {},
+    progShotKey: resExploreFirst.progShotKey,
+    exploreShotKey: resExploreFirst.exploreShotKey,
+    charSigs: resExploreFirst.charSigs,
+  };
+  const resRouteFollowup = SYNC.reconcileOnlineSnapshotReset(afterUserClick, newRoute, newExplore);
+  assert.equal(resRouteFollowup.resetTriggered, false);
+  assert.deepEqual(resRouteFollowup.prog, { [k0]: { done: true } });
+  assert.deepEqual(resRouteFollowup.chapterDone, { "node:ch9_crystal_cave": true });
+});
+
+test("reconcileOnlineSnapshotReset：同 shotKey 下 exploreSnapshotKey 推进自动清空标记状态，且保留同快照真实离线修改", () => {
+  const ch = SAMPLE_ROUTE.chars[0];
+  const sl = U.slug(ch);
+  const k0 = U.keyOf(ch, ch.steps[0]);
+  const baseRoute = { ...SAMPLE_ROUTE, rulesMeta: { shotKey: "shot_1227" } };
+  const sig = RL.charSnapshotSig(ch);
+
+  const curState = {
+    progShotKey: "shot_1227",
+    exploreShotKey: "2026-12-27:aaa1111111",
+    charSigs: { [sl]: sig },
+    prog: { [k0]: { done: true } },
+    info: {},
+    stargazeSaved: {},
+    chapterDone: { "node:ch9_crystal_cave": true },
+    questDone: { SQ_1: true },
+    exploreVisited: { sp1: true },
+    routePicks: {},
+    planComments: [],
+  };
+
+  // A) exploreSnapshotKey 推进（如仅更新材料/支线/章节进度）→ 自动清空全部本地标记状态
+  const updatedExplore = { ...SAMPLE_EXPLORE, shotKey: "shot_1227", exploreSnapshotKey: "2026-12-28:bbb2222222" };
+  const resExp = SYNC.reconcileOnlineSnapshotReset(curState, baseRoute, updatedExplore);
+  assert.equal(resExp.resetTriggered, true);
+  assert.equal(resExp.reason, "exploreSnapshotKey");
+  assert.equal(resExp.exploreShotKey, "2026-12-28:bbb2222222");
+  assert.deepEqual(resExp.chapterDone, {});
+  assert.deepEqual(resExp.questDone, {});
+  assert.deepEqual(resExp.exploreVisited, {});
+  assert.equal(resExp.markCleared, 3);
+  // 同 shotKey 且角色未变，保留本地升级步骤
+  assert.deepEqual(resExp.prog, { [k0]: { done: true } });
+
+  // B) 同一快照下（shotKey 与 exploreSnapshotKey 均未变）→ 保留所有真实本地离线修改
+  const sameExplore = { ...SAMPLE_EXPLORE, shotKey: "shot_1227", exploreSnapshotKey: "2026-12-27:aaa1111111" };
+  const resSame = SYNC.reconcileOnlineSnapshotReset(curState, baseRoute, sameExplore);
+  assert.equal(resSame.resetTriggered, false);
+  assert.deepEqual(resSame.prog, { [k0]: { done: true } });
+  assert.deepEqual(resSame.chapterDone, { "node:ch9_crystal_cave": true });
+  assert.deepEqual(resSame.questDone, { SQ_1: true });
+  assert.deepEqual(resSame.exploreVisited, { sp1: true });
+});
+
 
 

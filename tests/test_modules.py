@@ -585,10 +585,14 @@ class TestExploreModule(unittest.TestCase):
             _re.search(r"神道之门\s*[→\->传]+\s*(卡拉|芙托娜|柯雷尔|茱拉|史米尔诺斯|欧若拉)", json.dumps(cp, ensure_ascii=False)),
             "第 1 部迪线仅开放马兹神道之门，禁止误写其他神殿神道之门传送",
         )
+        self.assertEqual(d.get("shotKey"), "shot_1227", "explore.json 应透传当前 shotKey 供前端首屏检测快照推进")
+        self.assertRegex(str(d.get("exploreSnapshotKey") or ""), r"^2026-12-27:[0-9a-f]{10}$", "explore.json 应生成确定性 exploreSnapshotKey")
         nodes_by_id = {n["id"]: n for n in cp["mapNodes"]}
         self.assertTrue(nodes_by_id["ch9_dione"]["defaultDone"], "已完成的迪欧涅堡垒应标 defaultDone=True")
+        self.assertTrue(nodes_by_id["ch9_fezzan"]["defaultDone"], "8/27 已确认费扎恩关绿勾与拜纳绿洲 #2 完成，应标 defaultDone=True")
         quests_by_id = {q["id"]: q for q in cp["quests"]}
         self.assertTrue(quests_by_id["q_chal_lv6"]["defaultDone"], "已完成的名声 6 挑战状应标 defaultDone=True")
+        self.assertTrue(quests_by_id["q_olympia_2"]["defaultDone"], "8/27 已完成奥琳琵娅 #2 应标 defaultDone=True")
         for nd in cp["mapNodes"]:
             self.assertGreater(nd["x"], 0)
             self.assertGreater(nd["y"], 0)
@@ -804,10 +808,10 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         cp = d["chapterPlan"]
         ws = cp.get("weeklySchedule") or {}
         cycles = ws.get("cycles") or []
-        self.assertEqual(len(cycles), 6)
+        self.assertEqual(len(cycles), 5)
         self.assertEqual(
             [c["id"] for c in cycles],
-            ["w0_open", "w2_desert_south", "w3_east_north_return", "w4_para1", "w5_para2", "w6_final"],
+            ["w0_open", "w3_olympia_east", "w4_para1", "w5_para2", "w6_final"],
         )
         rec_names = [r["name"] for r in cp["recruits"]]
         self.assertNotIn("绯亚娜", rec_names)

@@ -266,12 +266,12 @@ test("源配置 config/chapter_plan.json 结构完整、160 回合分趟严丝�
     "第 1 部迪线仅能使用马兹神道之门，禁止误写其他神殿神道之门传送"
   );
 
-  // 第 9 章每周半价训练与周日出发->13天周六回城排期 & 招募/成长纪律校验
+  // 第 9 章每周半价训练与周日出发->周六回城排期 & 招募/成长纪律校验
   assert.ok(cp.weeklySchedule && Array.isArray(cp.weeklySchedule.cycles));
-  assert.equal(cp.weeklySchedule.cycles.length, 6);
+  assert.equal(cp.weeklySchedule.cycles.length, 5);
   const wkSum = CL.summarizeWeeklySchedule(cp.weeklySchedule, {});
-  assert.equal(wkSum.total, 6);
-  assert.equal(wkSum.done, 1, "W0~W1 前期已完成（defaultDone=true）应自动计为已完成");
+  assert.equal(wkSum.total, 5);
+  assert.equal(wkSum.done, 1, "W0~W2 前期已完成（defaultDone=true）应自动计为已完成");
 
   const recNames = cp.recruitTargets.map(r => r.name);
   assert.equal(recNames.includes("绯亚娜"), false, "迪线不招募绯亚娜");
@@ -284,15 +284,15 @@ test("源配置 config/chapter_plan.json 结构完整、160 回合分趟严丝�
   assert.ok(cp.levelingMilestones.some(m => m.includes("迪托利希") && m.includes("0 考试")), "迪托利希里程碑应写明 0 考试");
 
   const plainWithWeek = CL.buildChapterPlainText({ ...SAMPLE_CP, weeklySchedule: cp.weeklySchedule }, { "week:w0_open": true });
-  assert.match(plainWithWeek, /\[x\] \*\*✅ W0~W1 已完成\*\*/);
+  assert.match(plainWithWeek, /\[x\] \*\*✅ W0~W2 已完成\*\*/);
 
   // T 数缩略总表 & 逐步 T 数守恒 & 用户决策一致性（跳过安娜 / 迪 0 考试 / 每趟具备 stageRoute）
   const tbl = CL.buildTurnScheduleTable(cp.trips, cp.freeTurns);
   assert.equal(tbl.totalTurns, 160);
   assert.equal(tbl.allocatedTurns, 160);
   assert.equal(tbl.rows.length, 8);
-  assert.equal(tbl.rows[0].estTurns, 37, "前期已完成实机进度应精确为已耗 37T（余 123T）");
-  assert.equal(tbl.rows[5].cumTurns - tbl.rows[0].estTurns, 52, "8/19 晚出发第 1~5 趟合计应精准等于 52T（13.0天 9/1 周六回城）");
+  assert.equal(tbl.rows[0].estTurns + tbl.rows[1].estTurns, 66, "前期+奥琳#2 已完成实机进度应精确为已耗 66T（余 94T）");
+  assert.equal(tbl.rows[2].estTurns + tbl.rows[3].estTurns, 22, "8/27 2:21 出发 W3 两趟（碧晶招奥琳 13T + 封咒开黑翼 9T）应精准等于 22T（卡准 9/1 周六回城）");
   assert.equal(tbl.rows[tbl.rows.length - 1].remTurns, 0);
   for (const tr of cp.trips) {
     assert.ok(tr.stageRoute && Array.isArray(tr.stageRoute.waypoints) && tr.stageRoute.waypoints.length >= 2, `${tr.id} 应配置 stageRoute 航点`);

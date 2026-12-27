@@ -21,6 +21,8 @@
     const state = {
       prog: {},
       progShotKey: null,
+      exploreShotKey: null,
+      snapshotResetNotice: "",
       info: {},
       routePicks: {},
       routePickDrafts: {},
@@ -118,6 +120,7 @@
           JSON.stringify({
             prog: state.prog,
             progShotKey: state.progShotKey,
+            exploreShotKey: state.exploreShotKey,
             charSigs: state.charSigs,
             info: state.info,
             routePicks: state.routePicks,
@@ -136,6 +139,7 @@
         const v = JSON.parse(localStorage.getItem("route-state2") || "{}");
         state.prog = v.prog || {};
         state.progShotKey = typeof v.progShotKey === "string" ? v.progShotKey : null;
+        state.exploreShotKey = typeof v.exploreShotKey === "string" ? v.exploreShotKey : null;
         state.charSigs = (v.charSigs && typeof v.charSigs === "object") ? v.charSigs : null;
         state.info = v.info || {};
         state.routePicks = v.routePicks || {};
@@ -167,6 +171,39 @@
       }
       if (updated && !state.db) saveLocal();
       return res.changed;
+    }
+
+    function reconcileOnlineData(routeData, exploreData) {
+      const SL = root.FE && root.FE.syncLogic;
+      if (!SL || !SL.reconcileOnlineSnapshotReset) {
+        let changed = false;
+        if (routeData) {
+          const sk = (routeData.rulesMeta && routeData.rulesMeta.shotKey) || "";
+          if (reconcileSnapshot(routeData.chars || [], sk)) changed = true;
+        }
+        if (reconcileAuxState(routeData, exploreData)) changed = true;
+        return { changed, resetTriggered: false, totalCleared: 0, notice: "" };
+      }
+      const res = SL.reconcileOnlineSnapshotReset(state, routeData, exploreData);
+      if (!res.changed) return res;
+      state.prog = res.prog;
+      state.info = res.info;
+      state.stargazeSaved = res.stargazeSaved;
+      state.chapterDone = res.chapterDone;
+      state.questDone = res.questDone;
+      state.exploreVisited = res.exploreVisited;
+      state.routePicks = res.routePicks;
+      state.charSigs = res.charSigs;
+      state.progShotKey = res.progShotKey;
+      state.exploreShotKey = res.exploreShotKey;
+      if (res.notice) state.snapshotResetNotice = res.notice;
+      if (state.db) {
+        for (const k of res.clearedProgKeys || []) queue("progress/" + k, null);
+        for (const k of res.clearedInfoKeys || []) queue("chars/" + k, null);
+      } else {
+        saveLocal();
+      }
+      return res;
     }
 
     function loadFocus(chars) {
@@ -487,6 +524,9 @@
       if (typeof backupData.progShotKey === "string") {
         state.progShotKey = backupData.progShotKey;
       }
+      if (typeof backupData.exploreShotKey === "string") {
+        state.exploreShotKey = backupData.exploreShotKey;
+      }
       if (backupData.charSigs && typeof backupData.charSigs === "object") {
         state.charSigs = backupData.charSigs;
       }
@@ -555,6 +595,7 @@
       state.chapterDone = {};
       state.questDone = {};
       state.stargazeSaved = {};
+      state.snapshotResetNotice = "";
       if (state.db) {
         for (const k of progKeys) queue("progress/" + k, null);
         for (const k of infoKeys) queue("chars/" + k, null);
@@ -566,7 +607,7 @@
     }
 
     return {
-      state, loadLocal, reconcileSnapshot, reconcileAuxState, loadFocus, setFocus, setProg, setCharInfo,
+      state, loadLocal, reconcileSnapshot, reconcileAuxState, reconcileOnlineData, loadFocus, setFocus, setProg, setCharInfo,
       setRoutePick, clearRoutePick, resetAllRoutePicks,
       addPlanComment, updatePlanComment, toggleResolvePlanComment, deletePlanComment, clearAllPlanComments,
       setExploreVisited, setChapterDone, setQuestDone, saveStargaze, deleteStargaze,

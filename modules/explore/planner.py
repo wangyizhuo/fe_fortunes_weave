@@ -1,6 +1,7 @@
 """探索规划纯业务逻辑：融合 PR #31 最强武器评级、旺达尔商会实测库存/配方与迷宫宝箱构建地图规划数据。"""
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -1106,9 +1107,47 @@ def build_explore_plan(
         ag["routes"] = enriched_routes
         archive_guide.append(ag)
 
+    # 构建确定性探索/章节/支线/材料快照指纹，供前端检测线上数据推进并自动清空旧本地标记状态
+    _ch_done_ids: list[str] = []
+    if isinstance(chapter_plan, dict):
+        for _nd in chapter_plan.get("mapNodes") or []:
+            if _nd.get("defaultDone") and _nd.get("id"):
+                _ch_done_ids.append(f"node:{_nd['id']}")
+        for _cy in chapter_plan.get("weeklyCycles") or []:
+            if _cy.get("defaultDone") and _cy.get("id"):
+                _ch_done_ids.append(f"week:{_cy['id']}")
+        for _cm in chapter_plan.get("calendarMarks") or []:
+            if _cm.get("defaultDone") and _cm.get("id"):
+                _ch_done_ids.append(f"cal:{_cm['id']}")
+        for _pr in chapter_plan.get("paralogues") or []:
+            if _pr.get("defaultDone") and _pr.get("id"):
+                _ch_done_ids.append(f"para:{_pr['id']}")
+        for _qu in chapter_plan.get("quests") or []:
+            if _qu.get("defaultDone") and _qu.get("id"):
+                _ch_done_ids.append(f"quest:{_qu['id']}")
+    _sq_done_ids = sorted(
+        str(q.get("id"))
+        for q in (sidequests_data.get("quests") or [])
+        if q.get("id") and (q.get("done") or q.get("alreadyRecruited"))
+    )
+    _snap_date = str((cfg.get("barterPlan") or {}).get("snapshotDate") or "").strip()
+    _snap_payload = {
+        "shotKey": shot_key,
+        "snapshotDate": _snap_date,
+        "dateRange": str((chapter_plan or {}).get("dateRange") or ""),
+        "chapterDone": sorted(_ch_done_ids),
+        "sidequestsDone": _sq_done_ids,
+    }
+    _snap_digest = hashlib.sha256(
+        json.dumps(_snap_payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    ).hexdigest()[:10]
+    explore_snapshot_key = f"{_snap_date or shot_key or 'exp'}:{_snap_digest}"
+
     return {
         "module": "explore",
         "schemaVersion": cfg.get("schemaVersion", 2),
+        "shotKey": shot_key,
+        "exploreSnapshotKey": explore_snapshot_key,
         "defaultRoute": default_route,
         "currentRenown": current_renown,
         "materialJpNames": cfg.get("materialJpNames") or {},

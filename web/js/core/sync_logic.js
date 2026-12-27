@@ -253,6 +253,243 @@
     };
   }
 
+  function countObjKeys(obj) {
+    return obj && typeof obj === "object" ? Object.keys(obj).length : 0;
+  }
+
+  /**
+   * 检测线上上传数据是否已推进到新快照（routeData.rulesMeta.shotKey / exploreData.shotKey
+   * 或 exploreData.exploreSnapshotKey 发生变化），并在推进时自动清空旧本地升级数据与标记状态：
+   * - 场景 A（全局快照 shotKey 推进，如 shot_1222 → shot_1227）：
+   *   清空全部本地升级数据（prog / info / stargazeSaved）与全部本地标记状态（chapterDone / questDone / exploreVisited），
+   *   同时按最新默认方案剔除无备注的冗余 routePicks（保留用户未解决的 planComments）。
+   * - 场景 B（同 shotKey 下探索/章节/支线/材料快照 exploreSnapshotKey 推进）：
+   *   清空全部本地标记状态（chapterDone / questDone / exploreVisited），并继续执行单角色升级消解。
+   * - 场景 C（同一快照）：
+   *   保留真实本地离线改动，仅按单角色 charSig 变化与线上 defaultDone 自动消解已被吸收的条目。
+   * 纯函数，不修改输入对象，零 DOM 依赖。
+   */
+  function reconcileOnlineSnapshotReset(state, routeData, exploreData) {
+    const st = state || {};
+    const curRouteShotKey = String(
+      (routeData && routeData.rulesMeta && routeData.rulesMeta.shotKey) ||
+      (exploreData && exploreData.shotKey) ||
+      ""
+    ).trim();
+    const curExploreShotKey = String((exploreData && exploreData.exploreSnapshotKey) || "").trim();
+    const savedRouteShotKey = typeof st.progShotKey === "string" ? st.progShotKey.trim() : "";
+    const savedExploreShotKey = typeof st.exploreShotKey === "string" ? st.exploreShotKey.trim() : "";
+    const chars = (routeData && Array.isArray(routeData.chars) && routeData.chars) || null;
+
+    const freshCharSigs = chars
+      ? Object.fromEntries(chars.map(c => [U.slug(c), RL.charSnapshotSig(c)]))
+      : null;
+
+    const pruneDefaultPicks = picks => {
+      const nextPicks = { ...(picks || {}) };
+      const proposals = (routeData && routeData.routeProposals) || [];
+      let removed = 0;
+      if (proposals.length > 0) {
+        const propByName = new Map(proposals.map(p => [p.name, p]));
+        for (const [nm, pick] of Object.entries(nextPicks)) {
+          const pr = propByName.get(nm);
+          const note = pick && pick.note ? String(pick.note).trim() : "";
+          if (pr && pr.defaultPick && pick && pick.optionId === pr.defaultPick && !note) {
+            delete nextPicks[nm];
+            removed += 1;
+          }
+        }
+      }
+      return { routePicks: nextPicks, removed };
+    };
+
+    // 场景 A：全局快照 shotKey 推进（无论先打开 #next 还是 #chapter/#quests/#explore 均即时触发）
+    if (savedRouteShotKey && curRouteShotKey && savedRouteShotKey !== curRouteShotKey) {
+      const clearedCounts = {
+        prog: countObjKeys(st.prog),
+        info: countObjKeys(st.info),
+        stargazeSaved: countObjKeys(st.stargazeSaved),
+        chapterDone: countObjKeys(st.chapterDone),
+        questDone: countObjKeys(st.questDone),
+        exploreVisited: countObjKeys(st.exploreVisited),
+      };
+      const upgradeCleared = clearedCounts.prog + clearedCounts.info + clearedCounts.stargazeSaved;
+      const markCleared = clearedCounts.chapterDone + clearedCounts.questDone + clearedCounts.exploreVisited;
+      const totalCleared = upgradeCleared + markCleared;
+      const picked = pruneDefaultPicks(st.routePicks);
+
+      let notice = "";
+      if (totalCleared > 0) {
+        const parts = [];
+        if (upgradeCleared > 0) parts.push(`升级记录 ${upgradeCleared} 项`);
+        if (markCleared > 0) parts.push(`标记状态 ${markCleared} 项`);
+        notice = `检测到线上已更新数据（${savedRouteShotKey} → ${curRouteShotKey}），已自动清空旧本地${parts.join("与")}`;
+      }
+
+      return {
+        changed: true,
+        resetTriggered: true,
+        reason: "shotKey",
+        fromKey: savedRouteShotKey,
+        toKey: curRouteShotKey,
+        clearedCounts,
+        upgradeCleared,
+        markCleared,
+        totalCleared,
+        clearedProgKeys: Object.keys(st.prog || {}),
+        clearedInfoKeys: Object.keys(st.info || {}),
+        notice,
+        prog: {},
+        info: {},
+        stargazeSaved: {},
+        chapterDone: {},
+        questDone: {},
+        exploreVisited: {},
+        routePicks: picked.routePicks,
+        charSigs: freshCharSigs || {},
+        progShotKey: curRouteShotKey,
+        exploreShotKey: curExploreShotKey || null,
+      };
+    }
+
+    // 场景 B：同 shotKey 下探索/章节/支线/材料快照推进 → 清空全部本地标记状态
+    const exploreShotAdvanced = Boolean(
+      savedExploreShotKey && curExploreShotKey && savedExploreShotKey !== curExploreShotKey
+    );
+
+    let nextProg = { ...(st.prog || {}) };
+    let nextInfo = { ...(st.info || {}) };
+    let nextCharSigs = st.charSigs && typeof st.charSigs === "object" ? { ...st.charSigs } : null;
+    let nextStargaze = { ...(st.stargazeSaved || {}) };
+    let clearedProgKeys = [];
+    let clearedInfoKeys = [];
+    let sigClearedSgCount = 0;
+    let changed = false;
+
+    if (chars) {
+      const prevSigs = nextCharSigs;
+      const prevInfoKeys = new Set(Object.keys(nextInfo));
+      const san = RL.sanitizeStaleProg(
+        chars,
+        nextProg,
+        nextInfo,
+        savedRouteShotKey || null,
+        curRouteShotKey || null,
+        prevSigs
+      );
+      nextProg = san.prog;
+      nextInfo = san.info || nextInfo;
+      clearedProgKeys = Array.isArray(san.prunedKeys) ? san.prunedKeys : [];
+      for (const k of prevInfoKeys) {
+        if (!(k in nextInfo)) clearedInfoKeys.push(k);
+      }
+      if (san.changed) changed = true;
+
+      // 若单角色 charSig 在同 shotKey 下推进，同步清理该角色旧观星记录
+      if (prevSigs) {
+        for (const c of chars) {
+          const sl = U.slug(c);
+          if (prevSigs[sl] && prevSigs[sl] !== san.charSigs[sl] && c.name && (c.name in nextStargaze)) {
+            delete nextStargaze[c.name];
+            sigClearedSgCount += 1;
+            changed = true;
+          }
+        }
+      }
+      if (JSON.stringify(prevSigs || {}) !== JSON.stringify(san.charSigs || {})) {
+        nextCharSigs = san.charSigs;
+        changed = true;
+      }
+    }
+
+    let nextChapterDone = { ...(st.chapterDone || {}) };
+    let nextQuestDone = { ...(st.questDone || {}) };
+    let nextExploreVisited = { ...(st.exploreVisited || {}) };
+    let clearedCounts = {
+      prog: clearedProgKeys.length,
+      info: clearedInfoKeys.length,
+      stargazeSaved: sigClearedSgCount,
+      chapterDone: 0,
+      questDone: 0,
+      exploreVisited: 0,
+    };
+
+    if (exploreShotAdvanced) {
+      clearedCounts.chapterDone = countObjKeys(nextChapterDone);
+      clearedCounts.questDone = countObjKeys(nextQuestDone);
+      clearedCounts.exploreVisited = countObjKeys(nextExploreVisited);
+      nextChapterDone = {};
+      nextQuestDone = {};
+      nextExploreVisited = {};
+      changed = true;
+    }
+
+    const aux = reconcileAuxiliaryLocalState(
+      {
+        ...st,
+        prog: nextProg,
+        info: nextInfo,
+        stargazeSaved: nextStargaze,
+        chapterDone: nextChapterDone,
+        questDone: nextQuestDone,
+        exploreVisited: nextExploreVisited,
+      },
+      routeData,
+      exploreData
+    );
+    if (aux.changed) changed = true;
+    if (aux.info) {
+      for (const k of Object.keys(nextInfo)) {
+        if (!(k in aux.info) && !clearedInfoKeys.includes(k)) clearedInfoKeys.push(k);
+      }
+      nextInfo = aux.info;
+    }
+
+    const nextProgShotKey = curRouteShotKey || savedRouteShotKey || null;
+    const nextExploreShotKey = curExploreShotKey || savedExploreShotKey || null;
+    if (nextProgShotKey !== (st.progShotKey || null)) changed = true;
+    if (nextExploreShotKey !== (st.exploreShotKey || null)) changed = true;
+
+    const upgradeCleared = clearedCounts.prog + clearedCounts.info + clearedCounts.stargazeSaved;
+    const markCleared = clearedCounts.chapterDone + clearedCounts.questDone + clearedCounts.exploreVisited;
+    const totalCleared = upgradeCleared + markCleared;
+
+    let notice = "";
+    if (exploreShotAdvanced && totalCleared > 0) {
+      const parts = [];
+      if (upgradeCleared > 0) parts.push(`升级记录 ${upgradeCleared} 项`);
+      if (markCleared > 0) parts.push(`标记状态 ${markCleared} 项`);
+      notice = `检测到线上探索/章节/支线新数据，已自动清空旧本地${parts.join("与")}`;
+    } else if (!exploreShotAdvanced && upgradeCleared > 0) {
+      notice = `检测到线上角色数据推进，已自动清空旧本地升级记录 ${upgradeCleared} 项`;
+    }
+
+    return {
+      changed,
+      resetTriggered: exploreShotAdvanced || upgradeCleared > 0,
+      reason: exploreShotAdvanced ? "exploreSnapshotKey" : (upgradeCleared > 0 ? "charSig" : ""),
+      fromKey: exploreShotAdvanced ? savedExploreShotKey : "",
+      toKey: exploreShotAdvanced ? curExploreShotKey : "",
+      clearedCounts,
+      upgradeCleared,
+      markCleared,
+      totalCleared,
+      clearedProgKeys,
+      clearedInfoKeys,
+      notice,
+      prog: nextProg,
+      info: nextInfo,
+      stargazeSaved: aux.stargazeSaved,
+      chapterDone: aux.chapterDone,
+      questDone: aux.questDone,
+      exploreVisited: aux.exploreVisited,
+      routePicks: aux.routePicks,
+      charSigs: nextCharSigs,
+      progShotKey: nextProgShotKey,
+      exploreShotKey: nextExploreShotKey,
+    };
+  }
+
   /**
    * 将所有待同步改动归一化为「待同步安全盘」逐条可检视、可一键定位、可单条撤销的结构化条目列表。
    */
@@ -960,6 +1197,7 @@
     extractSpotMetaMap,
     isStargazeAbsorbedByServer,
     reconcileAuxiliaryLocalState,
+    reconcileOnlineSnapshotReset,
     buildPendingSyncItems,
     revertPendingSyncItem,
     summarizeOfflineChanges,

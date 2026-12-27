@@ -47,7 +47,7 @@
   },
   "技能": {
    "剑术": "D+",
-   "枪术": "B+",
+   "枪术": "A",
    "斧术": "C+",
    "箭术": "D",
    "格斗术": "E",
@@ -59,7 +59,7 @@
    "重装术": "C",
    "飞行术": "C"
   },
-  "来源": "2026-12-22 部队表技能页 Drive 20261222224407-05/06（8 项武器/魔法全数核对；步兵/马/重装/飞行术沿用前次状态页）"
+  "来源": "2026-12-27 部队表技能页 Drive 20261227141947-13/14（8 项武器/魔法全数核对；步兵/马/重装/飞行术沿用前次状态页）"
  },
  "规划起点": {
   "等级": 23,
@@ -19410,10 +19410,8 @@
       "isPart1Dietrich": false,
       "isRoleIdeal": true,
       "requirement": "主要 飞行术 C · 任选其一 枪术 A 剑术 A · 推荐 Lv45",
-      "trainNeed": [
-       "枪术 B+→A（1 段）（任选一项）"
-      ],
-      "trainRanks": 1,
+      "trainNeed": [],
+      "trainRanks": 0,
       "baseStatsDiff": "HP+3 速+1 技+2 防-1 魔防+3 魅+1",
       "innate": [
        "乘降术",
@@ -19438,10 +19436,8 @@
       "isPart1Dietrich": false,
       "isRoleIdeal": true,
       "requirement": "主要 重装术 C · 任选其一 斧术 A 枪术 A · 推荐 Lv45",
-      "trainNeed": [
-       "枪术 B+→A（1 段）（任选一项）"
-      ],
-      "trainRanks": 1,
+      "trainNeed": [],
+      "trainRanks": 0,
       "baseStatsDiff": "HP+9 力+6 速-10 技+3 防+12 魔防-4 魅-1",
       "innate": [
        "战技装备+3",
@@ -19464,10 +19460,8 @@
       "isPart1Dietrich": false,
       "isRoleIdeal": false,
       "requirement": "主要 枪术 A · 推荐 Lv45",
-      "trainNeed": [
-       "枪术 B+→A（1 段）"
-      ],
-      "trainRanks": 1,
+      "trainNeed": [],
+      "trainRanks": 0,
       "baseStatsDiff": "HP+5 力+4 速-2 技+3 防+3 魔防+3 魅-1",
       "innate": [
        "战技装备+3",
@@ -19493,10 +19487,8 @@
       "isPart1Dietrich": false,
       "isRoleIdeal": false,
       "requirement": "主要 重装术 D 马术 D · 任选其一 斧术 A 枪术 A · 推荐 Lv45",
-      "trainNeed": [
-       "枪术 B+→A（1 段）（任选一项）"
-      ],
-      "trainRanks": 1,
+      "trainNeed": [],
+      "trainRanks": 0,
       "baseStatsDiff": "HP+12 力+5 速-8 技+1 防+4 魔防-2 魅-1",
       "innate": [
        "乘降术",
@@ -19521,10 +19513,8 @@
       "isPart1Dietrich": false,
       "isRoleIdeal": false,
       "requirement": "主要 飞行术 C · 任选其一 斧术 A 枪术 A · 推荐 Lv45",
-      "trainNeed": [
-       "枪术 B+→A（1 段）（任选一项）"
-      ],
-      "trainRanks": 1,
+      "trainNeed": [],
+      "trainRanks": 0,
       "baseStatsDiff": "HP+5 力+2 速-1 技+2 防+2 魔防-2 魅-1",
       "innate": [
        "乘降术",
@@ -19549,10 +19539,9 @@
       "isRoleIdeal": false,
       "requirement": "主要 马术 B · 任选其一 枪术 A 剑术 A · 推荐 Lv45",
       "trainNeed": [
-       "马术 C→B（2 段）",
-       "枪术 B+→A（1 段）（任选一项）"
+       "马术 C→B（2 段）"
       ],
-      "trainRanks": 3,
+      "trainRanks": 2,
       "baseStatsDiff": "HP+7 力+3 速-2 技+2 防+1 魔防-2 魅+1",
       "innate": [
        "乘降术",
@@ -19572,7 +19561,7 @@
   "trainAllowed": true,
   "skills": {
    "剑术": "D+",
-   "枪术": "B+",
+   "枪术": "A",
    "斧术": "C+",
    "箭术": "D",
    "格斗术": "E",

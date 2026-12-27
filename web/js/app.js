@@ -183,17 +183,23 @@
     return { manifest: MANIFEST, changelog: DATA.changelog };
   }
 
-  function reconcileAuxOnData() {
-    if (!store || !store.reconcileAuxState) return false;
-    return store.reconcileAuxState(DATA.route, DATA.explore);
+  function reconcileOnlineDataNow() {
+    if (!store) return null;
+    if (store.reconcileOnlineData) {
+      return store.reconcileOnlineData(DATA.route, DATA.explore);
+    }
+    if (DATA.route && store.reconcileSnapshot) {
+      const shotKey = (DATA.route.rulesMeta && DATA.route.rulesMeta.shotKey) || "";
+      store.reconcileSnapshot(DATA.route.chars || [], shotKey);
+    }
+    if (store.reconcileAuxState) store.reconcileAuxState(DATA.route, DATA.explore);
+    return null;
   }
 
   function reconcileRouteSnapshotOnce() {
     if (routeReconciled || !DATA.route) return;
     routeReconciled = true;
-    const shotKey = (DATA.route && DATA.route.rulesMeta && DATA.route.rulesMeta.shotKey) || "";
-    store.reconcileSnapshot((DATA.route && DATA.route.chars) || [], shotKey);
-    reconcileAuxOnData();
+    reconcileOnlineDataNow();
     store.loadFocus((DATA.route && DATA.route.chars) || []);
   }
 
@@ -206,7 +212,7 @@
         MANIFEST = MANIFEST || b.manifest;
         DATA = b;
         reconcileRouteSnapshotOnce();
-        reconcileAuxOnData();
+        reconcileOnlineDataNow();
         refreshRegistry();
         return;
       }
@@ -214,7 +220,7 @@
     }
     try {
       let needRegistry = false;
-      let needAux = false;
+      let needReconcile = false;
       await Promise.all(
         list.map(mod => {
           if (DATA[mod]) return Promise.resolve(DATA[mod]);
@@ -222,15 +228,20 @@
             MODULE_PROMISES[mod] = fetchJson(`./data/${mod}.json`).then(d => {
               DATA[mod] = d;
               if (mod === "classes" || mod === "skills") needRegistry = true;
-              if (mod === "route") reconcileRouteSnapshotOnce();
-              if (mod === "explore" || mod === "route") needAux = true;
+              if (mod === "route" || mod === "explore") needReconcile = true;
               return d;
             });
           }
           return MODULE_PROMISES[mod];
         })
       );
-      if (needAux) reconcileAuxOnData();
+      if (needReconcile) {
+        if (DATA.route && !routeReconciled) {
+          reconcileRouteSnapshotOnce();
+        } else {
+          reconcileOnlineDataNow();
+        }
+      }
       if (needRegistry) refreshRegistry();
     } catch (err) {
       const b = await loadBundleScript().catch(() => null);
@@ -238,7 +249,7 @@
         MANIFEST = MANIFEST || b.manifest;
         DATA = b;
         reconcileRouteSnapshotOnce();
-        reconcileAuxOnData();
+        reconcileOnlineDataNow();
         refreshRegistry();
         return;
       }
@@ -264,17 +275,18 @@
           DATA[mod] = fresh;
           MODULE_PROMISES[mod] = Promise.resolve(fresh);
           if (mod === "classes" || mod === "skills") needRegistry = true;
-          if (mod === "route") {
-            routeReconciled = false;
-            reconcileRouteSnapshotOnce();
-          }
         }
       })
     );
-    reconcileAuxOnData();
+    const recRes = reconcileOnlineDataNow();
+    if (DATA.route) {
+      routeReconciled = true;
+      store.loadFocus(DATA.route.chars || []);
+    }
     if (needRegistry) refreshRegistry();
+    if (offlineCtrl) offlineCtrl.render();
     const curReq = requiredModulesForView(store.state.view);
-    if (toReload.some(m => curReq.includes(m))) {
+    if ((recRes && recRes.resetTriggered) || toReload.some(m => curReq.includes(m))) {
       render();
     }
   }
@@ -304,6 +316,8 @@
       perfMark("dataReady");
       MANIFEST = b.manifest;
       DATA = b;
+      reconcileRouteSnapshotOnce();
+      reconcileOnlineDataNow();
       refreshRegistry();
       return;
     }

@@ -472,12 +472,17 @@
         ? SL_SYNC.formatOfflineSyncMarkdown(summary, ctx.state, meta)
         : "";
 
+      const resetNotice = ctx && ctx.state && ctx.state.snapshotResetNotice
+        ? `<p class="offline-panel-fb" data-snapshot-reset-notice="1">🔄 ${U.esc(ctx.state.snapshotResetNotice)}</p>`
+        : "";
+
       return `<div class="offline-sync-sec" id="offlineSyncSec">
         <div class="offline-panel-head">
           <b>📤 离线记录与同步中心</b>
           <span class="sev ${summary.hasChanges ? "soon" : "ok"}">${summary.hasChanges ? `待同步 ${summary.totalCount} 项` : "已同步"}</span>
         </div>
-        <p class="offline-panel-txt">离线改动均存本机；联网后一键复制给 AI，或导出 JSON 备份。</p>
+        <p class="offline-panel-txt">离线改动均存本机；联网后一键复制给 AI，或导出 JSON 备份。检测到线上新上传数据时会自动清空旧本地升级记录与标记状态。</p>
+        ${resetNotice}
         ${pills.length ? `<div class="sync-pills">${pills.join("")}</div>` : ""}
         ${renderSafetyInspector(summary)}
         ${st.syncFeedback ? `<p class="offline-panel-fb${st.syncFeedbackWarn ? " warn" : ""}">${U.esc(st.syncFeedback)}</p>` : ""}

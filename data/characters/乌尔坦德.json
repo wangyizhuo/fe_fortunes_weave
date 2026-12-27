@@ -33,7 +33,7 @@
  ],
  "当前（截图）": {
   "等级": 20,
-  "职业": "牧师",
+  "职业": "诅咒师",
   "能力": {
    "HP": 33,
    "力": 13,
@@ -41,9 +41,9 @@
    "速": 11,
    "技": 13,
    "防": 12,
-   "魔防": 16,
-   "幸": 18,
-   "魅": 17
+   "魔防": 14,
+   "幸": 16,
+   "魅": 16
   },
   "技能": {
    "剑术": "E+",
@@ -59,7 +59,7 @@
    "重装术": "E",
    "飞行术": "E"
   },
-  "来源": "2026-12-22 部队表技能页 Drive 20261222224407-05/06（8 项武器/魔法全数核对；步兵/马/重装/飞行术沿用前次状态页）"
+  "来源": "2026-12-27 部队表技能页 Drive 20261227141947-13/14（8 项武器/魔法全数核对；步兵/马/重装/飞行术沿用前次状态页）"
  },
  "规划起点": {
   "等级": 20,
@@ -71,9 +71,9 @@
    "速": 11,
    "技": 13,
    "防": 12,
-   "魔防": 16,
-   "幸": 18,
-   "魅": 17
+   "魔防": 14,
+   "幸": 16,
+   "魅": 16
   }
  },
  "职业": {
@@ -1105,7 +1105,7 @@
     "fromLv": 35,
     "toLv": 45,
     "seeds": 11,
-    "curClass": "牧师",
+    "curClass": "诅咒师",
     "ownedAt35": [
      "诅咒师",
      "牧师",
@@ -1118,9 +1118,9 @@
      13,
      22,
      16,
-     29,
-     29,
-     24
+     27,
+     27,
+     23
     ],
     "advEarlyTimingRule": {
      "enabled": true,
@@ -2406,7 +2406,7 @@
        10
       ],
       "growthTotal": 65,
-      "baseStatsDiff": "HP+1 魔+2 速+1 魔防+2 幸+1 魅+2",
+      "baseStatsDiff": "HP+1 魔+2 速+1 魔防+4 幸+3 魅+3",
       "baseStatsDiffVec": [
        1,
        0,
@@ -2414,11 +2414,11 @@
        1,
        0,
        0,
-       2,
-       1,
-       2
+       4,
+       3,
+       3
       ],
-      "baseStatsDiffW": 28,
+      "baseStatsDiffW": 43,
       "floorGains": [],
       "innate": [
        "白魔术的探究",
@@ -2765,7 +2765,7 @@
        0
       ],
       "growthTotal": 60,
-      "baseStatsDiff": "HP+1 魔+3 速+3 技+4 魔防+1 幸-2 魅-2",
+      "baseStatsDiff": "HP+1 魔+3 速+3 技+4 魔防+3 魅-1",
       "baseStatsDiffVec": [
        1,
        0,
@@ -2773,11 +2773,11 @@
        3,
        4,
        0,
-       1,
-       -2,
-       -2
+       3,
+       0,
+       -1
       ],
-      "baseStatsDiffW": 34,
+      "baseStatsDiffW": 49,
       "floorGains": [],
       "innate": [
        "黑魔术的探究",
@@ -3467,7 +3467,7 @@
        5
       ],
       "growthTotal": 60,
-      "baseStatsDiff": "HP+3 力+1 魔-1 速+1 防+3 魔防+1 幸-2 魅-1",
+      "baseStatsDiff": "HP+3 力+1 魔-1 速+1 防+3 魔防+3",
       "baseStatsDiffVec": [
        3,
        1,
@@ -3475,11 +3475,11 @@
        1,
        0,
        3,
-       1,
-       -2,
-       -1
+       3,
+       0,
+       0
       ],
-      "baseStatsDiffW": 8,
+      "baseStatsDiffW": 23,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -3824,7 +3824,7 @@
        5
       ],
       "growthTotal": 65,
-      "baseStatsDiff": "HP+5 力+1 速+1 防+3 魔防-2 幸-2 魅-1",
+      "baseStatsDiff": "HP+5 力+1 速+1 防+3",
       "baseStatsDiffVec": [
        5,
        1,
@@ -3832,11 +3832,11 @@
        1,
        0,
        3,
-       -2,
-       -2,
-       -1
+       0,
+       0,
+       0
       ],
-      "baseStatsDiffW": 5,
+      "baseStatsDiffW": 20,
       "floorGains": [],
       "innate": [
        "黑魔术的探究",
@@ -4215,7 +4215,7 @@
        5
       ],
       "growthTotal": 65,
-      "baseStatsDiff": "HP+1 魔-1 速+5 技+5 魔防-3 幸-2 魅-1",
+      "baseStatsDiff": "HP+1 魔-1 速+5 技+5 魔防-1",
       "baseStatsDiffVec": [
        1,
        0,
@@ -4223,11 +4223,11 @@
        5,
        5,
        0,
-       -3,
-       -2,
-       -1
+       -1,
+       0,
+       0
       ],
-      "baseStatsDiffW": 8,
+      "baseStatsDiffW": 23,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -4580,7 +4580,7 @@
        0
       ],
       "growthTotal": 70,
-      "baseStatsDiff": "HP+1 魔-1 速+7 技+4 魔防-2 幸-1 魅-2",
+      "baseStatsDiff": "HP+1 魔-1 速+7 技+4 幸+1 魅-1",
       "baseStatsDiffVec": [
        1,
        0,
@@ -4588,11 +4588,11 @@
        7,
        4,
        0,
-       -2,
-       -1,
-       -2
+       0,
+       1,
+       -1
       ],
-      "baseStatsDiffW": 17,
+      "baseStatsDiffW": 32,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -4946,7 +4946,7 @@
        5
       ],
       "growthTotal": 45,
-      "baseStatsDiff": "HP+3 魔-1 速+7 技+3 魔防-3 幸-2 魅-1",
+      "baseStatsDiff": "HP+3 魔-1 速+7 技+3 魔防-1",
       "baseStatsDiffVec": [
        3,
        0,
@@ -4954,11 +4954,11 @@
        7,
        3,
        0,
-       -3,
-       -2,
-       -1
+       -1,
+       0,
+       0
       ],
-      "baseStatsDiffW": 12,
+      "baseStatsDiffW": 27,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -5304,7 +5304,7 @@
        5
       ],
       "growthTotal": 40,
-      "baseStatsDiff": "HP+4 力+4 魔-1 速+1 魔防-3 幸-2 魅-1",
+      "baseStatsDiff": "HP+4 力+4 魔-1 速+1 魔防-1",
       "baseStatsDiffVec": [
        4,
        4,
@@ -5312,11 +5312,11 @@
        1,
        0,
        0,
-       -3,
-       -2,
-       -1
+       -1,
+       0,
+       0
       ],
-      "baseStatsDiffW": -9,
+      "baseStatsDiffW": 6,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -5664,7 +5664,7 @@
        5
       ],
       "growthTotal": 45,
-      "baseStatsDiff": "HP+5 力+3 魔-1 速-5 防+9 魔防-4 幸-2 魅-1",
+      "baseStatsDiff": "HP+5 力+3 魔-1 速-5 防+9 魔防-2",
       "baseStatsDiffVec": [
        5,
        3,
@@ -5672,11 +5672,11 @@
        -5,
        0,
        9,
-       -4,
        -2,
-       -1
+       0,
+       0
       ],
-      "baseStatsDiffW": -12,
+      "baseStatsDiffW": 3,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -6022,7 +6022,7 @@
        5
       ],
       "growthTotal": 55,
-      "baseStatsDiff": "HP+1 魔-1 速+5 技+2 防+1 魔防-3 幸-2 魅-1",
+      "baseStatsDiff": "HP+1 魔-1 速+5 技+2 防+1 魔防-1",
       "baseStatsDiffVec": [
        1,
        0,
@@ -6030,11 +6030,11 @@
        5,
        2,
        1,
-       -3,
-       -2,
-       -1
+       -1,
+       0,
+       0
       ],
-      "baseStatsDiffW": 1,
+      "baseStatsDiffW": 16,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -6382,7 +6382,7 @@
        10
       ],
       "growthTotal": 45,
-      "baseStatsDiff": "HP+3 魔-1 速+1 防+1 魔防-3 幸-2 魅+2",
+      "baseStatsDiff": "HP+3 魔-1 速+1 防+1 魔防-1 魅+3",
       "baseStatsDiffVec": [
        3,
        0,
@@ -6390,11 +6390,11 @@
        1,
        0,
        1,
-       -3,
-       -2,
-       2
+       -1,
+       0,
+       3
       ],
-      "baseStatsDiffW": -10,
+      "baseStatsDiffW": 5,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -6740,7 +6740,7 @@
        10
       ],
       "growthTotal": 75,
-      "baseStatsDiff": "速+1 技+1 防+1 魔防-1 幸-2 魅+2",
+      "baseStatsDiff": "速+1 技+1 防+1 魔防+1 魅+3",
       "baseStatsDiffVec": [
        0,
        0,
@@ -6748,11 +6748,11 @@
        1,
        1,
        1,
-       -1,
-       -2,
-       2
+       1,
+       0,
+       3
       ],
-      "baseStatsDiffW": 0,
+      "baseStatsDiffW": 15,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -7133,7 +7133,7 @@
        20
       ],
       "growthTotal": 90,
-      "baseStatsDiff": "HP+4 魔-1 速+9 技+5 魔防-3 幸-2 魅+4",
+      "baseStatsDiff": "HP+4 魔-1 速+9 技+5 魔防-1 魅+5",
       "baseStatsDiffVec": [
        4,
        0,
@@ -7141,11 +7141,11 @@
        9,
        5,
        0,
-       -3,
-       -2,
-       4
+       -1,
+       0,
+       5
       ],
-      "baseStatsDiffW": 31,
+      "baseStatsDiffW": 46,
       "floorGains": [
        "速 13→16"
       ],
@@ -7504,7 +7504,7 @@
        5
       ],
       "growthTotal": 70,
-      "baseStatsDiff": "HP+2 速+3 防+1 魔防-1 幸-2 魅-1",
+      "baseStatsDiff": "HP+2 速+3 防+1 魔防+1",
       "baseStatsDiffVec": [
        2,
        0,
@@ -7512,11 +7512,11 @@
        3,
        0,
        1,
-       -1,
-       -2,
-       -1
+       1,
+       0,
+       0
       ],
-      "baseStatsDiffW": 4,
+      "baseStatsDiffW": 19,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -7895,7 +7895,7 @@
        10
       ],
       "growthTotal": 60,
-      "baseStatsDiff": "HP+10 力+2 魔-1 速-5 技+3 防+7 魔防-3 幸-2 魅+2",
+      "baseStatsDiff": "HP+10 力+2 魔-1 速-5 技+3 防+7 魔防-1 魅+3",
       "baseStatsDiffVec": [
        10,
        2,
@@ -7903,11 +7903,11 @@
        -5,
        3,
        7,
-       -3,
-       -2,
-       2
+       -1,
+       0,
+       3
       ],
-      "baseStatsDiffW": 9,
+      "baseStatsDiffW": 24,
       "floorGains": [],
       "innate": [
        "战象装甲",
@@ -8265,7 +8265,7 @@
        5
       ],
       "growthTotal": 25,
-      "baseStatsDiff": "HP+5 力+2 魔-1 速-1 防+5 魔防-3 幸-2 魅-1",
+      "baseStatsDiff": "HP+5 力+2 魔-1 速-1 防+5 魔防-1",
       "baseStatsDiffVec": [
        5,
        2,
@@ -8273,11 +8273,11 @@
        -1,
        0,
        5,
-       -3,
-       -2,
-       -1
+       -1,
+       0,
+       0
       ],
-      "baseStatsDiffW": -5,
+      "baseStatsDiffW": 10,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -8625,7 +8625,7 @@
        5
       ],
       "growthTotal": 60,
-      "baseStatsDiff": "HP+2 力+1 魔-1 速+3 技+1 防+1 魔防-3 幸-2 魅-1",
+      "baseStatsDiff": "HP+2 力+1 魔-1 速+3 技+1 防+1 魔防-1",
       "baseStatsDiffVec": [
        2,
        1,
@@ -8633,11 +8633,11 @@
        3,
        1,
        1,
-       -3,
-       -2,
-       -1
+       -1,
+       0,
+       0
       ],
-      "baseStatsDiffW": -5,
+      "baseStatsDiffW": 10,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -12635,7 +12635,7 @@
        "白魔术 C→A（4 段）"
       ],
       "trainRanks": 4,
-      "baseStatsDiff": "HP+4 魔+4 速+2 技+2 魔防+6 幸+2 魅+1",
+      "baseStatsDiff": "HP+4 魔+4 速+2 技+2 魔防+8 幸+4 魅+2",
       "innate": [
        "白魔术的探究",
        "魔法回复+15"
@@ -12676,9 +12676,9 @@
     13,
     22,
     16,
-    30,
-    30,
-    24
+    28,
+    28,
+    23
    ],
    "pts": 76,
    "w": 232,
