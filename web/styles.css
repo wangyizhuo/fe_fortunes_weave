@@ -1101,6 +1101,18 @@ table.plan-matrix tr.step-exam-row td { background: color-mix(in srgb, var(--bg)
 
 .mx-note-row { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; }
 .mx-note-row .tag { max-width: 100%; white-space: normal; line-height: 1.35; text-decoration: none; }
+.mx-note-groups { display: flex; flex-direction: column; gap: 4px; }
+.mx-note-seg { display: flex; align-items: flex-start; gap: 6px; padding: 2px 0; border-top: 1px dashed color-mix(in srgb, var(--line) 75%, transparent); }
+.mx-note-seg:first-child { border-top: none; padding-top: 0; }
+.mx-note-cat { flex: 0 0 auto; min-width: 30px; text-align: center; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; font-weight: 700; line-height: 1.45; letter-spacing: 0.02em; background: var(--chip); color: var(--muted); border: 1px solid var(--line); }
+.mx-note-seg[data-note-cat="status"] .mx-note-cat { background: color-mix(in srgb, var(--warn) 18%, var(--panel)); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.mx-note-seg[data-note-cat="seed"] .mx-note-cat { background: var(--tint); color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.mx-note-seg[data-note-cat="action"] .mx-note-cat { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.mx-note-seg[data-note-cat="gain"] .mx-note-cat { background: var(--good-bg); color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, var(--line)); }
+.mx-note-seg[data-note-cat="weight"] .mx-note-cat { background: color-mix(in srgb, var(--warn) 16%, var(--panel)); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 42%, var(--line)); }
+.mx-note-seg[data-note-cat="tradeoff"] .mx-note-cat { background: color-mix(in srgb, var(--exam-bg) 65%, var(--panel)); color: var(--ink); border-color: color-mix(in srgb, var(--exam) 42%, var(--line)); }
+.mx-note-body { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; line-height: 1.45; }
+.mx-note-body .tag { max-width: 100%; white-space: normal; line-height: 1.35; text-decoration: none; }
 .mx-alt-info { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; line-height: 1.45; }
 .mx-pill { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 11.5px; background: var(--tint); color: var(--ink); border: 1px solid var(--line); }
 .mx-pill.up-pill { background: var(--good-bg); color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, var(--line)); font-weight: 600; }

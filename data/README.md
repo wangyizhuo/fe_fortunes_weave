@@ -11,11 +11,11 @@
 | [艾丝梅拉尔达](characters/艾丝梅拉尔达.md) | P0 | Lv24 | 天翼兵 | 187 | 339 |
 | [米迦艾拉](characters/米迦艾拉.md) | P0 | Lv26 | 士兵 | 157 | 262 |
 | [杨界](characters/杨界.md) | P1 | Lv26 | 牧师 | 175 | 312 |
-| [伊欧](characters/伊欧.md) | P2 | Lv25 | 轻骑兵 | 188 | 305 |
+| [伊欧](characters/伊欧.md) | P2 | Lv25 | 轻骑兵 | 190 | 307 |
 | [奇洛伊卡](characters/奇洛伊卡.md) | P1 | Lv20 | 猎兵 | 200 | 335 |
 | [努蒂奴](characters/努蒂奴.md) | P2 | Lv18 | 飞鸵兵 | 232 | 347 |
 | [乌尔坦德](characters/乌尔坦德.md) | P2 | Lv21 | 诅咒师 | 236 | 358 |
-| [哥莱亚斯](characters/哥莱亚斯.md) | P1 | Lv24 | 平民 | 168 | 315 |
+| [哥莱亚斯](characters/哥莱亚斯.md) | P1 | Lv24 | 平民 | 170 | 318 |
 | [诺克裘拉](characters/诺克裘拉.md) | P1 | Lv21 | 平民 | 227 | 324 |
 
 - `characters/<角色>.json / .md`：种子、观星记录（过去的成长）、等级、职业、能力、技能、权重、规划、吃饭喜好

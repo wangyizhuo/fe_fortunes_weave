@@ -8,7 +8,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import contextlib, io
 import run_plans as R
-from planner import plan_all, STATS, exam_tiers, compute_adv_timing_bonus
+from planner import plan_all, STATS, exam_tiers, compute_adv_timing_bonus, exam_rate
 with contextlib.redirect_stdout(io.StringIO()):
     from run_plans import MAX_EXAMS
 
@@ -131,16 +131,17 @@ def _class_groups_for_seed(name: str, sd: int, lv: int, classes: list[str], wt: 
 
 
 def _build_future_adv(name: str, p35, plan35) -> dict | None:
-    """面向 Lv35~45 未来时期的全高级职业优化分析（不截断名声 Lv8+，严格同乱数对照，附实战面板与特技）。"""
+    """面向 Lv32~45（R.ADV_EXAM_MIN_LEVEL 起）未来时期的全高级职业优化分析（不截断名声 Lv8+，Lv32~34 严格按真实公式门控通过率，严格同乱数对照，附实战面板与特技）。"""
     from fe_growth import exam_roll, level_up, next_seed
 
-    # 定位到 Lv35 起点（沿用 plan35 到 Lv35 的已有职业与裸能力；若当前已 >= 35 则从当前起步）
+    adv_min_lv = int(getattr(R, "ADV_EXAM_MIN_LEVEL", 32))
+    # 定位到 adv_min_lv（默认 Lv32）起点（沿用 plan35 到该等级的已有职业与裸能力；若当前已 >= adv_min_lv 则从当前起步）
     owned35 = list(dict.fromkeys(list(p35.owned)))
     bare35 = list(p35.stats)
     lv = p35.level
     sd = p35.seeds[0]
     for r in plan35.rows:
-        if lv >= 35:
+        if lv >= adv_min_lv:
             break
         if r.action == "升级":
             bare35 = [a + b for a, b in zip(bare35, r.gains)]
@@ -151,8 +152,8 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             if fl:
                 bare35 = [max(a, b) for a, b in zip(bare35, fl)]
         sd = next_seed(sd)
-    # 若 plan35 不足 Lv35（如低级角色仅到 Lv35），补齐推进
-    while lv < 35:
+    # 若 plan35 不足 adv_min_lv，补齐推进
+    while lv < adv_min_lv:
         best_g = None
         for oc in owned35:
             g = list(level_up(sd, R.data.growth(name, oc, lv), 2).gains)
@@ -167,9 +168,9 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
     to_lv = 45
     if from_lv >= to_lv:
         return None
-    n_levels_target = to_lv - from_lv  # 通常 10 级 (35->45)
-    S = n_levels_target + 1            # 严格同乱数窗口：11 颗种子（0考→Lv46，1考→Lv45）
-    S_pair = n_levels_target + 2       # 双上级同乱数窗口：12 颗种子（2考→Lv45）
+    n_levels_target = to_lv - from_lv  # 通常 13 级 (32->45)
+    S = n_levels_target + 1            # 严格同乱数窗口：14 颗种子（0考→Lv46，1考→Lv45）
+    S_pair = n_levels_target + 2       # 双上级同乱数窗口：15 颗种子（2考→Lv45）
 
     from planner import compute_dynamic_str_weight
     lookahead_n = max(0, int(R.DYNAMIC_STR_WEIGHT_RULE.get("lookaheadLevels", 5)))
@@ -392,20 +393,27 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         c["name"] for c in adv_classes
         if _dietrich_part1_avail(c, R.renown_req(c["name"]))[2]
     ]
+    def _adv_can_pass(si: int, lv_at: int) -> bool:
+        return (exam_roll(seeds[si]) / 10000.0) < float(exam_rate(lv_at - 35, 0))
+
     step_rolls = []
     for i in range(S):
+        lv_i = from_lv + i
         rl = round(exam_roll(seeds[i]) / 10000.0, 2)
-        ob = max((eval_cls(i, oc, from_lv + i) + (oc,) for oc in owned35), key=lambda x: (x[2], x[1]))
-        ab = max((eval_cls(i, ac, from_lv + i) + (ac,) for ac in all_adv_names), key=lambda x: (x[2], x[1]))
+        p0_i = int(exam_rate(lv_i - 35, 0))
+        ob = max((eval_cls(i, oc, lv_i) + (oc,) for oc in owned35), key=lambda x: (x[2], x[1]))
+        ab = max((eval_cls(i, ac, lv_i) + (ac,) for ac in all_adv_names), key=lambda x: (x[2], x[1]))
         p1b = (
-            max((eval_cls(i, ac, from_lv + i) + (ac,) for ac in part1_adv_names), key=lambda x: (x[2], x[1]))
+            max((eval_cls(i, ac, lv_i) + (ac,) for ac in part1_adv_names), key=lambda x: (x[2], x[1]))
             if part1_adv_names else ab
         )
         step_rolls.append({
             "step": i + 1,
-            "lvIfNoExam": from_lv + i,
+            "lvIfNoExam": lv_i,
             "roll": rl,
             "isLowRoll": rl < _LOW_ROLL_THRESHOLD,
+            "advPassPct0": p0_i,
+            "advCanPass0": rl < p0_i,
             "ownedBestCls": ob[3],
             "ownedBestPts": ob[1],
             "ownedBestW": ob[2],
@@ -421,9 +429,9 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             "groups": step_groups_all[i][:6],
         })
 
-    # 3) 全部上级职业逐一评估（明确区分迪线第1部已解锁 / 迪线第1部可开 / 须他线或救世篇）
+    # 3) 全部上级职业逐一评估（明确区分迪线第1部已解锁 / 迪线第1部可开 / 须他线或救世篇；Lv32~34 按真实公式门控）
     candidates = []
-    early_window = min(4, S)  # S+1..S+4 (Lv35~38)
+    early_max_lv = 38  # Lv32~38 均纳入早转窗口
     adv_rule = R.ADV_EARLY_TIMING_RULE
     for cobj in adv_classes:
         nm = cobj["name"]
@@ -433,9 +441,11 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         best_pure = None
         best_early = None
         for idx in range(S):
+            exam_lv = from_lv + idx
+            if not _adv_can_pass(idx, exam_lv):
+                continue
             r = sim({idx: nm}, S)
             used_cnt = int((r.get("advUsed") or {}).get(nm, 0))
-            exam_lv = from_lv + idx
             t_bonus = compute_adv_timing_bonus(exam_lv, to_lv, used_cnt, adv_rule)
             t_score = round(r["total"] + t_bonus, 6)
             cand = {
@@ -456,11 +466,15 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
                 best_pure["total"], best_pure["pts"], len(best_pure["strictWins"]), -best_pure["examIdx"]
             ):
                 best_pure = cand
-            if idx < early_window:
+            if exam_lv <= early_max_lv:
                 if best_early is None or key_timing > (
                     best_early["timingScore"], best_early["total"], best_early["pts"], len(best_early["strictWins"]), -best_early["examIdx"]
                 ):
                     best_early = cand
+        if best_all is None:
+            continue
+        if best_early is None:
+            best_early = best_all
 
         # 收集该职业在全部 S 颗种子上相对已有职业严格更优的每一级
         potential_wins = []
@@ -492,11 +506,14 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
 
         def pack_timing(run_obj: dict) -> dict:
             eidx = run_obj["examIdx"]
+            elv = from_lv + eidx
             erl = round(exam_roll(seeds[eidx]) / 10000.0, 2)
             return {
                 "examStep": eidx + 1,
-                "examLv": from_lv + eidx,
+                "examLv": elv,
                 "examRoll": erl,
+                "examPct": int(exam_rate(elv - 35, 0)),
+                "examCurPct": int(exam_rate(elv - 35, tr_ranks)),
                 "isLowRoll": erl < _LOW_ROLL_THRESHOLD,
                 "endLv": run_obj["endLv"],
                 "pts": run_obj["pts"],
@@ -740,8 +757,16 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             return pair_memo[key]
         best_key = None
         best_cfg = None
-        for s1 in range(min(4, S_pair - 2)):
+        for s1 in range(S_pair - 2):
+            lv1 = from_lv + s1
+            if lv1 > early_max_lv:
+                break
+            if not _adv_can_pass(s1, lv1):
+                continue
             for s2 in range(s1 + 1, S_pair - 1):
+                lv2 = from_lv + s2 - 1
+                if not _adv_can_pass(s2, lv2):
+                    continue
                 for a, b_cls in ((c1, c2), (c2, c1)):
                     sc_pair = _fast_pair_score(s1, a, s2, b_cls)
                     if best_key is None or sc_pair > best_key:
@@ -757,10 +782,12 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
             "firstStep": bs1 + 1,
             "firstLv": from_lv + bs1,
             "firstRoll": round(exam_roll(seeds[bs1]) / 10000.0, 2),
+            "firstPct": int(exam_rate((from_lv + bs1) - 35, 0)),
             "second": bb,
             "secondStep": bs2 + 1,
             "secondLv": from_lv + bs2 - 1,  # 第一次考试消耗 1 颗乱数不升级
             "secondRoll": round(exam_roll(seeds[bs2]) / 10000.0, 2),
+            "secondPct": int(exam_rate((from_lv + bs2 - 1) - 35, 0)),
             "isPart1Dietrich": bool(avail_all_map.get(ba) and avail_all_map.get(bb)),
             "includesRolePrimary": bool(
                 fit_all_map.get(ba) == "role_primary"
@@ -844,6 +871,7 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
     super_preview.sort(key=lambda x: (0 if x["isRoleIdeal"] else 1, x["trainRanks"], x["cls"]))
 
     return {
+        "advMinLv": adv_min_lv,
         "fromLv": from_lv,
         "toLv": to_lv,
         "seeds": S,
@@ -893,6 +921,7 @@ _CACHE_CODE_FILES = (
 
 
 def _build_one(name):
+    adv_min_lv = int(getattr(R, "ADV_EXAM_MIN_LEVEL", 32))
     with timing.timed("plan45.plan35"):
         p35 = R.make_planner(name, R.TARGET[name])   # 11-25：和主路线同一个目标（同样多的乱数）
         plans35, k35 = plan_all(p35, MAX_EXAMS)
@@ -900,12 +929,12 @@ def _build_one(name):
     with timing.timed("plan45.best45"):
         p = mk45(name)
         best = best_net(p, MAX45)
-    # 按 35 级路线走到 35（仅锁定 lv < 35 的前半段，不覆盖 Lv35+ 上级转职决策），之后再最优
+    # 按主路线走到 adv_min_lv（默认 Lv32，仅锁定 lv < 32 的前半段，不覆盖 Lv32+ 上级转职决策），之后再最优
     with timing.timed("plan45.follow45"):
         pre35_actions = []
         lv_f = p35.level
         for act_f in plan35.raw_actions:
-            if lv_f >= 35:
+            if lv_f >= adv_min_lv:
                 break
             pre35_actions.append(act_f)
             if act_f[0] == "升级":
@@ -921,9 +950,9 @@ def _build_one(name):
     s35 = steps_of(p35, plan35)
     s45 = steps_of(p, best)
     sf = steps_of(p, follow)
-    # 会影响 45 级的只有 35 级前的转职/跳过（时机、次数、拿到哪些职业）；同一级换已有职业只影响那一级的加点
-    ex35 = [(x["lv"], x["exam"]) for x in s35 if "exam" in x and x["lv"] < 35]
-    ex45 = [(x["lv"], x["exam"]) for x in s45 if "exam" in x and x["lv"] < 35]
+    # 会影响 45 级的只有 adv_min_lv（默认 Lv32）前的转职/跳过（时机、次数、拿到哪些职业）；同一级换已有职业只影响那一级的加点
+    ex35 = [(x["lv"], x["exam"]) for x in s35 if "exam" in x and x["lv"] < adv_min_lv]
+    ex45 = [(x["lv"], x["exam"]) for x in s45 if "exam" in x and x["lv"] < adv_min_lv]
     diffs = []
     if ex35 != ex45:
         diffs.append({"r35": [f"Lv{l} {e}" for l, e in ex35], "r45": [f"Lv{l} {e}" for l, e in ex45]})

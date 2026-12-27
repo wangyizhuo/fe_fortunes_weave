@@ -42,10 +42,10 @@ def gain_names(g: list[int] | tuple[int, ...]) -> list[str]:
 
 
 def step_routes(name: str, p: Any, step: int, lv: int, have: list[str], cur_str: int | None = None) -> dict[str, Any]:
-    """每一级的四种走法（正常/转职/考试/跳过），Lv35+ 自动纳入可考上级职业，使用精确 exam_ok 避免浮点舍入偏差。"""
+    """每一级的四种走法（正常/转职/考试/跳过），Lv32+（R.ADV_EXAM_MIN_LEVEL）自动纳入可考上级职业，使用精确 exam_ok 避免浮点舍入偏差。"""
     roll = round(p.exam_value(step), 2)
     exam_pool = list(p.exam_options)
-    if lv >= 35:
+    if lv >= R.ADV_EXAM_MIN_LEVEL:
         for adv_cls in R.ADV_CLASSES.get(name, []):
             if adv_cls not in exam_pool:
                 exam_pool.append(adv_cls)
@@ -132,6 +132,7 @@ def build_rules_meta(cfg: Any, tiers_data: dict[str, Any] | None = None) -> dict
         "skipRule": cfg.skip_rule,
         "dynamicStrWeightRule": dict(cfg.dynamic_str_weight_rule),
         "lockStrWeight": [n for n in cfg.order if n in cfg.lock_str_weight],
+        "advExamMinLevel": cfg.adv_exam_min_level,
         "advEarlyTimingRule": dict(cfg.adv_early_timing_rule),
         "balanceRule": {
             "minWeight": 4,
@@ -538,7 +539,7 @@ def _build_owned_char_plan_uncached(
     cur_str_step = p.str_start
     for r in plan.rows:
         exam = r.action != "升级"
-        adv_step = list(R.ADV_CLASSES.get(name, [])) if lv >= 35 else []
+        adv_step = list(R.ADV_CLASSES.get(name, [])) if lv >= R.ADV_EXAM_MIN_LEVEL else []
         pool = list(dict.fromkeys(have + list(p.exam_options) + adv_step))
         have_before = list(have)
         have_before_t = tuple(have_before)
@@ -662,7 +663,7 @@ def _build_owned_char_plan_uncached(
                     raw_cur[i] = fl_vec[i]
 
     lookahead_extra = max(0, int(R.DYNAMIC_STR_WEIGHT_RULE.get("lookaheadLevels", 5)))
-    la_pool = list(dict.fromkeys(have + list(p.exam_options) + (list(R.ADV_CLASSES.get(name, [])) if lv >= 35 else [])))
+    la_pool = list(dict.fromkeys(have + list(p.exam_options) + (list(R.ADV_CLASSES.get(name, [])) if lv >= R.ADV_EXAM_MIN_LEVEL else [])))
     c["lookaheadOpts"] = [
         {
             "step": len(plan.rows) + j + 1,
@@ -716,7 +717,7 @@ def build_route_data() -> dict[str, Any]:
         owned = list(dict.fromkeys(R.OWNED.get(name, [])))
         tgt_lv = R.TARGET.get(name, 35)
         req_adv_active = R.active_required_adv(name, tgt_lv)
-        adv_for_char = R.ADV_CLASSES.get(name, []) if tgt_lv >= 35 else []
+        adv_for_char = R.ADV_CLASSES.get(name, []) if tgt_lv >= R.ADV_EXAM_MIN_LEVEL else []
         opts_pool = list(dict.fromkeys(owned + R.EXAM_OPTIONS.get(name, []) + req_adv_active + adv_for_char))
         mount_info = None
         if name in R.MOUNT:

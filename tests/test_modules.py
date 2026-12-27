@@ -277,12 +277,12 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
         self.assertEqual(by_name["奇洛伊卡"]["options"][0]["title"], "Lv25 考弓箭手 + Lv26 考战车兵")
-        self.assertEqual(by_name["伊欧"]["options"][0]["title"], "Lv25 考战车兵 + Lv27 考恶棍")
+        self.assertEqual(by_name["伊欧"]["options"][0]["title"], "Lv25 考战车兵")
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["法毕欧"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["乌尔坦德"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "不考新职业")
-        self.assertEqual(by_name["哥莱亚斯"]["options"][0]["title"], "不考新职业")
+        self.assertEqual(by_name["哥莱亚斯"]["options"][0]["title"], "Lv31 考士兵")
         self.assertEqual(len(by_name["努蒂奴"]["options"][0]["diffVsBaseline"]["statDiff"]), 9)
         # 直接校验 _exam_skill_details：艾丝梅拉尔达 斗拳手（8% -> 练 3 段 50%）与 努蒂奴 Lv16 已练满技能（斧 C + 重装 E+ -> 8%）
         from modules.route.choice_builder import _exam_skill_details
@@ -1026,8 +1026,9 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual(p45["迪托利希"]["follow"]["total"], 249)
         fa = p45["迪托利希"].get("futureAdv")
         self.assertIsInstance(fa, dict)
-        self.assertEqual(fa["seeds"], 11)
-        self.assertEqual(len(fa["stepRolls"]), 11)
+        self.assertEqual(fa["fromLv"], 32)
+        self.assertEqual(fa["seeds"], 14)
+        self.assertEqual(len(fa["stepRolls"]), 14)
         self.assertEqual(len(fa["candidates"]), 17)
         avail = fa.get("availSummary") or {}
         self.assertEqual(avail.get("unlocked"), 1)
@@ -1048,10 +1049,11 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
             if nm not in ("伊欧",):
                 self.assertNotIn("游唱诗人", entry.get("advOptions") or [])
                 self.assertNotIn("驭龙兵", entry.get("advOptions") or [])
-        # 校验低乱数 (<20%) 自动识别（S+4 19.45% / S+5 19.47%）
+        # 校验低乱数 (<20%) 自动识别（Lv32起：S+2 15.49% / S+7 19.45% / S+8 19.47%）
         low_steps = [x["step"] for x in fa["lowRollSteps"]]
-        self.assertIn(4, low_steps)
-        self.assertIn(5, low_steps)
+        self.assertIn(2, low_steps)
+        self.assertIn(7, low_steps)
+        self.assertIn(8, low_steps)
         by_cls = {c["cls"]: c for c in fa["candidates"]}
         self.assertEqual(by_cls["卫士"]["availGroup"], "unlocked")
         self.assertEqual(by_cls["侍道"]["roleFit"], "role_primary")
@@ -1099,7 +1101,7 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertNotIn("Lv31 恶棍", json.dumps(cp, ensure_ascii=False))
 
     def test_io_armored_cav_res_plan_and_changelog_build(self):
-        # 1) 伊欧未来规划：重装+骑兵（铁甲骑兵/英勇骑士）+ 第1部补魔防（卫士/荣光骑士）+ 战车兵涨数据
+        # 1) 伊欧未来规划：重装+骑兵（铁甲骑兵/英勇骑士）+ 第1部补魔防（卫士/荣光骑士，Lv32 判 10.75%<18% 即可偷考）+ 战车兵涨数据
         p45 = json.loads((ROOT / "levelup" / "rng" / "plan45.json").read_text(encoding="utf-8"))
         io_fa = p45["伊欧"]["futureAdv"]
         io_rp = io_fa["rolePlan"]
@@ -1112,16 +1114,19 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         super_by_cls = {sp["cls"]: sp for sp in io_fa["superPreview"]}
         self.assertIn("英勇骑士", super_by_cls)
         self.assertTrue(super_by_cls["英勇骑士"]["isRoleIdeal"])
-        self.assertEqual(io_fa["baselines"]["noExam"]["total"], 176)
+        self.assertEqual(io_fa["fromLv"], 32)
+        self.assertEqual(io_fa["baselines"]["noExam"]["total"], 232)
         cand_by_cls = {c["cls"]: c for c in io_fa["candidates"]}
-        self.assertEqual(cand_by_cls["卫士"]["bestExam"]["examLv"], 35)
-        self.assertEqual(cand_by_cls["卫士"]["bestExam"]["total"], 168)
+        self.assertEqual(cand_by_cls["卫士"]["bestExam"]["examLv"], 32)
+        self.assertEqual(cand_by_cls["卫士"]["bestExam"]["examPct"], 18)
+        self.assertEqual(cand_by_cls["卫士"]["bestExam"]["total"], 224)
         self.assertEqual(cand_by_cls["卫士"]["pureGrowthExam"]["examLv"], 41)
-        self.assertEqual(cand_by_cls["卫士"]["pureGrowthExam"]["total"], 171)
-        self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["examLv"], 35)
-        self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["total"], 167)
+        self.assertEqual(cand_by_cls["卫士"]["pureGrowthExam"]["total"], 227)
+        self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["examLv"], 32)
+        self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["examPct"], 18)
+        self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["total"], 223)
         self.assertEqual(cand_by_cls["荣光骑士"]["pureGrowthExam"]["examLv"], 41)
-        self.assertEqual(cand_by_cls["荣光骑士"]["pureGrowthExam"]["total"], 171)
+        self.assertEqual(cand_by_cls["荣光骑士"]["pureGrowthExam"]["total"], 227)
 
         # 2) 全站版本更新日志（SemVer 2.0.0：changelog.json + manifest.json + sw-assets.js）数据契约
         import re as _re

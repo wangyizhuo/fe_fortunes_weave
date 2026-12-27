@@ -159,12 +159,12 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(by_name["奇洛伊卡"]["status"], "identical")
         self.assertEqual(by_name["奇洛伊卡"]["options"][0]["title"], "Lv25 考弓箭手 + Lv26 考战车兵")
         self.assertEqual(by_name["伊欧"]["status"], "identical")
-        self.assertEqual(by_name["伊欧"]["options"][0]["title"], "Lv25 考战车兵 + Lv27 考恶棍")
+        self.assertEqual(by_name["伊欧"]["options"][0]["title"], "Lv25 考战车兵")
         self.assertEqual(by_name["杨界"]["status"], "identical")
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["杨界"]["options"][0]["net"], 175.0)
         self.assertEqual(by_name["哥莱亚斯"]["status"], "identical")
-        self.assertEqual(by_name["哥莱亚斯"]["options"][0]["title"], "不考新职业")
+        self.assertEqual(by_name["哥莱亚斯"]["options"][0]["title"], "Lv31 考士兵")
 
     def test_mikhaila_archer_is_still_good_late(self):
         p, tier = prepare_goal_first_planner("米迦艾拉")

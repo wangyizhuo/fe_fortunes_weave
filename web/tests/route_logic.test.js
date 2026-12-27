@@ -1714,3 +1714,29 @@ test("walk re-optimizes downstream steps and reflects newly examined class as ow
   assert.ok(s4Grp.have.includes("猎兵"));
   assert.ok(s4Grp.need.includes("弓箭手"), "取消前置弓箭手考试后，S4 弓箭手必须退回「要先考试」");
 });
+
+test("groupStepNoteSegments 按 状态→乱数→操作→收益→权重→取舍 分段并过滤空项", () => {
+  const groups = RL.groupStepNoteSegments([
+    { cat: "tradeoff", html: "<span>权≥4取舍</span>" },
+    { cat: "seed", html: "<span>判定 10.75%</span>" },
+    { cat: "weight", html: "" },
+    { cat: "gain", html: "<span>体格+1</span>" },
+    { cat: "status", html: "<span>⚡ 联动重算</span>" },
+    { cat: "seed", html: "<span>估 18%</span>" },
+    { cat: "action", html: "<span>⭐ 推荐转 卫士</span>" },
+    { cat: "unknown_cat", html: "<span>自定义操作</span>" },
+    null,
+  ]);
+  assert.deepEqual(
+    groups.map(g => [g.id, g.label, g.items.length]),
+    [
+      ["status", "状态", 1],
+      ["seed", "乱数", 2],
+      ["action", "操作", 2],
+      ["gain", "收益", 1],
+      ["tradeoff", "取舍", 1],
+    ]
+  );
+  assert.deepEqual(RL.groupStepNoteSegments([]), []);
+});
+

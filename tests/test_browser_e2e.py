@@ -1391,8 +1391,9 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertGreater(page.locator("#sec-steps-io table.mx-sum-tbl").count(), 0)
         self.assertIn("转职与考试数据一览", page.inner_text("#sec-steps-io"))
         self.assertEqual(page.locator("#sec-steps-io .low-roll-banner").count(), 1, "#plan 应展示未来 <20% 低转职乱数汇总提示条")
-        self.assertGreaterEqual(page.locator("#sec-steps-io tr.step-main.is-low-roll").count(), 4, "伊欧 #plan 应高亮全部 4 步 <20% 低转职乱数行")
-        self.assertIn("15.2%", page.inner_text("#sec-steps-io .low-roll-banner"))
+        self.assertGreaterEqual(page.locator("#sec-steps-io tr.step-main.is-low-roll").count(), 3, "伊欧 #plan 应高亮全部 3 步 <20% 低转职乱数行（6.63%/10.75%/2.32%）")
+        self.assertIn("2.32%", page.inner_text("#sec-steps-io .low-roll-banner"))
+        self.assertIn("10.75%", page.inner_text("#sec-steps-io .low-roll-banner"))
         io_w_before = page.evaluate("""() => {
           const tbl = document.querySelector('#sec-steps-io table.plan-matrix');
           return [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
@@ -1404,6 +1405,11 @@ class TestBrowserE2E(unittest.TestCase):
           return [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
         }""")
         self.assertEqual(io_w_after, io_w_before, f"点击伊欧考试行展开后 table.plan-matrix 不得重排: {io_w_after} vs {io_w_before}")
+        # 验证伊欧 #plan Lv32 步展示 Lv32+ 上级推荐徽章（卫士 · 估 18%）且关键信息列按种类分段（状态/乱数/操作/收益/权重/取舍）
+        io_cats = page.evaluate("""() => [...new Set([...document.querySelectorAll('#sec-steps-io .mx-note-groups .mx-note-seg')].map(el => el.dataset.noteCat))]""")
+        for req_cat in ("seed", "gain", "tradeoff"):
+            self.assertIn(req_cat, io_cats, f"伊欧 #plan 关键信息应按种类分段包含 {req_cat}，实得: {io_cats}")
+        self.assertGreaterEqual(page.locator('#sec-steps-io [data-adv-rec="卫士"]').count(), 1, "伊欧 #plan Lv32 应展示 Lv32+ 上级早转推荐「卫士」")
 
         # 验证 #plan 关键信息列：当当前选项未全包其他选项时显式列出权重≥4 取舍（奇洛伊卡 Lv20/Lv23），全包时不误显
         page.click('#who button[data-who="chiloica"]')
@@ -1417,6 +1423,8 @@ class TestBrowserE2E(unittest.TestCase):
         # 后续所有步立刻将「恶棍」标为「已有」而非「要先考试」，且自动联动重算后续最优升级（含 ⚡ 联动重算徽章）；撤销后完全复原
         ch_step1_tog = page.locator('#sec-steps-chiloica tbody.step-grp[data-key="1"] [data-step-toggle]')
         ch_step1_tog.click()
+        page.wait_for_timeout(20)
+        page.locator('#sec-steps-chiloica tbody.step-grp[data-key="1"] details.exam-pick-fold > summary').click()
         page.wait_for_timeout(20)
         page.locator('#sec-steps-chiloica tbody.step-grp[data-key="1"] input[name="fo-chiloica-1"][value="exam:恶棍"]').check()
         page.wait_for_timeout(20)
@@ -1433,8 +1441,8 @@ class TestBrowserE2E(unittest.TestCase):
         step3_check = page.evaluate("""() => {
           const tb = document.querySelector('#sec-steps-chiloica tbody.step-grp[data-key="3"]');
           const mainCls = tb.querySelector('tr.step-main td.c-cls').textContent.trim();
-          const ownedTxt = [...tb.querySelectorAll('tr.step-sub-owned')].map(tr => tr.textContent).join(' ');
-          const needTxt = [...tb.querySelectorAll('tr.step-sub-need')].map(tr => tr.textContent).join(' ');
+          const ownedTxt = [...tb.querySelectorAll('tr.step-alt.is-own')].map(tr => tr.textContent).join(' ');
+          const needTxt = [...tb.querySelectorAll('tr.step-alt.is-need')].map(tr => tr.textContent).join(' ');
           return { mainCls, ownedHasRogue: ownedTxt.includes('恶棍'), needHasRogue: needTxt.includes('恶棍') };
         }""")
         self.assertIn("恶棍", step3_check["mainCls"], f"第 3 步应联动重算采用已考到的恶棍: {step3_check}")
@@ -1638,13 +1646,13 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("土匪", fb_stats_txt)
         self.assertNotIn("狙击手", fb_stats_txt, "终点 Lv34 不应计入 Lv35 上级职业狙击手")
 
-        # 聚焦奇洛伊卡并切到「🎯 考试值不值与改考对比」验证「改考其他单中级对比（替换 弓箭手）」及展开乱数详情零重排（法毕欧已在 shot_1214 考过萨满巫师）
-        page.click('#who button[data-who="chiloica"]')
+        # 聚焦米迦艾拉并切到「🎯 考试值不值与改考对比」验证「改考其他单中级对比（替换 弓箭手）」及展开乱数详情零重排（奇洛伊卡现为双中级 弓箭手+战车兵）
+        page.click('#who button[data-who="michaela"]')
         page.click('.plan-sec-bar button[data-plan-sec="exam"]')
         page.wait_for_timeout(20)
         self.assertIn("改考其他单中级对比（替换 弓箭手", page.inner_text("#view"))
         var_reflow_chk = page.evaluate("""() => {
-          const tbl = document.querySelector('#sec-altmid-chiloica table.plan-var-tbl');
+          const tbl = document.querySelector('#sec-altmid-michaela table.plan-var-tbl');
           if (!tbl) return null;
           const measure = () => [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
           const before = measure();
@@ -1719,9 +1727,9 @@ class TestBrowserE2E(unittest.TestCase):
             "点击「展开全部转职数据」应展开考试/跳过步骤的转职面板",
         )
         self.assertIn("收起全部转职数据", page.inner_text('button[data-expand-exams]'))
-        # 艾丝梅拉尔达 step 9（考重装步兵）改为升级时，不得选到未拥有的「重装步兵」
+        # 艾丝梅拉尔达 step 8（shot_1227c 升 Lv24 后顺移至 key=8，考重装步兵）改为升级时，不得选到未拥有的「重装步兵」
         ex_radio_vals = page.evaluate("""() =>
-          [...document.querySelectorAll('table.plan-matrix tbody.step-grp[data-key="9"] tr.step-alt input[data-f="pick"]')]
+          [...document.querySelectorAll('table.plan-matrix tbody.step-grp[data-key="8"] tr.step-alt input[data-f="pick"]')]
             .map(i => ({ val: i.value, need: i.dataset.need || "" }))
         """)
         self.assertTrue(ex_radio_vals, "考试步展开后应列出其他职业单选")
@@ -1769,7 +1777,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("已有 飞鸵兵、斗士、士兵、天翼兵、平民", es_txt)
         self.assertIn("考试（到 重装步兵）（新职业", es_txt)
         snap_txt = page.inner_text('[data-char-snapshot="艾丝梅拉尔达"]')
-        self.assertIn("Lv23", snap_txt)
+        self.assertIn("Lv24", snap_txt)
         self.assertIn("怪力", snap_txt)
         self.assertIn("能力快照", snap_txt)
         self.assertIn("角色成长率", snap_txt)

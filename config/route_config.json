@@ -29,6 +29,7 @@
   "lockStrWeight": [
     "奇洛伊卡"
   ],
+  "advExamMinLevel": 32,
   "advEarlyTimingRule": {
     "enabled": true,
     "minTierRank": 3,
@@ -260,12 +261,14 @@
       "弓箭手"
     ],
     "伊欧": [
-      "恶棍",
       "战车兵"
     ],
     "奇洛伊卡": [
       "弓箭手",
       "战车兵"
+    ],
+    "哥莱亚斯": [
+      "士兵"
     ]
   },
   "requiredAdv": {
@@ -537,8 +540,7 @@
   },
   "examAtOverride": {
     "伊欧": {
-      "战车兵": 1,
-      "恶棍": 4
+      "战车兵": 1
     },
     "奇洛伊卡": {
       "弓箭手": 6,

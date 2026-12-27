@@ -92,6 +92,7 @@ EQUAL_SEEDS = CFG.equal_seeds
 ADV_CLASSES = CFG.adv_classes
 DYNAMIC_STR_WEIGHT_RULE = CFG.dynamic_str_weight_rule
 LOCK_STR_WEIGHT = CFG.lock_str_weight
+ADV_EXAM_MIN_LEVEL = CFG.adv_exam_min_level
 ADV_EARLY_TIMING_RULE = CFG.adv_early_timing_rule
 
 with open(os.path.join(HERE, "fw_characters.json"), encoding="utf-8") as _f:
@@ -401,12 +402,12 @@ def adv_ok(name: str, cls: str) -> bool:
 
 def active_required_adv(name: str, target_level: int | None) -> list[str]:
     """返回在 target_level 规划窗口内应生效的必考上级职业（单一权威口径）：
-    - target_level < 35：未到上级窗口，返回 []；
-    - 35 <= target_level < 45（主路线 #plan/#next/#opts）：纳入迪线第 1 部可转的 requiredAdv（如迪托利希「侍道」），
+    - target_level < ADV_EXAM_MIN_LEVEL（默认 32）：未到上级窗口，返回 []；
+    - ADV_EXAM_MIN_LEVEL <= target_level < 45（主路线 #plan/#next/#opts）：纳入迪线第 1 部可转的 requiredAdv（如迪托利希「侍道」），
       确保 #plan 表格、#next 与 #l45 100% 同源；他线/救世篇职（如伊欧「铁甲骑兵」）留到 Lv45 展望；
     - target_level >= 45：纳入该角色全部 requiredAdv。
     """
-    if target_level is None or target_level < 35:
+    if target_level is None or target_level < ADV_EXAM_MIN_LEVEL:
         return []
     owned = set(OWNED.get(name, ()))
     out = []

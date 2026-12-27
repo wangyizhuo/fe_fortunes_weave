@@ -2757,6 +2757,43 @@
     };
   }
 
+  const STEP_NOTE_CATEGORY_META = [
+    { id: "status", label: "状态" },
+    { id: "seed", label: "乱数" },
+    { id: "action", label: "操作" },
+    { id: "gain", label: "收益" },
+    { id: "weight", label: "权重" },
+    { id: "tradeoff", label: "取舍" },
+  ];
+
+  const _STEP_NOTE_CAT_MAP = new Map(STEP_NOTE_CATEGORY_META.map((m, i) => [m.id, { ...m, order: i }]));
+
+  /**
+   * 将逐级矩阵「关键信息」列中的多条异构信息按种类分段归类（纯函数，零 DOM）。
+   * 固定按 状态 → 乱数 → 操作 → 收益 → 权重 → 取舍 排序，自动剔除空项与空分组。
+   * @param {Array<{cat: string, html?: string, text?: string}>} items
+   * @returns {Array<{id: string, label: string, items: Array<object>}>}
+   */
+  function groupStepNoteSegments(items) {
+    const buckets = new Map();
+    for (const raw of (items || [])) {
+      if (!raw || typeof raw !== "object") continue;
+      const content = raw.html != null ? String(raw.html).trim() : (raw.text != null ? String(raw.text).trim() : "");
+      if (!content) continue;
+      const catId = _STEP_NOTE_CAT_MAP.has(raw.cat) ? raw.cat : "action";
+      if (!buckets.has(catId)) buckets.set(catId, []);
+      buckets.get(catId).push(raw);
+    }
+    const out = [];
+    for (const meta of STEP_NOTE_CATEGORY_META) {
+      const list = buckets.get(meta.id);
+      if (list && list.length) {
+        out.push({ id: meta.id, label: meta.label, items: list });
+      }
+    }
+    return out;
+  }
+
   return {
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, isClassOwnedAtStep, eqName,
     examVerdict, computeBalancedWeights, walk, applyClassSwitchOnly, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
@@ -2765,9 +2802,9 @@
     summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses, charSnapshotSig, sanitizeStaleProg,
-    CLASS_TIER_ORDER, TIER_MIN_LEVEL, LOW_EXAM_ROLL_THRESHOLD, DEFAULT_DYNAMIC_STR_WEIGHT_RULE,
+    CLASS_TIER_ORDER, TIER_MIN_LEVEL, LOW_EXAM_ROLL_THRESHOLD, DEFAULT_DYNAMIC_STR_WEIGHT_RULE, STEP_NOTE_CATEGORY_META,
     computeDynamicStrWeight, stepWeightsAt, predictNormalFutureStrGains, rescoreOptsForStrWeight,
     isLowExamRoll, summarizeLowExamRolls, sortClassesByTier,
-    parseFloorVec, analyzeStepHighWeightTradeoffs, buildStepMatrixData, computeCharGrowthSummary,
+    parseFloorVec, analyzeStepHighWeightTradeoffs, buildStepMatrixData, computeCharGrowthSummary, groupStepNoteSegments,
   };
 });

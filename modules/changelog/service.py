@@ -502,6 +502,8 @@ def _diff_plan45_and_recs(
             moved = [f"{nm} {tm_prev.get(nm)}→{tm_cur.get(nm)}" for nm in (rc_cur.get("order") or []) if tm_cur.get(nm) != tm_prev.get(nm)]
             if moved:
                 rule_changes.append(f"优先级调整：{'、'.join(moved)}")
+        if rc_cur.get("advExamMinLevel") != rc_prev.get("advExamMinLevel") and rc_cur.get("advExamMinLevel") is not None:
+            rule_changes.append(f"上级职业考虑起始等级 Lv{rc_prev.get('advExamMinLevel') or 35} → Lv{rc_cur.get('advExamMinLevel')}")
         if rc_cur.get("advEarlyTimingRule") != rc_prev.get("advEarlyTimingRule"):
             rule_changes.append("新增/更新上级早转实战时效择时规则（advEarlyTimingRule）")
         if rc_cur.get("skipRule") != rc_prev.get("skipRule"):

@@ -27,6 +27,7 @@ class RouteConfig:
     p2_skip_below: int
     dynamic_str_weight_rule: dict[str, Any]
     lock_str_weight: set[str]
+    adv_exam_min_level: int
     adv_early_timing_rule: dict[str, Any]
     order: list[str]
     p0: set[str]
@@ -143,6 +144,7 @@ def load_route_config(path: str | Path = DEFAULT_ROUTE_CONFIG) -> RouteConfig:
             )
         ),
         lock_str_weight=set(raw.get("lockStrWeight", [])),
+        adv_exam_min_level=int(raw.get("advExamMinLevel", 32)),
         adv_early_timing_rule=dict(
             raw.get(
                 "advEarlyTimingRule",
