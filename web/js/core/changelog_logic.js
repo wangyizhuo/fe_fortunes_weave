@@ -346,6 +346,104 @@
       .map(([name, count]) => ({ name, count }));
   }
 
+  function pickHigherSemver(candidates) {
+    let best = "";
+    for (const raw of candidates || []) {
+      const norm = normalizeVersionId(raw);
+      if (!norm) continue;
+      if (!best) {
+        best = norm;
+        continue;
+      }
+      const cmp = compareSemver(norm, best);
+      if (cmp !== null && cmp > 0) best = norm;
+    }
+    return best;
+  }
+
+  /**
+   * 全站版本号展示的单一权威推导逻辑（零 DOM 依赖）：
+   *  - 新版 SW 已激活但远端/CDN manifest 或内存 changelogData 滞后时，绝不倒退显示更新前旧版本号；
+   *  - 旧版 SW 仍在控场且有新版 SW 待切换（或远端已领先于当前控场 SW）时，诚实展示当前实际运行版本号，
+   *    避免出现「v新版 · 新版 + 切换到 v新版」或「v新版（旧版+hash）」的自相矛盾，并确保切新版后保留完整 v旧 → v新 差异。
+   */
+  function resolveVersionDisplayState(opts) {
+    const o = opts && typeof opts === "object" ? opts : {};
+    const manifestShort = normalizeVersionId(o.manifestVersion);
+    const changelogShort = normalizeVersionId(o.changelogVersion);
+    const swCacheRaw = String(o.swVersion || "").trim();
+    const swScriptRaw = String(o.swScriptVersion || "").trim();
+    const swCacheShort = normalizeVersionId(swCacheRaw);
+    const swScriptShort = normalizeVersionId(swScriptRaw);
+    const waitingRaw = String(o.waitingVersion || "").trim();
+    const waitingShortFromWorker = normalizeVersionId(waitingRaw);
+    const hasUpdate = Boolean(o.hasUpdate);
+
+    const remoteShort = pickHigherSemver([manifestShort, changelogShort]);
+    const latestKnownShort = pickHigherSemver([
+      manifestShort,
+      changelogShort,
+      swCacheShort,
+      swScriptShort,
+      waitingShortFromWorker,
+    ]);
+
+    let runningShort = "";
+    let runningRaw = "";
+    if (hasUpdate) {
+      runningRaw = swScriptRaw || swCacheRaw;
+      runningShort = swScriptShort || swCacheShort || manifestShort || changelogShort || "";
+    } else if (swCacheShort || swScriptShort) {
+      const activeShort = pickHigherSemver([swCacheShort, swScriptShort]);
+      runningShort = activeShort;
+      runningRaw = (swCacheShort === activeShort && swCacheRaw) ? swCacheRaw : (swScriptRaw || swCacheRaw);
+    } else {
+      runningShort = remoteShort || "";
+      runningRaw = "";
+    }
+
+    const cmpRemote = runningShort && latestKnownShort ? compareSemver(runningShort, latestKnownShort) : null;
+    const cmpWaiting = hasUpdate && waitingShortFromWorker && runningShort
+      ? compareSemver(runningShort, waitingShortFromWorker)
+      : null;
+    const isRunningOlderThanRemote = Boolean(
+      (cmpRemote !== null && cmpRemote < 0) ||
+      (cmpWaiting !== null && cmpWaiting < 0)
+    );
+
+    const currentShort = isRunningOlderThanRemote
+      ? runningShort
+      : (latestKnownShort || runningShort || "");
+    const currentLabel = formatVersionLabel(currentShort);
+
+    const waitingShort = hasUpdate
+      ? (waitingShortFromWorker || (isRunningOlderThanRemote ? latestKnownShort : ""))
+      : (isRunningOlderThanRemote ? latestKnownShort : "");
+    const waitingLabel = waitingShort ? formatVersionLabel(waitingShort) : "";
+
+    const matchingBuildRaw = [runningRaw, swCacheRaw, swScriptRaw].find(
+      r => r && normalizeVersionId(r) === currentShort && r.includes("+")
+    ) || "";
+    const buildDisplay = matchingBuildRaw || (runningRaw && normalizeVersionId(runningRaw) === currentShort ? runningRaw : currentLabel);
+    const buildSuffix = matchingBuildRaw && currentShort && matchingBuildRaw.startsWith(currentShort + "+")
+      ? `（+${matchingBuildRaw.slice(currentShort.length + 1)}）`
+      : "";
+
+    return {
+      currentShort,
+      currentLabel,
+      waitingShort,
+      waitingLabel,
+      hasPendingSwitch: Boolean(hasUpdate),
+      isRunningOlderThanRemote,
+      latestKnownShort,
+      buildDisplay,
+      buildSuffix,
+      pendingFromVersion: currentShort || runningShort || "",
+      pendingFromSwVersion: matchingBuildRaw || runningRaw || "",
+    };
+  }
+
   return {
     SEMVER_STRICT_RE,
     parseSemver,
@@ -360,6 +458,7 @@
     filterChangelogEntries,
     collectDiffPlanChanges,
     summarizeChangelogCategories,
+    resolveVersionDisplayState,
     TRIGGER_LABELS,
   };
 });

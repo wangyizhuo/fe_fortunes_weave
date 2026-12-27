@@ -167,6 +167,7 @@ def _partition_e2e_into_buckets(methods: list[str], workers: int) -> list[list[s
         "test_interactive_route_plan_opts_mine": 16,
         "test_interactive_flows_across_three_domains": 35,
         "test_offline_pwa_and_mobile_app_experience": 12,
+        "test_pwa_two_version_upgrade_displays_accurate_semver": 14,
         "test_web_mobile_and_app_sticky_headers_and_usability": 10,
         "test_interactive_affinity_items_explore": 11,
         "test_interactive_codex_classes_skills_chars": 8,

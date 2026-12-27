@@ -175,10 +175,18 @@
       fetch("./data/manifest.json", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null),
       fetch("./data/changelog.json", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null),
     ]);
+    const prevVer = (MANIFEST && MANIFEST.version) || "";
+    const prevChgVer = (DATA.changelog && DATA.changelog.currentVersion) || "";
     if (mRes && typeof mRes === "object") MANIFEST = mRes;
     if (cRes && typeof cRes === "object") {
       DATA.changelog = cRes;
       MODULE_PROMISES.changelog = Promise.resolve(cRes);
+    }
+    updateFooterMeta();
+    const nextVer = (MANIFEST && MANIFEST.version) || "";
+    const nextChgVer = (DATA.changelog && DATA.changelog.currentVersion) || "";
+    if (store && store.state && store.state.view === "changelog" && (nextVer !== prevVer || nextChgVer !== prevChgVer)) {
+      render();
     }
     return { manifest: MANIFEST, changelog: DATA.changelog };
   }
@@ -259,14 +267,23 @@
 
   async function hotReloadUpdatedModules(updatedDataRels) {
     const OL = root.FE && root.FE.offlineLogic;
+    updateFooterMeta();
     if (!OL || !Array.isArray(updatedDataRels) || !updatedDataRels.length) return;
     const toReload = [];
+    let metaOrChangelogTouched = false;
     for (const rel of updatedDataRels) {
       const mod = OL.dataModuleIdOfRel(rel);
-      if (!mod || mod === "manifest" || mod === "changelog") continue;
+      if (!mod) continue;
+      if (mod === "manifest" || mod === "changelog") {
+        metaOrChangelogTouched = true;
+        continue;
+      }
       if (DATA[mod]) toReload.push(mod);
     }
-    if (!toReload.length) return;
+    if (!toReload.length) {
+      if (metaOrChangelogTouched && store.state.view === "changelog") render();
+      return;
+    }
     let needRegistry = false;
     await Promise.all(
       toReload.map(async mod => {
@@ -285,8 +302,13 @@
     }
     if (needRegistry) refreshRegistry();
     if (offlineCtrl) offlineCtrl.render();
+    updateFooterMeta();
     const curReq = requiredModulesForView(store.state.view);
-    if ((recRes && recRes.resetTriggered) || toReload.some(m => curReq.includes(m))) {
+    if (
+      (recRes && recRes.resetTriggered) ||
+      toReload.some(m => curReq.includes(m)) ||
+      (metaOrChangelogTouched && store.state.view === "changelog")
+    ) {
       render();
     }
   }
@@ -338,12 +360,37 @@
 
   function getVersionMeta() {
     const rm = (DATA.route && DATA.route.rulesMeta) || {};
+    const vs = offlineCtrl && offlineCtrl.getDisplayVersionState ? offlineCtrl.getDisplayVersionState() : null;
+    const offSt = offlineCtrl && offlineCtrl.getStateSnapshot ? offlineCtrl.getStateSnapshot() : null;
+    const builtAt = (vs && vs.isRunningOlderThanRemote && offSt && offSt.builtAt)
+      ? offSt.builtAt
+      : ((MANIFEST && MANIFEST.builtAt) || (offSt && offSt.builtAt) || "");
     return {
-      version: (MANIFEST && MANIFEST.version) || "local",
-      builtAt: (MANIFEST && MANIFEST.builtAt) || "",
+      version: (vs && vs.currentShort) || (MANIFEST && MANIFEST.version) || "local",
+      builtAt,
       shotKey: (MANIFEST && MANIFEST.shotKey) || rm.shotKey || "",
       viewHash: "#" + store.state.view,
     };
+  }
+
+  function updateFooterMeta() {
+    const foot = document.getElementById("foot");
+    if (!foot || (!DATA.route && !MANIFEST)) return;
+    const rm = (DATA.route && DATA.route.rulesMeta) || {};
+    const shotTxt = rm.shotKey || (MANIFEST && MANIFEST.shotKey) || "latest";
+    const renownTxt = rm.renown != null ? `，名声 Lv${rm.renown}` : "";
+    const vs = offlineCtrl && offlineCtrl.getDisplayVersionState ? offlineCtrl.getDisplayVersionState() : null;
+    const offSt = offlineCtrl && offlineCtrl.getStateSnapshot ? offlineCtrl.getStateSnapshot() : null;
+    const verShort = (vs && vs.currentShort) || (MANIFEST && MANIFEST.version) || "";
+    const verLbl = (vs && vs.currentLabel) || (verShort ? `v${verShort}` : "");
+    const verLink = verShort
+      ? ` · 版本 <a href="#changelog">${U.esc(verLbl)}（更新日志）</a>`
+      : ` · <a href="#changelog">更新日志</a>`;
+    const builtRaw = (vs && vs.isRunningOlderThanRemote && offSt && offSt.builtAt)
+      ? offSt.builtAt
+      : ((MANIFEST && MANIFEST.builtAt) || (offSt && offSt.builtAt) || "");
+    const built = builtRaw ? ` · 构建 ${U.esc(builtRaw)}` : "";
+    foot.innerHTML = `快照 ${U.esc(shotTxt)}${U.esc(renownTxt)}${verLink}${built} · 勾选、采集进度、方案选择与批注均保存在本机浏览器。`;
   }
 
   function syncPlanMatrixToolbar(fw) {
@@ -556,17 +603,7 @@
       syncPlanMatrixToolbar(fw);
     });
 
-    const foot = document.getElementById("foot");
-    if (foot && (DATA.route || MANIFEST)) {
-      const rm = (DATA.route && DATA.route.rulesMeta) || {};
-      const shotTxt = rm.shotKey || (MANIFEST && MANIFEST.shotKey) || "latest";
-      const renownTxt = rm.renown != null ? `，名声 Lv${rm.renown}` : "";
-      const verLink = MANIFEST && MANIFEST.version
-        ? ` · 版本 <a href="#changelog">v${U.esc(MANIFEST.version)}（更新日志）</a>`
-        : ` · <a href="#changelog">更新日志</a>`;
-      const built = MANIFEST && MANIFEST.builtAt ? ` · 构建 ${U.esc(MANIFEST.builtAt)}` : "";
-      foot.innerHTML = `快照 ${U.esc(shotTxt)}${U.esc(renownTxt)}${verLink}${built} · 勾选、采集进度、方案选择与批注均保存在本机浏览器。`;
-    }
+    updateFooterMeta();
 
     if (focusInputId) {
       scrollTo(0, y);
@@ -2362,6 +2399,7 @@
           getChangelog: () => DATA.changelog,
           refreshRemoteMeta,
           onModulesUpdated: hotReloadUpdatedModules,
+          onVersionUiSync: updateFooterMeta,
           onJumpToSyncItem: jumpToSyncItem,
           onStateChange: () => {
             if (store.state.view === "changelog") render();
@@ -2380,7 +2418,14 @@
       const initParsed = LL.parseRouteHash(location.hash, ALL_VIEWS, "next");
       store.loadLocal();
       await loadModuleData(initParsed.view);
-      if (offlineCtrl && offlineCtrl.reconcileVersionNotice) {
+      const hasActiveSwController = Boolean(
+        typeof navigator !== "undefined" &&
+        navigator.serviceWorker &&
+        navigator.serviceWorker.controller
+      );
+      // 若页面正由活跃 Service Worker 控场，待 register() -> pollWorkerStatus() 拿到真实控场 SW 版本与最新增量缓存摘要后再 reconcile，
+      // 彻底杜绝旧 SW 控场时提前把 lastSeen 写成远端新版或丢失增量缓存摘要
+      if (!hasActiveSwController && offlineCtrl && offlineCtrl.reconcileVersionNotice) {
         offlineCtrl.reconcileVersionNotice();
       }
       if (offlineCtrl) offlineCtrl.render();

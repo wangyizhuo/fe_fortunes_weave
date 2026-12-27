@@ -13,6 +13,7 @@
     const getChangelog = typeof o.getChangelog === "function" ? o.getChangelog : () => null;
     const refreshRemoteMeta = typeof o.refreshRemoteMeta === "function" ? o.refreshRemoteMeta : async () => null;
     const onStateChange = typeof o.onStateChange === "function" ? o.onStateChange : () => {};
+    const onVersionUiSync = typeof o.onVersionUiSync === "function" ? o.onVersionUiSync : () => {};
     const onJumpToSyncItem = typeof o.onJumpToSyncItem === "function" ? o.onJumpToSyncItem : () => {};
     const onModulesUpdated = typeof o.onModulesUpdated === "function" ? o.onModulesUpdated : async () => {};
     const getSyncContext = typeof o.getSyncContext === "function" ? o.getSyncContext : () => null;
@@ -43,6 +44,8 @@
       waitingVersion: "",
       refreshing: false,
       version: "",
+      swScriptVersion: "",
+      cacheVersion: "",
       builtAt: "",
       lastSync: null,
       storageUsage: null,
@@ -59,6 +62,7 @@
       deferredPrompt: null,
       registration: null,
       reloading: false,
+      switchingUpdate: false,
       lastNotice: null,
       bannerDismissed: false,
       versionReconciled: false,
@@ -175,27 +179,55 @@
       return [];
     }
 
-    function getCurrentShortVersion() {
+    function getDisplayVersionState() {
       const CL = getCL();
       const m = getManifest();
       const ch = getChangelog();
+      if (CL && CL.resolveVersionDisplayState) {
+        return CL.resolveVersionDisplayState({
+          manifestVersion: (m && m.version) || "",
+          changelogVersion: (ch && ch.currentVersion) || "",
+          swVersion: st.version || "",
+          swScriptVersion: st.swScriptVersion || "",
+          waitingVersion: st.waitingVersion || "",
+          hasUpdate: st.hasUpdate,
+        });
+      }
       const raw = (m && m.version) || (ch && ch.currentVersion) || st.version || "";
-      return CL ? (CL.normalizeVersionId(raw) || raw) : raw;
+      const norm = CL ? (CL.normalizeVersionId(raw) || raw) : raw;
+      return {
+        currentShort: norm,
+        currentLabel: norm ? `v${norm}` : "v—",
+        waitingShort: st.waitingVersion || "",
+        waitingLabel: st.waitingVersion ? `v${st.waitingVersion}` : "",
+        hasPendingSwitch: Boolean(st.hasUpdate),
+        isRunningOlderThanRemote: false,
+        latestKnownShort: norm,
+        buildDisplay: st.version || (norm ? `v${norm}` : "v—"),
+        buildSuffix: "",
+        pendingFromVersion: norm,
+        pendingFromSwVersion: st.swScriptVersion || st.version || "",
+      };
+    }
+
+    function getCurrentShortVersion() {
+      return getDisplayVersionState().currentShort;
     }
 
     function renderVersionPill() {
       if (!versionBtn) return;
-      const CL = getCL();
       const m = getManifest();
-      const curShort = getCurrentShortVersion();
-      const lbl = CL ? CL.formatVersionLabel(curShort) : (curShort ? `v${curShort}` : "v—");
+      const vs = getDisplayVersionState();
+      const lbl = vs.currentLabel || "v—";
       const latestTitle = (m && m.latestTitle) || "";
       const hasAlert = Boolean(st.hasUpdate || (st.lastNotice && !st.bannerDismissed));
       versionBtn.textContent = st.hasUpdate ? `${lbl} · 新版` : lbl;
       versionBtn.classList.toggle("has-new", hasAlert);
-      versionBtn.title = latestTitle
-        ? `当前版本 ${lbl}（${latestTitle}）· 点击查看完整更新日志`
-        : `当前版本 ${lbl} · 点击查看完整更新日志`;
+      versionBtn.title = st.hasUpdate && vs.waitingLabel
+        ? `当前运行 ${lbl} · 已有新版 ${vs.waitingLabel} 待切换 · 点击查看更新日志`
+        : (latestTitle
+          ? `当前版本 ${lbl}（${latestTitle}）· 点击查看完整更新日志`
+          : `当前版本 ${lbl} · 点击查看完整更新日志`);
     }
 
     let autoSyncedRemoteVer = "";
@@ -249,20 +281,36 @@
     }
 
     function reconcileVersionNotice() {
+      if (st.switchingUpdate || st.reloading) return false;
       const CL = getCL();
       if (!CL) return false;
       const m = getManifest();
       const entries = getChangelogEntries();
-      const curShort = CL.normalizeVersionId((m && m.version) || (getChangelog() && getChangelog().currentVersion) || st.version || "");
+      const vs = getDisplayVersionState();
+      const curShort = vs.currentShort;
       const curSw = st.version || "";
-      const curBuiltAt = (m && m.builtAt) || st.builtAt || "";
+      const curBuiltAt = (vs.isRunningOlderThanRemote && st.builtAt)
+        ? st.builtAt
+        : ((m && m.builtAt) || st.builtAt || "");
       const latestTitle = (m && m.latestTitle) || (entries[0] && entries[0].title) || "";
       if (!curShort && !curSw) {
         renderVersionPill();
+        onVersionUiSync(vs);
         return false;
       }
 
       const pending = readPending();
+      // 若当前仍由旧 SW 控场（远端已有新版或新版 SW 正在等待切换），严禁提前把 lastSeen 覆盖为新版或弹出虚假更新横幅
+      if (!pending && (st.hasUpdate || vs.isRunningOlderThanRemote)) {
+        const lastSeenGuard = readLastSeen();
+        if (!lastSeenGuard || (!lastSeenGuard.version && !lastSeenGuard.swVersion)) {
+          writeLastSeen(curShort, curSw, curBuiltAt);
+        }
+        renderVersionPill();
+        onVersionUiSync(vs);
+        return false;
+      }
+
       if (pending) {
         clearPending();
         const fromSw = String(pending.fromSwVersion || "");
@@ -284,6 +332,7 @@
         recordHistory(diff, trig, latestTitle);
         writeLastSeen(curShort, curSw, curBuiltAt);
         renderVersionPill();
+        onVersionUiSync(vs);
         renderUpdateBanner();
         return true;
       }
@@ -293,6 +342,7 @@
         writeLastSeen(curShort, curSw, curBuiltAt);
         st.versionReconciled = true;
         renderVersionPill();
+        onVersionUiSync(vs);
         return false;
       }
 
@@ -304,6 +354,7 @@
           writeLastSeen(curShort, curSw, curBuiltAt);
           st.versionReconciled = true;
           renderVersionPill();
+          onVersionUiSync(vs);
           return false;
         }
         st.lastNotice = {
@@ -318,6 +369,7 @@
         recordHistory(diff, "auto_reload", latestTitle);
         writeLastSeen(curShort, curSw, curBuiltAt);
         renderVersionPill();
+        onVersionUiSync(vs);
         renderUpdateBanner();
         return true;
       }
@@ -327,6 +379,7 @@
       }
       st.versionReconciled = true;
       renderVersionPill();
+      onVersionUiSync(vs);
       return false;
     }
 
@@ -512,7 +565,7 @@
 
     function renderUi() {
       const manifest = getManifest();
-      const CL = getCL();
+      const vs = getDisplayVersionState();
       const info = OL.formatOfflineBadgeState({
         supported: st.supported,
         protocol: st.protocol,
@@ -522,8 +575,8 @@
         totalCount: st.totalCount,
         hasUpdate: st.hasUpdate,
         refreshing: st.refreshing,
-        version: st.version || (manifest && manifest.version) || "",
-        builtAt: st.builtAt || (manifest && manifest.builtAt) || "",
+        version: vs.buildDisplay || st.version || (manifest && manifest.version) || "",
+        builtAt: (vs.isRunningOlderThanRemote && st.builtAt) ? st.builtAt : (st.builtAt || (manifest && manifest.builtAt) || ""),
         error: st.error,
       });
       const installInfo = getInstallMode();
@@ -531,6 +584,7 @@
       const pendingCount = syncData && syncData.summary ? syncData.summary.totalCount : 0;
 
       renderVersionPill();
+      onVersionUiSync(vs);
 
       btn.className = "offline-pill " + info.tone;
       btn.title = pendingCount > 0 ? `${info.title} · 本机有 ${pendingCount} 项待同步（点击打开安全盘）` : info.title;
@@ -539,8 +593,8 @@
 
       if (updateBtn) {
         updateBtn.hidden = !info.showUpdateBtn;
-        if (st.waitingVersion && CL) {
-          updateBtn.textContent = `↻ 切换到 ${CL.formatVersionLabel(st.waitingVersion)}`;
+        if (vs.waitingLabel) {
+          updateBtn.textContent = `↻ 切换到 ${vs.waitingLabel}`;
         } else {
           updateBtn.textContent = "↻ 立即切换新版";
         }
@@ -555,17 +609,17 @@
       if (!st.panelOpen) return;
 
       const usageTxt = st.storageUsage != null ? ` · 约 ${OL.formatBytes(st.storageUsage)}` : "";
-      const curShort = getCurrentShortVersion();
-      const curLbl = CL ? CL.formatVersionLabel(curShort) : (curShort ? `v${curShort}` : "v—");
+      const curShort = vs.currentShort;
+      const curLbl = vs.currentLabel || "v—";
       const metaParts = [];
       if (curShort) {
-        const buildSuffix = st.version && st.version !== curShort
-          ? (st.version.startsWith(curShort + "+") ? `（+${st.version.slice(curShort.length + 1)}）` : `（${st.version}）`)
-          : "";
-        metaParts.push(`版本 ${U.esc(curLbl)}${U.esc(buildSuffix)}`);
+        metaParts.push(`版本 ${U.esc(curLbl)}${U.esc(vs.buildSuffix || "")}`);
       }
-      if (st.builtAt || (manifest && manifest.builtAt)) {
-        metaParts.push(`构建 ${U.esc(st.builtAt || manifest.builtAt)}`);
+      const builtAtShow = (vs.isRunningOlderThanRemote && st.builtAt)
+        ? st.builtAt
+        : ((manifest && manifest.builtAt) || st.builtAt || "");
+      if (builtAtShow) {
+        metaParts.push(`构建 ${U.esc(builtAtShow)}`);
       }
       if (st.cachedCount > 0) {
         metaParts.push(`已缓存 ${st.cachedCount}${st.totalCount ? "/" + st.totalCount : ""} 项${U.esc(usageTxt)}`);
@@ -580,8 +634,8 @@
         : `<span class="hint">${U.esc(installInfo.guide)}</span>`;
 
       const refreshDisabled = !st.supported || !st.online || st.refreshing;
-      const applyLabel = st.waitingVersion && CL
-        ? `↻ 立即切换到 ${CL.formatVersionLabel(st.waitingVersion)}`
+      const applyLabel = vs.waitingLabel
+        ? `↻ 立即切换到 ${vs.waitingLabel}`
         : "↻ 立即切换新版";
       panel.innerHTML = `<div class="offline-panel-head">
           <b>📡 离线状态与缓存</b>
@@ -605,19 +659,46 @@
       if (!waitingWorker) return "";
       try {
         const res = await sendSwMessage(waitingWorker, { type: "GET_STATUS" }, 3000);
-        if (res && res.version) {
-          st.waitingVersion = String(res.version);
-          if (res.lastSync) st.lastSync = res.lastSync;
+        if (res && (res.swScriptVersion || res.version)) {
+          st.waitingVersion = String(res.swScriptVersion || res.version);
           return st.waitingVersion;
         }
       } catch (_) {}
       return st.waitingVersion || "";
     }
 
+    function waitForSwInstalled(worker, timeoutMs) {
+      return new Promise(resolve => {
+        if (!worker) return resolve(null);
+        if (worker.state === "installed" || worker.state === "activated" || worker.state === "redundant") {
+          return resolve(worker.state);
+        }
+        let done = false;
+        const finish = state => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          try {
+            worker.removeEventListener("statechange", onChange);
+          } catch (_) {}
+          resolve(state);
+        };
+        const onChange = () => {
+          if (worker.state === "installed" || worker.state === "activated" || worker.state === "redundant") {
+            finish(worker.state);
+          }
+        };
+        const timer = setTimeout(() => finish(worker.state || "timeout"), timeoutMs || 15000);
+        worker.addEventListener("statechange", onChange);
+      });
+    }
+
     async function autoSyncStaleModulesIfNeeded() {
       const CL = getCL();
       const m = getManifest();
       if (!CL || !m || !m.version || !st.version || !st.online || st.refreshing || st.hasUpdate) return;
+      // 若新版 SW 正在安装或等待切换，交由 SW 切换流程处理，不与新 SW 竞争写入缓存
+      if (st.registration && (st.registration.installing || st.registration.waiting)) return;
       const remoteSemver = CL.normalizeVersionId(m.version);
       const swSemver = CL.normalizeVersionId(st.version);
       if (!remoteSemver || !swSemver || remoteSemver === swSemver) return;
@@ -630,15 +711,19 @@
         const res = await sendSwMessage(worker, { type: "REFRESH_CACHE", forceAll: false }, 20000);
         if (res && typeof res === "object") {
           st.version = res.version || st.version;
+          st.swScriptVersion = res.swScriptVersion || st.swScriptVersion;
+          st.cacheVersion = res.cacheVersion || st.cacheVersion;
           st.builtAt = res.builtAt || st.builtAt;
           st.cachedCount = Number(res.cachedCount || st.cachedCount);
           st.totalCount = Number(res.totalCount || st.totalCount);
           st.cacheReady = Boolean(res.ready || st.cachedCount > 0);
           if (res.lastSync) st.lastSync = res.lastSync;
           else if (res.summaryText) st.lastSync = res;
+          await refreshRemoteMeta().catch(() => null);
           if (Array.isArray(res.updatedDataRels) && res.updatedDataRels.length) {
             await onModulesUpdated(res.updatedDataRels).catch(() => {});
           }
+          reconcileVersionNotice();
           renderUi();
           onStateChange();
         }
@@ -646,6 +731,7 @@
     }
 
     async function pollWorkerStatus() {
+      if (st.switchingUpdate || st.reloading) return;
       if (!st.supported) {
         renderUi();
         return;
@@ -659,8 +745,11 @@
       }
       try {
         const res = await sendSwMessage(worker, { type: "GET_STATUS" }, 4000);
+        if (st.switchingUpdate || st.reloading) return;
         if (res && typeof res === "object") {
           st.version = res.version || st.version;
+          st.swScriptVersion = res.swScriptVersion || st.swScriptVersion || res.version || "";
+          st.cacheVersion = res.cacheVersion || st.cacheVersion;
           st.builtAt = res.builtAt || st.builtAt;
           st.cachedCount = Number(res.cachedCount || 0);
           st.totalCount = Number(res.totalCount || 0);
@@ -668,12 +757,14 @@
           if (res.lastSync) st.lastSync = res.lastSync;
           st.error = "";
         }
-        if (st.registration && st.registration.waiting) {
+        if (st.registration && st.registration.waiting && navigator.serviceWorker.controller) {
+          st.hasUpdate = true;
           await probeWaitingVersion(st.registration.waiting);
         }
       } catch (_) {
         // 首次安装中若 worker 尚在 installing，待激活后再次同步
       }
+      if (st.switchingUpdate || st.reloading) return;
       if (!st.versionReconciled) {
         reconcileVersionNotice();
       } else if (st.lastNotice && !st.lastNotice.cacheSync && st.lastSync) {
@@ -685,23 +776,27 @@
       autoSyncStaleModulesIfNeeded();
     }
 
-    function applyWaitingUpdate() {
+    function applyWaitingUpdate(triggerName) {
       const m = getManifest();
+      const vs = getDisplayVersionState();
+      const trig = typeof triggerName === "string" && triggerName ? triggerName : "apply_update";
+      st.switchingUpdate = true;
       writePending({
-        fromVersion: getCurrentShortVersion(),
-        fromSwVersion: st.version || "",
+        fromVersion: vs.pendingFromVersion || getCurrentShortVersion(),
+        fromSwVersion: vs.pendingFromSwVersion || st.swScriptVersion || st.version || "",
         fromBuiltAt: st.builtAt || (m && m.builtAt) || "",
-        trigger: "apply_update",
+        trigger: trig,
         at: new Date().toISOString(),
       });
       const reg = st.registration;
       if (reg && reg.waiting) {
-        const CL = getCL();
-        const targetLbl = st.waitingVersion && CL ? CL.formatVersionLabel(st.waitingVersion) : "新版本";
+        st.hasUpdate = true;
+        const targetLbl = vs.waitingLabel || "新版本";
         st.feedback = `正在切换到 ${targetLbl}（仅增量激活变更缓存，未变更本地文件直接保留）…`;
         renderUi();
         reg.waiting.postMessage({ type: "SKIP_WAITING" });
       } else {
+        st.reloading = true;
         location.reload();
       }
     }
@@ -710,8 +805,9 @@
       if (!st.online || st.refreshing) return;
       const CL = getCL();
       const beforeManifest = getManifest();
-      const beforeShort = getCurrentShortVersion();
-      const beforeSw = st.version || "";
+      const beforeVs = getDisplayVersionState();
+      const beforeShort = beforeVs.pendingFromVersion || getCurrentShortVersion();
+      const beforeSw = beforeVs.pendingFromSwVersion || st.version || "";
       st.refreshing = true;
       st.feedback = "";
       st.error = "";
@@ -720,11 +816,16 @@
       try {
         if (st.supported && st.registration && !forceAll) {
           await st.registration.update().catch(() => {});
+          // reg.update() 返回时新版 SW 可能仍在 installing，需等待其增量安装进入 waiting 后再无缝切换，
+          // 避免继续在旧 SW 上跑 REFRESH_CACHE 导致旧版 JS 与页脚版本号滞留
+          if (st.registration.installing) {
+            await waitForSwInstalled(st.registration.installing, 15000);
+          }
           if (st.registration.waiting) {
             st.hasUpdate = true;
             await probeWaitingVersion(st.registration.waiting);
             st.refreshing = false;
-            applyWaitingUpdate();
+            applyWaitingUpdate("manual_refresh");
             return;
           }
         }
@@ -736,6 +837,8 @@
           const res = await sendSwMessage(worker, { type: "REFRESH_CACHE", forceAll: Boolean(forceAll) }, 20000);
           swSyncRes = res;
           st.version = res.version || st.version;
+          st.swScriptVersion = res.swScriptVersion || st.swScriptVersion;
+          st.cacheVersion = res.cacheVersion || st.cacheVersion;
           st.builtAt = res.builtAt || st.builtAt;
           st.cachedCount = Number(res.cachedCount || st.cachedCount);
           st.totalCount = Number(res.totalCount || st.totalCount);
@@ -748,9 +851,8 @@
           await onModulesUpdated(swSyncRes.updatedDataRels).catch(() => {});
         }
         const afterM = (refreshed && refreshed.manifest) || getManifest() || beforeManifest;
-        const afterShort = CL
-          ? (CL.normalizeVersionId((afterM && afterM.version) || st.version || "") || getCurrentShortVersion())
-          : getCurrentShortVersion();
+        const afterVs = getDisplayVersionState();
+        const afterShort = afterVs.currentShort || getCurrentShortVersion();
         const afterSw = st.version || "";
         const afterBuiltAt = (afterM && afterM.builtAt) || st.builtAt || "";
         const entries = getChangelogEntries();
@@ -762,6 +864,20 @@
         const toRaw = useSw ? afterSw : (afterShort || afterSw);
         const diff = CL ? CL.computeVersionDiff(entries, fromRaw, toRaw) : null;
         if (diff) {
+          if (!forceAll && swSyncRes && swSyncRes.updatedStaticCount > 0 && diff.status === "updated") {
+            st.switchingUpdate = true;
+            st.reloading = true;
+            writePending({
+              fromVersion: beforeShort || "",
+              fromSwVersion: beforeSw || "",
+              fromBuiltAt: (beforeManifest && beforeManifest.builtAt) || "",
+              trigger: "manual_refresh",
+              at: new Date().toISOString(),
+            });
+            st.refreshing = false;
+            location.reload();
+            return;
+          }
           const histTitle = incSummary
             ? `${latestTitle ? latestTitle + " ｜ " : ""}${incSummary}`
             : latestTitle;
@@ -817,7 +933,7 @@
 
         const watchInstalling = w => {
           if (!w) return;
-          w.addEventListener("statechange", async () => {
+          const onState = async () => {
             if (w.state === "installed") {
               if (navigator.serviceWorker.controller) {
                 st.hasUpdate = true;
@@ -828,22 +944,28 @@
                 pollWorkerStatus();
               }
             } else if (w.state === "activated") {
-              pollWorkerStatus();
+              if (!st.switchingUpdate && !st.reloading) pollWorkerStatus();
             }
-          });
+          };
+          if (w.state === "installed" || w.state === "activated") {
+            onState();
+            return;
+          }
+          w.addEventListener("statechange", onState);
         };
 
         if (reg.installing) watchInstalling(reg.installing);
         reg.addEventListener("updatefound", () => watchInstalling(reg.installing));
 
         navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (st.hasUpdate && !st.reloading) {
+          if ((st.hasUpdate || st.switchingUpdate) && !st.reloading) {
             st.reloading = true;
             if (!readPending()) {
               const m = getManifest();
+              const vs = getDisplayVersionState();
               writePending({
-                fromVersion: getCurrentShortVersion(),
-                fromSwVersion: st.version || "",
+                fromVersion: vs.pendingFromVersion || getCurrentShortVersion(),
+                fromSwVersion: vs.pendingFromSwVersion || st.swScriptVersion || st.version || "",
                 fromBuiltAt: st.builtAt || (m && m.builtAt) || "",
                 trigger: "apply_update",
                 at: new Date().toISOString(),
@@ -865,7 +987,15 @@
 
         await navigator.serviceWorker.ready;
         if (st.online) {
-          reg.update().catch(() => {});
+          reg.update().then(() => {
+            if (reg.waiting && navigator.serviceWorker.controller && !st.hasUpdate) {
+              st.hasUpdate = true;
+              probeWaitingVersion(reg.waiting).then(() => {
+                renderUi();
+                onStateChange();
+              });
+            }
+          }).catch(() => {});
         }
         await pollWorkerStatus();
       } catch (err) {
@@ -895,7 +1025,7 @@
     });
 
     if (updateBtn) {
-      updateBtn.addEventListener("click", applyWaitingUpdate);
+      updateBtn.addEventListener("click", () => applyWaitingUpdate("apply_update"));
     }
 
     if (installHeaderBtn) {
@@ -1160,6 +1290,8 @@
         waitingVersion: st.waitingVersion,
         refreshing: st.refreshing,
         version: st.version,
+        swScriptVersion: st.swScriptVersion,
+        cacheVersion: st.cacheVersion,
         builtAt: st.builtAt,
         lastSync: st.lastSync,
         feedback: st.feedback,
@@ -1178,6 +1310,7 @@
       applyUpdate: applyWaitingUpdate,
       pollStatus: pollWorkerStatus,
       reconcileVersionNotice,
+      getDisplayVersionState,
       getStateSnapshot,
       getUpdateHistory: readHistory,
       getLastNotice: () => st.lastNotice,

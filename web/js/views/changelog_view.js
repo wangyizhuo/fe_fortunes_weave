@@ -26,10 +26,22 @@
       ? changelogData.entries
       : (Array.isArray(manifest.recentChangelog) ? manifest.recentChangelog : []);
 
-    const curVer = (changelogData && changelogData.currentVersion) || manifest.version || "local";
+    const vs = CL.resolveVersionDisplayState
+      ? CL.resolveVersionDisplayState({
+          manifestVersion: manifest.version || "",
+          changelogVersion: (changelogData && changelogData.currentVersion) || "",
+          swVersion: offlineState.version || "",
+          swScriptVersion: offlineState.swScriptVersion || "",
+          waitingVersion: offlineState.waitingVersion || "",
+          hasUpdate: Boolean(offlineState.hasUpdate),
+        })
+      : null;
+    const curVer = (vs && vs.currentShort) || manifest.version || (changelogData && changelogData.currentVersion) || "local";
     const curCommit = (changelogData && changelogData.currentCommit) || manifest.commit || "";
-    const swVer = offlineState.version || "";
-    const builtAt = (changelogData && changelogData.builtAt) || manifest.builtAt || "";
+    const swVer = (vs && vs.buildDisplay) || offlineState.version || "";
+    const builtAt = (vs && vs.isRunningOlderThanRemote && offlineState.builtAt)
+      ? offlineState.builtAt
+      : ((changelogData && changelogData.builtAt) || manifest.builtAt || offlineState.builtAt || "");
     const shotKey = (changelogData && changelogData.shotKey) || manifest.shotKey || "";
     const renown = changelogData && changelogData.renown != null ? changelogData.renown : null;
     const latestTitle = (changelogData && changelogData.latestTitle) || manifest.latestTitle || (rawEntries[0] && rawEntries[0].title) || "";
@@ -39,7 +51,7 @@
     const categories = CL.summarizeChangelogCategories(rawEntries);
     const filtered = CL.filterChangelogEntries(rawEntries, { category: curCat, query: curQ });
 
-    const verLabel = CL.formatVersionLabel(curVer);
+    const verLabel = (vs && vs.currentLabel) || CL.formatVersionLabel(curVer);
     const hasPendingUpdate = Boolean(offlineState.hasUpdate);
     const refreshing = Boolean(offlineState.refreshing);
     const canRefresh = offlineState.supported !== false && offlineState.online !== false && !refreshing;

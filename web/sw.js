@@ -8,9 +8,11 @@ try {
 }
 
 const OL = self.FE.offlineLogic;
-let ACTIVE_PREC = OL.buildPrecacheList(self.__FE_SW_MANIFEST__);
-const NAMES = OL.buildCacheNames(ACTIVE_PREC.version);
-let MEM_META = null;
+const SCRIPT_PREC = OL.buildPrecacheList(self.__FE_SW_MANIFEST__);
+let ACTIVE_PREC = SCRIPT_PREC;
+const NAMES = OL.buildCacheNames(SCRIPT_PREC.version);
+let HAS_MANUAL_REFRESH = false;
+let OWN_LAST_SYNC = null;
 
 function scopeUrlOf(relPath) {
   return new URL(relPath, self.registration.scope).href;
@@ -21,14 +23,12 @@ function metaEntryUrl() {
 }
 
 async function readCacheMeta() {
-  if (MEM_META) return MEM_META;
   try {
     const metaCache = await caches.open(NAMES.metaCache);
     const res = await metaCache.match(metaEntryUrl());
     if (res && res.ok) {
       const parsed = await res.json();
       if (parsed && typeof parsed === "object") {
-        MEM_META = parsed;
         return parsed;
       }
     }
@@ -37,7 +37,6 @@ async function readCacheMeta() {
 }
 
 async function writeCacheMeta(metaObj) {
-  MEM_META = metaObj;
   try {
     const metaCache = await caches.open(NAMES.metaCache);
     await metaCache.put(
@@ -76,7 +75,7 @@ async function migrateLegacyV1CachesIfNeeded(stCache, dtCache) {
   } catch (_) {}
 }
 
-async function cacheAssetList(cache, relPaths, fetchMode) {
+async function cacheAssetList(cache, relPaths, fetchMode, assetHashes) {
   const failed = [];
   const succeeded = [];
   if (!relPaths.length) return { cached: 0, succeeded, failed };
@@ -86,8 +85,10 @@ async function cacheAssetList(cache, relPaths, fetchMode) {
     while (cursor < relPaths.length) {
       const rel = relPaths[cursor++];
       const fullUrl = scopeUrlOf(rel);
+      const fileHash = assetHashes && assetHashes[rel] ? assetHashes[rel] : "";
+      const fetchUrl = OL.buildVersionedAssetUrl(fullUrl, fileHash);
       try {
-        const req = new Request(fullUrl, { cache: fetchMode || "reload" });
+        const req = new Request(fetchUrl, { cache: fetchMode || "no-store" });
         const res = await fetch(req);
         if (res && res.ok) {
           await cache.put(fullUrl, res.clone());
@@ -111,12 +112,14 @@ async function pruneAssetList(cache, relPaths) {
 
 async function fetchLatestPrecacheManifest() {
   try {
-    const res = await fetch(new Request(scopeUrlOf("./sw-assets.js"), { cache: "no-store" }));
+    const bustUrl = OL.buildVersionedAssetUrl(scopeUrlOf("./sw-assets.js"), String(Date.now()));
+    const res = await fetch(new Request(bustUrl, { cache: "no-store" }));
     if (res && res.ok) {
       const txt = await res.text();
       const parsed = OL.parseSwManifestScript(txt);
       if (parsed) {
         ACTIVE_PREC = OL.buildPrecacheList(parsed);
+        HAS_MANUAL_REFRESH = true;
         return ACTIVE_PREC;
       }
     }
@@ -157,8 +160,8 @@ async function syncCacheIncrementally(prec, opts) {
   });
 
   const [stRes, dtRes] = await Promise.all([
-    cacheAssetList(stCache, plan.fetchStatic, "reload"),
-    cacheAssetList(dtCache, plan.fetchData, "reload"),
+    cacheAssetList(stCache, plan.fetchStatic, "no-store", target.assetHashes),
+    cacheAssetList(dtCache, plan.fetchData, "no-store", target.assetHashes),
     pruneAssetList(stCache, plan.pruneStatic),
     pruneAssetList(dtCache, plan.pruneData),
   ]);
@@ -194,6 +197,7 @@ async function syncCacheIncrementally(prec, opts) {
     updatedDataRels: dtRes.succeeded,
     summaryText: plan.summaryText,
   };
+  OWN_LAST_SYNC = lastSync;
 
   await writeCacheMeta({
     version: target.version,
@@ -218,6 +222,21 @@ async function fetchWithTimeout(request, timeoutMs) {
     return await fetch(request, { signal: ctrl.signal });
   } finally {
     clearTimeout(timer);
+  }
+}
+
+function extractMetaVersionFromJson(obj) {
+  if (!obj || typeof obj !== "object") return "";
+  return String(obj.version || obj.currentVersion || "").trim();
+}
+
+async function readResponseMetaVersion(res) {
+  if (!res || !res.ok) return "";
+  try {
+    const parsed = await res.clone().json();
+    return extractMetaVersionFromJson(parsed);
+  } catch (_) {
+    return "";
   }
 }
 
@@ -270,7 +289,8 @@ async function handleDataJson(request) {
     const expectedHash = rel && ACTIVE_PREC.assetHashes ? ACTIVE_PREC.assetHashes[rel] : "";
     const verifiedHash = rel && meta && meta.assetHashes ? meta.assetHashes[rel] : "";
     if (!expectedHash || expectedHash !== verifiedHash) {
-      fetch(new Request(cacheKey, { cache: "no-cache" }))
+      const fetchUrl = OL.buildVersionedAssetUrl(cacheKey, expectedHash);
+      fetch(new Request(fetchUrl, { cache: "no-cache" }))
         .then(res => {
           if (res && res.ok) dataCache.put(cacheKey, res.clone()).catch(() => {});
         })
@@ -285,14 +305,34 @@ async function handleDataJson(request) {
       ? await fetchWithTimeout(new Request(cacheKey, { cache: fetchCacheMode }), isFreshMeta ? 2500 : 3500)
       : await fetch(new Request(cacheKey, { cache: fetchCacheMode }));
     if (netRes && netRes.ok) {
-      dataCache.put(cacheKey, netRes.clone()).catch(() => {});
-      if (isFreshMeta && cleanUrl.pathname.endsWith("manifest.json")) {
-        netRes.clone().json().then(m => {
-          if (m && m.version && ACTIVE_PREC && m.version !== ACTIVE_PREC.semver) {
-            fetchLatestPrecacheManifest().catch(() => {});
+      if (isFreshMeta) {
+        const netVer = await readResponseMetaVersion(netRes);
+        const cachedVer = cached ? await readResponseMetaVersion(cached) : "";
+        const swFloor = ACTIVE_PREC.semver || SCRIPT_PREC.semver || "";
+        let floorVer = swFloor;
+        if (cachedVer && (!floorVer || OL.isMetaVersionStale(floorVer, cachedVer))) {
+          floorVer = cachedVer;
+        }
+        // 拦截 GitHub Pages Fastly CDN (max-age=600) 边缘节点滞后返回旧版 manifest/changelog 导致版本号倒退！
+        if (floorVer && OL.isMetaVersionStale(netVer, floorVer)) {
+          const expectedHash = (rel && ACTIVE_PREC.assetHashes && ACTIVE_PREC.assetHashes[rel]) || String(Date.now());
+          const bustUrl = OL.buildVersionedAssetUrl(cacheKey, expectedHash);
+          try {
+            const retryRes = await fetchWithTimeout(new Request(bustUrl, { cache: "no-store" }), 3000);
+            if (retryRes && retryRes.ok) {
+              const retryVer = await readResponseMetaVersion(retryRes);
+              if (!OL.isMetaVersionStale(retryVer, floorVer)) {
+                dataCache.put(cacheKey, retryRes.clone()).catch(() => {});
+                return retryRes;
+              }
+            }
+          } catch (_) {}
+          if (cached && !OL.isMetaVersionStale(cachedVer, swFloor)) {
+            return cached;
           }
-        }).catch(() => {});
+        }
       }
+      dataCache.put(cacheKey, netRes.clone()).catch(() => {});
       return netRes;
     }
     if (cached) return cached;
@@ -356,20 +396,28 @@ async function collectStatus() {
   const totalCount = ACTIVE_PREC.staticAssets.length + ACTIVE_PREC.dataAssets.length;
   const hasAllData = dtKeys.length >= ACTIVE_PREC.dataAssets.length && ACTIVE_PREC.dataAssets.length > 0;
   const hasShell = stKeys.length >= Math.min(3, ACTIVE_PREC.staticAssets.length);
+  const reportedVersion = HAS_MANUAL_REFRESH ? ACTIVE_PREC.version : SCRIPT_PREC.version;
+  const reportedBuiltAt = HAS_MANUAL_REFRESH
+    ? (ACTIVE_PREC.builtAt || (meta && meta.builtAt) || SCRIPT_PREC.builtAt)
+    : (SCRIPT_PREC.builtAt || (meta && meta.builtAt) || "");
+  const effectiveLastSync = OWN_LAST_SYNC || (meta && meta.lastSync) || null;
   return {
-    version: (meta && meta.version) || ACTIVE_PREC.version,
-    builtAt: (meta && meta.builtAt) || ACTIVE_PREC.builtAt,
+    version: reportedVersion,
+    swScriptVersion: SCRIPT_PREC.version,
+    swSemver: SCRIPT_PREC.semver,
+    cacheVersion: (meta && meta.version) || ACTIVE_PREC.version,
+    builtAt: reportedBuiltAt,
     staticCached: stKeys.length,
     dataCached: dtKeys.length,
     cachedCount,
     totalCount,
     ready: hasAllData && hasShell,
-    lastSync: (meta && meta.lastSync) || null,
+    lastSync: effectiveLastSync,
   };
 }
 
 self.addEventListener("install", event => {
-  event.waitUntil(syncCacheIncrementally(ACTIVE_PREC, { forceAll: false }));
+  event.waitUntil(syncCacheIncrementally(SCRIPT_PREC, { forceAll: false }));
 });
 
 self.addEventListener("activate", event => {

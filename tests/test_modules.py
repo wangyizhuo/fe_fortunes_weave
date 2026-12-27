@@ -1289,7 +1289,7 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
                 f"v1.61.0 应在 planChanges 中反映迪托利希 Lv36 考侍道: {v161}",
             )
 
-        # 3) build_site.build_web(sync_meta=True)（对应 --web-only）必须同步更新 manifest.json / changelog.json 并写入 sw.js 版本头
+        # 3) build_site.build_web(sync_meta=True)（对应 --web-only）必须同步更新 manifest.json / changelog.json / bundle_data.js / page_data.json 并写入 sw.js 版本头
         with tempfile.TemporaryDirectory() as td:
             out_dir = Path(td)
             (out_dir / "data").mkdir(parents=True)
@@ -1297,13 +1297,26 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
                 json.dumps({"version": "1.0.0", "commit": "0000000", "modules": {}}, ensure_ascii=False),
                 encoding="utf-8",
             )
-            (out_dir / "data" / "route.json").write_text('{"ok":1}', encoding="utf-8")
+            for mod in ("affinity", "items", "explore", "classes", "skills", "route"):
+                (out_dir / "data" / f"{mod}.json").write_text('{"ok":1}', encoding="utf-8")
+            (out_dir / "data" / "bundle_data.js").write_text(
+                'window.FE_BUNDLE_DATA = {"manifest":{"version":"1.0.0"},"changelog":{"currentVersion":"1.0.0"}};\n',
+                encoding="utf-8",
+            )
+            (out_dir / "page_data.json").write_text(
+                json.dumps({"schemaVersion": 2, "manifest": {"version": "1.0.0"}}, ensure_ascii=False),
+                encoding="utf-8",
+            )
             build_site.build_web(out_dir, sync_meta=True)
             synced_manifest = json.loads((out_dir / "data" / "manifest.json").read_text(encoding="utf-8"))
             synced_chg = json.loads((out_dir / "data" / "changelog.json").read_text(encoding="utf-8"))
+            synced_bundle = (out_dir / "data" / "bundle_data.js").read_text(encoding="utf-8")
+            synced_page_data = json.loads((out_dir / "page_data.json").read_text(encoding="utf-8"))
             sw_js_first_line = (out_dir / "sw.js").read_text(encoding="utf-8").splitlines()[0]
             self.assertEqual(synced_manifest["version"], chg["currentVersion"])
             self.assertEqual(synced_chg["currentVersion"], chg["currentVersion"])
+            self.assertIn(f'"version":"{chg["currentVersion"]}"', synced_bundle, "bundle_data.js 必须随 --web-only 同步至最新版本号")
+            self.assertEqual(synced_page_data["manifest"]["version"], chg["currentVersion"], "page_data.json manifest 必须同步至最新版本号")
             self.assertTrue(
                 sw_js_first_line.startswith(f"/* FE-SW-VERSION: {chg['currentVersion']}+"),
                 f"out/sw.js 首行必须印刻最新 SemVer+hash 指纹以触发浏览器 SW 更新: {sw_js_first_line}",

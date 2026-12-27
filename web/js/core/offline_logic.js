@@ -176,9 +176,71 @@
     return out;
   }
 
+  const SEMVER_CORE_RE = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
+
+  function extractSemverCore(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    const m = SEMVER_CORE_RE.exec(s);
+    if (!m) return "";
+    const core = `${Number(m[1])}.${Number(m[2])}.${Number(m[3])}`;
+    return m[4] ? `${core}-${m[4]}` : core;
+  }
+
+  function compareSimpleSemver(a, b) {
+    const ma = SEMVER_CORE_RE.exec(String(a || "").trim());
+    const mb = SEMVER_CORE_RE.exec(String(b || "").trim());
+    if (!ma || !mb) return null;
+    for (let i = 1; i <= 3; i++) {
+      const na = Number(ma[i]);
+      const nb = Number(mb[i]);
+      if (na !== nb) return na < nb ? -1 : 1;
+    }
+    const pa = ma[4] || "";
+    const pb = mb[4] || "";
+    if (!pa && !pb) return 0;
+    if (!pa) return 1;
+    if (!pb) return -1;
+    return pa === pb ? 0 : (pa < pb ? -1 : 1);
+  }
+
+  /**
+   * 为增量同步拉取的资源 URL 附加 ?v=<sha256_12> 查询参数，穿透 GitHub Pages Fastly CDN 的 max-age=600 边缘缓存；
+   * 写入 Cache Storage 时仍使用干净无参 fullUrl 作为键，保持零重复缓存。
+   */
+  function buildVersionedAssetUrl(fullUrl, fileHash) {
+    const raw = String(fullUrl || "").trim();
+    const h = String(fileHash || "").trim();
+    if (!raw || !h) return raw;
+    try {
+      const u = new URL(raw);
+      u.hash = "";
+      u.searchParams.set("v", h);
+      return u.href;
+    } catch (_) {
+      const noHash = raw.split("#")[0];
+      const sep = noHash.includes("?") ? "&" : "?";
+      return `${noHash}${sep}v=${encodeURIComponent(h)}`;
+    }
+  }
+
+  /**
+   * 判定网络返回的 manifest/changelog 版本是否比本地已知基准版本（SW 脚本版本或已缓存版本）更旧，
+   * 用于拦截 CDN 边缘节点滞后导致的版本号倒退覆盖。
+   */
+  function isMetaVersionStale(netVersion, floorVersion) {
+    const floor = extractSemverCore(floorVersion);
+    if (!floor) return false;
+    const net = extractSemverCore(netVersion);
+    if (!net) return true;
+    const cmp = compareSimpleSemver(net, floor);
+    return cmp !== null && cmp < 0;
+  }
+
   function buildPrecacheList(swManifest) {
     const m = swManifest && typeof swManifest === "object" ? swManifest : {};
     const version = sanitizeVersion(m.version || "fallback");
+    const semver = extractSemverCore(m.semver) || extractSemverCore(m.version);
     const builtAt = String(m.builtAt || "");
     const staticAssets = dedupeAssets(
       Array.isArray(m.staticAssets) && m.staticAssets.length ? m.staticAssets : DEFAULT_STATIC_ASSETS
@@ -194,6 +256,7 @@
       : { ...DATA_MODULE_LABELS };
     return {
       version,
+      semver,
       builtAt,
       staticAssets,
       dataAssets,
@@ -531,6 +594,8 @@
     dataModuleIdOfRel,
     dataModuleLabelOfRel,
     classifyRequest,
+    buildVersionedAssetUrl,
+    isMetaVersionStale,
     buildPrecacheList,
     parseSwManifestScript,
     planIncrementalCacheSync,

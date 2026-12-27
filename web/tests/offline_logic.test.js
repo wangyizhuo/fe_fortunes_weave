@@ -301,3 +301,46 @@ test("detectInstallMode and mobileNavGroupOf handle Android/Chrome prompt, iOS S
   assert.equal(OL.mobileNavGroupOf("chars"), "codex");
 });
 
+test("buildPrecacheList preserves semver, buildVersionedAssetUrl busts CDN max-age caches, and isMetaVersionStale blocks stale downgrades", () => {
+  // 1) buildPrecacheList 必须保留显式 semver 或从 "1.66.0+hash" 自动剥离出 semver，供 SW 校验版本
+  const explicit = OL.buildPrecacheList({
+    version: "1.66.0+981c88bcda",
+    semver: "1.66.0",
+    builtAt: "2026-12-27 07:41 UTC",
+  });
+  assert.equal(explicit.semver, "1.66.0");
+
+  const derived = OL.buildPrecacheList({
+    version: "1.66.0+981c88bcda",
+    builtAt: "2026-12-27 07:41 UTC",
+  });
+  assert.equal(derived.semver, "1.66.0");
+
+  const fallback = OL.buildPrecacheList(null);
+  assert.equal(fallback.semver, "");
+
+  // 2) buildVersionedAssetUrl 为变更文件附加 ?v=<hash> 穿透 GitHub Pages Fastly CDN max-age=600
+  assert.equal(
+    OL.buildVersionedAssetUrl("https://wangyizhuo.github.io/fe_fortunes_weave/data/manifest.json", "abcd1234ef56"),
+    "https://wangyizhuo.github.io/fe_fortunes_weave/data/manifest.json?v=abcd1234ef56"
+  );
+  assert.equal(
+    OL.buildVersionedAssetUrl("https://wangyizhuo.github.io/fe_fortunes_weave/data/route.json?foo=1#frag", "998877665544"),
+    "https://wangyizhuo.github.io/fe_fortunes_weave/data/route.json?foo=1&v=998877665544"
+  );
+  assert.equal(
+    OL.buildVersionedAssetUrl("https://wangyizhuo.github.io/fe_fortunes_weave/data/route.json", ""),
+    "https://wangyizhuo.github.io/fe_fortunes_weave/data/route.json"
+  );
+
+  // 3) isMetaVersionStale 识别 CDN / 慢网返回的旧版 manifest/changelog 倒退，防止新版被旧版覆盖
+  assert.equal(OL.isMetaVersionStale("1.65.0", "1.66.0"), true);
+  assert.equal(OL.isMetaVersionStale("1.9.9", "1.10.0"), true);
+  assert.equal(OL.isMetaVersionStale("1.66.0", "1.66.0"), false);
+  assert.equal(OL.isMetaVersionStale("1.67.0", "1.66.0"), false);
+  assert.equal(OL.isMetaVersionStale("1.65.0", "1.66.0+981c88bcda"), true);
+  assert.equal(OL.isMetaVersionStale("1.66.0", ""), false);
+  assert.equal(OL.isMetaVersionStale("", "1.66.0"), true);
+});
+
+

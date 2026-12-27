@@ -402,7 +402,32 @@ def sync_version_metadata(out_dir: Path = DEFAULT_OUT) -> None:
         "entryCount": len(changelog.get("entries") or []),
         "latestVersion": cur_ver,
     }
-    _write_json_raw(manifest_path, manifest)
+    _, manifest_txt = _write_json_raw(manifest_path, manifest)
+
+    # 同步刷新 file:// 回退用 bundle_data.js 与兼容 page_data.json 中的 manifest/changelog 版本，避免本地文件模式停留在旧版
+    bundle_path = data_dir / "bundle_data.js"
+    if bundle_path.is_file() and all((data_dir / f"{m}.json").is_file() for m in ALL_DATA_MODULES):
+        parts = [
+            "window.FE_BUNDLE_DATA = {\"manifest\":",
+            manifest_txt,
+        ]
+        for m in ALL_DATA_MODULES:
+            parts.append(f",\"{m}\":")
+            parts.append((data_dir / f"{m}.json").read_text(encoding="utf-8"))
+        parts.append(",\"changelog\":")
+        parts.append(raw_changelog)
+        parts.append("};\n")
+        bundle_path.write_text("".join(parts), encoding="utf-8")
+
+    page_data_path = out_dir / "page_data.json"
+    if page_data_path.is_file():
+        try:
+            pd = json.loads(page_data_path.read_text(encoding="utf-8"))
+            if isinstance(pd, dict):
+                pd["manifest"] = manifest
+                _write_json(page_data_path, pd)
+        except Exception:
+            pass
 
 
 def _stamp_sw_script_version(out_dir: Path, sw_version: str, commit: str) -> None:

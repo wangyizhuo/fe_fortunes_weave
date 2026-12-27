@@ -152,3 +152,102 @@ test("collectDiffPlanChanges aggregates and prioritizes concrete replan & recomm
   assert.deepEqual(agg.items.map(x => x.char), ["迪托利希", "米迦艾拉", "法毕欧"]);
   assert.equal(agg.items[0].version, "1.61.0");
 });
+
+test("resolveVersionDisplayState prevents stale old version display and avoids premature/contradictory version during SW updates", () => {
+  // 1) 正常已同步至 v1.66.0
+  const ok = CL.resolveVersionDisplayState({
+    manifestVersion: "1.66.0",
+    changelogVersion: "1.66.0",
+    swVersion: "1.66.0+981c88bcda",
+    swScriptVersion: "1.66.0+981c88bcda",
+    hasUpdate: false,
+  });
+  assert.equal(ok.currentShort, "1.66.0");
+  assert.equal(ok.currentLabel, "v1.66.0");
+  assert.equal(ok.buildDisplay, "1.66.0+981c88bcda");
+  assert.equal(ok.buildSuffix, "（+981c88bcda）");
+  assert.equal(ok.hasPendingSwitch, false);
+  assert.equal(ok.isRunningOlderThanRemote, false);
+
+  // 2) 新版 SW 已激活 (1.66.0)，但 CDN / 超时返回了旧版 manifest (1.65.0) 与旧版 changelog (1.65.0)：绝不能倒退显示旧版 v1.65.0！
+  const staleMeta = CL.resolveVersionDisplayState({
+    manifestVersion: "1.65.0",
+    changelogVersion: "1.65.0",
+    swVersion: "1.66.0+981c88bcda",
+    swScriptVersion: "1.66.0+981c88bcda",
+    hasUpdate: false,
+  });
+  assert.equal(staleMeta.currentShort, "1.66.0");
+  assert.equal(staleMeta.currentLabel, "v1.66.0");
+  assert.equal(staleMeta.latestKnownShort, "1.66.0");
+
+  // 3) 仅内存中的 changelogData.currentVersion 陈旧 (1.65.0)，manifest 与 SW 已是 1.66.0：#changelog 必须显示 v1.66.0
+  const staleChg = CL.resolveVersionDisplayState({
+    manifestVersion: "1.66.0",
+    changelogVersion: "1.65.0",
+    swVersion: "1.66.0+981c88bcda",
+    swScriptVersion: "1.66.0+981c88bcda",
+    hasUpdate: false,
+  });
+  assert.equal(staleChg.currentShort, "1.66.0");
+  assert.equal(staleChg.currentLabel, "v1.66.0");
+
+  // 4) 旧版 SW (1.65.0+old) 仍在控场，新版 SW (1.66.0+new) 已安装处于 waiting，network-first manifest 已先拿到 1.66.0：
+  //    切换前应诚实展示当前运行版 v1.65.0（+old）+ 待切换新版 v1.66.0，且 pendingFromVersion 为 1.65.0（避免切完丢 diff）
+  const waiting = CL.resolveVersionDisplayState({
+    manifestVersion: "1.66.0",
+    changelogVersion: "1.66.0",
+    swVersion: "1.65.0+1111111111",
+    swScriptVersion: "1.65.0+1111111111",
+    waitingVersion: "1.66.0+2222222222",
+    hasUpdate: true,
+  });
+  assert.equal(waiting.currentShort, "1.65.0");
+  assert.equal(waiting.currentLabel, "v1.65.0");
+  assert.equal(waiting.waitingShort, "1.66.0");
+  assert.equal(waiting.waitingLabel, "v1.66.0");
+  assert.equal(waiting.buildSuffix, "（+1111111111）");
+  assert.equal(waiting.hasPendingSwitch, true);
+  assert.equal(waiting.pendingFromVersion, "1.65.0");
+  assert.equal(waiting.pendingFromSwVersion, "1.65.0+1111111111");
+  assert.equal(waiting.isRunningOlderThanRemote, true);
+
+  // 5) 重新打开页面瞬间：旧 SW (1.65.0+old) 控场，manifest 已返回 1.66.0，新 SW 尚未完成安装（hasUpdate 尚为 false）：
+  //    标记 isRunningOlderThanRemote=true，保持当前运行版 v1.65.0，防止提前覆写 lastSeen 为 1.66.0
+  const reopenRace = CL.resolveVersionDisplayState({
+    manifestVersion: "1.66.0",
+    changelogVersion: "1.66.0",
+    swVersion: "1.65.0+1111111111",
+    swScriptVersion: "1.65.0+1111111111",
+    hasUpdate: false,
+  });
+  assert.equal(reopenRace.currentShort, "1.65.0");
+  assert.equal(reopenRace.latestKnownShort, "1.66.0");
+  assert.equal(reopenRace.isRunningOlderThanRemote, true);
+  assert.equal(reopenRace.pendingFromVersion, "1.65.0");
+
+  // 6) 若旧 SW 已通过 REFRESH_CACHE 主动同步缓存到 1.66.0+2222222222（无 waiting SW）：
+  //    此时 swVersion (cacheVersion) 已升级到 1.66.0，不再是运行落后状态
+  const refreshedInPlace = CL.resolveVersionDisplayState({
+    manifestVersion: "1.66.0",
+    changelogVersion: "1.66.0",
+    swVersion: "1.66.0+2222222222",
+    swScriptVersion: "1.65.0+1111111111",
+    hasUpdate: false,
+  });
+  assert.equal(refreshedInPlace.currentShort, "1.66.0");
+  assert.equal(refreshedInPlace.isRunningOlderThanRemote, false);
+
+  // 7) 无 Service Worker 环境（file:// 或隐身禁用 SW）：取 manifest / changelog 中的最高 SemVer
+  const noSw = CL.resolveVersionDisplayState({
+    manifestVersion: "1.66.0",
+    changelogVersion: "1.65.0",
+    swVersion: "",
+    hasUpdate: false,
+  });
+  assert.equal(noSw.currentShort, "1.66.0");
+  assert.equal(noSw.buildDisplay, "v1.66.0");
+  assert.equal(noSw.buildSuffix, "");
+  assert.equal(noSw.isRunningOlderThanRemote, false);
+});
+

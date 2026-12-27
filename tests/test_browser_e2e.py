@@ -2343,6 +2343,264 @@ class TestBrowserE2E(unittest.TestCase):
         reset_page.close()
         reset_ctx.close()
 
+    def test_pwa_two_version_upgrade_displays_accurate_semver(self):
+        """TDD 端到端回归：真实两版本 (v1 -> v2) Service Worker 升级与 GitHub Pages CDN max-age=600 场景，
+        验证所有更新路径下全站版本号（#versionBtn / #foot / #offlinePanel / #changelog / #updateBanner）绝不显示更新前旧版本号。"""
+        import hashlib as _hashlib
+        import http.server as _http_server
+        import json as _json
+        import shutil as _shutil
+        import tempfile as _tempfile
+        import threading as _threading
+        import urllib.parse as _urlparse
+
+        def _make_version_dir(base_out: Path, dst: Path, semver: str, build_tag: str, shot_key: str, entries: list, js_marker: str, mtime_shift: int = 0):
+            _shutil.copytree(base_out, dst)
+            app_p = dst / "js" / "app.js"
+            app_p.write_text(f"window.__FE_TEST_BUILD__ = { _json.dumps(js_marker) };\n" + app_p.read_text(encoding="utf-8"), encoding="utf-8")
+
+            m_path = dst / "data" / "manifest.json"
+            c_path = dst / "data" / "changelog.json"
+            m = _json.loads(m_path.read_text(encoding="utf-8"))
+            c = _json.loads(c_path.read_text(encoding="utf-8"))
+            m["version"] = semver
+            m["shotKey"] = shot_key
+            m["builtAt"] = f"2026-12-27 08:00 UTC ({semver})"
+            m["latestTitle"] = entries[0]["title"]
+            m["recentChangelog"] = entries
+            c["currentVersion"] = semver
+            c["shotKey"] = shot_key
+            c["builtAt"] = m["builtAt"]
+            c["latestTitle"] = entries[0]["title"]
+            c["entries"] = entries
+            c_raw = _json.dumps(c, ensure_ascii=False, separators=(",", ":"))
+            c_path.write_text(c_raw, encoding="utf-8")
+            m["modules"]["changelog"]["hash"] = _hashlib.sha256(c_raw.encode("utf-8")).hexdigest()[:12]
+            m["modules"]["changelog"]["bytes"] = len(c_raw.encode("utf-8"))
+            m["modules"]["changelog"]["latestVersion"] = semver
+            m_raw = _json.dumps(m, ensure_ascii=False, separators=(",", ":"))
+            m_path.write_text(m_raw, encoding="utf-8")
+
+            swa_path = dst / "sw-assets.js"
+            swa_txt = swa_path.read_text(encoding="utf-8")
+            swa = _json.loads(swa_txt[swa_txt.index("{") : swa_txt.rindex("}") + 1])
+            sw_ver = f"{semver}+{build_tag}"
+            swa["version"] = sw_ver
+            swa["semver"] = semver
+            swa["builtAt"] = m["builtAt"]
+            for rel in [*swa["staticAssets"], *swa["dataAssets"]]:
+                if rel == "./":
+                    continue
+                fp = dst / rel[2:]
+                if fp.is_file():
+                    raw = fp.read_bytes()
+                    swa["assetHashes"][rel] = _hashlib.sha256(raw).hexdigest()[:12]
+                    swa["assetSizes"][rel] = len(raw)
+            if "./index.html" in swa["assetHashes"]:
+                swa["assetHashes"]["./"] = swa["assetHashes"]["./index.html"]
+                swa["assetSizes"]["./"] = swa["assetSizes"]["./index.html"]
+            swa_path.write_text(
+                "/* Auto-generated test sw-assets */\nself.__FE_SW_MANIFEST__ = "
+                + _json.dumps(swa, ensure_ascii=False)
+                + ";\n",
+                encoding="utf-8",
+            )
+            sw_path = dst / "sw.js"
+            sw_lines = sw_path.read_text(encoding="utf-8").splitlines()
+            if sw_lines and sw_lines[0].startswith("/* FE-SW-VERSION:"):
+                sw_lines = sw_lines[1:]
+            sw_path.write_text(f"/* FE-SW-VERSION: {sw_ver} | commit:{build_tag[:7]} */\n" + "\n".join(sw_lines) + "\n", encoding="utf-8")
+            if mtime_shift:
+                for p in dst.rglob("*"):
+                    if p.is_file():
+                        st_info = p.stat()
+                        os.utime(p, (st_info.st_atime + mtime_shift, st_info.st_mtime + mtime_shift))
+
+        v1_entries = [
+            {"version": "1.65.0", "commit": "3a17b66", "date": "2026-12-27", "category": "快照与进度", "title": "Release 1.65.0", "planChanges": [], "ruleChanges": [], "decisions": []},
+            {"version": "1.64.0", "commit": "98370d1", "date": "2026-12-26", "category": "图鉴与数据", "title": "Release 1.64.0", "planChanges": [], "ruleChanges": [], "decisions": []},
+        ]
+        v2_entries = [
+            {"version": "1.66.0", "commit": "ee4b4f3", "date": "2026-12-27", "category": "路线规划", "title": "Release 1.66.0 新版更新", "planChanges": [], "ruleChanges": [], "decisions": []},
+            *v1_entries,
+        ]
+
+        with _tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            v1_dir = td_path / "v1"
+            v2_dir = td_path / "v2"
+            # 刻意仅变更 js/app.js + manifest.json + changelog.json + sw-assets.js + sw.js（不改 route.json），
+            # 覆盖「非当前 Tab 数据模块更新 / 纯前端更新」场景！
+            _make_version_dir(OUT_DIR, v1_dir, "1.65.0", "1111111111", "shot_1227", v1_entries, "build-v165", mtime_shift=0)
+            _make_version_dir(OUT_DIR, v2_dir, "1.66.0", "2222222222", "shot_1227b", v2_entries, "build-v166", mtime_shift=60)
+
+            srv_state = {"dir": v1_dir, "stale_cdn_plain_meta": False}
+
+            class _VersionedPagesHandler(_http_server.SimpleHTTPRequestHandler):
+                def __init__(self, *args, **kwargs):
+                    super().__init__(*args, directory=str(srv_state["dir"]), **kwargs)
+
+                def translate_path(self, path):
+                    parsed = _urlparse.urlsplit(path)
+                    # 模拟 GitHub Pages Fastly CDN：无 ?v= 缓存穿透参数访问 manifest/changelog 时返回旧边缘缓存 v1.65.0，
+                    # 带 ?v= 参数时穿透至源站返回最新 v1.66.0
+                    if (
+                        srv_state["stale_cdn_plain_meta"]
+                        and parsed.path in ("/data/manifest.json", "/data/changelog.json")
+                        and "v=" not in parsed.query
+                    ):
+                        return str(v1_dir / parsed.path.lstrip("/"))
+                    return super().translate_path(path)
+
+                def end_headers(self):
+                    # 与真实 GitHub Pages 一致发送 Cache-Control: max-age=600
+                    self.send_header("Cache-Control", "max-age=600")
+                    super().end_headers()
+
+                def log_message(self, fmt, *args):
+                    return
+
+            srv = _http_server.ThreadingHTTPServer(("127.0.0.1", 0), _VersionedPagesHandler)
+            port = srv.server_address[1]
+            t = _threading.Thread(target=srv.serve_forever, daemon=True)
+            t.start()
+            base_url = f"http://127.0.0.1:{port}/"
+
+            def _read_all_version_surfaces(pg):
+                return pg.evaluate(
+                    """() => {
+                        const vb = document.getElementById('versionBtn');
+                        const ub = document.getElementById('offlineUpdateBtn');
+                        const ft = document.getElementById('foot');
+                        const bn = document.getElementById('updateBanner');
+                        const pm = document.querySelector('#offlinePanel .offline-panel-meta');
+                        const chgVer = document.querySelector('[data-chg-cur-ver]');
+                        return {
+                            buildMarker: window.__FE_TEST_BUILD__ || '',
+                            versionBtn: vb ? vb.textContent.trim() : '',
+                            updateBtnHidden: !ub || ub.hidden,
+                            updateBtn: ub && !ub.hidden ? ub.textContent.trim() : '',
+                            foot: ft ? ft.textContent.trim() : '',
+                            bannerHidden: !bn || bn.hidden,
+                            banner: bn && !bn.hidden ? bn.textContent.replace(/\\s+/g, ' ').trim() : '',
+                            panelMeta: pm ? pm.textContent.replace(/\\s+/g, ' ').trim() : '',
+                            chgCurVer: chgVer ? chgVer.textContent.trim() : '',
+                        };
+                    }"""
+                )
+
+            def _wait_sw_ready_and_controlled(pg):
+                pg.wait_for_function(
+                    """() => {
+                        const btn = document.getElementById('offlineBtn');
+                        return navigator.serviceWorker && navigator.serviceWorker.controller
+                            && btn && btn.textContent.includes('离线可用');
+                    }""",
+                    timeout=20000,
+                )
+
+            try:
+                # ===== 路径 1：停留在 v1.65.0 页面 -> 部署 v1.66.0（不改 route.json）-> 点击「↻ 立即更新离线缓存」 =====
+                ctx1 = self.browser.new_context(viewport={"width": 390, "height": 844}, service_workers="allow")
+                ctx1.route("**/*fonts.g*/*", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
+                p1 = ctx1.new_page()
+                p1.goto(base_url + "#next", wait_until="load", timeout=20000)
+                p1.wait_for_function("() => navigator.serviceWorker && navigator.serviceWorker.ready", timeout=15000)
+                p1.reload(wait_until="load")
+                _wait_sw_ready_and_controlled(p1)
+                init1 = _read_all_version_surfaces(p1)
+                self.assertEqual(init1["versionBtn"], "v1.65.0")
+                self.assertIn("版本 v1.65.0", init1["foot"])
+                self.assertEqual(init1["buildMarker"], "build-v165")
+
+                # 部署 v1.66.0 后点击「立即更新离线缓存」
+                srv_state["dir"] = v2_dir
+                p1.click("#offlineBtn")
+                p1.wait_for_selector("[data-offline-refresh]:not([disabled])")
+                p1.click("[data-offline-refresh]")
+                # 应自动等待新 SW 安装并切换激活至 v1.66.0（新 JS + 新版本全站一致），页脚与页面绝不停留在 v1.65.0
+                p1.wait_for_function(
+                    """() => window.__FE_TEST_BUILD__ === 'build-v166'
+                        && document.getElementById('versionBtn')?.textContent.trim() === 'v1.66.0'
+                        && document.getElementById('foot')?.textContent.includes('版本 v1.66.0')""",
+                    timeout=20000,
+                )
+                p1.wait_for_selector("#updateBanner:not([hidden])", timeout=10000)
+                after1 = _read_all_version_surfaces(p1)
+                self.assertEqual(after1["buildMarker"], "build-v166", "点击立即更新离线缓存后必须切到新版 JS 而非留在旧版")
+                self.assertEqual(after1["versionBtn"], "v1.66.0")
+                self.assertIn("版本 v1.66.0", after1["foot"], f"更新后页脚绝不能残留旧版本号 v1.65.0: {after1['foot']}")
+                self.assertNotIn("v1.65.0", after1["foot"])
+                self.assertIn("v1.65.0 → v1.66.0", after1["banner"], f"更新横幅必须展示准确区间 v1.65.0 → v1.66.0: {after1['banner']}")
+                self.assertIn("仅增量更新", after1["banner"], f"增量升级横幅缓存摘要应展示增量更新而非旧版首次缓存: {after1['banner']}")
+                p1.click("[data-upd-goto-changelog]")
+                p1.wait_for_selector("[data-chg-cur-ver]", timeout=10000)
+                chg1 = _read_all_version_surfaces(p1)
+                self.assertEqual(chg1["chgCurVer"], "v1.66.0", f"#changelog 当前版本绝不能停在旧版 v1.65.0: {chg1}")
+
+                # ===== 路径 2：已升到 v1.66.0 后，模拟 GitHub Pages Fastly CDN 对无参 manifest/changelog 返回旧版 v1.65.0 =====
+                srv_state["stale_cdn_plain_meta"] = True
+                p1.reload(wait_until="load")
+                _wait_sw_ready_and_controlled(p1)
+                p1.wait_for_selector("[data-chg-cur-ver]", timeout=10000)
+                p1.click("#offlineBtn")
+                p1.wait_for_selector("#offlinePanel .offline-panel-meta")
+                cdn_after = _read_all_version_surfaces(p1)
+                self.assertEqual(cdn_after["versionBtn"], "v1.66.0", f"CDN 滞后返回旧 manifest 时顶部徽章绝不能倒退回 v1.65.0: {cdn_after}")
+                self.assertIn("版本 v1.66.0", cdn_after["foot"], f"CDN 滞后时页脚绝不能倒退回 v1.65.0: {cdn_after}")
+                self.assertEqual(cdn_after["chgCurVer"], "v1.66.0", f"CDN 滞后时 #changelog 绝不能倒退回 v1.65.0: {cdn_after}")
+                self.assertIn("版本 v1.66.0", cdn_after["panelMeta"], f"CDN 滞后时离线面板绝不能倒退回 v1.65.0: {cdn_after}")
+                p1.close()
+                ctx1.close()
+
+                # ===== 路径 3：旧 SW (v1.65.0) 控场下，服务端升级到 v1.66.0 后重新打开页面 -> 点「↻ 切换到 v1.66.0」 =====
+                srv_state["stale_cdn_plain_meta"] = False
+                srv_state["dir"] = v1_dir
+                ctx2 = self.browser.new_context(viewport={"width": 390, "height": 844}, service_workers="allow")
+                ctx2.route("**/*fonts.g*/*", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
+                p2 = ctx2.new_page()
+                p2.goto(base_url + "#next", wait_until="load", timeout=20000)
+                p2.wait_for_function("() => navigator.serviceWorker && navigator.serviceWorker.ready", timeout=15000)
+                p2.reload(wait_until="load")
+                _wait_sw_ready_and_controlled(p2)
+                p2.close()
+
+                # 服务端升级至 v1.66.0 后重新打开新标签页（此时 v1.65.0 SW 仍在控场）
+                srv_state["dir"] = v2_dir
+                p3 = ctx2.new_page()
+                p3.goto(base_url + "#next", wait_until="load", timeout=20000)
+                p3.wait_for_selector("#offlineUpdateBtn:not([hidden])", timeout=15000)
+                before_switch = _read_all_version_surfaces(p3)
+                # 切换前还在跑 v1.65.0：徽章应诚实显示 v1.65.0 · 新版（绝不出现 v1.66.0 · 新版 + 切换到 v1.66.0 的矛盾），且不提前弹已更新横幅
+                self.assertEqual(before_switch["versionBtn"], "v1.65.0 · 新版", f"旧 SW 控场等待切换时徽章应显示当前运行版: {before_switch}")
+                self.assertIn("v1.66.0", before_switch["updateBtn"], f"切换按钮应明确指向目标新版 v1.66.0: {before_switch}")
+                self.assertTrue(before_switch["bannerHidden"], f"尚未切换新版前不应提前弹出已更新横幅: {before_switch}")
+
+                # 点击「↻ 切换到 v1.66.0」重载后：全站一致 v1.66.0，且横幅完整保留 v1.65.0 → v1.66.0 变化与增量缓存摘要
+                with p3.expect_navigation(wait_until="load", timeout=20000):
+                    p3.click("#offlineUpdateBtn")
+                _wait_sw_ready_and_controlled(p3)
+                p3.wait_for_selector("#updateBanner:not([hidden])", timeout=10000)
+                after_switch = _read_all_version_surfaces(p3)
+                self.assertEqual(after_switch["buildMarker"], "build-v166")
+                self.assertEqual(after_switch["versionBtn"], "v1.66.0")
+                self.assertIn("版本 v1.66.0", after_switch["foot"])
+                self.assertNotIn("v1.65.0", after_switch["foot"])
+                self.assertIn("v1.65.0 → v1.66.0", after_switch["banner"], f"切新版后横幅必须保留完整 diff 而非「当前已是最新版本」: {after_switch['banner']}")
+                self.assertIn("点击「立即切换新版」", after_switch["banner"], f"切新版后横幅触发来源应准确显示而非 MouseEvent 串味: {after_switch['banner']}")
+                self.assertIn("仅增量更新", after_switch["banner"], f"切新版后横幅缓存摘要必须为增量更新而非旧版首次缓存: {after_switch['banner']}")
+                hist_raw = p3.evaluate("() => localStorage.getItem('fe-fw-update-history') || ''")
+                self.assertNotIn("[object Object]", hist_raw, f"更新历史 trigger 不得序列化为 DOM 事件对象: {hist_raw}")
+                p3.click("[data-upd-goto-changelog]")
+                p3.wait_for_selector("[data-chg-cur-ver]", timeout=10000)
+                chg3 = _read_all_version_surfaces(p3)
+                self.assertEqual(chg3["chgCurVer"], "v1.66.0")
+                p3.close()
+                ctx2.close()
+            finally:
+                srv.shutdown()
+                srv.server_close()
+
     def test_web_mobile_and_app_sticky_headers_and_usability(self):
         """端到端回归测试：覆盖 Web 桌面/窄屏、手机端（390/360px）与 PWA/APP 独立离线模式下的吸顶表头与基础可用性。"""
         root_url = f"http://127.0.0.1:{self.port}/"
