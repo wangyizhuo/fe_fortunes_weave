@@ -88,15 +88,20 @@
     return `考试（到 ${n}${trainTxt}）`;
   }
 
+  function isClassOwnedAtStep(cls, idx, grp, ownedSet) {
+    if (ownedSet && ownedSet.size > 0) return ownedSet.has(cls);
+    return Boolean(grp && grp.owned && grp.owned[idx]);
+  }
+
   function eqName(row) {
     if (!row || (row.r && row.r.exam)) return row ? row.choice : "";
-    if (row.choice === row.s.cls && row.s.eq && row.s.eq.length > 1) {
+    if (!row.autoReoptimized && !row.userModified && row.choice === row.s.cls && row.s.eq && row.s.eq.length > 1) {
       return [row.s.cls, ...row.s.eq.filter(k => k !== row.s.cls)].join(" / ");
     }
     if (row.r && Array.isArray(row.r.classes) && row.r.classes.length > 1) {
       const ownedSet = new Set(row.ownedBefore || []);
       const eqOwned = row.r.classes.filter((k, i) =>
-        k === row.choice || ownedSet.has(k) || (row.r.owned && row.r.owned[i])
+        k === row.choice || isClassOwnedAtStep(k, i, row.r, ownedSet)
       );
       if (eqOwned.length > 1) {
         return [row.choice, ...eqOwned.filter(k => k !== row.choice)].join(" / ");
@@ -306,15 +311,116 @@
     return { ch, pass: ch == null ? null : s.roll < ch };
   }
 
+  /**
+   * 成长均衡调权纯函数（与 planner.py:_balanced_weights 同口径）：
+   * 核心权重（>=4）的几项里，某项裸值领先最低项超过 gap(3) 点时，
+   * 每多 1 点下调/上调 step/2(0.25)，夹紧到 [4, 5]；lockStr5 为 true 时力量权重锁定为 5。
+   */
+  function computeBalancedWeights(stats, baseWeights, lockStr5 = false, gap = 3, step = 0.5) {
+    const w = Array.isArray(baseWeights) ? baseWeights.map(x => Number(x) || 0) : [];
+    if (!Array.isArray(stats) || stats.length < w.length || !w.length) return w;
+    const core = [];
+    for (let i = 0; i < w.length; i++) {
+      if (w[i] >= 4) core.push(i);
+    }
+    if (core.length < 2) return w;
+    const lo = Math.min(...core.map(i => Number(stats[i]) || 0));
+    const hi = Math.max(...core.map(i => Number(stats[i]) || 0));
+    if (hi - lo <= gap) return w;
+    const mid = (lo + hi) / 2;
+    const out = [...w];
+    for (const i of core) {
+      if (i === 1 && lockStr5) {
+        out[i] = 5;
+        continue;
+      }
+      const d = (Number(stats[i]) || 0) - mid;
+      const adj = -Math.sign(d) * Math.max(0, Math.abs(d) - gap / 2) * (step / 2);
+      out[i] = Math.max(4, Math.min(5, out[i] + adj));
+    }
+    return out;
+  }
+
+  function _pickOptimalOwnedClass(c, s, stepOpts, haveSet, curStats, curStr, dynStr, stats = U.DEFAULT_STATS) {
+    const groups = Array.isArray(stepOpts) ? stepOpts : [];
+    const baseWt = Array.isArray(c && c.weights) ? c.weights.map(x => Number(x) || 0) : Array(stats.length).fill(0);
+    const effBaseWt = [...baseWt];
+    if (effBaseWt.length > 1 && dynStr && dynStr.weight != null) {
+      effBaseWt[1] = Number(dynStr.weight);
+    }
+    const balWt = computeBalancedWeights(curStats, effBaseWt, Boolean(dynStr && dynStr.locked));
+    const reqSet = new Set((c && c.required) || []);
+    const tieOrder = Array.isArray(c && c.tieOrder) ? c.tieOrder : [];
+    const clsTierRank = cn => {
+      const t = FALLBACK_CLASS_TIER[cn] || "";
+      return CLASS_TIER_ORDER[t] || 0;
+    };
+    const tieScore = cn => {
+      const tr = clsTierRank(cn);
+      const isReq = reqSet.has(cn) ? 1 : 0;
+      const idx = tieOrder.indexOf(cn);
+      const ord = idx >= 0 ? (tieOrder.length - idx) : 0;
+      const isOrig = (!s.exam && cn === s.cls) ? 1 : 0;
+      return tr * 1e-4 + isReq * 1e-6 + ord * 1e-8 + isOrig * 1e-10;
+    };
+
+    let bestCls = null;
+    let bestGrp = null;
+    let bestVal = -Infinity;
+    for (const g of groups) {
+      const ownedCands = (g.classes || []).filter(cn => haveSet.has(cn));
+      if (!ownedCands.length) continue;
+      const vec = U.statVec(g.gains, stats);
+      let sc = 0;
+      for (let i = 0; i < vec.length; i++) sc += vec[i] * (balWt[i] ?? 0);
+      const phys = (curStr != null && vec[1] > 0)
+        ? 3 * (Math.floor((curStr + vec[1]) / 5) - Math.floor(curStr / 5))
+        : 0;
+      let topCls = ownedCands[0];
+      let topTie = tieScore(topCls);
+      for (let k = 1; k < ownedCands.length; k++) {
+        const tv = tieScore(ownedCands[k]);
+        if (tv > topTie) {
+          topTie = tv;
+          topCls = ownedCands[k];
+        }
+      }
+      const val = sc + phys + topTie;
+      if (val > bestVal + 1e-12) {
+        bestVal = val;
+        bestCls = topCls;
+        bestGrp = g;
+      }
+    }
+    return bestCls ? { cls: bestCls, grp: bestGrp, val: bestVal } : null;
+  }
+
+  function _evalExamPass(c, s, exCls, prog) {
+    if (!exCls) return true;
+    const ch = ((prog && prog[U.keyOf(c, s)]) || {}).chance;
+    const routeEx = ((s.routes && s.routes.exams) || []).find(e => e.cls === exCls);
+    const pct = (s.exam && s.cls === exCls) ? s.pct : (routeEx ? routeEx.pct : null);
+    return ch != null ? s.roll < ch : (pct == null || s.roll < pct);
+  }
+
+  function _setsEqual(a, b) {
+    if (a.size !== b.size) return false;
+    for (const x of a) if (!b.has(x)) return false;
+    return true;
+  }
+
   function walk(c, prog, infoMap) {
     const ci = charInfo(c, infoMap);
     const out = [];
-    let lv = c.steps.length ? (c.steps[0].frm ?? c.planFrom) : ci.level;
-    for (const s of c.steps) {
+    const steps = Array.isArray(c.steps) ? c.steps : [];
+
+    // 1) 初步构建每步原始/手工选择，先判定已完成（done）掩码（过去已完成步绝不联动改写）
+    let lvInit = steps.length ? (steps[0].frm ?? c.planFrom) : ci.level;
+    for (const s of steps) {
       const choice = choiceOf(c, s, prog);
       const r = resultOf(s, choice);
-      out.push({ s, choice, r, frm: lv, to: r.exam ? null : lv + 1 });
-      if (!r.exam) lv++;
+      out.push({ s, choice, r, frm: lvInit, to: r.exam ? null : lvInit + 1 });
+      if (!r.exam) lvInit++;
     }
     let laterDone = false;
     for (let i = out.length - 1; i >= 0; i--) {
@@ -325,56 +431,171 @@
       row.auto = auto;
       row.done = p.done === undefined ? auto : p.done;
     }
+
+    // 2) 前向逐级推演：维护实时已有职业 have、原始基线 origHave、裸力 curStr、裸 9 维 curStats 与动态力权重，
+    //    当前面某步手工改考/取消考试导致后续已有职业或状态变化时，自动对后续未锁定规划步联动重算最优选择。
+    const planRows = out.filter(row => row.s && row.s.src === "plan");
+    const planIdxMap = new Map(planRows.map((row, idx) => [row, idx]));
+    const lookaheadEntries = [
+      ...planRows.map(row => row.s),
+      ...((Array.isArray(c.lookaheadOpts) ? c.lookaheadOpts : []).map(x => ({
+        opts: x.opts || [],
+        strWeight: (c.weights && c.weights[1]) ?? 0,
+      }))),
+    ];
+    const hasDynCfg = Boolean(c && (c.dynamicStrRule || c.lockStrWeight) && Array.isArray(c.weights) && c.weights.length > 1);
+    const rule = (c && c.dynamicStrRule) || DEFAULT_DYNAMIC_STR_WEIGHT_RULE;
+    const permLockStr = Boolean(c && c.lockStrWeight);
+    const forcedW = Number(rule.forcedWeight ?? 5);
+    const la = Math.max(0, Number(rule.lookaheadLevels ?? 5));
+
     const have = new Set(ci.owned);
+    const origHave = new Set(c.owned || ci.owned);
+    let lv = steps.length ? (steps[0].frm ?? c.planFrom) : ci.level;
+    let curStr = c && c.str0 != null ? Number(c.str0) : null;
+    let curStats = (c && c.hist && c.hist.now && Array.isArray(c.hist.now.raw))
+      ? [...c.hist.now.raw]
+      : (Array.isArray(c && c.stats) ? [...c.stats] : null);
+    let diverged = !_setsEqual(have, origHave);
+
     for (const row of out) {
       const s = row.s;
+      const origRec = recOf(s);
+      const pEntry = (prog && prog[U.keyOf(c, s)]) || {};
+      const hasUserChoice = pEntry.choice !== undefined && pEntry.choice !== null && pEntry.choice !== "";
+      row.userModified = hasUserChoice && pEntry.choice !== origRec;
+      row.autoReoptimized = false;
       row.ownedBefore = [...have];
+
+      // 2a) 计算本步动态力量权重与有效选项分（含永久锁力权重=5）
+      if (hasDynCfg && s && s.src === "plan") {
+        let dynStr = null;
+        if (curStr != null && c.dynamicStrRule) {
+          const pIdx = planIdxMap.get(row) ?? 0;
+          const modBase = Number(rule.modBase ?? 10);
+          const rem = ((Math.trunc(curStr) % modBase) + modBase) % modBase;
+          const rems = Array.isArray(rule.remainders) ? rule.remainders.map(Number) : [7, 8, 9];
+          const futGains = (rule.enabled !== false && rems.includes(rem))
+            ? predictNormalFutureStrGains(lookaheadEntries, pIdx, curStr, have, c.weights, la, c.tieOrder || [])
+            : [];
+          dynStr = computeDynamicStrWeight(c.weights[1], curStr, futGains, rule);
+        } else {
+          dynStr = {
+            weight: Number(c.weights[1]) || 0,
+            baseWeight: Number(c.weights[1]) || 0,
+            active: false,
+            locked: false,
+            remainder: null,
+            nextThreshold: null,
+            gainInWindow: null,
+            projectedStr: null,
+            lookaheadLevels: la,
+            note: "",
+          };
+        }
+        if (permLockStr && (!dynStr.locked || dynStr.weight !== forcedW)) {
+          dynStr = {
+            ...dynStr,
+            weight: forcedW,
+            active: true,
+            locked: true,
+            note: dynStr.note || `力量权重永久锁定为 ${forcedW}（不因均衡规则下调）`,
+          };
+        }
+        row.dynStr = dynStr;
+        const bakedW = s.strWeight != null ? Number(s.strWeight) : Number(c.weights[1]);
+        row.effOpts = rescoreOptsForStrWeight(s.opts, bakedW, dynStr.weight);
+      }
+
+      const stepOpts = row.effOpts || s.opts;
+      const sEff = stepOpts !== s.opts ? { ...s, opts: stepOpts } : s;
+
+      // 2b) 若前面某步已被用户手工改选（如提前考恶棍/弓箭手或取消原考试）或修改已有职业，且本步未完成且未被用户手工锁定，则联动重算
+      if (s && s.src === "plan" && !row.done && !hasUserChoice && diverged && Array.isArray(stepOpts) && stepOpts.length) {
+        if (s.exam) {
+          if (s.cls && have.has(s.cls)) {
+            // 原定要考的职业前面已经考过 → 自动转为用当前已有最优职业升级（杜绝重复考试）
+            const best = _pickOptimalOwnedClass(c, s, stepOpts, have, curStats, curStr, row.dynStr);
+            if (best) {
+              row.choice = best.cls;
+              row.r = resultOf(sEff, best.cls);
+              row.autoReoptimized = true;
+            }
+          } else if (!s.cls) {
+            // 原定纯跳过：若新拿到职业使本步最高分明显高于原已有最优且超过跳过线(>8)，自动转为升级
+            const bestNew = _pickOptimalOwnedClass(c, s, stepOpts, have, curStats, curStr, row.dynStr);
+            const bestOld = _pickOptimalOwnedClass(c, s, stepOpts, origHave, curStats, curStr, row.dynStr);
+            if (bestNew && bestNew.grp && bestNew.grp.score > 8 && (!bestOld || !bestOld.grp || bestNew.grp.score > bestOld.grp.score)) {
+              row.choice = bestNew.cls;
+              row.r = resultOf(sEff, bestNew.cls);
+              row.autoReoptimized = true;
+            }
+          }
+        } else {
+          // 原定升级步：按实时已有职业 have + 均衡权重 + 体格 + 破平局重新选最优已有职业
+          const best = _pickOptimalOwnedClass(c, s, stepOpts, have, curStats, curStr, row.dynStr);
+          if (best) {
+            const needReselect = !have.has(row.choice) || best.cls !== row.choice;
+            if (needReselect) {
+              const curGrp = have.has(row.choice) ? resultOf(sEff, row.choice) : null;
+              // 若原职业依然已有且与新最优完全同成长组且无新职业更优阶级，则保持原选择避免无谓抖动
+              const curOptVal = curGrp ? _pickOptimalOwnedClass(c, s, [curGrp], new Set([row.choice]), curStats, curStr, row.dynStr) : null;
+              if (!curOptVal || best.val > curOptVal.val + 1e-12) {
+                row.choice = best.cls;
+                row.r = resultOf(sEff, best.cls);
+                row.autoReoptimized = row.choice !== origRec;
+              }
+            }
+          }
+        }
+      }
+      if (!row.r.exam && row.effOpts && row.effOpts !== s.opts) {
+        row.r = resultOf(sEff, row.choice);
+      }
+
+      // 2c) 刷新本步等级、拥有职业、缺失/失败状态与 9 维推进
+      row.frm = lv;
+      row.to = row.r.exam ? null : lv + 1;
+      if (!row.r.exam) lv++;
+
       if (row.r.exam) {
         const exCls = row.r.examCls || "";
         if (exCls) {
-          const ch = ((prog && prog[U.keyOf(c, s)]) || {}).chance;
-          const routeEx = (s.routes && s.routes.exams || []).find(e => e.cls === exCls);
-          const pct = (s.exam && s.cls === exCls) ? s.pct : (routeEx ? routeEx.pct : null);
-          const pass = ch != null ? s.roll < ch : (pct == null || s.roll < pct);
+          const pass = _evalExamPass(c, s, exCls, prog);
           if (pass) have.add(exCls);
           row.fail = !pass;
         }
       } else if (!row.done && s.src === "plan" && !have.has(row.choice)) {
         row.missing = true;
       }
-    }
 
-    if (c && c.dynamicStrRule && c.str0 != null && Array.isArray(c.weights) && c.weights.length > 1) {
-      const planRows = out.filter(row => row.s && row.s.src === "plan");
-      const lookaheadEntries = [
-        ...planRows.map(row => row.s),
-        ...((Array.isArray(c.lookaheadOpts) ? c.lookaheadOpts : []).map(x => ({
-          opts: x.opts || [],
-          strWeight: c.weights[1],
-        }))),
-      ];
-      const rule = c.dynamicStrRule;
-      const la = Math.max(0, Number(rule.lookaheadLevels ?? 5));
-      let curStr = Number(c.str0);
-      for (let pIdx = 0; pIdx < planRows.length; pIdx++) {
-        const row = planRows[pIdx];
-        const s = row.s;
-        const ownedSet = new Set(row.ownedBefore || []);
-        const rem = ((Math.trunc(curStr) % Number(rule.modBase ?? 10)) + Number(rule.modBase ?? 10)) % Number(rule.modBase ?? 10);
-        const rems = Array.isArray(rule.remainders) ? rule.remainders.map(Number) : [7, 8, 9];
-        const futGains = (rule.enabled !== false && rems.includes(rem))
-          ? predictNormalFutureStrGains(lookaheadEntries, pIdx, curStr, ownedSet, c.weights, la, c.tieOrder || [])
-          : [];
-        const dynStr = computeDynamicStrWeight(c.weights[1], curStr, futGains, rule);
-        row.dynStr = dynStr;
-        const bakedW = s.strWeight != null ? Number(s.strWeight) : Number(c.weights[1]);
-        row.effOpts = rescoreOptsForStrWeight(s.opts, bakedW, dynStr.weight);
-        if (!row.r.exam && dynStr.weight !== bakedW) {
-          row.r = resultOf({ ...s, opts: row.effOpts }, row.choice);
-        }
+      if (s && s.exam && s.cls) {
+        const origPass = _evalExamPass(c, s, s.cls, {});
+        if (origPass) origHave.add(s.cls);
+      }
+
+      if (s && s.src === "plan") {
         if (!row.r.exam) {
-          curStr += _strGainFromNames(row.r.gains);
+          const gVec = U.statVec(row.r.gains, U.DEFAULT_STATS);
+          if (curStr != null) curStr += gVec[1];
+          if (curStats) {
+            for (let k = 0; k < Math.min(curStats.length, gVec.length); k++) {
+              curStats[k] += gVec[k];
+            }
+          }
+        } else if (s.exam && s.cls === (row.r.examCls || "") && Array.isArray(s.floor) && s.floor.length) {
+          const flVec = parseFloorVec(s.floor, U.DEFAULT_STATS);
+          if (curStr != null) curStr += flVec[1];
+          if (curStats) {
+            for (let k = 0; k < Math.min(curStats.length, flVec.length); k++) {
+              curStats[k] += flVec[k];
+            }
+          }
         }
+      }
+
+      if (row.userModified || row.autoReoptimized) {
+        diverged = true;
       }
     }
 
@@ -447,8 +668,9 @@
       for (const row of w.rows) {
         const s = row.s;
         if (s.src !== "plan" || s.exam || row.done || !s.opts || !s.opts.length) continue;
-        const own = s.opts.filter(g => g.owned.some(Boolean));
-        const rec = own.find(g => g.classes.includes(recOf(s)));
+        const ownedSet = new Set(row.ownedBefore || []);
+        const own = (row.effOpts || s.opts).filter(g => (g.classes || []).some((cn, i) => isClassOwnedAtStep(cn, i, g, ownedSet)));
+        const rec = own.find(g => g.classes.includes(row.choice));
         if (!rec) continue;
         const max = Math.max(...own.map(g => g.score));
         const alts = own.filter(g => g !== rec && (g.score === rec.score || (rec.score < max && g.score === max)));
@@ -810,7 +1032,7 @@
       eqRaw.push(...s.eq);
     } else if (targetRes && Array.isArray(targetRes.classes)) {
       targetRes.classes.forEach((k, i) => {
-        if (k === toCls || k === fromCls || ownedSet.has(k) || (targetRes.owned && targetRes.owned[i])) {
+        if (k === toCls || k === fromCls || isClassOwnedAtStep(k, i, targetRes, ownedSet)) {
           eqRaw.push(k);
         }
       });
@@ -1474,7 +1696,7 @@
       const dScore = (g.score ?? 0) - (baseG.score ?? 0);
       const dCnt = (g.cnt ?? 0) - (baseG.cnt ?? 0);
       if (!(dScore > 0 || (dScore === 0 && dCnt > 0))) continue;
-      const need = (g.classes || []).filter((x, i) => !(g.owned && g.owned[i]) && !ownedNow.has(x));
+      const need = (g.classes || []).filter((x, i) => !isClassOwnedAtStep(x, i, g, ownedNow));
       if (!need.length) continue;
       const df = diffOptionGains(g.gains, baseG.gains, stats);
       for (const nc of need) {
@@ -2173,10 +2395,10 @@
       const altGroups = groups.map(g => {
         const haveRaw = isRecord
           ? []
-          : g.classes.filter((x, i) => (g.owned && g.owned[i]) || ownedNow.has(x));
+          : g.classes.filter((x, i) => isClassOwnedAtStep(x, i, g, ownedNow));
         const needRaw = isRecord
           ? []
-          : g.classes.filter((x, i) => !(g.owned && g.owned[i]) && !ownedNow.has(x));
+          : g.classes.filter((x, i) => !isClassOwnedAtStep(x, i, g, ownedNow));
         const have = sortClassesByTier(haveRaw, classTierMap);
         const need = sortClassesByTier(needRaw, classTierMap);
         const sortedAll = sortClassesByTier(g.classes, classTierMap);
@@ -2536,8 +2758,8 @@
   }
 
   return {
-    charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, eqName,
-    examVerdict, walk, applyClassSwitchOnly, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
+    charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, isClassOwnedAtStep, eqName,
+    examVerdict, computeBalancedWeights, walk, applyClassSwitchOnly, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
     resolveRoutePick, summarizeRoutePicks, getChangedRoutePicks, formatRoutePicksExport,
     tierOrderOf, sortCharsByTier, groupCharsByTier, examSeedOpportunityCost, classifyClassSwitch, annotateRouteSwitches, summarizeNextActions, isImmediateActionRow, partitionNextActions, sortNextActionsByUrgency,
     summarizeOptionHighlights, diffOptionGains,

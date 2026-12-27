@@ -116,7 +116,7 @@ class TestAdvEarlyTiming(unittest.TestCase):
         self.assertEqual((mika.get("adv") or {}).get("lv"), 35)
         io = plan45._build_one("伊欧")
         self.assertEqual((io.get("adv") or {}).get("exam"), "铁甲骑兵")
-        self.assertEqual((io.get("adv") or {}).get("lv"), 35)
+        self.assertEqual((io.get("adv") or {}).get("lv"), 41)
 
         # 2) rng_cache 切片隔离：修改 advEarlyTimingRule 仅刷新 plan45 及配置了 requiredAdv 的角色（迪托利希），
         # 绝不击穿其余无 requiredAdv 角色（如法毕欧）的 Lv1→35 主规划缓存

@@ -131,6 +131,7 @@ def build_rules_meta(cfg: Any, tiers_data: dict[str, Any] | None = None) -> dict
         "tiers": {"P0": p0_list, "P1": p1_list, "P2": p2_list},
         "skipRule": cfg.skip_rule,
         "dynamicStrWeightRule": dict(cfg.dynamic_str_weight_rule),
+        "lockStrWeight": [n for n in cfg.order if n in cfg.lock_str_weight],
         "advEarlyTimingRule": dict(cfg.adv_early_timing_rule),
         "balanceRule": {
             "minWeight": 4,
@@ -526,6 +527,7 @@ def _build_owned_char_plan_uncached(
     c["tier"] = R.tier_of(name)
     c["str0"] = p.str_start
     c["dynamicStrRule"] = dict(R.DYNAMIC_STR_WEIGHT_RULE)
+    c["lockStrWeight"] = bool(getattr(p, "lock_str_weight", False))
     c["tieOrder"] = list(p.tiebreak)
     c["required"] = list(p.required)
 

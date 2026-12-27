@@ -243,6 +243,28 @@ class TestDynamicStrWeightPlannerIntegration(unittest.TestCase):
             self.assertEqual(up_by_lv[lv].str_weight, 5, f"杨界 Lv{lv} 力权重应为 5")
         self.assertEqual(up_by_lv[38].str_weight, 3)
 
+    def test_chiloica_permanent_str_weight_lock_and_zero_train_chariot_exam(self):
+        # 奇洛伊卡力量权重永久锁定为 5（无论当前裸力余几、是否领先速度/技巧，均不下调）
+        p = R.make_planner("奇洛伊卡")
+        self.assertTrue(p.lock_str_weight)
+        info = p.dynamic_str_weight_info(0, 20, 20)  # 余 0，常规不触发，但永久锁仍返回 5 且 locked=True
+        self.assertEqual(info["weight"], 5)
+        self.assertTrue(info["locked"])
+        w_bal, _ = p.balanced_weights([40, 30, 8, 20, 20, 12, 8, 12, 7], w_str_override=info["weight"], lock_str_5=info["locked"])
+        self.assertEqual(w_bal[1], 5.0)
+
+        # 两阶段规划在 S8 (roll 3.81% < 0训 32%) 考战车兵按 0 训计费，选 S6 弓箭手 + S8 战车兵（优于 恶棍+弓箭手）
+        p_gf, tier = prepare_goal_first_planner("奇洛伊卡")
+        self.assertEqual(tier, "P1")
+        from modules.route.two_stage_planner import plan_two_stage
+        ts = plan_two_stage(p_gf, tier=tier)
+        self.assertEqual(ts.best.breakdown.train_ranks, 0)
+        ex_steps = [(st + 1, cls) for st, cls in sorted(ts.best.exam_at.items())]
+        self.assertEqual(ex_steps, [(6, "弓箭手"), (8, "战车兵")])
+        # 同样验证：伊欧已从 P0 调回 P2
+        self.assertEqual(R.tier_of("伊欧"), "P2")
+
 
 if __name__ == "__main__":
     unittest.main()
+

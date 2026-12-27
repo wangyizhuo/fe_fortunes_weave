@@ -71,8 +71,8 @@ class TestAffinityModule(unittest.TestCase):
         self.assertEqual(d["supportSnapshot"]["date"], "2026-12-14")
         by_name = {x["name"]: x for x in d["roster"]}
         self.assertGreaterEqual(len(by_name), 40)
-        # 迪线已满足友好度（待招）角色（2026-12-22 穆与班迪兹均已入队）
-        for met_name in ("杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉", "盖茨", "佩佩"):
+        # 迪线已满足友好度（待招）角色（2026-12-27 班迪兹/穆/莱桑达均已入队）
+        for met_name in ("杰斯塔", "奥琳琵娅", "索绯雅", "乌修拉", "盖茨", "佩佩"):
             self.assertIn(met_name, by_name)
             self.assertTrue(by_name[met_name]["dietAffinityMet"], f"{met_name} 应标记为迪线友好度已满足")
             self.assertEqual(by_name[met_name]["statusKey"], "met")
@@ -80,6 +80,8 @@ class TestAffinityModule(unittest.TestCase):
         self.assertEqual(by_name["班迪兹"]["currentSupport"], 2)
         self.assertEqual(by_name["穆"]["statusKey"], "recruited")
         self.assertEqual(by_name["穆"]["currentSupport"], 3)
+        self.assertEqual(by_name["莱桑达"]["statusKey"], "recruited")
+        self.assertEqual(by_name["莱桑达"]["currentSupport"], 3)
         self.assertEqual(by_name["盖茨"]["currentSupport"], 3)
         self.assertEqual(by_name["佩佩"]["currentSupport"], 3)
         # 迪线待刷友好度角色（沙兰/巴卡尼亚 Lv1，丹提/易尼奥尼未满；希蒙与绯亚娜迪线已跳过改单线）
@@ -220,7 +222,7 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(d["schemaVersion"], 3)
         self.assertEqual(d["defaultMountSelection"]["owner"], "伊欧")
         self.assertEqual(d["defaultMountSelection"]["mountName"], "罗西南")
-        self.assertEqual(d["defaultMountSelection"]["bondLevel"], 4)
+        self.assertEqual(d["defaultMountSelection"]["bondLevel"], 5)
         self.assertEqual(d["tierOrder"], ["基础", "初级", "中级", "上级", "最上级", "神将"])
         self.assertEqual(d["summary"]["classCount"], 60)
         self.assertEqual(d["summary"]["tierCounts"]["初级"], 5)
@@ -247,43 +249,35 @@ class TestClassesModule(unittest.TestCase):
         from modules.route.choice_builder import build_route_proposals
         props = build_route_proposals()
         self.assertEqual(len(props), 11)
-        # 严格按 当前主角 -> P -> 综合强度(SS~D) -> 名字(拼音) 排序，新入队 哥莱亚斯/诺克裘拉 归入 P1(A)
+        # 严格按 当前主角 -> P -> 综合强度(SS~D) -> 名字(拼音) 排序；伊欧已回落 P2
         self.assertEqual(
             [p["name"] for p in props],
-            ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "伊欧", "法毕欧", "哥莱亚斯", "诺克裘拉", "奇洛伊卡", "杨界", "努蒂奴", "乌尔坦德"],
+            ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "法毕欧", "哥莱亚斯", "诺克裘拉", "奇洛伊卡", "杨界", "努蒂奴", "乌尔坦德", "伊欧"],
         )
         by_name = {p["name"]: p for p in props}
-        self.assertEqual(by_name["伊欧"]["tier"], "P0")
+        self.assertEqual(by_name["伊欧"]["tier"], "P2")
         self.assertEqual(by_name["伊欧"]["strengthTier"], "B")
         self.assertEqual(by_name["迪托利希"]["strengthTier"], "S")
         self.assertEqual(by_name["哥莱亚斯"]["tier"], "P1")
         self.assertEqual(by_name["诺克裘拉"]["tier"], "P1")
-        # 其余 8 人新旧完全一致；伊欧已拍板确认 Lv25 考战车兵 + Lv27 考恶棍 + 跳过 1 次；诺克裘拉已拍板确认 Lv22 考弓箭手；奇洛伊卡已拍板确认 Lv20 考弓箭手 + 跳过 1 次
+        # 其余 9 人新旧完全一致（含伊欧 P2 与奇洛伊卡双考弓箭手+战车兵）；诺克裘拉已拍板确认 Lv22 考弓箭手；米迦艾拉已确认 new_best
         for p in props:
-            if p["name"] == "伊欧":
-                self.assertEqual(p["status"], "confirmed_default")
-                self.assertEqual(p["defaultPick"], "old_baseline")
-                io_opts = {o["id"]: o for o in p["options"]}
-                self.assertEqual(io_opts["old_baseline"]["title"], "Lv25 考战车兵 + Lv27 考恶棍 + 跳过 1 次")
-                self.assertEqual(io_opts["new_best"]["title"], "Lv25 考恶棍 + Lv28 考战车兵 + 跳过 1 次")
-            elif p["name"] == "诺克裘拉":
+            if p["name"] == "诺克裘拉":
                 self.assertEqual(p["status"], "confirmed_default")
                 self.assertEqual(p["defaultPick"], "old_baseline")
                 noc_opts = {o["id"]: o for o in p["options"]}
                 self.assertEqual(noc_opts["old_baseline"]["title"], "Lv22 考弓箭手")
-                self.assertEqual(noc_opts["new_best"]["title"], "Lv30 考猎兵")
-            elif p["name"] == "奇洛伊卡":
-                self.assertEqual(p["status"], "confirmed_default")
-                self.assertEqual(p["defaultPick"], "old_baseline")
-                ch_opts = {o["id"]: o for o in p["options"]}
-                self.assertEqual(ch_opts["old_baseline"]["title"], "Lv20 考弓箭手 + 跳过 1 次")
-                self.assertEqual(ch_opts["new_best"]["title"], "Lv25 考弓箭手")
+            elif p["name"] == "米迦艾拉":
+                self.assertIn(p["status"], ("identical", "confirmed_default"))
+                self.assertEqual(p["defaultPick"], "new_best")
             else:
                 self.assertEqual(p["status"], "identical", f"{p['name']} 应已新旧一致")
                 self.assertEqual(p["defaultPick"], "new_best", f"{p['name']} 应默认确认 new_best")
         self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "Lv36 考侍道")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv30 考重装步兵 + 跳过 2 次")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
+        self.assertEqual(by_name["奇洛伊卡"]["options"][0]["title"], "Lv25 考弓箭手 + Lv26 考战车兵")
+        self.assertEqual(by_name["伊欧"]["options"][0]["title"], "Lv25 考战车兵 + Lv27 考恶棍")
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["法毕欧"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["乌尔坦德"]["options"][0]["title"], "不考新职业")
@@ -312,7 +306,7 @@ class TestSkillsModule(unittest.TestCase):
         d = build_skills_data()
         self.assertGreater(d["summary"]["skillCount"], 500)
         self.assertEqual(d["summary"]["charCount"], 63)
-        self.assertEqual(d["summary"]["recruitedCount"], 13)
+        self.assertEqual(d["summary"]["recruitedCount"], 14)
         by_name = {s["name"]: s for s in d["skills"]}
         self.assertEqual(by_name["传送"]["rating"], "S")
         self.assertEqual(by_name["体格+"]["rating"], "S")
@@ -357,7 +351,7 @@ class TestSkillsModule(unittest.TestCase):
         self.assertEqual(c_by_name["救世主"]["strengthTier"], "SS")
         self.assertEqual(c_by_name["蕾达"]["strengthTier"], "SS")
         self.assertEqual(c_by_name["伊欧"]["strengthTier"], "B")
-        self.assertEqual(c_by_name["伊欧"]["dietrichPriority"], "P0")
+        self.assertEqual(c_by_name["伊欧"]["dietrichPriority"], "P2")
         # 露露蒂雅（Ludia）须含完整马术 D~S+（5 项）与飞行术 D~S+（5 项），且接入 fireemblem.top 迪线名声 9 与入队装备
         ludia = c_by_name["露露蒂雅"]
         self.assertEqual(
@@ -591,7 +585,7 @@ class TestExploreModule(unittest.TestCase):
             _re.search(r"神道之门\s*[→\->传]+\s*(卡拉|芙托娜|柯雷尔|茱拉|史米尔诺斯|欧若拉)", json.dumps(cp, ensure_ascii=False)),
             "第 1 部迪线仅开放马兹神道之门，禁止误写其他神殿神道之门传送",
         )
-        self.assertEqual(d.get("shotKey"), "shot_1227b", "explore.json 应透传当前 shotKey 供前端首屏检测快照推进")
+        self.assertEqual(d.get("shotKey"), "shot_1227c", "explore.json 应透传当前 shotKey 供前端首屏检测快照推进")
         self.assertRegex(str(d.get("exploreSnapshotKey") or ""), r"^2026-12-27:[0-9a-f]{10}$", "explore.json 应生成确定性 exploreSnapshotKey")
         nodes_by_id = {n["id"]: n for n in cp["mapNodes"]}
         self.assertTrue(nodes_by_id["ch9_dione"]["defaultDone"], "已完成的迪欧涅堡垒应标 defaultDone=True")
@@ -722,7 +716,7 @@ class TestGrowthAuditModule(unittest.TestCase):
         self.assertFalse(by_name["迪托利希"]["fourRoutes"]["canFuse"])
         self.assertEqual(by_name["迪托利希"]["past"]["recorded"]["levels"], 29)
         self.assertEqual(by_name["乌尔坦德"]["join"]["baseLevel"], 15)
-        self.assertEqual(by_name["乌尔坦德"]["past"]["recorded"]["levels"], 5)
+        self.assertEqual(by_name["乌尔坦德"]["past"]["recorded"]["levels"], 6)
         self.assertEqual(by_name["诺克裘拉"]["join"]["mode"], "auto_leveled")
         self.assertEqual(by_name["伊欧"]["mount"]["name"], "罗西南")
         self.assertFalse(by_name["乌尔坦德"]["magicProfile"]["hasRemoteHeal"])
@@ -731,7 +725,7 @@ class TestGrowthAuditModule(unittest.TestCase):
         self.assertTrue(by_name["杨界"]["magicProfile"]["hasPhysic"])
         self.assertAlmostEqual(
             by_name["艾丝梅拉尔达"]["past"]["total"]["totalDiff"] + by_name["艾丝梅拉尔达"]["future"]["totalDiff"],
-            30.0,
+            28.2,
             places=1,
         )
 
@@ -1118,16 +1112,16 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         super_by_cls = {sp["cls"]: sp for sp in io_fa["superPreview"]}
         self.assertIn("英勇骑士", super_by_cls)
         self.assertTrue(super_by_cls["英勇骑士"]["isRoleIdeal"])
-        self.assertEqual(io_fa["baselines"]["noExam"]["total"], 175)
+        self.assertEqual(io_fa["baselines"]["noExam"]["total"], 176)
         cand_by_cls = {c["cls"]: c for c in io_fa["candidates"]}
         self.assertEqual(cand_by_cls["卫士"]["bestExam"]["examLv"], 35)
-        self.assertEqual(cand_by_cls["卫士"]["bestExam"]["total"], 167)
-        self.assertEqual(cand_by_cls["卫士"]["pureGrowthExam"]["examLv"], 39)
-        self.assertEqual(cand_by_cls["卫士"]["pureGrowthExam"]["total"], 170)
+        self.assertEqual(cand_by_cls["卫士"]["bestExam"]["total"], 168)
+        self.assertEqual(cand_by_cls["卫士"]["pureGrowthExam"]["examLv"], 41)
+        self.assertEqual(cand_by_cls["卫士"]["pureGrowthExam"]["total"], 171)
         self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["examLv"], 35)
         self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["total"], 167)
-        self.assertEqual(cand_by_cls["荣光骑士"]["pureGrowthExam"]["examLv"], 39)
-        self.assertEqual(cand_by_cls["荣光骑士"]["pureGrowthExam"]["total"], 170)
+        self.assertEqual(cand_by_cls["荣光骑士"]["pureGrowthExam"]["examLv"], 41)
+        self.assertEqual(cand_by_cls["荣光骑士"]["pureGrowthExam"]["total"], 171)
 
         # 2) 全站版本更新日志（SemVer 2.0.0：changelog.json + manifest.json + sw-assets.js）数据契约
         import re as _re

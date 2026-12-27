@@ -238,13 +238,14 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('button[data-aff-rf="met"]')
         page.wait_for_timeout(20)
         met_txt = page.inner_text("#view")
-        for met_name in ("杰斯塔", "奥琳琵娅", "莱桑达", "索绯雅", "乌修拉", "盖茨", "佩佩"):
+        for met_name in ("杰斯塔", "奥琳琵娅", "索绯雅", "乌修拉", "盖茨", "佩佩"):
             self.assertIn(met_name, met_txt)
         page.click('button[data-aff-rf="recruited"]')
         page.wait_for_timeout(20)
         rec_txt = page.inner_text("#view")
         self.assertIn("班迪兹", rec_txt)
         self.assertIn("穆", rec_txt)
+        self.assertIn("莱桑达", rec_txt)
         page.click('button[data-aff-rf="todo"]')
         page.wait_for_timeout(20)
         todo_txt = page.inner_text("#view")
@@ -686,15 +687,15 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertNotIn("minStats", cls_txt)
         self.assertIn("罗西南", cls_txt)
         self.assertIn("战车兵 ×2 双倍坐骑奖励", cls_txt)
-        self.assertIn("坐骑×2 +50%", page.inner_text('tr[data-cls-name="战车兵"]'))
+        self.assertIn("坐骑×2 +60%", page.inner_text('tr[data-cls-name="战车兵"]'))
         self.assertIn("0+5", page.inner_text('tr[data-cls-name="铁甲骑兵"]'))
-        # 切换为「不计坐骑」验证战车兵加成归零，再切回罗西南亲密 4
+        # 切换为「不计坐骑」验证战车兵加成归零，再切回罗西南亲密 5
         page.select_option('select[data-cls-mount]', "")
         page.wait_for_timeout(20)
         self.assertNotIn("坐骑×2", page.inner_text('tr[data-cls-name="战车兵"]'))
         page.select_option('select[data-cls-mount]', "RID_ロシナン")
         page.wait_for_timeout(20)
-        self.assertIn("坐骑×2 +50%", page.inner_text('tr[data-cls-name="战车兵"]'))
+        self.assertIn("坐骑×2 +60%", page.inner_text('tr[data-cls-name="战车兵"]'))
         for t in ("基础", "初级", "中级", "上级", "最上级", "神将"):
             self.assertIn(t, cls_txt)
         cls_hdrs = page.evaluate("""() => [...document.querySelectorAll('table.cls-tbl thead th')].map(th => th.textContent.trim())""")
@@ -873,17 +874,18 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('#domains a[data-domain="chars"]')
         page.wait_for_selector("#charSearch")
         ch_txt = page.inner_text("#view")
-        self.assertIn("迪线已招（13）", ch_txt)
+        self.assertIn("迪线已招（14）", ch_txt)
         self.assertIn("迪线可招（46）", ch_txt)
         self.assertIn("凯伊线（", ch_txt)
         self.assertIn("赛奥朵拉线（", ch_txt)
         self.assertIn("蕾达线（", ch_txt)
-        self.assertIn("全强度（13）", ch_txt)
+        self.assertIn("全强度（14）", ch_txt)
         self.assertIn("S（3）", ch_txt)
         self.assertTrue(page.locator('button[data-ch-tier="SS"]').is_disabled(), "0 人档位按钮应 disabled")
         self.assertIn("迪托利希", ch_txt)
         self.assertIn("班迪兹", ch_txt)
         self.assertIn("穆", ch_txt)
+        self.assertIn("莱桑达", ch_txt)
         self.assertIn("个人成长率（%）", ch_txt)
         self.assertIn("各线招募（凯/迪/赛/蕾）", ch_txt)
         self.assertGreater(page.locator("table.ch-list-tbl").count(), 0)
@@ -1036,24 +1038,24 @@ class TestBrowserE2E(unittest.TestCase):
         next_names = [r["name"] for r in next_rows]
         self.assertEqual(
             next_names,
-            ["努蒂奴", "奇洛伊卡", "杨界", "乌尔坦德", "诺克裘拉", "哥莱亚斯", "伊欧", "艾丝梅拉尔达", "法毕欧", "迪托利希", "米迦艾拉"],
+            ["努蒂奴", "奇洛伊卡", "乌尔坦德", "哥莱亚斯", "伊欧", "杨界", "诺克裘拉", "艾丝梅拉尔达", "法毕欧", "米迦艾拉", "迪托利希"],
             f"#next 应按距下次必须行动等级升序 → 当前等级升序排列，实际: {next_rows}",
         )
         nut_row = next(r for r in next_rows if r["name"] == "努蒂奴")
         self.assertEqual(nut_row["levelsToAction"], 0, "努蒂奴 Lv18 飞鸵兵→重装步兵 属当级必须换职，距下次必须行动应为 0")
         self.assertEqual(nut_row["group"], "immediate", "必须换职应把努蒂奴归入必须立刻停下组")
         chilo_row = next(r for r in next_rows if r["name"] == "奇洛伊卡")
-        self.assertEqual(chilo_row["levelsToAction"], 0, "shot_1227b 奇洛伊卡已升 Lv20 猎兵，当级须立刻考中级弓箭手，距下次必须行动应为 0")
-        self.assertEqual(chilo_row["group"], "immediate", "立刻考试应把奇洛伊卡归入必须立刻停下组")
+        self.assertEqual(chilo_row["levelsToAction"], 0, "shot_1227c 奇洛伊卡 Lv20 猎兵当级须切平民拿力，距下次必须行动应为 0")
+        self.assertEqual(chilo_row["group"], "immediate", "必须换职应把奇洛伊卡归入必须立刻停下组")
         yokai_row = next(r for r in next_rows if r["name"] == "杨界")
-        self.assertEqual(yokai_row["levelsToAction"], 0, "shot_1227b 杨界已升 Lv26 牧师，当级须立刻切重装步兵，距下次必须行动应为 0")
+        self.assertEqual(yokai_row["levelsToAction"], 0, "shot_1227c 杨界 Lv26 牧师当级须切重装步兵，距下次必须行动应为 0")
         self.assertEqual(yokai_row["group"], "immediate", "必须换职应把杨界归入必须立刻停下组")
         ut_row = next(r for r in next_rows if r["name"] == "乌尔坦德")
-        self.assertEqual(ut_row["levelsToAction"], 1, "shot_1227b 乌尔坦德已切回诅咒师，先升 1 级到 Lv21 再切牧师")
-        self.assertEqual(ut_row["group"], "direct")
+        self.assertEqual(ut_row["levelsToAction"], 0, "shot_1227c 乌尔坦德已升 Lv21 诅咒师，当级须切牧师")
+        self.assertEqual(ut_row["group"], "immediate")
         io_row = next(r for r in next_rows if r["name"] == "伊欧")
-        self.assertEqual(io_row["levelsToAction"], 1, "伊欧 Lv24 轻骑兵应先升 1 级到 Lv25 再考战车兵（防 h3- 历史错位回归）")
-        self.assertEqual(io_row["group"], "direct")
+        self.assertEqual(io_row["levelsToAction"], 0, "shot_1227c 伊欧已升 Lv25 轻骑兵，当级须立刻考战车兵")
+        self.assertEqual(io_row["group"], "immediate")
         # 验证单调性：距下次行动升序，相同时当前等级升序
         for a, b in zip(next_rows, next_rows[1:]):
             da = a["levelsToAction"] if a["levelsToAction"] is not None else 10**9
@@ -1061,13 +1063,13 @@ class TestBrowserE2E(unittest.TestCase):
             self.assertLessEqual(da, db, f"距下次行动未升序: {a} vs {b}")
             if da == db:
                 self.assertLessEqual(a["curLv"], b["curLv"], f"同行动距离下当前等级未升序: {a} vs {b}")
-        self.assertEqual(next(r["tier"] for r in next_rows if r["name"] == "伊欧"), "P0")
+        self.assertEqual(next(r["tier"] for r in next_rows if r["name"] == "伊欧"), "P2")
         self.assertEqual(next(r["tier"] for r in next_rows if r["name"] == "哥莱亚斯"), "P1")
         self.assertEqual(next(r["tier"] for r in next_rows if r["name"] == "诺克裘拉"), "P1")
         # 验证下方角色卡片顺序与总览表一致
         card_names = page.evaluate("""() => [...document.querySelectorAll('#view .grid article.card h3')].map(h => h.textContent.trim().replace(/^★\\s*/, "").split(/\\s+/)[0])""")
         self.assertEqual(card_names, next_names, "下方角色卡片顺序应与总览表一致")
-        # 验证「立刻要做」列在升级步骤均展示升级数值（shot_1227b 奇洛伊卡 Lv20 当级为考试，其余 10 人当级为升级均应展示）
+        # 验证「立刻要做」列在升级步骤均展示升级数值（shot_1227c 伊欧 Lv25 当级考战车兵，其余 10 人当级为升级均应展示）
         next_gains = page.evaluate("""() => {
             const out = {};
             document.querySelectorAll('#sec-next-overview tr[data-next-row]').forEach(tr => {
@@ -1077,15 +1079,12 @@ class TestBrowserE2E(unittest.TestCase):
             return out;
         }""")
         self.assertIn("米迦艾拉", next_gains, "米迦艾拉应在「立刻要做」展示升级数值")
-        self.assertIn("HP 力 技 防 魔防", next_gains["米迦艾拉"])
-        self.assertIn("伊欧", next_gains, "可直接升级的伊欧应在「立刻要做」展示升级数值")
-        self.assertIn("HP 力 速 技 魔防 幸 魅", next_gains["伊欧"])
+        self.assertIn("奇洛伊卡", next_gains, "奇洛伊卡 Lv20 当级升级应展示升级数值")
         self.assertIn("哥莱亚斯", next_gains)
         self.assertIn("诺克裘拉", next_gains)
-        self.assertEqual(len(next_gains), 10, f"shot_1227b 除奇洛伊卡当级考试外，其余 10 位当级为升级均应展示升级数值，实际: {next_gains}")
-        # 验证 #next 总览表与卡片高亮 <20% 低转职乱数（shot_1227b 哥莱亚斯已消耗 Lv22→23 9.78%，当级余 伊欧 15.2% / 米迦艾拉 10.7% 共 2 人）
-        self.assertGreaterEqual(page.locator('#sec-next-overview [data-low-exam-roll="1"]').count(), 2, "#next 总览表应高亮当级转职乱数 <20% 的角色")
-        self.assertGreaterEqual(page.locator('#view .grid li.is-low-roll').count(), 3, "#next 下方步骤卡片应高亮 <20% 低转职乱数步骤")
+        self.assertEqual(len(next_gains), 10, f"shot_1227c 除伊欧当级考试外，其余 10 位当级为升级均应展示升级数值，实际: {next_gains}")
+        # 验证 #next 总览表与卡片高亮 <20% 低转职乱数
+        self.assertGreaterEqual(page.locator('#view .grid li.is-low-roll').count(), 2, "#next 下方步骤卡片应高亮 <20% 低转职乱数步骤")
         # 回归守卫 1：验证路线规划职业阶级色标图例、升级与考试职业均着区分色，且每个阶级徽章及可选徽章满足 WCAG AA >= 4.5:1 对比度
         tier_audit = page.evaluate("""() => {
             const parseRgb = s => {
@@ -1226,7 +1225,7 @@ class TestBrowserE2E(unittest.TestCase):
         yk_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="杨界"]').split())
         self.assertIn("必须换职 牧师 → 重装步兵", yk_tr_txt, "shot_1227 杨界 Lv26 牧师→重装步兵 应明确标注必须换职")
         ut_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="乌尔坦德"]').split())
-        self.assertIn("直升 Lv20→21", ut_tr_txt, "shot_1227 乌尔坦德已切回诅咒师，应直接显示直升 Lv20→21")
+        self.assertIn("必须换职 诅咒师 → 牧师", ut_tr_txt, "shot_1227c 乌尔坦德已升 Lv21 诅咒师，应提示必须换职 诅咒师 → 牧师")
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
         rm_meta = self.route_data["rulesMeta"]
         inv_map = rm_meta["examPassInventory"]
@@ -1370,7 +1369,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('button[data-au-cls="io"][data-au-val="战车兵"]')
         page.wait_for_timeout(20)
         io_au_txt = page.inner_text("#audit-io")
-        self.assertIn("含 罗西南 亲密4 ×2", io_au_txt)
+        self.assertIn("含 罗西南 亲密5 ×2", io_au_txt)
         # 筛选「止损预警」-> 精准命中诺克裘拉，再重置回全部 11 人
         page.click('button[data-au-filter="warn"]')
         page.wait_for_timeout(20)
@@ -1406,13 +1405,46 @@ class TestBrowserE2E(unittest.TestCase):
         }""")
         self.assertEqual(io_w_after, io_w_before, f"点击伊欧考试行展开后 table.plan-matrix 不得重排: {io_w_after} vs {io_w_before}")
 
-        # 验证 #plan 关键信息列：当当前选项未全包其他选项时显式列出权重≥4 取舍（如奇洛伊卡 Lv22→23 / Lv28→29），全包时不误显
+        # 验证 #plan 关键信息列：当当前选项未全包其他选项时显式列出权重≥4 取舍（奇洛伊卡 Lv20/Lv23），全包时不误显
         page.click('#who button[data-who="chiloica"]')
         page.wait_for_timeout(20)
         chilo_hw = page.evaluate("""() => [...document.querySelectorAll('#sec-steps-chiloica [data-hw-tradeoff="1"]')].map(el => el.textContent.trim())""")
-        self.assertEqual(len(chilo_hw), 3, f"奇洛伊卡应有 3 步在关键信息列出权重≥4 取舍，实际: {chilo_hw}")
-        self.assertTrue(any("弓箭手/猎兵(+技 −力" in t and "重装步兵/斗拳手(+技" in t for t in chilo_hw), f"奇洛伊卡 Lv22→23 应列出已有/未考权≥4取舍: {chilo_hw}")
-        self.assertTrue(any("斗士(+力 −技" in t and "战车兵(+力" in t for t in chilo_hw), f"奇洛伊卡 Lv28→29 应列出已有斗士与未考战车兵权≥4取舍: {chilo_hw}")
+        self.assertEqual(len(chilo_hw), 2, f"奇洛伊卡应有 2 步在关键信息列出权重≥4 取舍，实际: {chilo_hw}")
+        self.assertTrue(any("猎兵/斗士(+技 −力" in t for t in chilo_hw), f"奇洛伊卡 Lv20 应列出已有权≥4取舍: {chilo_hw}")
+        self.assertTrue(any("猎兵(+技 −力" in t and "重装步兵/斗拳手(+技" in t for t in chilo_hw), f"奇洛伊卡 Lv23 应列出已有/未考权≥4取舍: {chilo_hw}")
+
+        # 端到端回归：在奇洛伊卡 Lv20（第 1 步）手动选择「考试（到 恶棍）」并确认后，
+        # 后续所有步立刻将「恶棍」标为「已有」而非「要先考试」，且自动联动重算后续最优升级（含 ⚡ 联动重算徽章）；撤销后完全复原
+        ch_step1_tog = page.locator('#sec-steps-chiloica tbody.step-grp[data-key="1"] [data-step-toggle]')
+        ch_step1_tog.click()
+        page.wait_for_timeout(20)
+        page.locator('#sec-steps-chiloica tbody.step-grp[data-key="1"] input[name="fo-chiloica-1"][value="exam:恶棍"]').check()
+        page.wait_for_timeout(20)
+        page.locator('#sec-steps-chiloica tbody.step-grp[data-key="1"] .mx-exam-apply-bar button[data-apply]').click()
+        page.wait_for_timeout(40)
+        self.assertGreater(
+            page.locator('#sec-steps-chiloica [data-auto-reopt="1"]').count(),
+            0,
+            "在奇洛伊卡第 1 步考恶棍后，后续步应自动联动重算并展示 ⚡ 联动重算徽章",
+        )
+        # 展开第 3 步（原 Lv22→23 猎兵，现联动重算为中级 恶棍），确认「恶棍」出现在已有行而不是「要先考试」行
+        page.locator('#sec-steps-chiloica tbody.step-grp[data-key="3"] [data-step-toggle]').click()
+        page.wait_for_timeout(20)
+        step3_check = page.evaluate("""() => {
+          const tb = document.querySelector('#sec-steps-chiloica tbody.step-grp[data-key="3"]');
+          const mainCls = tb.querySelector('tr.step-main td.c-cls').textContent.trim();
+          const ownedTxt = [...tb.querySelectorAll('tr.step-sub-owned')].map(tr => tr.textContent).join(' ');
+          const needTxt = [...tb.querySelectorAll('tr.step-sub-need')].map(tr => tr.textContent).join(' ');
+          return { mainCls, ownedHasRogue: ownedTxt.includes('恶棍'), needHasRogue: needTxt.includes('恶棍') };
+        }""")
+        self.assertIn("恶棍", step3_check["mainCls"], f"第 3 步应联动重算采用已考到的恶棍: {step3_check}")
+        self.assertTrue(step3_check["ownedHasRogue"], f"后续步展开后恶棍应在已有行: {step3_check}")
+        self.assertFalse(step3_check["needHasRogue"], f"后续步展开后恶棍绝不应再出现在要先考试行: {step3_check}")
+        # 撤销第 1 步修改，确认完全复原
+        page.locator('#sec-steps-chiloica tbody.step-grp[data-key="1"] [data-reset-step]').first.click()
+        page.locator('#sec-steps-chiloica tbody.step-grp[data-key="1"] [data-confirm-ok]').first.click()
+        page.wait_for_timeout(40)
+        self.assertEqual(page.locator('#sec-steps-chiloica [data-auto-reopt="1"]').count(), 0, "恢复第 1 步后联动重算徽章应清空")
 
         # 聚焦迪托利希：验证 9 维属性逐级矩阵表格、终点 Lv37（含 Lv36 考试 侍道）、表头滚屏吸顶、已有/要先考试独立分行与阶级排序
         page.click('#who button[data-who="dietrich"]')
@@ -2303,7 +2335,7 @@ class TestBrowserE2E(unittest.TestCase):
         reset_page = self._goto_safe(reset_ctx, reset_page, f"{self.base_url}#chapter")
         reset_page.wait_for_selector("#sec-chapter-text")
         cleared_after_chp = reset_page.evaluate("""() => JSON.parse(localStorage.getItem('route-state2') || '{}')""")
-        self.assertEqual(cleared_after_chp.get("progShotKey"), "shot_1227b", "首屏直开 #chapter 应即时推进 progShotKey 至 shot_1227b")
+        self.assertEqual(cleared_after_chp.get("progShotKey"), "shot_1227c", "首屏直开 #chapter 应即时推进 progShotKey 至 shot_1227c")
         self.assertRegex(str(cleared_after_chp.get("exploreShotKey") or ""), r"^2026-12-27:[0-9a-f]{10}$")
         self.assertEqual(cleared_after_chp.get("prog"), {}, "旧快照本地升级进度 prog 应自动清空")
         self.assertEqual(cleared_after_chp.get("info"), {}, "旧快照本地角色覆写 info 应自动清空")
@@ -2316,7 +2348,7 @@ class TestBrowserE2E(unittest.TestCase):
         reset_page.click("#offlineBtn")
         reset_page.wait_for_selector('#offlinePanel [data-snapshot-reset-notice="1"]')
         notice_txt = reset_page.inner_text('#offlinePanel [data-snapshot-reset-notice="1"]')
-        self.assertIn("shot_1222 → shot_1227b", notice_txt)
+        self.assertIn("shot_1222 → shot_1227c", notice_txt)
         self.assertIn("已自动清空", notice_txt)
         reset_page.click("[data-offline-close]")
 

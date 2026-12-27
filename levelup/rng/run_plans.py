@@ -91,6 +91,7 @@ NO_SKIP_SEEDS = CFG.no_skip_seeds
 EQUAL_SEEDS = CFG.equal_seeds
 ADV_CLASSES = CFG.adv_classes
 DYNAMIC_STR_WEIGHT_RULE = CFG.dynamic_str_weight_rule
+LOCK_STR_WEIGHT = CFG.lock_str_weight
 ADV_EARLY_TIMING_RULE = CFG.adv_early_timing_rule
 
 with open(os.path.join(HERE, "fw_characters.json"), encoding="utf-8") as _f:
@@ -420,6 +421,7 @@ def active_required_adv(name: str, target_level: int | None) -> list[str]:
 def make_planner(name, target=None, *, include_part1_adv_pool: bool = False):
     seed, level = current_state(name)
     p = _mk(name, seed, level, target)
+    p.lock_str_weight = name in LOCK_STR_WEIGHT
     p.confident = set(CONFIDENT.get(name, []))
     p.require_mid = not any(_TIER_RANK_OF(c) >= 2 for c in OWNED[name])
     p.equal_seeds = EQUAL_SEEDS

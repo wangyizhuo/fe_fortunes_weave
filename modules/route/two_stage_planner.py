@@ -28,7 +28,7 @@ RNG_DIR = ROOT / "levelup" / "rng"
 if str(RNG_DIR) not in sys.path:
     sys.path.insert(0, str(RNG_DIR))
 
-from planner import Planner, _TIER, _TIER_RANK  # noqa: E402
+from planner import Planner, _TIER, _TIER_RANK, exam_rate  # noqa: E402
 from .objective import (  # noqa: E402
     ClassMarginalGain,
     DEFAULT_TIER_POLICIES,
@@ -64,6 +64,7 @@ class TwoStageResult:
 def prepare_goal_first_planner(name: str, target: int | None = None) -> tuple[Planner, str]:
     """构建纯以终为始的 Planner 实例（无全局副作用）：
     - 全档位允许训练（所有技能缺口均折算进 exam_train_ranks，由 TierPolicy.train_pts_per_rank 权衡）
+    - 同时保留未训练前的真实技能缺口 _untrained_exam_req，让低判定值种子（如 3.81% vs 0 训 32%）按 0 训计费
     - 不人工锁定单颗种子（清空 no_skip_seeds）
     """
     import run_plans as rp  # noqa: E402
@@ -72,6 +73,15 @@ def prepare_goal_first_planner(name: str, target: int | None = None) -> tuple[Pl
     _, lv = rp.current_state(name)
     tgt = target if target is not None else min(rp.HORIZON_MAX_LEVEL, max(rp.HORIZON_MIN_LEVEL, lv + rp.HORIZON_MIN_STEPS))
     p = rp.make_planner(name, tgt)
+
+    # 还原未训练前的真实 (推荐等级, 技能差几段)，供逐种子精确计算最少所需训练段数
+    untrained_req: dict[str, tuple[int, int]] = {}
+    orig_tr = dict(p.exam_train_ranks or {})
+    for c, r in (p.exam_req or {}).items():
+        orig_gap = max(int(r[1]), int(orig_tr.get(c, 0)))
+        untrained_req[c] = (int(r[0]), orig_gap)
+    p._untrained_exam_req = untrained_req
+    p._untrained_exam_chance = dict(rp.EXAM_CHANCE.get(name, {}) or {})
 
     # 全员允许照常训练：把所有有技能缺口的候选职业转成可训练成本，不再区分特批/禁练
     all_train_ranks = dict(p.exam_train_ranks or {})
@@ -91,6 +101,64 @@ def prepare_goal_first_planner(name: str, target: int | None = None) -> tuple[Pl
     p.exam_chance = new_chance
     p.no_skip_seeds = set()
     return p, tier
+
+
+def min_train_ranks_for_exam(
+    p: Planner,
+    step: int,
+    cls: str,
+    lv: int,
+    *,
+    avoid_sl_warnings: bool = False,
+    sl_warn_margin: float = 5.0,
+) -> tuple[int, bool, float | None, float | None, float, bool]:
+    """计算在 (step, lv) 考 cls 所需的最少训练段数（0..orig_gap）。
+    若不训练（0 段）或仅练少量段数已足以通过当前种子判定值（如 0 训 32% 过 3.81%），
+    绝不多扣不需要的训练成本。返回 (need_ranks, ok, pct, margin, roll, is_certain)。
+    """
+    untrained = getattr(p, "_untrained_exam_req", None)
+    if not untrained or cls not in untrained:
+        ok, pct, margin, roll, is_certain = exam_margin(p, step, cls, lv)
+        rk = int((p.exam_train_ranks or {}).get(cls, 0)) if ok else 0
+        return rk, ok, pct, margin, roll, is_certain
+
+    # 若名声不足或被 exam_chance 锁为 0%，直接沿用 exam_margin
+    if (p.exam_chance or {}).get(cls) == 0:
+        ok, pct, margin, roll, is_certain = exam_margin(p, step, cls, lv)
+        return 0, ok, pct, margin, roll, is_certain
+
+    min_lv, orig_gap = untrained[cls]
+    if cls in (p.confident or ()):
+        orig_gap = 0
+    roll = p.exam_value(step)
+    untrained_ch = getattr(p, "_untrained_exam_chance", None) or {}
+    # 若该职业不被允许训练（非 goal_first 场景），仅检查实际可用段数
+    max_train = int((p.exam_train_ranks or {}).get(cls, 0))
+    if max_train <= 0 and (p.exam_req or {}).get(cls, (min_lv, orig_gap))[1] == 0:
+        max_train = orig_gap
+    max_train = min(orig_gap, max(0, max_train))
+
+    fallback: tuple[int, bool, float | None, float | None, float, bool] | None = None
+    for k in range(0, max_train + 1):
+        rem_gap = orig_gap - k
+        is_obs = (k == 0) and (cls in untrained_ch)
+        if is_obs:
+            pct = float(untrained_ch[cls])
+        else:
+            pct = float(exam_rate(lv - min_lv, rem_gap))
+        ok = roll < pct
+        margin = round(pct - roll, 2)
+        is_certain = is_obs or (pct >= 100.0)
+        if ok:
+            if not avoid_sl_warnings or is_certain or margin >= sl_warn_margin:
+                return k, True, pct, margin, roll, is_certain
+            if fallback is None:
+                fallback = (k, True, pct, margin, roll, is_certain)
+    if fallback is not None and not avoid_sl_warnings:
+        return fallback
+    # 全部训练上限内都不满足条件
+    ok, pct, margin, roll, is_certain = exam_margin(p, step, cls, lv)
+    return max_train, False, pct, margin, roll, is_certain
 
 
 def exam_margin(p: Planner, step: int, cls: str, lv: int) -> tuple[bool, float | None, float | None, float, bool]:
@@ -130,10 +198,12 @@ def simulate_fixed_exams(
     no_skip_seeds = set(getattr(p, "no_skip_seeds", ()) or ())
     skip_take = tuple(getattr(p, "skip_take", ()) or ())
     pg = getattr(p, "permit_gold", {"初级": 300, "中级": 500, "上级": 3000})
+    has_untrained_req = bool(getattr(p, "_untrained_exam_req", None))
 
     acts: list[tuple[str, str]] = []
     warnings: list[SLTestWarning] = []
     notes: dict[Any, Any] = {}
+    step_train_ranks: dict[str, int] = {}
     done = 0
     gold = 0
     stat_w = 0
@@ -164,7 +234,18 @@ def simulate_fixed_exams(
             cls = exam_at[step]
             if keep or cls in owned:
                 return None
-            ok, pct, margin, roll, is_certain = exam_margin(p, step, cls, lv)
+            if has_untrained_req:
+                need_rk, ok, pct, margin, roll, is_certain = min_train_ranks_for_exam(
+                    p,
+                    step,
+                    cls,
+                    lv,
+                    avoid_sl_warnings=avoid_sl_warnings,
+                    sl_warn_margin=policy.sl_warn_margin,
+                )
+            else:
+                ok, pct, margin, roll, is_certain = exam_margin(p, step, cls, lv)
+                need_rk = int((p.exam_train_ranks or {}).get(cls, 0))
             if not ok:
                 return None
             if not is_certain and margin is not None and margin < policy.sl_warn_margin:
@@ -180,6 +261,7 @@ def simulate_fixed_exams(
                         margin=margin,
                     )
                 )
+            step_train_ranks[cls] = max(step_train_ranks.get(cls, 0), need_rk)
             owned.append(cls)
             gold += pg.get(_TIER.get(cls, "中级"), 500)
             acts.append(("考试", cls))
@@ -265,7 +347,7 @@ def simulate_fixed_exams(
 
     target_set = set(targets)
     mastery_lv = sum(1 for a, c in acts_t if a == "升级" and c in target_set)
-    train_rk = p.train_ranks(acts_t)
+    train_rk = sum(step_train_ranks.values()) if has_untrained_req else p.train_ranks(acts_t)
 
     bd = ObjectiveBreakdown(
         stat_weighted=stat_w,
@@ -431,6 +513,7 @@ def optimize_exam_timings(
             return None
         all_steps[c] = steps
 
+    tie_order = tuple(getattr(p, "tiebreak", ()) or ())
     if len(targets) == 1:
         c = targets[0]
         best: EvaluatedPlan | None = None
@@ -444,7 +527,7 @@ def optimize_exam_timings(
                 target_level=target_level,
                 max_seeds=max_seeds,
             )
-            if ev is not None and (best is None or _rank_key(ev) > _rank_key(best)):
+            if ev is not None and (best is None or _rank_key(ev, tie_order) > _rank_key(best, tie_order)):
                 best = ev
         return best
 
@@ -472,7 +555,7 @@ def optimize_exam_timings(
             target_level=target_level,
             max_seeds=max_seeds,
         )
-        if ev is not None and (best is None or _rank_key(ev) > _rank_key(best)):
+        if ev is not None and (best is None or _rank_key(ev, tie_order) > _rank_key(best, tie_order)):
             best = ev
 
     if best is None:
@@ -495,14 +578,21 @@ def optimize_exam_timings(
                     target_level=target_level,
                     max_seeds=max_seeds,
                 )
-                if ev is not None and _rank_key(ev) > _rank_key(best):
+                if ev is not None and _rank_key(ev, tie_order) > _rank_key(best, tie_order):
                     best = ev
                     improved = True
     return best
 
 
-def _rank_key(ev: EvaluatedPlan) -> tuple[float, float, int, int, int, int, int]:
-    """统一排序键：目标函数 J(π) → 不含精通净值 → 训练段数更少 → 金币更少 → 总点数 → 精通级数（零权重破平局）→ S/L 预警更少。"""
+def _rank_key(ev: EvaluatedPlan, tie_order: tuple[str, ...] = ()) -> tuple:
+    """统一排序键：目标函数 J(π) → 不含精通净值 → 训练段数更少 → 金币更少 → 总点数 → 精通级数（零权重破平局）→ S/L 预警更少 → 角色优先序（同分优先先考靠前职业）。"""
+    tie_pref: tuple[int, ...] = ()
+    if tie_order and ev.exam_at:
+        n_tie = len(tie_order)
+        tie_pref = tuple(
+            -(tie_order.index(cls) if cls in tie_order else n_tie)
+            for _, cls in sorted(ev.exam_at.items())
+        )
     return (
         round(ev.breakdown.objective, 4),
         round(ev.breakdown.net_without_mastery, 4),
@@ -511,6 +601,7 @@ def _rank_key(ev: EvaluatedPlan) -> tuple[float, float, int, int, int, int, int]
         ev.breakdown.raw_points,
         ev.breakdown.mastery_levels,
         -len(ev.sl_warnings),
+        tie_pref,
     )
 
 

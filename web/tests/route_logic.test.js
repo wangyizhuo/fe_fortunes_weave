@@ -1608,4 +1608,109 @@ test("analyzeStepHighWeightTradeoffs lists weight>=4 tradeoffs only when current
   assert.equal(ht.owned[0].diffText, "+力 −速");
 });
 
+test("walk re-optimizes downstream steps and reflects newly examined class as owned on all subsequent rows", () => {
+  // 模拟奇洛伊卡 Lv20：原规划 S1 猎兵升级、S2 斗士升级、S3 考弓箭手、S4 猎兵升级（若考了恶棍则恶棍 12分 > 猎兵 7分）
+  const chiloica = {
+    name: "奇洛伊卡",
+    tier: "P1",
+    level: 20,
+    planFrom: 20,
+    curClass: "猎兵",
+    owned: ["猎兵", "斗士", "平民"],
+    required: ["弓箭手"],
+    tieOrder: ["恶棍", "弓箭手"],
+    lockStrWeight: true,
+    str0: 16,
+    weights: [2, 5, 1, 5, 5, 2, 2, 2, 1],
+    hist: { now: { raw: [36, 16, 8, 22, 19, 11, 7, 12, 7] } },
+    dynamicStrRule: { enabled: true, modBase: 10, remainders: [7, 8, 9], lookaheadLevels: 5, forcedWeight: 5 },
+    steps: [
+      {
+        key: "1", src: "plan", frm: 20, exam: false, cls: "猎兵", roll: 82.65,
+        gains: ["HP", "技"], cnt: 2, score: 7, strWeight: 5,
+        opts: [
+          { classes: ["弓箭手", "战车兵"], owned: [false, false], gains: ["HP", "技", "防"], cnt: 3, score: 9 },
+          { classes: ["猎兵", "恶棍"], owned: [true, false], gains: ["HP", "技"], cnt: 2, score: 7 },
+        ],
+        routes: { roll: 82.65, exams: [{ cls: "恶棍", tier: "中级", pct: 100, pass: true }, { cls: "弓箭手", tier: "中级", pct: 100, pass: true }] },
+      },
+      {
+        key: "2", src: "plan", frm: 21, exam: false, cls: "猎兵", roll: 48.11,
+        gains: ["HP", "速", "技", "防"], cnt: 4, score: 14, strWeight: 5,
+        opts: [
+          { classes: ["恶棍", "弓箭手", "猎兵"], owned: [false, false, true], gains: ["HP", "速", "技", "防"], cnt: 4, score: 14 },
+        ],
+      },
+      {
+        key: "3", src: "plan", frm: 22, exam: true, cls: "弓箭手", roll: 67.11, pct: 100,
+        opts: [
+          { classes: ["弓箭手", "恶棍", "猎兵"], owned: [false, false, true], gains: ["防", "魔防"], cnt: 2, score: 4 },
+        ],
+        routes: { roll: 67.11, exams: [{ cls: "弓箭手", tier: "中级", pct: 100, pass: true }, { cls: "恶棍", tier: "中级", pct: 100, pass: true }] },
+      },
+      {
+        key: "4", src: "plan", frm: 22, exam: false, cls: "弓箭手", roll: 3.81,
+        gains: ["HP", "力"], cnt: 2, score: 7, strWeight: 5,
+        opts: [
+          // 注意：烘焙时 g.owned 标记 弓箭手=true、恶棍=false
+          { classes: ["恶棍"], owned: [false], gains: ["HP", "力", "速"], cnt: 3, score: 12 },
+          { classes: ["弓箭手", "猎兵"], owned: [true, true], gains: ["HP", "力"], cnt: 2, score: 7 },
+        ],
+      },
+    ],
+  };
 
+  // 1) 默认规划：S4 用弓箭手（7 分），恶棍在未考桶；永久锁力权重=5
+  const w0 = RL.walk(chiloica, {}, {});
+  assert.equal(w0.rows[0].dynStr.weight, 5);
+  assert.equal(w0.rows[0].dynStr.locked, true);
+  assert.equal(w0.rows[3].choice, "弓箭手");
+  assert.equal(w0.rows[3].autoReoptimized, false);
+  const mx0 = RL.buildStepMatrixData(chiloica, w0);
+  assert.ok(mx0.stepRows[3].altGroups[0].need.includes("恶棍"));
+  assert.equal(mx0.stepRows[3].altGroups[0].have.length, 0);
+
+  // 2) 在 S1 手动改为「考试（到 恶棍）」：
+  //    - S2..S4 的 ownedBefore 全部包含「恶棍」；
+  //    - S2 同分升级因中级 恶棍 > 初级 猎兵 自动联动重算为 恶棍；
+  //    - S3 仍未拥有弓箭手，保持考弓箭手；
+  //    - S4 自动联动重算为「恶棍」(12 分 > 7 分)，且 altGroups 中恶棍显示在「已有」而非「要先考试」！
+  const k1 = U.keyOf(chiloica, chiloica.steps[0]);
+  const w1 = RL.walk(chiloica, { [k1]: { choice: "exam:恶棍" } }, {});
+  assert.equal(w1.rows[0].userModified, true);
+  assert.equal(w1.rows[0].r.exam, true);
+  assert.equal(w1.rows[0].r.examCls, "恶棍");
+  for (let i = 1; i < 4; i++) {
+    assert.ok(w1.rows[i].ownedBefore.includes("恶棍"), `S${i + 1} 应显示恶棍为已有职业`);
+  }
+  assert.equal(w1.rows[1].choice, "恶棍");
+  assert.equal(w1.rows[1].autoReoptimized, true);
+  assert.equal(w1.rows[1].userModified, false);
+  assert.equal(w1.rows[2].r.exam, true);
+  assert.equal(w1.rows[2].r.examCls, "弓箭手");
+  assert.equal(w1.rows[3].choice, "恶棍");
+  assert.equal(w1.rows[3].r.score, 12);
+  assert.equal(w1.rows[3].autoReoptimized, true);
+  assert.equal(w1.rows[3].userModified, false);
+  const mx1 = RL.buildStepMatrixData(chiloica, w1);
+  assert.ok(mx1.stepRows[3].altGroups[0].have.includes("恶棍"));
+  assert.equal(mx1.stepRows[3].altGroups[0].need.length, 0);
+
+  // 3) 在 S1 手动提前考「弓箭手」：原定 S3 考弓箭手已重复 → S3 自动转为升级（不再重复考试）！
+  const w2 = RL.walk(chiloica, { [k1]: { choice: "exam:弓箭手" } }, {});
+  assert.ok(w2.rows[1].ownedBefore.includes("弓箭手"));
+  assert.equal(Boolean(w2.rows[2].r.exam), false, "S3 原定弓箭手考试已被 S1 提前考过，应自动转为升级");
+  assert.equal(w2.rows[2].choice, "弓箭手");
+  assert.equal(w2.rows[2].autoReoptimized, true);
+
+  // 4) 取消 S3 原定弓箭手考试（改为 猎兵 升级）：S4 烘焙的 g.owned[弓箭手]=true 不得再误把弓箭手标成「已有」，且 S4 自动切回已有 猎兵（不报 missing）！
+  const k3 = U.keyOf(chiloica, chiloica.steps[2]);
+  const w3 = RL.walk(chiloica, { [k3]: { choice: "猎兵" } }, {});
+  assert.equal(w3.rows[3].ownedBefore.includes("弓箭手"), false);
+  assert.equal(w3.rows[3].choice, "猎兵");
+  assert.equal(Boolean(w3.rows[3].missing), false);
+  const mx3 = RL.buildStepMatrixData(chiloica, w3);
+  const s4Grp = mx3.stepRows[3].altGroups[1];
+  assert.ok(s4Grp.have.includes("猎兵"));
+  assert.ok(s4Grp.need.includes("弓箭手"), "取消前置弓箭手考试后，S4 弓箭手必须退回「要先考试」");
+});

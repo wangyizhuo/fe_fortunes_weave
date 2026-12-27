@@ -621,17 +621,20 @@
         ? (groups.find(g => g.classes.includes(row.choice) || RL.resultOf(s, row.choice) === g) || null)
         : null;
       const ownedNow = new Set(row.ownedBefore || []);
-      const isModified = row.choice !== RL.recOf(s);
+      const isModified = Boolean(row.userModified);
+      const isAutoReopt = Boolean(row.autoReoptimized && !isModified);
       const origLabel = s.exam ? (s.cls ? `考试（到 ${s.cls}）` : "跳过") : `用 ${s.cls} 升级`;
       const curLabel = row.r.exam ? (row.r.examCls ? `考试（到 ${row.r.examCls}）` : "跳过") : `用 ${row.choice} 升级`;
       const modBarHtml = isModified
         ? `<div class="step-mod-bar"><span>⚠️ <b>本步已改</b>：<b>${U.esc(curLabel)}</b>${row.missing ? ' <span class="changed">（未考到）</span>' : ""}；原规划 <b>${U.esc(origLabel)}</b></span><button type="button" class="btn ghost" data-reset-step>↩ 恢复原规划</button></div>`
-        : "";
+        : (isAutoReopt
+            ? `<div class="step-mod-bar"><span>⚡ <b>联动重算</b>：受前步考试/修改影响，自动优化为 <b>${U.esc(curLabel)}</b>（原规划 ${U.esc(origLabel)}）</span></div>`
+            : "");
 
       const o = groups.map(g => {
-        const val = (!s.exam && g.classes.includes(s.cls)) ? s.cls : (g.classes.find((x, i) => g.owned[i] || ownedNow.has(x)) || g.classes[0]);
-        const have = s.src === "record" ? g.classes : g.classes.filter((x, i) => g.owned[i] || ownedNow.has(x));
-        const need = s.src === "record" ? [] : g.classes.filter((x, i) => !g.owned[i] && !ownedNow.has(x));
+        const have = s.src === "record" ? g.classes : g.classes.filter((x, i) => RL.isClassOwnedAtStep(x, i, g, ownedNow));
+        const need = s.src === "record" ? [] : g.classes.filter((x, i) => !RL.isClassOwnedAtStep(x, i, g, ownedNow));
+        const val = (!s.exam && have.includes(s.cls)) ? s.cls : (have[0] || g.classes[0]);
         const label = clsList(have, " / ") + (need.length ? `<span class="need">${have.length ? "　" : ""}要先考试：${clsList(need, " ")}</span>` : "");
         const on = row.choice === val || (!row.missing && !row.r.exam && row.r.classes && RL.resultOf(s, val) === row.r);
         let gainBody = "";
@@ -856,7 +859,8 @@
       const scheduledAdvExams = new Set((c.steps || []).filter(st => st.src === "plan" && st.exam && st.cls).map(st => st.cls));
       const stepTbodies = mx.stepRows.map(item => {
         const { row, s, r, isRecord, isExam, exCls, isOrigExam, rateObj, rollVal, isLowExamRoll, dynStr, floorList, floorPts, floorScore, vec, buildBonus, altGroups, altRows, ownedAltCount, needAltCount, bestOtherOwned, bestOtherUnowned, hwTradeoff, opp, passExams, failTargets } = item;
-        const isMod = row.choice !== RL.recOf(s);
+        const isMod = Boolean(row.userModified);
+        const isAutoReopt = Boolean(row.autoReoptimized && !isMod);
         const origName = s.exam ? (s.cls ? `考 ${s.cls}` : "跳过") : s.cls;
         const isTogglingDone = pc && pc.kind === "toggle-done" && pc.slug === sl && pc.key === s.key;
         const isResetStep = pc && pc.kind === "reset-step" && pc.slug === sl && pc.key === s.key;
@@ -972,7 +976,7 @@
           mainNote = `<div class="mx-note-row">${hints.join(" ")}</div>`;
         }
 
-        const modTags = `${isMod ? ` <span class="changed" title="原规划：${U.esc(origName)}">已改（原：${U.esc(origName)}）</span>${resetStepHtml}` : ""}${row.missing ? ` <span class="changed">还没考到</span>` : ""}${row.fail ? ` <span class="changed">估计考不过</span>` : ""}`;
+        const modTags = `${isMod ? ` <span class="changed" title="原规划：${U.esc(origName)}">已改（原：${U.esc(origName)}）</span>${resetStepHtml}` : ""}${isAutoReopt ? ` <span class="tag ok" data-auto-reopt="1" title="受前步考试/改动影响自动重算；原规划：${U.esc(origName)}">⚡ 联动重算（原：${U.esc(origName)}）</span>` : ""}${row.missing ? ` <span class="changed">还没考到</span>` : ""}${row.fail ? ` <span class="changed">估计考不过</span>` : ""}`;
 
         // 主行（16 列固定布局）
         const lvCell = isExam ? `Lv${row.frm} ${exCls ? "考试" : "跳过"}` : `Lv${row.frm}→${row.to}`;
@@ -1020,7 +1024,9 @@
 
           const modBarHtml = isMod
             ? `<div class="step-mod-bar"><span>⚠️ <b>本步已手动修改</b>：当前 <b>${U.esc(isExam ? (exCls ? `考试（到 ${exCls}）` : "跳过") : `用 ${row.choice} 升级`)}</b>${row.missing ? ' <span class="changed">（还没考到）</span>' : ""}；原规划 <b>${U.esc(origName)}</b></span><button type="button" class="btn ghost" data-reset-step>↩ 恢复原规划</button></div>`
-            : "";
+            : (isAutoReopt
+                ? `<div class="step-mod-bar"><span>⚡ <b>联动重算</b>：因前步考试/改动影响，自动优化为 <b>${U.esc(isExam ? (exCls ? `考试（到 ${exCls}）` : "跳过") : `用 ${row.choice} 升级`)}</b>（原规划 ${U.esc(origName)}）</span></div>`
+                : "");
 
           const subHdrHtml = `<tr class="step-sub step-sub-hdr">
             <td colspan="16">${modBarHtml}<div class="mx-subhdr-line"><b>其他职业成长对比</b>${isLowExamRoll ? ` ${fmtLowRollBadge(rollVal)}` : ""}<span class="hint">判定 ${rollVal ?? "—"}% · 已有 ${ownedAltCount} 组 / 未考 ${needAltCount} 组 · 点选后需点「✓ 确认」生效</span></div></td>
@@ -1250,12 +1256,14 @@
       const idx = w.rows.indexOf(row);
       let prev = w.cur;
       for (let i = idx - 1; i >= 0; i--) { const x = w.rows[i]; if (!x.r.exam) { prev = x.choice; break; } }
-      const own = s.opts.filter(g => g.owned.some(Boolean));
+      const ownedNow = new Set(row.ownedBefore || []);
+      const stepOpts = row.effOpts || s.opts;
+      const own = stepOpts.filter(g => (g.classes || []).some((cn, i) => RL.isClassOwnedAtStep(cn, i, g, ownedNow)));
       const g1 = own.find(g => g.classes.includes(prev));
       const pick = row.r.exam ? (RL.examName(s) ? 3 : 4) : (g1 && g1.classes.includes(row.choice) ? 1 : 2);
       const pickedGrp = pick === 2 ? own.find(g => g.classes.includes(row.choice)) : null;
       const g2 = pickedGrp || own.filter(g => g !== g1).sort((a, b) => b.score - a.score)[0];
-      const best = Math.max(...own.map(g => g.score));
+      const best = own.length ? Math.max(...own.map(g => g.score)) : 0;
       const sw2 = pick === 2 ? RL.classifyClassSwitch(row, prev) : null;
       const prob = e => e.pct == null ? `成功率未知（需 > ${rt.roll}%）`
         : `${fmtExamRate(e, true)} · 本种子<b class="${e.pass ? "ok" : "bad"}">${e.pass ? "过" : "不过"}</b>`;
@@ -1294,7 +1302,7 @@
       const isOpen = row === w.rows.find(r => !r.done);
       const buildRoutesBody = () => `<ol class="rts">
         ${li(1, `正常（${prev ? clsLink(prev) : "当前职业"}）`, g1 ? gline(g1) : "当前职业不在已有职业里")}
-        ${li(2, "换职（切已有职业，0 金币 · 不耗乱数）", g2 ? `${clsList(g2.classes.filter((x, i) => g2.owned[i]), " / ")}：${gline(g2)}${opt2Tail}` : "无其他已有职业")}
+        ${li(2, "换职（切已有职业，0 金币 · 不耗乱数）", g2 ? `${clsList(g2.classes.filter((x, i) => RL.isClassOwnedAtStep(x, i, g2, ownedNow)), " / ")}：${gline(g2)}${opt2Tail}` : "无其他已有职业")}
         ${li(3, "考试（考新职业，本级不升级）", exBody)}
         ${li(4, `跳过（${basicGold}G 初级手形，本级不升级）`, `${basic ? `用${clsLink(basic.cls)}考试：${prob(basic)}，过否皆可` : `任意初级考试跳过：判定 ${rt.roll}%，过否皆可`}<br>本级最高 ${best} 分，后 15 级均值 ${rt.avg15}（10 级 ${rt.avg10}），${gap > 0 ? `低 ${gap} 分（${Math.round(100 * gap / rt.avg15)}%）` : `高 ${-gap} 分`}${ruleTxt}`)}
       </ol>`;
@@ -1677,7 +1685,9 @@
         let cardEffCls = w.cur || c.curClass || "";
         const items = nx.map((row, i) => {
           const s = row.s, r = row.r, first = i === 0;
-          const changed = row.choice !== RL.recOf(s) ? ` <span class="changed">已改（原：${clsText(s.exam ? RL.stepName(s) : s.cls)}）</span>` : "";
+          const changed = row.userModified
+            ? ` <span class="changed">已改（原：${clsText(s.exam ? RL.stepName(s) : s.cls)}）</span>`
+            : (row.autoReoptimized ? ` <span class="tag ok" data-auto-reopt="1">⚡ 联动重算（原：${clsText(s.exam ? RL.stepName(s) : s.cls)}）</span>` : "");
           const src = s.src === "record" ? (s.hidden ? "未记录步" : "观星已录") : "规划";
           let body;
           let rowSw = null;
@@ -1835,10 +1845,12 @@
         : `<section class="alerts"><h2>同分取舍（${pend.length ? `剩 ${pend.length} 处` : "已全确认"}）</h2><p class="txt">以下等级不同职业加权分相同（或极近）但加点不同，点选并确认即可实时更新路线。</p><ul class="decs">${ds.map(({ c, s, row, rec, alts, kind }) => {
             if ((prog[U.keyOf(c, s)] || {}).ok) return `<li data-slug="${U.slug(c)}"><div data-key="${s.key}" class="dh"><b>${chLink(c.name, true)} Lv${row.frm}→${row.to}</b><span class="ok">✓ 已确认：${clsLink(row.choice)}（${U.esc(row.r.gains.join(" ") || "—")}）</span><button type="button" class="btn ghost" data-dec="undo">重选</button></div></li>`;
             const name = "dec-" + U.keyOf(c, s);
+            const ownedNow = new Set(row.ownedBefore || []);
             const opt = g => {
-              const val = g.classes.includes(s.cls) ? s.cls : g.classes.find((x, i) => g.owned[i]);
+              const have = g.classes.filter((x, i) => RL.isClassOwnedAtStep(x, i, g, ownedNow));
+              const val = have.includes(s.cls) ? s.cls : (have[0] || g.classes[0]);
               const on = row.choice === val || (row.r.classes && row.r.classes.includes(val)) || g.classes.includes(row.choice);
-              return `<label class="opt"><input type="radio" name="${name}" value="${U.esc(val)}" data-f="pick"${on ? " checked" : ""}><span><span class="oc">${clsList(g.classes.filter((x, i) => g.owned[i]), " / ")}${g === rec ? "（推荐）" : ""}</span>　${U.esc(g.gains.join(" ") || "—")}</span><span class="on">${g.cnt}点 · ${g.score}分</span></label>`;
+              return `<label class="opt"><input type="radio" name="${name}" value="${U.esc(val)}" data-f="pick"${on ? " checked" : ""}><span><span class="oc">${clsList(have, " / ")}${g === rec ? "（推荐）" : ""}</span>　${U.esc(g.gains.join(" ") || "—")}</span><span class="on">${g.cnt}点 · ${g.score}分</span></label>`;
             };
             return `<li data-slug="${U.slug(c)}"><div data-key="${s.key}"><div class="dh"><b>${chLink(c.name, true)} Lv${row.frm}→${row.to}</b><small>${kind}</small></div>${s.note ? `<div class="note">${U.esc(s.note)}</div>` : ""}<div class="opts" role="radiogroup" aria-label="这一步选哪个">${[rec, ...alts].map(opt).join("")}</div><button type="button" class="btn" data-dec="ok">确认：用 ${U.esc(row.choice)}</button></div></li>`;
           }).join("")}</ul></section>`));
@@ -2039,7 +2051,7 @@
         const buildStepsSec = () => {
           if (!needSteps || !c.steps.length) return "";
           const pc = state.pendingConfirm;
-          const nMod = w.rows.filter(r => r.choice !== RL.recOf(r.s)).length;
+          const nMod = w.rows.filter(r => r.userModified).length;
           const isResetAll = pc && pc.kind === "reset-char" && pc.slug === sl && pc.scope === "plan";
           const resetAllHtml = nMod
             ? (isResetAll

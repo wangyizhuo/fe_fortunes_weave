@@ -254,6 +254,7 @@ class Planner:
         self.str_start = self.stats[1] if self.stats else None
         self.require_mid = False    # 路线里至少要考进一个新的中级职业（Yizhuo 11-06）
         self.dynamic_str_rule = dict(DEFAULT_DYNAMIC_STR_WEIGHT_RULE)
+        self.lock_str_weight = False
         self.adv_early_timing_rule = dict(DEFAULT_ADV_EARLY_TIMING_RULE)
 
     @property
@@ -413,43 +414,51 @@ class Planner:
     def dynamic_str_weight_info(self, step, lv, cur_str, owned=None) -> dict:
         """计算 (step, lv, cur_str, owned) 处的动态力量权重结果字典（非余 7~9 时 O(1) 极速返回）。"""
         base_w1 = int(self.weights[1])
-        enabled, mod_base, rem_set, lookahead, _, cfg = self._parsed_dyn_str_rule()
+        perm_lock = bool(getattr(self, "lock_str_weight", False))
+        enabled, mod_base, rem_set, lookahead, forced_w, cfg = self._parsed_dyn_str_rule()
         if not enabled or cur_str is None or mod_base <= 0:
             return {
-                "weight": base_w1,
+                "weight": forced_w if perm_lock else base_w1,
                 "baseWeight": base_w1,
-                "active": False,
-                "locked": False,
+                "active": perm_lock,
+                "locked": perm_lock,
                 "remainder": None,
                 "nextThreshold": None,
                 "gainInWindow": None,
                 "projectedStr": None,
                 "lookaheadLevels": lookahead,
-                "note": "",
+                "note": f"力量权重永久锁定为 {forced_w}（不因均衡规则下调）" if perm_lock else "",
             }
         s_val = int(cur_str)
         rem = s_val % mod_base
         if rem not in rem_set:
             return {
-                "weight": base_w1,
+                "weight": forced_w if perm_lock else base_w1,
                 "baseWeight": base_w1,
-                "active": False,
-                "locked": False,
+                "active": perm_lock,
+                "locked": perm_lock,
                 "remainder": rem,
                 "nextThreshold": None,
                 "gainInWindow": None,
                 "projectedStr": None,
                 "lookaheadLevels": lookahead,
-                "note": "",
+                "note": f"力量权重永久锁定为 {forced_w}（不因均衡规则下调）" if perm_lock else "",
             }
         owned_t = tuple(owned) if owned is not None else tuple(self.owned)
-        key = (step, lv, s_val, owned_t)
+        key = (step, lv, s_val, owned_t, perm_lock)
         memo = self.__dict__.setdefault("_dyn_str_memo", {})
         hit = memo.get(key)
         if hit is not None:
             return hit
         fut_str = self.normal_future_str_gains(step, lv, s_val, owned_t, lookahead=lookahead)
         info = compute_dynamic_str_weight(base_w1, s_val, fut_str, cfg)
+        if perm_lock and (not info.get("locked") or info.get("weight") != forced_w):
+            info = dict(info)
+            info["weight"] = forced_w
+            info["active"] = True
+            info["locked"] = True
+            if not info.get("note"):
+                info["note"] = f"力量权重永久锁定为 {forced_w}（不因均衡规则下调）"
         memo[key] = info
         return info
 

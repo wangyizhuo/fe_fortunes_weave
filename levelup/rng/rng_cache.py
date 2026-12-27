@@ -63,6 +63,7 @@ _PER_CHAR_LIST_KEYS = (
     "replanFromShot",
     "confirmedNewBest",
     "confirmedBaseline",
+    "lockStrWeight",
     "p0",
     "p2",
 )

@@ -484,6 +484,24 @@ def _diff_plan45_and_recs(
             rule_changes.append(f"名声 Lv{rc_prev.get('renown')} → Lv{rc_cur.get('renown')}")
         if rc_cur.get("dynamicStrWeightRule") != rc_prev.get("dynamicStrWeightRule"):
             rule_changes.append("新增/更新动态力权重方程（裸力÷10余7~9且5级升不到整10线→力权重恒5）")
+        if rc_cur.get("lockStrWeight") != rc_prev.get("lockStrWeight"):
+            locked_names = rc_cur.get("lockStrWeight") or []
+            rule_changes.append(
+                f"力量权重永久锁定=5：{'、'.join(locked_names)}" if locked_names else "清空永久锁定力量权重名单"
+            )
+        if rc_cur.get("tiers") != rc_prev.get("tiers"):
+            def _tier_map(tcfg: dict[str, Any]) -> dict[str, str]:
+                out_t: dict[str, str] = {}
+                p0s = set((tcfg or {}).get("P0") or [])
+                p2s = set((tcfg or {}).get("P2") or [])
+                for nm in (rc_cur.get("order") or []):
+                    out_t[nm] = "P0" if nm in p0s else ("P2" if nm in p2s else "P1")
+                return out_t
+            tm_cur = _tier_map(rc_cur.get("tiers") or {})
+            tm_prev = _tier_map(rc_prev.get("tiers") or {})
+            moved = [f"{nm} {tm_prev.get(nm)}→{tm_cur.get(nm)}" for nm in (rc_cur.get("order") or []) if tm_cur.get(nm) != tm_prev.get(nm)]
+            if moved:
+                rule_changes.append(f"优先级调整：{'、'.join(moved)}")
         if rc_cur.get("advEarlyTimingRule") != rc_prev.get("advEarlyTimingRule"):
             rule_changes.append("新增/更新上级早转实战时效择时规则（advEarlyTimingRule）")
         if rc_cur.get("skipRule") != rc_prev.get("skipRule"):
