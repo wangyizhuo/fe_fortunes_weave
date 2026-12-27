@@ -3247,5 +3247,44 @@ tr.is-skipped td { opacity: .68; }
 }
 .upd-banner-plans ul { margin: 4px 0 0; padding-left: 17px; display: grid; gap: 3px; }
 
+/* 统一事件溯源乱数日志与多用户档案栏 */
+.ev-src-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+  white-space: nowrap; border: 1px solid var(--line);
+}
+.ev-src-badge.server {
+  background: color-mix(in srgb, var(--tint) 70%, var(--panel));
+  color: var(--ink); border-color: color-mix(in srgb, var(--line) 80%, var(--accent));
+}
+.ev-src-badge.client {
+  background: color-mix(in srgb, var(--good-bg) 82%, var(--panel));
+  color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, var(--line));
+}
+.ev-log-tbl .ev-row-client {
+  background: color-mix(in srgb, var(--good-bg) 35%, transparent);
+}
+.ev-log-tbl .ev-seed-cell code { font-size: 11.5px; }
+.profile-bar {
+  margin: 6px 0 8px; padding: 8px 10px; border-radius: 8px;
+  background: color-mix(in srgb, var(--tint) 55%, var(--panel));
+  border: 1px solid var(--line);
+}
+.profile-bar-row, .profile-add-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+}
+.profile-add-row { margin-top: 6px; }
+.profile-bar-lbl {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 600; color: var(--ink);
+}
+.profile-sel, .profile-in {
+  min-height: 30px; padding: 3px 8px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  font-size: 12.5px; max-width: 100%;
+}
+.profile-in { flex: 1 1 180px; min-width: 140px; }
+.profile-bar-hint { margin-top: 4px; font-size: 11.5px; }
+
 
 

@@ -36,6 +36,7 @@ class RouteConfig:
     exam_pass_inventory: dict[str, int]
     gold_per_pt: dict[str, float]
     skip_rule: dict[str, dict[str, Any]]
+    bad_exam_rule: dict[str, Any]
     train_allowed: dict[str, bool]
     train_pts: dict[str, float]
     physical: list[str]
@@ -164,6 +165,7 @@ def load_route_config(path: str | Path = DEFAULT_ROUTE_CONFIG) -> RouteConfig:
         exam_pass_inventory={k: int(v) for k, v in raw.get("examPassInventory", {}).items()},
         gold_per_pt=dict(raw["goldPerPt"]),
         skip_rule={k: dict(v) for k, v in raw["skipRule"].items()},
+        bad_exam_rule=dict(raw.get("badExamRule") or {"cap": 8, "pct": 0.35, "or": True}),
         train_allowed=dict(raw["trainAllowed"]),
         train_pts=dict(raw["trainPts"]),
         physical=physical,

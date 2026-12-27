@@ -89,7 +89,7 @@
   },
   "skipRule": {
     "P0": {
-      "cap": 8,
+      "cap": 12,
       "pct": 0.35,
       "or": true
     },
@@ -103,6 +103,11 @@
       "pct": 0.6,
       "or": false
     }
+  },
+  "badExamRule": {
+    "cap": 8,
+    "pct": 0.35,
+    "or": true
   },
   "trainAllowed": {
     "P0": true,

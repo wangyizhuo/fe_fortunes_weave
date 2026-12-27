@@ -21,7 +21,7 @@
 
 ---
 
-## 2. 十三条不可违反的工程铁律
+## 2. 十四条不可违反的工程铁律
 
 1. **数据与逻辑分离**：
    - 角色优先级、已有/必考/排除职业、特批训练、跳过条件、商店翻译、以物易物配置等**必须写在 `config/*.json` 或 `meals/meal_config.json`**，禁止把配置表硬编码回 `.py` 文件。
@@ -74,6 +74,10 @@
 13. **可扩展性单点注册与单角色缓存切片隔离铁律（可扩展性 & 速度，由 `checks.py A1/A3/A4` 守卫）**：
    - **新增业务模块单点注册**：新增任何前端独立数据模块或顶层 JSON 配置，必须首先在 `modules/registry.py`（`COMPUTED_DATA_MODULE_SPECS` / `REQUIRED_CONFIG_JSONS`）注册，禁止在 `build_site.py`、`scripts/classify_changes.py`、`checks.py` 中分散手写第二份模块列表。
    - **单角色规划缓存精准切片**：在 `config/route_config.json` 新增任何字段时，必须在 `levelup/rng/rng_cache.py` 明确归入 `_PER_CHAR_DICT_KEYS`、`_PER_CHAR_LIST_KEYS`、`_IGNORE_GLOBAL_KEYS`（仅展示元数据如 `shotKey`）或特定 `scope`（如仅 `plan45` 消费 `advRolePlan`），确保修改单个角色或更新 `shotKey` 时绝不连带击穿其余 10 名未改动角色的规划缓存。
+14. **统一事件溯源乱数日志、前后端同构与多用户隔离铁律（由 `checks.py D9` 与 `tests/test_event_log.py` 自动守卫，详见 [`docs/EVENT_LOG_ARCHITECTURE.md`](docs/EVENT_LOG_ARCHITECTURE.md)）**：
+   - **所有乱数使用与角色变更统一落盘为 `RngEvent`（Schema v1）**：包括升级（`level_up`）、考试（`exam`）、跳过（`skip`）、0 乱数改职（`change_class`）、技能更新（`skill_update`）与状态校准（`snapshot_sync`）。
+   - **Server 与 Client 100% 同构，唯一结构差异仅为 `source` 字段**：服务器端写盘为 `source: "server_data"`（`config/rng_event_log.json` → `out/data/route.json` `chars[].eventLog` → `out/data/fefw.db` `rng_events` 表），网页端用户确认产生 `source: "client_local"`；后端接收客户端同步包只需校验 Schema 并翻转 `source`（`modules.event_log.ingest_client_events`），禁止出现两套互不兼容的增量格式。
+   - **跨语言重放等价与多用户 `profileId` 隔离**：`modules/event_log/service.py#replay_events` 与零 DOM 前端 `web/js/core/event_log_logic.js#replayEvents` 保持 1:1 确定性投影等价；所有事件与浏览器本地存储（`fe-fw-profiles-v1`）均按 `profileId`（默认 `"default"`）分区隔离，原生支持多用户与未来云端后端平滑扩展。
 
 ---
 

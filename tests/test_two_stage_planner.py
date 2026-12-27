@@ -94,19 +94,21 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(DEFAULT_TIER_POLICIES["P2"].mastery_pts_per_lv, 0.0)
         self.assertGreater(DEFAULT_TIER_POLICIES["P2"].min_marginal_gain, DEFAULT_TIER_POLICIES["P0"].min_marginal_gain)
 
-        # 迪托利希（2026-12-24 单一数据源统一：TARGET=37 纳入第 1 部必考上级「侍道」）：step 6 (Lv36) 考侍道，纯能力 128 分；保留 s0 恶棍试算校验
+        # 迪托利希（P0 skip_cap=12，prepare_goal_first_planner 清空 noSkipSeeds）：
+        # - ev_s0（强考 S1 恶棍）：S2(10分) 与 S7(11分) 均 ≤12 自动跳过（skips=2, pure=98）
+        # - r_di（不加 target_level 截停的自由寻优）：step 6 (Lv36) 考侍道，跳过 S2(10分)（skips=1, pure=118）
         p_di, t_di = prepare_goal_first_planner("迪托利希")
         self.assertEqual(p_di.no_skip_seeds, set())
         self.assertIn("侍道", p_di.required)
         ev_s0 = simulate_fixed_exams(p_di, {0: "恶棍"}, DEFAULT_TIER_POLICIES[t_di], ("恶棍",))
         self.assertIsNotNone(ev_s0)
-        self.assertEqual(ev_s0.breakdown.skips, 0)
-        self.assertEqual(ev_s0.breakdown.pure_stat_score, 119)
+        self.assertEqual(ev_s0.breakdown.skips, 2)
+        self.assertEqual(ev_s0.breakdown.pure_stat_score, 98)
 
         r_di = plan_two_stage(p_di, t_di)
         self.assertEqual(r_di.best.exam_at, {6: "侍道"})
-        self.assertEqual(r_di.best.breakdown.skips, 0)
-        self.assertEqual(r_di.best.breakdown.pure_stat_score, 128)
+        self.assertEqual(r_di.best.breakdown.skips, 1)
+        self.assertEqual(r_di.best.breakdown.pure_stat_score, 118)
 
         # 伊欧（2026-12-27 shot_1227c 推进至 Lv25 轻骑兵+满亲密罗西南，并调回 P2）：必考战车兵 + 恶棍，两阶段最优净值 156.0（纯能力 188，不浪费跳过金币）
         p_io, t_io = prepare_goal_first_planner("伊欧")
@@ -117,13 +119,13 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertGreaterEqual(r_io.best.breakdown.net_without_mastery, 156.0)
 
     def test_unlimited_classes_marginal_gains_and_zero_use_allowed(self):
-        # 艾丝梅拉尔达（2026-12-27 shot_1227c 升至 Lv24 天翼兵）：同终点 Lv35 与同乱数上限 14 口径下，最优为 重装步兵 + 跳过 2 次
+        # 艾丝梅拉尔达（P0 skip_cap=12）：同 14 乱数下终点 Lv33，最优为 Lv24 骑甲鸵兵（+1防，0训）+ Lv29 重装步兵 + 跳过 3 次
         p_es, t_es = prepare_goal_first_planner("艾丝梅拉尔达")
-        r_es = plan_two_stage(p_es, t_es, target_level=35, max_seeds=14)
-        self.assertEqual(set(r_es.best.targets), {"重装步兵"})
-        self.assertEqual(r_es.best.breakdown.end_level, 35)
-        self.assertEqual(r_es.best.breakdown.skips, 2)
-        self.assertEqual(r_es.best.breakdown.net_without_mastery, 187.0)
+        r_es = plan_two_stage(p_es, t_es, target_level=33, max_seeds=14)
+        self.assertEqual(set(r_es.best.targets), {"骑甲鸵兵", "重装步兵"})
+        self.assertEqual(r_es.best.breakdown.end_level, 33)
+        self.assertEqual(r_es.best.breakdown.skips, 3)
+        self.assertEqual(r_es.best.breakdown.net_without_mastery, 169.0)
 
         # 法毕欧（2026-12-27 shot_1227 实机升至 Lv24 萨满巫师，seed_index 16→17，消耗 Lv23→24 的 18 分）：后续不再需要额外中级考试
         p_fb, t_fb = prepare_goal_first_planner("法毕欧")
@@ -153,7 +155,7 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
 
         # 艾丝梅拉尔达、奇洛伊卡、伊欧、杨界与哥莱亚斯均与基准新旧一致；米迦艾拉因箭术升 D+ 两阶段按 0 训计费优于旧基线 1 训已确认 new_best
         self.assertEqual(by_name["艾丝梅拉尔达"]["status"], "identical")
-        self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv30 考重装步兵 + 跳过 2 次")
+        self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv24 考骑甲鸵兵 + Lv29 考重装步兵 + 跳过 3 次")
         self.assertIn(by_name["米迦艾拉"]["status"], ("identical", "confirmed_default"))
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
         self.assertEqual(by_name["奇洛伊卡"]["status"], "identical")

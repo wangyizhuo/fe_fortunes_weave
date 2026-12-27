@@ -109,6 +109,9 @@ def main() -> int:
     ap.add_argument("--unlock", nargs="?", const="*", default=None, help="查询地图开路/单向通道/探索显形/关卡名声/驿站网/神道之门规则（可选地名或类别关键词）")
     ap.add_argument("--chapter", help="按章节关键词（如 9 / 昆仑）查主线章节、外传与第9章每周/分趟计划")
     ap.add_argument("--part", default="", help="配合 --chapter 过滤部/篇关键词")
+    ap.add_argument("--events", nargs="?", const="*", default=None, help="纯本机查询统一乱数变更日志 rng_events（可选角色名关键词，如 艾丝梅拉尔达）")
+    ap.add_argument("--profile-id", default="", help="配合 --events 过滤多用户档案 profile_id（默认查全部）")
+    ap.add_argument("--event-type", default="", help="配合 --events 过滤事件类型（level_up / exam / skip / change_class / skill_update）")
     args = ap.parse_args()
 
     t_start = time.perf_counter()
@@ -585,6 +588,36 @@ def main() -> int:
                 _print_rows(trip_rows)
                 print("\n=== 第 9 章每周六/周日半价 & 13 天周六回城排期 ===")
                 _print_rows(wk_rows)
+            return finish(t_fmt0)
+
+        if args.events is not None:
+            conds = ["1=1"]
+            params: list[Any] = []
+            if args.events and args.events != "*":
+                conds.append("(char_name LIKE ? OR slug LIKE ?)")
+                params.extend([f"%{args.events}%", f"%{args.events}%"])
+            if args.profile_id:
+                conds.append("profile_id = ?")
+                params.append(args.profile_id)
+            if args.event_type:
+                conds.append("event_type = ?")
+                params.append(args.event_type)
+            where_sql = " AND ".join(conds)
+            rows = conn.execute(
+                f"""SELECT profile_id, char_name, seq, event_type, source, consumes_seed,
+                           seed_before, seed_after, roll, level_before, level_after,
+                           class_before, class_after, exam_target, gains_json, step_key, note
+                    FROM rng_events
+                    WHERE {where_sql}
+                    ORDER BY profile_id, char_name, seq""",
+                params,
+            ).fetchall()
+            t_fmt0 = time.perf_counter()
+            if args.json:
+                print(json.dumps([dict(r) for r in rows], ensure_ascii=False, indent=2))
+            else:
+                print(f"=== 统一乱数变更日志 rng_events（匹配 {len(rows)} 条）===")
+                _print_rows(rows)
             return finish(t_fmt0)
 
     ap.print_help()

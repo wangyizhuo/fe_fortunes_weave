@@ -1038,9 +1038,12 @@ class TestBrowserE2E(unittest.TestCase):
         next_names = [r["name"] for r in next_rows]
         self.assertEqual(
             next_names,
-            ["努蒂奴", "奇洛伊卡", "乌尔坦德", "哥莱亚斯", "伊欧", "杨界", "诺克裘拉", "艾丝梅拉尔达", "法毕欧", "米迦艾拉", "迪托利希"],
+            ["努蒂奴", "奇洛伊卡", "乌尔坦德", "艾丝梅拉尔达", "哥莱亚斯", "伊欧", "杨界", "诺克裘拉", "法毕欧", "米迦艾拉", "迪托利希"],
             f"#next 应按距下次必须行动等级升序 → 当前等级升序排列，实际: {next_rows}",
         )
+        es_row = next(r for r in next_rows if r["name"] == "艾丝梅拉尔达")
+        self.assertEqual(es_row["levelsToAction"], 0, "P0 skip_cap=12 下艾丝梅拉尔达 Lv24 应立刻考骑甲鸵兵，距下次必须行动为 0")
+        self.assertEqual(es_row["group"], "immediate")
         nut_row = next(r for r in next_rows if r["name"] == "努蒂奴")
         self.assertEqual(nut_row["levelsToAction"], 0, "努蒂奴 Lv18 飞鸵兵→重装步兵 属当级必须换职，距下次必须行动应为 0")
         self.assertEqual(nut_row["group"], "immediate", "必须换职应把努蒂奴归入必须立刻停下组")
@@ -1082,7 +1085,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("奇洛伊卡", next_gains, "奇洛伊卡 Lv20 当级升级应展示升级数值")
         self.assertIn("哥莱亚斯", next_gains)
         self.assertIn("诺克裘拉", next_gains)
-        self.assertEqual(len(next_gains), 10, f"shot_1227c 除伊欧当级考试外，其余 10 位当级为升级均应展示升级数值，实际: {next_gains}")
+        self.assertEqual(len(next_gains), 9, f"P0 cap=12 下除艾丝梅拉尔达(Lv24考骑甲鸵兵)与伊欧(Lv25考战车兵)当级考试外，其余 9 位当级为升级均应展示升级数值，实际: {next_gains}")
         # 验证 #next 总览表与卡片高亮 <20% 低转职乱数
         self.assertGreaterEqual(page.locator('#view .grid li.is-low-roll').count(), 2, "#next 下方步骤卡片应高亮 <20% 低转职乱数步骤")
         # 回归守卫 1：验证路线规划职业阶级色标图例、升级与考试职业均着区分色，且每个阶级徽章及可选徽章满足 WCAG AA >= 4.5:1 对比度
@@ -1214,11 +1217,25 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("Lv18 重装步兵", nut_after_sw, f"单独确认换职后当前职业应变为重装步兵且等级保持 Lv18: {nut_after_sw}")
         self.assertIn("直升 Lv18→19", nut_after_sw, f"单独确认换职后立刻要做应变为直升 Lv18→19: {nut_after_sw}")
         self.assertIn("1 级后 Lv19", nut_after_sw, f"单独确认换职后距下次行动应推进为 1 级后 Lv19: {nut_after_sw}")
-        # 通过安全盘单条撤销恢复努蒂奴原始快照态，确保后续断言无污染
+        # 验证「仅换职」已同步写入标准 RngEvent（source=client_local），并在 #past 回顾时间线中与 server_data 同构合并展示
+        page.click('#routeTabs a[data-v="past"]')
+        page.click('#who button[data-who="nutino"]')
+        page.wait_for_selector('[data-event-log-section="nutino"]')
+        self.assertGreater(page.locator('[data-event-log-section="nutino"] tr[data-event-source="server_data"]').count(), 0, "#past 应展示努蒂奴 server_data 历史事件")
+        self.assertEqual(page.locator('[data-event-log-section="nutino"] tr[data-event-source="client_local"]').count(), 1, "#past 应展示刚刚确认的 1 条 client_local 仅换职事件")
+        self.assertIn("💻 网页本地", page.inner_text('[data-event-log-section="nutino"]'))
+        page.click('#who button[data-who=""]')
+        page.click('#routeTabs a[data-v="next"]')
+        page.wait_for_selector('#sec-next-overview tr[data-next-row="努蒂奴"]')
+        # 通过安全盘单条撤销恢复努蒂奴原始快照态（同步撤销对应 client_local 事件），确保后续断言无污染
         page.click("#offlineBtn")
+        page.wait_for_selector('[data-client-event-pill]')
+        self.assertIn("本地事件 1", " ".join(page.inner_text('[data-client-event-pill]').split()))
         page.wait_for_selector('[data-sync-revert-ask="info:nutino"]')
         page.click('[data-sync-revert-ask="info:nutino"]')
         page.click("[data-sync-revert-ok]")
+        page.wait_for_timeout(20)
+        self.assertEqual(page.locator('[data-client-event-pill]').count(), 0, "撤销 info:nutino 后对应 client_local 换职事件应同步清理")
         page.click("[data-offline-close]")
         page.wait_for_timeout(20)
         self.assertIn("Lv18 飞鸵兵", " ".join(page.inner_text('#sec-next-overview tr[data-next-row="努蒂奴"]').split()))
@@ -1727,9 +1744,9 @@ class TestBrowserE2E(unittest.TestCase):
             "点击「展开全部转职数据」应展开考试/跳过步骤的转职面板",
         )
         self.assertIn("收起全部转职数据", page.inner_text('button[data-expand-exams]'))
-        # 艾丝梅拉尔达 step 8（shot_1227c 升 Lv24 后顺移至 key=8，考重装步兵）改为升级时，不得选到未拥有的「重装步兵」
+        # 艾丝梅拉尔达 step 7（P0 cap=12 下 S1 考骑甲鸵兵、S7 考重装步兵）改为升级时，不得选到未拥有的「重装步兵」
         ex_radio_vals = page.evaluate("""() =>
-          [...document.querySelectorAll('table.plan-matrix tbody.step-grp[data-key="8"] tr.step-alt input[data-f="pick"]')]
+          [...document.querySelectorAll('table.plan-matrix tbody.step-grp[data-key="7"] tr.step-alt input[data-f="pick"]')]
             .map(i => ({ val: i.value, need: i.dataset.need || "" }))
         """)
         self.assertTrue(ex_radio_vals, "考试步展开后应列出其他职业单选")
@@ -1775,6 +1792,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(20)
         es_txt = page.inner_text("#view")
         self.assertIn("已有 飞鸵兵、斗士、士兵、天翼兵、平民", es_txt)
+        self.assertIn("考试（到 骑甲鸵兵）（新职业", es_txt)
         self.assertIn("考试（到 重装步兵）（新职业", es_txt)
         snap_txt = page.inner_text('[data-char-snapshot="艾丝梅拉尔达"]')
         self.assertIn("Lv24", snap_txt)
@@ -2210,6 +2228,18 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(30)
         self.assertEqual(page.locator('#syncSafetyPanel[data-sync-safety="active"] .sync-item-row').count(), 2)
         self.assertIn("待同步 2", page.inner_text("#offlineBtn"), "单条撤销后待同步计数应精准从 3 减为 2")
+        # 验证多用户档案隔离（#profileBar）：新建「玩家B」切入后待同步归 0，切回 default 仍完整保留 2 项，最后删除测试档案
+        page.wait_for_selector("#profileBar")
+        page.click("[data-profile-add-toggle]")
+        page.fill("[data-profile-new-name]", "玩家B")
+        page.click("[data-profile-add-ok]")
+        page.wait_for_timeout(30)
+        self.assertEqual(page.locator("#profileBar").get_attribute("data-active-profile"), "玩家b")
+        self.assertEqual(page.locator('#syncSafetyPanel[data-sync-safety="clean"]').count(), 1, "新建用户档案应与主档严格隔离（0 待同步）")
+        page.click('[data-profile-del="玩家b"]')
+        page.wait_for_timeout(30)
+        self.assertEqual(page.locator("#profileBar").get_attribute("data-active-profile"), "default")
+        self.assertEqual(page.locator('#syncSafetyPanel[data-sync-safety="active"] .sync-item-row').count(), 2, "删档切回主档后原有 2 项待同步应毫发无损")
         # 点击第一条的「🎯 定位」按钮，应自动关闭面板并定位到对应页面
         page.click('[data-sync-jump="0"]')
         page.wait_for_timeout(40)

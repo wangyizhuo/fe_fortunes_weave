@@ -96,12 +96,14 @@ COMPUTED_DATA_MODULE_SPECS: tuple[DataModuleSpec, ...] = (
         filename="route.json",
         input_paths=(
             "config/route_config.json",
+            "config/rng_event_log.json",
             "config/growth_audit_config.json",
             "config/character_tiers.json",
             "meals/four_routes_recruit.json",
             "levelup/rng",
             "levelup/观星凹点模拟备份-导入.json",
             "modules/route",
+            "modules/event_log",
         ),
     ),
 )
@@ -126,6 +128,7 @@ MODULE_INPUT_PATHS: dict[str, tuple[str, ...]] = {
 # 所有必须保持独立且 JSON 合法的业务配置文件（由 checks.py A3 自动守卫）
 REQUIRED_CONFIG_JSONS: tuple[str, ...] = (
     "config/route_config.json",
+    "config/rng_event_log.json",
     "config/growth_audit_config.json",
     "config/character_tiers.json",
     "config/items_config.json",

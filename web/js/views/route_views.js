@@ -2313,11 +2313,64 @@
           <tr class="sum"><td>= 裸能力</td>${cells(n.raw)}<td></td></tr></table>`;
         const pastTid = "past:" + c.name;
         const pastLbl = `${c.name}（回顾）`;
-        return `<details class="char" id="${U.slug(c)}" data-cmt-target="${U.esc(pastTid)}" data-cmt-label="${U.esc(pastLbl)}"${focus || i === 0 ? " open" : ""}><summary><h3>${chLink(c.name)}</h3><span>Lv${h.join.lv} ${clsLink(h.join.cls)} → Lv${n.lv} ${clsLink(n.cls)} · 裸能力 ${U.psum(h.join.stats)} → ${U.psum(n.raw)} 点 ${renderCommentBtn(pastTid, pastLbl, "批注")}</span></summary>
+        const EL = root.FE && root.FE.eventLogLogic;
+        const mergedEvents = EL
+          ? EL.mergeCharacterTimeline(c.eventLog || [], state.clientEvents || [], c.name)
+          : (c.eventLog || []);
+        const cliCnt = mergedEvents.filter(ev => ev && ev.source === "client_local").length;
+        const srvCnt = mergedEvents.length - cliCnt;
+        const evRowsHtml = mergedEvents.map(ev => {
+          const isCli = ev.source === "client_local";
+          const srcBadge = isCli
+            ? `<span class="ev-src-badge client" data-event-source="client_local">💻 网页本地</span>`
+            : `<span class="ev-src-badge server" data-event-source="server_data">🌐 服务器</span>`;
+          const typLbl = (EL && EL.EVENT_TYPE_LABELS && EL.EVENT_TYPE_LABELS[ev.type]) || ev.type;
+          const lvTxt = ev.levelBefore != null
+            ? (ev.levelAfter != null && ev.levelAfter !== ev.levelBefore ? `Lv${ev.levelBefore}→${ev.levelAfter}` : `Lv${ev.levelBefore}`)
+            : "—";
+          const clsTxt = ev.type === "exam" && ev.examTarget
+            ? `考 ${clsLink(ev.examTarget)}`
+            : (ev.classBefore && ev.classAfter && ev.classBefore !== ev.classAfter
+              ? `${clsLink(ev.classBefore)}→${clsLink(ev.classAfter)}`
+              : (ev.classAfter ? clsLink(ev.classAfter) : "—"));
+          const sdTxt = ev.seedBefore != null
+            ? (ev.consumesSeed
+              ? `<code>${ev.seedBefore}</code>→<code>${ev.seedAfter}</code>${ev.roll != null ? ` <span class="hint">(${ev.roll}%)</span>` : ""}`
+              : `<span class="hint">0 乱数（保持 <code>${ev.seedBefore}</code>）</span>`)
+            : `<span class="hint">—</span>`;
+          const resTxt = (ev.gains && ev.gains.length)
+            ? U.esc(ev.gains.join(" "))
+            : (ev.type === "exam" ? (ev.examPassed === false ? "未通过" : "通过") : (ev.skillsDelta ? U.esc(Object.entries(ev.skillsDelta).map(([k, v]) => `${k}→${v}`).join(" ")) : "—"));
+          return `<tr class="${isCli ? "ev-row-client" : "ev-row-server"}" data-event-id="${U.esc(ev.id || "")}" data-event-source="${U.esc(ev.source || "server_data")}">
+            <td class="n">${ev.seq}</td>
+            <td>${srcBadge}</td>
+            <td><span class="tag">${U.esc(typLbl)}</span></td>
+            <td>${lvTxt}</td>
+            <td>${clsTxt}</td>
+            <td class="ev-seed-cell">${sdTxt}</td>
+            <td>${resTxt}</td>
+            <td class="note">${U.esc(ev.note || "")}</td>
+          </tr>`;
+        }).join("");
+        const evLogHtml = mergedEvents.length
+          ? `<div class="sec" data-event-log-section="${U.esc(U.slug(c))}">
+              <details class="more"${cliCnt > 0 ? " open" : ""}>
+                <summary>📜 统一乱数变更日志（共 ${mergedEvents.length} 条：🌐 服务器 ${srvCnt} ｜ 💻 网页本地 ${cliCnt} · Schema v1 同构）</summary>
+                <div class="scroll" style="margin-top:8px">
+                  <table class="ev-log-tbl">
+                    <tr><th class="n">#</th><th>来源</th><th>动作</th><th>等级</th><th>职业</th><th>乱数推进</th><th>结果/成长</th><th>说明</th></tr>
+                    ${evRowsHtml}
+                  </table>
+                </div>
+              </details>
+            </div>`
+          : "";
+        return `<details class="char" id="${U.slug(c)}" data-cmt-target="${U.esc(pastTid)}" data-cmt-label="${U.esc(pastLbl)}"${focus || i === 0 ? " open" : ""}><summary><h3>${chLink(c.name)}</h3><span>Lv${h.join.lv} ${clsLink(h.join.cls)} → Lv${n.lv} ${clsLink(n.cls)} · 裸能力 ${U.psum(h.join.stats)} → ${U.psum(n.raw)} 点${cliCnt > 0 ? ` · <b class="ev-src-badge client">💻 +${cliCnt} 本地事件</b>` : ""} ${renderCommentBtn(pastTid, pastLbl, "批注")}</span></summary>
           <div class="sec" style="padding-bottom:0">${renderCommentThread(pastTid, pastLbl)}</div>
           <div class="sec"><h4>逐级记录</h4><div class="scroll">${pt}</div></div>
-          <div class="sec"><h4>截图 → 裸能力拆解</h4><div class="scroll">${nt}</div></div></details>`;
-      }).join("") + notesBox(["<b>裸能力</b> = 面板数值 − 职业补正 − ▲加成。", N_PTS]);
+          <div class="sec"><h4>截图 → 裸能力拆解</h4><div class="scroll">${nt}</div></div>
+          ${evLogHtml}</details>`;
+      }).join("") + notesBox(["<b>裸能力</b> = 面板数值 − 职业补正 − ▲加成。", "<b>统一乱数变更日志（Event Log）</b>：服务端与浏览器端采用同一 <code>RngEvent</code> Schema v1，唯一区别为 <code>source</code>（<code>server_data</code> 服务器端数据 vs <code>client_local</code> 网页本地更改），并按多用户 <code>profileId</code> 隔离。", N_PTS]);
     }
 
     // ---------- 4. 到 Lv45（含 Lv35~45 未来高级职业深度优化对比） ----------

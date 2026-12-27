@@ -1645,12 +1645,21 @@
         const pc = store.state.pendingConfirm;
         store.state.pendingConfirm = null;
         const chars = (DATA.route && DATA.route.chars) || [];
+        const EL = root.FE && root.FE.eventLogLogic;
+        const evOpts = {
+          profileId: store.state.activeProfileId || "default",
+          shotKey: getVersionMeta().shotKey || "",
+          existingClientEvents: store.state.clientEvents || [],
+        };
         if (pc && pc.kind === "switch-class") {
           const c = chars.find(x => U.slug(x) === pc.slug);
           if (c && pc.toCls) {
             const w = RL.walk(c, store.state.prog, store.state.info);
             const nextCi = RL.applyClassSwitchOnly(c, w, pc.toCls);
             store.setCharInfo(c, nextCi);
+            if (EL && store.appendClientEvent) {
+              store.appendClientEvent(EL.createClassSwitchEvent(c, w, pc.toCls, evOpts));
+            }
           }
         } else if (pc && pc.kind === "done-step") {
           const c = chars.find(x => U.slug(x) === pc.slug);
@@ -1658,6 +1667,7 @@
             const w = RL.walk(c, store.state.prog, store.state.info);
             const row = w.rows.find(r => r.s.key === pc.key);
             if (row) {
+              const vEx = row.r.exam ? RL.examVerdict(c, row.s, store.state.prog) : null;
               if (!row.r.exam) {
                 const ci = RL.charInfo(c, store.state.info);
                 ci.level = Math.max(ci.level || 0, row.to);
@@ -1669,8 +1679,7 @@
                 store.setProg(c, row.s, p => { if (p.done === false) delete p.done; });
               } else {
                 const n = RL.examName(row.s);
-                const v = RL.examVerdict(c, row.s, store.state.prog);
-                if (n && v.pass !== false) {
+                if (n && vEx && vEx.pass !== false) {
                   const ci = RL.charInfo(c, store.state.info);
                   if (!ci.owned.includes(n)) {
                     ci.owned = [...ci.owned, n];
@@ -1679,12 +1688,33 @@
                 }
                 store.setProg(c, row.s, p => { p.done = true; });
               }
+              if (EL && store.appendClientEvent) {
+                store.appendClientEvent(EL.createStepConfirmEvent(c, w, row, {
+                  ...evOpts,
+                  chance: vEx && vEx.ch != null ? vEx.ch : undefined,
+                  examPassed: vEx && vEx.pass != null ? vEx.pass : undefined,
+                }));
+              }
             }
           }
         } else if (pc && pc.kind === "toggle-done") {
           const c = chars.find(x => U.slug(x) === pc.slug);
           const s = c && c.steps.find(x => x.key === pc.key);
-          if (c && s) store.setProg(c, s, p => { p.done = !!pc.nextChecked; });
+          if (c && s) {
+            const wBefore = pc.nextChecked ? RL.walk(c, store.state.prog, store.state.info) : null;
+            const rowBefore = wBefore ? wBefore.rows.find(r => r.s.key === s.key) : null;
+            store.setProg(c, s, p => { p.done = !!pc.nextChecked; });
+            if (pc.nextChecked && EL && rowBefore && store.appendClientEvent) {
+              const vEx = rowBefore.r.exam ? RL.examVerdict(c, rowBefore.s, store.state.prog) : null;
+              store.appendClientEvent(EL.createStepConfirmEvent(c, wBefore, rowBefore, {
+                ...evOpts,
+                chance: vEx && vEx.ch != null ? vEx.ch : undefined,
+                examPassed: vEx && vEx.pass != null ? vEx.pass : undefined,
+              }));
+            } else if (!pc.nextChecked && store.removeClientEventByStep) {
+              store.removeClientEventByStep(c.name, s.key);
+            }
+          }
         } else if (pc && pc.kind === "reset-step") {
           const c = chars.find(x => U.slug(x) === pc.slug);
           const s = c && c.steps.find(x => x.key === pc.key);
@@ -1929,6 +1959,8 @@
         const form = stateSave.closest("[data-state-form]");
         const c = chars.find(x => U.slug(x) === slug);
         if (c && form) {
+          const prevCiRaw = RL.charInfo(c, store.state.info);
+          const prevCi = { ...prevCiRaw, owned: [...(prevCiRaw.owned || [])], skills: { ...(prevCiRaw.skills || {}) } };
           const ci = RL.charInfo(c, store.state.info);
           const lvEl = form.querySelector('[data-sf="level"]');
           const lvVal = lvEl ? parseInt(lvEl.value, 10) : NaN;
@@ -1947,6 +1979,14 @@
           });
           ci.skills = skills;
           store.setCharInfo(c, ci);
+          const EL = root.FE && root.FE.eventLogLogic;
+          if (EL && store.appendClientEvent) {
+            store.appendClientEvent(EL.createCharStateEvent(c, prevCi, ci, {
+              profileId: store.state.activeProfileId || "default",
+              shotKey: getVersionMeta().shotKey || "",
+              existingClientEvents: store.state.clientEvents || [],
+            }));
+          }
           render();
         }
         return;

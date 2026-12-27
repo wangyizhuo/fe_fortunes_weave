@@ -87,6 +87,7 @@ MIN_EXAM_GAIN = CFG.min_exam_gain
 RENOWN = CFG.renown
 MAX_EXAMS = CFG.max_exams
 SKIP_RULE = CFG.skip_rule
+BAD_EXAM_RULE = CFG.bad_exam_rule
 NO_SKIP_SEEDS = CFG.no_skip_seeds
 EQUAL_SEEDS = CFG.equal_seeds
 ADV_CLASSES = CFG.adv_classes
@@ -434,7 +435,8 @@ def make_planner(name, target=None, *, include_part1_adv_pool: bool = False):
     p.skip_rule = SKIP_RULE[tier]
     p.no_skip_seeds = NO_SKIP_SEEDS.get(name, set())
     p.first_bad_exam = name not in P0
-    p.bad_rule = SKIP_RULE["P0"]
+    p.bad_rule = BAD_EXAM_RULE
+    p.adv_exam_min_level = ADV_EXAM_MIN_LEVEL
     p.stop_on_bad_at_or_after = STOP_ON_BAD_AT_OR_AFTER if (target is None or target <= HORIZON_MAX_LEVEL) else None
     p.exam_at_override = dict(EXAM_AT_OVERRIDE.get(name, {}))
     p.exam_req = {c: r for c in EXAM_OPTIONS.get(name, []) if (r := exam_req(name, c))}

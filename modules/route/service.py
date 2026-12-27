@@ -23,6 +23,13 @@ import rng_cache  # noqa: E402
 import run_plans as R  # noqa: E402
 import timing  # noqa: E402
 from modules.character_tiers import char_sort_key, get_character_tier, get_current_lord, load_character_tiers  # noqa: E402
+from modules.event_log import (  # noqa: E402
+    DEFAULT_PROFILE_ID,
+    EVENT_LOG_SCHEMA_VERSION,
+    SOURCE_CLIENT,
+    SOURCE_SERVER,
+    write_server_event_log,
+)
 from .audit_builder import build_growth_audit_data  # noqa: E402
 from .choice_builder import _exam_skill_details, build_route_proposals  # noqa: E402
 from .config_loader import load_route_config  # noqa: E402
@@ -130,6 +137,7 @@ def build_rules_meta(cfg: Any, tiers_data: dict[str, Any] | None = None) -> dict
         "renown": cfg.renown,
         "tiers": {"P0": p0_list, "P1": p1_list, "P2": p2_list},
         "skipRule": cfg.skip_rule,
+        "badExamRule": dict(cfg.bad_exam_rule),
         "dynamicStrWeightRule": dict(cfg.dynamic_str_weight_rule),
         "lockStrWeight": [n for n in cfg.order if n in cfg.lock_str_weight],
         "advExamMinLevel": cfg.adv_exam_min_level,
@@ -155,6 +163,14 @@ def build_rules_meta(cfg: Any, tiers_data: dict[str, Any] | None = None) -> dict
         "characterTierScale": td.get("scale", []),
         "priorityLinkNote": td.get("priorityLinkNote", ""),
         "currentLord": get_current_lord(),
+        "eventLogSchema": {
+            "schemaVersion": EVENT_LOG_SCHEMA_VERSION,
+            "defaultProfileId": DEFAULT_PROFILE_ID,
+            "sources": {
+                SOURCE_SERVER: "服务器端数据更改",
+                SOURCE_CLIENT: "网页本地更改",
+            },
+        },
     }
 
 
@@ -1043,6 +1059,21 @@ def build_route_data() -> dict[str, Any]:
         "rosterMounts": roster_mounts,
     }
 
+    with timing.timed("route.eventLog"):
+        ev_payload = write_server_event_log()
+        ev_def = (ev_payload.get("profiles") or {}).get(DEFAULT_PROFILE_ID) or {}
+        ev_by_char = ev_def.get("characters") or {}
+        for ch in chars:
+            ch["eventLog"] = list(ev_by_char.get(ch["name"]) or [])
+        event_log_meta = {
+            "schemaVersion": ev_payload.get("schemaVersion", EVENT_LOG_SCHEMA_VERSION),
+            "defaultProfileId": ev_payload.get("defaultProfileId", DEFAULT_PROFILE_ID),
+            "shotKey": ev_payload.get("shotKey", cfg.shot_key),
+            "sources": ev_payload.get("sources") or {SOURCE_SERVER: "服务器端数据更改", SOURCE_CLIENT: "网页本地更改"},
+            "totalEvents": int(ev_def.get("totalEvents") or 0),
+            "seedConsumingEvents": int(ev_def.get("seedConsumingEvents") or 0),
+        }
+
     with timing.timed("route.growthAudit"):
         growth_audit = build_growth_audit_data()
     with timing.timed("route.routeProposals"):
@@ -1054,6 +1085,7 @@ def build_route_data() -> dict[str, Any]:
         "stats": list(STATS),
         "skills": list(cfg.skills),
         "rulesMeta": build_rules_meta(cfg, tiers_data),
+        "eventLogMeta": event_log_meta,
         "chars": chars,
         "stargaze": stargaze_payload,
         "growthAudit": growth_audit,

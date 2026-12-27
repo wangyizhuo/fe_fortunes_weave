@@ -342,7 +342,11 @@ class Planner:
         return exam_rate(level - req[0], req[1])
 
     def exam_ok(self, step, cls, level=None):
-        pct = self.exam_pct(cls, self.level if level is None else level)
+        lv_check = self.level if level is None else level
+        adv_min = getattr(self, "adv_exam_min_level", 32)
+        if adv_min and _TIER_RANK.get(_TIER.get(cls, ""), 0) >= 3 and lv_check < adv_min:
+            return False
+        pct = self.exam_pct(cls, lv_check)
         roll = self._exam_roll_at(step)
         if pct is None:
             return roll < self.UNKNOWN_CAP * 10_000

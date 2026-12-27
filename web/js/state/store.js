@@ -18,7 +18,13 @@
 
   function createStore(onRender, onStatus) {
     const CL = root.FE.commentsLogic;
+    const EL = root.FE.eventLogLogic;
+    const PROFILE_STORE_KEY = "fe-fw-profiles-v1";
+    let profileStore = EL ? EL.createProfileStore({}) : { schemaVersion: 1, activeProfileId: "default", profiles: {} };
+
     const state = {
+      activeProfileId: "default",
+      clientEvents: [],
       prog: {},
       progShotKey: null,
       exploreShotKey: null,
@@ -113,42 +119,205 @@
       dirty: new Map(),
     };
 
+    function snapshotCurrentProfileFields() {
+      return {
+        profileId: state.activeProfileId || "default",
+        prog: state.prog,
+        progShotKey: state.progShotKey,
+        exploreShotKey: state.exploreShotKey,
+        charSigs: state.charSigs,
+        info: state.info,
+        routePicks: state.routePicks,
+        planComments: state.planComments,
+        exploreVisited: state.exploreVisited,
+        chapterDone: state.chapterDone,
+        questDone: state.questDone,
+        stargazeSaved: state.stargazeSaved,
+        eventLog: Array.isArray(state.clientEvents) ? state.clientEvents : [],
+        updatedAt: new Date().toISOString(),
+      };
+    }
+
+    function applyProfileDataToState(v) {
+      const d = (v && typeof v === "object") ? v : {};
+      state.prog = (d.prog && typeof d.prog === "object") ? d.prog : {};
+      state.progShotKey = typeof d.progShotKey === "string" ? d.progShotKey : null;
+      state.exploreShotKey = typeof d.exploreShotKey === "string" ? d.exploreShotKey : null;
+      state.charSigs = (d.charSigs && typeof d.charSigs === "object") ? d.charSigs : null;
+      state.info = (d.info && typeof d.info === "object") ? d.info : {};
+      state.routePicks = (d.routePicks && typeof d.routePicks === "object") ? d.routePicks : {};
+      state.planComments = Array.isArray(d.planComments) ? d.planComments : [];
+      state.exploreVisited = (d.exploreVisited && typeof d.exploreVisited === "object") ? d.exploreVisited : {};
+      state.chapterDone = (d.chapterDone && typeof d.chapterDone === "object") ? d.chapterDone : {};
+      state.questDone = (d.questDone && typeof d.questDone === "object") ? d.questDone : {};
+      state.stargazeSaved = (d.stargazeSaved && typeof d.stargazeSaved === "object") ? d.stargazeSaved : {};
+      state.clientEvents = Array.isArray(d.eventLog) ? d.eventLog : (Array.isArray(d.clientEvents) ? d.clientEvents : []);
+    }
+
     function saveLocal() {
       try {
-        localStorage.setItem(
-          "route-state2",
-          JSON.stringify({
-            prog: state.prog,
-            progShotKey: state.progShotKey,
-            exploreShotKey: state.exploreShotKey,
-            charSigs: state.charSigs,
-            info: state.info,
-            routePicks: state.routePicks,
-            planComments: state.planComments,
-            exploreVisited: state.exploreVisited,
-            chapterDone: state.chapterDone,
-            questDone: state.questDone,
-            stargazeSaved: state.stargazeSaved,
-          })
-        );
+        const snap = snapshotCurrentProfileFields();
+        const pid = state.activeProfileId || "default";
+        if (EL) {
+          profileStore = EL.createProfileStore(profileStore);
+          const prev = profileStore.profiles[pid] || EL.createEmptyProfile(pid, pid === "default" ? "默认主档" : pid);
+          profileStore = {
+            ...profileStore,
+            activeProfileId: pid,
+            profiles: {
+              ...profileStore.profiles,
+              [pid]: { ...prev, ...snap, profileId: pid },
+            },
+          };
+          localStorage.setItem(PROFILE_STORE_KEY, JSON.stringify(profileStore));
+        }
+        // 默认主档同步写入 legacy route-state2，保证向下 100% 兼容
+        if (pid === "default") {
+          localStorage.setItem("route-state2", JSON.stringify(snap));
+        }
       } catch (_) {}
     }
 
     function loadLocal() {
       try {
-        const v = JSON.parse(localStorage.getItem("route-state2") || "{}");
-        state.prog = v.prog || {};
-        state.progShotKey = typeof v.progShotKey === "string" ? v.progShotKey : null;
-        state.exploreShotKey = typeof v.exploreShotKey === "string" ? v.exploreShotKey : null;
-        state.charSigs = (v.charSigs && typeof v.charSigs === "object") ? v.charSigs : null;
-        state.info = v.info || {};
-        state.routePicks = v.routePicks || {};
-        state.planComments = Array.isArray(v.planComments) ? v.planComments : [];
-        state.exploreVisited = (v.exploreVisited && typeof v.exploreVisited === "object") ? v.exploreVisited : {};
-        state.chapterDone = (v.chapterDone && typeof v.chapterDone === "object") ? v.chapterDone : {};
-        state.questDone = (v.questDone && typeof v.questDone === "object") ? v.questDone : {};
-        state.stargazeSaved = (v.stargazeSaved && typeof v.stargazeSaved === "object") ? v.stargazeSaved : {};
+        const rawLegacy = localStorage.getItem("route-state2");
+        const legacy = rawLegacy ? JSON.parse(rawLegacy) : null;
+        const rawProfiles = localStorage.getItem(PROFILE_STORE_KEY);
+        if (EL && rawProfiles) {
+          profileStore = EL.createProfileStore(JSON.parse(rawProfiles));
+          // 若当前档案为 default 且外部/旧版直接改写了 route-state2，则自动同步进 default 档案（非 default 档案完全隔离）
+          if (profileStore.activeProfileId === "default" && legacy && typeof legacy === "object") {
+            const def = profileStore.profiles.default || {};
+            const syncKeys = [
+              "prog", "progShotKey", "exploreShotKey", "charSigs", "info",
+              "routePicks", "planComments", "exploreVisited", "chapterDone",
+              "questDone", "stargazeSaved", "eventLog",
+            ];
+            const legDiffers = syncKeys.some(k => {
+              if (!(k in legacy)) return false;
+              return JSON.stringify(legacy[k]) !== JSON.stringify(def[k]);
+            });
+            if (legDiffers) {
+              profileStore.profiles.default = { ...def, ...legacy, profileId: "default" };
+            }
+          }
+          state.activeProfileId = profileStore.activeProfileId || "default";
+          applyProfileDataToState(profileStore.profiles[state.activeProfileId]);
+          return;
+        }
+        state.activeProfileId = "default";
+        applyProfileDataToState(legacy || {});
+        if (EL) {
+          profileStore = EL.createProfileStore({
+            activeProfileId: "default",
+            profiles: { default: { ...EL.createEmptyProfile("default", "默认主档"), ...snapshotCurrentProfileFields() } },
+          });
+        }
       } catch (_) {}
+    }
+
+    function listProfiles() {
+      if (!EL) {
+        return [{ profileId: "default", label: "默认主档", eventCount: (state.clientEvents || []).length, active: true }];
+      }
+      profileStore = EL.createProfileStore(profileStore);
+      return Object.values(profileStore.profiles).map(p => ({
+        profileId: p.profileId,
+        label: p.label || p.profileId,
+        eventCount: p.profileId === state.activeProfileId ? (state.clientEvents || []).length : (Array.isArray(p.eventLog) ? p.eventLog.length : 0),
+        active: p.profileId === state.activeProfileId,
+      }));
+    }
+
+    function createProfile(label) {
+      if (!EL) return state.activeProfileId;
+      saveLocal();
+      profileStore = EL.addProfile(profileStore, label);
+      state.activeProfileId = profileStore.activeProfileId;
+      state.pendingConfirm = null;
+      state.routePickDrafts = {};
+      state.snapshotResetNotice = "";
+      applyProfileDataToState(profileStore.profiles[state.activeProfileId]);
+      saveLocal();
+      onRender();
+      return state.activeProfileId;
+    }
+
+    function switchProfile(targetProfileId) {
+      if (!EL) return state.activeProfileId;
+      saveLocal();
+      profileStore = EL.switchProfile(profileStore, targetProfileId);
+      state.activeProfileId = profileStore.activeProfileId;
+      state.pendingConfirm = null;
+      state.routePickDrafts = {};
+      state.snapshotResetNotice = "";
+      applyProfileDataToState(profileStore.profiles[state.activeProfileId]);
+      saveLocal();
+      onRender();
+      return state.activeProfileId;
+    }
+
+    function deleteProfile(targetProfileId) {
+      if (!EL || targetProfileId === "default") return state.activeProfileId;
+      saveLocal();
+      profileStore = EL.removeProfile(profileStore, targetProfileId);
+      state.activeProfileId = profileStore.activeProfileId;
+      state.pendingConfirm = null;
+      applyProfileDataToState(profileStore.profiles[state.activeProfileId]);
+      saveLocal();
+      onRender();
+      return state.activeProfileId;
+    }
+
+    function appendClientEvent(ev) {
+      if (!ev || typeof ev !== "object") return null;
+      if (EL) {
+        const errs = EL.validateEvent(ev);
+        if (errs.length) return null;
+      }
+      const next = [...(state.clientEvents || [])];
+      if (ev.stepKey && ev.consumesSeed) {
+        const idx = next.findIndex(x => x && x.char === ev.char && x.stepKey === ev.stepKey && x.consumesSeed);
+        if (idx >= 0) next.splice(idx, 1);
+      }
+      next.push(ev);
+      state.clientEvents = next;
+      saveLocal();
+      return ev;
+    }
+
+    function removeClientEventByStep(charName, stepKey) {
+      if (!charName || !stepKey) return;
+      const before = state.clientEvents || [];
+      const after = before.filter(x => !(x && x.char === charName && String(x.stepKey) === String(stepKey)));
+      if (after.length !== before.length) {
+        state.clientEvents = after;
+        saveLocal();
+      }
+    }
+
+    function removeClientEventById(id) {
+      if (!id) return;
+      const before = state.clientEvents || [];
+      const after = before.filter(x => !(x && x.id === id));
+      if (after.length !== before.length) {
+        state.clientEvents = after;
+        saveLocal();
+      }
+    }
+
+    function clearClientEvents() {
+      if ((state.clientEvents || []).length) {
+        state.clientEvents = [];
+        saveLocal();
+      }
+    }
+
+    function exportProfileEvents(meta) {
+      const pid = state.activeProfileId || "default";
+      const prof = (profileStore && profileStore.profiles && profileStore.profiles[pid]) || { profileId: pid, label: "默认主档" };
+      const merged = { ...prof, ...snapshotCurrentProfileFields() };
+      return EL ? EL.exportProfileEnvelope(merged, meta) : { schemaVersion: 1, profileId: pid, source: "client_local", events: merged.eventLog };
     }
 
     function reconcileSnapshot(chars, currentShotKey) {
@@ -185,25 +354,44 @@
         return { changed, resetTriggered: false, totalCleared: 0, notice: "" };
       }
       const res = SL.reconcileOnlineSnapshotReset(state, routeData, exploreData);
-      if (!res.changed) return res;
-      state.prog = res.prog;
-      state.info = res.info;
-      state.stargazeSaved = res.stargazeSaved;
-      state.chapterDone = res.chapterDone;
-      state.questDone = res.questDone;
-      state.exploreVisited = res.exploreVisited;
-      state.routePicks = res.routePicks;
-      state.charSigs = res.charSigs;
-      state.progShotKey = res.progShotKey;
-      state.exploreShotKey = res.exploreShotKey;
-      if (res.notice) state.snapshotResetNotice = res.notice;
+      let eventsPruned = false;
+      if (res.resetTriggered && res.reason === "shotKey" && (state.clientEvents || []).length) {
+        state.clientEvents = [];
+        eventsPruned = true;
+      } else if (EL && routeData && Array.isArray(routeData.chars) && (state.clientEvents || []).length) {
+        const allServerEvents = [];
+        const charSnapMap = {};
+        for (const c of routeData.chars) {
+          if (Array.isArray(c.eventLog)) allServerEvents.push(...c.eventLog);
+          charSnapMap[c.name] = { level: c.level, curClass: c.curClass, seed: c.curSeed };
+        }
+        const recEv = EL.reconcileClientEvents(allServerEvents, state.clientEvents, charSnapMap);
+        if (recEv.prunedCount > 0) {
+          state.clientEvents = recEv.active;
+          eventsPruned = true;
+        }
+      }
+      if (!res.changed && !eventsPruned) return res;
+      if (res.changed) {
+        state.prog = res.prog;
+        state.info = res.info;
+        state.stargazeSaved = res.stargazeSaved;
+        state.chapterDone = res.chapterDone;
+        state.questDone = res.questDone;
+        state.exploreVisited = res.exploreVisited;
+        state.routePicks = res.routePicks;
+        state.charSigs = res.charSigs;
+        state.progShotKey = res.progShotKey;
+        state.exploreShotKey = res.exploreShotKey;
+        if (res.notice) state.snapshotResetNotice = res.notice;
+      }
       if (state.db) {
         for (const k of res.clearedProgKeys || []) queue("progress/" + k, null);
         for (const k of res.clearedInfoKeys || []) queue("chars/" + k, null);
       } else {
         saveLocal();
       }
-      return res;
+      return { ...res, changed: res.changed || eventsPruned };
     }
 
     function loadFocus(chars) {
@@ -497,6 +685,7 @@
     function importBackupState(backupData, mode) {
       if (!backupData || typeof backupData !== "object") return;
       const replace = mode === "replace";
+      const incomingEvents = Array.isArray(backupData.eventLog) ? backupData.eventLog : [];
       if (replace) {
         state.prog = { ...(backupData.prog || {}) };
         state.info = { ...(backupData.info || {}) };
@@ -506,6 +695,7 @@
         state.chapterDone = { ...(backupData.chapterDone || {}) };
         state.questDone = { ...(backupData.questDone || {}) };
         state.stargazeSaved = { ...(backupData.stargazeSaved || {}) };
+        state.clientEvents = [...incomingEvents];
       } else {
         state.prog = { ...(state.prog || {}), ...(backupData.prog || {}) };
         state.info = { ...(state.info || {}), ...(backupData.info || {}) };
@@ -520,6 +710,10 @@
         for (const c of existingComments) if (c && c.id) byId.set(c.id, c);
         for (const c of incomingComments) if (c && c.id) byId.set(c.id, c);
         state.planComments = [...byId.values()].sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")));
+        const evMap = new Map();
+        for (const ev of (state.clientEvents || [])) if (ev && ev.id) evMap.set(ev.id, ev);
+        for (const ev of incomingEvents) if (ev && ev.id) evMap.set(ev.id, ev);
+        state.clientEvents = [...evMap.values()];
       }
       if (typeof backupData.progShotKey === "string") {
         state.progShotKey = backupData.progShotKey;
@@ -563,6 +757,7 @@
       state.chapterDone = ns.chapterDone || {};
       state.questDone = ns.questDone || {};
       state.stargazeSaved = ns.stargazeSaved || {};
+      if (Array.isArray(ns.clientEvents)) state.clientEvents = ns.clientEvents;
 
       if (state.db) {
         if (revertSpec.kind === "prog_field" && revertSpec.progKey) {
@@ -595,6 +790,7 @@
       state.chapterDone = {};
       state.questDone = {};
       state.stargazeSaved = {};
+      state.clientEvents = [];
       state.snapshotResetNotice = "";
       if (state.db) {
         for (const k of progKeys) queue("progress/" + k, null);
@@ -611,6 +807,8 @@
       setRoutePick, clearRoutePick, resetAllRoutePicks,
       addPlanComment, updatePlanComment, toggleResolvePlanComment, deletePlanComment, clearAllPlanComments,
       setExploreVisited, setChapterDone, setQuestDone, saveStargaze, deleteStargaze,
+      appendClientEvent, removeClientEventByStep, removeClientEventById, clearClientEvents, exportProfileEvents,
+      listProfiles, createProfile, switchProfile, deleteProfile,
       revertSyncItem, clearAllOfflineChanges, importBackupState,
       initSync, syncSheet,
     };

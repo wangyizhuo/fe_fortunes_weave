@@ -31,41 +31,56 @@ class TierPolicy:
     skip_or: bool                 # True=满足其一即跳，False=两条件同时满足才跳
 
 
-DEFAULT_TIER_POLICIES: dict[str, TierPolicy] = {
-    "P0": TierPolicy(
-        tier="P0",
-        gold_per_pt=0.0,           # P0 不计手形金币成本，预设数值最高的选择
-        train_pts_per_rank=0.5,    # 练 1 段 ≈ 0.5 分
-        min_marginal_gain=2.0,     # P0 多考 1 个非必考职业至少净赚 2.0 分
-        mastery_pts_per_lv=0.0,    # 精通由用户 case by case 决定，不计入虚拟加权分
-        sl_warn_margin=5.0,        # 公式估值离判定值不到 5% 时提醒提前 S/L 实测
-        skip_cap=8.0,
-        skip_pct=0.0,
-        skip_or=False,             # P0 严格按绝对阈值 ≤8 分才纯跳过：既绝不误跳过 10 分种子（如迪托利希），也不会漏跳 8 分差种子（如米迦艾拉）
-    ),
-    "P1": TierPolicy(
-        tier="P1",
-        gold_per_pt=500 / 12,      # 41.67 G/分（500G ≈ 12 分）
-        train_pts_per_rank=2.0,    # 照常可练，但每练 1 段按 2 分计成本
-        min_marginal_gain=3.0,     # P1 多考 1 个非必考职业至少净赚 3.0 分
-        mastery_pts_per_lv=0.0,    # 精通由用户 case by case 决定
-        sl_warn_margin=5.0,
-        skip_cap=8.0,
-        skip_pct=0.50,
-        skip_or=False,
-    ),
-    "P2": TierPolicy(
-        tier="P2",
-        gold_per_pt=500 / 16,      # 31.25 G/分（500G ≈ 16 分）
-        train_pts_per_rank=3.0,    # 照常可练，但每练 1 段按 3 分计成本
-        min_marginal_gain=6.0,     # P2 显著提高额外职业门槛（≥6.0 分），减少金币与操作时间成本
-        mastery_pts_per_lv=0.0,    # 精通由用户 case by case 决定
-        sl_warn_margin=5.0,
-        skip_cap=6.0,
-        skip_pct=0.60,
-        skip_or=False,
-    ),
-}
+def _load_default_tier_policies() -> dict[str, TierPolicy]:
+    import json
+    from pathlib import Path
+
+    cfg_path = Path(__file__).resolve().parents[2] / "config" / "route_config.json"
+    raw = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.is_file() else {}
+    sr = raw.get("skipRule") or {}
+    gpp = raw.get("goldPerPt") or {}
+    tr = raw.get("trainPts") or {}
+    p0_sr = sr.get("P0") or {}
+    p1_sr = sr.get("other") or {}
+    p2_sr = sr.get("P2") or {}
+    return {
+        "P0": TierPolicy(
+            tier="P0",
+            gold_per_pt=float(gpp.get("P0", 0.0)),           # P0 不计手形金币成本，预设数值最高的选择
+            train_pts_per_rank=float(tr.get("P0", 0.5)),     # 练 1 段 ≈ 0.5 分
+            min_marginal_gain=2.0,                           # P0 多考 1 个非必考职业至少净赚 2.0 分
+            mastery_pts_per_lv=0.0,                          # 精通由用户 case by case 决定，不计入虚拟加权分
+            sl_warn_margin=5.0,                              # 公式估值离判定值不到 5% 时提醒提前 S/L 实测
+            skip_cap=float(p0_sr.get("cap", 12.0)),
+            skip_pct=0.0,
+            skip_or=False,                                   # P0 严格按绝对阈值（config/route_config.json skipRule.P0.cap）跳过低分种子
+        ),
+        "P1": TierPolicy(
+            tier="P1",
+            gold_per_pt=float(gpp.get("other", 500 / 12)),   # 41.67 G/分（500G ≈ 12 分）
+            train_pts_per_rank=float(tr.get("P1", 2.0)),     # 照常可练，但每练 1 段按 2 分计成本
+            min_marginal_gain=3.0,                           # P1 多考 1 个非必考职业至少净赚 3.0 分
+            mastery_pts_per_lv=0.0,
+            sl_warn_margin=5.0,
+            skip_cap=float(p1_sr.get("cap", 8.0)),
+            skip_pct=float(p1_sr.get("pct", 0.50)),
+            skip_or=bool(p1_sr.get("or", False)),
+        ),
+        "P2": TierPolicy(
+            tier="P2",
+            gold_per_pt=float(gpp.get("P2", 500 / 16)),      # 31.25 G/分（500G ≈ 16 分）
+            train_pts_per_rank=float(tr.get("P2", 3.0)),     # 照常可练，但每练 1 段按 3 分计成本
+            min_marginal_gain=6.0,                           # P2 显著提高额外职业门槛（≥6.0 分），减少金币与操作时间成本
+            mastery_pts_per_lv=0.0,
+            sl_warn_margin=5.0,
+            skip_cap=float(p2_sr.get("cap", 6.0)),
+            skip_pct=float(p2_sr.get("pct", 0.60)),
+            skip_or=bool(p2_sr.get("or", False)),
+        ),
+    }
+
+
+DEFAULT_TIER_POLICIES: dict[str, TierPolicy] = _load_default_tier_policies()
 
 
 @dataclass(frozen=True)

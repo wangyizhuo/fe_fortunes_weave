@@ -50,36 +50,36 @@ class TestAdvEarlyTiming(unittest.TestCase):
         # 真实加权分绝不能混入虚拟早转加分（P10 守恒）
         sum_rows = sum(r.score + r.bonus for r in best.rows if r.action == "升级")
         self.assertEqual(best.total, sum_rows)
-        self.assertEqual(best.total, 249)
-        self.assertEqual(best.gold, 3000)
+        self.assertEqual(best.total, 237)
+        self.assertEqual(best.gold, 3800)
 
         steps = plan45.steps_of(p, best)
         exams = [s for s in steps if "exam" in s]
-        self.assertEqual(len(exams), 1)
-        self.assertEqual(exams[0]["exam"], "侍道")
-        self.assertEqual(exams[0]["lv"], 36, f"迪托利希应推荐 Lv36 早转侍道，实得 {exams[0]}")
+        adv_exams = [s for s in exams if s["exam"] == "侍道"]
+        self.assertEqual(len(adv_exams), 1)
+        self.assertEqual(adv_exams[0]["lv"], 36, f"迪托利希应推荐 Lv36 早转侍道，实得 {adv_exams[0]}")
 
         # Lv35 24分神级必须保留升级，绝不能为了提前 1 级吃掉神级
         lv35_step = next(s for s in steps if s.get("lv") == 35 and "cls" in s)
         self.assertEqual(lv35_step["cls"], "斗士")
         self.assertEqual(lv35_step["score"], 24)
 
-        # 侍道升级使用必须 >= 5 级（当前为 6 级）
+        # 侍道升级使用必须 >= 5 级（P0 cap=12 下为 5 级）
         sam_used = sum(1 for s in steps if s.get("cls") == "侍道")
-        self.assertEqual(sam_used, 6)
+        self.assertEqual(sam_used, 5)
 
-        # 同等 16 乱数完整升至 Lv45（不触发多余 Lv43 跳过降成 Lv44）
+        # 同等 16 乱数：P0 cap=12 跳过低分乱数（Lv36 土匪 + Lv36 侍道 + Lv42 跳过），终点 Lv43
         lv_ups = sum(1 for s in steps if "cls" in s)
-        self.assertEqual(p.level + lv_ups, 45)
+        self.assertEqual(p.level + lv_ups, 43)
 
     def test_dietrich_plan45_entry_and_future_adv_contract(self):
         entry = plan45._build_one("迪托利希")
-        self.assertEqual(entry["total"], 249)
+        self.assertEqual(entry["total"], 237)
         self.assertEqual(entry["adv"]["exam"], "侍道")
         self.assertEqual(entry["adv"]["lv"], 36)
-        self.assertEqual(entry["adv"]["usedLevels"], 6)
+        self.assertEqual(entry["adv"]["usedLevels"], 5)
         # follow 仅锁定 Lv35 前步，不应阻塞 Lv36 考侍道
-        self.assertEqual(entry["follow"]["total"], 249)
+        self.assertEqual(entry["follow"]["total"], 237)
         self.assertEqual(entry["follow"]["adv"]["lv"], 36)
         self.assertEqual(entry["loss"], 0.0)
         self.assertEqual(entry["diffs"], [])

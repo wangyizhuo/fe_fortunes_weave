@@ -636,6 +636,9 @@
       if (Object.keys(entry).length === 0) delete curProg[spec.progKey];
       else curProg[spec.progKey] = entry;
       next.prog = curProg;
+      if (spec.field === "done" && Array.isArray(st.clientEvents) && spec.slug && spec.stepKey) {
+        next.clientEvents = st.clientEvents.filter(ev => !(ev && ev.slug === spec.slug && String(ev.stepKey) === String(spec.stepKey)));
+      }
       return { changed: true, nextState: next };
     }
     if (spec.kind === "info" && spec.slug) {
@@ -643,6 +646,9 @@
       if (!(spec.slug in curInfo)) return { changed: false, nextState: st };
       delete curInfo[spec.slug];
       next.info = curInfo;
+      if (Array.isArray(st.clientEvents)) {
+        next.clientEvents = st.clientEvents.filter(ev => !(ev && ev.slug === spec.slug && !ev.consumesSeed));
+      }
       return { changed: true, nextState: next };
     }
     if (spec.kind === "stargaze" && spec.charName) {
@@ -685,6 +691,13 @@
       const filtered = list.filter(c => c && c.id !== spec.commentId);
       if (filtered.length === list.length) return { changed: false, nextState: st };
       next.planComments = filtered;
+      return { changed: true, nextState: next };
+    }
+    if (spec.kind === "client_event" && spec.eventId) {
+      const list = Array.isArray(st.clientEvents) ? st.clientEvents : [];
+      const filtered = list.filter(ev => ev && ev.id !== spec.eventId);
+      if (filtered.length === list.length) return { changed: false, nextState: st };
+      next.clientEvents = filtered;
       return { changed: true, nextState: next };
     }
     return { changed: false, nextState: st };
@@ -890,6 +903,9 @@
     // 未解决 Plan Mode 批注
     const openComments = (Array.isArray(st.planComments) ? st.planComments : []).filter(c => c && !c.resolved);
 
+    // 统一事件溯源日志（source: "client_local"）
+    const clientEvents = Array.isArray(st.clientEvents) ? st.clientEvents.filter(Boolean) : [];
+
     const pendingItems = buildPendingSyncItems({
       doneChanges,
       classOverrides,
@@ -907,7 +923,7 @@
 
     return {
       totalCount,
-      hasChanges: totalCount > 0,
+      hasChanges: totalCount > 0 || clientEvents.length > 0,
       doneChanges,
       classOverrides,
       examChances,
@@ -920,13 +936,14 @@
       questDoneKeys,
       questDoneItems,
       openComments,
+      clientEvents,
       pendingItems,
       knownSlugCount: bySlug.size,
     };
   }
 
   /**
-   * 打包为可跨设备导出/导入的离线备份 JSON 对象。
+   * 打包为可跨设备导出/导入的离线备份 JSON 对象（含统一 eventLog 与 profileId）。
    */
   function buildOfflineBackupPayload(state, meta) {
     const st = state || {};
@@ -937,7 +954,11 @@
       exportedAt: new Date().toISOString(),
       version: m.version || "local",
       shotKey: m.shotKey || st.progShotKey || "",
+      profileId: st.activeProfileId || "default",
+      source: "client_local",
       data: {
+        profileId: st.activeProfileId || "default",
+        eventLog: Array.isArray(st.clientEvents) ? st.clientEvents : [],
         prog: st.prog || {},
         progShotKey: st.progShotKey || m.shotKey || null,
         charSigs: st.charSigs || null,
@@ -953,7 +974,7 @@
   }
 
   /**
-   * 校验并解析导入的离线备份 JSON（同时兼容裸 route-state2 对象与完整备份包）。
+   * 校验并解析导入的离线备份 JSON（同时兼容裸 route-state2 对象、完整备份包与 rng_event_log 标准事件包）。
    */
   function parseOfflineBackupPayload(rawText) {
     let parsed;
@@ -968,16 +989,21 @@
     const d = (parsed.data && typeof parsed.data === "object")
       ? parsed.data
       : ((parsed.delta && typeof parsed.delta === "object") ? parsed.delta : parsed);
+    const hasEvents = Array.isArray(d.eventLog) || Array.isArray(parsed.events);
     const hasAnyKnownField =
-      "prog" in d || "info" in d || "routePicks" in d || "planComments" in d || "exploreVisited" in d || "chapterDone" in d || "questDone" in d || "stargazeSaved" in d;
+      hasEvents || "prog" in d || "info" in d || "routePicks" in d || "planComments" in d || "exploreVisited" in d || "chapterDone" in d || "questDone" in d || "stargazeSaved" in d;
     if (!hasAnyKnownField) {
-      return { ok: false, error: "未识别到有效的离线进度字段（prog / info / stargazeSaved 等）" };
+      return { ok: false, error: "未识别到有效的离线进度字段（eventLog / prog / info / stargazeSaved 等）" };
     }
+    const evList = Array.isArray(d.eventLog) ? d.eventLog : (Array.isArray(parsed.events) ? parsed.events : []);
     return {
       ok: true,
       exportedAt: parsed.exportedAt || "",
       shotKey: parsed.shotKey || d.progShotKey || "",
+      profileId: parsed.profileId || d.profileId || "default",
       data: {
+        profileId: parsed.profileId || d.profileId || "default",
+        eventLog: evList,
         prog: (d.prog && typeof d.prog === "object") ? d.prog : {},
         progShotKey: typeof d.progShotKey === "string" ? d.progShotKey : null,
         charSigs: (d.charSigs && typeof d.charSigs === "object") ? d.charSigs : null,
@@ -994,14 +1020,19 @@
 
   /**
    * 构造发给 AI 同步用的「极简增量 JSON」：
-   * 仅保留相对站内快照真正发生改动的结构化数据字段，绝不倾倒 charSigs、空对象、未改动的默认 routePicks 或已在正文完整写出的批注。
-   * 当本次待同步内容仅有批注（无任何结构化进度/转职/观星/探索改动）时返回 null，彻底免去多余 JSON。
+   * 仅保留相对站内快照真正发生改动的结构化数据字段（含标准 source="client_local" eventLog），
+   * 绝不倾倒 charSigs、空对象、未改动的默认 routePicks 或已在正文完整写出的批注。
+   * 当本次待同步内容仅有批注（无任何结构化进度/转职/观星/探索/事件改动）时返回 null，彻底免去多余 JSON。
    */
   function buildCompactSyncDelta(summary, state, meta) {
     const sum = summary || {};
     const st = state || {};
     const m = meta || {};
     const delta = {};
+
+    if (Array.isArray(st.clientEvents) && st.clientEvents.length) {
+      delta.eventLog = st.clientEvents;
+    }
 
     const changedProgKeys = new Set();
     for (const list of [sum.doneChanges, sum.classOverrides, sum.examChances]) {
@@ -1069,7 +1100,7 @@
     }
 
     if (!Object.keys(delta).length) return null;
-    const out = { version: m.version || "local" };
+    const out = { version: m.version || "local", profileId: st.activeProfileId || "default", source: "client_local" };
     if (m.shotKey || st.progShotKey) out.shotKey = m.shotKey || st.progShotKey;
     out.delta = delta;
     return out;
@@ -1080,16 +1111,27 @@
    */
   function formatOfflineSyncMarkdown(summary, state, meta) {
     const sum = summary || { totalCount: 0, hasChanges: false };
+    const st = state || {};
     const m = meta || {};
+    const profTxt = st.activeProfileId && st.activeProfileId !== "default" ? ` ｜ 档案：\`${st.activeProfileId}\`` : "";
     const lines = [
       "# 万紫千红 · 离线进度同步包",
-      `> 基线版本：\`${m.version || "local"}\` ｜ 快照：\`${m.shotKey || "unknown"}\` ｜ 导出时间：\`${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC\` ｜ 待同步改动：共 **${sum.totalCount}** 项`,
+      `> 基线版本：\`${m.version || "local"}\` ｜ 快照：\`${m.shotKey || "unknown"}\`${profTxt} ｜ 来源：\`client_local\` ｜ 导出时间：\`${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC\` ｜ 待同步改动：共 **${sum.totalCount}** 项`,
       "",
     ];
 
     if (!sum.hasChanges) {
       lines.push("当前浏览器本地暂无未同步的离线改动。");
       return lines.join("\n");
+    }
+
+    if (sum.clientEvents && sum.clientEvents.length) {
+      lines.push(`## 零、统一乱数变更事件（\`source: client_local\` · ${sum.clientEvents.length} 条）`);
+      for (const ev of sum.clientEvents) {
+        const sdTxt = ev.seedBefore != null ? `seed \`${ev.seedBefore}\`→\`${ev.seedAfter}\`` : "0 乱数";
+        lines.push(`- **${ev.char}** [\`${ev.type}\`] Lv${ev.levelBefore ?? "?"}→${ev.levelAfter ?? "?"} ${ev.classBefore || "—"}→${ev.classAfter || "—"}（${sdTxt}，${ev.note || ""}）`);
+      }
+      lines.push("");
     }
 
     if (sum.doneChanges && sum.doneChanges.length) {
@@ -1182,7 +1224,7 @@
 
     const compactDelta = buildCompactSyncDelta(sum, state, m);
     if (compactDelta) {
-      lines.push("## 增量同步 JSON（仅含实际改动项）");
+      lines.push("## 增量同步 JSON（含前后端同构 eventLog，仅含实际改动项）");
       lines.push("```json");
       lines.push(JSON.stringify(compactDelta));
       lines.push("```");

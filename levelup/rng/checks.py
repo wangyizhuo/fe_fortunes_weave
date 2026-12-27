@@ -1113,6 +1113,93 @@ def d_local_policy_and_role_adv():
     return bad
 
 
+@check("D9", "统一事件溯源乱数日志（config/rng_event_log.json / route.json / fefw.db）Schema 完整、乱数链连续、source 同构无偏差")
+def d_unified_event_log():
+    import sqlite3
+
+    root = os.path.normpath(os.path.join(HERE, "..", ".."))
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from modules.event_log import (
+        DEFAULT_EVENT_LOG_PATH,
+        DEFAULT_PROFILE_ID,
+        EVENT_LOG_SCHEMA_VERSION,
+        SOURCE_SERVER,
+        validate_event,
+    )
+
+    bad = []
+    if not os.path.isfile(DEFAULT_EVENT_LOG_PATH):
+        return ["缺少统一事件日志文件：config/rng_event_log.json"]
+    try:
+        ev_doc = json.load(open(DEFAULT_EVENT_LOG_PATH, encoding="utf-8"))
+    except Exception as ex:
+        return [f"config/rng_event_log.json 解析失败：{ex}"]
+
+    if ev_doc.get("schemaVersion") != EVENT_LOG_SCHEMA_VERSION:
+        bad.append(f"config/rng_event_log.json schemaVersion 异常：{ev_doc.get('schemaVersion')}")
+    prof = (ev_doc.get("profiles") or {}).get(DEFAULT_PROFILE_ID)
+    if not isinstance(prof, dict):
+        return bad + [f"config/rng_event_log.json 缺少默认档案 {DEFAULT_PROFILE_ID}"]
+
+    chars_map = prof.get("characters") or {}
+    total_cnt = 0
+    for nm in R.ORDER:
+        evs = chars_map.get(nm)
+        if evs is None:
+            bad.append(f"config/rng_event_log.json 缺少角色：{nm}")
+            continue
+        prev_seed_after = None
+        for ev in evs:
+            total_cnt += 1
+            errs = validate_event(ev)
+            if errs:
+                bad.append(f"{nm} 事件 {ev.get('id')} 非法：{'; '.join(errs)}")
+            if ev.get("source") != SOURCE_SERVER:
+                bad.append(f"{nm} 服务端事件 source 必须为 {SOURCE_SERVER}，实得 {ev.get('source')}")
+            if prev_seed_after is not None and ev.get("seedBefore") is not None and ev["seedBefore"] != prev_seed_after:
+                bad.append(f"{nm} seq={ev.get('seq')} 乱数链断裂：{prev_seed_after} != {ev['seedBefore']}")
+            if ev.get("seedAfter") is not None:
+                prev_seed_after = ev["seedAfter"]
+        if nm in R.OWNED and prev_seed_after is not None:
+            cur_seed, _ = R.current_state(nm)
+            if prev_seed_after != cur_seed:
+                bad.append(f"{nm} 事件链末端种子 {prev_seed_after} ≠ current_state {cur_seed}")
+
+    if total_cnt != prof.get("totalEvents"):
+        bad.append(f"totalEvents 统计不一致：计算 {total_cnt} ≠ 字段 {prof.get('totalEvents')}")
+
+    route_json_path = os.path.join(OUT_DIR, "data", "route.json")
+    if os.path.isfile(route_json_path):
+        rj = json.load(open(route_json_path, encoding="utf-8"))
+        if not (rj.get("rulesMeta") or {}).get("eventLogSchema"):
+            bad.append("out/data/route.json 缺少 rulesMeta.eventLogSchema")
+        rj_chars = {c["name"]: c for c in (rj.get("chars") or [])}
+        for nm in R.ORDER:
+            ch = rj_chars.get(nm)
+            if ch is None:
+                continue
+            if len(ch.get("eventLog") or []) != len(chars_map.get(nm) or []):
+                bad.append(f"out/data/route.json {nm} eventLog 条数与 config/rng_event_log.json 不一致")
+
+    db_path = os.path.join(OUT_DIR, "data", "fefw.db")
+    if os.path.isfile(db_path):
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        try:
+            tbl_ok = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='rng_events'").fetchone()
+            if not tbl_ok:
+                bad.append("out/data/fefw.db 缺少 rng_events 表")
+            else:
+                db_cnt = conn.execute(
+                    "SELECT COUNT(*) FROM rng_events WHERE profile_id=?", (DEFAULT_PROFILE_ID,)
+                ).fetchone()[0]
+                if db_cnt != total_cnt:
+                    bad.append(f"out/data/fefw.db rng_events 行数 {db_cnt} ≠ config/rng_event_log.json {total_cnt}")
+        finally:
+            conn.close()
+    return bad
+
+
 @check("G1", "结果快照：每人的路线、加权分、点数、净值和上次确认的一样；有意改了规则就跑 --update-golden，并把变化告诉 Yizhuo")
 def g_golden():
     if not os.path.exists(GOLDEN):

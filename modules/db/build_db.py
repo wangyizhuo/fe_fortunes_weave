@@ -56,6 +56,7 @@ DROP TABLE IF EXISTS map_stations;
 DROP TABLE IF EXISTS map_shrine_gates;
 DROP TABLE IF EXISTS plan45_summary;
 DROP TABLE IF EXISTS plan45_candidates;
+DROP TABLE IF EXISTS rng_events;
 
 CREATE TABLE characters (
     name TEXT PRIMARY KEY,
@@ -487,6 +488,38 @@ CREATE TABLE map_shrine_gates (
     p3_unlock TEXT,
     note TEXT
 );
+
+CREATE TABLE rng_events (
+    id TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL,
+    char_name TEXT NOT NULL,
+    slug TEXT,
+    seq INTEGER NOT NULL,
+    event_type TEXT NOT NULL,
+    source TEXT NOT NULL,
+    consumes_seed INTEGER NOT NULL,
+    seed_before INTEGER,
+    seed_after INTEGER,
+    roll REAL,
+    level_before INTEGER,
+    level_after INTEGER,
+    class_before TEXT,
+    class_after TEXT,
+    exam_target TEXT,
+    exam_passed INTEGER,
+    exam_chance REAL,
+    gains_json TEXT,
+    gains_vec_json TEXT,
+    skills_delta_json TEXT,
+    step_key TEXT,
+    shot_key TEXT,
+    at TEXT,
+    actor TEXT,
+    note TEXT
+);
+CREATE INDEX idx_rng_ev_profile_char ON rng_events (profile_id, char_name, seq);
+CREATE INDEX idx_rng_ev_char_seed ON rng_events (char_name, seed_before);
+CREATE INDEX idx_rng_ev_source_type ON rng_events (source, event_type);
 """
 
 
@@ -1273,6 +1306,52 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
             cand_rows,
         )
 
+    # 11. rng_events（统一事件溯源乱数变更日志，按 profile_id 与角色索引）
+    with timing.timed("index rng_events", module="db", phase="index", nature="io_disk", purpose="sqlite_index"):
+        ev_doc = _load_json(ROOT / "config" / "rng_event_log.json") or {}
+        ev_rows: list[tuple[Any, ...]] = []
+        for prof_id, prof in (ev_doc.get("profiles") or {}).items():
+            if not isinstance(prof, dict):
+                continue
+            for ch_nm, ev_list in (prof.get("characters") or {}).items():
+                for ev in ev_list or []:
+                    ep = ev.get("examPassed")
+                    ev_rows.append(
+                        (
+                            str(ev.get("id") or ""),
+                            str(ev.get("profileId") or prof_id),
+                            str(ev.get("char") or ch_nm),
+                            str(ev.get("slug") or ""),
+                            int(ev.get("seq") or 0),
+                            str(ev.get("type") or ""),
+                            str(ev.get("source") or "server_data"),
+                            1 if ev.get("consumesSeed") else 0,
+                            ev.get("seedBefore"),
+                            ev.get("seedAfter"),
+                            ev.get("roll"),
+                            ev.get("levelBefore"),
+                            ev.get("levelAfter"),
+                            str(ev.get("classBefore") or ""),
+                            str(ev.get("classAfter") or ""),
+                            ev.get("examTarget"),
+                            None if ep is None else (1 if ep else 0),
+                            ev.get("examChance"),
+                            json.dumps(ev.get("gains") or [], ensure_ascii=False),
+                            json.dumps(ev.get("gainsVec") or [0] * 9, ensure_ascii=False),
+                            json.dumps(ev.get("skillsDelta") or {}, ensure_ascii=False),
+                            str(ev.get("stepKey") or ""),
+                            str(ev.get("shotKey") or ""),
+                            str(ev.get("at") or ""),
+                            str(ev.get("actor") or ""),
+                            str(ev.get("note") or ""),
+                        )
+                    )
+        if ev_rows:
+            cur.executemany(
+                "INSERT OR REPLACE INTO rng_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ev_rows,
+            )
+
     conn.commit()
     counts: dict[str, int] = {}
     for tbl in (
@@ -1303,6 +1382,7 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
         "map_shrine_gates",
         "plan45_summary",
         "plan45_candidates",
+        "rng_events",
     ):
         counts[tbl] = cur.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
     conn.close()

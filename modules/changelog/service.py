@@ -507,7 +507,18 @@ def _diff_plan45_and_recs(
         if rc_cur.get("advEarlyTimingRule") != rc_prev.get("advEarlyTimingRule"):
             rule_changes.append("新增/更新上级早转实战时效择时规则（advEarlyTimingRule）")
         if rc_cur.get("skipRule") != rc_prev.get("skipRule"):
-            rule_changes.append("更新跳过阈值规则（skipRule）")
+            sr_c = rc_cur.get("skipRule") or {}
+            sr_p = rc_prev.get("skipRule") or {}
+            diffs_sr = []
+            for tk, lbl in (("P0", "P0"), ("other", "P1"), ("P2", "P2")):
+                if sr_c.get(tk) != sr_p.get(tk):
+                    c_cap = (sr_c.get(tk) or {}).get("cap")
+                    p_cap = (sr_p.get(tk) or {}).get("cap")
+                    if c_cap != p_cap:
+                        diffs_sr.append(f"{lbl} 跳过阈值 ≤{p_cap} → ≤{c_cap} 分")
+                    else:
+                        diffs_sr.append(f"{lbl} 跳过条件更新")
+            rule_changes.append("；".join(diffs_sr) if diffs_sr else "更新跳过阈值规则（skipRule）")
 
         rp_cur = rc_cur.get("advRolePlan") or {}
         rp_prev = rc_prev.get("advRolePlan") or {}

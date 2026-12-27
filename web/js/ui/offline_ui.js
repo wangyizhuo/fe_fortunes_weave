@@ -54,6 +54,8 @@
       syncFeedbackWarn: false,
       confirmRevertId: "",
       confirmClearAll: false,
+      profileAddOpen: false,
+      profileNameDraft: "",
       importOpen: false,
       importDraft: "",
       previewOpen: false,
@@ -529,18 +531,45 @@
         ? `<p class="offline-panel-fb" data-snapshot-reset-notice="1">🔄 ${U.esc(ctx.state.snapshotResetNotice)}</p>`
         : "";
 
+      const profiles = ctx && ctx.store && ctx.store.listProfiles ? ctx.store.listProfiles() : [];
+      const activePid = (ctx && ctx.state && ctx.state.activeProfileId) || "default";
+      const clientEvents = Array.isArray(summary.clientEvents) ? summary.clientEvents : [];
+      if (clientEvents.length) {
+        pills.unshift(`<span class="sync-pill ok" data-client-event-pill>💻 本地事件 <b>${clientEvents.length}</b>（client_local）</span>`);
+      }
+      const profileBarHtml = profiles.length
+        ? `<div class="profile-bar" id="profileBar" data-active-profile="${U.esc(activePid)}">
+            <div class="profile-bar-row">
+              <label class="profile-bar-lbl">👤 用户档案：
+                <select class="profile-sel" data-profile-select aria-label="切换用户档案">
+                  ${profiles.map(p => `<option value="${U.esc(p.profileId)}"${p.active ? " selected" : ""}>${U.esc(p.label)}（${U.esc(p.profileId)}${p.eventCount ? ` · ${p.eventCount}事件` : ""}）</option>`).join("")}
+                </select>
+              </label>
+              <button type="button" class="btn ghost sync-mini-btn" data-profile-add-toggle>${st.profileAddOpen ? "取消" : "+ 新建档案"}</button>
+              ${activePid !== "default" ? `<button type="button" class="btn ghost sync-mini-btn" data-profile-del="${U.esc(activePid)}" title="删除当前自定义档案">删除档案</button>` : ""}
+            </div>
+            ${st.profileAddOpen ? `<div class="profile-add-row">
+              <input type="text" class="profile-in" data-profile-new-name placeholder="输入新玩家/存档名（如 玩家B / 二周目）" value="${U.esc(st.profileNameDraft)}">
+              <button type="button" class="btn pri sync-mini-btn" data-profile-add-ok>✓ 创建并切换</button>
+            </div>` : ""}
+            <div class="hint profile-bar-hint">多用户隔离存储 · 统一乱数日志（Schema v1）与服务器完全同构，仅 <code>source</code> 区分 <code>server_data</code> / <code>client_local</code>。</div>
+          </div>`
+        : "";
+
       return `<div class="offline-sync-sec" id="offlineSyncSec">
         <div class="offline-panel-head">
-          <b>📤 离线记录与同步中心</b>
+          <b>📤 离线记录、事件日志与多用户同步中心</b>
           <span class="sev ${summary.hasChanges ? "soon" : "ok"}">${summary.hasChanges ? `待同步 ${summary.totalCount} 项` : "已同步"}</span>
         </div>
-        <p class="offline-panel-txt">离线改动均存本机；联网后一键复制给 AI，或导出 JSON 备份。检测到线上新上传数据时会自动清空旧本地升级记录与标记状态。</p>
+        ${profileBarHtml}
+        <p class="offline-panel-txt">离线改动均按当前档案存本机；联网后一键复制给 AI，或导出与服务器同构的事件日志 JSON。检测到线上新上传数据时会自动清空旧本地升级记录与标记状态。</p>
         ${resetNotice}
         ${pills.length ? `<div class="sync-pills">${pills.join("")}</div>` : ""}
         ${renderSafetyInspector(summary)}
         ${st.syncFeedback ? `<p class="offline-panel-fb${st.syncFeedbackWarn ? " warn" : ""}">${U.esc(st.syncFeedback)}</p>` : ""}
         <div class="offline-panel-acts">
           <button type="button" class="btn pri" data-sync-copy-md>📋 复制同步包给 AI${summary.hasChanges ? ` (${summary.totalCount})` : ""}</button>
+          <button type="button" class="btn" data-sync-copy-events>📜 复制事件日志 JSON${clientEvents.length ? ` (${clientEvents.length})` : ""}</button>
           <button type="button" class="btn" data-sync-export-json>💾 导出备份 JSON</button>
           <button type="button" class="btn" data-sync-import-toggle>${st.importOpen ? "收起导入" : "📂 导入备份"}</button>
           <button type="button" class="btn ghost" data-sync-preview-toggle>${st.previewOpen ? "收起预览" : "👁 预览报告"}</button>
@@ -1035,10 +1064,25 @@
     panel.addEventListener("input", e => {
       if (e.target.matches("[data-sync-import-ta]")) {
         st.importDraft = e.target.value;
+      } else if (e.target.matches("[data-profile-new-name]")) {
+        st.profileNameDraft = e.target.value;
       }
     });
 
     panel.addEventListener("change", e => {
+      if (e.target.matches("[data-profile-select]")) {
+        const ctx = getSyncContext();
+        const pid = e.target.value;
+        if (ctx && ctx.store && ctx.store.switchProfile && pid) {
+          ctx.store.switchProfile(pid);
+          st.confirmRevertId = "";
+          st.confirmClearAll = false;
+          st.syncFeedback = `✓ 已切换至用户档案「${pid}」（进度与事件日志独立隔离）。`;
+          st.syncFeedbackWarn = false;
+          renderUi();
+        }
+        return;
+      }
       if (e.target.matches("[data-sync-file-input]")) {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -1059,6 +1103,60 @@
     });
 
     panel.addEventListener("click", async e => {
+      if (e.target.closest("[data-profile-add-toggle]")) {
+        st.profileAddOpen = !st.profileAddOpen;
+        st.profileNameDraft = "";
+        renderUi();
+        return;
+      }
+      if (e.target.closest("[data-profile-add-ok]")) {
+        const ctx = getSyncContext();
+        const name = (st.profileNameDraft || "").trim();
+        if (ctx && ctx.store && ctx.store.createProfile) {
+          const newPid = ctx.store.createProfile(name || undefined);
+          st.profileAddOpen = false;
+          st.profileNameDraft = "";
+          st.syncFeedback = `✓ 已创建并切换至新档案「${newPid}」（与主档完全隔离）。`;
+          st.syncFeedbackWarn = false;
+          renderUi();
+        }
+        return;
+      }
+      const delProfBtn = e.target.closest("[data-profile-del]");
+      if (delProfBtn) {
+        const ctx = getSyncContext();
+        const pid = delProfBtn.dataset.profileDel;
+        if (ctx && ctx.store && ctx.store.deleteProfile && pid && pid !== "default") {
+          ctx.store.deleteProfile(pid);
+          st.syncFeedback = `✓ 已删除档案「${pid}」，已切回默认主档。`;
+          st.syncFeedbackWarn = false;
+          renderUi();
+        }
+        return;
+      }
+      if (e.target.closest("[data-sync-copy-events]")) {
+        const ctx = getSyncContext();
+        if (!ctx || !ctx.store || !ctx.store.exportProfileEvents) return;
+        const meta = typeof ctx.getVersionMeta === "function" ? ctx.getVersionMeta() : {};
+        const env = ctx.store.exportProfileEvents(meta);
+        const text = JSON.stringify(env, null, 2);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            st.syncFeedback = `✓ 已复制标准事件日志 JSON（档案 ${env.profileId} · 共 ${env.events.length} 条 client_local 事件，与服务器 Schema v1 完全同构）。`;
+            st.syncFeedbackWarn = false;
+          } else {
+            throw new Error("no_clipboard");
+          }
+        } catch (_) {
+          st.importOpen = true;
+          st.importDraft = text;
+          st.syncFeedback = `已将标准事件日志 JSON（${env.events.length} 条）填入下方文本框，可全选复制。`;
+          st.syncFeedbackWarn = false;
+        }
+        renderUi();
+        return;
+      }
       if (e.target.closest("[data-offline-close]")) {
         st.panelOpen = false;
         renderUi();

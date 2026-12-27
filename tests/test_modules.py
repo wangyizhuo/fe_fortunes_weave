@@ -274,7 +274,7 @@ class TestClassesModule(unittest.TestCase):
                 self.assertEqual(p["status"], "identical", f"{p['name']} 应已新旧一致")
                 self.assertEqual(p["defaultPick"], "new_best", f"{p['name']} 应默认确认 new_best")
         self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "Lv36 考侍道")
-        self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv30 考重装步兵 + 跳过 2 次")
+        self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv24 考骑甲鸵兵 + Lv29 考重装步兵 + 跳过 3 次")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
         self.assertEqual(by_name["奇洛伊卡"]["options"][0]["title"], "Lv25 考弓箭手 + Lv26 考战车兵")
         self.assertEqual(by_name["伊欧"]["options"][0]["title"], "Lv25 考战车兵")
@@ -850,7 +850,8 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "fefw_27.db"
             counts = build_sqlite_db(db_path)
-            self.assertEqual(len(counts), 27)
+            self.assertEqual(len(counts), 28)
+            self.assertGreater(counts["rng_events"], 100)
             for tbl in new_tables:
                 self.assertGreater(counts.get(tbl, 0), 0, f"新表 {tbl} 行数应 > 0")
             self.assertEqual(counts.get("map_checkpoints"), 28)
@@ -863,7 +864,8 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
 
             cli = str(ROOT / "scripts" / "query_db.py")
             for args, check_fn in (
-                (["--tables", "--json"], lambda res: len(res) == 27 and {r["table"] for r in res} >= set(new_tables)),
+                (["--tables", "--json"], lambda res: len(res) == 28 and {r["table"] for r in res} >= set(new_tables) | {"rng_events"}),
+                (["--events", "艾丝梅拉尔达", "--json"], lambda res: isinstance(res, list) and len(res) >= 15 and all(r.get("source") == "server_data" for r in res)),
                 (["--char", "杰斯塔", "--json"], lambda res: isinstance(res, dict) and len(res.get("recruitQuests") or []) == 3),
                 (["--material", "佳兰", "--json"], lambda res: isinstance(res, dict) and len(res.get("materials") or []) > 0),
                 (["--archive", "--json"], lambda res: isinstance(res, dict) and len(res.get("archives") or []) == 7 and len(res.get("dungeonChests") or []) >= 5),
@@ -1009,9 +1011,9 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual(len(sc_data), 1)
         self.assertIn("cycle_id", {c["name"] for c in sc_data[0]["columns"]})
 
-        rd_proc = subprocess.run([sys.executable, cli, "--route-diff", "迪托利希", "--exam", "2:恶棍", "--json"], capture_output=True, text=True, check=True)
+        rd_proc = subprocess.run([sys.executable, cli, "--route-diff", "迪托利希", "--exam", "1:恶棍", "--json"], capture_output=True, text=True, check=True)
         rd_data = json.loads(rd_proc.stdout)
-        self.assertEqual(rd_data["zeroExam"]["score"], 139)
+        self.assertEqual(rd_data["zeroExam"]["score"], 118)
         self.assertEqual(rd_data["compare"]["levelDiff"], -1)
         self.assertEqual(len(rd_data["compare"]["extraSeeds"]), 1)
 
@@ -1021,9 +1023,9 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertIn("迪托利希", p45)
         self.assertEqual((p45["迪托利希"].get("adv") or {}).get("exam"), "侍道")
         self.assertEqual((p45["迪托利希"].get("adv") or {}).get("lv"), 36)
-        self.assertEqual((p45["迪托利希"].get("adv") or {}).get("usedLevels"), 6)
-        self.assertEqual(p45["迪托利希"]["total"], 249)
-        self.assertEqual(p45["迪托利希"]["follow"]["total"], 249)
+        self.assertEqual((p45["迪托利希"].get("adv") or {}).get("usedLevels"), 5)
+        self.assertEqual(p45["迪托利希"]["total"], 237)
+        self.assertEqual(p45["迪托利希"]["follow"]["total"], 237)
         fa = p45["迪托利希"].get("futureAdv")
         self.assertIsInstance(fa, dict)
         self.assertEqual(fa["fromLv"], 32)
