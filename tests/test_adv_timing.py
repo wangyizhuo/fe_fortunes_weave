@@ -118,8 +118,8 @@ class TestAdvEarlyTiming(unittest.TestCase):
         self.assertEqual((mika.get("adv") or {}).get("lv"), 35)
         io = plan45.build_one_cached("伊欧")
         self.assertEqual((io.get("adv") or {}).get("exam"), "铁甲骑兵")
-        self.assertEqual((io.get("adv") or {}).get("lv"), 41)
-        # Lv32 起评估上级职业：法毕欧 Lv33 先知(估32% > 30.96%)、伊欧 Lv32 卫士(估18% > 10.75%)、乌尔坦德 Lv34 主教(估50% > 30.74%)
+        self.assertEqual((io.get("adv") or {}).get("lv"), 40)
+        # Lv32 起评估上级职业：法毕欧 Lv33 先知(估32% > 30.96%)、伊欧 Lv33 卫士(估32% > 2.32%，因 Lv27 考恶棍顺移1级)、乌尔坦德 Lv34 主教(估50% > 30.74%)
         fb_fa = fabio["futureAdv"]
         self.assertEqual(fb_fa["fromLv"], 32)
         fb_sage = next(c for c in fb_fa["candidates"] if c["cls"] == "先知")
@@ -127,8 +127,8 @@ class TestAdvEarlyTiming(unittest.TestCase):
         self.assertEqual(fb_sage["bestExam"]["examPct"], 32)
         self.assertLess(fb_sage["bestExam"]["examRoll"], fb_sage["bestExam"]["examPct"])
         io_guard = next(c for c in io["futureAdv"]["candidates"] if c["cls"] == "卫士")
-        self.assertEqual(io_guard["bestExam"]["examLv"], 32)
-        self.assertEqual(io_guard["bestExam"]["examPct"], 18)
+        self.assertEqual(io_guard["bestExam"]["examLv"], 33)
+        self.assertEqual(io_guard["bestExam"]["examPct"], 32)
         self.assertLess(io_guard["bestExam"]["examRoll"], io_guard["bestExam"]["examPct"])
 
         # 2) rng_cache 切片隔离：修改 advEarlyTimingRule 仅刷新 plan45 及配置了 requiredAdv 的角色（迪托利希），
@@ -180,8 +180,9 @@ class TestAdvEarlyTiming(unittest.TestCase):
             self.assertEqual(di["l45"]["adv"]["lv"], 36)
             io_c = next(c for c in rt["chars"] if c["name"] == "伊欧")
             self.assertIn("战车兵", io_c.get("owned") or [])
-            io_lv32 = next(s for s in io_c["steps"] if s.get("src") == "plan" and s.get("frm") == 32)
-            self.assertTrue(any(e.get("tier") == "上级" and e.get("cls") == "卫士" and e.get("pass") for e in (io_lv32.get("routes") or {}).get("exams") or []))
+            self.assertIn("恶棍", io_c.get("required") or [])
+            io_lv33 = next(s for s in io_c["steps"] if s.get("src") == "plan" and s.get("frm") == 33)
+            self.assertTrue(any(e.get("tier") == "上级" and e.get("cls") == "卫士" and e.get("pass") for e in (io_lv33.get("routes") or {}).get("exams") or []))
             go_c = next(c for c in rt["chars"] if c["name"] == "哥莱亚斯")
             self.assertIn("士兵", go_c.get("required") or [])
             self.assertTrue(any(s.get("src") == "plan" and s.get("exam") and s.get("cls") == "士兵" for s in go_c["steps"]))

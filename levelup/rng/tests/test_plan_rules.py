@@ -98,10 +98,12 @@ def test_wing_soldier_female_only():
 
 
 def test_no_magic_classes_when_magic_weight_is_1():
-    """米迦曾因魔力（权重 1）被排去萨满：魔力权重 ≤1 的角色不考法系职业。"""
+    """米迦曾因魔力（权重 1）被排去萨满：魔力权重 ≤1 的角色自动搜索池不含法系职业（显式 required/skipTake 例外）。"""
     for n in R.ORDER:
         if R.W[n][2] <= 1:
-            assert not set(R.MAGIC) & set(EXAM_OPTIONS[n]), n
+            explicit = set(R.REQUIRED.get(n, [])) | set(R.SKIP_TAKE.get(n, []))
+            auto_opts = set(EXAM_OPTIONS[n]) - explicit
+            assert not set(R.MAGIC) & auto_opts, n
     assert "萨满巫师" not in exams(plan("米迦艾拉")[1])
 
 

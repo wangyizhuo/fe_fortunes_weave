@@ -62,10 +62,10 @@ class TestP2Weight5RuleUnit(unittest.TestCase):
         self.assertFalse(rule["allowExtraTraining"])
         self.assertTrue(rule["notifyTrainedW5Options"])
 
-        for p2_name in ("努蒂奴", "乌尔坦德", "伊欧"):
+        for p2_name in ("乌尔坦德", "伊欧"):
             p = R.make_planner(p2_name, R.TARGET[p2_name])
             self.assertIsNotNone(p.p2_weight5_rule, f"P2 角色 {p2_name} 应启用 p2_weight5_rule")
-        for non_p2 in ("迪托利希", "法毕欧", "哥莱亚斯"):
+        for non_p2 in ("迪托利希", "法毕欧", "哥莱亚斯", "努蒂奴"):
             p = R.make_planner(non_p2, R.TARGET[non_p2])
             self.assertIsNone(p.p2_weight5_rule, f"非 P2 角色 {non_p2} 不应启用 p2_weight5_rule")
 
@@ -162,33 +162,21 @@ class TestP2Weight5RuleUnit(unittest.TestCase):
 
 
 class TestP2Weight5RuleRealRoster(unittest.TestCase):
-    def test_nutino_skips_zero_w5_seeds_and_emits_train_notice(self):
+    def test_nutino_promoted_to_p1_with_dual_exam_replacing_skips(self):
+        self.assertEqual(R.tier_of("努蒂奴"), "P1")
         p = R.make_planner("努蒂奴", R.TARGET["努蒂奴"])
+        self.assertIsNone(p.p2_weight5_rule, "努蒂奴已升为 P1，不应再启用 p2_weight5_rule")
+        self.assertIsNone(R.p2_allowed_adv_classes("努蒂奴"), "P1 努蒂奴不应受 P2 高级仅限本命硬约束")
         pl = p.rule_plan()
-        skips = [(r.step + 1, r.level_at) for r in pl.rows if r.action != "升级" and r.cls == "跳过"]
-        self.assertEqual(skips, [(2, 21), (5, 23)], f"shot_1228 努蒂奴(Lv20)应精准跳过 S2(Lv21) 与 S5(Lv23) 两个 6 分 0力0速 种子: {skips}")
-        self.assertEqual(pl.gold, 600)
-        self.assertEqual(p.train_ranks(pl.raw_actions), 0)
-
-        # 两阶段规划器口径一致
-        p_gf, tier = prepare_goal_first_planner("努蒂奴")
-        res = plan_two_stage(p_gf, tier, include_timing_matrix=False)
-        self.assertEqual(res.best.exam_at, {})
-        self.assertEqual(res.best.breakdown.skips, 2)
-        self.assertEqual(res.best.breakdown.gold, 600)
-
-        notice = build_p2_w5_notices("努蒂奴", p, pl)
-        self.assertIsNotNone(notice)
-        self.assertEqual(notice["w5Stats"], ["力", "速"])
-        self.assertTrue(notice.get("advMustBePrimary"))
-        self.assertEqual(len(notice["activeRuleSkips"]), 2)
-        self.assertGreater(len(notice["trainedCandidates"]), 0, "努蒂奴应告知需训练才能涨速的中级候选职业（如剑客/恶棍）")
-        p2_adv_set = set(R.p2_allowed_adv_classes("努蒂奴") or [])
-        for cand in notice["trainedCandidates"] + notice["zeroTrainTradeoffs"]:
-            if cand.get("tier") in ("上级", "最上级"):
-                self.assertIn(cand["cls"], p2_adv_set, f"努蒂奴 P2 告知不得渗漏非本命高级职业: {cand}")
-        self.assertNotIn("侍道", {x["cls"] for x in notice["trainedCandidates"]})
-        self.assertNotIn("游侠", {x["cls"] for x in notice["trainedCandidates"]})
+        exams = [(r.step + 1, r.level_at, r.cls) for r in pl.rows if r.action != "升级"]
+        self.assertEqual(
+            exams,
+            [(2, 21, "牧师"), (5, 23, "战车兵")],
+            f"shot_1228 P1 努蒂奴应以 S2(Lv21) 牧师 + S5(Lv23) 战车兵双考取代早期两次跳过: {exams}",
+        )
+        self.assertEqual(pl.gold, 1000)
+        self.assertEqual(p.train_ranks(pl.raw_actions), 7, "牧师(4段白魔)+战车兵(3段箭术) 合计应精确计为 7 段训练")
+        self.assertIsNone(build_p2_w5_notices("努蒂奴", p, pl))
 
     def test_urtand_triggers_p2_w5_skip_into_lv34_adv_stop_and_emits_prophet_notice(self):
         p = R.make_planner("乌尔坦德", R.TARGET["乌尔坦德"])
@@ -207,20 +195,20 @@ class TestP2Weight5RuleRealRoster(unittest.TestCase):
             f"乌尔坦德应显式告知需训练的「先知（+魔）」候选: {notice['trainedCandidates']}",
         )
 
-    def test_io_already_owns_chariot_zero_skip_and_notifies_sword_rogue_and_adv_options(self):
+    def test_io_takes_zero_train_rogue_for_two_spd_and_notifies_adv_options(self):
         p = R.make_planner("伊欧", R.TARGET["伊欧"])
         pl = p.rule_plan()
         self.assertIn("战车兵", p.owned)
-        self.assertEqual(pl.exams, 0)
-        self.assertEqual(pl.gold, 0)
+        self.assertIn("恶棍", p.required)
+        exams = [(r.step + 1, r.level_at, r.cls) for r in pl.rows if r.action != "升级"]
+        self.assertEqual(exams, [(3, 27, "恶棍")], f"伊欧应在 S3(Lv27) 0训考恶棍拿 S4/S8 2点速: {exams}")
+        self.assertEqual(pl.exams, 1)
+        self.assertEqual(pl.gold, 500)
+        self.assertEqual(p.train_ranks(pl.raw_actions), 0)
 
         notice = build_p2_w5_notices("伊欧", p, pl)
         self.assertIsNotNone(notice)
         self.assertEqual(notice["w5Stats"], ["速", "技", "防", "魔防"])
-        self.assertTrue(
-            any(x["cls"] in ("剑客", "恶棍") for x in notice["zeroTrainTradeoffs"]),
-            f"伊欧应显式告知 0 训剑客/恶棍（S4/S8 各+速）同乱数 vs 同等级取舍: {notice}",
-        )
         self.assertTrue(
             any(x["cls"] in ("卫士", "荣光骑士") for x in notice["zeroTrainTradeoffs"]),
             f"伊欧应显式告知 Lv32~45 0 训卫士/荣光骑士（+魔防）: {notice}",
@@ -231,9 +219,9 @@ class TestP2Weight5RuleRealRoster(unittest.TestCase):
 
         self.assertTrue(R.P2_WEIGHT5_RULE.get("advMustBePrimary"))
         self.assertIsNone(R.p2_allowed_adv_classes("迪托利希"), "非 P2 角色不应受 P2 高级职业本命硬约束")
+        self.assertIsNone(R.p2_allowed_adv_classes("努蒂奴"), "升格 P1 后的努蒂奴不应受 P2 高级职业本命硬约束")
 
         expected_allowed = {
-            "努蒂奴": {"锻造师", "荣光骑士", "卫士", "驭龙兵", "圣天翼兵"},
             "乌尔坦德": {"主教", "先知", "游唱诗人", "贤士"},
             "伊欧": {"卫士", "荣光骑士", "森林骑士", "铁甲骑兵", "英勇骑士", "奥利哈铁骑"},
         }

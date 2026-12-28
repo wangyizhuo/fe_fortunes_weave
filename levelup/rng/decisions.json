@@ -722,5 +722,11 @@
   "scope": "杨界",
   "rule": "个人决定微调：杨界力量权重维持 3 不变（保留防 3→4、魔防 3→4），最终权重为 [HP2,力3,魔5,速5,技5,防4,魔防4,幸4,魅1]（Lv27→38 主路线与 Lv32→45 上级路线均 0 步变动）。",
   "where": "levelup/rng/run_plans.py#make_planner"
+ },
+ {
+  "date": "2026-12-28",
+  "scope": "努蒂奴、伊欧",
+  "rule": "个人决定（努蒂奴升格 P1 走骑兵/重甲/白魔法双考取代跳过 + 伊欧 Lv27 0 训考恶棍补 2 速）：① 努蒂奴由 P2 上调为 P1（移出 tiers.P2，不再受 P2 高级仅限本命束缚），定位更新为「骑兵线主力（可兼重甲或白魔法）」，advRolePlan 第 1 部本命设为 森林骑士/荣光骑士/主教/巨型重甲兵/卫士、后续理想为 铁甲骑兵/英勇骑士/奥利哈铁骑/要塞；经全中级职业 Lv20→35（S=16）与 Lv20→45（S=27，含 5 种第 1 部上级联动及野生马/汗血马 Lv5 坐骑×2 验证）同乱数横向排查，拍板以 required=[\"牧师\",\"战车兵\"] + trainCase（合计 7 段训练、自动落点 S2 Lv21 牧师 + S5 Lv23 战车兵）双考取代早期两次跳过：短窗口 Lv20→34 同 16 乱数同 Lv34 立刻多 +2 点/+4 分（魔防+1 幸+1，S4/S8 生效），长窗口 Lv20→44 同 27 乱数凭战车兵救下 S20 第 3 次烂种子跳过（Lv44 vs Lv43，levelDiff=+1）、无坐骑多 +11 点/+26 分（接森林骑士 109 点/338 分居全方案第一，骑 Lv5 野生马/汗血马更借战车兵×2 暴涨至 +40 分），且箭术 C/白魔 C 直接衔接森林骑士/主教；同步修正 run_plans._allowed（显式 required/skipTake 不受 magicMinWeight 误拦）与 planner.train_ranks / service.trainPlan（keep_classes 必计训练段数并展示）。② 伊欧（P2）加入 required=[\"恶棍\"]：剑术 C/箭术 C 已达标 0 训 100% 必过（免金币扣分），自动于最优时机 S3 Lv27（判 97.44%）考入，在 S4 Lv27→28 与 S8 Lv31→32 精准多拿 +2 速（同 13 乱数 Lv37 vs Lv38，levelDiff=-1，能力差 速+1 技-1 幸-1 / -1 点 / -2 分，S3 原升 速/技/幸 12 分，500G）。",
+  "where": "levelup/rng/run_plans.py#_allowed; levelup/rng/planner.py#train_ranks; levelup/rng/run_plans.py#REQUIRED; levelup/rng/run_plans.py#TRAIN_CASE"
  }
 ]

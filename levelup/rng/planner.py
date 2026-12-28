@@ -1065,11 +1065,12 @@ class Planner:
     TRAIN_PTS_PER_RANK = 0.5
 
     def train_ranks(self, acts):
-        """路线里真正考进并用来升级（或吃转职保底）的职业，考前一共要练几段。"""
+        """路线里真正考进并保留（用来升级、吃转职保底或必考/跳过必拿）的职业，考前一共要练几段。"""
         used = {c for a, c in acts if a == "升级"}
         lifted = {acts[st][1] for st in self.floor_lifts(acts)}
+        keep = self.keep_classes
         ranks = getattr(self, "exam_train_ranks", {}) or {}
-        return sum(ranks.get(c, 0) for a, c in acts if a == "考试" and (c in used or c in lifted))
+        return sum(ranks.get(c, 0) for a, c in acts if a == "考试" and (c in used or c in lifted or c in keep))
 
     def class_usage_breakdown(self, acts, cls):
         """统计某个职业在路线中升级的严格口径：

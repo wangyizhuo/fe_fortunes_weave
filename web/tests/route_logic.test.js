@@ -2186,7 +2186,7 @@ test("estimateExamRate、minRanksToBeatRoll、parseTrainNeedItem 与 summarizeSk
   if (fs.existsSync(routePath)) {
     const route = JSON.parse(fs.readFileSync(routePath, "utf8"));
     const realSum = RL.summarizeSkillTrainingPlan(route.chars || [], {}, {});
-    assert.equal(realSum.counts.mainExam, 1, "shot_1228 诺克裘拉拍板 Lv22 考牧师（白魔 E 0训 8% < 14.55%），主路线必练应为 1 项");
+    assert.equal(realSum.counts.mainExam, 3, "shot_1228 主路线必练应为 3 项（诺克裘拉白魔 + 努蒂奴牧师白魔/战车兵箭术）");
     const nocMain = realSum.items.find(x => x.name === "诺克裘拉" && x.category === "main_exam");
     assert.ok(nocMain, "诺克裘拉 Lv22 考牧师白魔术应出现在主路线必练");
     assert.equal(nocMain.skill, "白魔术");
@@ -2210,14 +2210,18 @@ test("estimateExamRate、minRanksToBeatRoll、parseTrainNeedItem 与 summarizeSk
     assert.ok(realSum.items.length >= 10, `真实全员未来技能训练需求应覆盖至少 10 项，实得 ${realSum.items.length}`);
     assert.ok(realSum.items.some(x => x.name === "奇洛伊卡" && x.skill === "箭术" && x.targetRank === "B" && x.minRanksToPass === 1));
     assert.ok(realSum.items.some(x => x.name === "伊欧" && x.skill === "重装术" && x.targetRank === "E+"));
-    const nutP2Rows = realSum.items.filter(x => x.name === "努蒂奴" && x.category === "p2_w5_opt");
-    assert.ok(nutP2Rows.length >= 1, "努蒂奴应保留中级 P2 权5 可选告知（剑客/恶棍）");
-    for (const row of nutP2Rows) {
-      assert.ok(!row.targetClasses.includes("侍道") && !row.targetClasses.includes("游侠"), `P2 努蒂奴不得包含非本命高级职业: ${row.targetClasses}`);
+    assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.category === "main_exam" && x.skill === "白魔术" && x.targetRank === "C"), "P1 努蒂奴主路线必练应包含 Lv21 牧师（白魔术 E→C）");
+    assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.category === "main_exam" && x.skill === "箭术" && x.targetRank === "C"), "P1 努蒂奴主路线必练应包含 Lv23 战车兵（箭术 E+→C）");
+    assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.skill === "箭术" && x.targetRank === "B" && x.targetClasses.includes("森林骑士")), "P1 努蒂奴未来本命上级训练应包含森林骑士（箭术→B）");
+    const urtRows = realSum.items.filter(x => x.name === "乌尔坦德");
+    assert.ok(urtRows.length >= 2, "P2 乌尔坦德应包含本命上级训练项（主教/先知）");
+    for (const row of urtRows) {
+      assert.ok(!row.targetClasses.includes("锻造师") && !row.targetClasses.includes("游侠") && !row.targetClasses.includes("侍道"), `P2 乌尔坦德不得包含非本命高级职业: ${row.targetClasses}`);
     }
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "迪托利希"));
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "艾丝梅拉尔达"));
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "米迦艾拉"));
     assert.ok(!realSum.zeroTrainChars.some(z => z.name === "诺克裘拉"), "诺克裘拉现含 Lv22 主路线必练白魔，不应再列在 0 训达标名单");
+    assert.ok(!realSum.zeroTrainChars.some(z => z.name === "努蒂奴"), "努蒂奴现含 Lv21 牧师与 Lv23 战车兵主路线必练，不应列在 0 训达标名单");
   }
 });

@@ -960,7 +960,7 @@ def _build_owned_char_plan_uncached(
     ]
 
     used = {r.cls for r in plan.rows if r.action == "升级"}
-    req_set = set(p.required)
+    keep_set = set(p.keep_classes)
     c["trainPlan"] = [
         {
             "key": s_["key"],
@@ -979,7 +979,7 @@ def _build_owned_char_plan_uncached(
             and s_.get("roll") is not None
             and float(s_["roll"]) < float(s_["curPct"])
         )
-        and (s_["cls"] in used or s_["cls"] in req_set or bool(s_.get("floor")))
+        and (s_["cls"] in used or s_["cls"] in keep_set or bool(s_.get("floor")))
     ]
 
     plan_steps = c.pop("steps")

@@ -1135,21 +1135,22 @@ class TestBrowserE2E(unittest.TestCase):
         next_names = [r["name"] for r in next_rows]
         self.assertEqual(
             next_names,
-            ["诺克裘拉", "努蒂奴", "奇洛伊卡", "法毕欧", "米迦艾拉", "杨界", "迪托利希", "哥莱亚斯", "乌尔坦德", "艾丝梅拉尔达", "伊欧"],
+            ["诺克裘拉", "努蒂奴", "奇洛伊卡", "法毕欧", "米迦艾拉", "杨界", "迪托利希", "哥莱亚斯", "伊欧", "乌尔坦德", "艾丝梅拉尔达"],
             f"#next 应按距下次必须行动等级升序 → 当前等级升序排列，实际: {next_rows}",
         )
         noc_row = next(r for r in next_rows if r["name"] == "诺克裘拉")
         self.assertEqual(noc_row["levelsToAction"], 0, "shot_1228 诺克裘拉已拍板 Lv22 立刻考牧师，距下次必须行动为 0")
         self.assertEqual(noc_row["group"], "immediate")
         nut_row = next(r for r in next_rows if r["name"] == "努蒂奴")
-        self.assertEqual(nut_row["levelsToAction"], 1, "shot_1228 努蒂奴 Lv20 升 1 级后于 Lv21 触发 P2 0权5跳过")
+        self.assertEqual(nut_row["levelsToAction"], 1, "shot_1228 P1 努蒂奴 Lv20 升 1 级后于 Lv21 考牧师")
+        self.assertEqual(nut_row["tier"], "P1")
         chilo_row = next(r for r in next_rows if r["name"] == "奇洛伊卡")
         self.assertEqual(chilo_row["levelsToAction"], 1, "shot_1228 奇洛伊卡 Lv21 升 1 级后于 Lv22 切斗士")
         yokai_row = next(r for r in next_rows if r["name"] == "杨界")
         self.assertEqual(yokai_row["levelsToAction"], 1, "shot_1228 杨界 Lv27 重装步兵可换牧师，Lv28 必须切牧师")
         self.assertTrue(yokai_row["hasOptionalSwitch"], "shot_1228 杨界 Lv27 应标为可选换职（重装步兵↔牧师同成长）")
         io_row = next(r for r in next_rows if r["name"] == "伊欧")
-        self.assertIsNone(io_row["levelsToAction"], "shot_1228 伊欧已考战车兵，后续全程无必须停下")
+        self.assertEqual(io_row["levelsToAction"], 2, "shot_1228 伊欧 Lv25 升 2 级后于 Lv27 0 训考恶棍补 2 速")
         # 验证单调性：距下次行动升序，相同时当前等级升序
         for a, b in zip(next_rows, next_rows[1:]):
             da = a["levelsToAction"] if a["levelsToAction"] is not None else 10**9
@@ -1502,16 +1503,16 @@ class TestBrowserE2E(unittest.TestCase):
           return [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
         }""")
         self.assertEqual(io_w_after, io_w_before, f"点击伊欧行展开后 table.plan-matrix 不得重排: {io_w_after} vs {io_w_before}")
-        # 验证伊欧 #plan 展示 P2 权重5 告知横幅（0 训剑客/恶棍与卫士/荣光骑士取舍）
+        # 验证伊欧 #plan 展示 P2 权重5 告知横幅（已主路线考恶棍补2速，告知卫士/荣光骑士魔防取舍）
         io_p2_txt = page.inner_text('#io [data-p2-w5-notice="1"]')
         self.assertIn("P2 权重5", io_p2_txt)
-        self.assertIn("剑客", io_p2_txt)
         self.assertIn("卫士", io_p2_txt)
-        # 验证伊欧 #plan Lv32 步展示 Lv32+ 上级推荐徽章（卫士 · 估 18%）且关键信息列按种类分段（状态/乱数/操作/收益/权重/取舍）
+        self.assertIn("荣光骑士", io_p2_txt)
+        # 验证伊欧 #plan Lv33 步展示 Lv32+ 上级推荐徽章（卫士 · 估 32%）且关键信息列按种类分段（状态/乱数/操作/收益/权重/取舍）
         io_cats = page.evaluate("""() => [...new Set([...document.querySelectorAll('#sec-steps-io .mx-note-groups .mx-note-seg')].map(el => el.dataset.noteCat))]""")
         for req_cat in ("seed", "gain", "tradeoff"):
             self.assertIn(req_cat, io_cats, f"伊欧 #plan 关键信息应按种类分段包含 {req_cat}，实得: {io_cats}")
-        self.assertGreaterEqual(page.locator('#sec-steps-io [data-adv-rec="卫士"]').count(), 1, "伊欧 #plan Lv32 应展示 Lv32+ 上级早转推荐「卫士」")
+        self.assertGreaterEqual(page.locator('#sec-steps-io [data-adv-rec="卫士"]').count(), 1, "伊欧 #plan Lv33 应展示 Lv32+ 上级早转推荐「卫士」")
 
         # 验证 #plan 考试/跳过汇总表(mx-sum-tbl)、机会成本行(step-opp)与关键信息列权重≥4 取舍（奇洛伊卡 shot_1228 Lv22），全包时不误显
         page.click('#who button[data-who="chiloica"]')
@@ -1783,22 +1784,23 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIsNotNone(var_reflow_chk)
         self.assertEqual(var_reflow_chk["after"], var_reflow_chk["before"], f"展开改考对比表乱数详情后不得重排: {var_reflow_chk}")
 
-        # 切回「📋 逐级路线和所有选择（可以改）」聚焦努蒂奴验证：跨阶级多个已有职业成长完全相同时全部列出（如 重装步兵 / 飞鸵兵 / 平民）
+        # 切回「📋 逐级路线和所有选择（可以改）」聚焦努蒂奴验证：已升格 P1（无 P2 横幅），主路线展示牧师+战车兵双考且跨阶级同成长全部列出
         page.click('.plan-sec-bar button[data-plan-sec="steps"]')
         page.click('#who button[data-who="nutino"]')
         page.wait_for_timeout(20)
-        self.assertIn("重装步兵 / 飞鸵兵 / 平民", page.inner_text("#sec-steps-nutino"))
-        nut_p2_txt = page.inner_text('#nutino [data-p2-w5-notice="1"]')
-        self.assertIn("已触发 0 权5 低分跳过", nut_p2_txt)
-        self.assertIn("高级职业仅限本命", nut_p2_txt)
-        self.assertIn("剑客", nut_p2_txt)
-        self.assertNotIn("侍道", nut_p2_txt)
-        self.assertNotIn("游侠", nut_p2_txt)
+        nut_steps_txt = page.inner_text("#sec-steps-nutino")
+        self.assertIn("重装步兵 / 飞鸵兵 / 平民", nut_steps_txt)
+        self.assertIn("牧师", nut_steps_txt)
+        self.assertIn("战车兵", nut_steps_txt)
+        self.assertEqual(page.locator('#nutino [data-p2-w5-notice="1"]').count(), 0, "升格 P1 后的努蒂奴不应再展示 P2 权重5 横幅")
         page.click('#who button[data-who="urtand"]')
         page.wait_for_timeout(20)
         urt_p2_txt = page.inner_text('#urtand [data-p2-w5-notice="1"]')
         self.assertIn("Lv34", urt_p2_txt)
+        self.assertIn("高级职业仅限本命", urt_p2_txt)
         self.assertIn("先知", urt_p2_txt)
+        self.assertNotIn("锻造师", urt_p2_txt)
+        self.assertNotIn("游侠", urt_p2_txt)
 
         # 聚焦杨界验证牧师+重装步兵新路线（shot_1214 已考过重装步兵）、折叠式考试选择器、以及两步显式确认的提前考联动试改与确认撤销
         page.click('#who button[data-who="yokai"]')
@@ -3309,10 +3311,10 @@ class TestBrowserE2E(unittest.TestCase):
             self.assertGreaterEqual(train_chk["rowCount"], 10, f"{vp_name} #sec-next-training 应列出至少 10 条未来技能训练需求: {train_chk['rowCount']}")
             self.assertEqual(train_chk["badBadges"], [], f"{vp_name} #sec-next-training 徽章不得竖排换行: {train_chk['badBadges']}")
             self.assertLessEqual(train_chk["docOverflow"], 1, f"{vp_name} #next 技能训练专区不应引起页面水平溢出: {train_chk['docOverflow']}")
-            for needle in ("未来技能训练总览", "主路线必练 1 项", "非100%非本命告知 2 项", "诺克", "白魔术", "E → C", "重装术", "E → D", "巨型重甲兵", "要塞", "米迦", "枪术", "C+ → B", "奇洛", "C → B", "最低练 1 段", "伊欧", "E → E+", "铁甲骑兵", "迪（第1部全0训"):
+            for needle in ("未来技能训练总览", "主路线必练 3 项", "非100%非本命告知 2 项", "诺克", "白魔术", "E → C", "重装术", "E → D", "巨型重甲兵", "要塞", "努蒂奴", "牧师", "战车兵", "森林骑士", "米迦", "枪术", "C+ → B", "奇洛", "C → B", "最低练 1 段", "伊欧", "E → E+", "铁甲骑兵", "迪（第1部全0训"):
                 self.assertIn(needle, train_chk["text"], f"{vp_name} #sec-next-training 缺少关键信息「{needle}」")
-            self.assertNotIn("侍道", train_chk["nutRowsTxt"], f"{vp_name} P2 努蒂奴训练行不得出现非本命侍道")
-            self.assertNotIn("游侠", train_chk["nutRowsTxt"], f"{vp_name} P2 努蒂奴训练行不得出现非本命游侠")
+            self.assertIn("牧师", train_chk["nutRowsTxt"], f"{vp_name} P1 努蒂奴训练行应包含主路线 Lv21 牧师")
+            self.assertIn("战车兵", train_chk["nutRowsTxt"], f"{vp_name} P1 努蒂奴训练行应包含主路线 Lv23 战车兵")
 
             # 3) 验证卡片内 radio 选项 <label class="opt"> 仍保留正常 grid 排版（限定 label.opt 无回归）
             first_more = page.locator("article.card ol.next li.first .acts details.more > summary").first
@@ -3354,19 +3356,27 @@ class TestBrowserE2E(unittest.TestCase):
                 self.assertLessEqual(cross_audit["docOverflow"], 1, f"{vp_name} {route_hash} 不应产生页面级水平溢出: {cross_audit['docOverflow']}")
 
             if vp_name == "desktop_1280":
-                # 4.5) 验证 #l45 P2 角色（努蒂奴）严格仅限本命高级职业且显式展示 P2 铁律徽章
+                # 4.5) 验证 #l45 P2 角色（乌尔坦德）严格仅限本命高级职业且显式展示 P2 铁律徽章；P1 努蒂奴展示骑兵/重甲/白魔法本命线
                 page.evaluate("location.hash = '#l45'")
-                page.wait_for_selector('#who button[data-who="nutino"]')
-                page.click('#who button[data-who="nutino"]')
+                page.wait_for_selector('#who button[data-who="urtand"]')
+                page.click('#who button[data-who="urtand"]')
                 page.wait_for_selector('details.l45-future-fold')
                 page.evaluate("() => document.querySelectorAll('details.l45-future-fold').forEach(d => { d.open = true; })")
-                page.wait_for_selector('[data-future-adv="努蒂奴"] [data-p2-primary-only="1"]')
+                page.wait_for_selector('[data-future-adv="乌尔坦德"] [data-p2-primary-only="1"]')
+                urt_l45_txt = page.inner_text('[data-future-adv="乌尔坦德"]')
+                self.assertIn("P2 铁律：高级职业仅限本命", urt_l45_txt)
+                self.assertIn("主教", urt_l45_txt)
+                self.assertNotIn("纯数值向额外讨论", urt_l45_txt)
+                self.assertNotIn("锻造师", urt_l45_txt)
+                self.assertNotIn("游侠", urt_l45_txt)
+                # 同步校验升格 P1 后的努蒂奴 #l45 骑兵/重甲/白魔法定位
+                page.click('#who button[data-who="nutino"]')
+                page.wait_for_selector('[data-future-adv="努蒂奴"]')
+                page.evaluate("() => document.querySelectorAll('details.l45-future-fold').forEach(d => { d.open = true; })")
                 nut_l45_txt = page.inner_text('[data-future-adv="努蒂奴"]')
-                self.assertIn("P2 铁律：高级职业仅限本命", nut_l45_txt)
-                self.assertIn("锻造师", nut_l45_txt)
-                self.assertNotIn("纯数值向额外讨论", nut_l45_txt)
-                self.assertNotIn("侍道", nut_l45_txt)
-                self.assertNotIn("游侠", nut_l45_txt)
+                self.assertIn("森林骑士", nut_l45_txt)
+                self.assertIn("荣光骑士", nut_l45_txt)
+                self.assertIn("主教", nut_l45_txt)
                 # 还原角色筛选为「全部」，避免后续 #plan 聚焦残留努蒂奴
                 page.click('#who button[data-who=""]')
 

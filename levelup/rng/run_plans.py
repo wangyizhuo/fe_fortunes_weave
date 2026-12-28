@@ -132,6 +132,8 @@ def _allowed(name, cls):
         return False
     if _CLASS_LIMIT.get(cls) == "女性" and _SEX.get(name) != "女":
         return False
+    if cls in REQUIRED.get(name, []) or cls in SKIP_TAKE.get(name, []):
+        return True
     if cls in MAGIC and W[name][2] < MAGIC_MIN_WEIGHT:
         return False
     return True
