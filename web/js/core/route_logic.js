@@ -2583,9 +2583,11 @@
       const altRows = [...ownedRows, ...needRows];
 
       const nonCurAlts = altGroups.filter(g => !g.isCurrent);
+      const isStrictlyWorseOrSame = g => Boolean(g && Array.isArray(g.diffVec) && g.diffVec.every(v => v <= 0));
+      const allOthersSameOrWorse = Boolean(!isRecord && !isExam && nonCurAlts.every(g => isStrictlyWorseOrSame(g)));
       const bestOtherOwned = isRecord ? null : (
         nonCurAlts
-          .filter(g => g.have.length > 0)
+          .filter(g => g.have.length > 0 && !isStrictlyWorseOrSame(g))
           .sort((a, b) => (b.score - a.score) || (b.cnt - a.cnt))[0] || null
       );
       const bestOtherUnowned = isRecord ? null : (
@@ -2694,6 +2696,7 @@
         altRows,
         ownedAltCount: ownedRows.length,
         needAltCount: needRows.length,
+        allOthersSameOrWorse,
         bestOtherOwned,
         bestOtherUnowned,
         hwTradeoff,

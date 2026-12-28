@@ -3002,6 +3002,139 @@ class TestBrowserE2E(unittest.TestCase):
         app_page.close()
         app_ctx.close()
 
+    def test_badge_layout_no_vertical_stacking_and_compact_optional_switch_copy(self):
+        """TDD 排布回归守卫：桌面/平板/手机端 #next/#plan/#chapter/#items 所有徽章严禁竖排换行或被 grid 劫持，同成长换职统一两字「可换」。"""
+        root_url = f"http://127.0.0.1:{self.port}/index.html"
+        viewports = [
+            ("desktop_1280", {"width": 1280, "height": 900}),
+            ("tablet_820", {"width": 820, "height": 1180}),
+            ("mobile_390", {"width": 390, "height": 844}),
+        ]
+        for vp_name, vp in viewports:
+            ctx = self.browser.new_context(viewport=vp)
+            ctx.route("**/*fonts.g*/*", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
+            page = ctx.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page = self._goto_safe(ctx, page, root_url + "#next")
+            page.wait_for_selector("#sec-next-overview")
+
+            # 1) #next 严禁再出现四字「可选换职」，全部同成长可选换职徽章统一为两字「可换」且单行水平渲染
+            next_audit = page.evaluate("""() => {
+              const txt = document.getElementById('view').innerText || '';
+              const optBadges = [...document.querySelectorAll('#view .sev.opt')].map(el => {
+                const r = el.getBoundingClientRect();
+                const cs = getComputedStyle(el);
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                const rects = [...range.getClientRects()].filter(x => x.width > 0.5 && x.height > 0.5);
+                const lines = new Set(rects.map(x => Math.round(x.top / 4))).size;
+                return {
+                  text: el.textContent.trim(),
+                  w: Math.round(r.width * 10) / 10,
+                  h: Math.round(r.height * 10) / 10,
+                  lines,
+                  display: cs.display,
+                  ws: cs.whiteSpace,
+                };
+              });
+              const allSevIssues = [];
+              for (const el of document.querySelectorAll('#view .sev')) {
+                const r = el.getBoundingClientRect();
+                if (r.width === 0 || r.height === 0) continue;
+                const cs = getComputedStyle(el);
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                const rects = [...range.getClientRects()].filter(x => x.width > 0.5 && x.height > 0.5);
+                const lines = new Set(rects.map(x => Math.round(x.top / 4))).size;
+                if (lines > 1 || cs.display === 'grid' || r.height > 28) {
+                  allSevIssues.push({
+                    cls: el.className,
+                    text: el.textContent.trim(),
+                    w: Math.round(r.width * 10) / 10,
+                    h: Math.round(r.height * 10) / 10,
+                    lines,
+                    display: cs.display,
+                    ws: cs.whiteSpace,
+                  });
+                }
+              }
+              return {
+                hasFourCharOpt: txt.includes('可选换职'),
+                optBadges,
+                allSevIssues,
+                docOverflow: Math.round(document.documentElement.scrollWidth - document.documentElement.clientWidth),
+              };
+            }""")
+            self.assertFalse(next_audit["hasFourCharOpt"], f"{vp_name} #next 不应残留四字「可选换职」")
+            self.assertGreater(len(next_audit["optBadges"]), 0, f"{vp_name} #next 应存在同成长「可换」徽章供回归验证")
+            for b in next_audit["optBadges"]:
+                self.assertEqual(b["text"], "可换", f"{vp_name} #next .sev.opt 应为两字「可换」: {b}")
+                self.assertNotEqual(b["display"], "grid", f"{vp_name} .sev.opt 绝不能被 .opt grid 劫持: {b}")
+                self.assertEqual(b["lines"], 1, f"{vp_name} .sev.opt 必须单行水平展示: {b}")
+                self.assertLessEqual(b["h"], 26, f"{vp_name} .sev.opt 高度不得竖向拉长: {b}")
+            self.assertEqual(next_audit["allSevIssues"], [], f"{vp_name} #next 存在竖排/折行/被劫持的 .sev 徽章: {next_audit['allSevIssues']}")
+            self.assertLessEqual(next_audit["docOverflow"], 1, f"{vp_name} #next 不应产生水平溢出: {next_audit['docOverflow']}")
+
+            # 2) 验证卡片内 radio 选项 <label class="opt"> 仍保留正常 grid 排版（限定 label.opt 无回归）
+            first_more = page.locator("article.card ol.next li.first .acts details.more > summary").first
+            first_more.click()
+            page.wait_for_selector("article.card ol.next li.first label.opt")
+            radio_opt_display = page.evaluate("""() => {
+              const el = document.querySelector('article.card ol.next li.first label.opt');
+              return el ? getComputedStyle(el).display : null;
+            }""")
+            self.assertEqual(radio_opt_display, "grid", f"{vp_name} 卡片单选行 label.opt 应保持 grid 布局")
+
+            # 3) 跨视图校验 #chapter 与 #items：.tag.opt 绝不被 grid 劫持，所有短分类胶囊 .cat-pill（≤8字）绝不竖排换行
+            for route_hash in ("#chapter", "#items"):
+                page.evaluate(f"location.hash = {route_hash!r}")
+                page.wait_for_timeout(120)
+                cross_audit = page.evaluate("""(route) => {
+                  const bad = [];
+                  for (const el of document.querySelectorAll('#view .sev, #view .tag.opt, #view .cat-pill')) {
+                    const r = el.getBoundingClientRect();
+                    if (r.width === 0 || r.height === 0) continue;
+                    const cs = getComputedStyle(el);
+                    const text = el.textContent.trim();
+                    if (!text) continue;
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    const rects = [...range.getClientRects()].filter(x => x.width > 0.5 && x.height > 0.5);
+                    const lines = new Set(rects.map(x => Math.round(x.top / 4))).size;
+                    const checkWrap = el.classList.contains('sev') || el.classList.contains('opt') || text.length <= 8;
+                    if (cs.display === 'grid' || (checkWrap && (lines > 1 || r.height > 28))) {
+                      bad.push({ route, cls: el.className, text, w: Math.round(r.width), h: Math.round(r.height), lines, display: cs.display, ws: cs.whiteSpace });
+                    }
+                  }
+                  return {
+                    bad,
+                    docOverflow: Math.round(document.documentElement.scrollWidth - document.documentElement.clientWidth),
+                  };
+                }""", route_hash)
+                self.assertEqual(cross_audit["bad"], [], f"{vp_name} {route_hash} 存在竖排或被 grid 劫持的徽章: {cross_audit['bad']}")
+                self.assertLessEqual(cross_audit["docOverflow"], 1, f"{vp_name} {route_hash} 不应产生页面级水平溢出: {cross_audit['docOverflow']}")
+
+            # 4) 验证 #plan 逐级矩阵「取舍」列：所有职业相同或严格更差时直接显示「无（所有职业相同或严格更差）」，绝不把单纯变差的职业放进取舍
+            if vp_name == "desktop_1280":
+                page.evaluate("location.hash = '#plan'")
+                page.wait_for_selector("#sec-steps-dietrich tbody.step-grp[data-key='3']")
+                di_s3_tradeoff = page.evaluate("""() => {
+                  const seg = document.querySelector('#sec-steps-dietrich tbody.step-grp[data-key="3"] tr.step-main .mx-note-seg[data-note-cat="tradeoff"]');
+                  return seg ? {
+                    text: seg.textContent.trim(),
+                    noTradeoff: seg.querySelector('[data-no-tradeoff]')?.getAttribute('data-no-tradeoff') || '',
+                  } : null;
+                }""")
+                self.assertIsNotNone(di_s3_tradeoff, "迪托利希 S3 应有取舍分段")
+                self.assertEqual(di_s3_tradeoff["noTradeoff"], "dominated", f"迪托利希 S3 全职业相同或严格更差应标 data-no-tradeoff=dominated: {di_s3_tradeoff}")
+                self.assertIn("无（所有职业相同或严格更差）", di_s3_tradeoff["text"], f"单纯变差不应列进取舍，应直接说无: {di_s3_tradeoff}")
+                self.assertNotIn("已有其他", di_s3_tradeoff["text"], f"迪托利希 S3 不应再列出单纯变差的已有其他职业: {di_s3_tradeoff}")
+
+            self.assertEqual(errors, [], f"{vp_name} 出现运行时错误: {errors}")
+            page.close()
+            ctx.close()
+
 
 if __name__ == "__main__":
     unittest.main()

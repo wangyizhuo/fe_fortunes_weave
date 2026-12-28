@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -306,6 +307,34 @@ class TestRouteDataIntegrity(unittest.TestCase):
                     buckets.setdefault(bkey, []).append(ex["trainRanks"])
                 for bkey, rks in buckets.items():
                     self.assertEqual(rks, sorted(rks), f"{c['name']} step {st['key']} 桶 {bkey} trainRanks 未升序: {rks}")
+
+    def test_css_badge_layout_and_optional_switch_copy_invariants(self):
+        """TDD 守卫：禁止未限定标签的 .opt grid/flex 规则污染徽章；.sev/.cat-pill 必须单行不竖排；#next 同成长换职统一用两字「可换」。"""
+        css = (ROOT / "web" / "styles.css").read_text(encoding="utf-8")
+        route_views = (ROOT / "web" / "js" / "views" / "route_views.js").read_text(encoding="utf-8")
+
+        # 1) 严禁未限定标签的裸 .opt { ... display: grid/flex ... } 污染 .sev.opt / .tag.opt / .cat-pill.opt
+        unscoped_opt = re.findall(r"(?m)^\s*\.opt\s*\{[^}]*display\s*:\s*(?:grid|flex)", css)
+        self.assertEqual(
+            unscoped_opt,
+            [],
+            f"发现未限定 label.opt 的裸 .opt 网格/弹性规则，会劫持 .sev.opt / .tag.opt 导致竖排换行: {unscoped_opt}",
+        )
+
+        # 2) .sev 与 .cat-pill 基础规则必须明确 inline-block + nowrap，杜绝在窄列内被挤压成竖排
+        sev_match = re.search(r"(?m)^\s*\.sev\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(sev_match, "web/styles.css 缺少 .sev 基础规则")
+        sev_body = sev_match.group(1)
+        self.assertIn("white-space: nowrap", sev_body, ".sev 必须声明 white-space: nowrap 防止竖排")
+        self.assertIn("display: inline-block", sev_body, ".sev 必须声明 display: inline-block")
+
+        cat_match = re.search(r"(?m)^\s*\.cat-pill\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(cat_match, "web/styles.css 缺少 .cat-pill 基础规则")
+        self.assertIn("white-space: nowrap", cat_match.group(1), ".cat-pill 必须声明 white-space: nowrap 防止短标签竖排")
+
+        # 3) #next / #plan 的同成长可选换职徽章统一改为两字「可换」，严禁残留四字「可选换职」徽章
+        self.assertNotIn("可选换职", route_views, "route_views.js 不应再残留四字「可选换职」，应统一为两字「可换」")
+        self.assertIn('<span class="sev opt">可换</span>', route_views, "route_views.js 应使用两字「可换」徽章")
 
 
 if __name__ == "__main__":

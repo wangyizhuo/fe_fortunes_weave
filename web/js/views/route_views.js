@@ -873,7 +873,7 @@
         return `<div class="mx-note-groups">${groups.map(g => `<div class="mx-note-seg" data-note-cat="${U.esc(g.id)}"><span class="mx-note-cat">${U.esc(g.label)}</span><span class="mx-note-body">${g.items.map(it => it.html).join(" ")}</span></div>`).join("")}</div>`;
       };
       const stepTbodies = mx.stepRows.map(item => {
-        const { row, s, r, isRecord, isExam, exCls, isOrigExam, rateObj, rollVal, isLowExamRoll, dynStr, floorList, floorPts, floorScore, vec, buildBonus, altGroups, altRows, ownedAltCount, needAltCount, bestOtherOwned, bestOtherUnowned, hwTradeoff, opp, passExams, failTargets } = item;
+        const { row, s, r, isRecord, isExam, exCls, isOrigExam, rateObj, rollVal, isLowExamRoll, dynStr, floorList, floorPts, floorScore, vec, buildBonus, altGroups, altRows, ownedAltCount, needAltCount, allOthersSameOrWorse, bestOtherOwned, bestOtherUnowned, hwTradeoff, opp, passExams, failTargets } = item;
         const isMod = Boolean(row.userModified);
         const isAutoReopt = Boolean(row.autoReoptimized && !isMod);
         const origName = s.exam ? (s.cls ? `考 ${s.cls}` : "跳过") : s.cls;
@@ -981,6 +981,7 @@
           );
           const bestUnownedLbl = bestOtherUnowned ? RL.formatClassGroupLabel(bestOtherUnowned.need, 3) : null;
           const bestOwnedLbl = bestOtherOwned ? RL.formatClassGroupLabel(bestOtherOwned.have, 3) : null;
+          let hasTradeoffNote = false;
           if (hwTradeoff && hwTradeoff.hasTradeoff) {
             const segs = [];
             const tipSegs = [];
@@ -994,14 +995,31 @@
             }
             const hwTip = `当前选项未全包其他职业；权重≥${hwTradeoff.minWeight}（${hwTradeoff.highWeightStats.join("/")}）取舍 — ${tipSegs.join(" ｜ ")}`;
             noteItems.push({ cat: "tradeoff", html: `<span class="mx-hw-tradeoff" data-hw-tradeoff="1" title="${U.esc(hwTip)}">权≥${hwTradeoff.minWeight}取舍：${segs.join(" · ")}</span>` });
+            hasTradeoffNote = true;
           }
           if (bestOtherUnowned && bestUnownedLbl && !hwCoveredUnowned) {
             noteItems.push({ cat: "tradeoff", html: `<span class="mx-pill up-pill" title="同分未考职业：${U.esc(bestUnownedLbl.full)}">未考更优：${U.esc(bestUnownedLbl.short)} ${U.sgn(bestOtherUnowned.dScore)}分</span>` });
+            hasTradeoffNote = true;
           }
-          if (altGroups.length <= 1) {
-            noteItems.push({ cat: "tradeoff", html: `<span class="hint">全职业同成长</span>` });
-          } else if (bestOtherOwned && bestOwnedLbl && !hwCoveredOwned && !(!isMod && s.balanceDetail)) {
-            noteItems.push({ cat: "tradeoff", html: `<span class="hint" title="同分已有职业：${U.esc(bestOwnedLbl.full)}">已有其他：${U.esc(bestOwnedLbl.short)}（${U.sgn(bestOtherOwned.dScore)}分）</span>` });
+          if (bestOtherOwned && bestOwnedLbl && !hwCoveredOwned && !(!isMod && s.balanceDetail)) {
+            const ownDiffParts = Array.isArray(bestOtherOwned.diffVec)
+              ? [
+                  ...ST.map((k, i) => bestOtherOwned.diffVec[i] > 0 ? `+${k}` : "").filter(Boolean),
+                  ...ST.map((k, i) => bestOtherOwned.diffVec[i] < 0 ? `−${k}` : "").filter(Boolean),
+                ]
+              : [];
+            const ownDiffTxt = ownDiffParts.length ? `${ownDiffParts.join(" ")} · ` : "";
+            noteItems.push({ cat: "tradeoff", html: `<span class="hint" title="已有互换职业：${U.esc(bestOwnedLbl.full)}">已有互换：${U.esc(bestOwnedLbl.short)}（${U.esc(ownDiffTxt)}${U.sgn(bestOtherOwned.dScore)}分）</span>` });
+            hasTradeoffNote = true;
+          }
+          if (!hasTradeoffNote) {
+            if (altGroups.length <= 1) {
+              noteItems.push({ cat: "tradeoff", html: `<span class="hint" data-no-tradeoff="same">无（全职业同成长）</span>` });
+            } else if (allOthersSameOrWorse) {
+              noteItems.push({ cat: "tradeoff", html: `<span class="hint" data-no-tradeoff="dominated">无（所有职业相同或严格更差）</span>` });
+            } else {
+              noteItems.push({ cat: "tradeoff", html: `<span class="hint" data-no-tradeoff="no-better">无（其余仅低权折损项）</span>` });
+            }
           }
         }
         const mainNote = renderGroupedNote(noteItems) + smTxt;
@@ -1446,7 +1464,7 @@
             ? ` · ${U.esc(sr.immediate.gains.join(" "))}（${U.PW(sr.immediate.cnt, sr.immediate.score)}）`
             : "";
           const optSwUi = renderSwitchOnlyAction(sl, opt.toCls, sr.immediate.lv, `${U.shortName(c.name)} ${opt.fromCls} → ${opt.toCls}`, "alert-opt", `⇄ 仅换职 ${opt.toCls}`, "ghost");
-          optAlertRows.push(["opt", `${a}：Lv${sr.immediate.lv}→${sr.immediate.to} ${clsLink(opt.fromCls)} 与 ${clsLink(opt.toCls)} 同成长${gainsTxt}（可选换职，刷精通再切）。 ${optSwUi}`]);
+          optAlertRows.push(["opt", `${a}：Lv${sr.immediate.lv}→${sr.immediate.to} ${clsLink(opt.fromCls)} 与 ${clsLink(opt.toCls)} 同成长${gainsTxt}（可换，刷精通再切）。 ${optSwUi}`]);
         }
         const miss = nx.find(r => r.missing);
         if (miss) {
@@ -1527,7 +1545,7 @@
           if (im.optionalSwitch) {
             const opt = im.optionalSwitch;
             const altHtml = opt.altClasses && opt.altClasses.length ? clsList(opt.altClasses, " / ") : clsLink(opt.toCls);
-            return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>${lvGainHtml}<span class="next-sub" data-next-optional-switch><span class="sev opt">可选换职</span> ${altHtml}（同成长）</span>${lowRollHtml}`;
+            return `<span class="sev ok">直升</span> <b>Lv${im.lv}→${im.to}</b>${lvGainHtml}<span class="next-sub" data-next-optional-switch><span class="sev opt">可换</span> ${altHtml}（同成长）</span>${lowRollHtml}`;
           }
           const sameSingle = curClass && im.cls && String(im.cls).trim() === String(curClass).trim();
           const clsTail = sameSingle ? "" : `（${clsText(im.cls)}）`;
@@ -1568,7 +1586,7 @@
           else groupedOptParts.push({ toCls: o.toCls, lvs: [o.lv] });
         }
         const laterOptHtml = groupedOptParts.length
-          ? `<div class="next-sub"><span class="sev opt">可选</span> ${groupedOptParts.map(g => `Lv${g.lvs.join("/")} 换 ${clsText(g.toCls)}`).join("、")}（同成长）</div>`
+          ? `<div class="next-sub"><span class="sev opt">可换</span> ${groupedOptParts.map(g => `Lv${g.lvs.join("/")} 换 ${clsText(g.toCls)}`).join("、")}（同成长）</div>`
           : "";
         if (!st) {
           return `<span class="ok">直升 Lv${row.endLevel ?? "?"}</span>${laterOptHtml}`;
@@ -1704,14 +1722,14 @@
           <span><span class="sev warn">当级必须</span> <b>${immediateCount}</b></span>
           <span><span class="sev soon">1~2 级内</span> <b>${soonCount}</b></span>
           <span><span class="sev ok">3 级以上 / 直升</span> <b>${laterCount}</b></span>
-          <span class="hint">按距下次必须行动（换职 / 考试 / 跳过）升序 → 等级升序；同成长仅标「可选」</span>
+          <span class="hint">按距下次必须行动（换职 / 考试 / 跳过）升序 → 等级升序；同成长仅标「可换」</span>
         </div>
         ${RM.priorityLinkNote ? `<p class="hint" style="margin:4px 0 8px">${U.esc(RM.priorityLinkNote)}（全角色评级见 <a href="#chars" class="ent-link">角色图鉴</a>）</p>` : ""}
         ${renderCommentThread("summary:next-overview", overviewLabel)}
         ${unifiedTableHtml}
       </section>`;
 
-      const alertsHtml = `<section class="alerts" id="sec-next-alerts" aria-label="升级前先看"><h2>升级前先看</h2><ul>${alertRows.map(([k, t]) => `<li><span class="sev ${k === "must" ? "warn" : k}">${k === "bad" ? "会失败" : k === "must" ? "必须" : k === "warn" ? "注意" : k === "opt" ? "可选" : "正常"}</span><span>${t}</span></li>`).join("")}</ul></section>`;
+      const alertsHtml = `<section class="alerts" id="sec-next-alerts" aria-label="升级前先看"><h2>升级前先看</h2><ul>${alertRows.map(([k, t]) => `<li><span class="sev ${k === "must" ? "warn" : k}">${k === "bad" ? "会失败" : k === "must" ? "必须" : k === "warn" ? "注意" : k === "opt" ? "可换" : "正常"}</span><span>${t}</span></li>`).join("")}</ul></section>`;
 
       const cards = orderedChars.map(c => {
         const w = walkOf(c), leftRows = w.rows.filter(r => !r.done), nx = leftRows.slice(0, 3), rm = remainOf(c, w);
@@ -1740,7 +1758,7 @@
             let swHint = "";
             if (sw.optional) {
               const altHtml = sw.altClasses && sw.altClasses.length ? clsList(sw.altClasses, " / ") : clsLink(sw.toCls);
-              swBadge = ` <span class="sev opt">可选换职</span>`;
+              swBadge = ` <span class="sev opt">可换</span>`;
               swHint = `<div class="hint">当前 ${clsLink(sw.fromCls)} 与 ${altHtml} 同成长（刷精通再换）</div>`;
             } else if (sw.mandatory) {
               const swDiff = fmtSwitchDiffText(sw);
@@ -1840,7 +1858,7 @@
       const brMeta = RM.balanceRule || {};
       return `<p class="lede">升级前速查：置顶列出当级必须<b>换职 / 考试 / 跳过</b>，换职与升级拆分为独立按钮，所有改动均需二次确认。</p>${alertsHtml}${overviewTableHtml}${nextPassHtml}<div class="grid">${cards}</div>` + notesBox([
         "<b>换职与升级独立确认</b>：换好职业但尚未升级时点「⇄ 仅换职 / ⇄ 已换职 …」（仅更新当前职业，等级不变）；升完级后再点「✓ 升完此级 / ✓ 已升 Lv…」，考试/跳过点「✓ 完成考试 / ✓ 完成跳过」。",
-        "<b>术语区分</b>：「换职」= 免费切换已有职业；「考试」= 消耗考试券与 1 颗乱数转入新职业；同成长仅标「可选换职」，不计入必须停下距离。",
+        "<b>术语区分</b>：「换职」= 免费切换已有职业；「考试」= 消耗考试券与 1 颗乱数转入新职业；同成长仅标「可换」，不计入必须停下距离。",
         `<b>均衡调权与同分破平规则</b>：原始权重 ${brMeta.minWeight ?? 4}~5 的核心属性间若当前裸值差 &gt; ${brMeta.gap ?? 3}，每超 1 点从高项向低项转移 ${brMeta.transferPerPt ?? 0.25} 权重（锁在 [4, 5]）；均衡分打平时按 <b>${U.esc(brMeta.tiebreakRule || "职业阶级（上级 > 中级 > 初级 > 基础）")}</b> 破平（表内所示「分」恒为原始整数权重加权分）。`,
         "考试填入游戏显示成功率并确认保存：<b>判定值</b>严格低于成功率才过（相等即失败）；考试无论过否都消耗 1 颗种子。",
         N_PTS,
@@ -1998,7 +2016,7 @@
             const swNote = fmtPlanSwNote(ann && ann.switchInfo);
             if (cur === null) {
               if (ann && ann.switchKind === "optional") {
-                items.push(`Lv${x[2]} 起用 <b>${clsLink(x[1])}</b> <span class="sev opt">可选换职</span>（当前 ${clsLink(c.curClass)}，Lv${x[2]}→${x[3]} 同成长，不换不亏）`);
+                items.push(`Lv${x[2]} 起用 <b>${clsLink(x[1])}</b> <span class="sev opt">可换</span>（当前 ${clsLink(c.curClass)}，Lv${x[2]}→${x[3]} 同成长，不换不亏）`);
               } else if (c.curClass && x[1] !== c.curClass) {
                 items.push(`Lv${x[2]} 换职 ${clsLink(c.curClass)} → <b>${clsLink(x[1])}</b> <span class="sev warn">必须换职</span>${swNote}`);
               } else {
@@ -2006,7 +2024,7 @@
               }
             } else if (x[1] !== cur) {
               if (ann && ann.switchKind === "optional") {
-                items.push(`Lv${x[2]} 换职 ${clsLink(cur)} → <b>${clsLink(x[1])}</b> <span class="sev opt">可选</span>（Lv${x[2]}→${x[3]} 与 ${clsLink(ann.sameWithCls || cur)} 同成长）`);
+                items.push(`Lv${x[2]} 换职 ${clsLink(cur)} → <b>${clsLink(x[1])}</b> <span class="sev opt">可换</span>（Lv${x[2]}→${x[3]} 与 ${clsLink(ann.sameWithCls || cur)} 同成长）`);
               } else if (ann && ann.alreadyIfSkippedOpt) {
                 items.push(`Lv${x[2]} 换职 ${clsLink(cur)} → <b>${clsLink(x[1])}</b> <span class="sev warn">必须</span>（若 Lv${ann.alreadyIfSkippedOpt.lv} 未切 ${clsLink(ann.alreadyIfSkippedOpt.toCls)} 则无需换）${swNote}`);
               } else {

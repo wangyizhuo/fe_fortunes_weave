@@ -1848,3 +1848,60 @@ test("inferTrainRanks / sortUnownedByReachability / formatClassGroupLabel 保证
   assert.equal(hw4.unowned[0].clsShort, "轻骑兵/骑甲鸵兵/天翼兵");
   assert.equal(hw4.unowned[1].clsShort, "剑客/恶棍/土匪等4职");
 });
+
+test("buildStepMatrixData 剔除单纯变差（被当前选择9维支配）的已有职业，并准确标注 allOthersSameOrWorse", () => {
+  const c = {
+    name: "支配测试角色",
+    level: 30,
+    planFrom: 30,
+    curClass: "斗士",
+    owned: ["斗士", "剑客", "平民"],
+    weights: [2, 5, 1, 5, 4, 3, 2, 2, 1],
+    steps: [
+      // S1: 斗士 9 维严格支配所有已有与未考职业（其余全为相同或单纯变差）
+      {
+        key: "1", src: "plan", frm: 30, exam: false, cls: "斗士", roll: 50,
+        gains: ["HP", "力", "技", "幸", "魅"], cnt: 5, score: 14,
+        opts: [
+          { classes: ["斗士"], owned: [true], gains: ["HP", "力", "技", "幸", "魅"], cnt: 5, score: 14 },
+          { classes: ["剑客", "平民"], owned: [true, true], gains: ["HP", "技", "幸", "魅"], cnt: 4, score: 9 },
+          { classes: ["弓箭手"], owned: [false], gains: ["HP", "技"], cnt: 2, score: 6 },
+        ],
+      },
+      // S2: 已有职业存在真实互换取舍（+魅 −防，非单纯变差），应保留 bestOtherOwned 且 allOthersSameOrWorse=false
+      {
+        key: "2", src: "plan", frm: 31, exam: false, cls: "斗士", roll: 50,
+        gains: ["HP", "力", "防"], cnt: 3, score: 10,
+        opts: [
+          { classes: ["斗士"], owned: [true], gains: ["HP", "力", "防"], cnt: 3, score: 10 },
+          { classes: ["剑客"], owned: [true], gains: ["HP", "力", "魅"], cnt: 3, score: 8 },
+          { classes: ["平民"], owned: [true], gains: ["HP", "力"], cnt: 2, score: 7 },
+        ],
+      },
+      // S3: 全职业同成长
+      {
+        key: "3", src: "plan", frm: 32, exam: false, cls: "斗士", roll: 50,
+        gains: ["HP", "力"], cnt: 2, score: 7,
+        opts: [
+          { classes: ["斗士", "剑客", "平民", "弓箭手"], owned: [true, true, true, false], gains: ["HP", "力"], cnt: 2, score: 7 },
+        ],
+      },
+    ],
+  };
+  const w = RL.walk(c, {}, {});
+  const mx = RL.buildStepMatrixData(c, w);
+
+  // S1: 剑客/平民只是少了力，属单纯变差，不应进入 bestOtherOwned；全职业相同或严格更差 -> allOthersSameOrWorse=true
+  assert.equal(mx.stepRows[0].bestOtherOwned, null, "单纯变差的已有职业不应放进 bestOtherOwned");
+  assert.equal(mx.stepRows[0].bestOtherUnowned, null);
+  assert.equal(mx.stepRows[0].allOthersSameOrWorse, true);
+
+  // S2: 剑客多魅少防属于真实取舍，应保留为 bestOtherOwned；平民纯少防不入选
+  assert.ok(mx.stepRows[1].bestOtherOwned, "存在真实属性互换的已有职业应保留");
+  assert.deepEqual(mx.stepRows[1].bestOtherOwned.have, ["剑客"]);
+  assert.equal(mx.stepRows[1].allOthersSameOrWorse, false);
+
+  // S3: 全职业同成长
+  assert.equal(mx.stepRows[2].bestOtherOwned, null);
+  assert.equal(mx.stepRows[2].allOthersSameOrWorse, true);
+});
