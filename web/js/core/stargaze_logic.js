@@ -2,11 +2,18 @@
  * 与 levelup/rng/fe_growth.py、solve.py 算法逐位一致（Xorshift128 + 重抽 + 保底补点）。
  */
 (function (root, factory) {
-  const api = factory();
+  let pl = null;
+  try {
+    pl = (typeof module === "object" && module.exports) ? require("./pinyin_logic.js") : (root.FE && root.FE.pinyinLogic);
+  } catch (_) {
+    pl = null;
+  }
+  const api = factory(pl);
   if (typeof module === "object" && module.exports) module.exports = api;
   root.FE = root.FE || {};
   root.FE.stargazeLogic = api;
-})(typeof globalThis !== "undefined" ? globalThis : (typeof self !== "undefined" ? self : window), function () {
+})(typeof globalThis !== "undefined" ? globalThis : (typeof self !== "undefined" ? self : window), function (PL) {
+  const matchQ = (hay, q) => (!q ? true : (PL ? PL.matchesQuery(hay, q) : String(hay || "").toLowerCase().includes(String(q).trim().toLowerCase())));
   const STATS = ["HP", "力", "魔", "速", "技", "防", "魔防", "幸", "魅"];
   // 游戏内部判定顺序：HP 力 魔 技 速 幸 防 魔防 魅（用显示顺序下标表示）
   const INTERNAL_ORDER = [0, 1, 2, 4, 3, 7, 5, 6, 8];
@@ -782,15 +789,15 @@
    */
   function filterStargazeChars(allChars, charMeta, query) {
     const meta = charMeta || {};
-    const q = String(query || "").trim().toLowerCase();
+    const q = String(query || "").trim();
     const roster = [];
     const others = [];
 
     for (const name of (allChars || [])) {
       const m = meta[name] || {};
       if (q) {
-        const hay = `${name} ${m.alias || ""} ${m.enName || ""} ${m.strengthTier || ""} ${m.role || ""} ${m.curClass || ""}`.toLowerCase();
-        if (!hay.includes(q)) continue;
+        const hay = `${name} ${m.alias || ""} ${m.enName || ""} ${m.strengthTier || ""} ${m.role || ""} ${m.curClass || ""}`;
+        if (!matchQ(hay, q)) continue;
       }
       const item = {
         name,
@@ -823,12 +830,12 @@
     const meta = classMeta || {};
     const ownedList = Array.isArray(ownedClasses) ? ownedClasses.filter(Boolean) : [];
     const ownedSet = new Set(ownedList);
-    const q = String(query || "").trim().toLowerCase();
+    const q = String(query || "").trim();
 
     const matches = name => {
       if (!q) return true;
       const m = meta[name] || {};
-      return `${name} ${m.tier || ""} ${m.mount || ""}`.toLowerCase().includes(q);
+      return matchQ(`${name} ${m.tier || ""} ${m.mount || ""}`, q);
     };
 
     const makeItem = name => {

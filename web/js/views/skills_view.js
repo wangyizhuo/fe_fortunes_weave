@@ -223,7 +223,7 @@
       </section>
       ${focusBanner}
       <div class="toolbar">
-        <input type="search" id="skSearch" data-sk-q value="${U.esc(state.skillsQuery || "")}" placeholder="搜技能中/英文、效果、职业（如 重装步兵）或角色（如 迪托利希 / 传送 / 体格）…">
+        <input type="search" id="skSearch" data-sk-q value="${U.esc(state.skillsQuery || "")}" placeholder="搜技能中/英文、拼音/首字母、效果、职业或角色（如 迪托利希 / dtlx / 传送 / 体格）…">
         <select data-sk-disc class="sk-select">${discOpts}</select>
         <label class="chk"><input type="checkbox" data-sk-rec${state.skillsOnlyRecruited ? " checked" : ""}> 只看已招 ${recCount} 人可获取</label>
         ${hasFilter ? `<button type="button" class="btn ghost" data-sk-clear>清空筛选</button>` : ""}

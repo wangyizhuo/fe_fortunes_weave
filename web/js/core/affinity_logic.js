@@ -1,10 +1,13 @@
 /* 友好度培养 · 纯前端核心逻辑（零 DOM 依赖，完全可单元测试） */
 (function (root, factory) {
-  const api = factory();
+  const pl = (typeof module === "object" && module.exports) ? require("./pinyin_logic.js") : (root.FE && root.FE.pinyinLogic);
+  const api = factory(pl);
   if (typeof module === "object" && module.exports) module.exports = api;
   root.FE = root.FE || {};
   root.FE.affinityLogic = api;
-})(typeof globalThis !== "undefined" ? globalThis : window, function () {
+})(typeof globalThis !== "undefined" ? globalThis : window, function (PL) {
+  const matchQ = (hay, q) => (!q ? true : (PL ? PL.matchesQuery(hay, q) : String(hay || "").toLowerCase().includes(String(q).trim().toLowerCase())));
+
   function summarizeAffinity(data) {
     const dishes = (data && data.dishes) || [];
     const perfectCount = dishes.filter(d => d.perfect).length;
@@ -29,7 +32,7 @@
   }
 
   function filterRoster(roster, filterKey, query) {
-    const q = String(query || "").trim().toLowerCase();
+    const q = String(query || "").trim();
     const fk = filterKey || "important";
     return (roster || []).filter(x => {
       if (fk === "important" && !x.isImportant) return false;
@@ -41,8 +44,8 @@
       const hay = [
         x.name, x.enName, x.jpName, x.dietTier, x.condition, x.easiestRoute, x.secondRoute,
         x.dietAffinityReason, ...(x.favoriteDishes || []),
-      ].join(" ").toLowerCase();
-      return hay.includes(q);
+      ].join(" ");
+      return matchQ(hay, q);
     });
   }
 
@@ -76,13 +79,13 @@
   }
 
   function filterDishes(data, query, onlyPerfect) {
-    const q = String(query || "").trim().toLowerCase();
+    const q = String(query || "").trim();
     const dishes = (data && data.dishes) || [];
     return dishes.filter(r => {
       if (onlyPerfect && !r.perfect) return false;
       if (!q) return true;
-      if (r.dish.toLowerCase().includes(q)) return true;
-      return (r.options || []).some(t => (t.who || []).some(n => n.toLowerCase().includes(q)));
+      if (matchQ(r.dish, q)) return true;
+      return (r.options || []).some(t => (t.who || []).some(n => matchQ(n, q)));
     });
   }
 

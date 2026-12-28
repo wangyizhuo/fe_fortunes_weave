@@ -177,7 +177,7 @@
     return `<p class="lede">按四大主角路线切换查看待挖角名册、12 道菜三人 perfect 吃饭组合与从目标查菜矩阵。</p>
       ${lordTabsHtml}
       <div class="filterbar">
-        <input type="search" id="affQuery" data-aff-q placeholder="搜角色、菜名或条件，比如 杰斯塔、哥莱亚斯、蕾达、糖浆炖梨" value="${U.esc(state.affinityQuery || "")}" aria-label="筛选角色或菜品">
+        <input type="search" id="affQuery" data-aff-q placeholder="搜角色、菜名、条件或拼音/首字母（如 杰斯塔 / jst / 哥莱亚斯 / 糖浆炖梨）" value="${U.esc(state.affinityQuery || "")}" aria-label="筛选角色或菜品">
         <label class="showdone" style="margin:0"><input type="checkbox" data-aff-pf${state.affinityOnlyPerfect ? " checked" : ""}> 只看 perfect 菜</label>
       </div>
       ${lordsHtml}

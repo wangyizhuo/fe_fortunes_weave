@@ -15,12 +15,14 @@
     char: "chars",
     class: "classes",
     skill: "skills",
+    item: "items",
   };
 
   const ENTITY_LABELS = {
     char: "角色图鉴",
     class: "职业图鉴",
     skill: "技能图鉴",
+    item: "道具百科",
   };
 
   const CLASS_ALIASES = {
@@ -76,16 +78,18 @@
   }
 
   /**
-   * 根据模块数据构建三大实体规范索引表（用于校验超链接不出现死链，并缓存中英双语映射与职业阶级映射）。
+   * 根据模块数据构建全站实体规范索引表（职业 / 技能 / 角色 / 道具），缓存中英双语映射与职业阶级映射。
    */
   function buildEntityRegistry(sources) {
     const src = sources || {};
     const chars = new Set();
     const classes = new Set();
     const skills = new Set();
+    const items = new Set();
+    const itemAliases = new Map();
     const classTiers = new Map();
-    const enNames = { char: new Map(), class: new Map(), skill: new Map() };
-    const enToCanon = { char: new Map(), class: new Map(), skill: new Map() };
+    const enNames = { char: new Map(), class: new Map(), skill: new Map(), item: new Map() };
+    const enToCanon = { char: new Map(), class: new Map(), skill: new Map(), item: new Map() };
 
     const addEn = (kind, canon, en) => {
       const e = String(en || "").trim();
@@ -117,12 +121,23 @@
         addEn("skill", n, s.enName);
       }
     }
+    for (const it of src.items || []) {
+      if (it && it.name) {
+        const n = String(it.name).trim();
+        items.add(n);
+        addEn("item", n, it.en || it.enName);
+        if (it.id) itemAliases.set(String(it.id).trim(), n);
+        for (const al of it.aliases || []) {
+          if (al) itemAliases.set(String(al).trim(), n);
+        }
+      }
+    }
 
     const sortedClasses = [...classes, ...Object.keys(CLASS_ALIASES)]
       .filter((v, i, a) => v && a.indexOf(v) === i)
       .sort((a, b) => b.length - a.length);
 
-    return { chars, classes, skills, classTiers, sortedClasses, enNames, enToCanon };
+    return { chars, classes, skills, items, itemAliases, classTiers, sortedClasses, enNames, enToCanon };
   }
 
   /**
@@ -136,9 +151,15 @@
       kind === "char" ? registry.chars
       : kind === "class" ? registry.classes
       : kind === "skill" ? registry.skills
+      : kind === "item" ? registry.items
       : null;
     if (!set) return null;
     if (set.has(raw)) return raw;
+
+    if (kind === "item" && registry.itemAliases && registry.itemAliases.has(raw)) {
+      const hit = registry.itemAliases.get(raw);
+      if (hit && set.has(hit)) return hit;
+    }
 
     const aliasMap = kind === "class" ? CLASS_ALIASES : kind === "char" ? CHAR_ALIASES : null;
     if (aliasMap && aliasMap[raw] && set.has(aliasMap[raw])) return aliasMap[raw];
@@ -154,6 +175,10 @@
     if (stripped && stripped !== raw) {
       if (set.has(stripped)) return stripped;
       if (aliasMap && aliasMap[stripped] && set.has(aliasMap[stripped])) return aliasMap[stripped];
+      if (kind === "item" && registry.itemAliases && registry.itemAliases.has(stripped)) {
+        const hit = registry.itemAliases.get(stripped);
+        if (hit && set.has(hit)) return hit;
+      }
       if (enMap) {
         const hit = enMap.get(stripped.toLowerCase());
         if (hit && set.has(hit)) return hit;

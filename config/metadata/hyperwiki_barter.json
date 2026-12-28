@@ -1,0 +1,2215 @@
+{
+  "source": "https://hyperwiki.jp/fefw/ (天馬騎士団 datamined item pages)",
+  "fetchedAt": "2026-12-28",
+  "count": 132,
+  "entries": [
+    {
+      "page": "weapon1",
+      "item_id": "wep3",
+      "item_jp": "青銅の剣",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "リナリア",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "リナリア x3",
+      "stock": "",
+      "cond_jp": "4章以降 5章以前 1部"
+    },
+    {
+      "page": "weapon1",
+      "item_id": "wep14",
+      "item_jp": "清めの剣",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ラドンパイク",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "ラドンパイク x3",
+      "stock": "",
+      "cond_jp": "6章以降 1部"
+    },
+    {
+      "page": "weapon1",
+      "item_id": "wep4",
+      "item_jp": "鉄の剣",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "リナリア",
+          "qty": 6
+        }
+      ],
+      "cost_jp": "リナリア x6",
+      "stock": "",
+      "cond_jp": "6章以降 1部"
+    },
+    {
+      "page": "weapon1",
+      "item_id": "wep10",
+      "item_jp": "フリッサ",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ノアノミ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ノアノミ x1",
+      "stock": "",
+      "cond_jp": "6章以降 1部"
+    },
+    {
+      "page": "weapon1",
+      "item_id": "wep5",
+      "item_jp": "ダ・ミナの剣",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "バク",
+          "qty": 10
+        },
+        {
+          "material_jp": "リガネット",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "バク x10   リガネット x1",
+      "stock": "",
+      "cond_jp": "12章以降 1部"
+    },
+    {
+      "page": "weapon1",
+      "item_id": "wep5",
+      "item_jp": "ダ・ミナの剣",
+      "place_jp": "王都ブレストン",
+      "materials": [
+        {
+          "material_jp": "シャクトウ",
+          "qty": 20
+        }
+      ],
+      "cost_jp": "シャクトウ x20",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_id": "wep11",
+      "item_jp": "サンダーソード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "サンノミ",
+          "qty": 10
+        },
+        {
+          "material_jp": "ユナメイ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "サンノミ x10   ユナメイ x1",
+      "stock": "",
+      "cond_jp": "8章以降 1部"
+    },
+    {
+      "page": "weapon1",
+      "item_id": "wep8",
+      "item_jp": "斬馬刀",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "バク",
+          "qty": 10
+        },
+        {
+          "material_jp": "キンバイ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "バク x10   キンバイ x3",
+      "stock": "",
+      "cond_jp": "10章以降 1部"
+    },
+    {
+      "page": "weapon2",
+      "item_id": "wep114",
+      "item_jp": "手槍",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "イチノミ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "イチノミ x5",
+      "stock": "",
+      "cond_jp": "5章以降 1部"
+    },
+    {
+      "page": "weapon2",
+      "item_id": "wep108",
+      "item_jp": "青銅の槍",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ギンジ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "ギンジ x3",
+      "stock": "",
+      "cond_jp": "4章以降 5章以前 1部"
+    },
+    {
+      "page": "weapon2",
+      "item_id": "wep115",
+      "item_jp": "ショートスピア",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "フュージュ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "フュージュ x1",
+      "stock": "",
+      "cond_jp": "11章以降 1部"
+    },
+    {
+      "page": "weapon2",
+      "item_id": "wep110",
+      "item_jp": "鉄の槍",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ギンジ",
+          "qty": 6
+        }
+      ],
+      "cost_jp": "ギンジ x6",
+      "stock": "",
+      "cond_jp": "6章以降 1部"
+    },
+    {
+      "page": "weapon2",
+      "item_id": "wep112",
+      "item_jp": "ダ・ミナの槍",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "サバクキビ",
+          "qty": 10
+        },
+        {
+          "material_jp": "キンバイ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "サバクキビ x10   キンバイ x5",
+      "stock": "",
+      "cond_jp": "12章以降 1部"
+    },
+    {
+      "page": "weapon2",
+      "item_id": "wep112",
+      "item_jp": "ダ・ミナの槍",
+      "place_jp": "フィーナの岩礁",
+      "materials": [
+        {
+          "material_jp": "ヒンガシャ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "ヒンガシャ x5",
+      "stock": "",
+      "cond_jp": "Notカイ篇 Notセオドラ篇"
+    },
+    {
+      "page": "weapon3",
+      "item_id": "wep228",
+      "item_jp": "手斧",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ポンゴ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "ポンゴ x5",
+      "stock": "",
+      "cond_jp": "5章以降 1部"
+    },
+    {
+      "page": "weapon3",
+      "item_id": "wep222",
+      "item_jp": "青銅の斧",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "バク",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "バク x3",
+      "stock": "",
+      "cond_jp": "4章以降 5章以前 1部"
+    },
+    {
+      "page": "weapon3",
+      "item_id": "wep229",
+      "item_jp": "ショートアクス",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ロカ",
+          "qty": 10
+        },
+        {
+          "material_jp": "ピレスギク",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ロカ x10   ピレスギク x1",
+      "stock": "",
+      "cond_jp": "11章以降 1部"
+    },
+    {
+      "page": "weapon3",
+      "item_id": "wep224",
+      "item_jp": "鉄の斧",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "バク",
+          "qty": 6
+        }
+      ],
+      "cost_jp": "バク x6",
+      "stock": "",
+      "cond_jp": "6章以降 1部"
+    },
+    {
+      "page": "weapon3",
+      "item_id": "wep235",
+      "item_jp": "ハンマー",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ロカ",
+          "qty": 2
+        },
+        {
+          "material_jp": "シャルミール",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ロカ x2   シャルミール x1",
+      "stock": "",
+      "cond_jp": "8章以降 1部"
+    },
+    {
+      "page": "weapon3",
+      "item_id": "wep226",
+      "item_jp": "ダ・ミナの斧",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ザンゲ",
+          "qty": 10
+        },
+        {
+          "material_jp": "オドモンジュ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ザンゲ x10   オドモンジュ x1",
+      "stock": "",
+      "cond_jp": "12章以降 1部"
+    },
+    {
+      "page": "weapon3",
+      "item_id": "wep226",
+      "item_jp": "ダ・ミナの斧",
+      "place_jp": "海都アレクトー",
+      "materials": [
+        {
+          "material_jp": "オドモンジュ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "オドモンジュ x5",
+      "stock": "",
+      "cond_jp": "Notカイ篇 Notセオドラ篇"
+    },
+    {
+      "page": "weapon4",
+      "item_id": "wep320",
+      "item_jp": "青銅の弓",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ヒシバナ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "ヒシバナ x3",
+      "stock": "",
+      "cond_jp": "4章以降 5章以前 1部"
+    },
+    {
+      "page": "weapon4",
+      "item_id": "wep321",
+      "item_jp": "鉄の弓",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ヒシバナ",
+          "qty": 6
+        }
+      ],
+      "cost_jp": "ヒシバナ x6",
+      "stock": "",
+      "cond_jp": "6章以降 1部"
+    },
+    {
+      "page": "weapon4",
+      "item_id": "wep328",
+      "item_jp": "馬殺しの弓",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "エンリエット",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "エンリエット x1",
+      "stock": "",
+      "cond_jp": "6章以降 1部"
+    },
+    {
+      "page": "weapon4",
+      "item_id": "wep323",
+      "item_jp": "ダ・ミナの弓",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "デーツ",
+          "qty": 10
+        },
+        {
+          "material_jp": "セムイモ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "デーツ x10   セムイモ x5",
+      "stock": "",
+      "cond_jp": "12章以降 1部"
+    },
+    {
+      "page": "weapon4",
+      "item_id": "wep323",
+      "item_jp": "ダ・ミナの弓",
+      "place_jp": "黒翼の谷",
+      "materials": [
+        {
+          "material_jp": "ニネイアッカ",
+          "qty": 5
+        },
+        {
+          "material_jp": "ヒシバナ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "ニネイアッカ x5   ヒシバナ x5",
+      "stock": "",
+      "cond_jp": "Notカイ篇 Notセオドラ篇"
+    },
+    {
+      "page": "weapon4",
+      "item_id": "wep326",
+      "item_jp": "ロングボウ",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ギンジ",
+          "qty": 10
+        },
+        {
+          "material_jp": "カダム",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "ギンジ x10   カダム x5",
+      "stock": "",
+      "cond_jp": "8章以降 1部"
+    },
+    {
+      "page": "weapon5",
+      "item_id": "wep400",
+      "item_jp": "青銅の籠手",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "メララ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "メララ x3",
+      "stock": "",
+      "cond_jp": "4章以降 5章以前 1部"
+    },
+    {
+      "page": "weapon5",
+      "item_id": "wep401",
+      "item_jp": "鉄の籠手",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "メララ",
+          "qty": 6
+        }
+      ],
+      "cost_jp": "メララ x6",
+      "stock": "",
+      "cond_jp": "6章以降 1部"
+    },
+    {
+      "page": "weapon5",
+      "item_id": "wep402",
+      "item_jp": "ダ・ミナの籠手",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "デーツ",
+          "qty": 10
+        },
+        {
+          "material_jp": "ミラニラ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "デーツ x10   ミラニラ x5",
+      "stock": "",
+      "cond_jp": "12章以降 1部"
+    },
+    {
+      "page": "weapon5",
+      "item_id": "wep402",
+      "item_jp": "ダ・ミナの籠手",
+      "place_jp": "ゾトー湖",
+      "materials": [
+        {
+          "material_jp": "アルマメット",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "アルマメット x5",
+      "stock": "",
+      "cond_jp": "Notセオドラ篇"
+    },
+    {
+      "page": "weapon5",
+      "item_id": "wep406",
+      "item_jp": "対魔の鉄甲",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ロカ",
+          "qty": 5
+        },
+        {
+          "material_jp": "デーツ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "ロカ x5   デーツ x5",
+      "stock": "",
+      "cond_jp": "8章以降 1部"
+    },
+    {
+      "page": "weapon5",
+      "item_id": "wep408",
+      "item_jp": "ジャマダハル",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "パイヤ",
+          "qty": 10
+        },
+        {
+          "material_jp": "シナモス",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "パイヤ x10   シナモス x1",
+      "stock": "",
+      "cond_jp": "11章以降 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep732",
+      "item_jp": "青銅の盾",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "サンノミ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "サンノミ x3",
+      "stock": "",
+      "cond_jp": "4章以降 5章以前 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep733",
+      "item_jp": "鉄の盾",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "サンノミ",
+          "qty": 6
+        }
+      ],
+      "cost_jp": "サンノミ x6",
+      "stock": "",
+      "cond_jp": "6章以降 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep734",
+      "item_jp": "ダ・ミナの盾",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "テフノミ",
+          "qty": 10
+        },
+        {
+          "material_jp": "ソルギ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "テフノミ x10   ソルギ x3",
+      "stock": "",
+      "cond_jp": "12章以降 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep734",
+      "item_jp": "ダ・ミナの盾",
+      "place_jp": "ゴーラ草原帯",
+      "materials": [
+        {
+          "material_jp": "リナリア",
+          "qty": 10
+        },
+        {
+          "material_jp": "ギンジ",
+          "qty": 10
+        }
+      ],
+      "cost_jp": "リナリア x10   ギンジ x10",
+      "stock": "",
+      "cond_jp": "Notカイ篇 Notセオドラ篇"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep735",
+      "item_jp": "銀の盾",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ユメノシルベ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ユメノシルベ x1",
+      "stock": "",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep736",
+      "item_jp": "魔除けの盾",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "サバクキビ",
+          "qty": 5
+        },
+        {
+          "material_jp": "セムイモ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "サバクキビ x5   セムイモ x3",
+      "stock": "",
+      "cond_jp": "5章以降 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep736",
+      "item_jp": "魔除けの盾",
+      "place_jp": "フィーナの岩礁",
+      "materials": [
+        {
+          "material_jp": "バク",
+          "qty": 5
+        },
+        {
+          "material_jp": "テネバトウ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "バク x5   テネバトウ x5",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep737",
+      "item_jp": "魔封じの盾",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "リナリア",
+          "qty": 10
+        },
+        {
+          "material_jp": "ノアノミ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "リナリア x10   ノアノミ x1",
+      "stock": "",
+      "cond_jp": "5章以降 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep741",
+      "item_jp": "射手の指輪",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ジョッパ",
+          "qty": 2
+        }
+      ],
+      "cost_jp": "ジョッパ x2",
+      "stock": "",
+      "cond_jp": "7章以降 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep742",
+      "item_jp": "幻影の指輪",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ソルダネラ",
+          "qty": 3
+        },
+        {
+          "material_jp": "シャクトウ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "ソルダネラ x3   シャクトウ x3",
+      "stock": "",
+      "cond_jp": "10章以降 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep743",
+      "item_jp": "狩人の指輪",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "テフノミ",
+          "qty": 10
+        },
+        {
+          "material_jp": "テネバトウ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "テフノミ x10   テネバトウ x3",
+      "stock": "",
+      "cond_jp": "7章以降 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep743",
+      "item_jp": "狩人の指輪",
+      "place_jp": "ゾトー湖",
+      "materials": [
+        {
+          "material_jp": "テネバトウ",
+          "qty": 5
+        },
+        {
+          "material_jp": "ギンジ",
+          "qty": 10
+        }
+      ],
+      "cost_jp": "テネバトウ x5   ギンジ x10",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep745",
+      "item_jp": "巨人の指輪",
+      "place_jp": "海都アレクトー",
+      "materials": [
+        {
+          "material_jp": "カガヤキウオ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "カガヤキウオ x1",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep746",
+      "item_jp": "疾風の指輪",
+      "place_jp": "海都アレクトー",
+      "materials": [
+        {
+          "material_jp": "ユメノシルベ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ユメノシルベ x1",
+      "stock": "",
+      "cond_jp": "Notカイ篇"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep747",
+      "item_jp": "毒喰の宝珠",
+      "place_jp": "マオン城郭",
+      "materials": [
+        {
+          "material_jp": "アガヴェ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "アガヴェ x5",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep748",
+      "item_jp": "毒狩の宝珠",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ロカ",
+          "qty": 2
+        },
+        {
+          "material_jp": "アルマメット",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ロカ x2   アルマメット x1",
+      "stock": "",
+      "cond_jp": "7章以降 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep748",
+      "item_jp": "毒狩の宝珠",
+      "place_jp": "マオン城郭",
+      "materials": [
+        {
+          "material_jp": "ソルギ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "ソルギ x5",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep749",
+      "item_jp": "風来の宝珠",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "オリバ",
+          "qty": 3
+        },
+        {
+          "material_jp": "レッドフリッカ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "オリバ x3   レッドフリッカ x5",
+      "stock": "",
+      "cond_jp": "10章以降 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep749",
+      "item_jp": "風来の宝珠",
+      "place_jp": "ペルーサ岬",
+      "materials": [
+        {
+          "material_jp": "メルトフィッシュ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "メルトフィッシュ x1",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep750",
+      "item_jp": "迅雷の宝珠",
+      "place_jp": "王都ブレストン",
+      "materials": [
+        {
+          "material_jp": "ジョッパ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "ジョッパ x3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep751",
+      "item_jp": "轟炎の宝珠",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "メララ",
+          "qty": 5
+        },
+        {
+          "material_jp": "アガヴェ",
+          "qty": 5
+        },
+        {
+          "material_jp": "オドモンジュ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "メララ x5   アガヴェ x5   オドモンジュ x1",
+      "stock": "",
+      "cond_jp": "9章以降 1部 Notカイ篇"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep751",
+      "item_jp": "轟炎の宝珠",
+      "place_jp": "王都ブレストン",
+      "materials": [
+        {
+          "material_jp": "煉獄草",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "煉獄草 x3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep752",
+      "item_jp": "翠嵐の宝珠",
+      "place_jp": "王都ブレストン",
+      "materials": [
+        {
+          "material_jp": "キンバショウ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "キンバショウ x3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep753",
+      "item_jp": "祝勝の宝珠",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "煉獄草",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "煉獄草 x1",
+      "stock": "",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep753",
+      "item_jp": "祝勝の宝珠",
+      "place_jp": "ゴーラ草原帯",
+      "materials": [
+        {
+          "material_jp": "アオギンジ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "アオギンジ x3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep754",
+      "item_jp": "必聖の宝珠",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ラザニバータ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ラザニバータ x1",
+      "stock": "",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep754",
+      "item_jp": "必聖の宝珠",
+      "place_jp": "ゾトー湖",
+      "materials": [
+        {
+          "material_jp": "アカキンバイ",
+          "qty": 1
+        },
+        {
+          "material_jp": "レッドフリッカ",
+          "qty": 3
+        },
+        {
+          "material_jp": "ロカ",
+          "qty": 10
+        }
+      ],
+      "cost_jp": "アカキンバイ x1   レッドフリッカ x3   ロカ x10",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep755",
+      "item_jp": "挑戦の宝珠",
+      "place_jp": "ライ・オーの港",
+      "materials": [
+        {
+          "material_jp": "ヒカリボシ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ヒカリボシ x1",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep756",
+      "item_jp": "追撃の宝珠",
+      "place_jp": "フィーナの岩礁",
+      "materials": [
+        {
+          "material_jp": "ピレスギク",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ピレスギク x1",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep757",
+      "item_jp": "絶風の宝珠",
+      "place_jp": "笑み岩",
+      "materials": [
+        {
+          "material_jp": "エンリエット",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "エンリエット x1",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep759",
+      "item_jp": "精霊の宝珠",
+      "place_jp": "ペルーサ岬",
+      "materials": [
+        {
+          "material_jp": "ムーンフィッシュ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ムーンフィッシュ x1",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep760",
+      "item_jp": "剣殺しの護符",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ロカ",
+          "qty": 2
+        },
+        {
+          "material_jp": "ニネイアッカ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ロカ x2   ニネイアッカ x1",
+      "stock": "",
+      "cond_jp": "7章以降 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep760",
+      "item_jp": "剣殺しの護符",
+      "place_jp": "ライ・オーの港",
+      "materials": [
+        {
+          "material_jp": "バク",
+          "qty": 10
+        },
+        {
+          "material_jp": "ザンゲ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "バク x10   ザンゲ x3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep761",
+      "item_jp": "槍殺しの護符",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ロカ",
+          "qty": 5
+        },
+        {
+          "material_jp": "ザンゲ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "ロカ x5   ザンゲ x5",
+      "stock": "",
+      "cond_jp": "7章以降 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep761",
+      "item_jp": "槍殺しの護符",
+      "place_jp": "ライ・オーの港",
+      "materials": [
+        {
+          "material_jp": "ポンゴ",
+          "qty": 10
+        },
+        {
+          "material_jp": "ヒシバナ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "ポンゴ x10   ヒシバナ x3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep762",
+      "item_jp": "斧殺しの護符",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "メララ",
+          "qty": 5
+        },
+        {
+          "material_jp": "リガネット",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "メララ x5   リガネット x1",
+      "stock": "",
+      "cond_jp": "9章以降 1部 Notカイ篇"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep762",
+      "item_jp": "斧殺しの護符",
+      "place_jp": "ライ・オーの港",
+      "materials": [
+        {
+          "material_jp": "サンノミ",
+          "qty": 10
+        },
+        {
+          "material_jp": "ミラニラ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "サンノミ x10   ミラニラ x3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep763",
+      "item_jp": "弓殺しの護符",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "メララ",
+          "qty": 5
+        },
+        {
+          "material_jp": "アオギンジ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "メララ x5   アオギンジ x1",
+      "stock": "",
+      "cond_jp": "9章以降 1部 Notカイ篇"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep780",
+      "item_jp": "魔道の杖",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "シャルミール",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "シャルミール x1",
+      "stock": "",
+      "cond_jp": "5章以降 1部"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep782",
+      "item_jp": "癒しの杖",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "メララ",
+          "qty": 5
+        },
+        {
+          "material_jp": "アガヴェ",
+          "qty": 5
+        },
+        {
+          "material_jp": "クレストル",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "メララ x5   アガヴェ x5   クレストル x1",
+      "stock": "",
+      "cond_jp": "9章以降 1部 Notカイ篇"
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep782",
+      "item_jp": "癒しの杖",
+      "place_jp": "王都ブレストン",
+      "materials": [
+        {
+          "material_jp": "ダグザンディ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ダグザンディ x1",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep787",
+      "item_jp": "可憐の仮面",
+      "place_jp": "黒翼の谷",
+      "materials": [
+        {
+          "material_jp": "デーツ",
+          "qty": 5
+        },
+        {
+          "material_jp": "セムイモ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "デーツ x5   セムイモ x5",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep788",
+      "item_jp": "魅了の仮面",
+      "place_jp": "黒翼の谷",
+      "materials": [
+        {
+          "material_jp": "バク",
+          "qty": 5
+        },
+        {
+          "material_jp": "ヒシバナ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "バク x5   ヒシバナ x5",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_id": "wep789",
+      "item_jp": "酔狂の仮面",
+      "place_jp": "黒翼の谷",
+      "materials": [
+        {
+          "material_jp": "ハクサン",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "ハクサン x3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_id": "641",
+      "item_jp": "傷薬",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "リナリア",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "リナリアx1",
+      "stock": "",
+      "cond_jp": "4章以降 1部"
+    },
+    {
+      "page": "consume",
+      "item_id": "641",
+      "item_jp": "傷薬",
+      "place_jp": "サンタナ橋",
+      "materials": [
+        {
+          "material_jp": "タルトゴビー",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "タルトゴビーx5",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_id": "642",
+      "item_jp": "調合薬",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ノアノミ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "ノアノミx3",
+      "stock": "",
+      "cond_jp": "6章 1部"
+    },
+    {
+      "page": "consume",
+      "item_id": "642",
+      "item_jp": "調合薬",
+      "place_jp": "ゴーラ草原帯",
+      "materials": [
+        {
+          "material_jp": "リガネット",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "リガネットx1",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_id": "642",
+      "item_jp": "調合薬",
+      "place_jp": "フィーナの岩礁",
+      "materials": [
+        {
+          "material_jp": "ハクサン",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "ハクサンx3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_id": "642",
+      "item_jp": "調合薬",
+      "place_jp": "海都アレクトー",
+      "materials": [
+        {
+          "material_jp": "カダム",
+          "qty": 3
+        },
+        {
+          "material_jp": "オブロマ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "カダムx3 オブロマx3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_id": "642",
+      "item_jp": "調合薬",
+      "place_jp": "笑み岩",
+      "materials": [
+        {
+          "material_jp": "リナリア",
+          "qty": 10
+        }
+      ],
+      "cost_jp": "リナリアx10",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_id": "642",
+      "item_jp": "調合薬",
+      "place_jp": "サンタナ橋",
+      "materials": [
+        {
+          "material_jp": "ゴールドトラウト",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "ゴールドトラウトx3",
+      "stock": "",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "consume",
+      "item_id": "643",
+      "item_jp": "特効薬",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ロカ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "ロカx3",
+      "stock": "",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "consume",
+      "item_id": "645",
+      "item_jp": "連携の石",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "リナリア",
+          "qty": 1
+        },
+        {
+          "material_jp": "ギンジ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "リナリアx1 ギンジx1",
+      "stock": "",
+      "cond_jp": "4章以降 1部"
+    },
+    {
+      "page": "consume",
+      "item_id": "646",
+      "item_jp": "連携の大玉",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "リガネット",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "リガネットx1",
+      "stock": "",
+      "cond_jp": "10章以降 1部"
+    },
+    {
+      "page": "consume",
+      "item_id": "647",
+      "item_jp": "毒消し",
+      "place_jp": "サンタナ橋",
+      "materials": [
+        {
+          "material_jp": "ホワイトトラウト",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "ホワイトトラウトx5",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_id": "648",
+      "item_jp": "安寧の露",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "タルトゴビー",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "タルトゴビーx1",
+      "stock": "",
+      "cond_jp": "4章以降 5章以前 1部"
+    },
+    {
+      "page": "consume",
+      "item_id": "649",
+      "item_jp": "加護の露",
+      "place_jp": "黒翼の谷",
+      "materials": [
+        {
+          "material_jp": "リナリア",
+          "qty": 10
+        }
+      ],
+      "cost_jp": "リナリアx10",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_id": "711",
+      "item_jp": "リナリーエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "リナリア",
+          "qty": 2
+        }
+      ],
+      "cost_jp": "リナリアx2",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_id": "712",
+      "item_jp": "ギンジーエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ギンジ",
+          "qty": 2
+        }
+      ],
+      "cost_jp": "ギンジx2",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_id": "713",
+      "item_jp": "ザンゲーエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ザンゲ",
+          "qty": 2
+        }
+      ],
+      "cost_jp": "ザンゲx2",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_id": "714",
+      "item_jp": "ポンゴーエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ポンゴ",
+          "qty": 2
+        }
+      ],
+      "cost_jp": "ポンゴx2",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_id": "715",
+      "item_jp": "テフィーエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "スウィートリーフ",
+          "qty": 1
+        },
+        {
+          "material_jp": "テフノミ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "スウィートリーフx1 テフノミx1",
+      "stock": "",
+      "cond_jp": "酒場興行2"
+    },
+    {
+      "page": "consume",
+      "item_id": "716",
+      "item_jp": "バクーエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "スウィートリーフ",
+          "qty": 1
+        },
+        {
+          "material_jp": "バク",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "スウィートリーフx1 バクx1",
+      "stock": "",
+      "cond_jp": "酒場興行2"
+    },
+    {
+      "page": "consume",
+      "item_id": "717",
+      "item_jp": "イーティーエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "スウィートリーフ",
+          "qty": 1
+        },
+        {
+          "material_jp": "イチノミ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "スウィートリーフx1 イチノミx1",
+      "stock": "",
+      "cond_jp": "酒場興行2"
+    },
+    {
+      "page": "consume",
+      "item_id": "718",
+      "item_jp": "パイヤーエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "スパイスリーフ",
+          "qty": 1
+        },
+        {
+          "material_jp": "パイヤ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "スパイスリーフx1 パイヤx1",
+      "stock": "",
+      "cond_jp": "酒場興行3"
+    },
+    {
+      "page": "consume",
+      "item_id": "719",
+      "item_jp": "ミラニラーエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "スパイスリーフ",
+          "qty": 1
+        },
+        {
+          "material_jp": "ミラニラ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "スパイスリーフx1 ミラニラx1",
+      "stock": "",
+      "cond_jp": "酒場興行3"
+    },
+    {
+      "page": "consume",
+      "item_id": "720",
+      "item_jp": "デーチーエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ビターリーフ",
+          "qty": 1
+        },
+        {
+          "material_jp": "デーツ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ビターリーフx1 デーツx1",
+      "stock": "",
+      "cond_jp": "酒場興行4"
+    },
+    {
+      "page": "consume",
+      "item_id": "721",
+      "item_jp": "ロカーエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ビターリーフ",
+          "qty": 1
+        },
+        {
+          "material_jp": "ロカ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ビターリーフx1 ロカx1",
+      "stock": "",
+      "cond_jp": "酒場興行4"
+    },
+    {
+      "page": "consume",
+      "item_id": "722",
+      "item_jp": "スウィートエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ワンダーリーフ",
+          "qty": 1
+        },
+        {
+          "material_jp": "スウィートリーフ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ワンダーリーフx1 スウィートリーフx1",
+      "stock": "",
+      "cond_jp": "酒場興行5"
+    },
+    {
+      "page": "consume",
+      "item_id": "723",
+      "item_jp": "スパイシーエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ワンダーリーフ",
+          "qty": 1
+        },
+        {
+          "material_jp": "スパイスリーフ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ワンダーリーフx1 スパイスリーフx1",
+      "stock": "",
+      "cond_jp": "酒場興行5"
+    },
+    {
+      "page": "consume",
+      "item_id": "724",
+      "item_jp": "ビターエード",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ワンダーリーフ",
+          "qty": 1
+        },
+        {
+          "material_jp": "ビターリーフ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ワンダーリーフx1 ビターリーフx1",
+      "stock": "",
+      "cond_jp": "酒場興行5"
+    },
+    {
+      "page": "other",
+      "item_id": "680",
+      "item_jp": "質素な武具箱",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "タルトゴビー",
+          "qty": 10
+        }
+      ],
+      "cost_jp": "タルトゴビー x10",
+      "stock": "",
+      "cond_jp": "6章以降 1部 セオドラ篇"
+    },
+    {
+      "page": "other",
+      "item_id": "680",
+      "item_jp": "質素な武具箱",
+      "place_jp": "ライ・オーの港",
+      "materials": [
+        {
+          "material_jp": "ラドンローチ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "ラドンローチ x5",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_id": "680",
+      "item_jp": "質素な武具箱",
+      "place_jp": "サンタナ橋",
+      "materials": [
+        {
+          "material_jp": "コーシャルーガー",
+          "qty": 3
+        },
+        {
+          "material_jp": "バアルパイク",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "コーシャルーガー x3   バアルパイク x3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_id": "681",
+      "item_jp": "良質な武具箱",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "バク",
+          "qty": 10
+        }
+      ],
+      "cost_jp": "バク x10",
+      "stock": "",
+      "cond_jp": "7章以降 1部 セオドラ篇"
+    },
+    {
+      "page": "other",
+      "item_id": "681",
+      "item_jp": "良質な武具箱",
+      "place_jp": "ペルーサ岬",
+      "materials": [
+        {
+          "material_jp": "サンノミ",
+          "qty": 5
+        },
+        {
+          "material_jp": "バク",
+          "qty": 5
+        },
+        {
+          "material_jp": "イチノミ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "サンノミ x5   バク x5   イチノミ x5",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_id": "681",
+      "item_jp": "良質な武具箱",
+      "place_jp": "ライ・オーの港",
+      "materials": [
+        {
+          "material_jp": "ラドンパイク",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "ラドンパイク x5",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_id": "681",
+      "item_jp": "良質な武具箱",
+      "place_jp": "王都ブレストン",
+      "materials": [
+        {
+          "material_jp": "シナモス",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "シナモス x1",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_id": "681",
+      "item_jp": "良質な武具箱",
+      "place_jp": "マオン城郭",
+      "materials": [
+        {
+          "material_jp": "クレストル",
+          "qty": 1
+        },
+        {
+          "material_jp": "アパチア",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "クレストル x1   アパチア x1",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_id": "681",
+      "item_jp": "良質な武具箱",
+      "place_jp": "サンタナ橋",
+      "materials": [
+        {
+          "material_jp": "タルトゴビー",
+          "qty": 8
+        },
+        {
+          "material_jp": "バアルパイク",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "タルトゴビー x8   バアルパイク x5",
+      "stock": "",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "other",
+      "item_id": "682",
+      "item_jp": "高級な武具箱",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ホワイトトラウト",
+          "qty": 10
+        }
+      ],
+      "cost_jp": "ホワイトトラウト x10",
+      "stock": "",
+      "cond_jp": "9章以降 1部 セオドラ篇"
+    },
+    {
+      "page": "other",
+      "item_id": "683",
+      "item_jp": "ダ・ミナの武具箱",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "レッドフリッカ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "レッドフリッカ x5",
+      "stock": "",
+      "cond_jp": "10章以降 1部 セオドラ篇"
+    },
+    {
+      "page": "other",
+      "item_id": "688",
+      "item_jp": "書箱",
+      "place_jp": "マオン城郭",
+      "materials": [
+        {
+          "material_jp": "ゾトーゴン",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ゾトーゴン x1",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_id": "690",
+      "item_jp": "祝品箱",
+      "place_jp": "笑み岩",
+      "materials": [
+        {
+          "material_jp": "サバクキビ",
+          "qty": 5
+        }
+      ],
+      "cost_jp": "サバクキビ x5",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_id": "694",
+      "item_jp": "肉箱",
+      "place_jp": "海都アレクトー",
+      "materials": [
+        {
+          "material_jp": "テフノミ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "テフノミ x3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_id": "697",
+      "item_jp": "高級野菜箱",
+      "place_jp": "笑み岩",
+      "materials": [
+        {
+          "material_jp": "アガヴェ",
+          "qty": 3
+        },
+        {
+          "material_jp": "ソルギ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "アガヴェ x3   ソルギ x3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_id": "698",
+      "item_jp": "魚箱",
+      "place_jp": "海都アレクトー",
+      "materials": [
+        {
+          "material_jp": "リナリア",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "リナリア x3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_id": "700",
+      "item_jp": "鉱石箱",
+      "place_jp": "マオン城郭",
+      "materials": [
+        {
+          "material_jp": "デーツ",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "デーツ x3",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_id": "702",
+      "item_jp": "アーカイヴΒ",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "煉獄草",
+          "qty": 3
+        }
+      ],
+      "cost_jp": "煉獄草 x3",
+      "stock": "",
+      "cond_jp": "10章以降 1部"
+    },
+    {
+      "page": "other",
+      "item_id": "703",
+      "item_jp": "アーカイヴΓ",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ポンゴ",
+          "qty": 10
+        },
+        {
+          "material_jp": "グルマオサ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ポンゴ x10   グルマオサ x1",
+      "stock": "",
+      "cond_jp": "10章以降 1部"
+    },
+    {
+      "page": "other",
+      "item_id": "706",
+      "item_jp": "アーカイヴΤ",
+      "place_jp": "帝都ダグシオン",
+      "materials": [
+        {
+          "material_jp": "ミザンガ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ミザンガ x1",
+      "stock": "",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "material",
+      "item_id": "991",
+      "item_jp": "海星石",
+      "place_jp": "ゾトー湖",
+      "materials": [
+        {
+          "material_jp": "リナリア",
+          "qty": 2
+        }
+      ],
+      "cost_jp": "リナリアx2",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_id": "1017",
+      "item_jp": "巨大肉",
+      "place_jp": "海都アレクトー",
+      "materials": [
+        {
+          "material_jp": "煉獄草",
+          "qty": 10
+        }
+      ],
+      "cost_jp": "煉獄草x10",
+      "stock": "",
+      "cond_jp": "カイ篇"
+    },
+    {
+      "page": "food",
+      "item_id": "1017",
+      "item_jp": "巨大肉",
+      "place_jp": "黒翼の谷",
+      "materials": [
+        {
+          "material_jp": "煉獄草",
+          "qty": 10
+        }
+      ],
+      "cost_jp": "煉獄草x10",
+      "stock": "",
+      "cond_jp": "カイ篇"
+    },
+    {
+      "page": "food",
+      "item_id": "1018",
+      "item_jp": "砂虫肉",
+      "place_jp": "海都アレクトー",
+      "materials": [
+        {
+          "material_jp": "リガネット",
+          "qty": 10
+        }
+      ],
+      "cost_jp": "リガネットx10",
+      "stock": "",
+      "cond_jp": "カイ篇"
+    },
+    {
+      "page": "food",
+      "item_id": "1053",
+      "item_jp": "デーツ",
+      "place_jp": "黒翼の谷",
+      "materials": [
+        {
+          "material_jp": "ダグザンディ",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ダグザンディx1",
+      "stock": "",
+      "cond_jp": "カイ篇"
+    },
+    {
+      "page": "food",
+      "item_id": "1082",
+      "item_jp": "アオギンジ",
+      "place_jp": "サンタナ橋",
+      "materials": [
+        {
+          "material_jp": "ゴールドトラウト",
+          "qty": 1
+        }
+      ],
+      "cost_jp": "ゴールドトラウトx1",
+      "stock": "",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_id": "1098",
+      "item_jp": "シャルミール",
+      "place_jp": "ペルーサ岬",
+      "materials": [
+        {
+          "material_jp": "ノアノミ",
+          "qty": 2
+        }
+      ],
+      "cost_jp": "ノアノミx2",
+      "stock": "",
+      "cond_jp": ""
+    }
+  ]
+}

@@ -348,7 +348,7 @@
             <div class="pills">${statusBtns}</div>
           </div>
           <div class="toolbar q-search-bar">
-            <input type="search" id="questQuery" data-q-q value="${U.esc(curQuery)}" placeholder="搜支线名、接取/完成地点、NPC、战技、材料或奖励（如 亡妹、拉朗、必杀碎、芙托娜）…">
+            <input type="search" id="questQuery" data-q-q value="${U.esc(curQuery)}" placeholder="搜支线名、地点、NPC、材料、奖励或拼音/首字母（如 亡妹 / wm / 拉朗 / 必杀碎）…">
             <span class="hint q-count-txt">显示 <b>${filtered.length}</b> / ${sum.total} 条（1 线 + 救世篇）</span>
             ${hasNonDefaultFilter ? `<button type="button" class="btn ghost" data-q-clear>重置筛选</button>` : ""}
           </div>

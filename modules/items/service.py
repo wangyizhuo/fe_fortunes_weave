@@ -22,21 +22,30 @@ def build_items_data(config_path: str | Path = DEFAULT_CONFIG) -> dict[str, Any]
         with open(DEFAULT_WEAPON_TIERS, encoding="utf-8") as f:
             wt_ref = json.load(f)
     cat = build_catalog(cfg, weapons_tsv, weapon_tiers=wt_ref)
+    barter_list = cat["barter"]
+    restricted_barter = sum(1 for b in barter_list if not b.get("allHeroes"))
     return {
         "module": "items",
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "categories": cat["categories"],
         "towns": cat["towns"],
-        "barter": cat["barter"],
+        "barter": barter_list,
+        "tavernDrinks": cat["tavernDrinks"],
         "materials": cat["materials"],
+        "itemsCatalog": cat["itemsCatalog"],
+        "placeUrls": cat["placeUrls"],
+        "mountsByFlavor": cat["mountsByFlavor"],
         "weaponTiers": cat["weaponTiers"],
         "notes": cat["notes"],
         "sources": cat["sources"],
         "summary": {
             "townCount": len(cat["towns"]),
             "shopItemCount": sum(len(t["items"]) for t in cat["towns"]),
-            "barterCount": len(cat["barter"]),
+            "barterCount": len(barter_list),
+            "restrictedBarterCount": restricted_barter,
+            "tavernDrinkCount": len(cat["tavernDrinks"]),
             "materialCount": len(cat["materials"]),
+            "catalogItemCount": len(cat["itemsCatalog"]),
             "ratedWeaponCount": len((cat["weaponTiers"] or {}).get("weapons") or []),
         },
     }

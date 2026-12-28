@@ -1,10 +1,12 @@
 /* 职业图鉴 · 纯前端核心逻辑（零 DOM 依赖，UMD 导出，Node.js 可直接单测） */
 (function (root, factory) {
-  const api = factory();
+  const pl = (typeof module === "object" && module.exports) ? require("./pinyin_logic.js") : (root.FE && root.FE.pinyinLogic);
+  const api = factory(pl);
   if (typeof module === "object" && module.exports) module.exports = api;
   root.FE = root.FE || {};
   root.FE.classesLogic = api;
-})(typeof globalThis !== "undefined" ? globalThis : window, function () {
+})(typeof globalThis !== "undefined" ? globalThis : window, function (PL) {
+  const matchQ = (hay, q) => (!q ? true : (PL ? PL.matchesQuery(hay, q) : String(hay || "").toLowerCase().includes(String(q).trim().toLowerCase())));
   const TIER_ORDER = ["基础", "初级", "中级", "上级", "最上级", "神将"];
   const FAMILY_ORDER = ["斗士系", "猎兵系", "士兵系", "飞行系", "魔道系"];
   const STAT_KEYS = ["hp", "str", "mag", "spd", "dex", "def", "res", "lck", "cha"];
@@ -18,7 +20,7 @@
     const selected = (o.selectedSkills || []).filter(Boolean);
     const selectedStats = (o.selectedStats || []).filter(Boolean);
     const matchMode = o.matchMode === "any" ? "any" : "all";
-    const q = String(o.query || "").trim().toLowerCase();
+    const q = String(o.query || "").trim();
 
     return list.filter(c => {
       if (tier && c.tier !== tier) return false;
@@ -55,8 +57,8 @@
         ...usable,
         ...adv,
         ...(c.disadvantageStats || []),
-      ].filter(Boolean).join(" ").toLowerCase();
-      return hay.includes(q);
+      ].filter(Boolean).join(" ");
+      return matchQ(hay, q);
     });
   }
 

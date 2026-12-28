@@ -536,7 +536,7 @@
       <p class="lede">按主角线与强度（SS~D）筛选全角色个人成长率、各线招募条件与核心特技，点角色进入完整详情。</p>
       <div class="toolbar">
         <div class="pills">${grpBtns}</div>
-        <input type="search" id="charSearch" data-ch-q value="${U.esc(query)}" placeholder="搜角色名、定位、强度、技能、入队装备或招募任务（如 铁枪 / 塞多堡垒 / 需战斗 / 免战 / 外传）…">
+        <input type="search" id="charSearch" data-ch-q value="${U.esc(query)}" placeholder="搜角色名、拼音/首字母（如 dtlx / 铁枪）、定位、技能、入队装备或招募任务…">
         ${query.trim() || ctier !== "全部" ? `<a class="btn ghost" href="#chars" data-ch-clear>清空筛选</a>` : ""}
         <span class="meta">展示 <b>${chars.length}</b> 位角色</span>
       </div>

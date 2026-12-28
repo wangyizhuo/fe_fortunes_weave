@@ -169,6 +169,38 @@ class TestItemsModule(unittest.TestCase):
         kana_hits = _re.findall(r"[\u3040-\u30ff]+", _json.dumps(d, ensure_ascii=False))
         self.assertEqual(kana_hits, [], f"items.json 不应包含任何日文假名: {kana_hits[:10]}")
 
+        # 四源交叉核验：118 条旺达尔商会以物易物全部具备可换章节与主角徽章，且 527 件道具均有独立百科数据
+        self.assertEqual(d["schemaVersion"], 3)
+        self.assertGreaterEqual(d["summary"]["barterCount"], 110)
+        self.assertGreaterEqual(d["summary"]["catalogItemCount"], 520)
+        self.assertEqual(d["summary"]["tavernDrinkCount"], 14)
+        for b in d["barter"]:
+            self.assertTrue(b.get("chapter"), f"以物易物缺少可换章节: {b}")
+            self.assertTrue(b.get("heroBadge"), f"以物易物缺少主角标记: {b}")
+            self.assertIsInstance(b.get("allHeroes"), bool)
+        # 魅惑面具（黑翼之谷）已四源交叉核验为全部主角可换（修正安娜手帖误标赛奥朵拉限定）
+        charm = next(b for b in d["barter"] if b["cn"] == "魅惑面具")
+        self.assertTrue(charm["allHeroes"])
+        self.assertEqual(charm["heroBadge"], "全部主角")
+        self.assertIn("安娜手帖", charm["crossVal"])
+        # 达·米纳弓（黑翼之谷）与帝都12章版分列：野外版仅迪/蕾，第12章帝都版全部主角
+        dm_bows = [b for b in d["barter"] if b["cn"] == "达·米纳弓"]
+        self.assertEqual(len(dm_bows), 2)
+        bow_wild = next(b for b in dm_bows if b["placeCn"] == "黑翼之谷")
+        bow_cap = next(b for b in dm_bows if b["placeCn"] == "帝都鞑古席翁")
+        self.assertFalse(bow_wild["allHeroes"])
+        self.assertEqual(bow_wild["heroBadge"], "仅迪 / 蕾")
+        self.assertTrue(bow_cap["allHeroes"])
+        self.assertIn("第12章", bow_cap["chapter"])
+        # 佳兰独立道具百科应同时包含：商会兑换(档案Γ)、招募(穆)、第3部重建与地图采集点
+        cat_by_name = {it["name"]: it for it in d["itemsCatalog"]}
+        jialan = cat_by_name["佳兰"]
+        self.assertTrue(any(x["targetName"] == "档案Γ" for x in jialan["uses"]["barterFor"]))
+        self.assertTrue(any(x.get("char") == "穆" for x in jialan["uses"]["quests"]))
+        self.assertGreaterEqual(len(jialan["uses"]["rebuild"]), 1)
+        self.assertGreaterEqual(len(jialan["obtain"]["map"]), 3)
+        self.assertIn("黑翼之谷", d["placeUrls"])
+
 
 class TestRouteConfigAndBugfixes(unittest.TestCase):
     def test_route_config_loaded_from_json(self):

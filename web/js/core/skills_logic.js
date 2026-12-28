@@ -1,12 +1,14 @@
 /* 技能图鉴纯核心逻辑（零 DOM 依赖，Node.js 可直接单元测试） */
 (function (root, factory) {
+  const pl = (typeof module === "object" && module.exports) ? require("./pinyin_logic.js") : (root.FE && root.FE.pinyinLogic);
   if (typeof module === "object" && module.exports) {
-    module.exports = factory();
+    module.exports = factory(pl);
   } else {
     root.FE = root.FE || {};
-    root.FE.skillsLogic = factory();
+    root.FE.skillsLogic = factory(pl);
   }
-})(typeof globalThis !== "undefined" ? globalThis : window, function () {
+})(typeof globalThis !== "undefined" ? globalThis : window, function (PL) {
+  const matchQ = (hay, q) => (!q ? true : (PL ? PL.matchesQuery(hay, q) : String(hay || "").toLowerCase().includes(String(q).trim().toLowerCase())));
   function norm(s) {
     return String(s || "").trim().toLowerCase();
   }
@@ -14,11 +16,11 @@
   const UNIT_TYPE_ORDER = ["重装", "步兵", "骑兵", "飞行", "仅限本职业", "无限制"];
 
   /**
-   * 按评级、获取范围（特有/稀有/通用）、分类、熟练度、生效兵种限制、已招角色与关键字筛选技能。
+   * 按评级、获取范围（特有/稀有/通用）、分类、熟练度、生效兵种限制、已招角色与关键字（支持拼音）筛选技能。
    */
   function filterSkills(skills, opts) {
     const o = opts || {};
-    const q = norm(o.query);
+    const q = String(o.query || "").trim();
     const rating = o.rating || "全部";
     const scope = o.scope || "全部"; // 全部 | unique | rare | common | common_class | common_rank | common_learn
     const category = o.category || "全部";
@@ -69,8 +71,8 @@
           sk.review,
           ...(sk.classSources || []).map(cs => cs.cls),
           ...(sk.charSources || []).map(cs => `${cs.char} ${cs.how}`),
-        ].join(" ").toLowerCase();
-        if (!hay.includes(q)) return false;
+        ].join(" ");
+        if (!matchQ(hay, q)) return false;
       }
       return true;
     });
@@ -150,7 +152,7 @@
    */
   function filterSkillChars(characters, opts) {
     const o = opts || {};
-    const q = norm(o.query);
+    const q = String(o.query || "").trim();
     const group = o.group || "recruited";
     const strengthTier = o.strengthTier || "全部";
 
@@ -201,8 +203,8 @@
           ...matNames,
           ...eqNames,
           ...recTexts,
-        ].join(" ").toLowerCase();
-        if (!hay.includes(q)) return false;
+        ].join(" ");
+        if (!matchQ(hay, q)) return false;
       }
       return true;
     });

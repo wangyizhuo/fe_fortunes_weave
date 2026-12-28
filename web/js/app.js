@@ -79,6 +79,7 @@
       classes: (DATA.classes && DATA.classes.classes) || [],
       skills: (DATA.skills && DATA.skills.skills) || [],
       characters: (DATA.skills && DATA.skills.characters) || [],
+      items: (DATA.items && DATA.items.itemsCatalog) || [],
     });
     perfMark("registryReady");
   }
@@ -254,7 +255,7 @@
           if (!MODULE_PROMISES[mod]) {
             MODULE_PROMISES[mod] = fetchJson(`./data/${mod}.json`).then(d => {
               DATA[mod] = d;
-              if (mod === "classes" || mod === "skills") needRegistry = true;
+              if (mod === "classes" || mod === "skills" || mod === "items") needRegistry = true;
               if (mod === "route" || mod === "explore") needReconcile = true;
               return d;
             });
@@ -310,7 +311,7 @@
         if (fresh) {
           DATA[mod] = fresh;
           MODULE_PROMISES[mod] = Promise.resolve(fresh);
-          if (mod === "classes" || mod === "skills") needRegistry = true;
+          if (mod === "classes" || mod === "skills" || mod === "items") needRegistry = true;
         }
       })
     );
@@ -1587,19 +1588,43 @@
       }
       const itemCat = e.target.closest("[data-item-cat]");
       if (itemCat) {
+        clearEntityFocusFor("items");
         store.state.itemsCategory = itemCat.dataset.itemCat;
         render();
         return;
       }
       const itemTab = e.target.closest("[data-item-tab]");
       if (itemTab) {
+        clearEntityFocusFor("items");
         store.state.itemsTab = itemTab.dataset.itemTab;
         render();
         return;
       }
       const itemWt = e.target.closest("[data-item-wt]");
       if (itemWt) {
+        clearEntityFocusFor("items");
         store.state.itemsWeaponTier = itemWt.dataset.itemWt;
+        render();
+        return;
+      }
+      const itemHero = e.target.closest("[data-item-hero]");
+      if (itemHero) {
+        clearEntityFocusFor("items");
+        store.state.itemsHeroFilter = itemHero.dataset.itemHero;
+        render();
+        return;
+      }
+      const itemDbGroup = e.target.closest("[data-item-db-group]");
+      if (itemDbGroup) {
+        clearEntityFocusFor("items");
+        store.state.itemsDbGroup = itemDbGroup.dataset.itemDbGroup;
+        render();
+        return;
+      }
+      const itemDbUse = e.target.closest("[data-item-db-use]");
+      if (itemDbUse) {
+        clearEntityFocusFor("items");
+        store.state.itemsDbOnlyUse = itemDbUse.dataset.itemDbUse;
         render();
         return;
       }

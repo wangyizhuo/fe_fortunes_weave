@@ -458,7 +458,7 @@
     return `<p class="lede">全阶段职业图鉴：成长率补正（支持叠加坐骑与战车兵 ×2）、转职保底、转职要求与固有/精通特技。</p>
       ${focusBanner}
       <div class="filterbar">
-        <input type="search" id="clsQuery" data-cls-q placeholder="搜职业中/英文名、兵系、优势属性、固有特技、精通，比如 重装、战车、Myrmidon、天翼、乘降术" value="${U.esc(query)}" aria-label="搜索职业">
+        <input type="search" id="clsQuery" data-cls-q placeholder="搜职业中/英文、拼音/首字母（如 重装 / zzbb / 战车 / Myrmidon / 天翼 / 乘降术）" value="${U.esc(query)}" aria-label="搜索职业">
         <div class="fchips">${tierChips}</div>
         <div class="fchips">${familyChips}</div>
       </div>

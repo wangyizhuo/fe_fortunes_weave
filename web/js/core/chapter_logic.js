@@ -1,12 +1,14 @@
 /* 当前章节规划（文字版 + 地图版）纯核心逻辑（零 DOM 依赖，Node.js 可直接单元测试） */
 (function (root, factory) {
-  const api = factory();
+  const pl = (typeof module === "object" && module.exports) ? require("./pinyin_logic.js") : (root.FE && root.FE.pinyinLogic);
+  const api = factory(pl);
   if (typeof module === "object" && module.exports) {
     module.exports = api;
   }
   root.FE = root.FE || {};
   root.FE.chapterLogic = api;
-})(typeof globalThis !== "undefined" ? globalThis : window, function () {
+})(typeof globalThis !== "undefined" ? globalThis : window, function (PL) {
+  const matchQ = (hay, q) => (!q ? true : (PL ? PL.matchesQuery(hay, q) : String(hay || "").toLowerCase().includes(String(q).trim().toLowerCase())));
   const MARK_META = {
     critical: { label: "🚨 死线红标", tone: "bad" },
     must: { label: "📌 必标日期", tone: "soon" },
@@ -50,14 +52,14 @@
   }
 
   /**
-   * 按趟次、阶段、任务类型、关键词与已完成隐藏筛选章节地图点位。
+   * 按趟次、阶段、任务类型、关键词（支持拼音）与已完成隐藏筛选章节地图点位。
    */
   function filterChapterNodes(nodes, opts) {
     const o = opts || {};
     const tripId = o.tripId && o.tripId !== "all" ? String(o.tripId) : "";
     const phase = !tripId && o.phase && o.phase !== "all" ? String(o.phase) : "";
     const kind = o.kind && o.kind !== "all" ? String(o.kind) : "";
-    const q = norm(o.query);
+    const q = String(o.query || "").trim();
     const hideDone = !!o.hideDone;
     const doneMap = o.doneMap || {};
 
@@ -87,8 +89,8 @@
           nd.nearestStation,
           ...(nd.actions || []),
           ...((nd.readyBarter || []).map(b => `${b.item} ${b.costText}`)),
-        ].join(" ").toLowerCase();
-        if (!hay.includes(q)) return false;
+        ].join(" ");
+        if (!matchQ(hay, q)) return false;
       }
       return true;
     });
@@ -800,7 +802,7 @@
     const tripId = o.tripId && o.tripId !== "all" ? String(o.tripId) : "";
     const phase = !tripId && o.phase && o.phase !== "all" ? String(o.phase) : "";
     const kind = o.kind && o.kind !== "all" ? String(o.kind) : "";
-    const q = norm(o.query);
+    const q = String(o.query || "").trim();
     const hideDone = !!o.hideDone;
     const doneMap = o.doneMap || {};
     const nodesById = o.nodesById || {};
@@ -832,8 +834,8 @@
           ...(tr.rewards || []),
           ...((tr.steps || []).map(st => `${st.name || ""} ${st.action || ""}`)),
           ...((tr.stageRoute && tr.stageRoute.waypoints) || []).map(w => `${w.name || ""} ${w.tag || ""}`),
-        ].join(" ").toLowerCase();
-        if (!hay.includes(q)) return false;
+        ].join(" ");
+        if (!matchQ(hay, q)) return false;
       }
       return true;
     });

@@ -218,7 +218,7 @@
         <div class="ch"><div class="ct"><h3>🗂 全站版本变化时间线</h3><span class="r">显示 ${filtered.length} / ${rawEntries.length} 个版本</span></div></div>
         <div class="sec">
           <div class="toolbar chg-filter-bar">
-            <input type="search" id="chgSearch" class="q" data-chg-q value="${U.esc(curQ)}" placeholder="搜索版本号、快照、角色、功能关键词（如 侍道 / 穆 / 吸顶）…">
+            <input type="search" id="chgSearch" class="q" data-chg-q value="${U.esc(curQ)}" placeholder="搜索版本号、快照、角色、关键词或拼音/首字母（如 侍道 / sd / 穆 / 吸顶）…">
             ${curQ || curCat !== "全部" ? `<button type="button" class="btn ghost" data-chg-clear>重置筛选</button>` : ""}
           </div>
           <div class="pills" style="margin:8px 0 12px">${catBtns}</div>

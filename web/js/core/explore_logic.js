@@ -1,12 +1,14 @@
 /* 探索规划纯核心逻辑（零 DOM 依赖，Node.js 可直接单元测试） */
 (function (root, factory) {
+  const pl = (typeof module === "object" && module.exports) ? require("./pinyin_logic.js") : (root.FE && root.FE.pinyinLogic);
   if (typeof module === "object" && module.exports) {
-    module.exports = factory();
+    module.exports = factory(pl);
   } else {
     root.FE = root.FE || {};
-    root.FE.exploreLogic = factory();
+    root.FE.exploreLogic = factory(pl);
   }
-})(typeof globalThis !== "undefined" ? globalThis : window, function () {
+})(typeof globalThis !== "undefined" ? globalThis : window, function (PL) {
+  const matchQ = (hay, q) => (!q ? true : (PL ? PL.matchesQuery(hay, q) : String(hay || "").toLowerCase().includes(String(q).trim().toLowerCase())));
   const TIER_META = {
     P0: { color: "#dc2626", stroke: "#ffffff", halo: "rgba(220,38,38,0.34)", label: "P0 必抢" },
     P1: { color: "#ea580c", stroke: "#ffffff", halo: "rgba(234,88,12,0.28)", label: "P1 重点" },
@@ -46,13 +48,13 @@
   }
 
   /**
-   * 按优先级多选、类型多选、已采集过滤与关键词（地名/素材/兑换物/方位/驿站）筛选探索点位。
+   * 按优先级多选、类型多选、已采集过滤与关键词（地名/素材/兑换物/方位/驿站，支持拼音）筛选探索点位。
    */
   function filterExploreSpots(spots, opts) {
     const o = opts || {};
     const priorities = Array.isArray(o.priorities) ? o.priorities.filter(Boolean) : [];
     const types = Array.isArray(o.types) ? o.types.filter(Boolean) : [];
-    const q = norm(o.query);
+    const q = String(o.query || "").trim();
     const hideVisited = !!o.hideVisited;
     const onlyBarterLack = !!o.onlyBarterLack;
     const onlyArchives = !!o.onlyArchives;
@@ -79,8 +81,8 @@
           sp.desc || "",
           ...(sp.highlights || []),
           itemHay,
-        ].join(" ").toLowerCase();
-        if (!hay.includes(q)) return false;
+        ].join(" ");
+        if (!matchQ(hay, q)) return false;
       }
       return true;
     });

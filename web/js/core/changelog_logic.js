@@ -1,10 +1,17 @@
 /* 版本更新日志（Changelog）、SemVer 2.0.0 解析比较与离线更新版本差异计算核心逻辑（零 DOM 依赖，Node.js / 浏览器通用） */
 (function (root, factory) {
-  const api = factory();
+  let pl = null;
+  try {
+    pl = (typeof module === "object" && module.exports) ? require("./pinyin_logic.js") : (root.FE && root.FE.pinyinLogic);
+  } catch (_) {
+    pl = null;
+  }
+  const api = factory(pl);
   if (typeof module === "object" && module.exports) module.exports = api;
   root.FE = root.FE || {};
   root.FE.changelogLogic = api;
-})(typeof globalThis !== "undefined" ? globalThis : (typeof self !== "undefined" ? self : window), function () {
+})(typeof globalThis !== "undefined" ? globalThis : (typeof self !== "undefined" ? self : window), function (PL) {
+  const matchQ = (hay, q) => (!q ? true : (PL ? PL.matchesQuery(hay, q) : String(hay || "").toLowerCase().includes(String(q).trim().toLowerCase())));
   // 官方 SemVer 2.0.0 规范正则（允许可选前导 v/V 供展示字符串解析；strict 模式要求无前导 v）
   const SEMVER_STRICT_RE =
     /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
@@ -277,7 +284,7 @@
     const list = Array.isArray(entries) ? entries : [];
     const o = opts && typeof opts === "object" ? opts : {};
     const cat = String(o.category || "全部").trim();
-    const q = String(o.query || "").trim().toLowerCase();
+    const q = String(o.query || "").trim();
     return list.filter(item => {
       if (!item) return false;
       if (cat && cat !== "全部" && item.category !== cat) return false;
@@ -296,10 +303,8 @@
             ? item.planChanges.map(pc => `${pc.char || ""} ${pc.kindLabel || ""} ${pc.summary || ""} ${pc.detail || ""}`)
             : []),
           ...(Array.isArray(item.decisions) ? item.decisions.map(d => `${d.scope || ""} ${d.rule || ""}`) : []),
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!hay.includes(q)) return false;
+        ].join(" ");
+        if (!matchQ(hay, q)) return false;
       }
       return true;
     });

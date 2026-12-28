@@ -571,7 +571,7 @@
           <label class="sg-field sg-search-field">
             <span>🔍 搜索角色（中文 / 英文 / 别名）</span>
             <div class="sg-search-wrap">
-              <input type="search" id="sgCharQuery" class="sg-in" value="${U.esc(sg.charQuery || "")}" placeholder="搜蕾达、凯伊、赛奥朵拉、救世主、安娜…" data-sg-char-q>
+              <input type="search" id="sgCharQuery" class="sg-in" value="${U.esc(sg.charQuery || "")}" placeholder="搜角色或拼音/首字母（如 蕾达 / dtlx / 赛奥朵拉 / 救世主）…" data-sg-char-q>
               ${sg.charQuery ? `<button type="button" class="btn ghost sg-clr-btn" data-sg-char-q-clear>清空</button>` : ""}
             </div>
           </label>

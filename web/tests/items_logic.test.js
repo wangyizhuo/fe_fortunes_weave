@@ -19,16 +19,69 @@ const SAMPLE_TOWNS = [
 ];
 
 const SAMPLE_BARTER = [
-  { cn: "斩马刀", en: "Zanbato", type: "剑", cost: "巴谷 ×10、金拜 ×3", note: "克骑", location: "帝都达格席翁 · 范达尔商会" },
-  { cn: "巨人戒指", en: "Giant's Ring", type: "戒指", cost: "辉光鱼 ×1", note: "体格+4", location: "海都阿莱克托 · 范达尔商会" },
+  {
+    cn: "斩马刀", en: "Zanbato", type: "剑", cost: "巴谷 ×10、金拜 ×3",
+    note: "克骑", location: "帝都鞑古席翁 · 范达尔商会", placeCn: "帝都鞑古席翁",
+    chapter: "第1部 第10章起", heroes: ["凯伊", "迪托利希", "赛奥朵拉", "蕾达"], allHeroes: true, heroBadge: "全部主角",
+  },
+  {
+    cn: "巨人戒指", en: "Giant's Ring", type: "戒指", cost: "辉光鱼 ×1",
+    note: "体格+4", location: "海都阿雷库托 · 范达尔商会", placeCn: "海都阿雷库托",
+    chapter: "第1部 自由探索 · 第3部", heroes: ["凯伊", "迪托利希", "赛奥朵拉", "蕾达"], allHeroes: true, heroBadge: "全部主角",
+  },
+  {
+    cn: "魅惑面具", en: "Charm Mask", type: "面具", cost: "巴谷 ×5、菱花 ×5",
+    note: "P0", location: "黑翼之谷 · 范达尔商会", placeCn: "黑翼之谷",
+    chapter: "第1部 自由探索（过封咒祭坛）· 第3部", heroes: ["凯伊", "迪托利希", "赛奥朵拉", "蕾达"], allHeroes: true, heroBadge: "全部主角",
+  },
+  {
+    cn: "达·米纳弓", en: "Da Mina Bow", type: "弓", cost: "尼内亚卡 ×5、菱花 ×5",
+    note: "P1", location: "黑翼之谷 · 范达尔商会", placeCn: "黑翼之谷",
+    chapter: "第1部 自由探索（过封咒祭坛）· 第3部", heroes: ["迪托利希", "蕾达"], allHeroes: false, heroBadge: "仅迪 / 蕾",
+  },
 ];
 
 const SAMPLE_MATERIALS = [
-  { material: "巴谷", totalUses: 1, usedIn: [{ cn: "斩马刀", en: "Zanbato", type: "剑", qty: 10, note: "克骑", location: "帝都" }] },
-  { material: "辉光鱼", totalUses: 1, usedIn: [{ cn: "巨人戒指", en: "Giant's Ring", type: "戒指", qty: 1, note: "体格+4", location: "海都" }] },
+  {
+    material: "巴谷", totalUses: 2,
+    usedIn: [
+      { cn: "斩马刀", en: "Zanbato", type: "剑", qty: 10, note: "克骑", location: "帝都", chapter: "第1部 第10章起", allHeroes: true, heroBadge: "全部主角" },
+      { cn: "魅惑面具", en: "Charm Mask", type: "面具", qty: 5, note: "P0", location: "黑翼之谷", chapter: "第1部 自由探索", allHeroes: true, heroBadge: "全部主角" },
+    ],
+  },
+  {
+    material: "辉光鱼", totalUses: 1,
+    usedIn: [
+      { cn: "巨人戒指", en: "Giant's Ring", type: "戒指", qty: 1, note: "体格+4", location: "海都", chapter: "第1部 自由探索", allHeroes: true, heroBadge: "全部主角" },
+    ],
+  },
 ];
 
-test("filterTowns filters by category and keyword across town & item fields", () => {
+const SAMPLE_CATALOG = [
+  {
+    id: "wp-164", name: "魅惑面具", en: "Charm Mask", kind: "equip", cat: "面具",
+    text: "敌命中-20", useBarterCnt: 0, useQuestCnt: 0, useRebuildCnt: 0, obtainCnt: 2,
+    obtain: { barter: [{ placeCn: "黑翼之谷", cost: "巴谷 ×5、菱花 ×5", chapter: "第1部 自由探索", heroBadge: "全部主角", allHeroes: true }] },
+    uses: {},
+  },
+  {
+    id: "it-97", name: "佳兰", kind: "item", cat: "食材·辣味",
+    text: "稀有食材", useBarterCnt: 1, useQuestCnt: 1, useRebuildCnt: 1, obtainCnt: 5,
+    obtain: { map: [{ place: "后山道", heroBadge: "迪 / 赛 / 蕾", allHeroes: false }] },
+    uses: {
+      barterFor: [{ targetName: "档案Γ", placeCn: "帝都鞑古席翁", chapter: "第1部 第10章起", heroBadge: "全部主角" }],
+      quests: [{ title: "招募 · 穆", char: "穆", detail: "给食材 佳兰×3" }],
+      rebuild: [{ place: "王都布雷斯顿", qty: 1 }],
+    },
+  },
+  {
+    id: "wp-7", name: "达·米纳剑", aliases: ["达米纳剑"], en: "Da Mina Sword", kind: "weapon", cat: "剑",
+    text: "命中+10", useBarterCnt: 0, useQuestCnt: 0, useRebuildCnt: 0, obtainCnt: 4,
+    obtain: {}, uses: {},
+  },
+];
+
+test("filterTowns filters by category, keyword, and pinyin across town & item fields", () => {
   const byCat = IL.filterTowns(SAMPLE_TOWNS, "手形", "");
   assert.equal(byCat.townCount, 1);
   assert.equal(byCat.itemCount, 1);
@@ -43,26 +96,56 @@ test("filterTowns filters by category and keyword across town & item fields", ()
 
   const byTown = IL.filterTowns(SAMPLE_TOWNS, "全部", "dagsion");
   assert.equal(byTown.itemCount, 2);
+
+  // 拼音全拼与首字母
+  assert.equal(IL.filterTowns(SAMPLE_TOWNS, "全部", "yinjian").itemCount, 1);
+  assert.equal(IL.filterTowns(SAMPLE_TOWNS, "全部", "zmd").itemCount, 1);
 });
 
-test("filterBarter maps 道具 category to include 戒指 and matches material query", () => {
-  assert.equal(IL.filterBarter(SAMPLE_BARTER, "道具", "").length, 1);
-  assert.equal(IL.filterBarter(SAMPLE_BARTER, "全部", "巴谷").length, 1);
+test("filterBarter supports hero filter, chapter search, and pinyin matching", () => {
+  assert.equal(IL.filterBarter(SAMPLE_BARTER, "道具", "").length, 2);
+  assert.equal(IL.filterBarter(SAMPLE_BARTER, "全部", "巴谷").length, 2);
   assert.equal(IL.filterBarter(SAMPLE_BARTER, "全部", "giant's ring").length, 1);
+  assert.equal(IL.filterBarter(SAMPLE_BARTER, "全部", "mhmj")[0].cn, "魅惑面具");
+  assert.equal(IL.filterBarter(SAMPLE_BARTER, "全部", "第10章")[0].cn, "斩马刀");
+  assert.equal(IL.filterBarter(SAMPLE_BARTER, "全部", "", "全部", "全部主角").length, 3);
+  assert.equal(IL.filterBarter(SAMPLE_BARTER, "全部", "", "全部", "仅限定").length, 1);
+  assert.equal(IL.filterBarter(SAMPLE_BARTER, "全部", "", "全部", "凯伊").length, 3);
+  assert.equal(IL.filterBarter(SAMPLE_BARTER, "全部", "", "全部", "迪托利希").length, 4);
 });
 
-test("filterMaterials supports reverse lookup by material name or target weapon", () => {
+test("filterMaterials supports reverse lookup by material name, target weapon, or pinyin", () => {
   assert.equal(IL.filterMaterials(SAMPLE_MATERIALS, "全部", "辉光鱼").length, 1);
   assert.equal(IL.filterMaterials(SAMPLE_MATERIALS, "全部", "zanbato").length, 1);
   assert.equal(IL.filterMaterials(SAMPLE_MATERIALS, "剑", "").length, 1);
+  assert.equal(IL.filterMaterials(SAMPLE_MATERIALS, "全部", "hgy")[0].material, "辉光鱼");
+  assert.equal(IL.filterMaterials(SAMPLE_MATERIALS, "全部", "mhmj")[0].material, "巴谷");
 });
 
-test("highlightMatch escapes HTML and wraps matched substring safely", () => {
+test("findItemInCatalog resolves by id, exact name, alias, en name, or middot-stripped name", () => {
+  assert.equal(IL.findItemInCatalog(SAMPLE_CATALOG, "wp-164").name, "魅惑面具");
+  assert.equal(IL.findItemInCatalog(SAMPLE_CATALOG, "魅惑面具").id, "wp-164");
+  assert.equal(IL.findItemInCatalog(SAMPLE_CATALOG, "Charm Mask").id, "wp-164");
+  assert.equal(IL.findItemInCatalog(SAMPLE_CATALOG, "达米纳剑").id, "wp-7");
+  assert.equal(IL.findItemInCatalog(SAMPLE_CATALOG, "不存在道具"), null);
+});
+
+test("filterItemsCatalog supports group tabs, usage filters, and pinyin search", () => {
+  assert.equal(IL.filterItemsCatalog(SAMPLE_CATALOG, { group: "食材" }).length, 1);
+  assert.equal(IL.filterItemsCatalog(SAMPLE_CATALOG, { onlyUse: "barter" })[0].name, "佳兰");
+  assert.equal(IL.filterItemsCatalog(SAMPLE_CATALOG, { onlyUse: "quest" })[0].name, "佳兰");
+  assert.equal(IL.filterItemsCatalog(SAMPLE_CATALOG, { query: "meihuomianju" })[0].name, "魅惑面具");
+  assert.equal(IL.filterItemsCatalog(SAMPLE_CATALOG, { query: "jl" })[0].name, "佳兰");
+  assert.equal(IL.filterItemsCatalog(SAMPLE_CATALOG, { query: "dmnj" })[0].name, "达·米纳剑");
+});
+
+test("highlightMatch escapes HTML and wraps direct or pinyin matched spans safely", () => {
   assert.equal(IL.highlightMatch("银剑 <test>", "银剑"), "<mark>银剑</mark> &lt;test&gt;");
   assert.equal(IL.highlightMatch("Dagsion", "dag"), "<mark>Dag</mark>sion");
+  assert.equal(IL.highlightMatch("魅惑面具", "mhmj"), "<mark>魅惑面具</mark>");
 });
 
-test("filterWeaponTiers filters by tier, category, and keyword", () => {
+test("filterWeaponTiers filters by tier, category, keyword, and pinyin", () => {
   const weapons = [
     { tier: "SS", name: "雷电剑", en: "Levin Sword", type: "剑", effect: "魔法攻击", reason: "射程1-2", shopPlaces: ["商会以物易物"] },
     { tier: "S", name: "屠马弓", en: "Horsekiller Bow", type: "弓", effect: "骑兵特效", reason: "高命中", shopPlaces: ["雅曼村（2000G）"] },
@@ -72,4 +155,5 @@ test("filterWeaponTiers filters by tier, category, and keyword", () => {
   assert.equal(IL.filterWeaponTiers(weapons, "弓", "", "全部").length, 1);
   assert.equal(IL.filterWeaponTiers(weapons, "全部", "雅曼", "全部")[0].name, "屠马弓");
   assert.equal(IL.filterWeaponTiers(weapons, "全部", "levin", "全部")[0].name, "雷电剑");
+  assert.equal(IL.filterWeaponTiers(weapons, "全部", "ldj", "全部")[0].name, "雷电剑");
 });

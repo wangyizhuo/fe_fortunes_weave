@@ -760,7 +760,7 @@
         <div class="sk-filter-row"><span class="sk-flbl">优先级</span><div class="skill-cbs">${tierChecks}</div></div>
         <div class="sk-filter-row"><span class="sk-flbl">点位类型</span><div class="skill-cbs">${typeChecks}</div></div>
         <div class="toolbar" style="margin:6px 0 0">
-          <input type="search" id="expSearch" data-exp-q value="${U.esc(query)}" placeholder="搜地名、素材（尤那魅 / 挪亚果 / 佳兰 / 炼狱草 / 奥利哈钢）或目标（雷电剑 / 伏力萨 / 档案Γ / 指南书）…">
+          <input type="search" id="expSearch" data-exp-q value="${U.esc(query)}" placeholder="搜地名、素材、目标或拼音/首字母（如 jialan / 佳兰 / mhmj / 雷电剑 / 档案Γ）…">
           <label class="chk"><input type="checkbox" data-exp-opt="onlyBarterLack"${onlyBarterLack ? " checked" : ""}> 只看商会缺口</label>
           <label class="chk"><input type="checkbox" data-exp-opt="onlyArchives"${onlyArchives ? " checked" : ""}> 只看档案点位</label>
           <label class="chk"><input type="checkbox" data-exp-opt="labels"${showLabels ? " checked" : ""}> 点位标签</label>

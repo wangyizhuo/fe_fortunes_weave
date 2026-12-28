@@ -2,14 +2,16 @@
  * 全支线任务纯计算核心（零 DOM 依赖，UMD 导出，Node.js 可直接单元测试）。
  */
 (function (root, factory) {
+  const pl = (typeof module === "object" && module.exports) ? require("./pinyin_logic.js") : (root.FE && root.FE.pinyinLogic);
   if (typeof module === "object" && module.exports) {
-    module.exports = factory();
+    module.exports = factory(pl);
   } else {
     root.FE = root.FE || {};
-    root.FE.questsLogic = factory();
+    root.FE.questsLogic = factory(pl);
   }
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (PL) {
   "use strict";
+  const matchQ = (hay, q) => (!q ? true : (PL ? PL.matchesQuery(hay, q) : String(hay || "").toLowerCase().includes(String(q).trim().toLowerCase())));
 
   const QUEST_GROUPS = [
     {
@@ -109,7 +111,7 @@
     const scope = o.scope || "active";
     const filter = o.filter || "all";
     const status = o.status || "all";
-    const qStr = String(o.query || "").trim().toLowerCase();
+    const qStr = String(o.query || "").trim();
 
     return list.filter(item => {
       if (!matchesScope(item, scope)) return false;
@@ -140,9 +142,8 @@
           ...(item.prereqs || []),
         ]
           .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-        if (!hay.includes(qStr)) return false;
+          .join(" ");
+        if (!matchQ(hay, qStr)) return false;
       }
       return true;
     });

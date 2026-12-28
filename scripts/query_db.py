@@ -425,7 +425,7 @@ def main() -> int:
             m_sql += " GROUP BY m.route ORDER BY m.route"
             mat_rows = conn.execute(m_sql, m_params).fetchall()
             barter_rows = conn.execute(
-                "SELECT item_cn AS 兑换物, item_type AS 类型, cost AS 所需素材, location AS 地点, done AS 已换, note AS 备注 FROM barter_items WHERE cost LIKE ? OR item_cn LIKE ?",
+                "SELECT item_cn AS 兑换物, item_type AS 类型, cost AS 所需素材, location AS 地点, chapter AS 可换章节, hero_badge AS 可换主角, done AS 已换, note AS 备注 FROM barter_items WHERE cost LIKE ? OR item_cn LIKE ?",
                 (f"%{args.material}%", f"%{args.material}%"),
             ).fetchall()
             chest_rows = conn.execute(

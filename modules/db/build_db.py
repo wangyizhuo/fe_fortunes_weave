@@ -261,8 +261,12 @@ CREATE TABLE barter_items (
     item_type TEXT,
     cost TEXT,
     location TEXT,
+    chapter TEXT,
+    hero_badge TEXT,
+    all_heroes INTEGER,
     done INTEGER,
-    note TEXT
+    note TEXT,
+    cross_val TEXT
 );
 CREATE INDEX idx_barter_item ON barter_items (item_cn);
 
@@ -776,15 +780,19 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
             )
     for bt in items_data.get("barter") or []:
         cur.execute(
-            "INSERT INTO barter_items VALUES (?,?,?,?,?,?,?)",
+            "INSERT INTO barter_items VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (
                 bt.get("cn") or "",
                 bt.get("en") or "",
                 bt.get("type") or "",
                 bt.get("cost") or "",
                 bt.get("location") or "",
+                bt.get("chapter") or "",
+                bt.get("heroBadge") or "",
+                1 if bt.get("allHeroes", True) else 0,
                 1 if bt.get("done") else 0,
                 bt.get("note") or "",
+                bt.get("crossVal") or "",
             ),
         )
 

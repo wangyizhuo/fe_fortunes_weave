@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "syncedAt": "2026-12-18T08:57:04Z",
-  "fetchedCount": 7,
+  "syncedAt": "2026-12-28T12:20:11Z",
+  "fetchedCount": 5,
   "localCachedCount": 0,
   "sources": {
     "world_map_fetop": {
@@ -23,7 +23,7 @@
       "httpStatus": 200,
       "bytes": 104186,
       "sha256": "6f62103a5cfc58ce2efc0b028c28a2f23d628bacd4a0d68d622d5b474ab7ad26",
-      "durationMs": 126.55,
+      "durationMs": 227.98,
       "ok": true
     },
     "fw_paralogues": {
@@ -34,7 +34,7 @@
       "httpStatus": 200,
       "bytes": 7827,
       "sha256": "fb821668492d6dda133e471b7fb663d3511538a82eb02c8bd3c4d698cf10a7f3",
-      "durationMs": 78.09,
+      "durationMs": 65.35,
       "ok": true
     },
     "fw_items": {
@@ -43,9 +43,9 @@
       "desc": "全武器与全道具/档案元数据（ID/属性/效果/获取途径）",
       "status": "downloaded",
       "httpStatus": 200,
-      "bytes": 323175,
-      "sha256": "6000e3668cea67206616a2fd1b0ba0c732ef443cd80dd78f58be66933920a41c",
-      "durationMs": 113.34,
+      "bytes": 323404,
+      "sha256": "ce9ad72dfd0f41d96c3e53c6d134d344fdb30d3eccf3e7940b375450b152d46b",
+      "durationMs": 164.64,
       "ok": true
     },
     "fw_misc": {
@@ -54,9 +54,9 @@
       "desc": "坐骑/礼物/每周活动/指导/加护/温泉/熟练度公式元数据",
       "status": "downloaded",
       "httpStatus": 200,
-      "bytes": 108856,
-      "sha256": "499a810d7daa284128189516ac69d43cecbcce0e2dd421f2d07a7b9c64d604e4",
-      "durationMs": 98.34,
+      "bytes": 127249,
+      "sha256": "6fe73caf971536002e1fdf3c78f8dd0156a16165f7a0b0a00612a86b8064e4b7",
+      "durationMs": 88.78,
       "ok": true
     },
     "fw_supports": {
@@ -78,7 +78,7 @@
       "httpStatus": 200,
       "bytes": 101633,
       "sha256": "656e1e6c6e0d0013960f0432bcb3b5932be89c74f0515219f59ec93ed47dbb4b",
-      "durationMs": 80.12,
+      "durationMs": 310.42,
       "ok": true
     }
   }
