@@ -45,10 +45,6 @@ jobs:
           restore-keys: |
             ci-data-v2-
 
-      - name: Run frontend pure core unit tests (Node.js)
-        if: steps.changes.outputs.run_js_tests == 'true'
-        run: node --test web/tests/*.test.js
-
       - name: Build affected modules / static web
         if: steps.changes.outputs.category != 'docs-only'
         run: |
@@ -63,6 +59,10 @@ jobs:
           else
             python3 build_site.py
           fi
+
+      - name: Run frontend pure core unit tests (Node.js)
+        if: steps.changes.outputs.run_js_tests == 'true'
+        run: node --test web/tests/*.test.js
 
       - name: Run targeted Python unit tests
         if: steps.changes.outputs.run_unit_tests != ''

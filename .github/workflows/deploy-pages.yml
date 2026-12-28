@@ -55,10 +55,10 @@ jobs:
 
       - name: Build static Pages bundle incrementally
         run: |
+          python3 build_site.py --incremental
           if [ "${{ steps.changes.outputs.run_js_tests }}" = "true" ]; then
             node --test web/tests/*.test.js
           fi
-          python3 build_site.py --incremental
           touch out/.nojekyll
 
       - uses: actions/configure-pages@v5
