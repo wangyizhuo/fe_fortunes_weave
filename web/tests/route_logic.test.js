@@ -1740,3 +1740,111 @@ test("groupStepNoteSegments 按 状态→乱数→操作→收益→权重→取
   assert.deepEqual(RL.groupStepNoteSegments([]), []);
 });
 
+test("inferTrainRanks / sortUnownedByReachability / formatClassGroupLabel 保证 0 训职业优先且不静默截断同分职业", () => {
+  // 1) inferTrainRanks: 优先读取显式 trainRanks，否则解析「（N 段）」求和
+  assert.equal(RL.inferTrainRanks({ trainRanks: 0, train: [] }), 0);
+  assert.equal(RL.inferTrainRanks({ trainRanks: 4, train: ["格斗术 E→C（4 段）"] }), 4);
+  assert.equal(RL.inferTrainRanks({ train: ["重装术 E→E+（1 段）", "枪术 E→C（4 段）（任选一项）"] }), 5);
+  assert.equal(RL.inferTrainRanks({ train: [] }), 0);
+  assert.equal(RL.inferTrainRanks(null), 0);
+
+  // 2) sortUnownedByReachability: 艾丝 S2 实景——同为中级时 0 训 100% 骑甲鸵兵必须严格排在 4 训 8% 斗拳手之前，且上级依然排在中级之前
+  const tierMap = { "勇士": "上级", "斗拳手": "中级", "骑甲鸵兵": "中级", "剑客": "中级", "士兵": "初级" };
+  const routeExams = [
+    { cls: "斗拳手", tier: "中级", pct: 100, curPct: 8, pass: true, train: ["格斗术 E→C（4 段）"], trainRanks: 4 },
+    { cls: "骑甲鸵兵", tier: "中级", pct: 100, curPct: 100, pass: true, train: [], trainRanks: 0 },
+    { cls: "剑客", tier: "中级", pct: 100, curPct: 50, pass: true, train: ["剑术 D+→C（1 段）"], trainRanks: 1 },
+    { cls: "勇士", tier: "上级", pct: 50, curPct: 18, pass: false, train: ["斧术 C+→B（1 段）"], trainRanks: 1 },
+    { cls: "士兵", tier: "初级", pct: 100, curPct: 100, pass: true, train: [], trainRanks: 0 },
+  ];
+  assert.deepEqual(
+    RL.sortUnownedByReachability(["士兵", "斗拳手", "剑客", "骑甲鸵兵", "勇士"], routeExams, 96.19, tierMap),
+    ["勇士", "骑甲鸵兵", "剑客", "斗拳手", "士兵"],
+    "必须保持 阶级降序 → 不练即过(curPass) → 可过(pass) → 训练段数升序"
+  );
+
+  // 3) formatClassGroupLabel: ≤3 职完整并列，≥4 职标明「等N职」且保留完整 full
+  assert.deepEqual(RL.formatClassGroupLabel(["骑甲鸵兵", "斗拳手"]), {
+    short: "骑甲鸵兵 / 斗拳手",
+    full: "骑甲鸵兵 / 斗拳手",
+    hiddenCount: 0,
+    total: 2,
+  });
+  assert.deepEqual(RL.formatClassGroupLabel(["骑甲鸵兵", "剑客", "斗拳手"]), {
+    short: "骑甲鸵兵 / 剑客 / 斗拳手",
+    full: "骑甲鸵兵 / 剑客 / 斗拳手",
+    hiddenCount: 0,
+    total: 3,
+  });
+  assert.deepEqual(RL.formatClassGroupLabel(["轻骑兵", "骑甲鸵兵", "天翼兵", "飞鸵兵"]), {
+    short: "轻骑兵 / 骑甲鸵兵 / 天翼兵 等4职",
+    full: "轻骑兵 / 骑甲鸵兵 / 天翼兵 / 飞鸵兵",
+    hiddenCount: 1,
+    total: 4,
+  });
+
+  // 4) buildStepMatrixData & collectEarlyExamShortcuts 集成：同分未考组把 0 训骑甲鸵兵排首位且快捷试改 0 训优先
+  const esm = {
+    name: "艾丝梅拉尔达",
+    level: 24,
+    planFrom: 24,
+    curClass: "飞鸵兵",
+    owned: ["飞鸵兵", "天翼兵", "平民"],
+    weights: [2, 5, 1, 5, 4, 3, 2, 2, 1],
+    steps: [
+      {
+        key: "1", src: "plan", frm: 24, exam: false, cls: "飞鸵兵", roll: 96.19,
+        gains: ["速", "技"], cnt: 2, score: 9,
+        opts: [{ classes: ["飞鸵兵"], owned: [true], gains: ["速", "技"], cnt: 2, score: 9 }],
+        routes: {
+          roll: 96.19,
+          exams: [
+            { cls: "斗拳手", tier: "中级", pct: 100, curPct: 8, pass: true, train: ["格斗术 E→C（4 段）"], trainRanks: 4 },
+            { cls: "骑甲鸵兵", tier: "中级", pct: 100, curPct: 100, pass: true, train: [], trainRanks: 0 },
+          ],
+        },
+      },
+      {
+        key: "2", src: "plan", frm: 25, exam: false, cls: "飞鸵兵", roll: 40.0,
+        gains: ["HP", "力", "速", "技", "幸"], cnt: 5, score: 20,
+        opts: [
+          { classes: ["斗拳手", "骑甲鸵兵"], owned: [false, false], gains: ["HP", "力", "速", "技", "防", "幸"], cnt: 6, score: 23 },
+          { classes: ["飞鸵兵", "天翼兵"], owned: [true, true], gains: ["HP", "力", "速", "技", "幸"], cnt: 5, score: 20 },
+        ],
+        routes: {
+          roll: 40.0,
+          exams: [
+            { cls: "斗拳手", tier: "中级", pct: 100, curPct: 8, pass: true, train: ["格斗术 E→C（4 段）"], trainRanks: 4 },
+            { cls: "骑甲鸵兵", tier: "中级", pct: 100, curPct: 100, pass: true, train: [], trainRanks: 0 },
+          ],
+        },
+      },
+    ],
+  };
+  const wEsm = RL.walk(esm, {}, {});
+  const mxEsm = RL.buildStepMatrixData(esm, wEsm, null, U.DEFAULT_STATS, tierMap);
+  const s2Row = mxEsm.stepRows[1];
+  assert.deepEqual(s2Row.bestOtherUnowned.need, ["骑甲鸵兵", "斗拳手"]);
+  const needRow = s2Row.altRows.find(r => r.kind === "need");
+  assert.deepEqual(needRow.passInfo.classes, ["骑甲鸵兵", "斗拳手"]);
+  assert.equal(needRow.passInfo.label.short, "骑甲鸵兵 / 斗拳手");
+  assert.equal(needRow.passInfo.trainRanks, 0);
+  const shortcuts = RL.collectEarlyExamShortcuts(esm, wEsm, esm.steps[1], s2Row.altGroups.find(g => g.isCurrent), s2Row.row.ownedBefore);
+  assert.deepEqual(shortcuts.map(x => x.cls), ["骑甲鸵兵", "斗拳手"], "同分快捷联动试改应把 0 训骑甲鸵兵排在 4 训斗拳手前面");
+  assert.equal(shortcuts[0].trainRanks, 0);
+  assert.equal(shortcuts[1].trainRanks, 4);
+
+  // 5) analyzeStepHighWeightTradeoffs: 3 职全展、4 职标明「等4职」
+  const vec = gs => U.DEFAULT_STATS.map(st => (gs.includes(st) ? 1 : 0));
+  const hw4 = RL.analyzeStepHighWeightTradeoffs(
+    vec(["HP", "速"]),
+    [
+      { kind: "owned", isCurrent: true, classes: ["飞鸵兵"], vec: vec(["HP", "速"]), dScore: 0 },
+      { kind: "need", isCurrent: false, classes: ["轻骑兵", "骑甲鸵兵", "天翼兵"], vec: vec(["HP", "力", "速"]), dScore: 5 },
+      { kind: "need", isCurrent: false, classes: ["剑客", "恶棍", "土匪", "斗拳手"], vec: vec(["HP", "技", "速"]), dScore: 4 },
+    ],
+    [2, 5, 1, 5, 4, 3, 2, 2, 1]
+  );
+  assert.equal(hw4.unowned[0].clsShort, "轻骑兵/骑甲鸵兵/天翼兵");
+  assert.equal(hw4.unowned[1].clsShort, "剑客/恶棍/土匪等4职");
+});

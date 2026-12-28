@@ -251,6 +251,62 @@ class TestRouteDataIntegrity(unittest.TestCase):
         bad = json.loads(out)
         self.assertEqual(bad, [], f"前端 walk() 未来第 1 步与当前快照等级错位: {bad}")
 
+    def test_choices_and_detail_precision_zero_stale_entries(self):
+        """choices.json 与 detail.json 必须全数据驱动：上级手形 3000G、零已拥有/零收益 grind、零空标题与 11-05 过时文案。"""
+        choices_path = ROOT / "levelup" / "rng" / "choices.json"
+        detail_path = ROOT / "levelup" / "rng" / "detail.json"
+        cfg_path = ROOT / "config" / "route_config.json"
+        choices = json.loads(choices_path.read_text(encoding="utf-8"))
+        detail = json.loads(detail_path.read_text(encoding="utf-8"))
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        owned_map = cfg.get("owned", {})
+
+        # 1) 迪托利希侍道为上级职业，手形价格必须是 3000G（绝不能因「高级/上级」笔误回退成 500G）
+        di_cur = next(o for o in choices["迪托利希"]["opts"] if o.get("cur"))
+        self.assertIn("侍道", di_cur["title"])
+        self.assertEqual(di_cur["money"], 3000, f"迪托利希侍道手形应为 3000G: {di_cur}")
+        self.assertIn("3000G", di_cur["cost"])
+
+        # 2) 全员 choices.json 无空标题、无已拥有职业 grind、无 gain<=0 的无意义 grind、无 11-05 过时硬编码
+        for name, entry in choices.items():
+            owned_set = set(owned_map.get(name, []))
+            for opt in entry.get("opts", []):
+                title = opt.get("title", "")
+                self.assertNotIn("（考试 0 次：）", title, f"{name} 出现空考试标题: {opt}")
+                self.assertNotIn("箭 D→C", opt.get("cost", ""), f"{name} 残留过时技能文案: {opt}")
+                self.assertNotIn("11-05", json.dumps(opt, ensure_ascii=False))
+                if opt.get("kind") == "grind":
+                    self.assertGreater(opt.get("gain", 0), 0, f"{name} 出现无增益 grind 卡片: {opt}")
+                    for cls in owned_set:
+                        self.assertNotIn(f"解锁{cls}", title, f"{name} 误推已拥有职业 grind: {opt}")
+
+        # 3) detail.json 无过时 EXAM_PRED 预测文案
+        detail_str = json.dumps(detail, ensure_ascii=False)
+        self.assertNotIn("预测接近 100%（重装术够就 100%）", detail_str)
+        self.assertNotIn("白魔差一段", detail_str)
+
+    def test_route_json_reachability_order_and_train_ranks(self):
+        """route.json 每个规划步的 routes.exams 必须携带 trainRanks，且同阶级同可过下 0 训职业排在高训练职业前。"""
+        route = json.loads((ROOT / "out" / "data" / "route.json").read_text(encoding="utf-8"))
+        for c in route.get("chars", []):
+            for st in c.get("steps", []):
+                if st.get("src") != "plan":
+                    continue
+                exams = (st.get("routes") or {}).get("exams") or []
+                for ex in exams:
+                    self.assertIn("trainRanks", ex, f"{c['name']} step {st['key']} {ex['cls']} 缺 trainRanks")
+                    self.assertIsInstance(ex["trainRanks"], int)
+                    self.assertGreaterEqual(ex["trainRanks"], 0)
+                # 同一 (pass, tier, curPass) 桶内，trainRanks 必须单调非降
+                roll = (st.get("routes") or {}).get("roll")
+                buckets = {}
+                for ex in exams:
+                    cur_pass = ex.get("curPct") is not None and roll is not None and ex["curPct"] > roll
+                    bkey = (ex.get("pass"), ex.get("tier"), cur_pass)
+                    buckets.setdefault(bkey, []).append(ex["trainRanks"])
+                for bkey, rks in buckets.items():
+                    self.assertEqual(rks, sorted(rks), f"{c['name']} step {st['key']} 桶 {bkey} trainRanks 未升序: {rks}")
+
 
 if __name__ == "__main__":
     unittest.main()

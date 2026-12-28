@@ -1434,7 +1434,7 @@ class TestBrowserE2E(unittest.TestCase):
         chilo_hw = page.evaluate("""() => [...document.querySelectorAll('#sec-steps-chiloica [data-hw-tradeoff="1"]')].map(el => el.textContent.trim())""")
         self.assertEqual(len(chilo_hw), 2, f"奇洛伊卡应有 2 步在关键信息列出权重≥4 取舍，实际: {chilo_hw}")
         self.assertTrue(any("猎兵/斗士(+技 −力" in t for t in chilo_hw), f"奇洛伊卡 Lv20 应列出已有权≥4取舍: {chilo_hw}")
-        self.assertTrue(any("猎兵(+技 −力" in t and "重装步兵/斗拳手(+技" in t for t in chilo_hw), f"奇洛伊卡 Lv23 应列出已有/未考权≥4取舍: {chilo_hw}")
+        self.assertTrue(any("猎兵(+技 −力" in t and "斗拳手/重装步兵(+技" in t for t in chilo_hw), f"奇洛伊卡 Lv23 应列出已有/未考权≥4取舍（按所需训练段数 斗拳手4段 排在 重装步兵5段 前）: {chilo_hw}")
 
         # 端到端回归：在奇洛伊卡 Lv20（第 1 步）手动选择「考试（到 恶棍）」并确认后，
         # 后续所有步立刻将「恶棍」标为「已有」而非「要先考试」，且自动联动重算后续最优升级（含 ⚡ 联动重算徽章）；撤销后完全复原
@@ -1471,10 +1471,24 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(40)
         self.assertEqual(page.locator('#sec-steps-chiloica [data-auto-reopt="1"]').count(), 0, "恢复第 1 步后联动重算徽章应清空")
 
+        # 验证米迦艾拉第 7 步（4 个同分未考更优职业）不静默截断，展示前 3 职 + 「等4职」及完整 tooltip
+        page.click('#who button[data-who="michaela"]')
+        page.wait_for_timeout(20)
+        mika_s7_pill = page.evaluate("""() => {
+          const el = document.querySelector('#sec-steps-michaela tbody.step-grp[data-key="7"] tr.step-main .mx-pill.up-pill');
+          return el ? { text: el.textContent.trim(), title: el.getAttribute('title') || '' } : null;
+        }""")
+        self.assertIsNotNone(mika_s7_pill, "米迦艾拉第 7 步应展示未考更优徽标")
+        self.assertIn("等4职", mika_s7_pill["text"], f"4 个同分未考职业必须显式标出等4职: {mika_s7_pill}")
+        for cn in ("天翼兵", "轻骑兵", "骑甲鸵兵", "飞鸵兵"):
+            self.assertIn(cn, mika_s7_pill["title"], f"米迦艾拉第 7 步 tooltip 应列出全部 4 个同分职业: {mika_s7_pill}")
+
         # 聚焦迪托利希：验证 9 维属性逐级矩阵表格、终点 Lv37（含 Lv36 考试 侍道）、表头滚屏吸顶、已有/要先考试独立分行与阶级排序
         page.click('#who button[data-who="dietrich"]')
         page.wait_for_timeout(20)
         self.assertEqual(page.locator('#sec-steps-dietrich [data-hw-tradeoff="1"]').count(), 0, "迪托利希各步均全包或仅低权差异，不应误显权重≥4取舍")
+        di_s1_pill = page.locator('#sec-steps-dietrich tbody.step-grp[data-key="1"] tr.step-main .mx-pill.up-pill').first.inner_text()
+        self.assertIn("土匪 / 斗拳手", di_s1_pill, f"迪托利希第 1 步同分未考职业必须同时展示土匪与斗拳手（严禁 [0] 截断）: {di_s1_pill}")
         self.assertGreater(page.locator("table.plan-matrix").count(), 0)
         self.assertGreater(page.locator("table.plan-matrix tr.step-base").count(), 0)
         self.assertIn("剩余升级合计", page.inner_text("#sec-steps-dietrich"))
@@ -1496,6 +1510,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertLess(pos_and_widths_before["togLeft"], pos_and_widths_before["clsLeft"], "展开按钮应位于职业列左侧")
         page.locator("#sec-steps-dietrich tbody.step-grp:not(.done) [data-step-toggle]").first.click()
         page.wait_for_timeout(20)
+        di_s1_cur_alt = page.locator('#sec-steps-dietrich tbody.step-grp[data-key="1"] tr.step-alt.is-cur .mx-pill.up-pill').first.inner_text()
+        self.assertIn("土匪 / 斗拳手", di_s1_cur_alt, f"迪托利希第 1 步展开当前行也必须展示全部同分未考最高职业: {di_s1_cur_alt}")
         widths_after_step = page.evaluate("""() => {
           const tbl = document.querySelector('#sec-steps-dietrich table.plan-matrix');
           return [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);

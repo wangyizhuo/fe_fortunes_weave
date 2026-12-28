@@ -1,23 +1,32 @@
-"""每个角色的中长期选择：成本 + 收益 + 建议 → choices.json（make_html.py 嵌进页面「到 Lv35」）。"""
-import json, os, copy
-from planner import plan_all
-from run_plans import TARGET, make_planner, EXAM_OPTIONS, EXAM_CHANCE
-import run_plans
-from run_plans import ORDER
+"""每个角色的中长期选择：成本 + 收益 + 建议 → choices.json（全数据驱动，零过时硬编码与全局状态修改）。"""
+import json
+import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from compare import comparison_fields  # noqa: E402
+from planner import plan_all, plan_gold  # noqa: E402
+import rng_cache  # noqa: E402
+from run_plans import MAX_EXAMS, ORDER, PERMIT_GOLD, TARGET, make_planner  # noqa: E402
+from modules.route.choice_builder import _exam_skill_details  # noqa: E402
+
 CLS = {c["name"]: c for c in json.load(open(os.path.join(HERE, "fw_classes.json"), encoding="utf-8"))}
-PRICE = {"初级": 300, "中级": 500, "高级": 3000}
-D = json.load(open(os.path.join(HERE, "detail.json"), encoding="utf-8"))
 ST = ["HP", "力", "魔", "速", "技", "防", "魔防", "幸", "魅"]
-# 练技能的成本（来自 levelup/exam/技能差距与刷技能建议-2026-11-05.md）
-GRIND = {("乌尔坦德", "牧师"): ("白魔 D+→C（最多差 140）", "和杨界竞技场训练 2～3 次（每次 50～62，300G＋活力，不给角色经验）", "下一次升级之前"),
-         ("努蒂奴", "重装步兵"): ("斧 D+→C（最多差 140）＋重装术 E+", "和米迦训练 1～2 次（每次 75～87）＋1 本重装术指南书", "Lv25→26 之前"),
-         ("米迦艾拉", "斗拳手"): ("格斗 D+→C（最多差 140）", "和迪训练 3～4 次（只高 1 段，每次 37～50）", "下一次升级之前"),
-         ("米迦艾拉", "弓箭手"): ("箭 D→C（最多差 185）", "和伊欧或奇洛训练约 3 次（每次 50～62）", "Lv28→29 之前"),
-         ("艾丝梅拉尔达", "斗拳手"): ("格斗 E→C（最多差 220）", "和迪训练约 3 次（每次 75～87，300G＋活力）", "Lv24→25 之前")}
-ONLY = {"法毕欧": [["牧师"]]}
-RISKY = {("乌尔坦德", "牧师"): "约 50～85%", ("努蒂奴", "重装步兵"): "约 0%（斧差 1 段、重装术差 1 段）", ("米迦艾拉", "斗拳手"): "约 50～85%", ("米迦艾拉", "弓箭手"): "约 0%（箭 D，要 C，差 2 段）"}
+
+
+def _plan_acts(pl):
+    return getattr(pl, "raw_actions", None) or [(r.action, r.cls) for r in pl.rows]
+
+
+def _plan_net(p, pl):
+    g = getattr(pl, "gold", None)
+    if g is None:
+        g = plan_gold(p, pl)
+    return p.plan_net(_plan_acts(pl), pl.total, g)
 
 
 def tot(plan):
@@ -28,7 +37,7 @@ def tot(plan):
     return g
 
 
-def exams_of(name, p, plan):
+def exams_of(p, plan):
     out = []
     lv = p.level
     exam_set = set(p.exam_options)
@@ -38,8 +47,20 @@ def exams_of(name, p, plan):
             continue
         real = r.cls in exam_set
         tier = CLS.get(r.cls, {}).get("tier", "中级") if real else "初级"
+        roll = round(p.exam_value(r.step), 2)
         pct = p.exam_pct(r.cls, lv) if real else None
-        out.append({"cls": r.cls if real else "", "roll": round(p.exam_value(r.step), 2), "tier": tier, "step": r.step + 1, "pct": pct})
+        det = _exam_skill_details(p, r.cls, lv, roll=roll) if real else None
+        out.append({
+            "cls": r.cls if real else "",
+            "lv": lv,
+            "roll": roll,
+            "tier": tier,
+            "step": r.step + 1,
+            "pct": pct,
+            "curPct": det["curPct"] if det else pct,
+            "rawGap": det["rawGap"] if det else 0,
+            "skillSummary": det["skillSummary"] if det else "",
+        })
     return out
 
 
@@ -51,162 +72,229 @@ def gtxt(g):
     return " ".join(ST[i] + (f"+{v}" if v > 0 else str(v)) for i, v in enumerate(g) if v) or "能力一样"
 
 
-def run(name, chance_override=None, drop_required=None):
-    saved = copy.deepcopy(run_plans.EXAM_CHANCE)
-    if chance_override is not None:
-        run_plans.EXAM_CHANCE[name] = chance_override
-    try:
-        p = make_planner(name, TARGET[name])
-        if drop_required:
-            p.required = tuple(c for c in p.required if c != drop_required)
-        if chance_override is not None:
-            # make_planner 会把「要先练技能」的考试的成功率去掉（假定练够了）；这里要模拟「不练直接考」，所以直接覆盖
-            p.exam_chance = dict(chance_override)
-        plans, k = plan_all(p, 4)
-    finally:
-        run_plans.EXAM_CHANCE.clear(); run_plans.EXAM_CHANCE.update(saved)
+def _permit_price(tier):
+    return int(PERMIT_GOLD.get(tier, PERMIT_GOLD.get("中级", 500)))
+
+
+def _run_with_override(name, *, fail_cls=None, unlock_cls=None, fixed_seeds=None):
+    """在不污染全局状态的前提下，针对单个 Planner 实例运行反事实规划（支持锁定相同乱数窗口 fixed_seeds）。"""
+    p = make_planner(name, TARGET[name])
+    if fixed_seeds is not None:
+        p.n_seeds = int(fixed_seeds)
+        p.stop_on_bad_at_or_after = None
+    if fail_cls:
+        p.required = tuple(c for c in p.required if c != fail_cls)
+        p.exam_chance = dict(p.exam_chance or {}, **{fail_cls: 0})
+        if getattr(p, "exam_at_override", None):
+            p.exam_at_override = {s: c for s, c in p.exam_at_override.items() if c != fail_cls}
+    if unlock_cls:
+        req = (p.exam_req or {}).get(unlock_cls)
+        if req:
+            p.exam_req = dict(p.exam_req, **{unlock_cls: (req[0], 0)})
+        if getattr(p, "exam_train_ranks", None):
+            p.exam_train_ranks = {k: v for k, v in p.exam_train_ranks.items() if k != unlock_cls}
+        if getattr(p, "exam_chance", None) and unlock_cls in p.exam_chance:
+            p.exam_chance = {k: v for k, v in p.exam_chance.items() if k != unlock_cls}
+    plans, k = plan_all(p, MAX_EXAMS)
     return p, plans, k
 
 
-SAFE = {("法毕欧", "牧师"), ("伊欧", "剑客"), ("迪托利希", "恶棍"), ("米迦艾拉", "猎兵"), ("奇洛伊卡", "弓箭手"), ("奇洛伊卡", "剑客"),
-        ("艾丝梅拉尔达", "重装步兵"), ("杨界", "萨满巫师"), ("杨界", "牧师")}
-
-
-def ex_cost(exs, name="", skip=()):
-    money = sum(PRICE.get(e["tier"], 500) for e in exs)
+def ex_cost(exs, skip=()):
+    money = sum(_permit_price(e["tier"]) for e in exs)
     names = "、".join((e["cls"] or "跳过") for e in exs) or "不考"
-    # 11-08 起技能等级全有了：技能、等级都够（估计 100%）的考试不算风险
-    def unsure(e):
-        return e["cls"] and (name, e["cls"]) not in SAFE and e["cls"] not in skip and (e.get("pct") is None or e["pct"] < 100)
-    risk = [f"{e['cls']} 判定值 {e['roll']}%（估计成功率 {e['pct'] if e.get('pct') is not None else '?'}%）" for e in exs
-            if unsure(e) and e["roll"] >= 30 and (name, e["cls"]) not in RISKY]
-    hard = any(unsure(e) and e["roll"] >= 90 for e in exs)
-    return money, names, ("；风险：" + "、".join(risk) + "，技能或等级不够，游戏显示要高于判定值才过" if risk else ""), hard
+    risk = []
+    hard = False
+    for e in exs:
+        cls = e["cls"]
+        if not cls or cls in skip:
+            continue
+        cur_pct = e.get("curPct")
+        pct = e.get("pct")
+        if cur_pct is None or cur_pct < 100:
+            if e["roll"] >= 30 and (cur_pct is None or cur_pct <= e["roll"]):
+                risk.append(f"{cls}（Lv{e['lv']}，判定 {e['roll']}%，当前估 {cur_pct if cur_pct is not None else '?'}% / 练后 {pct if pct is not None else '?'}%）")
+            if e["roll"] >= 90 and (cur_pct is None or cur_pct <= e["roll"]):
+                hard = True
+    risk_txt = ("；风险：" + "、".join(risk) + "，游戏显示需高于判定值才过" if risk else "")
+    return money, names, risk_txt, hard
 
 
-import rng_cache
+def _lv_diff_note(cf):
+    ld = cf.get("levelDiff", 0)
+    if not ld:
+        return f"同 {cf['seeds']} 乱数同 Lv{cf['endA']}"
+    return f"同 {cf['seeds']} 乱数，等级差 {ld:+d} 级（Lv{cf['endA']} vs Lv{cf['endB']}）"
+
 
 _CACHE_CODE_FILES = (
     "levelup/rng/fe_growth.py",
     "levelup/rng/planner.py",
     "levelup/rng/run_plans.py",
+    "levelup/rng/compare.py",
     "levelup/rng/make_choices.py",
+    "modules/route/choice_builder.py",
     "modules/route/config_loader.py",
 )
 
 
 def _build_one(name):
-    p, plans, k = run(name)
+    p, plans, k = _run_with_override(name)
     TM, TB = p.thresholds
     base = plans[k]
+    base_acts = _plan_acts(base)
+    S = len(base_acts)
     bt = tot(base)
-    bex = exams_of(name, p, base)
+    bex = exams_of(p, base)
+    base_net = _plan_net(p, base)
+    base_money = sum(_permit_price(e["tier"]) for e in bex)
     opts = []
-    # 1) 考几次
+
+    # 1) 不同考试次数的方案对比（严格同乱数窗口 + comparison_fields + PERMIT_GOLD 真实手形价）
     prev = None
     for j, pl in enumerate(plans):
         if pl is None or pl.total <= 0 or (prev is not None and pl.total == prev):
             continue
         prev = pl.total
-        exs = exams_of(name, p, pl)
-        money, names, risk, hard = ex_cost(exs, name)
-        d = pl.total - base.total
-        extra = j - k
-        if j == k:
-            rec, why = "推荐（现在的路线）", f"多考的每一场：中级要多 {TM} 分、初级（含跳过）要多 {TB} 分；这是超出门槛最多的次数"
-        elif extra > 0:
-            per = d / extra
-            bt_ = [e["tier"] for e in bex]
-            mid = max(0, sum(e["tier"] != "初级" for e in exs) - sum(t != "初级" for t in bt_))
-            need = TM * mid + TB * (extra - mid)
-            if hard:
-                rec, why = "不建议", "里面有一场判定值 90% 以上的新职业考试，几乎要游戏显示 100% 才过"
-            elif d >= need:
-                rec, why = "可选", f"多 {d} 分，够门槛（中级每场 {TM}、初级每场 {TB}，共 {need}），但不如现在的路线划算"
-            elif d > 0:
-                rec, why = "不建议", f"多 {d} 分，不够门槛（中级每场 {TM}、初级每场 {TB}，共 {need}）"
-            else:
-                rec, why = "不建议", "不多分"
-        else:
-            rec, why = "不建议", f"少考试 {-extra} 次，少 {-d} 分"
-        opts.append({"kind": "budget", "title": f"考试 {j} 次：{names}", "cost": f"{len(exs)} 张手形，约 {money}G" + risk,
-                     "gain": d, "pts": sum(gdiff(tot(pl), bt)), "tpts": sum(tot(pl)), "diff": gtxt(gdiff(tot(pl), bt)), "total": pl.total, "rec": rec, "why": why, "cur": j == k, "money": money})
-    # 2) 有风险的考试：挂了少多少、练技能的成本
-    for e in bex:
-        key = (name, e["cls"])
-        if key in RISKY:
-            ov = dict(EXAM_CHANCE.get(name, {})); ov[e["cls"]] = 0
-            pf, fp, fk = run(name, ov, drop_required=e["cls"])
-            best = fp[fk]
-            loss = base.total - best.total
-            dnet = round(pf.plan_net(best.raw_actions, best.total, best.gold) - p.plan_net(base.raw_actions, base.total, base.gold), 1)
-            g = GRIND.get(key)
-            opts.append({"kind": "risk", "title": f"{e['cls']}考试：先练技能再考", "cost": (f"{g[0]}：{g[1]}；{g[2]}" if g else "练技能"),
-                         "gain": loss, "pts": sum(gdiff(bt, tot(best))), "diff": f"不练直接考：成功率{RISKY[key]}，判定值 {e['roll']}%；挂了以后最好的路线到 Lv35：点数 {sum(gdiff(tot(best), bt)):+d}、加权分 {-loss:+d}（{gtxt(gdiff(tot(best), bt))}）",
-                         "total": base.total, "rec": "建议" if loss >= 8 else "可选", "dnet": dnet,
-                         "why": f"不练直接考会挂：少 {loss} 加权分" + ("，值得先练" if loss >= 8 else "，损失不大"), "cur": False})
-        elif key in GRIND:
-            g = GRIND[key]
-            opts.append({"kind": "risk", "title": f"{e['cls']}考试：确认技能", "cost": f"{g[0]}：{g[1]}；{g[2]}", "gain": 0, "pts": 0,
-                         "diff": f"判定值 {e['roll']}%，技能够了基本必过", "total": base.total, "rec": "建议", "why": "成本很低，顺手做", "cur": False, "dnet": 0.0})
-    # 3) 练技能解锁现在考不过的职业
-    for (n, cls), g in GRIND.items():
-        if n != name or cls in [e["cls"] for e in bex]:
+        pl_acts = _plan_acts(pl)
+        if len(pl_acts) != S:
             continue
-        ov = dict(EXAM_CHANCE.get(name, {})); ov[cls] = 100
-        p2, pl2, k2 = run(name, ov)
+        exs = exams_of(p, pl)
+        money, names, risk, hard = ex_cost(exs)
+        d = pl.total - base.total
+        dnet = round(_plan_net(p, pl) - base_net, 1)
+        cf = comparison_fields(p, pl_acts, base_acts, f"考试{j}次", "当前路线")
+        lv_note = _lv_diff_note(cf)
+        if j == k:
+            rec = "推荐（现在的路线）"
+            why = "按当前规则与跳过条件逐级走出来的路线"
+        elif hard:
+            rec = "不建议"
+            why = f"{lv_note}；含高判定未达标考试；加权分 {d:+d}，金币 {money - base_money:+d}G"
+        else:
+            rec = "可选" if dnet > 0 else "不建议"
+            why = f"{lv_note}；加权分 {d:+d}，金币 {money - base_money:+d}G（中级门槛 {TM} / 初级门槛 {TB}，净值 {dnet:+.1f}）"
+        opts.append({
+            "kind": "budget",
+            "title": f"考试 {j} 次：{names}",
+            "cost": f"{len(exs)} 张手形，约 {money}G" + risk,
+            "gain": d,
+            "pts": sum(gdiff(tot(pl), bt)),
+            "tpts": sum(tot(pl)),
+            "diff": gtxt(gdiff(tot(pl), bt)),
+            "total": pl.total,
+            "rec": rec,
+            "why": why,
+            "cur": j == k,
+            "money": money,
+            "dnet": dnet,
+            **cf,
+        })
+
+    # 2) 已规划但尚有技能差距的考试：严格同乱数窗口对比「未过改走备选」，精确区分「不练当前已可过」与「不练会挂」
+    train_map = getattr(p, "exam_train", None) or {}
+    for e in bex:
+        cls = e["cls"]
+        if not cls or e["rawGap"] <= 0:
+            continue
+        tr = train_map.get(cls) or []
+        tr_txt = "、".join(tr) if tr else e["skillSummary"]
+        pf, fp, fk = _run_with_override(name, fail_cls=cls, fixed_seeds=S)
+        best = fp[fk]
+        best_acts = _plan_acts(best)
+        cf = comparison_fields(pf, best_acts, base_acts, f"未考{cls}备选", "当前路线")
+        lv_note = _lv_diff_note(cf)
+        alt_d_w = best.total - base.total
+        alt_d_pts = sum(gdiff(tot(best), bt))
+        loss = -alt_d_w
+        fb_diff = gtxt(gdiff(tot(best), bt))
+        dnet = round(_plan_net(pf, best) - base_net, 1)
+        cur_pct = e["curPct"]
+        cur_pass = cur_pct is not None and cur_pct > e["roll"]
+        alt_summary = f"{lv_note}，备选较当前：点数 {alt_d_pts:+d}、加权分 {alt_d_w:+d}（{fb_diff}）"
+        if cur_pass:
+            opts.append({
+                "kind": "risk",
+                "title": f"{cls}考试（Lv{e['lv']}）：不练当前已可过（估 {cur_pct}% > 判 {e['roll']}%）",
+                "cost": f"0 训练可直接考（{e['skillSummary']}）；若要拉满至 100% 需补：{tr_txt}",
+                "gain": loss,
+                "pts": -alt_d_pts,
+                "diff": f"当前不练估计成功率 {cur_pct}% > 判定值 {e['roll']}%；若游戏实际未过改走备选：{alt_summary}",
+                "total": base.total,
+                "rec": "可选",
+                "dnet": dnet,
+                "why": f"当前不练估计 {cur_pct}% 已高于判定值 {e['roll']}%，直接考即可；若游戏实际显示 ≤ {e['roll']}% 再补训练（{alt_summary}）",
+                "cur": False,
+                **cf,
+            })
+        else:
+            opts.append({
+                "kind": "risk",
+                "title": f"{cls}考试（Lv{e['lv']}）：需先练技能再考",
+                "cost": f"需补：{tr_txt}（Lv{e['lv']} 考前）",
+                "gain": loss,
+                "pts": -alt_d_pts,
+                "diff": f"不练直接考：当前估 {cur_pct if cur_pct is not None else '?'}% ≤ 判定值 {e['roll']}%；挂了后最优备选：{alt_summary}",
+                "total": base.total,
+                "rec": "建议" if loss >= 8 else "可选",
+                "dnet": dnet,
+                "why": f"不练直接考大概率失败（{alt_summary}）" + ("，值得提前补齐技能" if loss >= 8 else "，可视等级差与精通需求取舍"),
+                "cur": False,
+                **cf,
+            })
+
+    # 3) 仅在「尚未拥有、未进当前路线、补训练解锁后在相同乱数窗口内真的会考并用上且加权分严格更高」时才列出练技能解锁选项
+    owned_set = set(p.owned)
+    planned_exam_set = {e["cls"] for e in bex if e["cls"]}
+    for cls in p.exam_options:
+        if cls in owned_set or cls in planned_exam_set:
+            continue
+        tr = train_map.get(cls) or []
+        if not tr:
+            continue
+        if cls in (getattr(p, "exam_train_ranks", None) or {}):
+            continue
+        p2, pl2, k2 = _run_with_override(name, unlock_cls=cls, fixed_seeds=S)
         best = pl2[k2]
-        exs = exams_of(name, p2, best)
-        money, names, risk, hard = ex_cost(exs, name, (cls,))
+        best_acts = _plan_acts(best)
+        if ("考试", cls) not in best_acts:
+            continue
+        ub = p2.class_usage_breakdown(best_acts, cls)
+        fl = p2.floor_lifts(best_acts).get(cls) or []
+        if ub["used"] <= 0 and not fl:
+            continue
         d = best.total - base.total
-        same = plans[len(exs)] if len(exs) < len(plans) else None
-        dsame = best.total - same.total if same is not None and same.total > 0 else None
-        opts.append({"kind": "grind", "title": f"练{g[0].split('（')[0]}，解锁{cls}（考试 {len(exs)} 次：{names}）",
-                     "cost": f"{g[1]}；{g[2]}；{len(exs)} 张手形约 {money}G{risk}", "gain": d, "pts": sum(gdiff(tot(best), bt)), "diff": gtxt(gdiff(tot(best), bt)),
-                     "money": money, "total": best.total, "rec": "建议" if (dsame if dsame is not None else d) >= 8 else "可选",
-                     "why": f"比现在的路线多 {d} 分" + (f"；但不练、同样考试 {len(exs)} 次也能多 {same.total - base.total} 分，练格斗本身只多 {dsame} 分" if dsame is not None and dsame < d else ""), "cur": False})
-    # 4) 不考某职业的路线（Yizhuo 11-08：法毕欧加「只考牧师」）
-    for ex_only in ONLY.get(name, []):
-        sv_r, sv_o = list(run_plans.REQUIRED.get(name, [])), list(EXAM_OPTIONS[name])
-        run_plans.REQUIRED[name] = []; EXAM_OPTIONS[name][:] = ex_only
-        try:
-            p3 = make_planner(name, TARGET[name]); pl3, _ = plan_all(p3, 4)
-        finally:
-            run_plans.REQUIRED[name] = sv_r; EXAM_OPTIONS[name][:] = sv_o
-        prev3 = None
-        for j, pl in enumerate(pl3):
-            if pl is None or pl.total <= 0 or j > k or (prev3 is not None and pl.total == prev3):
-                continue
-            prev3 = pl.total
-            exs = [{"cls": r.cls if r.cls in ex_only else "", "tier": "中级" if r.cls in ex_only else "初级"} for r in pl.rows if r.action != "升级"]
-            money = sum(PRICE.get(e["tier"], 500) for e in exs)
-            names = "、".join(e["cls"] or "跳过" for e in exs)
-            d = pl.total - base.total
-            opts.append({"kind": "budget", "title": f"只考{'、'.join(ex_only)}（考试 {j} 次：{names}）", "cost": f"{len(exs)} 张手形，约 {money}G",
-                         "gain": d, "pts": sum(gdiff(tot(pl), bt)), "tpts": sum(tot(pl)), "diff": gtxt(gdiff(tot(pl), bt)), "total": pl.total, "money": money,
-                         "rec": "可选" if d >= 0 else "不建议",
-                         "why": ("和现在的路线同分，但拿不到" + "、".join(run_plans.REQUIRED.get(name, [])) + "的精通") if d == 0 else (f"少 {-d} 分" if d < 0 else f"多 {d} 分"), "cur": False})
-    # 11-11 Yizhuo：路线比较除了加权分，也给净值差（加权分差 − 多花的手形金币 ÷ 每分金币）
-    gpp = p.gold_per_pt
-    bm = next((o.get("money") for o in opts if o.get("cur")), None)
-    for o in opts:
-        if o.get("money") is not None and bm is not None:
-            o["dnet"] = round(o["gain"] - (0.0 if not gpp or gpp <= 0 else (o["money"] - bm) / gpp), 1)
-            if o["kind"] == "budget" and not o["cur"]:
-                o["rec"] = "可选" if o["dnet"] > 0 else "不建议"
-                o["why"] = f"加权分 {o['gain']:+d}，金币 {o['money'] - bm:+d}G"
-            elif o["kind"] == "grind":   # 11-11：和其他选项一样按净值给建议（以前是旧的「多 8 分」门槛）
-                o["rec"] = "可选" if o["dnet"] > 0 else "不建议"
-                o["why"] += f"；金币 {o['money'] - bm:+d}G（练技能的回合另算）"
-        if o.get("cur"):
-            o["why"] = "按跳过条件逐级走出来的路线"
+        if d <= 0:
+            continue
+        cf = comparison_fields(p2, best_acts, base_acts, f"解锁{cls}", "当前路线")
+        lv_note = _lv_diff_note(cf)
+        exs = exams_of(p2, best)
+        money, names, risk, _ = ex_cost(exs, skip=(cls,))
+        dnet = round(_plan_net(p2, best) - base_net, 1)
+        tr_short = "、".join(tr)
+        opts.append({
+            "kind": "grind",
+            "title": f"练技能解锁{cls}（考试 {len(exs)} 次：{names}）",
+            "cost": f"需补：{tr_short}；{len(exs)} 张手形约 {money}G{risk}",
+            "gain": d,
+            "pts": sum(gdiff(tot(best), bt)),
+            "diff": gtxt(gdiff(tot(best), bt)),
+            "money": money,
+            "total": best.total,
+            "rec": "可选" if dnet > 0 else "不建议",
+            "why": f"{lv_note}；比当前路线多 {d} 加权分（用 {cls} 升 {ub['used']} 级）；金币 {money - base_money:+d}G，净值 {dnet:+.1f}（练技能回合另算）",
+            "cur": False,
+            "dnet": dnet,
+            **cf,
+        })
+
     return {"base": base.total, "k": k, "opts": opts}
 
 
-out = {}
-for name in ORDER:
-    entry = rng_cache.cached_char_build("make_choices", name, _CACHE_CODE_FILES, lambda n=name: _build_one(n))
-    out[name] = entry
-    print(name, entry["base"], [(o["title"], o["gain"], o["rec"]) for o in entry["opts"]])
-with open(os.path.join(HERE, "choices.json"), "w", encoding="utf-8") as f:
-    json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+if __name__ == "__main__":
+    out = {}
+    for name in ORDER:
+        entry = rng_cache.cached_char_build("make_choices", name, _CACHE_CODE_FILES, lambda n=name: _build_one(n))
+        out[name] = entry
+        print(name, entry["base"], [(o["title"], o["gain"], o["rec"]) for o in entry["opts"]])
+    with open(os.path.join(HERE, "choices.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

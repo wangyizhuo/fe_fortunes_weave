@@ -2,15 +2,15 @@
 
   * 入队：等级、职业、初始能力（不含职业补正）
   * 过去：逐级加点（迪从 Lv1 起逐级反推；其他人从第一条观星记录起，之前只有合计）
-  * 现在：11-05 截图 → 去掉职业补正、▲（兵种精通 / 坐骑 / 装备）→ 裸能力
-  * 未来：到 Lv35 每一步，所有职业（已有 + 可考）各会涨什么、多少分，建议和原因
-  * 考试收益：推荐路线里每次考试，和「不考这次」的最优路线比，到 35 级多/少几点、几分
+  * 现在：当前截图 → 去掉职业补正、▲（兵种精通 / 坐骑 / 装备）→ 裸能力
+  * 未来：到目标级每一步，所有职业（已有 + 可考）各会涨什么、多少分，建议和原因
+  * 考试收益：推荐路线里每次考试，和「不考这次」的最优路线比，到目标级多/少几点、几分
 """
 import json
 import os
 
 from fe_growth import STATS, exam_roll, level_up
-from planner import gains_text, plan_all
+from planner import _TIER, _TIER_RANK, gains_text, plan_all
 from run_plans import (OWNED, EXAM_OPTIONS, REQUIRED, EXAM_CHANCE, CURRENT, data, make_planner,
                        records, ORDER, MAX_EXAMS, TARGET as _TARGETS, BOOST, class_bonus)
 from run_plans import shot as shot_of
@@ -32,12 +32,27 @@ JOIN_NOTE = {"乌尔坦德": "网站的初始能力可能不对（她现在的�
 
 # ▲（截图里黄色上箭头）= 兵种精通技能 / 坐骑属性 / 装备，显示顺序 HP 力 魔 速 技 防 魔防 幸 魅
 
-# 另一个对话里按「推荐等级 + 技能等级」做的成功率预测（不是游戏显示值）
-EXAM_PRED = {("法毕欧", "牧师"): "预测 100%（白魔 C、等级够）", ("伊欧", "剑客"): "预测 100%",
-             ("迪托利希", "恶棍"): "预测 100%", ("米迦艾拉", "猎兵"): "预测 100%",
-             ("奇洛伊卡", "弓箭手"): "预测 100%", ("艾丝梅拉尔达", "重装步兵"): "预测接近 100%（重装术够就 100%）",
-             ("乌尔坦德", "牧师"): "预测约 50～85%（白魔差一段），有风险", ("努蒂奴", "重装步兵"): "预测可能偏低（斧 D+），有风险",
-             ("米迦艾拉", "斗拳手"): "预测约 50～85%，多半能过", ("奇洛伊卡", "重装步兵"): "预测 0～15%（枪斧都是 E），基本过不了"}
+
+def _raw_train_ranks(p, cls):
+    ranks = getattr(p, "exam_train_ranks", None) or {}
+    if cls in ranks:
+        return int(ranks[cls])
+    req = (getattr(p, "exam_req", None) or {}).get(cls)
+    if req and len(req) >= 2:
+        return int(req[1])
+    return 0
+
+
+def _dynamic_exam_pred(p, cls, lv):
+    if not cls:
+        return ""
+    pct = p.exam_pct(cls, lv)
+    tr = (getattr(p, "exam_train", None) or {}).get(cls) or []
+    if pct is None:
+        return "待实测"
+    if not tr:
+        return f"估 {pct}%（技能与等级已达标）"
+    return f"练后估 {pct}%（当前缺 {'、'.join(tr)}）"
 
 
 def vec(d):
@@ -132,7 +147,14 @@ def _build_uncached(name):
                 for c in everyone:
                     s, g = p.score_at(r.step, lv, c, cur_str, have_t)
                     opts.append(dict(cls=c, owned=c in have, g=list(g), s=s))
-                opts.sort(key=lambda o: -o["s"])
+                opts.sort(key=lambda o: (
+                    -o["s"],
+                    -sum(o["g"]),
+                    0 if o["owned"] else 1,
+                    -_TIER_RANK.get(_TIER.get(o["cls"], ""), 0),
+                    _raw_train_ranks(p, o["cls"]),
+                    o["cls"],
+                ))
                 best_owned = max((o for o in opts if o["owned"]), key=lambda o: o["s"])
                 why = []
                 if r.balance_note:
@@ -147,7 +169,9 @@ def _build_uncached(name):
                 better = [o for o in opts if not o["owned"] and o["s"] > r.score]
                 if better:
                     b = better[0]
-                    why.append(f"没考到的{b['cls']}这一级 {b['s']} 分（{gains_text(b['g'])}），比现在多 {b['s'] - r.score} 分，但为它多考一次不划算或来不及")
+                    top_tied = [o["cls"] for o in better if o["s"] == b["s"] and o["g"] == b["g"]]
+                    tied_names = "/".join(top_tied)
+                    why.append(f"没考到的{tied_names}这一级 {b['s']} 分（{gains_text(b['g'])}），比现在多 {b['s'] - r.score} 分，但为它多考一次不划算或来不及")
                 stats = [a + b for a, b in zip(stats, r.gains)]
                 if cur_str is not None:
                     cur_str += r.gains[1]
@@ -163,10 +187,17 @@ def _build_uncached(name):
                 for c in everyone:
                     s, g = p.score_at(r.step, lv_ex, c, cur_str, have_t)
                     lvl_opts.append(dict(cls=c, owned=c in have, g=list(g), s=s))
-                lvl_opts.sort(key=lambda o: -o["s"])
+                lvl_opts.sort(key=lambda o: (
+                    -o["s"],
+                    -sum(o["g"]),
+                    0 if o["owned"] else 1,
+                    -_TIER_RANK.get(_TIER.get(o["cls"], ""), 0),
+                    _raw_train_ranks(p, o["cls"]),
+                    o["cls"],
+                ))
                 chance = (EXAM_CHANCE.get(name) or {}).get(r.cls)
                 fut.append(dict(kind="考试", step=r.step + 1, cls=r.cls if real else "", roll=round(v, 2), s=r.score,
-                                g=list(r.gains), opts=lvl_opts, chance=chance, pred=EXAM_PRED.get((name, r.cls), "")))
+                                g=list(r.gains), opts=lvl_opts, chance=chance, pred=_dynamic_exam_pred(p, r.cls, lv_ex) if real else ""))
     total_g = [0] * 9
     for f in fut:
         if f["kind"] == "升级":

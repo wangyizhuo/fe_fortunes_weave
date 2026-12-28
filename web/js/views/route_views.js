@@ -692,10 +692,12 @@
       const earlyHtml = shortcuts.length
         ? `<details class="early-exam-fold"><summary>⚡ 联动试改：${shortcuts.length} 个未考职业本步更优（最高 ${U.sgn(bestDSc)} 分）</summary><div class="early-exam-body"><div class="hint" style="margin-bottom:6px">把前面最差升级改为考试 + 本步切用该职业，点选后先预览再确认：</div><div class="early-exam-btns">${shortcuts.map(sc => {
             const gainTxt = `${sc.diffText}（${U.sgn(sc.dCnt)}点 · ${U.sgn(sc.dScore)}分）`;
+            const trRk = sc.trainRanks ?? RL.inferTrainRanks(sc.slot);
+            const trBadge = trRk === 0 ? "0训 · " : (sc.curPass ? `0训可过（满100%需练${trRk}段） · ` : `需练${trRk}段 · `);
             const needTr = sc.slot.curPct != null && sc.slot.pct != null && sc.slot.curPct < sc.slot.pct;
             const pctTxt = sc.slot.pct != null ? (needTr ? `估 ${sc.slot.pct}%（不练 ${sc.slot.curPct}%） / ` : `估 ${sc.slot.pct}% / `) : "";
-            const previewDesc = `① Lv${sc.slot.lv}（原 ${sc.slot.score} 分）改为「考试：${sc.cls}」（${pctTxt}判 ${sc.slot.roll}%）；② 本步 Lv${row.frm}→${row.to} 改用「${sc.cls}」（${gainTxt}）。`;
-            return `<button type="button" class="btn ghost" data-early-exam-stage data-early-exam-key="${U.esc(sc.slot.key)}" data-early-exam-cls="${U.esc(sc.cls)}" data-use-key="${U.esc(s.key)}" data-early-desc="${U.esc(previewDesc)}"><span>🎯 改用 <b>${U.esc(sc.cls)}</b>（<b class="ok">${U.esc(sc.diffText)}</b> · ${U.sgn(sc.dScore)}分）← 占 Lv${sc.slot.lv}（${sc.slot.score}分，${pctTxt}判 ${sc.slot.roll}%）</span></button>`;
+            const previewDesc = `① Lv${sc.slot.lv}（原 ${sc.slot.score} 分）改为「考试：${sc.cls}」（${trBadge}${pctTxt}判 ${sc.slot.roll}%）；② 本步 Lv${row.frm}→${row.to} 改用「${sc.cls}」（${gainTxt}）。`;
+            return `<button type="button" class="btn ghost" data-early-exam-stage data-early-exam-key="${U.esc(sc.slot.key)}" data-early-exam-cls="${U.esc(sc.cls)}" data-use-key="${U.esc(s.key)}" data-early-desc="${U.esc(previewDesc)}"><span>🎯 改用 <b>${U.esc(sc.cls)}</b>（<b class="ok">${U.esc(sc.diffText)}</b> · ${U.sgn(sc.dScore)}分 · ${U.esc(trRk === 0 ? "0训" : `练${trRk}段`)}）← 占 Lv${sc.slot.lv}（${sc.slot.score}分，${pctTxt}判 ${sc.slot.roll}%）</span></button>`;
           }).join("")}</div><div class="early-exam-confirm" data-early-confirm-box style="display:none"></div></div></details>`
         : "";
 
@@ -971,12 +973,14 @@
           }
           const hwCoveredUnowned = Boolean(
             bestOtherUnowned && hwTradeoff && hwTradeoff.hasTradeoff &&
-            hwTradeoff.unowned.some(t => t.classes.includes(bestOtherUnowned.need[0]))
+            hwTradeoff.unowned.some(t => bestOtherUnowned.need.some(cn => t.classes.includes(cn)))
           );
           const hwCoveredOwned = Boolean(
             bestOtherOwned && hwTradeoff && hwTradeoff.hasTradeoff &&
-            hwTradeoff.owned.some(t => t.classes.includes(bestOtherOwned.have[0]))
+            hwTradeoff.owned.some(t => bestOtherOwned.have.some(cn => t.classes.includes(cn)))
           );
+          const bestUnownedLbl = bestOtherUnowned ? RL.formatClassGroupLabel(bestOtherUnowned.need, 3) : null;
+          const bestOwnedLbl = bestOtherOwned ? RL.formatClassGroupLabel(bestOtherOwned.have, 3) : null;
           if (hwTradeoff && hwTradeoff.hasTradeoff) {
             const segs = [];
             const tipSegs = [];
@@ -991,13 +995,13 @@
             const hwTip = `当前选项未全包其他职业；权重≥${hwTradeoff.minWeight}（${hwTradeoff.highWeightStats.join("/")}）取舍 — ${tipSegs.join(" ｜ ")}`;
             noteItems.push({ cat: "tradeoff", html: `<span class="mx-hw-tradeoff" data-hw-tradeoff="1" title="${U.esc(hwTip)}">权≥${hwTradeoff.minWeight}取舍：${segs.join(" · ")}</span>` });
           }
-          if (bestOtherUnowned && !hwCoveredUnowned) {
-            noteItems.push({ cat: "tradeoff", html: `<span class="mx-pill up-pill">未考更优：${U.esc(bestOtherUnowned.need[0])} ${U.sgn(bestOtherUnowned.dScore)}分</span>` });
+          if (bestOtherUnowned && bestUnownedLbl && !hwCoveredUnowned) {
+            noteItems.push({ cat: "tradeoff", html: `<span class="mx-pill up-pill" title="同分未考职业：${U.esc(bestUnownedLbl.full)}">未考更优：${U.esc(bestUnownedLbl.short)} ${U.sgn(bestOtherUnowned.dScore)}分</span>` });
           }
           if (altGroups.length <= 1) {
             noteItems.push({ cat: "tradeoff", html: `<span class="hint">全职业同成长</span>` });
-          } else if (bestOtherOwned && !hwCoveredOwned && !(!isMod && s.balanceDetail)) {
-            noteItems.push({ cat: "tradeoff", html: `<span class="hint">已有其他：${U.esc(bestOtherOwned.have[0])}（${U.sgn(bestOtherOwned.dScore)}分）</span>` });
+          } else if (bestOtherOwned && bestOwnedLbl && !hwCoveredOwned && !(!isMod && s.balanceDetail)) {
+            noteItems.push({ cat: "tradeoff", html: `<span class="hint" title="同分已有职业：${U.esc(bestOwnedLbl.full)}">已有其他：${U.esc(bestOwnedLbl.short)}（${U.sgn(bestOtherOwned.dScore)}分）</span>` });
           }
         }
         const mainNote = renderGroupedNote(noteItems) + smTxt;
@@ -1089,8 +1093,9 @@
             // 右侧 c-note 列仅放增量决策信息（左侧 9 列已完整展示绝对加点，不再重复）
             let diffSummary = "";
             if (g.isCurrent) {
-              diffSummary = bestOtherUnowned
-                ? `<span class="mx-pill up-pill">未考最高 ${U.esc(bestOtherUnowned.need[0])} ${U.sgn(bestOtherUnowned.dScore)}分</span>`
+              const curBestUnownedLbl = bestOtherUnowned ? RL.formatClassGroupLabel(bestOtherUnowned.need, 3) : null;
+              diffSummary = (bestOtherUnowned && curBestUnownedLbl)
+                ? `<span class="mx-pill up-pill" title="同分未考职业：${U.esc(curBestUnownedLbl.full)}">未考最高 ${U.esc(curBestUnownedLbl.short)} ${U.sgn(bestOtherUnowned.dScore)}分</span>`
                 : `<span class="hint">已达本步最高</span>`;
             } else if (g.diffVec) {
               const parts = [
@@ -1101,10 +1106,13 @@
               let passTag = "";
               if (isNeed && g.passInfo) {
                 const pi = g.passInfo;
+                const pLbl = pi.label || RL.formatClassGroupLabel(pi.classes || [pi.cls], 3);
+                const trRk = pi.trainRanks ?? RL.inferTrainRanks(pi);
+                const trPrefix = trRk === 0 ? "0训 " : "";
                 const pTxt = pi.curPct != null && pi.pct != null && pi.curPct < pi.pct
                   ? `估 ${pi.pct}%（不练 ${pi.curPct}%）`
                   : (pi.pct != null ? `估 ${pi.pct}%` : "可考");
-                passTag = ` <span class="mx-pill" title="本步直接改考该职业的估计成功率">本步可考 ${U.esc(pi.cls)}${pi.count > 1 ? ` 等${pi.count}职` : ""} · ${pTxt}</span>`;
+                passTag = ` <span class="mx-pill" title="本步直接改考可选：${U.esc(pLbl.full)}">本步可考 ${U.esc(pLbl.short)} · ${trPrefix}${pTxt}</span>`;
               }
               diffSummary = `<div class="mx-alt-info">${diffPart}${passTag}</div>`;
             } else {
@@ -1173,10 +1181,12 @@
           const earlyHtml = shortcuts.length
             ? `<details class="early-exam-fold"><summary>⚡ 想换本步更高的未考职业？（${shortcuts.length} 职更优，最高 ${U.sgn(bestDSc)} 分）</summary><div class="early-exam-body"><div class="hint" style="margin-bottom:6px">将前面最差乱数改为考试 + 本步切至该职升级，点选后先预览两步联动修改再确认。</div><div class="early-exam-btns">${shortcuts.map(sc => {
                 const gainTxt = `${sc.diffText}（${U.sgn(sc.dCnt)}点 · ${U.sgn(sc.dScore)}分）`;
+                const trRk = sc.trainRanks ?? RL.inferTrainRanks(sc.slot);
+                const trBadge = trRk === 0 ? "0训 · " : (sc.curPass ? `0训可过（满100%需练${trRk}段） · ` : `需练${trRk}段 · `);
                 const needTr = sc.slot.curPct != null && sc.slot.pct != null && sc.slot.curPct < sc.slot.pct;
                 const pctTxt = sc.slot.pct != null ? (needTr ? `估 ${sc.slot.pct}%（当前不练 ${sc.slot.curPct}%） / ` : `估 ${sc.slot.pct}% / `) : "";
-                const previewDesc = `① 前置最差乱数 Lv${sc.slot.lv}（原升级 ${sc.slot.score} 分）→ 考试「${sc.cls}」（${pctTxt}判定 ${sc.slot.roll}%）；② 本步 Lv${row.frm}→${row.to} → 用「${sc.cls}」升级（${gainTxt}）。`;
-                return `<button type="button" class="btn ghost" data-early-exam-stage data-early-exam-key="${U.esc(sc.slot.key)}" data-early-exam-cls="${U.esc(sc.cls)}" data-use-key="${U.esc(s.key)}" data-early-desc="${U.esc(previewDesc)}"><span>🎯 改用 <b>${U.esc(sc.cls)}</b>（本步 <b class="ok">${U.esc(sc.diffText)}</b> · ${U.sgn(sc.dScore)}分）← 占 Lv${sc.slot.lv}（${sc.slot.score}分，${pctTxt}判 ${sc.slot.roll}%）</span></button>`;
+                const previewDesc = `① 前置最差乱数 Lv${sc.slot.lv}（原升级 ${sc.slot.score} 分）→ 考试「${sc.cls}」（${trBadge}${pctTxt}判定 ${sc.slot.roll}%）；② 本步 Lv${row.frm}→${row.to} → 用「${sc.cls}」升级（${gainTxt}）。`;
+                return `<button type="button" class="btn ghost" data-early-exam-stage data-early-exam-key="${U.esc(sc.slot.key)}" data-early-exam-cls="${U.esc(sc.cls)}" data-use-key="${U.esc(s.key)}" data-early-desc="${U.esc(previewDesc)}"><span>🎯 改用 <b>${U.esc(sc.cls)}</b>（本步 <b class="ok">${U.esc(sc.diffText)}</b> · ${U.sgn(sc.dScore)}分 · ${U.esc(trRk === 0 ? "0训" : `练${trRk}段`)}）← 占 Lv${sc.slot.lv}（${sc.slot.score}分，${pctTxt}判 ${sc.slot.roll}%）</span></button>`;
               }).join("")}</div><div class="early-exam-confirm" data-early-confirm-box style="display:none"></div></div></details>`
             : "";
 
@@ -2032,7 +2042,8 @@
                 const tip = m.classes.length
                   ? `${m.classes.join(" / ")}：自身 ${gs.personal[i]}% + 职业 ${U.sgn(m.bonus)}% = ${m.val}%${m.atCap ? "（已达本阶段理论上限）" : ""}`
                   : `自身 ${gs.personal[i]}%`;
-                return `<td class="n" title="${U.esc(tip)}"><span class="st-g-val${m.atCap ? " st-g-hit" : ""}">${m.val}%</span>${m.topClass ? `<small class="st-g-cls">${U.esc(m.topClass)}</small>` : ""}</td>`;
+                const clsTxt = m.topClass ? `${m.topClass}${m.classes.length > 1 ? ` 等${m.classes.length}` : ""}` : "";
+                return `<td class="n" title="${U.esc(tip)}"><span class="st-g-val${m.atCap ? " st-g-hit" : ""}">${m.val}%</span>${clsTxt ? `<small class="st-g-cls">${U.esc(clsTxt)}</small>` : ""}</td>`;
               }).join("")}
               <td class="n hint">—</td>
               <td class="n hint">—</td>
@@ -2044,7 +2055,8 @@
                 const tip = m.classes.length
                   ? `${m.classes.join(" / ")}：自身 ${gs.personal[i]}% + 职业 ${U.sgn(m.bonus)}% = ${m.val}%${m.gap > 0 ? `（比已有+已规划高 +${m.gap}%）` : "（已有/已规划已达上限）"}`
                   : `自身 ${gs.personal[i]}%`;
-                return `<td class="n" title="${U.esc(tip)}"><span class="st-g-val${m.gap > 0 ? " st-g-gap" : ""}">${m.val}%</span>${m.topClass ? `<small class="st-g-cls">${U.esc(m.topClass)}</small>` : ""}</td>`;
+                const clsTxt = m.topClass ? `${m.topClass}${m.classes.length > 1 ? ` 等${m.classes.length}` : ""}` : "";
+                return `<td class="n" title="${U.esc(tip)}"><span class="st-g-val${m.gap > 0 ? " st-g-gap" : ""}">${m.val}%</span>${clsTxt ? `<small class="st-g-cls">${U.esc(clsTxt)}</small>` : ""}</td>`;
               }).join("")}
               <td class="n hint">—</td>
               <td class="n hint">—</td>
@@ -2672,7 +2684,7 @@
         const statNotable = rp.statOnlyNotable || [];
         const lowCnt = fa && fa.lowRollSteps ? fa.lowRollSteps.length : 0;
         const statDiscussHtml = statNotable.length
-          ? `<div class="hint">💬 纯数值讨论：${clsList(statNotable.slice(0, 2), "、")}</div>`
+          ? `<div class="hint" title="纯数值候选：${U.esc(statNotable.join("、"))}">💬 纯数值讨论：${statNotable.length <= 3 ? clsList(statNotable, "、") : `${clsList(statNotable.slice(0, 3), "、")} 等${statNotable.length}职`}</div>`
           : `<div class="hint" style="color:var(--good)">✓ 定位与数值一致</div>`;
         const advRecHtml = L.adv
           ? `<div><b>${clsLink(L.adv.exam)}</b>（Lv${L.adv.lv}${L.adv.usedLevels != null ? ` · 用${L.adv.usedLevels}级` : ""}）${p1RoleTop && p1RoleTop !== L.adv.exam ? ` · 第1部主推 ${clsLink(p1RoleTop)}${p1TopLvTxt}` : ""}</div>${statDiscussHtml}`

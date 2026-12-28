@@ -6,7 +6,17 @@
   3. 保底：考进新职业时补到最低能力，补的点不同
 合计 = 1 + 2 + 3 = 走完两条路线的能力差。
 """
-from planner import STATS
+from planner import STATS, _TIER, _TIER_RANK
+
+
+def _raw_train_ranks(p, cls):
+    ranks = getattr(p, "exam_train_ranks", None) or {}
+    if cls in ranks:
+        return int(ranks[cls])
+    req = (getattr(p, "exam_req", None) or {}).get(cls)
+    if req and len(req) >= 2:
+        return int(req[1])
+    return 0
 
 
 def _walk(p, acts):
@@ -70,6 +80,15 @@ def seed_class_groups(p, step, lv, owned=None, cur_str=None):
             grouped[key] = {"g": list(g), "stats": [STATS[i] for i, v in enumerate(g) if v],
                             "pts": sum(g), "w": int(s), "classes": []}
         grouped[key]["classes"].append(cls)
+    for grp in grouped.values():
+        grp["classes"].sort(
+            key=lambda c: (
+                0 if c in owned_set else 1,
+                -_TIER_RANK.get(_TIER.get(c, ""), 0),
+                _raw_train_ranks(p, c),
+                c,
+            )
+        )
     groups = sorted(grouped.values(), key=lambda x: (-x["w"], -x["pts"], x["classes"][0]))
 
     def _pick_best(filter_owned):
@@ -222,12 +241,14 @@ def exam_seed_detail(d, label_a="路线A", label_b="路线B"):
             non_lbl, non_lv = label_b, r["lvB"]
             non_act = "已停止规划" if r["b"] is None else ("跳过" if r["b"] == "跳过" else f"考{r['b']}")
             up_lbl, up_lv, up_cls = label_a, r["lvA"], str(r["a"]).replace("升级", "")
+        bo_cls = "/".join(bo["classes"][:3]) + (f"等{len(bo['classes'])}职" if len(bo["classes"]) > 3 else "") if bo else ""
+        ba_cls = "/".join(ba["classes"][:3]) + (f"等{len(ba['classes'])}职" if len(ba["classes"]) > 3 else "") if ba else ""
         bo_txt = (
-            f"{'/'.join(bo['classes'][:3])}（{bo['pts']} 点 / {bo['w']} 加权分｜{'、'.join(bo['stats']) or '无'}）"
+            f"{bo_cls}（{bo['pts']} 点 / {bo['w']} 加权分｜{'、'.join(bo['stats']) or '无'}）"
             if bo else "—"
         )
         ba_txt = (
-            f"{'/'.join(ba['classes'][:3])}（{ba['pts']} 点 / {ba['w']} 加权分｜{'、'.join(ba['stats']) or '无'}）"
+            f"{ba_cls}（{ba['pts']} 点 / {ba['w']} 加权分｜{'、'.join(ba['stats']) or '无'}）"
             if ba else "—"
         )
         best_note = f"当前已有最佳 {bo_txt}" + (

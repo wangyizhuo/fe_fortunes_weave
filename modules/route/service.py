@@ -48,6 +48,19 @@ def gain_names(g: list[int] | tuple[int, ...]) -> list[str]:
     return [STATS[i] + ("" if v == 1 else f"+{v}") for i, v in enumerate(g) if v]
 
 
+def _raw_train_ranks(p: Any) -> dict[str, int]:
+    """返回角色对各职业的真实技能差距总段数（兼容 P0/P1 训练开启与 P2 训练关闭两种 Planner 状态）。"""
+    out: dict[str, int] = {}
+    req_map = getattr(p, "exam_req", None) or {}
+    for cls, req in req_map.items():
+        if req and len(req) >= 2:
+            out[cls] = int(req[1])
+    ranks_map = getattr(p, "exam_train_ranks", None) or {}
+    for cls, rk in ranks_map.items():
+        out[cls] = int(rk)
+    return out
+
+
 def step_routes(name: str, p: Any, step: int, lv: int, have: list[str], cur_str: int | None = None) -> dict[str, Any]:
     """每一级的四种走法（正常/转职/考试/跳过），Lv32+（R.ADV_EXAM_MIN_LEVEL）自动纳入可考上级职业，使用精确 exam_ok 避免浮点舍入偏差。"""
     roll = round(p.exam_value(step), 2)
@@ -58,6 +71,7 @@ def step_routes(name: str, p: Any, step: int, lv: int, have: list[str], cur_str:
                 exam_pool.append(adv_cls)
     exams = []
     train_map = getattr(p, "exam_train", {}) or {}
+    tr_ranks = _raw_train_ranks(p)
     have_t = tuple(have)
     for cls in exam_pool:
         if cls in have:
@@ -74,10 +88,19 @@ def step_routes(name: str, p: Any, step: int, lv: int, have: list[str], cur_str:
             "pct": pct,
             "curPct": cur_pct,
             "train": tr_list,
+            "trainRanks": int(tr_ranks.get(cls, 0)),
             "pass": None if pct is None else p.exam_ok(step, cls, lv),
             "s": sc,
         })
-    exams.sort(key=lambda e: (e["pass"] is not True, -_TIER_RANK.get(e["tier"], 0), -(e["pct"] or 0)))
+    exams.sort(key=lambda e: (
+        e["pass"] is not True,
+        -_TIER_RANK.get(e["tier"], 0),
+        not (e["curPct"] is not None and e["curPct"] > roll),
+        int(e.get("trainRanks", 0)),
+        -(e["curPct"] if e["curPct"] is not None else -1),
+        -(e["pct"] if e["pct"] is not None else -1),
+        e["cls"],
+    ))
     fut = [max(p.result(j, lv, c)[0] for c in have) for j in range(step + 1, step + 16)]
     return {
         "roll": roll,
@@ -95,8 +118,12 @@ def grouped_options(
     classes: list[str],
     have: list[str],
     w: list[int],
+    train_ranks: dict[str, int] | None = None,
 ) -> list[dict[str, Any]]:
-    """这一步种子下每个职业的加点，加点完全相同的并成一组。"""
+    """这一步种子下每个职业的加点，加点完全相同的并成一组；组内按已有优先、阶级降序、所需训练段数升序排列。"""
+    have_set = set(have)
+    have_idx = {c: i for i, c in enumerate(have)}
+    tr_map = train_ranks or {}
     groups: dict[tuple[int, ...], list[str]] = {}
     for cls in classes:
         try:
@@ -104,16 +131,24 @@ def grouped_options(
         except Exception:
             continue
         groups.setdefault(g, []).append(cls)
-    out = [
-        {
-            "classes": cs,
-            "owned": [c in have for c in cs],
+    out = []
+    for g, cs in groups.items():
+        cs_sorted = sorted(
+            cs,
+            key=lambda c: (
+                0 if c in have_set else 1,
+                -_TIER_RANK.get(_TIER.get(c, ""), 0),
+                have_idx[c] if c in have_set else int(tr_map.get(c, 0)),
+                c,
+            ),
+        )
+        out.append({
+            "classes": cs_sorted,
+            "owned": [c in have_set for c in cs_sorted],
             "gains": gain_names(g),
             "cnt": sum(g),
             "score": score(g, w),
-        }
-        for g, cs in groups.items()
-    ]
+        })
     out.sort(key=lambda o: (-o["score"], -o["cnt"]))
     return out
 
@@ -551,6 +586,7 @@ def _build_owned_char_plan_uncached(
     have = list(R.OWNED[name])
     raw_cur = list(p.raw_stats) if getattr(p, "raw_stats", None) else None
     floors_map = getattr(p, "floors", None) or {}
+    tr_ranks_step = _raw_train_ranks(p)
     lv = p.level
     cur_str_step = p.str_start
     for r in plan.rows:
@@ -561,7 +597,7 @@ def _build_owned_char_plan_uncached(
         have_before_t = tuple(have_before)
         dyn_info = p.dynamic_str_weight_info(r.step, lv, cur_str_step, have_before_t)
         w_step = list(p.weights_at(r.step, lv, cur_str_step, have_before_t))
-        opts = grouped_options(name, p.seed_at(r.step), lv, pool, have, w_step)
+        opts = grouped_options(name, p.seed_at(r.step), lv, pool, have, w_step, train_ranks=tr_ranks_step)
         if exam and r.cls in p_exam_set and r.cls not in have:
             have.append(r.cls)
         pct = p.exam_pct(r.cls, lv) if exam and r.cls in p_exam_set else None
@@ -684,7 +720,7 @@ def _build_owned_char_plan_uncached(
         {
             "step": len(plan.rows) + j + 1,
             "lv": lv + j,
-            "opts": grouped_options(name, p.seed_at(len(plan.rows) + j), lv + j, la_pool, have, w),
+            "opts": grouped_options(name, p.seed_at(len(plan.rows) + j), lv + j, la_pool, have, w, train_ranks=tr_ranks_step),
         }
         for j in range(lookahead_extra)
     ]

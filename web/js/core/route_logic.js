@@ -1659,6 +1659,30 @@
     return out;
   }
 
+  function inferTrainRanks(examObj) {
+    if (!examObj || typeof examObj !== "object") return 0;
+    if (examObj.trainRanks != null && Number.isFinite(Number(examObj.trainRanks))) {
+      return Math.max(0, Number(examObj.trainRanks));
+    }
+    const tr = Array.isArray(examObj.train) ? examObj.train : [];
+    if (!tr.length) return 0;
+    let total = 0;
+    for (const s of tr) {
+      const m = String(s || "").match(/[（(]\s*(\d+)\s*段\s*[）)]/);
+      total += m ? Number(m[1]) : 1;
+    }
+    return total;
+  }
+
+  function _isCurPassExam(examObj, rollVal) {
+    if (!examObj) return false;
+    const rk = inferTrainRanks(examObj);
+    if (examObj.curPct != null && rollVal != null) {
+      return Number(examObj.curPct) > Number(rollVal);
+    }
+    return examObj.pass === true && rk === 0;
+  }
+
   function findEarlyExamSlot(c, w, targetStepKey, cls) {
     if (!w || !Array.isArray(w.rows) || !cls) return null;
     let best = null;
@@ -1669,6 +1693,8 @@
       if (ownedSet.has(cls)) return null;
       const ex = (row.s.routes && row.s.routes.exams || []).find(e => e.cls === cls && e.pass !== false);
       if (!ex) continue;
+      const trainRanks = inferTrainRanks(ex);
+      const curPass = _isCurPassExam(ex, row.s.roll);
       const cand = {
         key: row.s.key,
         lv: row.frm,
@@ -1678,9 +1704,17 @@
         pct: ex.pct ?? null,
         curPct: ex.curPct ?? null,
         train: Array.isArray(ex.train) ? ex.train : [],
+        trainRanks,
+        curPass,
         cls,
       };
-      if (!best || cand.score < best.score || (cand.score === best.score && cand.cnt < best.cnt)) {
+      if (
+        !best ||
+        cand.score < best.score ||
+        (cand.score === best.score && cand.cnt < best.cnt) ||
+        (cand.score === best.score && cand.cnt === best.cnt && Number(cand.curPass) > Number(best.curPass)) ||
+        (cand.score === best.score && cand.cnt === best.cnt && cand.curPass === best.curPass && cand.trainRanks < best.trainRanks)
+      ) {
         best = cand;
       }
     }
@@ -1709,6 +1743,8 @@
           slot,
           dScore,
           dCnt,
+          trainRanks: slot.trainRanks ?? inferTrainRanks(slot),
+          curPass: Boolean(slot.curPass),
           diffText: df.text,
           gains: g.gains || [],
           score: g.score ?? 0,
@@ -1716,7 +1752,14 @@
         });
       }
     }
-    out.sort((a, b) => (b.dScore - a.dScore) || (b.dCnt - a.dCnt) || (a.slot.score - b.slot.score));
+    out.sort((a, b) =>
+      (b.dScore - a.dScore) ||
+      (b.dCnt - a.dCnt) ||
+      (Number(b.curPass) - Number(a.curPass)) ||
+      (a.trainRanks - b.trainRanks) ||
+      (a.slot.score - b.slot.score) ||
+      ((b.slot.curPct ?? -1) - (a.slot.curPct ?? -1))
+    );
     return out;
   }
 
@@ -2151,6 +2194,71 @@
   }
 
   /**
+   * 对未考职业按「阶级降序 → 当前不练即过(curPass) → 本步可过(pass) → 所需训练段数升序 → curPct降序 → pct降序」排序。
+   * 保证同阶级同成长时，0 训必过职业（如骑甲鸵兵）永远排在高训练职业（如斗拳手）之前。
+   */
+  function sortUnownedByReachability(classes, routeExams = [], rollVal = null, classTierMap = null) {
+    const arr = Array.isArray(classes) ? [...classes] : [];
+    if (arr.length <= 1) return arr;
+    const examByCls = new Map();
+    for (const e of (routeExams || [])) {
+      if (e && e.cls && !examByCls.has(e.cls)) examByCls.set(e.cls, e);
+    }
+    return arr
+      .map((name, idx) => {
+        const e = examByCls.get(name) || null;
+        const tierName = (e && e.tier) || (classTierMap && classTierMap[name]) || "";
+        const rank = CLASS_TIER_ORDER[tierName] || 0;
+        const known = e != null ? 1 : 0;
+        const trainRanks = e ? inferTrainRanks(e) : 999;
+        const curPass = e ? (_isCurPassExam(e, rollVal) ? 1 : 0) : 0;
+        const canPass = e && e.pass === true ? 1 : 0;
+        const curPct = e && e.curPct != null ? Number(e.curPct) : -1;
+        const pct = e && e.pct != null ? Number(e.pct) : -1;
+        return { name, idx, rank, known, curPass, canPass, trainRanks, curPct, pct };
+      })
+      .sort((a, b) =>
+        (b.rank - a.rank) ||
+        (b.curPass - a.curPass) ||
+        (b.canPass - a.canPass) ||
+        (b.known - a.known) ||
+        (a.trainRanks - b.trainRanks) ||
+        (b.curPct - a.curPct) ||
+        (b.pct - a.pct) ||
+        (a.idx - b.idx)
+      )
+      .map(x => x.name);
+  }
+
+  /**
+   * 格式化同分职业组标签（杜绝静默 [0] 截断）：
+   *  - ≤ maxShow（默认 3）职：全部并列展示（"A / B / C"）
+   *  - > maxShow 职：展示前 maxShow 职并明确标出总数（"A / B / C 等N职"），full 保留完整列表供 title 悬停
+   */
+  function formatClassGroupLabel(classes, maxShow = 3, sep = " / ") {
+    const list = [];
+    const seen = new Set();
+    for (const raw of (classes || [])) {
+      const s = String(raw || "").trim();
+      if (!s || seen.has(s)) continue;
+      seen.add(s);
+      list.push(s);
+    }
+    const total = list.length;
+    if (!total) return { short: "", full: "", hiddenCount: 0, total: 0 };
+    const full = list.join(sep);
+    if (total <= maxShow) {
+      return { short: full, full, hiddenCount: 0, total };
+    }
+    return {
+      short: `${list.slice(0, maxShow).join(sep)} 等${total}职`,
+      full,
+      hiddenCount: total - maxShow,
+      total,
+    };
+  }
+
+  /**
    * 当本步当前选项的 9 维加点未能「全包」其他所有职业选项时，提取权重 ≥ minWeight（默认 4）的属性取舍：
    *  - 若当前选项对其他所有选项在全部 9 维上均 ≥（全包），返回 dominatesAll=true、空取舍列表；
    *  - 否则，对所有未被当前选项全包的备选职业组，按「已有」与「未考」分组提取权重 ≥ minWeight 的
@@ -2262,9 +2370,9 @@
     const decorate = item => {
       const gainStr = item.gainHigh.map(x => `+${x}`).join("");
       const loseStr = item.loseHigh.length ? ` ${item.loseHigh.map(x => `−${x}`).join("")}` : "";
-      const clsShort = item.classes.length <= 2
+      const clsShort = item.classes.length <= 3
         ? item.classes.join("/")
-        : `${item.classes[0]}/${item.classes[1]}等`;
+        : `${item.classes.slice(0, 3).join("/")}等${item.classes.length}职`;
       return {
         ...item,
         diffText: `${gainStr}${loseStr}`,
@@ -2382,6 +2490,8 @@
 
       const ownedNow = new Set(row.ownedBefore || []);
       const isRecord = s.src === "record";
+      const rollVal = s.roll ?? (s.routes && s.routes.roll != null ? s.routes.roll : null);
+      const routeExams = (s.routes && s.routes.exams) || [];
       const stepOpts = row.effOpts || s.opts;
       const sEff = stepOpts !== s.opts ? { ...s, opts: stepOpts } : s;
       const groups = (stepOpts && stepOpts.length)
@@ -2400,8 +2510,10 @@
           ? []
           : g.classes.filter((x, i) => !isClassOwnedAtStep(x, i, g, ownedNow));
         const have = sortClassesByTier(haveRaw, classTierMap);
-        const need = sortClassesByTier(needRaw, classTierMap);
-        const sortedAll = sortClassesByTier(g.classes, classTierMap);
+        const need = sortUnownedByReachability(needRaw, routeExams, rollVal, classTierMap);
+        const sortedAll = isRecord
+          ? sortClassesByTier(g.classes, classTierMap)
+          : [...have, ...need];
         // s.exam === true 时 s.cls 是尚未考到的考试目标职业，改为升级时不得优先选到未拥有的 s.cls
         const val = (!s.exam && have.includes(s.cls))
           ? s.cls
@@ -2425,7 +2537,7 @@
         };
       });
 
-      // 将「已有职业」与「要先考试职业」拆分为独立行，且各自内部职业已按阶级从高到低排序
+      // 将「已有职业」与「要先考试职业」拆分为独立行，且各自内部职业已按阶级降序+可达性排序
       const ownedRows = [];
       const needRows = [];
       if (!isRecord) {
@@ -2483,33 +2595,56 @@
       );
 
       const oppRaw = isRecord ? null : examSeedOpportunityCost(sEff, row.ownedBefore);
+      const sortOppAll = clsArr => {
+        const ownPart = sortClassesByTier((clsArr || []).filter(cn => ownedNow.has(cn)), classTierMap);
+        const needPart = sortUnownedByReachability((clsArr || []).filter(cn => !ownedNow.has(cn)), routeExams, rollVal, classTierMap);
+        return [...ownPart, ...needPart];
+      };
       const opp = oppRaw ? {
         ...oppRaw,
         best: oppRaw.best ? { ...oppRaw.best, classes: sortClassesByTier(oppRaw.best.classes, classTierMap), vec: U.statVec(oppRaw.best.gains, stats) } : null,
-        allBest: oppRaw.allBest ? { ...oppRaw.allBest, classes: sortClassesByTier(oppRaw.allBest.classes, classTierMap), vec: U.statVec(oppRaw.allBest.gains, stats) } : null,
+        allBest: oppRaw.allBest ? { ...oppRaw.allBest, classes: sortOppAll(oppRaw.allBest.classes), vec: U.statVec(oppRaw.allBest.gains, stats) } : null,
       } : null;
 
       const passExams = passableExamChoices(s, row.ownedBefore)
         .map(e => ({
           ...e,
+          trainRanks: inferTrainRanks(e),
+          curPass: _isCurPassExam(e, rollVal),
           floor: stepFloorLookup(s, e.cls, row.frm),
         }))
         .sort((a, b) => {
           const ra = CLASS_TIER_ORDER[a.tier || (classTierMap && classTierMap[a.cls])] || 0;
           const rb = CLASS_TIER_ORDER[b.tier || (classTierMap && classTierMap[b.cls])] || 0;
-          return (rb - ra) || ((b.pct ?? -1) - (a.pct ?? -1));
+          return (
+            (rb - ra) ||
+            (Number(b.curPass) - Number(a.curPass)) ||
+            (a.trainRanks - b.trainRanks) ||
+            ((b.curPct ?? -1) - (a.curPct ?? -1)) ||
+            ((b.pct ?? -1) - (a.pct ?? -1))
+          );
         });
       const passExamByName = new Map(passExams.map(e => [e.cls, e]));
       for (const nr of needRows) {
         const hit = nr.classes.map(cn => passExamByName.get(cn)).filter(Boolean);
         if (hit.length) {
-          hit.sort((a, b) => ((b.curPct ?? b.pct ?? -1) - (a.curPct ?? a.pct ?? -1)));
+          hit.sort((a, b) =>
+            (Number(b.curPass) - Number(a.curPass)) ||
+            (a.trainRanks - b.trainRanks) ||
+            ((b.curPct ?? b.pct ?? -1) - (a.curPct ?? a.pct ?? -1)) ||
+            ((b.pct ?? -1) - (a.pct ?? -1))
+          );
           const best = hit[0];
+          const hitClasses = hit.map(e => e.cls);
           nr.passInfo = {
             cls: best.cls,
+            classes: hitClasses,
+            label: formatClassGroupLabel(hitClasses, 3),
             pct: best.pct ?? null,
             curPct: best.curPct ?? null,
             train: Array.isArray(best.train) ? best.train : [],
+            trainRanks: best.trainRanks ?? inferTrainRanks(best),
+            curPass: Boolean(best.curPass),
             count: hit.length,
           };
         } else {
@@ -2517,11 +2652,10 @@
         }
       }
 
-      const failTargets = ((s.routes && s.routes.exams) || [])
+      const failTargets = routeExams
         .filter(e => e && e.pass === false && targetSet.has(e.cls) && !ownedNow.has(e.cls))
         .map(e => ({ ...e, floor: stepFloorLookup(s, e.cls, row.frm) }));
 
-      const rollVal = s.roll ?? (s.routes && s.routes.roll != null ? s.routes.roll : null);
       const lowRoll = isLowExamRoll(rollVal);
       const dynStr = row.dynStr || (s.dynStrActive ? {
         weight: s.strWeight ?? (wt[1] ?? 5),
@@ -2805,6 +2939,7 @@
     CLASS_TIER_ORDER, TIER_MIN_LEVEL, LOW_EXAM_ROLL_THRESHOLD, DEFAULT_DYNAMIC_STR_WEIGHT_RULE, STEP_NOTE_CATEGORY_META,
     computeDynamicStrWeight, stepWeightsAt, predictNormalFutureStrGains, rescoreOptsForStrWeight,
     isLowExamRoll, summarizeLowExamRolls, sortClassesByTier,
+    inferTrainRanks, sortUnownedByReachability, formatClassGroupLabel,
     parseFloorVec, analyzeStepHighWeightTradeoffs, buildStepMatrixData, computeCharGrowthSummary, groupStepNoteSegments,
   };
 });
