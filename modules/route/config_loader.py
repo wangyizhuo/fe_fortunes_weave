@@ -67,6 +67,8 @@ class RouteConfig:
     skills: list[str]
     ranks: list[str]
     adv_classes: dict[str, list[str]]
+    adv_role_plan: dict[str, dict[str, Any]]
+    p2_allowed_adv: dict[str, list[str]]
 
 
 def _make_mount_fn(thresholds: list[dict[str, int]]) -> Callable[[int], int]:
@@ -96,11 +98,59 @@ def load_route_config(path: str | Path = DEFAULT_ROUTE_CONFIG) -> RouteConfig:
     magic = list(cls_cfg["magic"])
     all_classes = physical + magic
 
+    p2_set = set(raw["tiers"]["P2"])
+    p2_w5_rule = dict(
+        raw.get(
+            "p2Weight5Rule",
+            {
+                "enabled": True,
+                "minWeight": 5,
+                "skipZeroW5Cap": 6,
+                "waiveExamGoldOnW5Gain": True,
+                "allowExtraTraining": False,
+                "notifyTrainedW5Options": True,
+                "advMustBePrimary": True,
+            },
+        )
+    )
+    adv_role_plan = {k: dict(v) for k, v in (raw.get("advRolePlan") or {}).items()}
+    req_adv_map = {k: list(v) for k, v in raw.get("requiredAdv", {}).items()}
+
+    # 读取职业阶级映射以区分 Tier-3 上级与 Tier-4 最上级（不硬编码名单）
+    tier_by_cls: dict[str, str] = {}
+    fw_cls_path = ROOT / "levelup" / "rng" / "fw_classes.json"
+    if fw_cls_path.is_file():
+        for cl in json.loads(fw_cls_path.read_text(encoding="utf-8")):
+            if cl.get("name"):
+                tier_by_cls[cl["name"]] = str(cl.get("tier") or "")
+
+    # P2 铁律（2026-12-28 Yizhuo）：P2 角色高级职业（上级/最上级）严格仅限本命（primaryPart1 + laterIdeal + requiredAdv），
+    # 严禁为了纯数值成长优化去转非本命高级职业。
+    p2_allowed_adv: dict[str, list[str]] = {}
+    if p2_w5_rule.get("advMustBePrimary", True):
+        for n in p2_set:
+            rp = adv_role_plan.get(n) or {}
+            allowed = list(
+                dict.fromkeys(
+                    list(rp.get("primaryPart1") or [])
+                    + list(rp.get("laterIdeal") or [])
+                    + list(req_adv_map.get(n) or [])
+                )
+            )
+            if allowed:
+                p2_allowed_adv[n] = allowed
+
     adv_classes: dict[str, list[str]] = {}
     for n, grp in cls_cfg.get("advGroup", {}).items():
-        base = list(cls_cfg.get(grp, []))
-        extra = list(cls_cfg.get("advExtra", {}).get(n, []))
-        adv_classes[n] = base + extra
+        if n in p2_allowed_adv:
+            adv_classes[n] = [
+                c for c in p2_allowed_adv[n]
+                if not tier_by_cls or tier_by_cls.get(c) == "上级"
+            ]
+        else:
+            base = list(cls_cfg.get(grp, []))
+            extra = list(cls_cfg.get("advExtra", {}).get(n, []))
+            adv_classes[n] = list(dict.fromkeys(base + extra))
 
     mount = {
         n: (m["id"], _make_mount_fn(m["levelThresholds"]))
@@ -133,19 +183,7 @@ def load_route_config(path: str | Path = DEFAULT_ROUTE_CONFIG) -> RouteConfig:
         magic_min_weight=raw["magicMinWeight"],
         min_exam_gain=float(raw["minExamGain"]),
         p2_skip_below=int(raw["p2SkipBelow"]),
-        p2_weight5_rule=dict(
-            raw.get(
-                "p2Weight5Rule",
-                {
-                    "enabled": True,
-                    "minWeight": 5,
-                    "skipZeroW5Cap": 6,
-                    "waiveExamGoldOnW5Gain": True,
-                    "allowExtraTraining": False,
-                    "notifyTrainedW5Options": True,
-                },
-            )
-        ),
+        p2_weight5_rule=p2_w5_rule,
         dynamic_str_weight_rule=dict(
             raw.get(
                 "dynamicStrWeightRule",
@@ -174,7 +212,7 @@ def load_route_config(path: str | Path = DEFAULT_ROUTE_CONFIG) -> RouteConfig:
         ),
         order=list(raw["order"]),
         p0=set(raw["tiers"]["P0"]),
-        p2=set(raw["tiers"]["P2"]),
+        p2=p2_set,
         permit_gold=dict(raw["permitGold"]),
         exam_pass_inventory={k: int(v) for k, v in raw.get("examPassInventory", {}).items()},
         gold_per_pt=dict(raw["goldPerPt"]),
@@ -189,7 +227,7 @@ def load_route_config(path: str | Path = DEFAULT_ROUTE_CONFIG) -> RouteConfig:
         owned=owned,
         exclude={k: list(v) for k, v in raw.get("exclude", {}).items()},
         required={k: list(v) for k, v in raw.get("required", {}).items()},
-        required_adv={k: list(v) for k, v in raw.get("requiredAdv", {}).items()},
+        required_adv=req_adv_map,
         skip_take={k: list(v) for k, v in raw.get("skipTake", {}).items()},
         prefer={k: dict(v) for k, v in raw.get("prefer", {}).items()},
         confident={k: list(v) for k, v in raw.get("confident", {}).items()},
@@ -209,4 +247,6 @@ def load_route_config(path: str | Path = DEFAULT_ROUTE_CONFIG) -> RouteConfig:
         skills=list(raw["skills"]),
         ranks=list(raw["ranks"]),
         adv_classes=adv_classes,
+        adv_role_plan=adv_role_plan,
+        p2_allowed_adv=p2_allowed_adv,
     )

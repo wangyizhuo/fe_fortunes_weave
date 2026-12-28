@@ -257,6 +257,7 @@ class Planner:
         self.lock_str_weight = False
         self.adv_early_timing_rule = dict(DEFAULT_ADV_EARLY_TIMING_RULE)
         self.p2_weight5_rule = None
+        self.p2_allowed_adv = None
 
     @property
     def keep_classes(self):
@@ -344,8 +345,12 @@ class Planner:
 
     def exam_ok(self, step, cls, level=None):
         lv_check = self.level if level is None else level
+        tier_rank = _TIER_RANK.get(_TIER.get(cls, ""), 0)
+        p2_adv = getattr(self, "p2_allowed_adv", None)
+        if p2_adv is not None and tier_rank >= 3 and cls not in p2_adv:
+            return False
         adv_min = getattr(self, "adv_exam_min_level", 32)
-        if adv_min and _TIER_RANK.get(_TIER.get(cls, ""), 0) >= 3 and lv_check < adv_min:
+        if adv_min and tier_rank >= 3 and lv_check < adv_min:
             return False
         pct = self.exam_pct(cls, lv_check)
         roll = self._exam_roll_at(step)
@@ -1224,8 +1229,11 @@ class Planner:
                     if w5_c > max_prev_w5:
                         w5_unlocked.add(c)
                 done += 1
+        p2_adv = getattr(self, "p2_allowed_adv", None)
         waived = 0
         for cls in w5_unlocked:
+            if p2_adv is not None and _TIER_RANK.get(_TIER.get(cls, ""), 0) >= 3 and cls not in p2_adv:
+                continue
             rk = int(tr_map.get(cls, 0))
             if allow_tr or rk == 0:
                 waived += int(pg.get(_TIER.get(cls, "中级"), 500))

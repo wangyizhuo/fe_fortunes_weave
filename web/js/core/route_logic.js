@@ -3049,6 +3049,44 @@
   const _SKILL_RANK_IDX = new Map(SKILL_RANK_ORDER.map((r, i) => [r, i]));
 
   /**
+   * 拟合游戏内转职考试成功率（%），与 levelup/rng/planner.py#exam_rate 完全等价（纯函数，零 DOM）。
+   * lvDiff = 考试等级 - 推荐等级（超过推荐等级不加分），skillGap = 缺少的技能总段数。
+   */
+  function estimateExamRate(lvDiff, skillGap) {
+    const g = Math.max(0, Number(skillGap) || 0);
+    const d = Math.min(0, Number(lvDiff) || 0);
+    if (g <= 0 && d >= 0) return 100;
+    const x = (6 + d) * (1 - g / 6);
+    if (x <= 0) return 0;
+    return Math.min(100, Math.floor(2 * x * x + 0.5));
+  }
+
+  /**
+   * 计算在给定等级差、总技能缺口与考试乱数下，至少需训练几段才可让预估成功率严格大于乱数。
+   * 返回 0 表示当前技能不练即可过；返回 null 表示即便练满全部技能段数仍受等级差限制过不了。
+   */
+  function minRanksToBeatRoll(lvDiff, totalSkillGap, roll) {
+    const g = Math.max(0, Number(totalSkillGap) || 0);
+    if (roll == null || !Number.isFinite(Number(roll))) return null;
+    const r = Number(roll);
+    for (let k = 0; k <= g; k++) {
+      if (estimateExamRate(lvDiff, g - k) > r) return k;
+    }
+    return null;
+  }
+
+  function _inferExamLvDiff(origGap, origCurPct) {
+    if (origCurPct == null || !Number.isFinite(Number(origCurPct))) return 0;
+    const pct = Number(origCurPct);
+    const g = Math.max(0, Number(origGap) || 0);
+    if (estimateExamRate(0, g) === pct) return 0;
+    for (let d = -1; d >= -5; d--) {
+      if (estimateExamRate(d, g) === pct) return d;
+    }
+    return 0;
+  }
+
+  /**
    * 解析「箭术 D+→C（1 段）」「黑魔术 E+→D（1 段）（任选一项）」类技能需求字符串（纯函数，零 DOM）。
    * 若传入 currentSkills（含玩家本地最新技能登记），自动用最新等级重算 curRank 与剩余 gapRanks。
    */
@@ -3072,24 +3110,33 @@
       const gm = raw.match(/[（(]\s*(\d+)\s*段\s*[）)]/);
       gapRanks = gm ? Math.max(0, Number(gm[1])) : 0;
     }
-    return { skill, curRank, targetRank, gapRanks, optionalAny };
+    let origGapRanks = gapRanks;
+    if (_SKILL_RANK_IDX.has(parsedCur) && _SKILL_RANK_IDX.has(targetRank)) {
+      origGapRanks = Math.max(0, _SKILL_RANK_IDX.get(targetRank) - _SKILL_RANK_IDX.get(parsedCur));
+    }
+    return { skill, curRank, targetRank, gapRanks, origGapRanks, optionalAny };
   }
 
   const SKILL_TRAIN_CAT_META = {
     main_exam: { order: 0, label: "主路线必练", badge: "🎯 主路线必练" },
-    adv_primary: { order: 1, label: "第1部本命上级", badge: "⭐ 第1部本命" },
-    adv_later: { order: 2, label: "他线/救世篇远期", badge: "🔒 他线/救世篇" },
-    p2_w5_opt: { order: 3, label: "P2权5可选告知", badge: "💡 P2权5可选" },
+    exam_gap_notice: { order: 1, label: "非100%非本命考试告知", badge: "📢 非100%考试告知" },
+    adv_primary: { order: 2, label: "第1部本命上级", badge: "⭐ 第1部本命" },
+    adv_later: { order: 3, label: "他线/救世篇远期", badge: "🔒 他线/救世篇" },
+    p2_w5_opt: { order: 4, label: "P2权5可选告知", badge: "💡 P2权5可选" },
   };
 
   /**
-   * 汇总全员未来所有技能训练需求（主路线考试必练 + Lv32+ 第1部本命上级 + 他线远期本命 + P2 权5 需训练告知），
-   * 自动结合玩家本地技能进度与已完成步实时消解已达标项，同角色同技能同目标等级自动合并去重（纯函数，零 DOM）。
+   * 汇总全员未来所有技能训练需求与「要考试职业 · 非 100% 非本命技能缺口告知」：
+   * - 主路线考试若当前技能已可过（roll < curPct）且为非本命职业 → 归入 examGapNotices 告知（含预计转职等级、乱数、当前通过率%），绝不误标为主路线必练；
+   * - 仅当当前技能过不了（roll >= curPct）才计入主路线必练（main_exam）；
+   * - 同时汇总 Lv32+ 第1部本命上级（adv_primary）、他线/救世篇远期本命（adv_later，含乱数/当前估%/最低需练段数）与 P2 权5 可选告知（p2_w5_opt）；
+   * - 自动结合玩家本地技能进度与已完成步实时消解已达标项（纯函数，零 DOM）。
    */
   function summarizeSkillTrainingPlan(chars, prog, infoMap, options = {}) {
     const ordered = sortCharsByTier(chars || []);
     const doWalk = typeof options.walkFn === "function" ? options.walkFn : (c => walk(c, prog, infoMap));
     const allItems = [];
+    const examGapNotices = [];
     const zeroTrainChars = [];
     const byChar = new Map();
 
@@ -3106,6 +3153,16 @@
       const doneKeys = new Set(((w && w.rows) || []).filter(r => r && r.done && r.s).map(r => r.s.key));
       const ownedNow = new Set((ci && Array.isArray(ci.owned)) ? ci.owned : (c.owned || []));
       const charMap = new Map();
+
+      const fa = (c.l45 && c.l45.futureAdv) || null;
+      const rolePlan = (fa && fa.rolePlan) || {};
+      const primaryClassSet = new Set([
+        ...(Array.isArray(rolePlan.primaryPart1) ? rolePlan.primaryPart1 : []),
+        ...(Array.isArray(rolePlan.laterIdeal) ? rolePlan.laterIdeal : []),
+      ]);
+      const candClassSet = new Set(
+        ((fa && Array.isArray(fa.candidates)) ? fa.candidates : []).map(cd => cd && cd.cls).filter(Boolean)
+      );
 
       const upsert = (category, parsed, payload) => {
         if (!parsed || parsed.gapRanks <= 0) return null;
@@ -3131,9 +3188,15 @@
             optionalAny: Boolean(parsed.optionalAny),
             targetLv: payload.targetLv ?? null,
             levelsLeft: (payload.targetLv != null && curLv != null) ? Math.max(0, payload.targetLv - curLv) : null,
+            examRoll: payload.examRoll ?? null,
+            curPct: payload.curPct ?? null,
+            fullPct: payload.fullPct ?? null,
+            minRanksToPass: payload.minRanksToPass ?? null,
+            passWithoutTrain: Boolean(payload.passWithoutTrain),
             targetClasses: [],
             primaryMatched: false,
             detailParts: [],
+            detailGroups: [],
             extraNotes: [],
             reason: "",
           };
@@ -3143,11 +3206,23 @@
             rec.targetLv = payload.targetLv;
             rec.levelsLeft = curLv != null ? Math.max(0, rec.targetLv - curLv) : null;
           }
+          if (rec.examRoll == null && payload.examRoll != null) rec.examRoll = payload.examRoll;
+          if (rec.curPct == null && payload.curPct != null) rec.curPct = payload.curPct;
+          if (rec.fullPct == null && payload.fullPct != null) rec.fullPct = payload.fullPct;
+          if (rec.minRanksToPass == null && payload.minRanksToPass != null) rec.minRanksToPass = payload.minRanksToPass;
           if (!parsed.optionalAny) rec.optionalAny = false;
         }
         addUnique(rec.targetClasses, payload.cls);
         if (payload.isPrimary) rec.primaryMatched = true;
-        addUnique(rec.detailParts, payload.detail);
+        if (payload.detail) {
+          addUnique(rec.detailParts, payload.detail);
+          let dg = rec.detailGroups.find(x => x.detail === payload.detail);
+          if (!dg) {
+            dg = { detail: payload.detail, classes: [] };
+            rec.detailGroups.push(dg);
+          }
+          addUnique(dg.classes, payload.cls);
+        }
         return rec;
       };
 
@@ -3162,22 +3237,113 @@
         return null;
       };
 
-      // 1) 主路线必练（优先从未完成推演步读取，兼顾仅提供 trainPlan 的数据）
+      // 1) 主路线要考试职业：拆分「主路线必练（当前技能过不了）」与「非 100% 非本命考试告知（0 训已可过）」
       const seenMainKeys = new Set();
       for (const row of (w && w.rows) || []) {
         if (!row || row.done || !row.s || !row.r || !row.r.exam) continue;
         const s = row.s;
         const cls = row.r.examCls != null ? row.r.examCls : examName(s);
         if (!cls || ownedNow.has(cls)) continue;
-        if (!Array.isArray(s.train) || !s.train.length || s.trainOk === false) continue;
+        const isDefaultCls = cls === s.cls;
+        const altExam = !isDefaultCls && Array.isArray(s.exams)
+          ? s.exams.find(e => e && e.cls === cls)
+          : null;
+        const rawTrain = isDefaultCls ? s.train : (altExam && altExam.train);
+        const rawCurPct = isDefaultCls ? s.curPct : (altExam && altExam.curPct);
+        const rawPct = isDefaultCls ? s.pct : (altExam && altExam.pct);
+        const rawTrainOk = isDefaultCls ? s.trainOk : (altExam ? altExam.trainOk : true);
+        if (!Array.isArray(rawTrain) || !rawTrain.length) continue;
+
+        const allParsed = rawTrain.map(tr => parseTrainNeedItem(tr, curSkills)).filter(Boolean);
+        const parsedNeeds = allParsed.filter(p => p.gapRanks > 0);
+        if (!parsedNeeds.length) continue;
+
         seenMainKeys.add(s.key);
-        const tgtLv = s.trainLv != null ? s.trainLv : (row.frm ?? null);
-        const pctTxt = (s.curPct != null && s.pct != null)
-          ? `当前 ${s.curPct}%→练后 ${s.pct}%${s.roll != null ? `，判 ${s.roll}%` : ""}`
-          : (s.roll != null ? `判 ${s.roll}%` : "");
-        for (const tr of s.train) {
-          const parsed = parseTrainNeedItem(tr, curSkills);
-          upsert("main_exam", parsed, { cls, targetLv: tgtLv, isPrimary: true, detail: pctTxt });
+        const tgtLv = row.frm != null ? row.frm : (s.trainLv ?? null);
+        const examRoll = s.roll != null ? Number(s.roll) : null;
+        const origTotalGap = allParsed.reduce((acc, p) => acc + (p.origGapRanks || 0), 0);
+        const liveTotalGap = parsedNeeds.reduce((acc, p) => acc + p.gapRanks, 0);
+        const lvDiff = _inferExamLvDiff(origTotalGap, rawCurPct);
+        const liveCurPct = (rawCurPct != null && liveTotalGap === origTotalGap)
+          ? Number(rawCurPct)
+          : estimateExamRate(lvDiff, liveTotalGap);
+        const fullPct = (rawPct != null && rawTrainOk !== false && Number(rawPct) >= liveCurPct)
+          ? Number(rawPct)
+          : estimateExamRate(lvDiff, 0);
+        const isAlreadyPassable = examRoll != null && liveCurPct != null && examRoll < liveCurPct;
+        const isPrimary = primaryClassSet.has(cls);
+        const minRk = minRanksToBeatRoll(lvDiff, liveTotalGap, examRoll);
+
+        if (isAlreadyPassable) {
+          // 非 100% 技能缺口但当前已可过：若为非本命（或未纳入 plan45 本命列表）→ 专门做成「告知」，绝不列入主路线必练
+          if (liveCurPct < 100 && (!isPrimary || !candClassSet.has(cls))) {
+            const marginPct = Math.round((liveCurPct - examRoll) * 100) / 100;
+            const isTightMargin = marginPct > 0 && marginPct < 8;
+            const nextRankPct = liveTotalGap > 1 ? estimateExamRate(lvDiff, liveTotalGap - 1) : fullPct;
+            const skillSummary = parsedNeeds.map(p => `${p.skill} ${p.curRank || "?"}→${p.targetRank}（差${p.gapRanks}段）`).join("、");
+            const trainTip = liveTotalGap > 1
+              ? `练1段→${nextRankPct}% / 练满${liveTotalGap}段→${fullPct}%`
+              : `练满1段→${fullPct}%`;
+            const passTag = isTightMargin
+              ? `0训可过（余量 +${marginPct}% 偏险，建议游戏内实测；${trainTip}）`
+              : `0训可过（余量 +${marginPct}%，无需必练；${trainTip}）`;
+            examGapNotices.push({
+              name: c.name,
+              slug: sl,
+              tier: c.tier || "P1",
+              strengthTier: c.strengthTier || "",
+              curLv,
+              curClass,
+              category: "exam_gap_notice",
+              categoryLabel: SKILL_TRAIN_CAT_META.exam_gap_notice.label,
+              categoryBadge: SKILL_TRAIN_CAT_META.exam_gap_notice.badge,
+              stepKey: s.key,
+              cls,
+              targetLv: tgtLv,
+              levelsLeft: (tgtLv != null && curLv != null) ? Math.max(0, tgtLv - curLv) : null,
+              examRoll,
+              curPct: liveCurPct,
+              fullPct,
+              marginPct,
+              isTightMargin,
+              passWithoutTrain: true,
+              isNonPrimary: !isPrimary,
+              skillGaps: parsedNeeds.map(p => ({
+                skill: p.skill,
+                curRank: p.curRank,
+                targetRank: p.targetRank,
+                gapRanks: p.gapRanks,
+                optionalAny: p.optionalAny,
+              })),
+              totalGapRanks: liveTotalGap,
+              nextRankPct,
+              summary: `预计 Lv${tgtLv ?? "?"} 转 ${cls}，乱数 ${examRoll}%，当前 ${liveCurPct}%（${skillSummary}），${passTag}`,
+              passTip: passTag,
+            });
+          }
+          continue;
+        }
+
+        // 当前技能过不了（roll >= curPct）且允许训练（或玩家手动切到了需训练考试）→ 主路线必练
+        if (rawTrainOk === false && isDefaultCls) continue;
+        const minHint = (minRk != null && minRk >= 1 && minRk < liveTotalGap)
+          ? `；最低练 ${minRk} 段→${estimateExamRate(lvDiff, liveTotalGap - minRk)}% 可过`
+          : "";
+        const pctTxt = (liveCurPct != null && fullPct != null)
+          ? `判 ${examRoll != null ? `${examRoll}%` : "?"}，当前 ${liveCurPct}%→练满 ${fullPct}%${minHint}`
+          : (examRoll != null ? `判 ${examRoll}%` : "");
+        for (const parsed of parsedNeeds) {
+          upsert("main_exam", parsed, {
+            cls,
+            targetLv: tgtLv,
+            isPrimary: true,
+            examRoll,
+            curPct: liveCurPct,
+            fullPct,
+            minRanksToPass: minRk,
+            passWithoutTrain: false,
+            detail: pctTxt,
+          });
         }
       }
       for (const tp of c.trainPlan || []) {
@@ -3190,7 +3356,6 @@
       }
 
       // 2) Lv32+ 上级本命（第1部 role_primary 与 他线/救世篇 later_role）
-      const fa = (c.l45 && c.l45.futureAdv) || null;
       const topCls = fa ? (fa.part1RoleTopCls || "") : "";
       const cands = (fa && Array.isArray(fa.candidates)) ? fa.candidates : [];
       const readyPrimaryClasses = [];
@@ -3204,7 +3369,26 @@
           continue;
         }
         const cat = cand.roleFit === "role_primary" ? "adv_primary" : "adv_later";
-        const tgtLv = (cand.bestExam && cand.bestExam.examLv != null) ? cand.bestExam.examLv : 35;
+        const exRef = (cand.bestExam && cand.bestExam.examLv != null) ? cand.bestExam : (cand.earlyExam || {});
+        const tgtLv = exRef.examLv != null ? Number(exRef.examLv) : 35;
+        const examRoll = exRef.examRoll != null ? Number(exRef.examRoll) : null;
+        const lvDiff = Math.min(0, tgtLv - 35);
+        const candTotalGap = parsedNeeds.reduce((acc, p) => acc + p.gapRanks, 0);
+        const curPct = estimateExamRate(lvDiff, candTotalGap);
+        const fullPct = estimateExamRate(lvDiff, 0);
+        const minRk = minRanksToBeatRoll(lvDiff, candTotalGap, examRoll);
+        const passWithoutTrain = minRk === 0;
+        let examDetail = "";
+        if (examRoll != null) {
+          if (passWithoutTrain) {
+            examDetail = `Lv${tgtLv} 判 ${examRoll}% · 当前估 ${curPct}%（0训可偷考，练满→${fullPct}%）`;
+          } else if (minRk != null && minRk >= 1 && minRk < candTotalGap) {
+            const minPct = estimateExamRate(lvDiff, candTotalGap - minRk);
+            examDetail = `Lv${tgtLv} 判 ${examRoll}% · 当前估 ${curPct}%（最低练 ${minRk} 段→${minPct}% 可过，练满→${fullPct}%）`;
+          } else {
+            examDetail = `Lv${tgtLv} 判 ${examRoll}% · 当前估 ${curPct}%→练满 ${fullPct}%`;
+          }
+        }
         const isTop = Boolean(topCls && cand.cls === topCls);
         for (const parsed of parsedNeeds) {
           if (cat === "adv_later") {
@@ -3218,7 +3402,12 @@
             cls: cand.cls,
             targetLv: tgtLv,
             isPrimary: isTop,
-            detail: cand.availLabel && !String(cand.availLabel).includes("须他线") ? "" : "",
+            examRoll,
+            curPct,
+            fullPct,
+            minRanksToPass: minRk,
+            passWithoutTrain,
+            detail: examDetail,
           });
         }
       }
@@ -3255,20 +3444,32 @@
         }
       }
 
-      // 4) 生成清晰简练的原因文案
+      // 4) 生成清晰简练的原因文案（若同技能合并多个职业且通过率不同，按职业分组前缀标明，绝不混淆）
       const charItems = [...charMap.values()].map(rec => {
         const clsTxt = rec.targetClasses.join(" / ");
         const optTxt = rec.optionalAny ? "（多武器任选一项）" : "";
+        const dgs = Array.isArray(rec.detailGroups) ? rec.detailGroups : [];
+        let detailSummary = "";
+        if (dgs.length === 1) {
+          detailSummary = dgs[0].detail;
+        } else if (dgs.length > 1) {
+          detailSummary = dgs.map(g => `${g.classes.join("/")}：${g.detail}`).join("；");
+        } else if (rec.detailParts.length) {
+          detailSummary = rec.detailParts.join("；");
+        }
+        rec.detailSummary = detailSummary;
         let baseReason = "";
         if (rec.category === "main_exam") {
           const lvTxt = rec.targetLv != null ? `Lv${rec.targetLv} ` : "";
-          const det = rec.detailParts.length ? `（${rec.detailParts.join("；")}）` : "";
+          const det = detailSummary ? `（${detailSummary}）` : "";
           baseReason = `主路线 ${lvTxt}考 ${clsTxt}${det}`;
         } else if (rec.category === "adv_primary") {
           const roleTag = rec.primaryMatched ? "第1部首选本命" : "第1部备选本命";
-          baseReason = `${roleTag} ${clsTxt}${optTxt}`;
+          const det = detailSummary ? `（${detailSummary}）` : "";
+          baseReason = `${roleTag} ${clsTxt}${optTxt}${det}`;
         } else if (rec.category === "adv_later") {
-          baseReason = `他线/救世篇远期本命 ${clsTxt}${optTxt}`;
+          const det = detailSummary ? `（${detailSummary}）` : "";
+          baseReason = `他线/救世篇远期本命 ${clsTxt}${optTxt}${det}`;
         } else {
           const det = rec.detailParts.length ? rec.detailParts.join("、") : clsTxt;
           baseReason = `P2 权5 可选告知（不自动练）：${det}${optTxt}`;
@@ -3315,16 +3516,28 @@
       return String(a.skill).localeCompare(String(b.skill), "zh-CN");
     });
 
+    // 非 100% 非本命考试告知排序：距转职剩余等级升序（当级最先） → 险过优先 → P 档位 → 角色名
+    examGapNotices.sort((a, b) => {
+      const la = a.levelsLeft != null ? a.levelsLeft : 999;
+      const lb = b.levelsLeft != null ? b.levelsLeft : 999;
+      if (la !== lb) return la - lb;
+      if (a.isTightMargin !== b.isTightMargin) return a.isTightMargin ? -1 : 1;
+      const tp = tierOrderOf(a.tier) - tierOrderOf(b.tier);
+      if (tp !== 0) return tp;
+      return String(a.name).localeCompare(String(b.name), "zh-CN");
+    });
+
     const counts = {
       total: allItems.length,
       mainExam: allItems.filter(x => x.category === "main_exam").length,
+      examGapNotice: examGapNotices.length,
       advPrimary: allItems.filter(x => x.category === "adv_primary").length,
       advLater: allItems.filter(x => x.category === "adv_later").length,
       p2W5Opt: allItems.filter(x => x.category === "p2_w5_opt").length,
       totalRanks: allItems.reduce((acc, x) => acc + (x.gapRanks || 0), 0),
     };
 
-    return { items: allItems, counts, zeroTrainChars, byChar };
+    return { items: allItems, examGapNotices, counts, zeroTrainChars, byChar };
   }
 
   return {
@@ -3336,7 +3549,7 @@
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses, charSnapshotSig, sanitizeStaleProg,
     CLASS_TIER_ORDER, TIER_MIN_LEVEL, LOW_EXAM_ROLL_THRESHOLD, DEFAULT_DYNAMIC_STR_WEIGHT_RULE, STEP_NOTE_CATEGORY_META,
-    SKILL_RANK_ORDER, SKILL_TRAIN_CAT_META, parseTrainNeedItem, summarizeSkillTrainingPlan,
+    SKILL_RANK_ORDER, SKILL_TRAIN_CAT_META, estimateExamRate, minRanksToBeatRoll, parseTrainNeedItem, summarizeSkillTrainingPlan,
     computeDynamicStrWeight, stepWeightsAt, predictNormalFutureStrGains, rescoreOptsForStrWeight,
     isLowExamRoll, summarizeLowExamRolls, sortClassesByTier,
     inferTrainRanks, sortUnownedByReachability, formatClassGroupLabel,

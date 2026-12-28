@@ -186,13 +186,19 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
     cur_cls_obj = R._CLASSES.get(cur_cls) or {}
     cur_base = [(cur_cls_obj.get("baseStats") or {}).get(k, 0) for k in _STAT_KEYS]
 
+    p2_allowed_adv = R.p2_allowed_adv_classes(name)
+    p2_allowed_set = set(p2_allowed_adv) if p2_allowed_adv is not None else None
     adv_classes = [
         c for c in R._RAW_CLASSES
-        if c.get("tier") == "上级" and (c.get("limit") != "女性" or sex == "女")
+        if c.get("tier") == "上级"
+        and (c.get("limit") != "女性" or sex == "女")
+        and (p2_allowed_set is None or c.get("name") in p2_allowed_set)
     ]
     super_classes = [
         c for c in R._RAW_CLASSES
-        if c.get("tier") == "最上级" and (c.get("limit") != "女性" or sex == "女")
+        if c.get("tier") == "最上级"
+        and (c.get("limit") != "女性" or sex == "女")
+        and (p2_allowed_set is None or c.get("name") in p2_allowed_set)
     ]
     all_adv_names = [c["name"] for c in adv_classes]
     all_pool_names = list(dict.fromkeys(owned35 + all_adv_names))
@@ -572,8 +578,9 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
     rc_raw = json.load(open(os.path.join(_ROOT, "config", "route_config.json"), encoding="utf-8"))
     rp_cfg = (rc_raw.get("advRolePlan") or {}).get(name) or {}
     prim_list = list(rp_cfg.get("primaryPart1") or [])
-    sec_list = list(rp_cfg.get("secondaryPart1") or [])
-    stat_only_list = list(rp_cfg.get("statOnlyDiscuss") or [])
+    p2_primary_only = p2_allowed_set is not None
+    sec_list = [] if p2_primary_only else list(rp_cfg.get("secondaryPart1") or [])
+    stat_only_list = [] if p2_primary_only else list(rp_cfg.get("statOnlyDiscuss") or [])
     later_ideal_list = list(rp_cfg.get("laterIdeal") or [])
     prim_rank = {c: i for i, c in enumerate(prim_list)}
     sec_rank = {c: i for i, c in enumerate(sec_list)}
@@ -639,12 +646,12 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
     p1_stat_only_cands = [c for c in p1_cands if c["roleFit"] == "stat_only"]
     p1_role_top_cls = p1_role_cands[0]["cls"] if p1_role_cands else (p1_by_score[0]["cls"] if p1_by_score else "")
     p1_top_cls = p1_role_top_cls
-    p1_stat_top_cls = p1_by_score[0]["cls"] if p1_by_score else ""
+    p1_stat_top_cls = p1_role_top_cls if p2_primary_only else (p1_by_score[0]["cls"] if p1_by_score else "")
     best_role_score = max(
         (max(c["earlyExam"]["total"], c["bestExam"]["total"], c["pureGrowthExam"]["total"]) for c in p1_role_cands),
         default=0,
     )
-    stat_only_notable = [
+    stat_only_notable = [] if p2_primary_only else [
         c["cls"] for c in sorted(p1_stat_only_cands, key=lambda x: (-x["earlyExam"]["total"], -x["pureGrowthExam"]["total"]))
         if c["earlyExam"]["total"] > best_role_score
         or c["bestExam"]["total"] > best_role_score
@@ -658,7 +665,8 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         "statOnlyNotable": stat_only_notable,
         "laterIdeal": later_ideal_list,
         "rationale": str(rp_cfg.get("rationale") or ""),
-        "statDiscussionNote": str(rp_cfg.get("statDiscussionNote") or ""),
+        "statDiscussionNote": "" if p2_primary_only else str(rp_cfg.get("statDiscussionNote") or ""),
+        "p2PrimaryOnly": p2_primary_only,
     }
 
     # 4) 双上级组合优选（同 S+1=12 乱数 → Lv45）：输出「迪线第1部·含定位主推双职」「迪线第1部·全双职」「全周期双职」

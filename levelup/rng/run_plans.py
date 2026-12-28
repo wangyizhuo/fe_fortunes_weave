@@ -92,10 +92,19 @@ BAD_EXAM_RULE = CFG.bad_exam_rule
 NO_SKIP_SEEDS = CFG.no_skip_seeds
 EQUAL_SEEDS = CFG.equal_seeds
 ADV_CLASSES = CFG.adv_classes
+ADV_ROLE_PLAN = CFG.adv_role_plan
+P2_ALLOWED_ADV = CFG.p2_allowed_adv
 DYNAMIC_STR_WEIGHT_RULE = CFG.dynamic_str_weight_rule
 LOCK_STR_WEIGHT = CFG.lock_str_weight
 ADV_EXAM_MIN_LEVEL = CFG.adv_exam_min_level
 ADV_EARLY_TIMING_RULE = CFG.adv_early_timing_rule
+
+
+def p2_allowed_adv_classes(name):
+    """P2 角色若启用 advMustBePrimary，返回仅允许的本命高级职业列表（上级+最上级）；非 P2 返回 None。"""
+    if name in P2 and P2_WEIGHT5_RULE.get("advMustBePrimary", True) and name in P2_ALLOWED_ADV:
+        return list(P2_ALLOWED_ADV[name])
+    return None
 
 with open(os.path.join(HERE, "fw_characters.json"), encoding="utf-8") as _f:
     _SEX = {c["name"]: c.get("sex") for c in json.load(_f)}
@@ -435,6 +444,8 @@ def make_planner(name, target=None, *, include_part1_adv_pool: bool = False):
     p.skip_threshold = P2_SKIP_BELOW if name in P2 else (0.0 if not GOLD_PER_PT[tier] or GOLD_PER_PT[tier] <= 0 else PERMIT_GOLD["初级"] / GOLD_PER_PT[tier])
     p.skip_rule = SKIP_RULE[tier]
     p.p2_weight5_rule = dict(P2_WEIGHT5_RULE) if name in P2 else None
+    _p2_adv = p2_allowed_adv_classes(name)
+    p.p2_allowed_adv = frozenset(_p2_adv) if _p2_adv is not None else None
     p.no_skip_seeds = NO_SKIP_SEEDS.get(name, set())
     p.first_bad_exam = name not in P0
     p.bad_rule = BAD_EXAM_RULE

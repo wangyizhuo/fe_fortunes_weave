@@ -860,8 +860,16 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
             self.assertEqual(counts.get("map_stations"), 11)
             self.assertEqual(counts.get("map_shrine_gates"), 7)
             self.assertEqual(counts.get("plan45_summary"), 11)
-            self.assertGreaterEqual(counts.get("plan45_candidates", 0), 180)
+            self.assertGreaterEqual(counts.get("plan45_candidates", 0), 140)
             self.assertGreaterEqual(counts.get("character_recruit_quests", 0), 32)
+            # 校验 P2 角色（努蒂奴/乌尔坦德/伊欧）在 plan45_candidates 中严格仅含本命上级（role_primary / later_role）
+            import sqlite3
+            with sqlite3.connect(str(db_path)) as _conn:
+                p2_bad = _conn.execute(
+                    "SELECT char_name, cls_name, role_fit FROM plan45_candidates "
+                    "WHERE char_name IN ('努蒂奴', '乌尔坦德', '伊欧') AND role_fit NOT IN ('role_primary', 'later_role')"
+                ).fetchall()
+            self.assertEqual(p2_bad, [], f"P2 角色 plan45_candidates 不得出现非本命高级职业: {p2_bad}")
 
             cli = str(ROOT / "scripts" / "query_db.py")
             for args, check_fn in (
@@ -1109,7 +1117,9 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         io_fa = p45["伊欧"]["futureAdv"]
         io_rp = io_fa["rolePlan"]
         self.assertEqual(io_rp["primaryPart1"], ["卫士", "荣光骑士", "森林骑士"])
-        self.assertIn("巨型重甲兵", io_rp["secondaryPart1"])
+        self.assertTrue(io_rp.get("p2PrimaryOnly"), "P2 伊欧高级职业必须标记 p2PrimaryOnly=True")
+        self.assertEqual(io_rp["secondaryPart1"], [])
+        self.assertEqual(io_rp["statOnlyDiscuss"], [])
         self.assertIn("铁甲骑兵", io_rp["laterIdeal"])
         self.assertIn("英勇骑士", io_rp["laterIdeal"])
         self.assertIn("魔防", io_rp["rationale"])
@@ -1120,6 +1130,8 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual(io_fa["fromLv"], 32)
         self.assertEqual(io_fa["baselines"]["noExam"]["total"], 232)
         cand_by_cls = {c["cls"]: c for c in io_fa["candidates"]}
+        self.assertNotIn("巨型重甲兵", cand_by_cls)
+        self.assertNotIn("先知", cand_by_cls)
         self.assertEqual(cand_by_cls["卫士"]["bestExam"]["examLv"], 32)
         self.assertEqual(cand_by_cls["卫士"]["bestExam"]["examPct"], 18)
         self.assertEqual(cand_by_cls["卫士"]["bestExam"]["total"], 224)

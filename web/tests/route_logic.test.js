@@ -1979,24 +1979,43 @@ test("collectNonDominatedTradeoffs 显性保留全部9维非支配互换（含�
   }
 });
 
-test("parseTrainNeedItem 与 summarizeSkillTrainingPlan 全面汇总全员未来技能训练需求并实时响应技能升级", () => {
+test("estimateExamRate、minRanksToBeatRoll、parseTrainNeedItem 与 summarizeSkillTrainingPlan 全面覆盖必练、非100%非本命考试告知与本地技能联动", () => {
+  assert.equal(typeof RL.estimateExamRate, "function", "route_logic 应导出 estimateExamRate");
+  assert.equal(typeof RL.minRanksToBeatRoll, "function", "route_logic 应导出 minRanksToBeatRoll");
   assert.equal(typeof RL.parseTrainNeedItem, "function", "route_logic 应导出 parseTrainNeedItem");
   assert.equal(typeof RL.summarizeSkillTrainingPlan, "function", "route_logic 应导出 summarizeSkillTrainingPlan");
 
+  // 0) 考试成功率公式与 planner.py#exam_rate 精确一致
+  assert.equal(RL.estimateExamRate(0, 0), 100);
+  assert.equal(RL.estimateExamRate(0, 1), 50);
+  assert.equal(RL.estimateExamRate(0, 2), 32);
+  assert.equal(RL.estimateExamRate(0, 3), 18);
+  assert.equal(RL.estimateExamRate(-1, 0), 50);
+  assert.equal(RL.estimateExamRate(-1, 1), 35);
+  assert.equal(RL.estimateExamRate(-1, 2), 22);
+  assert.equal(RL.estimateExamRate(-1, 3), 13);
+  assert.equal(RL.estimateExamRate(-3, 1), 13);
+  assert.equal(RL.minRanksToBeatRoll(0, 1, 17.87), 0, "50% > 17.87% 应 0 训可过");
+  assert.equal(RL.minRanksToBeatRoll(0, 2, 48.63), 1, "32% <= 48.63% < 50% 最低练 1 段即可过");
+  assert.equal(RL.minRanksToBeatRoll(-1, 2, 30.74), 1, "Lv34 主教 22% <= 30.74% < 35% 最低练 1 段");
+  assert.equal(RL.minRanksToBeatRoll(-1, 3, 30.74), 2, "Lv34 先知 13%/22% <= 30.74% < 35% 最低练 2 段");
+
   // 1) 字符串解析与实时技能重算
   const p1 = RL.parseTrainNeedItem("箭术 D+→C（1 段）");
-  assert.deepEqual(p1, { skill: "箭术", curRank: "D+", targetRank: "C", gapRanks: 1, optionalAny: false });
+  assert.deepEqual(p1, { skill: "箭术", curRank: "D+", targetRank: "C", gapRanks: 1, origGapRanks: 1, optionalAny: false });
   const p2 = RL.parseTrainNeedItem("黑魔术 E+→D（1 段）（任选一项）", { 黑魔术: "D" });
   assert.equal(p2.gapRanks, 0, "当前技能已升至目标等级时 gapRanks 应为 0");
   assert.equal(p2.optionalAny, true);
 
-  // 2) 合成角色：主路线必练 + 上级本命合并去重 + P2权5并入去重 + 0训达标角色识别
+  // 2) 合成角色：区分「roll >= curPct 真必练」与「roll < curPct 非100%非本命告知」、合并上级本命、P2权5去重与0训达标识别
   const chars = [
     {
       name: "米迦艾拉", slug: "michaela", tier: "P0", level: 27, planFrom: 27, curClass: "士兵",
       owned: ["斗士", "士兵", "平民"],
       skills: { 箭术: "D+", 枪术: "C+", 斧术: "B+", 重装术: "C", 飞行术: "D" },
       steps: [
+        { key: "1", src: "plan", frm: 27, exam: false, cls: "士兵", opts: [{ classes: ["士兵"], owned: [true], gains: ["力"], cnt: 1, score: 5 }] },
+        { key: "2", src: "plan", frm: 28, exam: false, cls: "士兵", opts: [{ classes: ["士兵"], owned: [true], gains: ["力"], cnt: 1, score: 5 }] },
         {
           key: "3", src: "plan", frm: 29, exam: true, cls: "弓箭手", roll: 17.87, pct: 100, curPct: 50,
           train: ["箭术 D+→C（1 段）"], trainOk: true, trainLv: 29,
@@ -2006,13 +2025,47 @@ test("parseTrainNeedItem 与 summarizeSkillTrainingPlan 全面汇总全员未来
       l45: {
         futureAdv: {
           part1RoleTopCls: "巨型重甲兵",
+          rolePlan: { primaryPart1: ["巨型重甲兵", "勇士", "卫士"], laterIdeal: ["驭龙兵"] },
           candidates: [
-            { cls: "巨型重甲兵", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "迪线第1部可开", trainRanks: 0, trainNeed: [], bestExam: { examLv: 36 } },
-            { cls: "卫士", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "已解锁 ✓", trainRanks: 1, trainNeed: ["枪术 C+→B（1 段）"], bestExam: { examLv: 36 } },
-            { cls: "驭龙兵", roleFit: "later_role", isPart1Dietrich: false, availLabel: "须他线", trainRanks: 2, trainNeed: ["飞行术 D→C（2 段）"], bestExam: { examLv: 36 } },
+            { cls: "巨型重甲兵", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "迪线第1部可开", trainRanks: 0, trainNeed: [], bestExam: { examLv: 36, examRoll: 90.21 } },
+            { cls: "卫士", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "已解锁 ✓", trainRanks: 1, trainNeed: ["枪术 C+→B（1 段）"], bestExam: { examLv: 36, examRoll: 90.21 } },
+            { cls: "驭龙兵", roleFit: "later_role", isPart1Dietrich: false, availLabel: "须他线", trainRanks: 2, trainNeed: ["飞行术 D→C（2 段）"], bestExam: { examLv: 36, examRoll: 90.21 } },
           ],
         },
       },
+    },
+    {
+      name: "诺克裘拉", slug: "nocturna", tier: "P1", level: 22, planFrom: 22, curClass: "平民",
+      owned: ["平民"],
+      skills: { 箭术: "E+" },
+      steps: [
+        {
+          key: "1", src: "plan", frm: 22, exam: true, cls: "弓箭手", roll: 14.55, pct: 18, curPct: 18,
+          train: ["箭术 E+→C（3 段）"], trainOk: false, trainLv: 22,
+          opts: [{ classes: ["平民"], owned: [true], gains: ["速"], cnt: 1, score: 5 }],
+        },
+      ],
+      l45: {
+        futureAdv: {
+          part1RoleTopCls: "勇士",
+          rolePlan: { primaryPart1: ["勇士"], laterIdeal: [] },
+          candidates: [
+            { cls: "勇士", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "迪线第1部可开", trainRanks: 0, trainNeed: [], bestExam: { examLv: 35, examRoll: 40 } },
+          ],
+        },
+      },
+    },
+    {
+      name: "必练样例", slug: "musttrain", tier: "P0", level: 24, planFrom: 24, curClass: "斗士",
+      owned: ["斗士", "平民"],
+      skills: { 箭术: "D+" },
+      steps: [
+        {
+          key: "1", src: "plan", frm: 24, exam: true, cls: "弓箭手", roll: 72.5, pct: 100, curPct: 50,
+          train: ["箭术 D+→C（1 段）"], trainOk: true, trainLv: 24,
+          opts: [{ classes: ["斗士"], owned: [true], gains: ["力"], cnt: 1, score: 5 }],
+        },
+      ],
     },
     {
       name: "奇洛伊卡", slug: "chiloica", tier: "P1", level: 21, planFrom: 21, curClass: "弓箭手",
@@ -2022,9 +2075,10 @@ test("parseTrainNeedItem 与 summarizeSkillTrainingPlan 全面汇总全员未来
       l45: {
         futureAdv: {
           part1RoleTopCls: "游侠",
+          rolePlan: { primaryPart1: ["游侠", "狙击手"], laterIdeal: [] },
           candidates: [
-            { cls: "游侠", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv10", trainRanks: 2, trainNeed: ["箭术 C→B（2 段）（任选一项）"], bestExam: { examLv: 35 } },
-            { cls: "狙击手", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv8", trainRanks: 2, trainNeed: ["箭术 C→B（2 段）"], bestExam: { examLv: 35 } },
+            { cls: "游侠", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv10", trainRanks: 2, trainNeed: ["箭术 C→B（2 段）（任选一项）"], bestExam: { examLv: 35, examRoll: 48.63 } },
+            { cls: "狙击手", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv8", trainRanks: 2, trainNeed: ["箭术 C→B（2 段）"], bestExam: { examLv: 35, examRoll: 48.63 } },
           ],
         },
       },
@@ -2037,14 +2091,16 @@ test("parseTrainNeedItem 与 summarizeSkillTrainingPlan 全面汇总全员未来
       l45: {
         futureAdv: {
           part1RoleTopCls: "主教",
+          rolePlan: { primaryPart1: ["主教", "先知"], laterIdeal: ["游唱诗人", "贤士"], p2PrimaryOnly: true },
           candidates: [
-            { cls: "主教", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv8", trainRanks: 2, trainNeed: ["白魔术 C→B（2 段）"], bestExam: { examLv: 34 } },
-            { cls: "先知", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv8", trainRanks: 3, trainNeed: ["黑魔术 D+→B（3 段）"], bestExam: { examLv: 34 } },
+            { cls: "主教", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv8", trainRanks: 2, trainNeed: ["白魔术 C→B（2 段）"], bestExam: { examLv: 34, examRoll: 30.74 } },
+            { cls: "先知", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv8", trainRanks: 3, trainNeed: ["黑魔术 D+→B（3 段）"], bestExam: { examLv: 34, examRoll: 30.74 } },
           ],
         },
       },
       p2W5Notice: {
         w5Stats: ["魔"],
+        advMustBePrimary: true,
         trainedCandidates: [
           { cls: "先知", tier: "上级", gold: 3000, trainRanks: 3, trainSkills: ["黑魔术 D+→B（3 段）"], scope: "Lv32~45 上级窗口", w5Steps: [{ lv: 37, gainsW5: ["魔"], dScore: 7 }] },
         ],
@@ -2058,8 +2114,9 @@ test("parseTrainNeedItem 与 summarizeSkillTrainingPlan 全面汇总全员未来
       l45: {
         futureAdv: {
           part1RoleTopCls: "侍道",
+          rolePlan: { primaryPart1: ["侍道", "游侠"], laterIdeal: [] },
           candidates: [
-            { cls: "侍道", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv8", trainRanks: 0, trainNeed: [], bestExam: { examLv: 36 } },
+            { cls: "侍道", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv8", trainRanks: 0, trainNeed: [], bestExam: { examLv: 36, examRoll: 88.94 } },
           ],
         },
       },
@@ -2067,47 +2124,90 @@ test("parseTrainNeedItem 与 summarizeSkillTrainingPlan 全面汇总全员未来
   ];
 
   const sum = RL.summarizeSkillTrainingPlan(chars, {}, {});
-  // 主路线必练排最前
+  // 只有 roll >= curPct 的「必练样例」进入主路线必练，米迦艾拉(17.87%<50%)与诺克裘拉(14.55%<18%)进入 examGapNotices
+  assert.equal(sum.counts.mainExam, 1, "仅当前技能考不过的考试才计入主路线必练");
   assert.equal(sum.items[0].category, "main_exam");
-  assert.equal(sum.items[0].name, "米迦艾拉");
-  assert.equal(sum.items[0].skill, "箭术");
-  assert.equal(sum.items[0].curRank, "D+");
-  assert.equal(sum.items[0].targetRank, "C");
-  assert.equal(sum.items[0].gapRanks, 1);
-  assert.match(sum.items[0].reason, /弓箭手/);
+  assert.equal(sum.items[0].name, "必练样例");
+  assert.equal(sum.items[0].examRoll, 72.5);
+  assert.equal(sum.items[0].curPct, 50);
 
-  // 奇洛伊卡 游侠 + 狙击手 合并为同一条 箭术 C→B
+  assert.equal(sum.counts.examGapNotice, 2, "诺克裘拉与米迦艾拉的非100%非本命0训可过考试应进入 examGapNotices");
+  assert.equal(sum.examGapNotices[0].name, "诺克裘拉", "当级(0级后)且偏险应排在最前");
+  assert.equal(sum.examGapNotices[0].targetLv, 22);
+  assert.equal(sum.examGapNotices[0].examRoll, 14.55);
+  assert.equal(sum.examGapNotices[0].curPct, 18);
+  assert.equal(sum.examGapNotices[0].isTightMargin, true);
+  assert.equal(sum.examGapNotices[0].nextRankPct, 32);
+
+  assert.equal(sum.examGapNotices[1].name, "米迦艾拉");
+  assert.equal(sum.examGapNotices[1].cls, "弓箭手");
+  assert.equal(sum.examGapNotices[1].targetLv, 29);
+  assert.equal(sum.examGapNotices[1].levelsLeft, 2);
+  assert.equal(sum.examGapNotices[1].examRoll, 17.87);
+  assert.equal(sum.examGapNotices[1].curPct, 50);
+  assert.equal(sum.examGapNotices[1].fullPct, 100);
+  assert.equal(sum.examGapNotices[1].isTightMargin, false);
+
+  // 米迦艾拉主路线已 0 训可过 + 第1部首选本命巨型重甲兵 0 训达标 → 进入 zeroTrainChars
+  assert.ok(sum.zeroTrainChars.some(z => z.name === "米迦艾拉"), "米迦艾拉主路线 0 训可过且首选本命 0 训应归入 zeroTrainChars");
+
+  // 奇洛伊卡 游侠 + 狙击手 合并为同一条 箭术 C→B，且标注最低练 1 段→50% 可过
   const chiloRows = sum.items.filter(x => x.name === "奇洛伊卡" && x.skill === "箭术");
   assert.equal(chiloRows.length, 1, "同角色同技能的多个第1部本命上级应合并去重");
   assert.deepEqual(chiloRows[0].targetClasses, ["游侠", "狙击手"]);
   assert.equal(chiloRows[0].gapRanks, 2);
+  assert.equal(chiloRows[0].minRanksToPass, 1);
+  assert.match(chiloRows[0].reason, /最低练 1 段→50% 可过/);
 
-  // 乌尔坦德 先知 黑魔术 D+→B 在 adv_primary 与 p2W5Notice 中重合，不重复生成两条，且带 P2 权5 标注
+  // 乌尔坦德 先知 黑魔术 D+→B 在 adv_primary 与 p2W5Notice 中重合，不重复生成两条，且带 P2 权5 与最低练 2 段标注
   const urtBlk = sum.items.filter(x => x.name === "乌尔坦德" && x.skill === "黑魔术");
   assert.equal(urtBlk.length, 1, "与本命上级重合的 P2 权5 技能不应重复建行");
   assert.match(urtBlk[0].reason, /权5|魔/);
+  assert.equal(urtBlk[0].minRanksToPass, 2);
 
   // 迪托利希无任何技能训练需求 -> 归入 zeroTrainChars
   assert.ok(sum.zeroTrainChars.some(z => z.name === "迪托利希"), "全程 0 训的迪托利希应进入 zeroTrainChars");
 
-  // 3) 玩家本地将米迦艾拉箭术练到 C 后，该条主路线必练自动消失
-  const sumTrained = RL.summarizeSkillTrainingPlan(chars, {}, { michaela: { skills: { 箭术: "C" } } });
-  assert.equal(sumTrained.items.filter(x => x.name === "米迦艾拉" && x.category === "main_exam").length, 0);
+  // 3) 本地技能更新联动：米迦艾拉练到 C 后告知消失；诺克裘拉练 1 段到 D 后当前通过率动态升至 32%
+  const sumTrained = RL.summarizeSkillTrainingPlan(chars, {}, {
+    michaela: { skills: { 箭术: "C" } },
+    noctula: { skills: { 箭术: "D" } },
+  });
+  assert.equal(sumTrained.examGapNotices.filter(x => x.name === "米迦艾拉").length, 0, "米迦艾拉箭术练满 C 后非100%告知应自动消解");
+  const nocAfter = sumTrained.examGapNotices.find(x => x.name === "诺克裘拉");
+  assert.ok(nocAfter);
+  assert.equal(nocAfter.curPct, 32, "诺克裘拉箭术 E+→D 后当前成功率应动态从 18% 重算为 32%");
+  assert.equal(nocAfter.isTightMargin, false);
 
-  // 4) 全站真实 route.json (shot_1228) 完整性校验
+  // 4) 全站真实 route.json (shot_1228) 完整性与 P2 本命约束校验
   const fs = require("fs");
   const path = require("path");
   const routePath = path.join(__dirname, "..", "..", "out", "data", "route.json");
   if (fs.existsSync(routePath)) {
     const route = JSON.parse(fs.readFileSync(routePath, "utf8"));
     const realSum = RL.summarizeSkillTrainingPlan(route.chars || [], {}, {});
+    assert.equal(realSum.counts.mainExam, 0, "shot_1228 全部主路线考试均满足 roll < curPct，主路线必练应为 0 项");
+    assert.equal(realSum.counts.examGapNotice, 3, "shot_1228 应列出 3 项非100%非本命考试告知（诺克裘拉/米迦艾拉/奇洛伊卡）");
+    assert.deepEqual(
+      realSum.examGapNotices.map(x => [x.name, x.cls, x.targetLv, x.examRoll, x.curPct]),
+      [
+        ["诺克裘拉", "弓箭手", 22, 14.55, 18],
+        ["米迦艾拉", "弓箭手", 29, 17.87, 50],
+        ["奇洛伊卡", "战车兵", 25, 3.81, 32],
+      ],
+      "3 项非100%非本命考试告知的预计等级、乱数、当前通过率%与排序必须精确匹配"
+    );
     assert.ok(realSum.items.length >= 10, `真实全员未来技能训练需求应覆盖至少 10 项，实得 ${realSum.items.length}`);
-    assert.ok(realSum.items.some(x => x.name === "米迦艾拉" && x.skill === "箭术" && x.category === "main_exam"));
-    assert.ok(realSum.items.some(x => x.name === "奇洛伊卡" && x.skill === "箭术" && x.targetRank === "B"));
+    assert.ok(realSum.items.some(x => x.name === "奇洛伊卡" && x.skill === "箭术" && x.targetRank === "B" && x.minRanksToPass === 1));
     assert.ok(realSum.items.some(x => x.name === "伊欧" && x.skill === "重装术" && x.targetRank === "E+"));
-    assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.category === "p2_w5_opt"));
+    const nutP2Rows = realSum.items.filter(x => x.name === "努蒂奴" && x.category === "p2_w5_opt");
+    assert.ok(nutP2Rows.length >= 1, "努蒂奴应保留中级 P2 权5 可选告知（剑客/恶棍）");
+    for (const row of nutP2Rows) {
+      assert.ok(!row.targetClasses.includes("侍道") && !row.targetClasses.includes("游侠"), `P2 努蒂奴不得包含非本命高级职业: ${row.targetClasses}`);
+    }
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "迪托利希"));
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "艾丝梅拉尔达"));
+    assert.ok(realSum.zeroTrainChars.some(z => z.name === "米迦艾拉"));
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "诺克裘拉"));
   }
 });

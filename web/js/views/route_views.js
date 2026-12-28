@@ -268,7 +268,10 @@
       if (!e || e.pct == null) return withLabel ? "成功率未知" : "估 —";
       const base = withLabel ? `估 <b>${e.pct}%</b>` : `估 <b>${e.pct}%</b>`;
       const trainedHigher = e.curPct != null && e.curPct < e.pct;
-      const tr = (showTrain && e.train && e.train.length) ? `，需练 ${U.esc(e.train.join("、"))}` : "";
+      const alreadyPass0 = trainedHigher && e.roll != null && Number(e.roll) < Number(e.curPct);
+      const tr = (showTrain && e.train && e.train.length)
+        ? (alreadyPass0 ? `，0训可过；满 ${e.pct}% 需练 ${U.esc(e.train.join("、"))}` : `，需练 ${U.esc(e.train.join("、"))}`)
+        : (alreadyPass0 ? "，0训可过" : "");
       if (trainedHigher) {
         return `${base}<span class="changed">（当前不练 ${e.curPct}%${tr}）</span>`;
       }
@@ -443,10 +446,11 @@
         }).join("；");
         rows.push(`<li><b>需训练涨权5（P2 不自动练，特此告知）</b>：${trHtml}</li>`);
       }
+      const p2AdvTxt = n.advMustBePrimary !== false ? " · 高级职业仅限本命" : "";
       return `<div class="p2-w5-banner" data-p2-w5-notice="1">
         <div class="p2-w5-head">
           <span class="p2-w5-badge">⚡ P2 权重5 规则与告知</span>
-          <span class="hint">权重5 核心：<b>${U.esc(w5Txt)}</b>（0 训涨权5 免手形扣分 · 0 权5 ≤${n.skipZeroW5Cap ?? 6}分可跳 · P2 不自动训练）</span>
+          <span class="hint">权重5 核心：<b>${U.esc(w5Txt)}</b>（0 训涨权5 免手形扣分 · 0 权5 ≤${n.skipZeroW5Cap ?? 6}分可跳 · P2 不自动训练${p2AdvTxt}）</span>
         </div>
         <ul class="p2-w5-list">${rows.join("")}</ul>
       </div>`;
@@ -1907,15 +1911,18 @@
         const clsHtml = (item.targetClasses || []).map(clsLink).join(" / ");
         const optTxt = item.optionalAny ? "（多武器任选一项）" : "";
         let head = "";
+        const detTxt = item.detailSummary || (item.detailParts && item.detailParts.length ? item.detailParts.join("；") : "");
         if (item.category === "main_exam") {
           const lvTxt = item.targetLv != null ? `<b>Lv${item.targetLv}</b> ` : "";
-          const det = item.detailParts && item.detailParts.length ? `（${U.esc(item.detailParts.join("；"))}）` : "";
+          const det = detTxt ? `（${U.esc(detTxt)}）` : "";
           head = `主路线 ${lvTxt}考 ${clsHtml}${det}`;
         } else if (item.category === "adv_primary") {
           const roleTag = item.primaryMatched ? "<b>第1部首选本命</b>" : "第1部备选本命";
-          head = `${roleTag} ${clsHtml}${optTxt}`;
+          const det = detTxt ? ` <small class="hint">· ${U.esc(detTxt)}</small>` : "";
+          head = `${roleTag} ${clsHtml}${optTxt}${det}`;
         } else if (item.category === "adv_later") {
-          head = `他线/救世篇远期 ${clsHtml}${optTxt}`;
+          const det = detTxt ? ` <small class="hint">· ${U.esc(detTxt)}</small>` : "";
+          head = `他线/救世篇远期 ${clsHtml}${optTxt}${det}`;
         } else {
           const det = item.detailParts && item.detailParts.length ? U.esc(item.detailParts.join("、")) : clsHtml;
           head = `P2 权5 需训练告知（不自动练）：${clsHtml} · ${det}${optTxt}`;
@@ -1923,6 +1930,41 @@
         const extra = item.extraNotes && item.extraNotes.length ? `；<span class="hint">${U.esc(item.extraNotes.join("；"))}</span>` : "";
         return `${head}${extra}`;
       };
+      const examGapNotices = Array.isArray(skillTrainSum.examGapNotices) ? skillTrainSum.examGapNotices : [];
+      const examGapRowsHtml = examGapNotices.map(eg => {
+        const lvWhen = eg.levelsLeft === 0
+          ? "当级"
+          : (eg.levelsLeft != null ? `${eg.levelsLeft}级后` : "");
+        const skHtml = (eg.skillGaps || []).map(g =>
+          `<b>${U.esc(g.skill)}</b> <code>${U.esc(g.curRank || "?")} → ${U.esc(g.targetRank)}</code><span class="train-gap">差 ${g.gapRanks} 段</span>`
+        ).join("<br>");
+        const rollHtml = eg.examRoll != null
+          ? (RL.isLowExamRoll(eg.examRoll)
+              ? `<span class="low-roll-badge" data-low-exam-roll="1">⚡ ${eg.examRoll}%</span>`
+              : `<b>${eg.examRoll}%</b>`)
+          : "—";
+        const pctTone = eg.isTightMargin ? "changed" : "ok";
+        return `<tr data-exam-gap-slug="${U.esc(eg.slug)}" data-exam-gap-cls="${U.esc(eg.cls)}">
+          <td class="eg-char"><a href="#plan" data-go="${U.esc(eg.slug)}">${U.esc(U.shortName(eg.name))}</a> ${renderPTierBadge(eg.tier)} <small class="hint">Lv${eg.curLv ?? "?"}</small></td>
+          <td class="eg-cls"><b>${clsLink(eg.cls)}</b></td>
+          <td class="eg-lv"><b>Lv${eg.targetLv ?? "?"}</b>${lvWhen ? ` <small class="hint">（${U.esc(lvWhen)}）</small>` : ""}</td>
+          <td class="eg-roll">${rollHtml}</td>
+          <td class="eg-pct"><b class="${pctTone}">${eg.curPct ?? "?"}%</b><br>${skHtml}</td>
+          <td class="eg-note"><span class="${pctTone}">✅ ${U.esc(eg.passTip || "")}</span></td>
+        </tr>`;
+      }).join("");
+      const examGapNoticeHtml = examGapNotices.length
+        ? `<div class="exam-gap-notice-box" id="sec-next-exam-gap-notice" data-exam-gap-notice="1">
+            <div class="exam-gap-notice-head">
+              <span class="train-cat tc-exam_gap_notice">📢 非100%非本命考试告知</span>
+              <b>以下 ${examGapNotices.length} 项要考的非本命职业虽有技能缺口（非 100%），但当前技能通过率已严格高于乱数 → 0 训即可过关，无需列入必练：</b>
+            </div>
+            <div class="scroll"><table class="ovt next-exam-gap-tbl">
+              <thead><tr><th>角色</th><th>要考职业</th><th>预计转职</th><th>考试乱数</th><th>当前通过率 &amp; 技能缺口</th><th>判定与可选训练说明</th></tr></thead>
+              <tbody>${examGapRowsHtml}</tbody>
+            </table></div>
+          </div>`
+        : "";
       const trainRowsHtml = skillTrainSum.items.map(item => {
         const lvCell = item.targetLv != null
           ? `<br><small class="hint">Lv${item.targetLv}${item.category === "main_exam" && item.levelsLeft != null ? `（${item.levelsLeft}级后）` : " 起"}</small>`
@@ -1941,19 +1983,21 @@
       const tc = skillTrainSum.counts;
       const nextTrainingHtml = `<section class="alerts" id="sec-next-training" data-cmt-target="next:skill-training" data-cmt-label="下一步 · 未来技能训练总览">
         <div class="pm-sec-head">
-          <h2>📚 未来技能训练总览（全员需练技能与原因）</h2>
+          <h2>📚 未来技能训练总览（需练技能 &amp; 非100%考试告知）</h2>
           ${renderCommentBtn("next:skill-training", "下一步 · 未来技能训练总览", "批注")}
         </div>
         ${renderCommentThread("next:skill-training", "下一步 · 未来技能训练总览")}
         <div class="train-pills">
           <span class="train-pill">🎯 主路线必练 <b>${tc.mainExam}</b> 项</span>
+          <span class="train-pill">📢 非100%非本命告知 <b>${tc.examGapNotice ?? 0}</b> 项</span>
           <span class="train-pill">⭐ 第1部本命上级 <b>${tc.advPrimary}</b> 项</span>
           <span class="train-pill">🔒 他线/救世篇远期 <b>${tc.advLater}</b> 项</span>
           <span class="train-pill">💡 P2权5可选告知 <b>${tc.p2W5Opt}</b> 项</span>
-          <span class="hint">合计 <b>${tc.total}</b> 项 · <b>${tc.totalRanks}</b> 段（训练场 / 指南书 / 委托不涨经验，不影响观星种子）</span>
+          <span class="hint">需练合计 <b>${tc.total}</b> 项 · <b>${tc.totalRanks}</b> 段（训练场 / 指南书 / 委托不涨经验，不影响观星种子）</span>
         </div>
+        ${examGapNoticeHtml}
         ${trainRowsHtml
-          ? `<div class="scroll"><table class="ovt next-train-tbl"><thead><tr><th>角色</th><th>需练技能</th><th>当前 → 目标</th><th>类别 / 时机</th><th>为什么需要（目标职业与原因）</th></tr></thead><tbody>${trainRowsHtml}</tbody></table></div>`
+          ? `<div class="scroll"><table class="ovt next-train-tbl"><thead><tr><th>角色</th><th>需练技能</th><th>当前 → 目标</th><th>类别 / 时机</th><th>为什么需要（目标职业、乱数与通过率）</th></tr></thead><tbody>${trainRowsHtml}</tbody></table></div>`
           : `<p class="txt">🎉 当前全员未来路线与上级本命均已 0 训达标，无需额外技能训练。</p>`}
         ${zeroTrainHtml}
       </section>`;
@@ -2399,7 +2443,7 @@
         : null;
       const p2W5Meta = RM.p2Weight5Rule;
       const p2W5NoteItem = (p2W5Meta && p2W5Meta.enabled !== false)
-        ? `<b>P2 权重${p2W5Meta.minWeight ?? 5} 成本放宽与告知</b>：P2 角色针对权重 ≥${p2W5Meta.minWeight ?? 5} 的核心属性，① 遇到 0 权${p2W5Meta.minWeight ?? 5} 且本级总分 ≤${p2W5Meta.skipZeroW5Cap ?? 6} 的低分种子允许触发跳过；② ${p2W5Meta.waiveExamGoldOnW5Gain !== false ? "0 训且能带来权重5净增益的考试豁免手形金币扣分" : "考试照常计金币"}；③ ${p2W5Meta.allowExtraTraining ? "允许额外技能训练" : "P2 不自动练技能"}${p2W5Meta.notifyTrainedW5Options !== false ? "，但需训练（或 0 训少升 1 级取舍）的涨权5 方案会在角色卡顶部与 #next 技能训练总览中显式告知" : ""}。`
+        ? `<b>P2 权重${p2W5Meta.minWeight ?? 5} 成本放宽与告知</b>：P2 角色针对权重 ≥${p2W5Meta.minWeight ?? 5} 的核心属性，① 遇到 0 权${p2W5Meta.minWeight ?? 5} 且本级总分 ≤${p2W5Meta.skipZeroW5Cap ?? 6} 的低分种子允许触发跳过；② ${p2W5Meta.waiveExamGoldOnW5Gain !== false ? "0 训且能带来权重5净增益的考试豁免手形金币扣分" : "考试照常计金币"}；③ ${p2W5Meta.allowExtraTraining ? "允许额外技能训练" : "P2 不自动练技能"}${p2W5Meta.notifyTrainedW5Options !== false ? "，但需训练（或 0 训少升 1 级取舍）的涨权5 方案会在角色卡顶部与 #next 技能训练总览中显式告知" : ""}${p2W5Meta.advMustBePrimary !== false ? "；④ 高级职业（上级/最上级）严格仅限本命，不作纯数值优化转职" : ""}。`
         : null;
       const advMeta = RM.advEarlyTimingRule;
       const advNoteItem = (advMeta && advMeta.enabled !== false)
@@ -2746,13 +2790,21 @@
             </div>`
           : "";
 
+        const isP2PrimaryOnly = Boolean(rolePlan.p2PrimaryOnly);
         const roleBannerHtml = rolePlan.intendedRole
-          ? `<div class="l45-role-banner" data-role-plan="1">
-              <div><b>🎯 角色定位与成长契合原则</b>：<b>${U.esc(rolePlan.intendedRole)}</b> · 第 1 部主推上级：${clsList(rolePlan.primaryPart1 || [], "、")}${(rolePlan.laterIdeal || []).length ? ` <span class="hint">（后续终盘衔接：${clsList(rolePlan.laterIdeal, "、")}）</span>` : ""}</div>
+          ? `<div class="l45-role-banner" data-role-plan="1"${isP2PrimaryOnly ? ' data-p2-primary-only="1"' : ""}>
+              <div><b>🎯 角色定位与成长契合原则</b>：<b>${U.esc(rolePlan.intendedRole)}</b>${isP2PrimaryOnly ? ` <span class="p2-primary-only-pill">🔒 P2 铁律：高级职业仅限本命，不作纯数值优化转职</span>` : ""} · 第 1 部主推上级：${clsList(rolePlan.primaryPart1 || [], "、")}${(rolePlan.laterIdeal || []).length ? ` <span class="hint">（后续终盘衔接：${clsList(rolePlan.laterIdeal, "、")}）</span>` : ""}</div>
               ${rolePlan.rationale ? `<div class="hint" style="margin-top:3px">• <b>契合说明</b>：${U.esc(rolePlan.rationale)}</div>` : ""}
-              ${rolePlan.statDiscussionNote ? `<div class="l45-stat-discuss-note" style="margin-top:3px">• <b>💬 纯数值向额外讨论</b>：${U.esc(rolePlan.statDiscussionNote)}</div>` : ""}
+              ${!isP2PrimaryOnly && rolePlan.statDiscussionNote ? `<div class="l45-stat-discuss-note" style="margin-top:3px">• <b>💬 纯数值向额外讨论</b>：${U.esc(rolePlan.statDiscussionNote)}</div>` : ""}
             </div>`
           : "";
+
+        const advTblHeading = isP2PrimaryOnly
+          ? `⚔️ P2 本命上级职业对比（共 ${fa.candidates.length} 个 · 仅限本命：⭐ 第1部本命 → 🔒 他线/救世篇本命）`
+          : `⚔️ 全 ${fa.candidates.length} 个上级职业分层对比（⭐ 定位契合 → 💬 纯数值向 → 🔒 他线/救世篇）`;
+        const allPairsSummary = isP2PrimaryOnly
+          ? `🌐 含他线/救世篇本命双上级组合参考（同 ${fa.seeds + 1} 颗乱数 → Lv${fa.toLv}）`
+          : `🌐 全周期双上级组合参考（含纯数值与他线/救世篇 · 同 ${fa.seeds + 1} 颗乱数 → Lv${fa.toLv}）`;
 
         const buildInner = () => `<div class="l45-future-box" data-future-adv="${U.esc(c.name)}">
           ${roleBannerHtml}
@@ -2773,7 +2825,7 @@
             <div class="l45-sr-grid">${rollChips}</div>
           </div>
           <div class="l45-sub-block">
-            <h5>⚔️ 全 ${fa.candidates.length} 个上级职业分层对比（⭐ 定位契合 → 💬 纯数值向 → 🔒 他线/救世篇）</h5>
+            <h5>${advTblHeading}</h5>
             <div class="scroll"><table class="l45-adv-tbl plan-sticky-tbl">
               <thead><tr>
                 <th>上级职业 / 定位 / 可用性</th>
@@ -2795,7 +2847,7 @@
             </table></div>
           </div>` : ""}
           ${pairRowsAll ? `<div class="l45-sub-block">
-            <details class="more"><summary>🌐 全周期双上级组合参考（含纯数值与他线/救世篇 · 同 ${fa.seeds + 1} 颗乱数 → Lv${fa.toLv}）</summary>
+            <details class="more"><summary>${allPairsSummary}</summary>
               <div class="scroll" style="margin-top:6px"><table class="l45-adv-tbl">
                 <thead><tr><th>双上级顺序与转职时机</th><th class="n">Lv${fa.fromLv}→${fa.toLv} 总收益</th><th>严格多涨节点</th><th>同 ${fa.seeds + 1} 乱数对照（含等级差与消耗乱数）</th></tr></thead>
                 <tbody>${pairRowsAll}</tbody>

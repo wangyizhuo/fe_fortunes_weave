@@ -1693,8 +1693,10 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("重装步兵 / 飞鸵兵 / 平民", page.inner_text("#sec-steps-nutino"))
         nut_p2_txt = page.inner_text('#nutino [data-p2-w5-notice="1"]')
         self.assertIn("已触发 0 权5 低分跳过", nut_p2_txt)
+        self.assertIn("高级职业仅限本命", nut_p2_txt)
         self.assertIn("剑客", nut_p2_txt)
-        self.assertIn("侍道", nut_p2_txt)
+        self.assertNotIn("侍道", nut_p2_txt)
+        self.assertNotIn("游侠", nut_p2_txt)
         page.click('#who button[data-who="urtand"]')
         page.wait_for_timeout(20)
         urt_p2_txt = page.inner_text('#urtand [data-p2-w5-notice="1"]')
@@ -2102,7 +2104,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("★ 迪", next_offline_txt)
         self.assertIn("哥莱", next_offline_txt)
         self.assertIn("诺克", next_offline_txt)
-        self.assertIn("必须换职", next_offline_txt)
+        self.assertIn("必须考试", next_offline_txt)
+        self.assertIn("换职", next_offline_txt)
 
         # 6) 断网状态下点击离线面板与 Google Sheet 同步按钮均应优雅提示
         page.click("#offlineBtn")
@@ -2155,7 +2158,8 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(20)
         sg_n_txt = page.inner_text("#sec-stargaze")
         self.assertIn("斗拳手", sg_n_txt)
-        self.assertEqual(page.input_value("[data-sg-seed-input]"), "388766040")
+        noc_live_seed = str(next(c["curSeed"] for c in self.route_data["chars"] if c["name"] == "诺克裘拉"))
+        self.assertEqual(page.input_value("[data-sg-seed-input]"), noc_live_seed)
         self.assertGreaterEqual(page.locator("#sec-sg-forecast tbody tr").count(), 10, "诺克裘拉已有种子，切换后应立即推演未来乱数表")
 
         # 7.6) 验证支持全部非阵容角色 + 任意职业 + 任意坐骑观星（搜索「救世主」命中「伊修玛尔」，切换天翼兵+暗飞马，单条观测坐骑生效 + 100% 断网 Web Worker 反推）
@@ -3113,12 +3117,16 @@ class TestBrowserE2E(unittest.TestCase):
                 self.assertEqual(cross_audit["bad"], [], f"{vp_name} {route_hash} 存在竖排或被 grid 劫持的徽章: {cross_audit['bad']}")
                 self.assertLessEqual(cross_audit["docOverflow"], 1, f"{vp_name} {route_hash} 不应产生页面级水平溢出: {cross_audit['docOverflow']}")
 
-            # 4) 验证 #next 独立「未来技能训练总览」专区（#sec-next-training）在桌面端与手机端均默认可见、零页面溢出且覆盖必练/本命/远期/P2权5/0训达标
+            # 4) 验证 #next 独立「未来技能训练总览 & 非100%考试告知」专区（#sec-next-training）在桌面端与手机端均默认可见、零页面溢出，
+            #    验证「非100%非本命考试告知」（预计转职等级、乱数、当前技能通过率%）与「需练技能表」（主路线必练 0 项、P2 无非本命高级职业）
             page.evaluate("location.hash = '#next'")
             page.wait_for_selector("#sec-next-training table.next-train-tbl")
             train_chk = page.evaluate("""() => {
               const sec = document.querySelector('#sec-next-training');
-              const rows = [...sec.querySelectorAll('tbody tr')];
+              const rows = [...sec.querySelectorAll('table.next-train-tbl tbody tr')];
+              const gapBox = sec.querySelector('#sec-next-exam-gap-notice');
+              const gapRows = gapBox ? [...gapBox.querySelectorAll('tbody tr')] : [];
+              const nutRowsTxt = [...sec.querySelectorAll('table.next-train-tbl tbody tr[data-train-slug="nutino"]')].map(r => r.innerText).join(' | ');
               const badBadges = [...sec.querySelectorAll('.train-cat, .train-gap')].filter(el => {
                 const r = el.getBoundingClientRect();
                 return r.width > 0 && r.height > 28;
@@ -3126,17 +3134,45 @@ class TestBrowserE2E(unittest.TestCase):
               return {
                 visible: sec.getBoundingClientRect().height > 100,
                 rowCount: rows.length,
+                gapVisible: Boolean(gapBox && gapBox.getBoundingClientRect().height > 60),
+                gapCount: gapRows.length,
+                gapText: gapBox ? gapBox.innerText : '',
+                nutRowsTxt,
                 text: sec.innerText,
                 badBadges,
                 docOverflow: Math.round(document.documentElement.scrollWidth - document.documentElement.clientWidth),
               };
             }""")
             self.assertTrue(train_chk["visible"], f"{vp_name} #sec-next-training 应默认可见: {train_chk['visible']}")
+            self.assertTrue(train_chk["gapVisible"], f"{vp_name} #sec-next-exam-gap-notice 应默认可见")
+            self.assertEqual(train_chk["gapCount"], 3, f"{vp_name} 非100%非本命考试告知应包含 3 项（诺克裘拉/米迦艾拉/奇洛伊卡）: {train_chk['gapCount']}")
+            for gap_kw in ("非100%非本命考试告知", "诺克", "弓箭手", "Lv22", "14.55%", "18%", "米迦", "Lv29", "17.87%", "50%", "奇洛", "战车兵", "Lv25", "3.81%", "32%", "0训可过"):
+                self.assertIn(gap_kw, train_chk["gapText"], f"{vp_name} 非100%非本命考试告知缺少「{gap_kw}」: {train_chk['gapText']}")
             self.assertGreaterEqual(train_chk["rowCount"], 10, f"{vp_name} #sec-next-training 应列出至少 10 条未来技能训练需求: {train_chk['rowCount']}")
             self.assertEqual(train_chk["badBadges"], [], f"{vp_name} #sec-next-training 徽章不得竖排换行: {train_chk['badBadges']}")
             self.assertLessEqual(train_chk["docOverflow"], 1, f"{vp_name} #next 技能训练专区不应引起页面水平溢出: {train_chk['docOverflow']}")
-            for needle in ("未来技能训练总览", "米迦", "箭术", "D+ → C", "弓箭手", "奇洛", "C → B", "伊欧", "重装术", "E → E+", "铁甲骑兵", "迪（第1部全0训"):
+            for needle in ("未来技能训练总览", "主路线必练 0 项", "非100%非本命告知 3 项", "米迦", "枪术", "C+ → B", "奇洛", "C → B", "最低练 1 段", "伊欧", "重装术", "E → E+", "铁甲骑兵", "迪（第1部全0训"):
                 self.assertIn(needle, train_chk["text"], f"{vp_name} #sec-next-training 缺少关键信息「{needle}」")
+            self.assertNotIn("侍道", train_chk["nutRowsTxt"], f"{vp_name} P2 努蒂奴训练行不得出现非本命侍道")
+            self.assertNotIn("游侠", train_chk["nutRowsTxt"], f"{vp_name} P2 努蒂奴训练行不得出现非本命游侠")
+
+            if vp_name == "desktop_1280":
+                # 4.5) 验证 #l45 P2 角色（努蒂奴）严格仅限本命高级职业且显式展示 P2 铁律徽章
+                page.evaluate("location.hash = '#l45'")
+                page.wait_for_selector('#who button[data-who="nutino"]')
+                page.click('#who button[data-who="nutino"]')
+                page.wait_for_selector('details.l45-future-fold')
+                page.evaluate("() => document.querySelectorAll('details.l45-future-fold').forEach(d => { d.open = true; })")
+                page.wait_for_selector('[data-future-adv="努蒂奴"] [data-p2-primary-only="1"]')
+                nut_l45_txt = page.inner_text('[data-future-adv="努蒂奴"]')
+                self.assertIn("P2 铁律：高级职业仅限本命", nut_l45_txt)
+                self.assertIn("锻造师", nut_l45_txt)
+                self.assertNotIn("纯数值向额外讨论", nut_l45_txt)
+                self.assertNotIn("侍道", nut_l45_txt)
+                self.assertNotIn("游侠", nut_l45_txt)
+                # 还原角色筛选为「全部」，避免后续 #plan 聚焦残留努蒂奴
+                page.click('#who button[data-who=""]')
+                page.wait_for_timeout(20)
 
             # 5) 验证 #plan 逐级矩阵「取舍」列：所有职业相同或严格更差时直接显示「无（所有职业相同或严格更差）」，绝不把单纯变差的职业放进取舍
             if vp_name == "desktop_1280":

@@ -267,12 +267,22 @@ def build_p2_w5_notices(name: str, p: Any, plan: Any) -> dict[str, Any] | None:
     owned_end = list(dict.fromkeys(list(p.owned) + list(scheduled_exams)))
     owned_end_set = set(owned_end)
 
+    p2_adv_allowed = R.p2_allowed_adv_classes(name)
+    p2_adv_set = set(p2_adv_allowed) if p2_adv_allowed is not None else None
+
     part1_adv = [
         c for c in R.ADV_CLASSES.get(name, [])
-        if c not in owned_end_set and R.is_part1_dietrich_adv(c)
+        if c not in owned_end_set
+        and R.is_part1_dietrich_adv(c)
+        and (p2_adv_set is None or c in p2_adv_set)
     ]
     cand_pool = list(dict.fromkeys(
-        [c for c in p.exam_options if c not in owned_end_set] + part1_adv
+        [
+            c for c in p.exam_options
+            if c not in owned_end_set
+            and (p2_adv_set is None or _TIER_RANK.get(_TIER.get(c, ""), 0) < 3 or c in p2_adv_set)
+        ]
+        + part1_adv
     ))
 
     # 预先计算主线步及延伸至 Lv45 步的 (step, lv, roll, base_cls, base_sc, base_g, window)
@@ -423,6 +433,7 @@ def build_p2_w5_notices(name: str, p: Any, plan: Any) -> dict[str, Any] | None:
         "skipZeroW5Cap": int(rule.get("skipZeroW5Cap", 6)),
         "waiveExamGoldOnW5Gain": bool(rule.get("waiveExamGoldOnW5Gain", True)),
         "allowExtraTraining": bool(rule.get("allowExtraTraining", False)),
+        "advMustBePrimary": bool(rule.get("advMustBePrimary", True)),
         "activeRuleSkips": active_skips,
         "trainedCandidates": trained_cands,
         "zeroTrainTradeoffs": zero_train_tradeoffs,
@@ -959,7 +970,16 @@ def _build_owned_char_plan_uncached(
             "ranks": (getattr(p, "exam_train_ranks", {}) or {}).get(s_["cls"], 0),
         }
         for s_ in c["steps"]
-        if s_.get("src") == "plan" and s_["exam"] and s_.get("train") and s_["trainOk"] and (s_["cls"] in used or s_["cls"] in req_set or bool(s_.get("floor")))
+        if s_.get("src") == "plan"
+        and s_["exam"]
+        and s_.get("train")
+        and s_["trainOk"]
+        and not (
+            s_.get("curPct") is not None
+            and s_.get("roll") is not None
+            and float(s_["roll"]) < float(s_["curPct"])
+        )
+        and (s_["cls"] in used or s_["cls"] in req_set or bool(s_.get("floor")))
     ]
 
     plan_steps = c.pop("steps")

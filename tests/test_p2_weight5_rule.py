@@ -180,8 +180,15 @@ class TestP2Weight5RuleRealRoster(unittest.TestCase):
         notice = build_p2_w5_notices("努蒂奴", p, pl)
         self.assertIsNotNone(notice)
         self.assertEqual(notice["w5Stats"], ["力", "速"])
+        self.assertTrue(notice.get("advMustBePrimary"))
         self.assertEqual(len(notice["activeRuleSkips"]), 2)
-        self.assertGreater(len(notice["trainedCandidates"]), 0, "努蒂奴应告知需训练才能涨速的候选职业（如剑客/恶棍/侍道/游侠）")
+        self.assertGreater(len(notice["trainedCandidates"]), 0, "努蒂奴应告知需训练才能涨速的中级候选职业（如剑客/恶棍）")
+        p2_adv_set = set(R.p2_allowed_adv_classes("努蒂奴") or [])
+        for cand in notice["trainedCandidates"] + notice["zeroTrainTradeoffs"]:
+            if cand.get("tier") in ("上级", "最上级"):
+                self.assertIn(cand["cls"], p2_adv_set, f"努蒂奴 P2 告知不得渗漏非本命高级职业: {cand}")
+        self.assertNotIn("侍道", {x["cls"] for x in notice["trainedCandidates"]})
+        self.assertNotIn("游侠", {x["cls"] for x in notice["trainedCandidates"]})
 
     def test_urtand_triggers_p2_w5_skip_into_lv34_adv_stop_and_emits_prophet_notice(self):
         p = R.make_planner("乌尔坦德", R.TARGET["乌尔坦德"])
@@ -218,6 +225,63 @@ class TestP2Weight5RuleRealRoster(unittest.TestCase):
             any(x["cls"] in ("卫士", "荣光骑士") for x in notice["zeroTrainTradeoffs"]),
             f"伊欧应显式告知 Lv32~45 0 训卫士/荣光骑士（+魔防）: {notice}",
         )
+
+    def test_p2_adv_must_be_primary_rule_enforced_end_to_end(self):
+        import json
+
+        self.assertTrue(R.P2_WEIGHT5_RULE.get("advMustBePrimary"))
+        self.assertIsNone(R.p2_allowed_adv_classes("迪托利希"), "非 P2 角色不应受 P2 高级职业本命硬约束")
+
+        expected_allowed = {
+            "努蒂奴": {"锻造师", "荣光骑士", "卫士", "驭龙兵", "圣天翼兵"},
+            "乌尔坦德": {"主教", "先知", "游唱诗人", "贤士"},
+            "伊欧": {"卫士", "荣光骑士", "森林骑士", "铁甲骑兵", "英勇骑士", "奥利哈铁骑"},
+        }
+        for name, exp_set in expected_allowed.items():
+            allowed = set(R.p2_allowed_adv_classes(name) or [])
+            self.assertEqual(allowed, exp_set, f"{name} 允许的高级职业集合不匹配")
+            self.assertTrue(set(R.ADV_CLASSES.get(name, [])).issubset(exp_set))
+            p = R.make_planner(name, R.TARGET[name])
+            self.assertEqual(set(p.p2_allowed_adv or ()), exp_set)
+            # 即使在 Lv35 且手写 100% 成功率，Planner.exam_ok 也必须拦截所有非本命上级职业
+            for forbidden in ("侍道", "游侠", "狙击手", "勇士", "巨型重甲兵", "舞者", "锻造师", "先知", "主教"):
+                if forbidden in exp_set:
+                    continue
+                p.exam_chance[forbidden] = 100
+                self.assertFalse(p.exam_ok(0, forbidden, 35), f"P2 {name} 的 Planner.exam_ok 必须拒绝非本命上级 {forbidden}")
+
+        # 校验 plan45.json 与 out/data/route.json 全链路零渗漏
+        route_path = ROOT / "out" / "data" / "route.json"
+        if route_path.exists():
+            route = json.loads(route_path.read_text(encoding="utf-8"))
+            tier_map = {c["name"]: c["tier"] for c in json.loads((ROOT / "levelup" / "rng" / "fw_classes.json").read_text(encoding="utf-8"))}
+            by_name = {c["name"]: c for c in route.get("chars") or []}
+            for name, exp_set in expected_allowed.items():
+                ch = by_name[name]
+                fa = (ch.get("l45") or {}).get("futureAdv") or {}
+                rp = fa.get("rolePlan") or {}
+                self.assertTrue(rp.get("p2PrimaryOnly"), f"{name} futureAdv.rolePlan 应标明 p2PrimaryOnly=True")
+                self.assertEqual(rp.get("secondaryPart1"), [])
+                self.assertEqual(rp.get("statOnlyDiscuss"), [])
+                self.assertEqual(rp.get("statDiscussionNote"), "")
+                for cd in fa.get("candidates") or []:
+                    self.assertIn(cd["cls"], exp_set, f"{name} #l45 candidates 不得含非本命上级 {cd['cls']}")
+                for sp in fa.get("superPreview") or []:
+                    self.assertIn(sp["cls"], exp_set, f"{name} #l45 superPreview 不得含非本命最上级 {sp['cls']}")
+                for pr in (fa.get("topPairs") or []) + (fa.get("topPairsPart1") or []):
+                    self.assertIn(pr["first"], exp_set)
+                    self.assertIn(pr["second"], exp_set)
+                for st in ch.get("steps") or []:
+                    for ex in ((st.get("routes") or {}).get("exams") or []):
+                        if tier_map.get(ex["cls"]) in ("上级", "最上级"):
+                            self.assertIn(ex["cls"], exp_set, f"{name} S{st.get('key')} routes.exams 不得含非本命上级 {ex['cls']}")
+                    for grp in st.get("opts") or []:
+                        for cls_nm in grp.get("classes") or []:
+                            if tier_map.get(cls_nm) in ("上级", "最上级"):
+                                self.assertIn(cls_nm, exp_set, f"{name} S{st.get('key')} opts 不得含非本命上级 {cls_nm}")
+            # 校验米迦艾拉 Lv29 考弓箭手 (roll 17.87% < curPct 50%) 不再误标入 trainPlan
+            micha = by_name["米迦艾拉"]
+            self.assertEqual(micha.get("trainPlan"), [], f"米迦艾拉 Lv29 考弓箭手当前 50% > 判 17.87%，不应列入 trainPlan: {micha.get('trainPlan')}")
 
 
 if __name__ == "__main__":
