@@ -1135,12 +1135,13 @@ class TestBrowserE2E(unittest.TestCase):
         next_names = [r["name"] for r in next_rows]
         self.assertEqual(
             next_names,
-            ["诺克裘拉", "努蒂奴", "奇洛伊卡", "法毕欧", "米迦艾拉", "杨界", "迪托利希", "哥莱亚斯", "乌尔坦德", "艾丝梅拉尔达", "伊欧"],
+            ["努蒂奴", "奇洛伊卡", "诺克裘拉", "法毕欧", "米迦艾拉", "杨界", "迪托利希", "哥莱亚斯", "乌尔坦德", "艾丝梅拉尔达", "伊欧"],
             f"#next 应按距下次必须行动等级升序 → 当前等级升序排列，实际: {next_rows}",
         )
         noc_row = next(r for r in next_rows if r["name"] == "诺克裘拉")
-        self.assertEqual(noc_row["levelsToAction"], 0, "shot_1228 诺克裘拉 Lv22 应立刻考弓箭手，距下次必须行动为 0")
-        self.assertEqual(noc_row["group"], "immediate")
+        self.assertEqual(noc_row["levelsToAction"], 1, "shot_1228 诺克裘拉调权为重防魔武前排后 Lv22 可换斗拳手，Lv23 必须切斗拳手、Lv25 考牧师")
+        self.assertEqual(noc_row["group"], "direct")
+        self.assertTrue(noc_row["hasOptionalSwitch"], "shot_1228 诺克裘拉 Lv22 平民↔斗拳手同成长应标为可选换职")
         nut_row = next(r for r in next_rows if r["name"] == "努蒂奴")
         self.assertEqual(nut_row["levelsToAction"], 1, "shot_1228 努蒂奴 Lv20 升 1 级后于 Lv21 触发 P2 0权5跳过")
         chilo_row = next(r for r in next_rows if r["name"] == "奇洛伊卡")
@@ -1163,7 +1164,7 @@ class TestBrowserE2E(unittest.TestCase):
         # 验证下方角色卡片顺序与总览表一致
         card_names = page.evaluate("""() => [...document.querySelectorAll('#view .grid article.card h3')].map(h => h.textContent.trim().replace(/^★\\s*/, "").split(/\\s+/)[0])""")
         self.assertEqual(card_names, next_names, "下方角色卡片顺序应与总览表一致")
-        # 验证「立刻要做」列在升级步骤均展示升级数值（shot_1228 仅诺克裘拉 Lv22 当级考弓箭手，其余 10 人当级为升级均应展示）
+        # 验证「立刻要做」列在升级步骤均展示升级数值（shot_1228 全员 11 人当级均为升级，均应展示）
         next_gains = page.evaluate("""() => {
             const out = {};
             document.querySelectorAll('#sec-next-overview tr[data-next-row]').forEach(tr => {
@@ -1174,9 +1175,10 @@ class TestBrowserE2E(unittest.TestCase):
         }""")
         self.assertIn("米迦艾拉", next_gains, "米迦艾拉应在「立刻要做」展示升级数值")
         self.assertIn("奇洛伊卡", next_gains, "奇洛伊卡 Lv21 当级升级应展示升级数值")
+        self.assertIn("诺克裘拉", next_gains, "诺克裘拉 Lv22 当级升级应展示升级数值")
         self.assertIn("哥莱亚斯", next_gains)
         self.assertIn("伊欧", next_gains)
-        self.assertEqual(len(next_gains), 10, f"shot_1228 除诺克裘拉(Lv22考弓箭手)当级考试外，其余 10 位当级为升级均应展示升级数值，实际: {next_gains}")
+        self.assertEqual(len(next_gains), 11, f"shot_1228 全员 11 位当级均为升级，均应展示升级数值，实际: {next_gains}")
         # 验证 #next 总览表与卡片高亮 <20% 低转职乱数
         self.assertGreaterEqual(page.locator('#view .grid li.is-low-roll').count(), 2, "#next 下方步骤卡片应高亮 <20% 低转职乱数步骤")
         # 回归守卫 1：验证路线规划职业阶级色标图例、升级与考试职业均着区分色，且每个阶级徽章及可选徽章满足 WCAG AA >= 4.5:1 对比度
@@ -1288,7 +1290,9 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("换职 Lv28 士兵 → 斗士", michaela_tr_txt, "米迦艾拉 Lv28 士兵→斗士 应在后续节点标注换职")
         self.assertIn("+速", michaela_tr_txt)
         noc_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="诺克裘拉"]').split())
-        self.assertIn("必须考试 Lv22 弓箭手", noc_tr_txt, "shot_1228 诺克裘拉 Lv22 应明确标注立刻考弓箭手")
+        self.assertIn("直升 Lv22→23", noc_tr_txt, f"shot_1228 诺克裘拉调权后 Lv22 应直升升级（可换斗拳手）: {noc_tr_txt}")
+        self.assertIn("换职 Lv23 平民 → 斗拳手", noc_tr_txt, f"shot_1228 诺克裘拉后续节点应标注 Lv23 切斗拳手: {noc_tr_txt}")
+        self.assertIn("重防魔武前排", noc_tr_txt, f"shot_1228 诺克裘拉应展示新定位「重防魔武前排」: {noc_tr_txt}")
         self.assertNotIn("换职升", page.inner_text("#view"), "#next 严禁再用同一个按钮合并确认换职与升级两个动作")
         # 验证杨界（shot_1228 Lv27 重装步兵，可换 牧师）同时拥有独立的「⇄ 仅换职」与「✓ 升完此级」按钮；
         # 点击「⇄ 仅换职」并确认后，仅更新当前职业为牧师而等级保持 Lv27（不推进升级），且同步写入 client_local RngEvent
@@ -1965,6 +1969,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("路线方案选择", mine_txt)
         n_conf = sum(1 for pr in self.route_data["routeProposals"] if pr.get("defaultPick"))
         self.assertIn(f"已确认 {n_conf}/{len(expected_mine)} 人", mine_txt)
+        self.assertIn("个人决定（基于迪线乱数成长诊断）", mine_txt, "#mine 应展示基于乱数成长诊断的诺克裘拉个人决定")
+        self.assertIn("魔 1→4、速 5→3、防 3→5", mine_txt, "#mine 应展示诺克裘拉权重变更记录")
         self.assertIn("Plan Mode 批注：已开启", mine_txt)
         # 修改备注草稿未点确认键前不会立即持久化，点击「✓ 确认保存选择」后才写入 localStorage
         page.fill('input[data-rpick-note="努蒂奴"]', "实机 S/L 8% 已通过")
@@ -2200,7 +2206,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("★ 迪", next_offline_txt)
         self.assertIn("哥莱", next_offline_txt)
         self.assertIn("诺克", next_offline_txt)
-        self.assertIn("必须考试", next_offline_txt)
+        self.assertIn("直升", next_offline_txt)
+        self.assertIn("可换", next_offline_txt)
         self.assertIn("换职", next_offline_txt)
 
         # 6) 断网状态下点击离线面板与 Google Sheet 同步按钮均应优雅提示
@@ -3299,8 +3306,8 @@ class TestBrowserE2E(unittest.TestCase):
             }""")
             self.assertTrue(train_chk["visible"], f"{vp_name} #sec-next-training 应默认可见: {train_chk['visible']}")
             self.assertTrue(train_chk["gapVisible"], f"{vp_name} #sec-next-exam-gap-notice 应默认可见")
-            self.assertEqual(train_chk["gapCount"], 3, f"{vp_name} 非100%非本命考试告知应包含 3 项（诺克裘拉/米迦艾拉/奇洛伊卡）: {train_chk['gapCount']}")
-            for gap_kw in ("非100%非本命考试告知", "诺克", "弓箭手", "Lv22", "14.55%", "18%", "米迦", "Lv29", "17.87%", "50%", "奇洛", "战车兵", "Lv25", "3.81%", "32%", "0训可过"):
+            self.assertEqual(train_chk["gapCount"], 3, f"{vp_name} 非100%非本命考试告知应包含 3 项（米迦艾拉/诺克裘拉/奇洛伊卡）: {train_chk['gapCount']}")
+            for gap_kw in ("非100%非本命考试告知", "诺克", "牧师", "Lv25", "3.5%", "8%", "米迦", "弓箭手", "Lv29", "17.87%", "50%", "奇洛", "战车兵", "Lv25", "3.81%", "32%", "0训可过"):
                 self.assertIn(gap_kw, train_chk["gapText"], f"{vp_name} 非100%非本命考试告知缺少「{gap_kw}」: {train_chk['gapText']}")
             self.assertGreaterEqual(train_chk["rowCount"], 10, f"{vp_name} #sec-next-training 应列出至少 10 条未来技能训练需求: {train_chk['rowCount']}")
             self.assertEqual(train_chk["badBadges"], [], f"{vp_name} #sec-next-training 徽章不得竖排换行: {train_chk['badBadges']}")

@@ -704,5 +704,11 @@
   "scope": "全站 10 个搜索框统一接入汉语拼音检索、527 件道具独立百科页（参考 Anna's Notebook）与四源交叉核验旺达尔商会以物易物（含章节与主角标记）",
   "rule": "① 新建零 DOM 核心拼音引擎 web/js/core/pinyin_logic.js（配 1:1 单测 pinyin_logic.test.js），基于 ICU CLDR zh-CN-u-co-pinyin 402 组校准音节边界 + 常见多音字与 v/u 兼容表，支持全拼、首字母缩写、双字母声母、音节前缀、混拼、忽略中点与精准汉字高亮，统一接入全站全部 10 个搜索框（#items / #meal / #explore / #chapter / #quests / #classes / #skills / #chars / #stargaze / #changelog）；② 以天馬騎士団（hyperwiki.jp/fefw/）132 条解包数据 × fireemblem.top 5 线大地图 × fire-emblem-fw.site × 实机截图四源交叉核验旺达尔商会以物易物全表（118 条商会兑换 + 14 款帝都酒馆调制），每条明确标注可换章节与主角标记（未受限标「全部主角」，限定标「仅迪 / 蕾」「迪 / 赛 / 蕾（第1部凯伊不可达；第3部全开）」「仅凯伊篇」「仅赛奥朵拉篇」），显式修正安娜手帖将黑翼之谷魅惑面具误标为「赛奥朵拉第10章限定」的错误，并注明达·米纳野外 5 件跨源配方差异；③ 参考 Anna's Notebook 升级 #items 为 527 件道具独立百科（支持 #items/<道具名或ID> 直达），每件道具清晰呈现基础数值、能拿去旺达尔商会换什么、支线任务/角色招募交涉/第3部据点神殿重建/坐骑偏爱/礼物喜好等全部用途，以及商会/酒馆/城镇商店/世界地图采集（附 fireemblem.top 深链）/迷宫宝箱/任务报酬/角色入队自带装备等全部获取方式；同时更新 fefw.db barter_items 表结构与 scripts/query_db.py 查询输出。",
   "where": "web/js/core/pinyin_logic.js#matchesQuery; modules/items/catalog.py#parse_barter_cond; modules/items/catalog.py#_build_items_catalog; web/js/core/items_logic.js#findItemInCatalog; web/js/views/items_view.js#renderItemDetailPage"
+ },
+ {
+  "date": "2026-12-28",
+  "scope": "诺克裘拉",
+  "rule": "个人决定（基于迪线乱数成长诊断）：诺克裘拉全周期速 -4.8（回避拳核心断裂）、防 +4.9（未来 40 级狂涨 +6.0）、魔 +1.0 稳健且自带格斗 B（可直接用魔法手甲）与雷电/圣治/托隆/冰刃法表，正式放弃「高速回避拳」定位，转型为「重防魔武前排（高防肉搏 + 魔法手甲/牧师兼修）」。将权重由 [HP3,力5,魔1,速5,技5,防3,魔防2,幸2,魅1] 调整为 [HP3,力5,魔4,速3,技5,防5,魔防2,幸2,魅1]（魔 1→4、速 5→3、防 3→5），魔≥2 自动解锁法系职业池（诅咒师/萨满巫师/牧师）并同步纳入上级「先知/主教」评估。重算未来成长规划（同 16 乱数 Lv22→37，新权重口径）：① 规则最优（0 训）：改为 S4 Lv25（判 3.50% < 估 8%）0 训考「牧师」（白嫖转职保底 魔7→10/+3、魔防6→10/+4 合计 +7 点/+20 分，500G，总 62 升级点+7 保底点 / 232 成长分+20 保底分 / 净 240.0），比旧路线 S1 Lv22 考弓箭手（同升 15 级至 Lv37、同 500G）多 +7 点/+12 分（HP-1 力-1 魔+5 技-3 魔防+8 魅-1）；② 两阶段全局最优（待在 #mine 确认）：S1 Lv22（判 14.55%）练 1 段白魔 E→E+（估 18% 含 S/L 提醒，净 252.0）或练 2 段白魔 E→D（估 32% 稳过，净 250.0）提前考「牧师」，同 16 乱数同 Lv37 同 500G 比 S4 0 训多拿 HP+1 魔+1 魔防+1 幸+2 魅+1（+6 点/+14 纯分，多练 1~2 段白魔）；Lv32→45 上级依然以 0 训「勇士」（209 分 / vs 1 跳 +16 分）为首推，辅以「巨型重甲兵」（200 分/+7 分）、「锻造师」（魔武兼修）、「卫士」及法系「先知」（196 分/+3 分）/「主教」。",
+  "where": "levelup/rng/run_plans.py#make_planner; modules/route/choice_builder.py#_load_confirmed_baseline; levelup/rng/plan45.py#_build_future_adv"
  }
 ]

@@ -2187,12 +2187,12 @@ test("estimateExamRate、minRanksToBeatRoll、parseTrainNeedItem 与 summarizeSk
     const route = JSON.parse(fs.readFileSync(routePath, "utf8"));
     const realSum = RL.summarizeSkillTrainingPlan(route.chars || [], {}, {});
     assert.equal(realSum.counts.mainExam, 0, "shot_1228 全部主路线考试均满足 roll < curPct，主路线必练应为 0 项");
-    assert.equal(realSum.counts.examGapNotice, 3, "shot_1228 应列出 3 项非100%非本命考试告知（诺克裘拉/米迦艾拉/奇洛伊卡）");
+    assert.equal(realSum.counts.examGapNotice, 3, "shot_1228 应列出 3 项非100%非本命考试告知（米迦艾拉/诺克裘拉/奇洛伊卡）");
     assert.deepEqual(
       realSum.examGapNotices.map(x => [x.name, x.cls, x.targetLv, x.examRoll, x.curPct]),
       [
-        ["诺克裘拉", "弓箭手", 22, 14.55, 18],
         ["米迦艾拉", "弓箭手", 29, 17.87, 50],
+        ["诺克裘拉", "牧师", 25, 3.5, 8],
         ["奇洛伊卡", "战车兵", 25, 3.81, 32],
       ],
       "3 项非100%非本命考试告知的预计等级、乱数、当前通过率%与排序必须精确匹配"
