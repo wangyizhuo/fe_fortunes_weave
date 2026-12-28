@@ -3412,6 +3412,27 @@
         }
       }
 
+      // 2.5) 救世篇最上级本命（superPreview 中 isRoleIdeal=true）：若与第 1 部本命上级同技能且要求更高，直接附加续练标注（如 巨型重甲兵 重装术→D 续接 最上级 要塞→C）
+      const supers = (fa && Array.isArray(fa.superPreview)) ? fa.superPreview : [];
+      for (const sp of supers) {
+        if (!sp || !sp.cls || !sp.isRoleIdeal || ownedNow.has(sp.cls)) continue;
+        const rawNeeds = Array.isArray(sp.trainNeed) ? sp.trainNeed : [];
+        for (const tr of rawNeeds) {
+          const parsed = parseTrainNeedItem(tr, curSkills);
+          if (!parsed || parsed.gapRanks <= 0) continue;
+          const tgtIdx = _SKILL_RANK_IDX.get(parsed.targetRank);
+          if (tgtIdx == null) continue;
+          for (const rec of charMap.values()) {
+            if (rec.category !== "adv_primary" || rec.skill !== parsed.skill) continue;
+            const curTgtIdx = _SKILL_RANK_IDX.get(rec.targetRank);
+            if (curTgtIdx != null && tgtIdx > curTgtIdx) {
+              const extraGap = tgtIdx - curTgtIdx;
+              addUnique(rec.extraNotes, `后续最上级 ${sp.cls} 续练至 ${parsed.targetRank}（再+${extraGap}段，共${parsed.gapRanks}段）`);
+            }
+          }
+        }
+      }
+
       // 3) P2 权5 需训练告知（不自动训练，仅显式提醒；若与本命上级同技能且目标≤后者，直接并入标注避免重复行）
       const p2n = c.p2W5Notice;
       if (p2n && Array.isArray(p2n.trainedCandidates)) {

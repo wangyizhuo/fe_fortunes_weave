@@ -2186,16 +2186,26 @@ test("estimateExamRate、minRanksToBeatRoll、parseTrainNeedItem 与 summarizeSk
   if (fs.existsSync(routePath)) {
     const route = JSON.parse(fs.readFileSync(routePath, "utf8"));
     const realSum = RL.summarizeSkillTrainingPlan(route.chars || [], {}, {});
-    assert.equal(realSum.counts.mainExam, 0, "shot_1228 全部主路线考试均满足 roll < curPct，主路线必练应为 0 项");
-    assert.equal(realSum.counts.examGapNotice, 3, "shot_1228 应列出 3 项非100%非本命考试告知（米迦艾拉/诺克裘拉/奇洛伊卡）");
+    assert.equal(realSum.counts.mainExam, 1, "shot_1228 诺克裘拉拍板 Lv22 考牧师（白魔 E 0训 8% < 14.55%），主路线必练应为 1 项");
+    const nocMain = realSum.items.find(x => x.name === "诺克裘拉" && x.category === "main_exam");
+    assert.ok(nocMain, "诺克裘拉 Lv22 考牧师白魔术应出现在主路线必练");
+    assert.equal(nocMain.skill, "白魔术");
+    assert.equal(nocMain.targetLv, 22);
+    assert.equal(nocMain.minRanksToPass, 1, "诺克裘拉 Lv22 考牧师最低练 1 段白魔(E→E+ 18%>14.55%)即可过");
+    const nocHeavy = realSum.items.find(x => x.name === "诺克裘拉" && x.category === "adv_primary" && x.skill === "重装术");
+    assert.ok(nocHeavy && nocHeavy.targetRank === "D" && nocHeavy.gapRanks === 2, "应明确标记诺克裘拉后续重装术 E→D（2段，巨型重甲兵）");
+    assert.ok(nocHeavy.reason.includes("要塞") && nocHeavy.reason.includes("续练至 C"), `诺克裘拉重装术应附带最上级要塞续练标注: ${nocHeavy.reason}`);
+    const nocAxe = realSum.items.find(x => x.name === "诺克裘拉" && x.category === "adv_primary" && x.skill === "斧术");
+    assert.ok(nocAxe && nocAxe.targetRank === "B" && nocAxe.gapRanks === 4, "应明确标记诺克裘拉后续斧术 D→B（4段，巨型重甲兵）");
+    assert.ok(nocAxe.reason.includes("要塞") && nocAxe.reason.includes("续练至 A"), `诺克裘拉斧术应附带最上级要塞续练标注: ${nocAxe.reason}`);
+    assert.equal(realSum.counts.examGapNotice, 2, "shot_1228 非100%非本命考试告知应包含 2 项（米迦艾拉/奇洛伊卡）");
     assert.deepEqual(
       realSum.examGapNotices.map(x => [x.name, x.cls, x.targetLv, x.examRoll, x.curPct]),
       [
         ["米迦艾拉", "弓箭手", 29, 17.87, 50],
-        ["诺克裘拉", "牧师", 25, 3.5, 8],
         ["奇洛伊卡", "战车兵", 25, 3.81, 32],
       ],
-      "3 项非100%非本命考试告知的预计等级、乱数、当前通过率%与排序必须精确匹配"
+      "2 项非100%非本命考试告知的预计等级、乱数、当前通过率%与排序必须精确匹配"
     );
     assert.ok(realSum.items.length >= 10, `真实全员未来技能训练需求应覆盖至少 10 项，实得 ${realSum.items.length}`);
     assert.ok(realSum.items.some(x => x.name === "奇洛伊卡" && x.skill === "箭术" && x.targetRank === "B" && x.minRanksToPass === 1));
@@ -2208,6 +2218,6 @@ test("estimateExamRate、minRanksToBeatRoll、parseTrainNeedItem 与 summarizeSk
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "迪托利希"));
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "艾丝梅拉尔达"));
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "米迦艾拉"));
-    assert.ok(realSum.zeroTrainChars.some(z => z.name === "诺克裘拉"));
+    assert.ok(!realSum.zeroTrainChars.some(z => z.name === "诺克裘拉"), "诺克裘拉现含 Lv22 主路线必练白魔，不应再列在 0 训达标名单");
   }
 });

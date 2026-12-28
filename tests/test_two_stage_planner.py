@@ -128,12 +128,12 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(r_es.best.breakdown.skips, 3)
         self.assertEqual(r_es.best.breakdown.net_without_mastery, 152.0)
 
-        # 法毕欧（shot_1228 Lv25 萨满巫师）：后续不再需要额外中级考试
+        # 法毕欧（shot_1228 Lv25 萨满巫师，魔权 4→5）：后续不再需要额外中级考试
         p_fb, t_fb = prepare_goal_first_planner("法毕欧")
         self.assertIn("萨满巫师", p_fb.owned)
         r_fb = plan_two_stage(p_fb, t_fb)
         self.assertEqual(r_fb.best.exam_at, {})
-        self.assertEqual(r_fb.best.breakdown.pure_stat_score, 155)
+        self.assertEqual(r_fb.best.breakdown.pure_stat_score, 162)
 
     def test_equal_level_and_seed_cap_prevents_bad_level_and_cherry_pick_bias(self):
         from modules.route.choice_builder import build_route_proposals
@@ -154,7 +154,7 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
                     f"{pr['name']} {opt['id']} 消耗乱数超上限: {opt['seedsUsed']} > {opt['baselineSeedsUsed']}",
                 )
 
-        # shot_1228：9 人新旧一致，米迦艾拉与诺克裘拉为已确认默认方案
+        # shot_1228：9 人新旧一致，米迦艾拉与诺克裘拉为已确认默认方案（全 11 人已确认）
         self.assertEqual(by_name["艾丝梅拉尔达"]["status"], "identical")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv29 考重装步兵 + 跳过 3 次")
         self.assertIn(by_name["米迦艾拉"]["status"], ("identical", "confirmed_default"))
@@ -165,7 +165,7 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(by_name["伊欧"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["杨界"]["status"], "identical")
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "不考新职业")
-        self.assertEqual(by_name["杨界"]["options"][0]["net"], 161.0)
+        self.assertEqual(by_name["杨界"]["options"][0]["net"], 172.0)
         self.assertEqual(by_name["努蒂奴"]["status"], "identical")
         self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "跳过 2 次")
         self.assertEqual(by_name["哥莱亚斯"]["status"], "identical")

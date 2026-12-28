@@ -109,16 +109,16 @@ class TestAdvEarlyTiming(unittest.TestCase):
         self.assertEqual(len(diff["extraSeeds"]), 2)
 
     def test_other_chars_no_regression_and_cache_scope_isolation(self):
-        # 1) 非迪托利希关键角色（shot_1228）：法毕欧 251/243.8，米迦艾拉 锻造师@Lv35，伊欧（已考战车兵）铁甲骑兵@Lv42
+        # 1) 非迪托利希关键角色（shot_1228）：法毕欧(魔权4→5) 262/254.8，米迦艾拉 锻造师@Lv35，伊欧（力5→3、防4→5）铁甲骑兵@Lv41
         fabio = plan45.build_one_cached("法毕欧")
-        self.assertEqual(fabio["total"], 251)
-        self.assertAlmostEqual(fabio["net"], 243.8, places=1)
+        self.assertEqual(fabio["total"], 262)
+        self.assertAlmostEqual(fabio["net"], 254.8, places=1)
         mika = plan45.build_one_cached("米迦艾拉")
         self.assertEqual((mika.get("adv") or {}).get("exam"), "锻造师")
         self.assertEqual((mika.get("adv") or {}).get("lv"), 35)
         io = plan45.build_one_cached("伊欧")
         self.assertEqual((io.get("adv") or {}).get("exam"), "铁甲骑兵")
-        self.assertEqual((io.get("adv") or {}).get("lv"), 42)
+        self.assertEqual((io.get("adv") or {}).get("lv"), 41)
         # Lv32 起评估上级职业：法毕欧 Lv33 先知(估32% > 30.96%)、伊欧 Lv32 卫士(估18% > 10.75%)、乌尔坦德 Lv34 主教(估50% > 30.74%)
         fb_fa = fabio["futureAdv"]
         self.assertEqual(fb_fa["fromLv"], 32)

@@ -201,7 +201,7 @@ class TestP2Weight5RuleRealRoster(unittest.TestCase):
 
         notice = build_p2_w5_notices("乌尔坦德", p, pl)
         self.assertIsNotNone(notice)
-        self.assertEqual(notice["w5Stats"], ["魔"])
+        self.assertEqual(notice["w5Stats"], ["魔", "魔防"])
         self.assertTrue(
             any(x["cls"] == "先知" for x in notice["trainedCandidates"]),
             f"乌尔坦德应显式告知需训练的「先知（+魔）」候选: {notice['trainedCandidates']}",
@@ -216,7 +216,7 @@ class TestP2Weight5RuleRealRoster(unittest.TestCase):
 
         notice = build_p2_w5_notices("伊欧", p, pl)
         self.assertIsNotNone(notice)
-        self.assertEqual(notice["w5Stats"], ["力", "速", "技", "魔防"])
+        self.assertEqual(notice["w5Stats"], ["速", "技", "防", "魔防"])
         self.assertTrue(
             any(x["cls"] in ("剑客", "恶棍") for x in notice["zeroTrainTradeoffs"]),
             f"伊欧应显式告知 0 训剑客/恶棍（S4/S8 各+速）同乱数 vs 同等级取舍: {notice}",

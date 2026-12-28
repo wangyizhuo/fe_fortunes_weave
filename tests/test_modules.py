@@ -293,13 +293,12 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["迪托利希"]["strengthTier"], "S")
         self.assertEqual(by_name["哥莱亚斯"]["tier"], "P1")
         self.assertEqual(by_name["诺克裘拉"]["tier"], "P1")
-        # 其余 9 人新旧完全一致（含伊欧 P2 与奇洛伊卡双考弓箭手+战车兵）；诺克裘拉基于乱数成长诊断调权为 [3,5,4,3,5,5,2,2,1] 后新旧为 Lv22 1训考牧师 vs Lv25 0训考牧师（待选）；米迦艾拉已确认 new_best
+        # 其余 9 人新旧完全一致（含伊欧 P2 与奇洛伊卡双考弓箭手+战车兵）；诺克裘拉已拍板确认 Lv22 考牧师；米迦艾拉已确认 new_best
         for p in props:
             if p["name"] == "诺克裘拉":
-                self.assertEqual(p["status"], "pending")
-                self.assertIsNone(p["defaultPick"])
+                self.assertIn(p["status"], ("identical", "confirmed_default"))
+                self.assertEqual(p["defaultPick"], "new_best")
                 noc_opts = {o["id"]: o for o in p["options"]}
-                self.assertEqual(noc_opts["old_baseline"]["title"], "Lv25 考牧师")
                 self.assertEqual(noc_opts["new_best"]["title"], "Lv22 考牧师")
             elif p["name"] == "米迦艾拉":
                 self.assertIn(p["status"], ("identical", "confirmed_default"))
@@ -1182,14 +1181,14 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertNotIn("先知", cand_by_cls)
         self.assertEqual(cand_by_cls["卫士"]["bestExam"]["examLv"], 32)
         self.assertEqual(cand_by_cls["卫士"]["bestExam"]["examPct"], 18)
-        self.assertEqual(cand_by_cls["卫士"]["bestExam"]["total"], 224)
+        self.assertEqual(cand_by_cls["卫士"]["bestExam"]["total"], 225)
         self.assertEqual(cand_by_cls["卫士"]["pureGrowthExam"]["examLv"], 41)
-        self.assertEqual(cand_by_cls["卫士"]["pureGrowthExam"]["total"], 227)
+        self.assertEqual(cand_by_cls["卫士"]["pureGrowthExam"]["total"], 229)
         self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["examLv"], 32)
         self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["examPct"], 18)
-        self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["total"], 223)
+        self.assertEqual(cand_by_cls["荣光骑士"]["bestExam"]["total"], 224)
         self.assertEqual(cand_by_cls["荣光骑士"]["pureGrowthExam"]["examLv"], 41)
-        self.assertEqual(cand_by_cls["荣光骑士"]["pureGrowthExam"]["total"], 227)
+        self.assertEqual(cand_by_cls["荣光骑士"]["pureGrowthExam"]["total"], 229)
 
         # 2) 全站版本更新日志（SemVer 2.0.0：changelog.json + manifest.json + sw-assets.js）数据契约
         import re as _re

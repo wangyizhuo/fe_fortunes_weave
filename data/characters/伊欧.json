@@ -103,11 +103,11 @@
  },
  "权重": {
   "HP": 3,
-  "力": 5,
+  "力": 3,
   "魔": 1,
   "速": 5,
   "技": 5,
-  "防": 4,
+  "防": 5,
   "魔防": 5,
   "幸": 2,
   "魅": 1
@@ -354,7 +354,7 @@
    "from": 25,
    "to": 38,
    "乱数": 13,
-   "加权分": 203,
+   "加权分": 204,
    "点数": 58,
    "各项": {
     "HP": 8,
@@ -367,7 +367,7 @@
     "幸": 7,
     "魅": 10
    },
-   "净值": 203.0,
+   "净值": 204.0,
    "手形金币": 0,
    "训练段": 0,
    "保底分": 0,
@@ -376,16 +376,16 @@
   "到Lv45": {
    "from": 25,
    "total": 322,
-   "pts": 90,
+   "pts": 91,
    "add": [
-    13,
-    6,
+    14,
+    5,
     3,
     11,
-    16,
+    15,
     13,
-    5,
-    9,
+    6,
+    10,
     14
    ],
    "steps": [
@@ -411,7 +411,7 @@
       "幸",
       "魅"
      ],
-     "score": 20,
+     "score": 19,
      "roll": 31.37
     },
     {
@@ -435,7 +435,7 @@
       "魔防",
       "魅"
      ],
-     "score": 18,
+     "score": 19,
      "roll": 88.53
     },
     {
@@ -446,7 +446,7 @@
       "魔防",
       "魅"
      ],
-     "score": 10,
+     "score": 11,
      "roll": 79.27
     },
     {
@@ -474,7 +474,7 @@
       "幸",
       "魅"
      ],
-     "score": 20,
+     "score": 19,
      "roll": 6.63
     },
     {
@@ -485,7 +485,7 @@
       "技",
       "防"
      ],
-     "score": 14,
+     "score": 13,
      "roll": 10.75
     },
     {
@@ -498,7 +498,7 @@
       "防",
       "魅"
      ],
-     "score": 18,
+     "score": 19,
      "roll": 59.48
     },
     {
@@ -510,7 +510,7 @@
       "技",
       "幸"
      ],
-     "score": 15,
+     "score": 13,
      "roll": 2.32
     },
     {
@@ -523,7 +523,7 @@
       "幸",
       "魅"
      ],
-     "score": 15,
+     "score": 16,
      "roll": 67.02
     },
     {
@@ -536,7 +536,7 @@
       "防",
       "魅"
      ],
-     "score": 14,
+     "score": 15,
      "roll": 94.24
     },
     {
@@ -548,7 +548,7 @@
       "防",
       "魅"
      ],
-     "score": 13,
+     "score": 14,
      "roll": 87.56
     },
     {
@@ -575,7 +575,7 @@
       "魔防",
       "幸"
      ],
-     "score": 19,
+     "score": 20,
      "roll": 76.27
     },
     {
@@ -588,22 +588,23 @@
       "技",
       "防"
      ],
-     "score": 22,
+     "score": 21,
      "roll": 18.73
     },
     {
      "lv": 41,
-     "cls": "轻骑兵",
-     "gains": [
-      "力",
-      "技"
-     ],
-     "score": 13,
+     "exam": "铁甲骑兵",
      "roll": 40.0
     },
     {
-     "lv": 42,
-     "exam": "铁甲骑兵",
+     "lv": 41,
+     "cls": "铁甲骑兵",
+     "gains": [
+      "HP",
+      "魔防",
+      "幸"
+     ],
+     "score": 10,
      "roll": 99.88
     },
     {
@@ -615,7 +616,7 @@
       "防",
       "魅"
      ],
-     "score": 15,
+     "score": 16,
      "roll": 79.89
     },
     {
@@ -628,7 +629,7 @@
       "防",
       "魅"
      ],
-     "score": 18,
+     "score": 19,
      "roll": 99.71
     },
     {
@@ -646,10 +647,10 @@
     }
    ],
    "adv": {
-    "lv": 42,
+    "lv": 41,
     "exam": "铁甲骑兵",
-    "roll": 99.88,
-    "usedLevels": 2
+    "roll": 40.0,
+    "usedLevels": 3
    },
    "exams": 1,
    "net": 226.0,
@@ -666,7 +667,7 @@
    },
    "follow": {
     "total": 322,
-    "pts": 90,
+    "pts": 91,
     "net": 226.0,
     "exams": 1,
     "steps": [
@@ -692,7 +693,7 @@
        "幸",
        "魅"
       ],
-      "score": 20,
+      "score": 19,
       "roll": 31.37
      },
      {
@@ -716,7 +717,7 @@
        "魔防",
        "魅"
       ],
-      "score": 18,
+      "score": 19,
       "roll": 88.53
      },
      {
@@ -727,7 +728,7 @@
        "魔防",
        "魅"
       ],
-      "score": 10,
+      "score": 11,
       "roll": 79.27
      },
      {
@@ -755,7 +756,7 @@
        "幸",
        "魅"
       ],
-      "score": 20,
+      "score": 19,
       "roll": 6.63
      },
      {
@@ -766,7 +767,7 @@
        "技",
        "防"
       ],
-      "score": 14,
+      "score": 13,
       "roll": 10.75
      },
      {
@@ -779,7 +780,7 @@
        "防",
        "魅"
       ],
-      "score": 18,
+      "score": 19,
       "roll": 59.48
      },
      {
@@ -791,7 +792,7 @@
        "技",
        "幸"
       ],
-      "score": 15,
+      "score": 13,
       "roll": 2.32
      },
      {
@@ -804,7 +805,7 @@
        "幸",
        "魅"
       ],
-      "score": 15,
+      "score": 16,
       "roll": 67.02
      },
      {
@@ -817,7 +818,7 @@
        "防",
        "魅"
       ],
-      "score": 14,
+      "score": 15,
       "roll": 94.24
      },
      {
@@ -829,7 +830,7 @@
        "防",
        "魅"
       ],
-      "score": 13,
+      "score": 14,
       "roll": 87.56
      },
      {
@@ -856,7 +857,7 @@
        "魔防",
        "幸"
       ],
-      "score": 19,
+      "score": 20,
       "roll": 76.27
      },
      {
@@ -869,22 +870,23 @@
        "技",
        "防"
       ],
-      "score": 22,
+      "score": 21,
       "roll": 18.73
      },
      {
       "lv": 41,
-      "cls": "轻骑兵",
-      "gains": [
-       "力",
-       "技"
-      ],
-      "score": 13,
+      "exam": "铁甲骑兵",
       "roll": 40.0
      },
      {
-      "lv": 42,
-      "exam": "铁甲骑兵",
+      "lv": 41,
+      "cls": "铁甲骑兵",
+      "gains": [
+       "HP",
+       "魔防",
+       "幸"
+      ],
+      "score": 10,
       "roll": 99.88
      },
      {
@@ -896,7 +898,7 @@
        "防",
        "魅"
       ],
-      "score": 15,
+      "score": 16,
       "roll": 79.89
      },
      {
@@ -909,7 +911,7 @@
        "防",
        "魅"
       ],
-      "score": 18,
+      "score": 19,
       "roll": 99.71
      },
      {
@@ -927,16 +929,16 @@
      }
     ],
     "adv": {
-     "lv": 42,
+     "lv": 41,
      "exam": "铁甲骑兵",
-     "roll": 99.88,
-     "usedLevels": 2
+     "roll": 40.0,
+     "usedLevels": 3
     }
    },
    "diffs": [],
    "loss": 0.0,
    "plan35": {
-    "total": 203
+    "total": 204
    },
    "futureAdv": {
     "advMinLv": 32,
@@ -984,7 +986,7 @@
      ]
     },
     "rolePlan": {
-     "intendedRole": "重装+骑兵（铁甲骑兵 / 英勇骑士）｜魔防向本命转职或战车兵涨数据",
+     "intendedRole": "高技必杀 + 双防战车/铁骑控场核（力5→3、防4→5，蕾达线补力融合）",
      "primaryPart1": [
       "卫士",
       "荣光骑士",
@@ -998,7 +1000,7 @@
       "英勇骑士",
       "奥利哈铁骑"
      ],
-     "rationale": "P2 高级职业严格仅限本命（不作纯数值优化转职）。未来终极本命为「重装 + 骑兵」双兵种线（上级铁甲骑兵仅差 1 段重装术 E→E+，须赛奥朵拉篇/救世篇解锁；最上级英勇骑士/奥利哈铁骑须救世篇解锁），两者魔防成长偏低（25% / 20%）。迪线第 1 部两条本命互补打法都很强：① 补魔防本命转职：0 训「卫士」（迪线已解锁 ✓，面板魔防+4/防+1、魔防成长 40%）或 0 训「荣光骑士」（名声 Lv8，骑兵移 6 + 精通圣盾减魔伤、魔防成长 40%），亦可备选「森林骑士」；② 用「战车兵」涨数据：吃满罗西南亲密 Lv4 双倍坐骑成长，平时升级优先战车兵/卫士/荣光骑士，后期打硬仗再切铁甲骑兵/英勇骑士吃大盾/猛盾与高防。",
+     "rationale": "P2 高级职业严格仅限本命（不作纯数值优化转职）。因本线乱数力-5.2（未来 20 级全骑/重装职锁死力+6）而技+6.5/魅+7.9/幸+4.0/魔防+2.6 核爆，已调权为力3/防5，放弃裸力平 A，靠战车兵+罗西南×2 配必杀枪/特攻武器/高魅计策控场；第 1 部 0 训「卫士」（已解锁·面板魔防+4）或「荣光骑士」（圣盾·魔防40%）补魔防短板，后续承接「铁甲骑兵→英勇骑士」，第 3 部由蕾达线（名声 6）补力因果融合。",
      "statDiscussionNote": "",
      "p2PrimaryOnly": true
     },
@@ -1015,7 +1017,7 @@
       "advCanPass0": true,
       "ownedBestCls": "轻骑兵",
       "ownedBestPts": 3,
-      "ownedBestW": 14,
+      "ownedBestW": 13,
       "ownedBestGains": [
        "力",
        "技",
@@ -1023,16 +1025,16 @@
       ],
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 4,
-      "bestAdvW": 19,
+      "bestAdvW": 18,
       "bestAdvDeltaW": 5,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 4,
-      "bestPart1AdvW": 19,
+      "bestPart1AdvW": 18,
       "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 4,
-        "w": 19,
+        "w": 18,
         "stats": [
          "力",
          "速",
@@ -1045,7 +1047,7 @@
        },
        {
         "pts": 3,
-        "w": 14,
+        "w": 13,
         "stats": [
          "力",
          "技",
@@ -1071,7 +1073,7 @@
       "advCanPass0": true,
       "ownedBestCls": "战车兵",
       "ownedBestPts": 4,
-      "ownedBestW": 15,
+      "ownedBestW": 13,
       "ownedBestGains": [
        "HP",
        "力",
@@ -1080,16 +1082,16 @@
       ],
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 4,
-      "bestAdvW": 15,
+      "bestAdvW": 13,
       "bestAdvDeltaW": 0,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 4,
-      "bestPart1AdvW": 15,
+      "bestPart1AdvW": 13,
       "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
-        "w": 15,
+        "w": 13,
         "stats": [
          "HP",
          "力",
@@ -1103,7 +1105,7 @@
        },
        {
         "pts": 3,
-        "w": 10,
+        "w": 8,
         "stats": [
          "HP",
          "力",
@@ -1128,7 +1130,7 @@
       "advCanPass0": true,
       "ownedBestCls": "战车兵",
       "ownedBestPts": 5,
-      "ownedBestW": 22,
+      "ownedBestW": 21,
       "ownedBestGains": [
        "HP",
        "力",
@@ -1138,16 +1140,16 @@
       ],
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 4,
-      "bestAdvW": 19,
+      "bestAdvW": 18,
       "bestAdvDeltaW": -3,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 4,
-      "bestPart1AdvW": 19,
+      "bestPart1AdvW": 18,
       "bestPart1AdvDeltaW": -3,
       "groups": [
        {
         "pts": 5,
-        "w": 22,
+        "w": 21,
         "stats": [
          "HP",
          "力",
@@ -1161,7 +1163,7 @@
        },
        {
         "pts": 4,
-        "w": 19,
+        "w": 18,
         "stats": [
          "力",
          "速",
@@ -1178,7 +1180,7 @@
        },
        {
         "pts": 2,
-        "w": 10,
+        "w": 8,
         "stats": [
          "力",
          "速"
@@ -1200,7 +1202,7 @@
       "advCanPass0": true,
       "ownedBestCls": "轻骑兵",
       "ownedBestPts": 3,
-      "ownedBestW": 14,
+      "ownedBestW": 13,
       "ownedBestGains": [
        "力",
        "技",
@@ -1208,16 +1210,16 @@
       ],
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 4,
-      "bestAdvW": 19,
+      "bestAdvW": 18,
       "bestAdvDeltaW": 5,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 4,
-      "bestPart1AdvW": 19,
+      "bestPart1AdvW": 18,
       "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 4,
-        "w": 19,
+        "w": 18,
         "stats": [
          "力",
          "速",
@@ -1230,7 +1232,7 @@
        },
        {
         "pts": 3,
-        "w": 14,
+        "w": 13,
         "stats": [
          "力",
          "技",
@@ -1256,7 +1258,7 @@
       "advCanPass0": false,
       "ownedBestCls": "战车兵",
       "ownedBestPts": 5,
-      "ownedBestW": 18,
+      "ownedBestW": 19,
       "ownedBestGains": [
        "HP",
        "速",
@@ -1266,16 +1268,16 @@
       ],
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 5,
-      "bestAdvW": 18,
+      "bestAdvW": 19,
       "bestAdvDeltaW": 0,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 5,
-      "bestPart1AdvW": 18,
+      "bestPart1AdvW": 19,
       "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 5,
-        "w": 18,
+        "w": 19,
         "stats": [
          "HP",
          "速",
@@ -1290,7 +1292,7 @@
        },
        {
         "pts": 5,
-        "w": 18,
+        "w": 19,
         "stats": [
          "HP",
          "速",
@@ -1305,7 +1307,7 @@
        },
        {
         "pts": 4,
-        "w": 13,
+        "w": 14,
         "stats": [
          "HP",
          "速",
@@ -1329,7 +1331,7 @@
       "advCanPass0": true,
       "ownedBestCls": "战车兵",
       "ownedBestPts": 4,
-      "ownedBestW": 15,
+      "ownedBestW": 13,
       "ownedBestGains": [
        "HP",
        "力",
@@ -1338,16 +1340,16 @@
       ],
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 4,
-      "bestAdvW": 15,
+      "bestAdvW": 13,
       "bestAdvDeltaW": 0,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 4,
-      "bestPart1AdvW": 15,
+      "bestPart1AdvW": 13,
       "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
-        "w": 15,
+        "w": 13,
         "stats": [
          "HP",
          "力",
@@ -1361,7 +1363,7 @@
        },
        {
         "pts": 3,
-        "w": 10,
+        "w": 8,
         "stats": [
          "HP",
          "力",
@@ -1386,7 +1388,7 @@
       "advCanPass0": true,
       "ownedBestCls": "轻骑兵",
       "ownedBestPts": 5,
-      "ownedBestW": 15,
+      "ownedBestW": 16,
       "ownedBestGains": [
        "HP",
        "技",
@@ -1396,16 +1398,16 @@
       ],
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 5,
-      "bestAdvW": 15,
+      "bestAdvW": 16,
       "bestAdvDeltaW": 0,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 5,
-      "bestPart1AdvW": 15,
+      "bestPart1AdvW": 16,
       "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 5,
-        "w": 15,
+        "w": 16,
         "stats": [
          "HP",
          "技",
@@ -1424,7 +1426,7 @@
        },
        {
         "pts": 4,
-        "w": 12,
+        "w": 13,
         "stats": [
          "技",
          "防",
@@ -1446,7 +1448,7 @@
       "advCanPass0": true,
       "ownedBestCls": "轻骑兵",
       "ownedBestPts": 5,
-      "ownedBestW": 14,
+      "ownedBestW": 15,
       "ownedBestGains": [
        "HP",
        "魔",
@@ -1456,16 +1458,16 @@
       ],
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 5,
-      "bestAdvW": 14,
+      "bestAdvW": 15,
       "bestAdvDeltaW": 0,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 5,
-      "bestPart1AdvW": 14,
+      "bestPart1AdvW": 15,
       "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 5,
-        "w": 14,
+        "w": 15,
         "stats": [
          "HP",
          "魔",
@@ -1494,7 +1496,7 @@
       "advCanPass0": true,
       "ownedBestCls": "轻骑兵",
       "ownedBestPts": 4,
-      "ownedBestW": 13,
+      "ownedBestW": 14,
       "ownedBestGains": [
        "HP",
        "技",
@@ -1503,16 +1505,16 @@
       ],
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 4,
-      "bestAdvW": 13,
+      "bestAdvW": 14,
       "bestAdvDeltaW": 0,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 4,
-      "bestPart1AdvW": 13,
+      "bestPart1AdvW": 14,
       "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 4,
-        "w": 13,
+        "w": 14,
         "stats": [
          "HP",
          "技",
@@ -1590,7 +1592,7 @@
       "advCanPass0": true,
       "ownedBestCls": "轻骑兵",
       "ownedBestPts": 5,
-      "ownedBestW": 19,
+      "ownedBestW": 20,
       "ownedBestGains": [
        "HP",
        "速",
@@ -1600,16 +1602,16 @@
       ],
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 5,
-      "bestAdvW": 19,
+      "bestAdvW": 20,
       "bestAdvDeltaW": 0,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 5,
-      "bestPart1AdvW": 19,
+      "bestPart1AdvW": 20,
       "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 5,
-        "w": 19,
+        "w": 20,
         "stats": [
          "HP",
          "速",
@@ -1638,7 +1640,7 @@
       "advCanPass0": true,
       "ownedBestCls": "战车兵",
       "ownedBestPts": 5,
-      "ownedBestW": 22,
+      "ownedBestW": 21,
       "ownedBestGains": [
        "HP",
        "力",
@@ -1648,16 +1650,16 @@
       ],
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 4,
-      "bestAdvW": 19,
+      "bestAdvW": 18,
       "bestAdvDeltaW": -3,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 4,
-      "bestPart1AdvW": 19,
+      "bestPart1AdvW": 18,
       "bestPart1AdvDeltaW": -3,
       "groups": [
        {
         "pts": 5,
-        "w": 22,
+        "w": 21,
         "stats": [
          "HP",
          "力",
@@ -1671,7 +1673,7 @@
        },
        {
         "pts": 4,
-        "w": 19,
+        "w": 18,
         "stats": [
          "力",
          "速",
@@ -1688,7 +1690,7 @@
        },
        {
         "pts": 2,
-        "w": 10,
+        "w": 8,
         "stats": [
          "力",
          "速"
@@ -1708,23 +1710,23 @@
       "advCanPass0": true,
       "ownedBestCls": "轻骑兵",
       "ownedBestPts": 2,
-      "ownedBestW": 10,
+      "ownedBestW": 8,
       "ownedBestGains": [
        "力",
        "技"
       ],
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 2,
-      "bestAdvW": 10,
+      "bestAdvW": 8,
       "bestAdvDeltaW": 0,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 2,
-      "bestPart1AdvW": 10,
+      "bestPart1AdvW": 8,
       "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 2,
-        "w": 10,
+        "w": 8,
         "stats": [
          "力",
          "技"
@@ -1794,7 +1796,7 @@
       "advCanPass0": true,
       "ownedBestCls": "轻骑兵",
       "ownedBestPts": 4,
-      "ownedBestW": 15,
+      "ownedBestW": 16,
       "ownedBestGains": [
        "速",
        "技",
@@ -1803,16 +1805,16 @@
       ],
       "bestAdvCls": "荣光骑士",
       "bestAdvPts": 5,
-      "bestAdvW": 20,
+      "bestAdvW": 21,
       "bestAdvDeltaW": 5,
       "bestPart1AdvCls": "荣光骑士",
       "bestPart1AdvPts": 5,
-      "bestPart1AdvW": 20,
+      "bestPart1AdvW": 21,
       "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 5,
-        "w": 20,
+        "w": 21,
         "stats": [
          "速",
          "技",
@@ -1827,7 +1829,7 @@
        },
        {
         "pts": 4,
-        "w": 15,
+        "w": 16,
         "stats": [
          "速",
          "技",
@@ -1853,7 +1855,7 @@
       "advCanPass0": true,
       "ownedBestCls": "战车兵",
       "ownedBestPts": 5,
-      "ownedBestW": 18,
+      "ownedBestW": 19,
       "ownedBestGains": [
        "HP",
        "速",
@@ -1864,15 +1866,15 @@
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 4,
       "bestAdvW": 14,
-      "bestAdvDeltaW": -4,
+      "bestAdvDeltaW": -5,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 4,
       "bestPart1AdvW": 14,
-      "bestPart1AdvDeltaW": -4,
+      "bestPart1AdvDeltaW": -5,
       "groups": [
        {
         "pts": 5,
-        "w": 18,
+        "w": 19,
         "stats": [
          "HP",
          "速",
@@ -1924,7 +1926,7 @@
       "advCanPass0": true,
       "ownedBestCls": "战车兵",
       "ownedBestPts": 8,
-      "ownedBestW": 29,
+      "ownedBestW": 28,
       "ownedBestGains": [
        "HP",
        "力",
@@ -1938,15 +1940,15 @@
       "bestAdvCls": "森林骑士",
       "bestAdvPts": 5,
       "bestAdvW": 15,
-      "bestAdvDeltaW": -14,
+      "bestAdvDeltaW": -13,
       "bestPart1AdvCls": "森林骑士",
       "bestPart1AdvPts": 5,
       "bestPart1AdvW": 15,
-      "bestPart1AdvDeltaW": -14,
+      "bestPart1AdvDeltaW": -13,
       "groups": [
        {
         "pts": 8,
-        "w": 29,
+        "w": 28,
         "stats": [
          "HP",
          "力",
@@ -2010,8 +2012,8 @@
       "skipLv": 41,
       "skipRoll": 40.0,
       "pts": 62,
-      "total": 222,
-      "wStat": 219,
+      "total": 224,
+      "wStat": 221,
       "tg": 3,
       "g": [
        11,
@@ -2038,7 +2040,7 @@
        ],
        "statDiffText": "力-1 技-1",
        "pts": -2,
-       "w": -10,
+       "w": -8,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -2058,10 +2060,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 13,
+         "levelW": 11,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -2074,7 +2076,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -2089,7 +2091,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（1跳(Lv45) Lv41 跳过，判定 40.0%）：0考(Lv46) Lv41 用 轻骑兵 升级涨 力 技（2点/13分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（1跳(Lv45) Lv41 跳过，判定 40.0%）：0考(Lv46) Lv41 用 轻骑兵 升级涨 力 技（2点/11分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         }
        ]
       }
@@ -2166,11 +2168,11 @@
        "isLowRoll": true,
        "endLv": 45,
        "pts": 63,
-       "total": 224,
+       "total": 225,
        "advUsedLevels": 9,
        "earlyLevelsToToLv": 13,
        "timingBonus": 19.5,
-       "timingScore": 243.5,
+       "timingScore": 244.5,
        "strictWins": [
         {
          "step": 12,
@@ -2195,7 +2197,7 @@
         ],
         "statDiffText": "魔+1 技-1 防-1 魔防+2",
         "pts": 1,
-        "w": 2,
+        "w": 1,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -2216,10 +2218,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -2233,7 +2235,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -2244,7 +2246,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转卫士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转卫士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          },
          {
           "step": 10,
@@ -2260,10 +2262,10 @@
            "技"
           ],
           "levelPts": 2,
-          "levelW": 10,
+          "levelW": 8,
           "bestOwned": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -2276,7 +2278,7 @@
           },
           "bestAll": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -2291,7 +2293,7 @@
             "铁甲骑兵"
            ]
           },
-          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转卫士 Lv40 用 卫士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转卫士 Lv40 用 卫士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
          }
         ]
        },
@@ -2309,7 +2311,7 @@
         ],
         "statDiffText": "力-1 魔+1 技-2 防-1 魔防+2",
         "pts": -1,
-        "w": -8,
+        "w": -7,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -2330,10 +2332,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -2347,7 +2349,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -2358,7 +2360,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转卫士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转卫士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          }
         ]
        }
@@ -2372,11 +2374,11 @@
        "isLowRoll": true,
        "endLv": 45,
        "pts": 63,
-       "total": 224,
+       "total": 225,
        "advUsedLevels": 9,
        "earlyLevelsToToLv": 13,
        "timingBonus": 19.5,
-       "timingScore": 243.5,
+       "timingScore": 244.5,
        "strictWins": [
         {
          "step": 12,
@@ -2401,7 +2403,7 @@
         ],
         "statDiffText": "魔+1 技-1 防-1 魔防+2",
         "pts": 1,
-        "w": 2,
+        "w": 1,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -2422,10 +2424,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -2439,7 +2441,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -2450,7 +2452,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转卫士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转卫士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          },
          {
           "step": 10,
@@ -2466,10 +2468,10 @@
            "技"
           ],
           "levelPts": 2,
-          "levelW": 10,
+          "levelW": 8,
           "bestOwned": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -2482,7 +2484,7 @@
           },
           "bestAll": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -2497,7 +2499,7 @@
             "铁甲骑兵"
            ]
           },
-          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转卫士 Lv40 用 卫士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转卫士 Lv40 用 卫士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
          }
         ]
        },
@@ -2515,7 +2517,7 @@
         ],
         "statDiffText": "力-1 魔+1 技-2 防-1 魔防+2",
         "pts": -1,
-        "w": -8,
+        "w": -7,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -2536,10 +2538,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -2553,7 +2555,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -2564,7 +2566,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转卫士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转卫士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          }
         ]
        }
@@ -2578,11 +2580,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 63,
-       "total": 227,
+       "total": 229,
        "advUsedLevels": 2,
        "earlyLevelsToToLv": 4,
        "timingBonus": 6.0,
-       "timingScore": 233.0,
+       "timingScore": 235.0,
        "strictWins": [
         {
          "step": 12,
@@ -2628,7 +2630,7 @@
         ],
         "statDiffText": "力-1 技-1 魔防+1",
         "pts": -1,
-        "w": -5,
+        "w": -3,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -2648,10 +2650,10 @@
            "技"
           ],
           "levelPts": 2,
-          "levelW": 13,
+          "levelW": 11,
           "bestOwned": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -2664,7 +2666,7 @@
           },
           "bestAll": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -2679,7 +2681,7 @@
             "铁甲骑兵"
            ]
           },
-          "line": "第 10 颗乱数（转卫士 Lv41 考 卫士，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/13分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+          "line": "第 10 颗乱数（转卫士 Lv41 考 卫士，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/11分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
          }
         ]
        }
@@ -2698,7 +2700,7 @@
        ],
        "statDiffText": "魔+1 技-1 防-1 魔防+1",
        "pts": 0,
-       "w": -3,
+       "w": -4,
        "levelDiff": 0,
        "endA": 45,
        "endB": 45,
@@ -2719,10 +2721,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -2736,7 +2738,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -2747,7 +2749,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（推荐Lv32转卫士 Lv32 考 卫士，判定 10.75%）：晚转Lv41转卫士 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（推荐Lv32转卫士 Lv32 考 卫士，判定 10.75%）：晚转Lv41转卫士 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 10,
@@ -2763,10 +2765,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 10,
+         "levelW": 8,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -2779,7 +2781,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -2794,7 +2796,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（晚转Lv41转卫士 Lv41 考 卫士，判定 40.0%）：推荐Lv32转卫士 Lv40 用 卫士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（晚转Lv41转卫士 Lv41 考 卫士，判定 40.0%）：推荐Lv32转卫士 Lv40 用 卫士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         }
        ]
       },
@@ -2870,11 +2872,11 @@
        "isLowRoll": true,
        "endLv": 45,
        "pts": 62,
-       "total": 223,
+       "total": 224,
        "advUsedLevels": 9,
        "earlyLevelsToToLv": 13,
        "timingBonus": 19.5,
-       "timingScore": 242.5,
+       "timingScore": 243.5,
        "strictWins": [
         {
          "step": 12,
@@ -2899,7 +2901,7 @@
         ],
         "statDiffText": "技-1 防-1 魔防+2",
         "pts": 0,
-        "w": 1,
+        "w": 0,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -2920,10 +2922,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -2937,7 +2939,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -2948,7 +2950,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转荣光骑士 Lv32 考 荣光骑士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转荣光骑士 Lv32 考 荣光骑士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          },
          {
           "step": 10,
@@ -2964,10 +2966,10 @@
            "技"
           ],
           "levelPts": 2,
-          "levelW": 10,
+          "levelW": 8,
           "bestOwned": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -2980,7 +2982,7 @@
           },
           "bestAll": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -2995,7 +2997,7 @@
             "铁甲骑兵"
            ]
           },
-          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转荣光骑士 Lv40 用 荣光骑士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转荣光骑士 Lv40 用 荣光骑士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
          }
         ]
        },
@@ -3013,7 +3015,7 @@
         ],
         "statDiffText": "力-1 技-2 防-1 魔防+2",
         "pts": -2,
-        "w": -9,
+        "w": -8,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -3034,10 +3036,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -3051,7 +3053,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -3062,7 +3064,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转荣光骑士 Lv32 考 荣光骑士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转荣光骑士 Lv32 考 荣光骑士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          }
         ]
        }
@@ -3076,11 +3078,11 @@
        "isLowRoll": true,
        "endLv": 45,
        "pts": 62,
-       "total": 223,
+       "total": 224,
        "advUsedLevels": 9,
        "earlyLevelsToToLv": 13,
        "timingBonus": 19.5,
-       "timingScore": 242.5,
+       "timingScore": 243.5,
        "strictWins": [
         {
          "step": 12,
@@ -3105,7 +3107,7 @@
         ],
         "statDiffText": "技-1 防-1 魔防+2",
         "pts": 0,
-        "w": 1,
+        "w": 0,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -3126,10 +3128,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -3143,7 +3145,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -3154,7 +3156,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转荣光骑士 Lv32 考 荣光骑士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转荣光骑士 Lv32 考 荣光骑士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          },
          {
           "step": 10,
@@ -3170,10 +3172,10 @@
            "技"
           ],
           "levelPts": 2,
-          "levelW": 10,
+          "levelW": 8,
           "bestOwned": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -3186,7 +3188,7 @@
           },
           "bestAll": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -3201,7 +3203,7 @@
             "铁甲骑兵"
            ]
           },
-          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转荣光骑士 Lv40 用 荣光骑士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转荣光骑士 Lv40 用 荣光骑士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
          }
         ]
        },
@@ -3219,7 +3221,7 @@
         ],
         "statDiffText": "力-1 技-2 防-1 魔防+2",
         "pts": -2,
-        "w": -9,
+        "w": -8,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -3240,10 +3242,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -3257,7 +3259,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -3268,7 +3270,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转荣光骑士 Lv32 考 荣光骑士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转荣光骑士 Lv32 考 荣光骑士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          }
         ]
        }
@@ -3282,11 +3284,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 63,
-       "total": 227,
+       "total": 229,
        "advUsedLevels": 2,
        "earlyLevelsToToLv": 4,
        "timingBonus": 6.0,
-       "timingScore": 233.0,
+       "timingScore": 235.0,
        "strictWins": [
         {
          "step": 12,
@@ -3332,7 +3334,7 @@
         ],
         "statDiffText": "力-1 技-1 魔防+1",
         "pts": -1,
-        "w": -5,
+        "w": -3,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -3352,10 +3354,10 @@
            "技"
           ],
           "levelPts": 2,
-          "levelW": 13,
+          "levelW": 11,
           "bestOwned": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -3368,7 +3370,7 @@
           },
           "bestAll": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -3383,7 +3385,7 @@
             "铁甲骑兵"
            ]
           },
-          "line": "第 10 颗乱数（转荣光骑士 Lv41 考 荣光骑士，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/13分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+          "line": "第 10 颗乱数（转荣光骑士 Lv41 考 荣光骑士，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/11分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
          }
         ]
        }
@@ -3402,7 +3404,7 @@
        ],
        "statDiffText": "技-1 防-1 魔防+1",
        "pts": -1,
-       "w": -4,
+       "w": -5,
        "levelDiff": 0,
        "endA": 45,
        "endB": 45,
@@ -3423,10 +3425,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -3440,7 +3442,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -3451,7 +3453,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（推荐Lv32转荣光骑士 Lv32 考 荣光骑士，判定 10.75%）：晚转Lv41转荣光骑士 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（推荐Lv32转荣光骑士 Lv32 考 荣光骑士，判定 10.75%）：晚转Lv41转荣光骑士 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 10,
@@ -3467,10 +3469,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 10,
+         "levelW": 8,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -3483,7 +3485,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -3498,7 +3500,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（晚转Lv41转荣光骑士 Lv41 考 荣光骑士，判定 40.0%）：推荐Lv32转荣光骑士 Lv40 用 荣光骑士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（晚转Lv41转荣光骑士 Lv41 考 荣光骑士，判定 40.0%）：推荐Lv32转荣光骑士 Lv40 用 荣光骑士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         }
        ]
       },
@@ -3576,11 +3578,11 @@
        "isLowRoll": true,
        "endLv": 45,
        "pts": 61,
-       "total": 218,
+       "total": 219,
        "advUsedLevels": 10,
        "earlyLevelsToToLv": 13,
        "timingBonus": 19.5,
-       "timingScore": 237.5,
+       "timingScore": 238.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -3596,7 +3598,7 @@
         ],
         "statDiffText": "防-1",
         "pts": -1,
-        "w": -4,
+        "w": -5,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -3617,10 +3619,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -3634,7 +3636,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -3645,7 +3647,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转森林骑士 Lv32 考 森林骑士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转森林骑士 Lv32 考 森林骑士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          },
          {
           "step": 10,
@@ -3661,10 +3663,10 @@
            "技"
           ],
           "levelPts": 2,
-          "levelW": 10,
+          "levelW": 8,
           "bestOwned": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -3677,7 +3679,7 @@
           },
           "bestAll": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -3692,7 +3694,7 @@
             "铁甲骑兵"
            ]
           },
-          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转森林骑士 Lv40 用 森林骑士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转森林骑士 Lv40 用 森林骑士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
          }
         ]
        },
@@ -3710,7 +3712,7 @@
         ],
         "statDiffText": "力-1 技-1 防-1",
         "pts": -3,
-        "w": -14,
+        "w": -13,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -3731,10 +3733,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -3748,7 +3750,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -3759,7 +3761,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转森林骑士 Lv32 考 森林骑士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转森林骑士 Lv32 考 森林骑士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          }
         ]
        }
@@ -3773,11 +3775,11 @@
        "isLowRoll": true,
        "endLv": 45,
        "pts": 61,
-       "total": 218,
+       "total": 219,
        "advUsedLevels": 10,
        "earlyLevelsToToLv": 13,
        "timingBonus": 19.5,
-       "timingScore": 237.5,
+       "timingScore": 238.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -3793,7 +3795,7 @@
         ],
         "statDiffText": "防-1",
         "pts": -1,
-        "w": -4,
+        "w": -5,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -3814,10 +3816,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -3831,7 +3833,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -3842,7 +3844,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转森林骑士 Lv32 考 森林骑士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转森林骑士 Lv32 考 森林骑士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          },
          {
           "step": 10,
@@ -3858,10 +3860,10 @@
            "技"
           ],
           "levelPts": 2,
-          "levelW": 10,
+          "levelW": 8,
           "bestOwned": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -3874,7 +3876,7 @@
           },
           "bestAll": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -3889,7 +3891,7 @@
             "铁甲骑兵"
            ]
           },
-          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转森林骑士 Lv40 用 森林骑士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转森林骑士 Lv40 用 森林骑士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
          }
         ]
        },
@@ -3907,7 +3909,7 @@
         ],
         "statDiffText": "力-1 技-1 防-1",
         "pts": -3,
-        "w": -14,
+        "w": -13,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -3928,10 +3930,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -3945,7 +3947,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -3956,7 +3958,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转森林骑士 Lv32 考 森林骑士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转森林骑士 Lv32 考 森林骑士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          }
         ]
        }
@@ -3970,11 +3972,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 62,
-       "total": 222,
+       "total": 224,
        "advUsedLevels": 2,
        "earlyLevelsToToLv": 4,
        "timingBonus": 6.0,
-       "timingScore": 228.0,
+       "timingScore": 230.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4011,7 +4013,7 @@
         ],
         "statDiffText": "力-1 技-1",
         "pts": -2,
-        "w": -10,
+        "w": -8,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -4031,10 +4033,10 @@
            "技"
           ],
           "levelPts": 2,
-          "levelW": 13,
+          "levelW": 11,
           "bestOwned": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -4047,7 +4049,7 @@
           },
           "bestAll": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -4062,7 +4064,7 @@
             "铁甲骑兵"
            ]
           },
-          "line": "第 10 颗乱数（转森林骑士 Lv41 考 森林骑士，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/13分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+          "line": "第 10 颗乱数（转森林骑士 Lv41 考 森林骑士，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/11分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
          }
         ]
        }
@@ -4081,7 +4083,7 @@
        ],
        "statDiffText": "防-1",
        "pts": -1,
-       "w": -4,
+       "w": -5,
        "levelDiff": 0,
        "endA": 45,
        "endB": 45,
@@ -4102,10 +4104,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -4119,7 +4121,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -4130,7 +4132,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（推荐Lv32转森林骑士 Lv32 考 森林骑士，判定 10.75%）：晚转Lv41转森林骑士 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（推荐Lv32转森林骑士 Lv32 考 森林骑士，判定 10.75%）：晚转Lv41转森林骑士 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 10,
@@ -4146,10 +4148,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 10,
+         "levelW": 8,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -4162,7 +4164,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -4177,7 +4179,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（晚转Lv41转森林骑士 Lv41 考 森林骑士，判定 40.0%）：推荐Lv32转森林骑士 Lv40 用 森林骑士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（晚转Lv41转森林骑士 Lv41 考 森林骑士，判定 40.0%）：推荐Lv32转森林骑士 Lv40 用 森林骑士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         }
        ]
       },
@@ -4249,11 +4251,11 @@
        "isLowRoll": true,
        "endLv": 45,
        "pts": 61,
-       "total": 218,
+       "total": 219,
        "advUsedLevels": 8,
        "earlyLevelsToToLv": 13,
        "timingBonus": 19.5,
-       "timingScore": 237.5,
+       "timingScore": 238.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4269,7 +4271,7 @@
         ],
         "statDiffText": "防-1",
         "pts": -1,
-        "w": -4,
+        "w": -5,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -4290,10 +4292,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -4307,7 +4309,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -4318,7 +4320,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转铁甲骑兵 Lv32 考 铁甲骑兵，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转铁甲骑兵 Lv32 考 铁甲骑兵，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          },
          {
           "step": 10,
@@ -4334,10 +4336,10 @@
            "技"
           ],
           "levelPts": 2,
-          "levelW": 10,
+          "levelW": 8,
           "bestOwned": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -4350,7 +4352,7 @@
           },
           "bestAll": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -4365,7 +4367,7 @@
             "铁甲骑兵"
            ]
           },
-          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转铁甲骑兵 Lv40 用 铁甲骑兵 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转铁甲骑兵 Lv40 用 铁甲骑兵 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
          }
         ]
        },
@@ -4383,7 +4385,7 @@
         ],
         "statDiffText": "力-1 技-1 防-1",
         "pts": -3,
-        "w": -14,
+        "w": -13,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -4404,10 +4406,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -4421,7 +4423,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -4432,7 +4434,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转铁甲骑兵 Lv32 考 铁甲骑兵，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转铁甲骑兵 Lv32 考 铁甲骑兵，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          }
         ]
        }
@@ -4446,11 +4448,11 @@
        "isLowRoll": true,
        "endLv": 45,
        "pts": 61,
-       "total": 218,
+       "total": 219,
        "advUsedLevels": 8,
        "earlyLevelsToToLv": 13,
        "timingBonus": 19.5,
-       "timingScore": 237.5,
+       "timingScore": 238.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4466,7 +4468,7 @@
         ],
         "statDiffText": "防-1",
         "pts": -1,
-        "w": -4,
+        "w": -5,
         "levelDiff": 0,
         "endA": 45,
         "endB": 45,
@@ -4487,10 +4489,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -4504,7 +4506,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -4515,7 +4517,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转铁甲骑兵 Lv32 考 铁甲骑兵，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转铁甲骑兵 Lv32 考 铁甲骑兵，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          },
          {
           "step": 10,
@@ -4531,10 +4533,10 @@
            "技"
           ],
           "levelPts": 2,
-          "levelW": 10,
+          "levelW": 8,
           "bestOwned": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -4547,7 +4549,7 @@
           },
           "bestAll": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -4562,7 +4564,7 @@
             "铁甲骑兵"
            ]
           },
-          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转铁甲骑兵 Lv40 用 铁甲骑兵 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+          "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：转铁甲骑兵 Lv40 用 铁甲骑兵 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
          }
         ]
        },
@@ -4580,7 +4582,7 @@
         ],
         "statDiffText": "力-1 技-1 防-1",
         "pts": -3,
-        "w": -14,
+        "w": -13,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -4601,10 +4603,10 @@
            "防"
           ],
           "levelPts": 3,
-          "levelW": 14,
+          "levelW": 13,
           "bestOwned": {
            "pts": 3,
-           "w": 14,
+           "w": 13,
            "stats": [
             "力",
             "技",
@@ -4618,7 +4620,7 @@
           },
           "bestAll": {
            "pts": 4,
-           "w": 19,
+           "w": 18,
            "stats": [
             "力",
             "速",
@@ -4629,7 +4631,7 @@
             "森林骑士"
            ]
           },
-          "line": "第 1 颗乱数（转铁甲骑兵 Lv32 考 铁甲骑兵，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+          "line": "第 1 颗乱数（转铁甲骑兵 Lv32 考 铁甲骑兵，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
          }
         ]
        }
@@ -4643,11 +4645,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 62,
-       "total": 222,
+       "total": 224,
        "advUsedLevels": 2,
        "earlyLevelsToToLv": 4,
        "timingBonus": 6.0,
-       "timingScore": 228.0,
+       "timingScore": 230.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -4684,7 +4686,7 @@
         ],
         "statDiffText": "力-1 技-1",
         "pts": -2,
-        "w": -10,
+        "w": -8,
         "levelDiff": -1,
         "endA": 45,
         "endB": 46,
@@ -4704,10 +4706,10 @@
            "技"
           ],
           "levelPts": 2,
-          "levelW": 13,
+          "levelW": 11,
           "bestOwned": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -4720,7 +4722,7 @@
           },
           "bestAll": {
            "pts": 2,
-           "w": 10,
+           "w": 8,
            "stats": [
             "力",
             "技"
@@ -4735,7 +4737,7 @@
             "铁甲骑兵"
            ]
           },
-          "line": "第 10 颗乱数（转铁甲骑兵 Lv41 考 铁甲骑兵，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/13分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+          "line": "第 10 颗乱数（转铁甲骑兵 Lv41 考 铁甲骑兵，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/11分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
          }
         ]
        }
@@ -4754,7 +4756,7 @@
        ],
        "statDiffText": "防-1",
        "pts": -1,
-       "w": -4,
+       "w": -5,
        "levelDiff": 0,
        "endA": 45,
        "endB": 45,
@@ -4775,10 +4777,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -4792,7 +4794,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -4803,7 +4805,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（推荐Lv32转铁甲骑兵 Lv32 考 铁甲骑兵，判定 10.75%）：晚转Lv41转铁甲骑兵 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（推荐Lv32转铁甲骑兵 Lv32 考 铁甲骑兵，判定 10.75%）：晚转Lv41转铁甲骑兵 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 10,
@@ -4819,10 +4821,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 10,
+         "levelW": 8,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -4835,7 +4837,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -4850,7 +4852,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（晚转Lv41转铁甲骑兵 Lv41 考 铁甲骑兵，判定 40.0%）：推荐Lv32转铁甲骑兵 Lv40 用 铁甲骑兵 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（晚转Lv41转铁甲骑兵 Lv41 考 铁甲骑兵，判定 40.0%）：推荐Lv32转铁甲骑兵 Lv40 用 铁甲骑兵 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         }
        ]
       },
@@ -4874,7 +4876,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 66,
-      "total": 234,
+      "total": 236,
       "strictWins": [
        {
         "step": 12,
@@ -4899,7 +4901,7 @@
        ],
        "statDiffText": "HP-1 魔+1 技-1 防-1 魔防+1 幸-1",
        "pts": -2,
-       "w": -8,
+       "w": -9,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -4920,10 +4922,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -4937,7 +4939,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -4948,7 +4950,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+荣光骑士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+荣光骑士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 10,
@@ -4964,10 +4966,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 10,
+         "levelW": 8,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -4980,7 +4982,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -4995,7 +4997,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+荣光骑士 Lv40 用 卫士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+荣光骑士 Lv40 用 卫士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         },
         {
          "step": 11,
@@ -5063,7 +5065,7 @@
        ],
        "statDiffText": "HP-1 力-1 魔+1 技-2 防-1 魔防+1 幸-1",
        "pts": -4,
-       "w": -18,
+       "w": -17,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -5084,10 +5086,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -5101,7 +5103,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -5112,7 +5114,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+荣光骑士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+荣光骑士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 11,
@@ -5182,7 +5184,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 66,
-      "total": 234,
+      "total": 236,
       "strictWins": [
        {
         "step": 12,
@@ -5207,7 +5209,7 @@
        ],
        "statDiffText": "HP-1 魔+1 技-1 防-1 魔防+1 幸-1",
        "pts": -2,
-       "w": -8,
+       "w": -9,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -5228,10 +5230,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -5245,7 +5247,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -5256,7 +5258,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+森林骑士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+森林骑士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 10,
@@ -5272,10 +5274,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 10,
+         "levelW": 8,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -5288,7 +5290,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -5303,7 +5305,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+森林骑士 Lv40 用 卫士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+森林骑士 Lv40 用 卫士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         },
         {
          "step": 11,
@@ -5371,7 +5373,7 @@
        ],
        "statDiffText": "HP-1 力-1 魔+1 技-2 防-1 魔防+1 幸-1",
        "pts": -4,
-       "w": -18,
+       "w": -17,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -5392,10 +5394,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -5409,7 +5411,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -5420,7 +5422,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+森林骑士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+森林骑士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 11,
@@ -5490,7 +5492,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 65,
-      "total": 234,
+      "total": 236,
       "strictWins": [
        {
         "step": 12,
@@ -5515,7 +5517,7 @@
        ],
        "statDiffText": "HP-1 技-1 防-1 魔防+1 魅-1",
        "pts": -3,
-       "w": -8,
+       "w": -9,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -5537,10 +5539,10 @@
           "魅"
          ],
          "levelPts": 4,
-         "levelW": 13,
+         "levelW": 14,
          "bestOwned": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -5555,7 +5557,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -5572,7 +5574,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 6 颗乱数（荣光骑士+森林骑士 Lv37 考 荣光骑士，判定 87.56%）：1跳不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵（4点/13分）"
+         "line": "第 6 颗乱数（荣光骑士+森林骑士 Lv37 考 荣光骑士，判定 87.56%）：1跳不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/14分）；已有最佳 轻骑兵/平民/战车兵（4点/14分）"
         }
        ]
       },
@@ -5590,7 +5592,7 @@
        ],
        "statDiffText": "HP-1 力-1 技-2 防-1 魔防+1 魅-1",
        "pts": -5,
-       "w": -18,
+       "w": -17,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -5612,10 +5614,10 @@
           "魅"
          ],
          "levelPts": 4,
-         "levelW": 13,
+         "levelW": 14,
          "bestOwned": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -5630,7 +5632,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -5647,7 +5649,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 6 颗乱数（荣光骑士+森林骑士 Lv37 考 荣光骑士，判定 87.56%）：0考不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵（4点/13分）"
+         "line": "第 6 颗乱数（荣光骑士+森林骑士 Lv37 考 荣光骑士，判定 87.56%）：0考不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/14分）；已有最佳 轻骑兵/平民/战车兵（4点/14分）"
         },
         {
          "step": 10,
@@ -5663,10 +5665,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 13,
+         "levelW": 11,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -5679,7 +5681,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -5694,7 +5696,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（荣光骑士+森林骑士 Lv40 考 森林骑士，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/13分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（荣光骑士+森林骑士 Lv40 考 森林骑士，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/11分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         }
        ]
       }
@@ -5716,7 +5718,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 66,
-      "total": 234,
+      "total": 236,
       "strictWins": [
        {
         "step": 12,
@@ -5741,7 +5743,7 @@
        ],
        "statDiffText": "HP-1 魔+1 技-1 防-1 魔防+1 幸-1",
        "pts": -2,
-       "w": -8,
+       "w": -9,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -5762,10 +5764,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -5779,7 +5781,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -5790,7 +5792,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+荣光骑士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+荣光骑士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 10,
@@ -5806,10 +5808,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 10,
+         "levelW": 8,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -5822,7 +5824,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -5837,7 +5839,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+荣光骑士 Lv40 用 卫士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+荣光骑士 Lv40 用 卫士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         },
         {
          "step": 11,
@@ -5905,7 +5907,7 @@
        ],
        "statDiffText": "HP-1 力-1 魔+1 技-2 防-1 魔防+1 幸-1",
        "pts": -4,
-       "w": -18,
+       "w": -17,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -5926,10 +5928,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -5943,7 +5945,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -5954,7 +5956,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+荣光骑士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+荣光骑士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 11,
@@ -6024,7 +6026,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 66,
-      "total": 234,
+      "total": 236,
       "strictWins": [
        {
         "step": 12,
@@ -6049,7 +6051,7 @@
        ],
        "statDiffText": "HP-1 魔+1 技-1 防-1 魔防+1 幸-1",
        "pts": -2,
-       "w": -8,
+       "w": -9,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -6070,10 +6072,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -6087,7 +6089,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -6098,7 +6100,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+森林骑士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+森林骑士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 10,
@@ -6114,10 +6116,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 10,
+         "levelW": 8,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -6130,7 +6132,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -6145,7 +6147,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+森林骑士 Lv40 用 卫士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+森林骑士 Lv40 用 卫士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         },
         {
          "step": 11,
@@ -6213,7 +6215,7 @@
        ],
        "statDiffText": "HP-1 力-1 魔+1 技-2 防-1 魔防+1 幸-1",
        "pts": -4,
-       "w": -18,
+       "w": -17,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -6234,10 +6236,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -6251,7 +6253,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -6262,7 +6264,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+森林骑士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+森林骑士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 11,
@@ -6332,7 +6334,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 65,
-      "total": 234,
+      "total": 236,
       "strictWins": [
        {
         "step": 12,
@@ -6357,7 +6359,7 @@
        ],
        "statDiffText": "HP-1 技-1 防-1 魔防+1 魅-1",
        "pts": -3,
-       "w": -8,
+       "w": -9,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -6379,10 +6381,10 @@
           "魅"
          ],
          "levelPts": 4,
-         "levelW": 13,
+         "levelW": 14,
          "bestOwned": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -6397,7 +6399,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -6414,7 +6416,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 6 颗乱数（荣光骑士+森林骑士 Lv37 考 荣光骑士，判定 87.56%）：1跳不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵（4点/13分）"
+         "line": "第 6 颗乱数（荣光骑士+森林骑士 Lv37 考 荣光骑士，判定 87.56%）：1跳不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/14分）；已有最佳 轻骑兵/平民/战车兵（4点/14分）"
         }
        ]
       },
@@ -6432,7 +6434,7 @@
        ],
        "statDiffText": "HP-1 力-1 技-2 防-1 魔防+1 魅-1",
        "pts": -5,
-       "w": -18,
+       "w": -17,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -6454,10 +6456,10 @@
           "魅"
          ],
          "levelPts": 4,
-         "levelW": 13,
+         "levelW": 14,
          "bestOwned": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -6472,7 +6474,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -6489,7 +6491,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 6 颗乱数（荣光骑士+森林骑士 Lv37 考 荣光骑士，判定 87.56%）：0考不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵（4点/13分）"
+         "line": "第 6 颗乱数（荣光骑士+森林骑士 Lv37 考 荣光骑士，判定 87.56%）：0考不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/14分）；已有最佳 轻骑兵/平民/战车兵（4点/14分）"
         },
         {
          "step": 10,
@@ -6505,10 +6507,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 13,
+         "levelW": 11,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -6521,7 +6523,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -6536,7 +6538,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（荣光骑士+森林骑士 Lv40 考 森林骑士，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/13分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（荣光骑士+森林骑士 Lv40 考 森林骑士，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/11分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         }
        ]
       }
@@ -6558,7 +6560,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 66,
-      "total": 234,
+      "total": 236,
       "strictWins": [
        {
         "step": 12,
@@ -6583,7 +6585,7 @@
        ],
        "statDiffText": "HP-1 魔+1 技-1 防-1 魔防+1 幸-1",
        "pts": -2,
-       "w": -8,
+       "w": -9,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -6604,10 +6606,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -6621,7 +6623,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -6632,7 +6634,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+荣光骑士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+荣光骑士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 10,
@@ -6648,10 +6650,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 10,
+         "levelW": 8,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -6664,7 +6666,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -6679,7 +6681,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+荣光骑士 Lv40 用 卫士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+荣光骑士 Lv40 用 卫士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         },
         {
          "step": 11,
@@ -6747,7 +6749,7 @@
        ],
        "statDiffText": "HP-1 力-1 魔+1 技-2 防-1 魔防+1 幸-1",
        "pts": -4,
-       "w": -18,
+       "w": -17,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -6768,10 +6770,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -6785,7 +6787,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -6796,7 +6798,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+荣光骑士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+荣光骑士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 11,
@@ -6866,7 +6868,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 66,
-      "total": 234,
+      "total": 236,
       "strictWins": [
        {
         "step": 12,
@@ -6891,7 +6893,7 @@
        ],
        "statDiffText": "HP-1 魔+1 技-1 防-1 魔防+1 幸-1",
        "pts": -2,
-       "w": -8,
+       "w": -9,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -6912,10 +6914,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -6929,7 +6931,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -6940,7 +6942,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+森林骑士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+森林骑士 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 10,
@@ -6956,10 +6958,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 10,
+         "levelW": 8,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -6972,7 +6974,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -6987,7 +6989,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+森林骑士 Lv40 用 卫士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+森林骑士 Lv40 用 卫士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         },
         {
          "step": 11,
@@ -7055,7 +7057,7 @@
        ],
        "statDiffText": "HP-1 力-1 魔+1 技-2 防-1 魔防+1 幸-1",
        "pts": -4,
-       "w": -18,
+       "w": -17,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -7076,10 +7078,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -7093,7 +7095,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -7104,7 +7106,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+森林骑士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+森林骑士 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 11,
@@ -7174,7 +7176,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 66,
-      "total": 234,
+      "total": 236,
       "strictWins": [
        {
         "step": 12,
@@ -7199,7 +7201,7 @@
        ],
        "statDiffText": "HP-1 魔+1 技-1 防-1 魔防+1 幸-1",
        "pts": -2,
-       "w": -8,
+       "w": -9,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -7220,10 +7222,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -7237,7 +7239,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -7248,7 +7250,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+铁甲骑兵 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+铁甲骑兵 Lv32 考 卫士，判定 10.75%）：1跳不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 10,
@@ -7264,10 +7266,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 10,
+         "levelW": 8,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -7280,7 +7282,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -7295,7 +7297,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+铁甲骑兵 Lv40 用 卫士 升级涨 力 技（2点/10分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（1跳不转上级 Lv41 跳过，判定 40.0%）：卫士+铁甲骑兵 Lv40 用 卫士 升级涨 力 技（2点/8分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         },
         {
          "step": 11,
@@ -7363,7 +7365,7 @@
        ],
        "statDiffText": "HP-1 力-1 魔+1 技-2 防-1 魔防+1 幸-1",
        "pts": -4,
-       "w": -18,
+       "w": -17,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -7384,10 +7386,10 @@
           "防"
          ],
          "levelPts": 3,
-         "levelW": 14,
+         "levelW": 13,
          "bestOwned": {
           "pts": 3,
-          "w": 14,
+          "w": 13,
           "stats": [
            "力",
            "技",
@@ -7401,7 +7403,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 19,
+          "w": 18,
           "stats": [
            "力",
            "速",
@@ -7412,7 +7414,7 @@
            "森林骑士"
           ]
          },
-         "line": "第 1 颗乱数（卫士+铁甲骑兵 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/14分）；已有最佳 轻骑兵/平民/战车兵（3点/14分）"
+         "line": "第 1 颗乱数（卫士+铁甲骑兵 Lv32 考 卫士，判定 10.75%）：0考不转上级 Lv32 用 轻骑兵 升级涨 力 技 防（3点/13分）；已有最佳 轻骑兵/平民/战车兵（3点/13分）"
         },
         {
          "step": 11,
@@ -7482,7 +7484,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 65,
-      "total": 234,
+      "total": 236,
       "strictWins": [
        {
         "step": 12,
@@ -7507,7 +7509,7 @@
        ],
        "statDiffText": "HP-1 技-1 防-1 魔防+1 魅-1",
        "pts": -3,
-       "w": -8,
+       "w": -9,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -7529,10 +7531,10 @@
           "魅"
          ],
          "levelPts": 4,
-         "levelW": 13,
+         "levelW": 14,
          "bestOwned": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -7547,7 +7549,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -7564,7 +7566,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 6 颗乱数（荣光骑士+森林骑士 Lv37 考 荣光骑士，判定 87.56%）：1跳不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵（4点/13分）"
+         "line": "第 6 颗乱数（荣光骑士+森林骑士 Lv37 考 荣光骑士，判定 87.56%）：1跳不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/14分）；已有最佳 轻骑兵/平民/战车兵（4点/14分）"
         }
        ]
       },
@@ -7582,7 +7584,7 @@
        ],
        "statDiffText": "HP-1 力-1 技-2 防-1 魔防+1 魅-1",
        "pts": -5,
-       "w": -18,
+       "w": -17,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -7604,10 +7606,10 @@
           "魅"
          ],
          "levelPts": 4,
-         "levelW": 13,
+         "levelW": 14,
          "bestOwned": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -7622,7 +7624,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -7639,7 +7641,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 6 颗乱数（荣光骑士+森林骑士 Lv37 考 荣光骑士，判定 87.56%）：0考不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵（4点/13分）"
+         "line": "第 6 颗乱数（荣光骑士+森林骑士 Lv37 考 荣光骑士，判定 87.56%）：0考不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/14分）；已有最佳 轻骑兵/平民/战车兵（4点/14分）"
         },
         {
          "step": 10,
@@ -7655,10 +7657,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 13,
+         "levelW": 11,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -7671,7 +7673,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -7686,7 +7688,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（荣光骑士+森林骑士 Lv40 考 森林骑士，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/13分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（荣光骑士+森林骑士 Lv40 考 森林骑士，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/11分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         }
        ]
       }
@@ -7706,7 +7708,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 65,
-      "total": 234,
+      "total": 236,
       "strictWins": [
        {
         "step": 12,
@@ -7731,7 +7733,7 @@
        ],
        "statDiffText": "HP-1 技-1 防-1 魔防+1 魅-1",
        "pts": -3,
-       "w": -8,
+       "w": -9,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -7753,10 +7755,10 @@
           "魅"
          ],
          "levelPts": 4,
-         "levelW": 13,
+         "levelW": 14,
          "bestOwned": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -7771,7 +7773,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -7788,7 +7790,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 6 颗乱数（荣光骑士+铁甲骑兵 Lv37 考 荣光骑士，判定 87.56%）：1跳不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵（4点/13分）"
+         "line": "第 6 颗乱数（荣光骑士+铁甲骑兵 Lv37 考 荣光骑士，判定 87.56%）：1跳不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/14分）；已有最佳 轻骑兵/平民/战车兵（4点/14分）"
         }
        ]
       },
@@ -7806,7 +7808,7 @@
        ],
        "statDiffText": "HP-1 力-1 技-2 防-1 魔防+1 魅-1",
        "pts": -5,
-       "w": -18,
+       "w": -17,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -7828,10 +7830,10 @@
           "魅"
          ],
          "levelPts": 4,
-         "levelW": 13,
+         "levelW": 14,
          "bestOwned": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -7846,7 +7848,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -7863,7 +7865,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 6 颗乱数（荣光骑士+铁甲骑兵 Lv37 考 荣光骑士，判定 87.56%）：0考不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵（4点/13分）"
+         "line": "第 6 颗乱数（荣光骑士+铁甲骑兵 Lv37 考 荣光骑士，判定 87.56%）：0考不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/14分）；已有最佳 轻骑兵/平民/战车兵（4点/14分）"
         },
         {
          "step": 10,
@@ -7879,10 +7881,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 13,
+         "levelW": 11,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -7895,7 +7897,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -7910,7 +7912,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（荣光骑士+铁甲骑兵 Lv40 考 铁甲骑兵，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/13分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（荣光骑士+铁甲骑兵 Lv40 考 铁甲骑兵，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/11分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         }
        ]
       }
@@ -7930,7 +7932,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 64,
-      "total": 229,
+      "total": 231,
       "strictWins": [],
       "diffVsOneSkip": {
        "g": [
@@ -7946,7 +7948,7 @@
        ],
        "statDiffText": "HP-1 技-1 防-1 魅-1",
        "pts": -4,
-       "w": -13,
+       "w": -14,
        "levelDiff": -1,
        "endA": 45,
        "endB": 46,
@@ -7968,10 +7970,10 @@
           "魅"
          ],
          "levelPts": 4,
-         "levelW": 13,
+         "levelW": 14,
          "bestOwned": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -7986,7 +7988,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -8003,7 +8005,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 6 颗乱数（森林骑士+铁甲骑兵 Lv37 考 森林骑士，判定 87.56%）：1跳不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵（4点/13分）"
+         "line": "第 6 颗乱数（森林骑士+铁甲骑兵 Lv37 考 森林骑士，判定 87.56%）：1跳不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/14分）；已有最佳 轻骑兵/平民/战车兵（4点/14分）"
         }
        ]
       },
@@ -8021,7 +8023,7 @@
        ],
        "statDiffText": "HP-1 力-1 技-2 防-1 魅-1",
        "pts": -6,
-       "w": -23,
+       "w": -22,
        "levelDiff": -2,
        "endA": 45,
        "endB": 47,
@@ -8043,10 +8045,10 @@
           "魅"
          ],
          "levelPts": 4,
-         "levelW": 13,
+         "levelW": 14,
          "bestOwned": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -8061,7 +8063,7 @@
          },
          "bestAll": {
           "pts": 4,
-          "w": 13,
+          "w": 14,
           "stats": [
            "HP",
            "技",
@@ -8078,7 +8080,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 6 颗乱数（森林骑士+铁甲骑兵 Lv37 考 森林骑士，判定 87.56%）：0考不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/13分）；已有最佳 轻骑兵/平民/战车兵（4点/13分）"
+         "line": "第 6 颗乱数（森林骑士+铁甲骑兵 Lv37 考 森林骑士，判定 87.56%）：0考不转上级 Lv37 用 轻骑兵 升级涨 HP 技 防 魅（4点/14分）；已有最佳 轻骑兵/平民/战车兵（4点/14分）"
         },
         {
          "step": 10,
@@ -8094,10 +8096,10 @@
           "技"
          ],
          "levelPts": 2,
-         "levelW": 13,
+         "levelW": 11,
          "bestOwned": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -8110,7 +8112,7 @@
          },
          "bestAll": {
           "pts": 2,
-          "w": 10,
+          "w": 8,
           "stats": [
            "力",
            "技"
@@ -8125,7 +8127,7 @@
            "铁甲骑兵"
           ]
          },
-         "line": "第 10 颗乱数（森林骑士+铁甲骑兵 Lv40 考 铁甲骑兵，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/13分）；已有最佳 轻骑兵/平民/战车兵（2点/10分）"
+         "line": "第 10 颗乱数（森林骑士+铁甲骑兵 Lv40 考 铁甲骑兵，判定 40.0%）：0考不转上级 Lv41 用 轻骑兵 升级涨 力 技（2点/11分）；已有最佳 轻骑兵/平民/战车兵（2点/8分）"
         }
        ]
       }
@@ -8227,7 +8229,7 @@
     24
    ],
    "pts": 58,
-   "w": 200,
+   "w": 201,
    "gold": 0,
    "train": 0,
    "skips": 0,
@@ -9061,7 +9063,7 @@
       0
      ],
      "pts": -3,
-     "w": -14,
+     "w": -13,
      "gold": 500,
      "train": 0,
      "seeds": 13,
@@ -9084,7 +9086,7 @@
         "防"
        ],
        "levelPts": 3,
-       "levelW": 14,
+       "levelW": 13,
        "bestOwned": {
         "cls": "战车兵",
         "classes": [
@@ -9093,7 +9095,7 @@
          "平民"
         ],
         "pts": 3,
-        "w": 14,
+        "w": 13,
         "stats": [
          "力",
          "技",
@@ -9118,7 +9120,7 @@
          "恶棍"
         ],
         "pts": 4,
-        "w": 19,
+        "w": 18,
         "stats": [
          "力",
          "速",
@@ -9140,7 +9142,7 @@
        "groups": [
         {
          "pts": 4,
-         "w": 19,
+         "w": 18,
          "stats": [
           "力",
           "速",
@@ -9154,7 +9156,7 @@
         },
         {
          "pts": 3,
-         "w": 14,
+         "w": 13,
          "stats": [
           "力",
           "技",
@@ -9179,23 +9181,23 @@
        "promoFloorVsLevel": {
         "levelCls": "轻骑兵",
         "levelPts": 3,
-        "levelW": 14,
+        "levelW": 13,
         "hasHigher": false,
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 8 颗乱数（考重装步兵 Lv32 未升级·考重装步兵，判定值 10.75%；现在路线在 Lv32 用轻骑兵升级涨 力、技、防，3 点 / 14 加权分）｜当前已有最佳 战车兵/轻骑兵/平民（3 点 / 14 加权分｜力、技、防）；全职业上限 剑客/恶棍（4 点 / 19 加权分｜力、速、技、防）"
+       "line": "第 8 颗乱数（考重装步兵 Lv32 未升级·考重装步兵，判定值 10.75%；现在路线在 Lv32 用轻骑兵升级涨 力、技、防，3 点 / 13 加权分）｜当前已有最佳 战车兵/轻骑兵/平民（3 点 / 13 加权分｜力、技、防）；全职业上限 剑客/恶棍（4 点 / 18 加权分｜力、速、技、防）"
       }
      ],
      "seedDiff": [
-      "第 8 颗乱数（考重装步兵 Lv32 未升级·考重装步兵，判定值 10.75%；现在路线在 Lv32 用轻骑兵升级涨 力、技、防，3 点 / 14 加权分）｜当前已有最佳 战车兵/轻骑兵/平民（3 点 / 14 加权分｜力、技、防）；全职业上限 剑客/恶棍（4 点 / 19 加权分｜力、速、技、防）"
+      "第 8 颗乱数（考重装步兵 Lv32 未升级·考重装步兵，判定值 10.75%；现在路线在 Lv32 用轻骑兵升级涨 力、技、防，3 点 / 13 加权分）｜当前已有最佳 战车兵/轻骑兵/平民（3 点 / 13 加权分｜力、技、防）；全职业上限 剑客/恶棍（4 点 / 18 加权分｜力、速、技、防）"
      ],
      "seedDiffDetail": {
       "seeds": 13,
       "endA": 37,
       "endB": 38,
       "levelDiff": -1,
-      "headline": "同 13 颗乱数：现在路线多升 1 级（Lv38 vs Lv37），整体数值差（现在路线减考重装步兵）：力+1 技+1 防+1（+3 点 / +14 加权分）"
+      "headline": "同 13 颗乱数：现在路线多升 1 级（Lv38 vs Lv37），整体数值差（现在路线减考重装步兵）：力+1 技+1 防+1（+3 点 / +13 加权分）"
      }
     },
     "lv": 32,
@@ -9222,7 +9224,7 @@
       0
      ],
      "pts": -4,
-     "w": -15,
+     "w": -13,
      "gold": 500,
      "train": 0,
      "seeds": 13,
@@ -9246,14 +9248,14 @@
         "幸"
        ],
        "levelPts": 4,
-       "levelW": 15,
+       "levelW": 13,
        "bestOwned": {
         "cls": "战车兵",
         "classes": [
          "战车兵"
         ],
         "pts": 4,
-        "w": 15,
+        "w": 13,
         "stats": [
          "HP",
          "力",
@@ -9282,7 +9284,7 @@
          "猎兵"
         ],
         "pts": 4,
-        "w": 15,
+        "w": 13,
         "stats": [
          "HP",
          "力",
@@ -9304,7 +9306,7 @@
        "groups": [
         {
          "pts": 4,
-         "w": 15,
+         "w": 13,
          "stats": [
           "HP",
           "力",
@@ -9321,7 +9323,7 @@
         },
         {
          "pts": 3,
-         "w": 10,
+         "w": 8,
          "stats": [
           "HP",
           "力",
@@ -9343,23 +9345,23 @@
        "promoFloorVsLevel": {
         "levelCls": "战车兵",
         "levelPts": 4,
-        "levelW": 15,
+        "levelW": 13,
         "hasHigher": false,
         "hasPassableHigher": false,
         "candidates": []
        },
-       "line": "第 10 颗乱数（考斗拳手 Lv34 未升级·考斗拳手，判定值 2.32%；现在路线在 Lv34 用战车兵升级涨 HP、力、技、幸，4 点 / 15 加权分）｜当前已有最佳 战车兵（4 点 / 15 加权分｜HP、力、技、幸）"
+       "line": "第 10 颗乱数（考斗拳手 Lv34 未升级·考斗拳手，判定值 2.32%；现在路线在 Lv34 用战车兵升级涨 HP、力、技、幸，4 点 / 13 加权分）｜当前已有最佳 战车兵（4 点 / 13 加权分｜HP、力、技、幸）"
       }
      ],
      "seedDiff": [
-      "第 10 颗乱数（考斗拳手 Lv34 未升级·考斗拳手，判定值 2.32%；现在路线在 Lv34 用战车兵升级涨 HP、力、技、幸，4 点 / 15 加权分）｜当前已有最佳 战车兵（4 点 / 15 加权分｜HP、力、技、幸）"
+      "第 10 颗乱数（考斗拳手 Lv34 未升级·考斗拳手，判定值 2.32%；现在路线在 Lv34 用战车兵升级涨 HP、力、技、幸，4 点 / 13 加权分）｜当前已有最佳 战车兵（4 点 / 13 加权分｜HP、力、技、幸）"
      ],
      "seedDiffDetail": {
       "seeds": 13,
       "endA": 37,
       "endB": 38,
       "levelDiff": -1,
-      "headline": "同 13 颗乱数：现在路线多升 1 级（Lv38 vs Lv37），整体数值差（现在路线减考斗拳手）：HP+1 力+1 技+1 幸+1（+4 点 / +15 加权分）"
+      "headline": "同 13 颗乱数：现在路线多升 1 级（Lv38 vs Lv37），整体数值差（现在路线减考斗拳手）：HP+1 力+1 技+1 幸+1（+4 点 / +13 加权分）"
      }
     },
     "lv": 34,
@@ -9431,6 +9433,12 @@
     "scope": "伊欧",
     "rule": "拍板采用双考·最高分方案：保留第 1 颗 Lv23→24 轻骑兵升级（速 技 魔防 15 分），改为第 3 颗（Lv25，判定 67.22%）考战车兵 + 第 6 颗（Lv27，判定 97.44%）考恶棍，后续仍沿铁甲骑兵推进",
     "where": "run_plans.EXAM_AT_OVERRIDE"
+   },
+   {
+    "date": "2026-12-28",
+    "scope": "诺克裘拉、伊欧、杨界、法毕欧、乌尔坦德",
+    "rule": "个人决定（全面采纳乱数成长诊断强烈建议 + 诺克裘拉 Lv22 考牧师并标记后续重装技能；其余 6 人维持现状）：① 诺克裘拉拍板 S1 Lv22（判 14.55%）考「牧师」（required/trainCase 加入牧师、examAtOverride=1，主路线与两阶段 100% 新旧一致）：白魔术 E→C 最低练 1 段 E→E+ 估 18%（偏险建议实测）或练 2 段 E→D 估 32% 稳过，白嫖 魔+3/魔防+4 保底，同 16 乱数 Lv22→37 拿 75 点（升级68+保底7）/ 266 分（成长246+保底20）/ 净 252.0（1训计），比 S4 0 训考牧师多 HP+1 魔+1 魔防+1 幸+2 魅+1（+6 点/+14 分）；并在 #next 未来技能训练总览明确聚焦标记后续重装线必练技能——第 1 部 Lv37「巨型重甲兵」（重装术 E→D 2 段 + 斧术 D→B 4 段，防+9 且在 Lv38+ 兑现重甲 +4 防红利）与第 3 部救世篇最上级「要塞」（续练重装术 D→C 共 4 段 + 斧术 B→A 共 6 段）；② 伊欧（P2）权重调为 [3,3,1,5,5,5,5,2,1]（力5→3、防4→5），顺应全周期 力-5.2/技+6.5/魅+7.9/幸+4.0 转型「高技必杀 + 双防战车/铁骑控场核」，预留蕾达线（名声6）补力因果融合（Lv25→38 路线 0 变动）；③ 杨界（P1）权重调为 [2,1,5,5,5,4,4,4,1]（力3→1、防/魔防3→4），顺应 魔防+7.0/防+6.3/速+6.2/未来力-7.0 升级为「高双防高速前线续航奶/副法」（Lv27→38 路线 0 变动）；④ 法毕欧（P1）权重调为 [2,1,5,5,5,2,2,3,1]（魔4→5），应对未来 魔-6.0 死保每点魔力并预留蕾达线（名声9）补魔融合（Lv25→34 路线 0 变动）；⑤ 乌尔坦德（P2）权重调为 [2,1,5,1,4,2,5,3,1]（速3→1、魔防4→5、技3→4），顺应 速-5.5/魔+8.2/技+7.9/HP+7.5/魔防+5.0 放弃追击转为「高魔单发炮台 + 抗魔贴身奶」（Lv22→34 路线 0 变动）。",
+    "where": "levelup/rng/run_plans.py#TRAIN_CASE; levelup/rng/run_plans.py#EXAM_AT_OVERRIDE; web/js/core/route_logic.js#summarizeSkillTrainingPlan"
    }
   ]
  },
