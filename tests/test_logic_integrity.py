@@ -144,10 +144,11 @@ class TestRouteDataIntegrity(unittest.TestCase):
         by_name = {c["name"]: c for c in self.route_data["chars"]}
         for name in R.ORDER:
             self.assertEqual(by_name[name]["owned"], R.OWNED[name], f"{name} 网页 owned 与 config/route_config.json 不一致")
-        # 11-30 实机快照：艾丝梅拉尔达已考过天翼兵、尚未考重装步兵；伊欧尚未考战车兵
+        # 2026-12-28 shot_1228 实机快照：艾丝梅拉尔达已考过天翼兵与骑甲鸵兵、尚未考重装步兵；伊欧已考过战车兵
         self.assertIn("天翼兵", by_name["艾丝梅拉尔达"]["owned"])
+        self.assertIn("骑甲鸵兵", by_name["艾丝梅拉尔达"]["owned"])
         self.assertNotIn("重装步兵", by_name["艾丝梅拉尔达"]["owned"])
-        self.assertNotIn("战车兵", by_name["伊欧"]["owned"])
+        self.assertIn("战车兵", by_name["伊欧"]["owned"])
 
     def test_rules_meta_reflects_live_config(self):
         rm = self.route_data["rulesMeta"]
@@ -179,14 +180,14 @@ class TestRouteDataIntegrity(unittest.TestCase):
     def test_comparison_fields_returns_level_diff_and_extra_seeds_with_groups(self):
         from compare import comparison_fields
 
-        # 伊欧主路线含考试/跳过（消耗乱数不升级），与同等乱数全轻骑兵升级对照形成负 levelDiff
-        p = R.make_planner("伊欧", R.TARGET["伊欧"])
+        # 艾丝梅拉尔达主路线含考试/跳过（消耗乱数不升级），与同等乱数全天翼兵升级对照形成负 levelDiff
+        p = R.make_planner("艾丝梅拉尔达", R.TARGET["艾丝梅拉尔达"])
         pl = p.rule_plan()
         acts_a = list(pl.raw_actions)
-        acts_b = [("升级", "轻骑兵")] * len(acts_a)
+        acts_b = [("升级", "天翼兵")] * len(acts_a)
         self.assertEqual(len(acts_a), len(acts_b))
 
-        cf = comparison_fields(p, acts_a, acts_b, "现路线", "全轻骑兵升级")
+        cf = comparison_fields(p, acts_a, acts_b, "现路线", "全天翼兵升级")
         self.assertIn("levelDiff", cf)
         self.assertIn("extraSeeds", cf)
         self.assertIsInstance(cf["levelDiff"], int)
@@ -200,15 +201,15 @@ class TestRouteDataIntegrity(unittest.TestCase):
     def test_promo_floor_vs_level_detects_higher_floor_and_guides_planner(self):
         from modules.route.two_stage_planner import _promo_floor_higher_steps
 
-        # 1) 杨界 shot_1227 第 1 步（0-based step=0, Lv26 重装步兵 4 点 / 14 分）：当前裸属性已全面超标全部初级/中级保底线
+        # 1) 杨界 shot_1228 第 1 步（0-based step=0, Lv27 牧师 魔+技 2 点 / 10 分）：当前裸属性已全面超标全部初级/中级保底线
         p = R.make_planner("杨界", R.TARGET["杨界"])
         pl = p.rule_plan()
         opps = p.promo_floor_opportunities(pl.raw_actions)
         self.assertTrue(opps, "杨界应存在可用未来步用于保底对照校验")
         gold_seed = opps[0]
         gold_step0 = gold_seed["step"] - 1
-        self.assertEqual(gold_seed["levelPts"], 4)
-        self.assertEqual(gold_seed["levelW"], 14)
+        self.assertEqual(gold_seed["levelPts"], 2)
+        self.assertEqual(gold_seed["levelW"], 10)
         self.assertEqual(gold_seed["candidates"], [])
         self.assertFalse(gold_seed["hasHigher"])
 
@@ -335,6 +336,11 @@ class TestRouteDataIntegrity(unittest.TestCase):
         # 3) #next / #plan 的同成长可选换职徽章统一改为两字「可换」，严禁残留四字「可选换职」徽章
         self.assertNotIn("可选换职", route_views, "route_views.js 不应再残留四字「可选换职」，应统一为两字「可换」")
         self.assertIn('<span class="sev opt">可换</span>', route_views, "route_views.js 应使用两字「可换」徽章")
+
+        # 4) #plan「取舍」严禁把非支配低权互换隐藏为「无（其余仅低权折损项）」，所有非支配互换必须显性展示
+        self.assertNotIn("无（其余仅低权折损项）", route_views, "有真实属性互换时必须显性展示，禁止写成「无（其余仅低权折损项）」")
+        self.assertNotIn('data-no-tradeoff="no-better"', route_views, "route_views.js 不应再存在 data-no-tradeoff=no-better 分支")
+
 
 
 if __name__ == "__main__":

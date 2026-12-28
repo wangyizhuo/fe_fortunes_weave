@@ -25,6 +25,7 @@ class RouteConfig:
     magic_min_weight: int
     min_exam_gain: float
     p2_skip_below: int
+    p2_weight5_rule: dict[str, Any]
     dynamic_str_weight_rule: dict[str, Any]
     lock_str_weight: set[str]
     adv_exam_min_level: int
@@ -132,6 +133,19 @@ def load_route_config(path: str | Path = DEFAULT_ROUTE_CONFIG) -> RouteConfig:
         magic_min_weight=raw["magicMinWeight"],
         min_exam_gain=float(raw["minExamGain"]),
         p2_skip_below=int(raw["p2SkipBelow"]),
+        p2_weight5_rule=dict(
+            raw.get(
+                "p2Weight5Rule",
+                {
+                    "enabled": True,
+                    "minWeight": 5,
+                    "skipZeroW5Cap": 6,
+                    "waiveExamGoldOnW5Gain": True,
+                    "allowExtraTraining": False,
+                    "notifyTrainedW5Options": True,
+                },
+            )
+        ),
         dynamic_str_weight_rule=dict(
             raw.get(
                 "dynamicStrWeightRule",

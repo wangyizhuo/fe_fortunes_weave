@@ -295,15 +295,26 @@ def simulate_fixed_exams(
             if (max_steps - step - 1) < (rem_levels + rem_exams):
                 can_skip = False
         if can_skip:
-            s_skip = max(
-                p.score_at(step, lv, c, cur_str, owned_t)[0]
-                + (p.str_gain_bonus(cur_str, p.result(step, lv, c)[1]) if cur_str is not None else 0)
-                for c in owned
-            )
+            raw_best_s = -1e18
+            raw_best_sc = 0
+            raw_best_g = None
+            for c_o in owned:
+                sc_o, g_o = p.score_at(step, lv, c_o, cur_str, owned_t)
+                sb_o = p.str_gain_bonus(cur_str, g_o) if cur_str is not None else 0
+                rv_o = sc_o + sb_o
+                if rv_o > raw_best_s:
+                    raw_best_s = rv_o
+                    raw_best_sc = sc_o
+                    raw_best_g = g_o
+            s_skip = raw_best_s
             fut = p._future15(step, lv, owned_t, tuple(p.weights), cur_str)
             c1 = s_skip <= policy.skip_cap + 1e-6
             c2 = s_skip <= (sum(fut) / len(fut)) * (1 - policy.skip_pct) + 1e-6
             want_skip = (c1 or c2) if policy.skip_or else (c1 and c2)
+            if not want_skip and raw_best_g is not None:
+                step_w = p.weights_at(step, lv, cur_str, owned_t)
+                if p.p2_w5_zero_skip_triggered(raw_best_sc, raw_best_g, step_w):
+                    want_skip = True
 
         if want_skip:
             skip_cls = "跳过"
@@ -348,6 +359,8 @@ def simulate_fixed_exams(
     target_set = set(targets)
     mastery_lv = sum(1 for a, c in acts_t if a == "升级" and c in target_set)
     train_rk = sum(step_train_ranks.values()) if has_untrained_req else p.train_ranks(acts_t)
+    waived_gold = p.p2_w5_waived_exam_gold(acts_t, step_train_ranks if has_untrained_req else None)
+    eff_gold = max(0, gold - waived_gold)
 
     bd = ObjectiveBreakdown(
         stat_weighted=stat_w,
@@ -356,7 +369,7 @@ def simulate_fixed_exams(
         mastery_levels=mastery_lv,
         mastery_bonus=round(mastery_lv * policy.mastery_pts_per_lv, 3),
         gold=gold,
-        gold_penalty=0.0 if policy.gold_per_pt <= 0 else round(gold / policy.gold_per_pt, 3),
+        gold_penalty=0.0 if policy.gold_per_pt <= 0 else round(eff_gold / policy.gold_per_pt, 3),
         train_ranks=train_rk,
         train_penalty=round(train_rk * policy.train_pts_per_rank, 3),
         raw_points=sum(tot_g),
@@ -773,6 +786,12 @@ def _search_best_class_set(
     if not evaluated:
         raise RuntimeError(f"{p.name} 找不到任何满足硬约束的合法方案")
 
+    def _eff_marginal_thr(base_ev: EvaluatedPlan, ext_ev: EvaluatedPlan) -> float:
+        if policy.tier == "P2" and ext_ev.breakdown.train_ranks <= base_ev.breakdown.train_ranks:
+            if p.p2_w5_waived_exam_gold(ext_ev.actions) > p.p2_w5_waived_exam_gold(base_ev.actions):
+                return min(policy.min_marginal_gain, 2.0)
+        return policy.min_marginal_gain
+
     # 无上限贪心继续扩展（尝试第 3、4... 个职业，直到任何新职业的边际增量都 < min_marginal_gain）
     best = evaluated[0]
     pool_ext = [c for _, c in single_ranked[:8]]
@@ -784,7 +803,7 @@ def _search_best_class_set(
                 continue
             tg = best.targets + (c,)
             ev = eval_set(tg)
-            if ev is not None and (ev.breakdown.objective - best.breakdown.objective) >= policy.min_marginal_gain - 1e-6:
+            if ev is not None and (ev.breakdown.objective - best.breakdown.objective) >= _eff_marginal_thr(best, ev) - 1e-6:
                 if best_ext is None or _rank_key(ev) > _rank_key(best_ext):
                     best_ext = ev
         if best_ext is None:
@@ -803,7 +822,7 @@ def _search_best_class_set(
             if not _satisfies_mid(p, sub_tg):
                 continue
             sub = eval_set(sub_tg)
-            if sub is not None and (best.breakdown.objective - sub.breakdown.objective) < policy.min_marginal_gain - 1e-6:
+            if sub is not None and (best.breakdown.objective - sub.breakdown.objective) < _eff_marginal_thr(sub, best) - 1e-6:
                 if pruned is None or _rank_key(sub) > _rank_key(pruned):
                     pruned = sub
         if pruned is None:

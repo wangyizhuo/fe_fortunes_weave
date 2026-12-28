@@ -76,6 +76,7 @@ PERMIT_GOLD = CFG.permit_gold
 GOLD_PER_PT = CFG.gold_per_pt
 THRESHOLDS = {k: ((0.0, 0.0) if not v or v <= 0 else (round(500 / v, 1), round(300 / v, 1))) for k, v in GOLD_PER_PT.items()}
 P2_SKIP_BELOW = CFG.p2_skip_below
+P2_WEIGHT5_RULE = CFG.p2_weight5_rule
 ORDER = CFG.order
 HORIZON_MIN_LEVEL = CFG.horizon_min_level
 HORIZON_MIN_STEPS = CFG.horizon_min_steps
@@ -433,6 +434,7 @@ def make_planner(name, target=None, *, include_part1_adv_pool: bool = False):
     p.rule_based = True
     p.skip_threshold = P2_SKIP_BELOW if name in P2 else (0.0 if not GOLD_PER_PT[tier] or GOLD_PER_PT[tier] <= 0 else PERMIT_GOLD["初级"] / GOLD_PER_PT[tier])
     p.skip_rule = SKIP_RULE[tier]
+    p.p2_weight5_rule = dict(P2_WEIGHT5_RULE) if name in P2 else None
     p.no_skip_seeds = NO_SKIP_SEEDS.get(name, set())
     p.first_bad_exam = name not in P0
     p.bad_rule = BAD_EXAM_RULE

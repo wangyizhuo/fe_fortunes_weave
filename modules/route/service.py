@@ -172,6 +172,7 @@ def build_rules_meta(cfg: Any, tiers_data: dict[str, Any] | None = None) -> dict
         "renown": cfg.renown,
         "tiers": {"P0": p0_list, "P1": p1_list, "P2": p2_list},
         "skipRule": cfg.skip_rule,
+        "p2Weight5Rule": dict(cfg.p2_weight5_rule),
         "badExamRule": dict(cfg.bad_exam_rule),
         "dynamicStrWeightRule": dict(cfg.dynamic_str_weight_rule),
         "lockStrWeight": [n for n in cfg.order if n in cfg.lock_str_weight],
@@ -206,6 +207,225 @@ def build_rules_meta(cfg: Any, tiers_data: dict[str, Any] | None = None) -> dict
                 SOURCE_CLIENT: "网页本地更改",
             },
         },
+    }
+
+
+def build_p2_w5_notices(name: str, p: Any, plan: Any) -> dict[str, Any] | None:
+    """为 P2 角色生成权重 5 能力成本规则告知数据（纯只读分析，不修改任何全局/规划器状态）：
+      - activeRuleSkips     : 本次因「0 权 5 能力且纯分 ≤ skipZeroW5Cap」触发跳过或衔接 Lv34 上级停靠的步骤；
+      - trainedCandidates   : 需额外练技能（trainRanks > 0）才能考过、但可在主线或 Lv32~45 上级窗口增加权重 5 能力的职业
+                              （P2 按规则不自动训练，特此告知所需技能段数、手形金币与具体加点等级）；
+      - zeroTrainTradeoffs  : 0 训即可考（免手形金币扣分）、能在未来步骤增加权重 5 能力，但因同乱数考试本身会少升 1 级
+                              而未自动采纳的取舍候选（同时给出同乱数差与同等级差，交给用户决定）。
+    """
+    rule = getattr(p, "p2_weight5_rule", None)
+    if not rule or not rule.get("enabled", True) or not rule.get("notifyTrainedW5Options", True):
+        return None
+    if R.tier_of(name) != "P2":
+        return None
+
+    min_w = int(rule.get("minWeight", 5))
+    w5_idx = [i for i, v in enumerate(p.weights) if v >= min_w]
+    if not w5_idx:
+        return None
+    w5_stats = [STATS[i] for i in w5_idx]
+
+    # 1) 汇总已触发的 P2 0权5低分跳过（含衔接 Lv34 上级停靠的 stop_adv）
+    why = getattr(plan, "why", None) or {}
+    active_skips: list[dict[str, Any]] = []
+    seen_skip_steps: set[int] = set()
+    for r in plan.rows:
+        if r.action != "升级" and r.cls == "跳过" and (why.get(r.step) or {}).get("p2_w5_skip"):
+            seen_skip_steps.add(r.step)
+            wi = why.get(r.step) or {}
+            active_skips.append({
+                "step": r.step + 1,
+                "lv": r.level_at,
+                "roll": round(p.exam_value(r.step), 2),
+                "origScore": wi.get("s"),
+                "origGains": list(wi.get("gains") or []),
+                "kind": "skip",
+                "gold": int(R.PERMIT_GOLD.get("初级", 300)),
+            })
+    sa = getattr(plan, "stop_adv", None)
+    if sa and sa.get("step") is not None and sa["step"] not in seen_skip_steps:
+        if (why.get(sa["step"]) or {}).get("p2_w5_skip"):
+            active_skips.append({
+                "step": int(sa["step"]) + 1,
+                "lv": sa.get("lv"),
+                "roll": sa.get("roll"),
+                "origScore": sa.get("s"),
+                "origGains": list(sa.get("gains") or []),
+                "kind": "stop_adv",
+                "gold": 0,
+            })
+
+    # 2) 扫描主路线窗口 + 延伸至 Lv45 窗口的未拥有候选职业（含初/中级 + 迪线第 1 部可开上级）
+    base_acts = list(plan.raw_actions)
+    S_main = len(base_acts)
+    scheduled_exams = {c for a, c in base_acts if a == "考试" and c not in (None, "跳过")}
+    owned_end = list(dict.fromkeys(list(p.owned) + list(scheduled_exams)))
+    owned_end_set = set(owned_end)
+
+    part1_adv = [
+        c for c in R.ADV_CLASSES.get(name, [])
+        if c not in owned_end_set and R.is_part1_dietrich_adv(c)
+    ]
+    cand_pool = list(dict.fromkeys(
+        [c for c in p.exam_options if c not in owned_end_set] + part1_adv
+    ))
+
+    # 预先计算主线步及延伸至 Lv45 步的 (step, lv, roll, base_cls, base_sc, base_g, window)
+    timeline: list[tuple[int, int, float, str, int, tuple[int, ...], str]] = []
+    lv_cur = p.level
+    have_walk = list(p.owned)
+    for st, (a, cls_act) in enumerate(base_acts):
+        rl = round(p.exam_value(st), 2)
+        if a == "升级":
+            sc_b, g_b = p.result(st, lv_cur, cls_act)
+            timeline.append((st, lv_cur, rl, cls_act, sc_b, g_b, "main"))
+            lv_cur += 1
+        else:
+            if cls_act not in (None, "跳过") and cls_act not in have_walk:
+                have_walk.append(cls_act)
+    st_ext = S_main
+    while lv_cur < 45 and st_ext < S_main + 24:
+        rl = round(p.exam_value(st_ext), 2)
+        best_o = max(have_walk, key=lambda oc: (p.result(st_ext, lv_cur, oc)[0], sum(p.result(st_ext, lv_cur, oc)[1])))
+        sc_b, g_b = p.result(st_ext, lv_cur, best_o)
+        timeline.append((st_ext, lv_cur, rl, best_o, sc_b, g_b, "l45"))
+        lv_cur += 1
+        st_ext += 1
+
+    raw_now = list(p.raw_stats) if getattr(p, "raw_stats", None) else None
+    trained_cands: list[dict[str, Any]] = []
+    zero_train_tradeoffs: list[dict[str, Any]] = []
+    adv_min_lv = int(getattr(R, "ADV_EXAM_MIN_LEVEL", 32))
+
+    from planner import exam_rate  # noqa: E402
+
+    for cls in cand_pool:
+        tier = _TIER.get(cls, "中级")
+        is_adv = _TIER_RANK.get(tier, 0) >= 3
+        req = R.exam_req(name, cls)
+        tr_ranks = int(req[1]) if req else 0
+        tr_skills = list(R.train_need(name, cls) or [])
+        gold_cls = int(R.PERMIT_GOLD.get(tier, 500))
+        rec_lv = int(req[0]) if req else (35 if is_adv else 20)
+
+        # 检查是否存在早于增益步的可通过考试位（训练后按 0 段差距算，0 训按实际差距 0 算）
+        w5_steps: list[dict[str, Any]] = []
+        for st, lv_t, rl_t, base_cls, sc_b, g_b, win in timeline:
+            if is_adv and lv_t < adv_min_lv:
+                continue
+            sc_u, g_u = p.result(st, lv_t, cls)
+            gain_w5 = [STATS[i] for i in w5_idx if g_u[i] > g_b[i]]
+            lose_w5 = [STATS[i] for i in w5_idx if g_u[i] < g_b[i]]
+            if len(gain_w5) > len(lose_w5) and sc_u > sc_b:
+                # 确认在此步之前至少存在 1 个可通过的考试步（不能是第 0 步无前序步）
+                if st == 0:
+                    continue
+                can_pass_before = False
+                for st_p in range(st):
+                    lv_p = p.level + sum(1 for s_x, l_x, *_ in timeline if s_x < st_p)
+                    if is_adv and lv_p < adv_min_lv:
+                        continue
+                    pct_p = exam_rate(lv_p - rec_lv, 0)
+                    if p.exam_value(st_p) < pct_p:
+                        can_pass_before = True
+                        break
+                if not can_pass_before:
+                    continue
+                w5_steps.append({
+                    "step": st + 1,
+                    "lv": lv_t,
+                    "gainsW5": gain_w5,
+                    "dScore": int(sc_u - sc_b),
+                    "window": win,
+                })
+
+        # 检查转职保底是否直接抬升权重 5 能力
+        fl_w5: list[str] = []
+        fl_vec = R.FLOORS.get(cls)
+        if raw_now and fl_vec:
+            for i in w5_idx:
+                if fl_vec[i] > raw_now[i]:
+                    fl_w5.append(f"{STATS[i]} {raw_now[i]}→{fl_vec[i]}")
+
+        if not w5_steps and not fl_w5:
+            continue
+
+        main_hits = [x for x in w5_steps if x["window"] == "main"]
+        scope = "主路线窗口" if main_hits else f"Lv{adv_min_lv}~45 上级窗口"
+        entry = {
+            "cls": cls,
+            "tier": tier,
+            "gold": gold_cls,
+            "trainRanks": tr_ranks,
+            "trainSkills": tr_skills,
+            "scope": scope,
+            "w5Steps": w5_steps,
+            "promoFloorW5": fl_w5,
+            "totalW5Pts": sum(len(x["gainsW5"]) for x in w5_steps) + len(fl_w5),
+            "maxDScore": max((x["dScore"] for x in w5_steps), default=0),
+        }
+
+        if tr_ranks > 0:
+            trained_cands.append(entry)
+        elif main_hits:
+            # 0 训且在主路线窗口内能增权 5，却未在等乱数窗口自动采纳（通常因考试占用 1 颗升级乱数少升 1 级）→ 附同乱数与同等级客观取舍
+            trade_note = ""
+            # 寻找最佳考试步（早于首个 main_hit，且损失分数最小）
+            first_hit_st = main_hits[0]["step"] - 1
+            best_ex = None
+            for st_e in range(first_hit_st):
+                if base_acts[st_e][0] != "升级":
+                    continue
+                lv_e = p.level + sum(1 for a_x, _ in base_acts[:st_e] if a_x == "升级")
+                if is_adv and lv_e < adv_min_lv:
+                    continue
+                if p.exam_value(st_e) >= exam_rate(lv_e - rec_lv, 0):
+                    continue
+                sc_e, g_e = p.result(st_e, lv_e, base_acts[st_e][1])
+                if best_ex is None or sc_e < best_ex[0]:
+                    best_ex = (sc_e, st_e, lv_e, g_e)
+            if best_ex is not None:
+                sc_e, st_e, lv_e, g_e = best_ex
+                gain_sum = sum(x["dScore"] for x in main_hits)
+                lost_txt = "/".join(STATS[i] for i in range(9) if g_e[i])
+                gain_w5_cnt = sum(len(x["gainsW5"]) for x in main_hits)
+                gain_w5_names = "/".join(dict.fromkeys(st_nm for x in main_hits for st_nm in x["gainsW5"]))
+                # 顺延 1 颗乱数（S_main）补齐同等级时的收益参考
+                next_lv_sc = timeline[len([t for t in timeline if t[6] == "main"])][4] if len(timeline) > len([t for t in timeline if t[6] == "main"]) else None
+                eq_lv_txt = (
+                    f"；若按同等级补吃下 1 颗乱数则纯能力 {gain_sum - sc_e + next_lv_sc:+d} 分"
+                    if next_lv_sc is not None
+                    else ""
+                )
+                trade_note = (
+                    f"0 训 {gold_cls}G（免金币扣分），但须在 S{st_e + 1}(Lv{lv_e}) 耗 1 颗乱数考入（原升 {lost_txt} {sc_e}分），"
+                    f"换取后续 {len(main_hits)} 级多 +{gain_w5_cnt} {gain_w5_names}（+{gain_sum}分）：同 {S_main} 乱数少升 1 级（纯分 {gain_sum - sc_e:+d}）{eq_lv_txt}"
+                )
+                entry["tradeNote"] = trade_note
+            zero_train_tradeoffs.append(entry)
+        elif w5_steps or fl_w5:
+            # Lv32~45 窗口内的 0 训涨权 5 候选（如伊欧 Lv32+ 卫士/荣光骑士 +魔防）
+            gain_w5_names = "/".join(dict.fromkeys(st_nm for x in w5_steps for st_nm in x["gainsW5"]))
+            lvs_txt = "/".join(f"Lv{x['lv']}" for x in w5_steps[:3])
+            entry["tradeNote"] = f"0 训 {gold_cls}G（免金币扣分），在 {lvs_txt} 可多涨 +{gain_w5_names}（见 #l45 上级路线）"
+            zero_train_tradeoffs.append(entry)
+
+    trained_cands.sort(key=lambda x: (x["scope"] != "主路线窗口", -x["totalW5Pts"], x["trainRanks"], -x["maxDScore"], x["cls"]))
+    zero_train_tradeoffs.sort(key=lambda x: (-x["totalW5Pts"], -x["maxDScore"], x["cls"]))
+
+    return {
+        "w5Stats": w5_stats,
+        "skipZeroW5Cap": int(rule.get("skipZeroW5Cap", 6)),
+        "waiveExamGoldOnW5Gain": bool(rule.get("waiveExamGoldOnW5Gain", True)),
+        "allowExtraTraining": bool(rule.get("allowExtraTraining", False)),
+        "activeRuleSkips": active_skips,
+        "trainedCandidates": trained_cands,
+        "zeroTrainTradeoffs": zero_train_tradeoffs,
     }
 
 
@@ -582,6 +802,9 @@ def _build_owned_char_plan_uncached(
     c["lockStrWeight"] = bool(getattr(p, "lock_str_weight", False))
     c["tieOrder"] = list(p.tiebreak)
     c["required"] = list(p.required)
+    p2_notice = build_p2_w5_notices(name, p, plan)
+    if p2_notice is not None:
+        c["p2W5Notice"] = p2_notice
 
     have = list(R.OWNED[name])
     raw_cur = list(p.raw_stats) if getattr(p, "raw_stats", None) else None

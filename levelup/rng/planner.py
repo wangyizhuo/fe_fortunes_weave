@@ -256,6 +256,7 @@ class Planner:
         self.dynamic_str_rule = dict(DEFAULT_DYNAMIC_STR_WEIGHT_RULE)
         self.lock_str_weight = False
         self.adv_early_timing_rule = dict(DEFAULT_ADV_EARLY_TIMING_RULE)
+        self.p2_weight5_rule = None
 
     @property
     def keep_classes(self):
@@ -788,6 +789,7 @@ class Planner:
                 best_v = -1e18
                 raw_best_cls = None
                 raw_best_s = -1e18
+                raw_best_sc = 0
                 raw_best_tie = -1e18
                 raw_best_g = None
                 best_sc_g = None
@@ -804,6 +806,7 @@ class Planner:
                     rv = sc + sb
                     if rv > raw_best_s or (rv == raw_best_s and tx > raw_best_tie):
                         raw_best_s = rv
+                        raw_best_sc = sc
                         raw_best_tie = tx
                         raw_best_cls = x
                         raw_best_g = g
@@ -819,6 +822,7 @@ class Planner:
                         best_sc_g = (sc, g, sb)
 
                 s_skip = raw_best_s
+                p2_w5_skip = False
                 if rule:
                     avg15 = fut_avg(step, lv, lv_pool_t, w_self, cur_str)
                     c1 = s_skip <= rule_cap
@@ -829,9 +833,16 @@ class Planner:
                     c1 = c2 = False
                     want_skip = s_skip < t_skip
 
+                if not want_skip and raw_best_g is not None and self.p2_weight5_rule:
+                    step_base_w_chk = (w_self[0], w_str, *w_self[2:])
+                    if self.p2_w5_zero_skip_triggered(raw_best_sc, raw_best_g, step_base_w_chk):
+                        want_skip = True
+                        p2_w5_skip = True
+
                 keep = bool(nss) and (seed_at(step) in nss)   # Yizhuo 指定保留的级：不跳也不考
                 if keep:
                     want_skip = False
+                    p2_w5_skip = False
                 pick = None
                 if not keep and pend:
                     for x in pend:
@@ -868,6 +879,8 @@ class Planner:
                         "want_skip": want_skip, "keep": keep, "pick": pick,
                         "str_w": w_str,
                     }
+                    if p2_w5_skip:
+                        r_entry["p2_w5_skip"] = True
                     if dyn_info["active"]:
                         r_entry["dyn_str"] = dyn_info["note"]
                     if rule:
@@ -1164,10 +1177,66 @@ class Planner:
                             st[i] = f[i]
         return out
 
+    def p2_w5_zero_skip_triggered(self, raw_stat_score, gains, step_w) -> bool:
+        """P2 权重 5 规则（2026-12-28 Yizhuo）：若当前级纯能力分（不含跨 5 倍体格虚拟加分）≤ skipZeroW5Cap（默认 6）
+        且不涨任何权重 ≥ minWeight（默认 5）的核心能力，允许 P2 花 300G 跳过该烂种子。"""
+        cfg = getattr(self, "p2_weight5_rule", None)
+        if not cfg or not cfg.get("enabled", True):
+            return False
+        min_w = int(cfg.get("minWeight", 5))
+        cap = float(cfg.get("skipZeroW5Cap", 6))
+        if raw_stat_score > cap + 1e-6:
+            return False
+        return not any(gains[i] > 0 and step_w[i] >= min_w for i in range(9))
+
+    def p2_w5_waived_exam_gold(self, acts, train_ranks_by_cls: dict[str, int] | None = None) -> int:
+        """P2 权重 5 规则（2026-12-28 Yizhuo）：对 0 训（allowExtraTraining=False 时）且在升级或转职保底中
+        独有解锁权重 ≥ minWeight（默认 5）能力增益的考试职业，豁免其手形金币扣分（仍记录真实花费金币，仅不作负分惩罚）。"""
+        cfg = getattr(self, "p2_weight5_rule", None)
+        if not cfg or not cfg.get("enabled", True) or not cfg.get("waiveExamGoldOnW5Gain", True):
+            return 0
+        min_w = int(cfg.get("minWeight", 5))
+        allow_tr = bool(cfg.get("allowExtraTraining", False))
+        w5_idx = tuple(i for i, v in enumerate(self.weights) if v >= min_w)
+        if not w5_idx:
+            return 0
+        tr_map = train_ranks_by_cls if train_ranks_by_cls is not None else (getattr(self, "exam_train_ranks", None) or {})
+        pg = getattr(self, "permit_gold", {"初级": 300, "中级": 500, "上级": 3000})
+        lifts = self.floor_lifts(acts)
+        owned = list(self.owned)
+        exam_before: dict[str, tuple[str, ...]] = {}
+        w5_unlocked: set[str] = set()
+        done = 0
+        for step, (a, c) in enumerate(acts):
+            lv = self.level + done
+            if a == "考试":
+                if c not in (None, "跳过") and c not in owned:
+                    exam_before[c] = tuple(owned)
+                    owned.append(c)
+                    if any(i in w5_idx and new_v > old_v for i, old_v, new_v in lifts.get(step, ())):
+                        w5_unlocked.add(c)
+            else:
+                if c in exam_before and c not in w5_unlocked:
+                    g_c = self.result(step, lv, c)[1]
+                    w5_c = sum(g_c[i] for i in w5_idx)
+                    prev_owned = exam_before[c]
+                    max_prev_w5 = max((sum(self.result(step, lv, o)[1][i] for i in w5_idx) for o in prev_owned), default=0)
+                    if w5_c > max_prev_w5:
+                        w5_unlocked.add(c)
+                done += 1
+        waived = 0
+        for cls in w5_unlocked:
+            rk = int(tr_map.get(cls, 0))
+            if allow_tr or rk == 0:
+                waived += int(pg.get(_TIER.get(cls, "中级"), 500))
+        return waived
+
     def plan_net(self, acts, total, gold):
-        """净值 = 加权分 + 转职保底分 − 手形金币扣分（P0 为 0） − 训练段数 × 每段扣分。"""
+        """净值 = 加权分 + 转职保底分 − 手形金币扣分（P0 为 0；P2 0 训涨权 5 职业豁免手形金币扣分） − 训练段数 × 每段扣分。"""
         gpp = getattr(self, "gold_per_pt", 62.5)
-        return total + self.floor_value(acts) - gold_cost(gold, gpp) - self.train_ranks(acts) * self.TRAIN_PTS_PER_RANK
+        waived = self.p2_w5_waived_exam_gold(acts)
+        eff_gold = max(0, gold - waived)
+        return total + self.floor_value(acts) - gold_cost(eff_gold, gpp) - self.train_ranks(acts) * self.TRAIN_PTS_PER_RANK
 
     def adv_timing_bonus(self, acts):
         """整条路线中全部上级(Tier-3+)考试的早转实战时效加分总和（无上级考试时恒为 0.0，绝不计入 pl.total）。"""

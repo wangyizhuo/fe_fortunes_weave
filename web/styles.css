@@ -2640,6 +2640,96 @@ li.is-low-roll {
   color: #fef08a; border-color: #f59e0b;
 }
 
+/* ===== P2 权重5 成本放宽与告知横幅 ===== */
+.p2-w5-banner {
+  margin: 0 0 10px; padding: 9px 12px; border-radius: 9px;
+  background: color-mix(in srgb, #6366f1 9%, var(--panel));
+  border: 1.5px solid color-mix(in srgb, #6366f1 42%, var(--line));
+  border-left: 4px solid #6366f1;
+  font-size: 12.5px; line-height: 1.55;
+}
+.p2-w5-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  margin-bottom: 5px;
+}
+.p2-w5-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; line-height: 1.5; white-space: nowrap;
+  background: color-mix(in srgb, #6366f1 18%, var(--panel));
+  color: #3730a3; border: 1px solid color-mix(in srgb, #6366f1 55%, var(--line));
+}
+.p2-w5-list {
+  margin: 4px 0 0; padding-left: 18px;
+}
+.p2-w5-list li { margin: 3px 0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .p2-w5-badge {
+    background: rgba(99, 102, 241, .28); color: #c7d2fe; border-color: #818cf8;
+  }
+}
+:root[data-theme="dark"] .p2-w5-badge {
+  background: rgba(99, 102, 241, .28); color: #c7d2fe; border-color: #818cf8;
+}
+
+/* ===== #next 未来技能训练总览专区 ===== */
+.train-pills {
+  display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center;
+  margin: 6px 0 10px; font-size: 12px;
+}
+.train-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 9px; border-radius: 999px; white-space: nowrap;
+  background: var(--bg); border: 1px solid var(--line); color: var(--ink);
+}
+.train-cat {
+  display: inline-flex; align-items: center;
+  padding: 1px 7px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; line-height: 1.45; white-space: nowrap;
+}
+.train-cat.tc-main_exam {
+  background: color-mix(in srgb, #ef4444 16%, var(--panel));
+  color: #b91c1c; border: 1px solid color-mix(in srgb, #ef4444 45%, var(--line));
+}
+.train-cat.tc-adv_primary {
+  background: color-mix(in srgb, #2563eb 14%, var(--panel));
+  color: #1d4ed8; border: 1px solid color-mix(in srgb, #2563eb 42%, var(--line));
+}
+.train-cat.tc-adv_later {
+  background: color-mix(in srgb, #64748b 14%, var(--panel));
+  color: var(--ink-muted, #475569); border: 1px solid color-mix(in srgb, #64748b 40%, var(--line));
+}
+.train-cat.tc-p2_w5_opt {
+  background: color-mix(in srgb, #6366f1 15%, var(--panel));
+  color: #4338ca; border: 1px solid color-mix(in srgb, #6366f1 45%, var(--line));
+}
+.train-gap {
+  display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 5px;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  color: var(--accent-ink);
+}
+table.next-train-tbl td, table.next-train-tbl th { vertical-align: top; }
+table.next-train-tbl td.tr-char,
+table.next-train-tbl td.tr-sk,
+table.next-train-tbl td.tr-rk,
+table.next-train-tbl td.tr-cat { white-space: nowrap; }
+table.next-train-tbl td.tr-why { min-width: 200px; white-space: normal; }
+.train-zero-foot {
+  margin: 8px 0 0; padding: 7px 10px; border-radius: 8px;
+  background: color-mix(in srgb, #10b981 9%, var(--panel));
+  border: 1px solid color-mix(in srgb, #10b981 32%, var(--line));
+  font-size: 12px; line-height: 1.6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .train-cat.tc-main_exam { color: #fca5a5; }
+  :root:not([data-theme="light"]) .train-cat.tc-adv_primary { color: #93c5fd; }
+  :root:not([data-theme="light"]) .train-cat.tc-p2_w5_opt { color: #c7d2fe; }
+}
+:root[data-theme="dark"] .train-cat.tc-main_exam { color: #fca5a5; }
+:root[data-theme="dark"] .train-cat.tc-adv_primary { color: #93c5fd; }
+:root[data-theme="dark"] .train-cat.tc-p2_w5_opt { color: #c7d2fe; }
+
 /* ===== #l45 未来 Lv35→45 上级与最上级转职全景优化 ===== */
 .l45-future-fold {
   margin-top: 10px; max-width: 100%; min-width: 0; box-sizing: border-box;

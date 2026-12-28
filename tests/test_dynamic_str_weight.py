@@ -233,15 +233,15 @@ class TestDynamicStrWeightPlannerIntegration(unittest.TestCase):
         self.assertEqual(pl.rows[0].score, 9)
 
     def test_real_roster_yokai_dynamic_3_to_5_to_3_trajectory(self):
-        # 实机杨界（2026-12-27 shot_1227 已升至 Lv26，基础力权重=3，当前裸力=17）：
-        #   - Lv26~37（力=17→18，余 7/8，未来 5 级均达不到 20）：力权重全程为 5
-        #   - Lv38（力=18，但 Lv40 与 Lv42 两级涨力进入 5 级前瞻窗口，18+2=20）：力权重自动回落为 3！
+        # 实机杨界（2026-12-28 shot_1228 已升至 Lv27，基础力权重=3，当前裸力=18）：
+        #   - Lv27~35（力=18，余 8，未来 5 级均达不到 20）：力权重全程为 5
+        #   - Lv36（力=18，未来 5 级窗口内 2 次涨力直达 20）：力权重自动回落为 3！
         p45 = R.make_planner("杨界", 45)
         pl45 = p45.best_plan(6)
         up_by_lv = {r.level_from: r for r in pl45.rows if r.action == "升级"}
-        for lv in range(26, 38):
+        for lv in range(27, 36):
             self.assertEqual(up_by_lv[lv].str_weight, 5, f"杨界 Lv{lv} 力权重应为 5")
-        self.assertEqual(up_by_lv[38].str_weight, 3)
+        self.assertEqual(up_by_lv[36].str_weight, 3)
 
     def test_chiloica_permanent_str_weight_lock_and_zero_train_chariot_exam(self):
         # 奇洛伊卡力量权重永久锁定为 5（无论当前裸力余几、是否领先速度/技巧，均不下调）
@@ -253,14 +253,15 @@ class TestDynamicStrWeightPlannerIntegration(unittest.TestCase):
         w_bal, _ = p.balanced_weights([40, 30, 8, 20, 20, 12, 8, 12, 7], w_str_override=info["weight"], lock_str_5=info["locked"])
         self.assertEqual(w_bal[1], 5.0)
 
-        # 两阶段规划在 S8 (roll 3.81% < 0训 32%) 考战车兵按 0 训计费，选 S6 弓箭手 + S8 战车兵（优于 恶棍+弓箭手）
+        # shot_1228 奇洛伊卡已考过弓箭手，两阶段规划在 S6 (roll 3.81% < 0训 32%) 考战车兵按 0 训计费
         p_gf, tier = prepare_goal_first_planner("奇洛伊卡")
         self.assertEqual(tier, "P1")
+        self.assertIn("弓箭手", p_gf.owned)
         from modules.route.two_stage_planner import plan_two_stage
         ts = plan_two_stage(p_gf, tier=tier)
         self.assertEqual(ts.best.breakdown.train_ranks, 0)
         ex_steps = [(st + 1, cls) for st, cls in sorted(ts.best.exam_at.items())]
-        self.assertEqual(ex_steps, [(6, "弓箭手"), (8, "战车兵")])
+        self.assertEqual(ex_steps, [(6, "战车兵")])
         # 同样验证：伊欧已从 P0 调回 P2
         self.assertEqual(R.tier_of("伊欧"), "P2")
 

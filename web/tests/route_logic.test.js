@@ -1905,3 +1905,209 @@ test("buildStepMatrixData 剔除单纯变差（被当前选择9维支配）的�
   assert.equal(mx.stepRows[2].bestOtherOwned, null);
   assert.equal(mx.stepRows[2].allOthersSameOrWorse, true);
 });
+
+test("collectNonDominatedTradeoffs 显性保留全部9维非支配互换（含低权未考项）并执行9维Pareto精简与已有支配去重", () => {
+  assert.equal(typeof RL.collectNonDominatedTradeoffs, "function", "route_logic 应导出 collectNonDominatedTradeoffs");
+  const vec = gs => U.DEFAULT_STATS.map(st => (gs.includes(st) ? 1 : 0));
+
+  // 1) 模拟诺克裘拉 S8：战车兵(+魅 −HP · -2分) 9维严格支配 天翼兵/轻骑兵(+魅 −HP−防 · -5分)，仅保留战车兵
+  const resPareto = RL.collectNonDominatedTradeoffs(
+    vec(["HP", "力", "速", "防"]),
+    [
+      { kind: "owned", isCurrent: true, classes: ["斗拳手"], vec: vec(["HP", "力", "速", "防"]), dScore: 0, dCnt: 0 },
+      { kind: "owned", isCurrent: false, classes: ["平民"], vec: vec(["HP", "力", "速"]), dScore: -3, dCnt: -1 },
+      { kind: "need", isCurrent: false, classes: ["战车兵"], vec: vec(["力", "速", "防", "魅"]), dScore: -2, dCnt: 0 },
+      { kind: "need", isCurrent: false, classes: ["天翼兵", "轻骑兵"], vec: vec(["力", "速", "魅"]), dScore: -5, dCnt: -1 },
+    ]
+  );
+  assert.equal(resPareto.hasAny, true);
+  assert.deepEqual(resPareto.owned, [], "单纯少防的平民应被剔除");
+  assert.equal(resPareto.unowned.length, 1, "被战车兵9维严格支配的天翼兵/轻骑兵应被Pareto精简");
+  assert.equal(resPareto.unowned[0].clsShort, "战车兵");
+  assert.equal(resPareto.unowned[0].diffText, "+魅 −HP");
+  assert.equal(resPareto.unowned[0].dScore, -2);
+
+  // 2) 模拟哥莱亚斯 S5：已有 平民(+魔防+幸 −技 · +1分) 与未考6职同9维向量，未考应被已有去重不刷屏
+  const resOwnDom = RL.collectNonDominatedTradeoffs(
+    vec(["HP", "力", "技", "防", "魅"]),
+    [
+      { kind: "owned", isCurrent: true, classes: ["重装步兵"], vec: vec(["HP", "力", "技", "防", "魅"]), dScore: 0, dCnt: 0 },
+      { kind: "owned", isCurrent: false, classes: ["平民"], vec: vec(["HP", "力", "防", "魔防", "幸", "魅"]), dScore: 1, dCnt: 1 },
+      { kind: "need", isCurrent: false, classes: ["剑客", "恶棍", "弓箭手", "士兵"], vec: vec(["HP", "力", "防", "魔防", "幸", "魅"]), dScore: 1, dCnt: 1 },
+    ]
+  );
+  assert.equal(resOwnDom.owned.length, 1);
+  assert.equal(resOwnDom.owned[0].clsShort, "平民");
+  assert.equal(resOwnDom.owned[0].diffText, "+魔防+幸 −技");
+  assert.equal(resOwnDom.unowned.length, 0, "与已有职业完全同9维（或被已有支配）的未考职业应去重");
+
+  // 3) 模拟杨界 S11 低权互换：主教(+魔防 −防 · 0分) 必须显性产出，且全职更差时 hasAny=false
+  const resLow = RL.collectNonDominatedTradeoffs(
+    vec(["HP", "速", "技", "防"]),
+    [
+      { kind: "owned", isCurrent: true, classes: ["重装步兵"], vec: vec(["HP", "速", "技", "防"]), dScore: 0, dCnt: 0 },
+      { kind: "need", isCurrent: false, classes: ["主教"], vec: vec(["HP", "速", "技", "魔防"]), dScore: 0, dCnt: 0 },
+    ]
+  );
+  assert.equal(resLow.hasAny, true);
+  assert.equal(resLow.unowned.length, 1);
+  assert.equal(resLow.unowned[0].clsShort, "主教");
+  assert.equal(resLow.unowned[0].diffText, "+魔防 −防");
+
+  // 4) 全站真实 route.json 不变量：每一步升级均严格满足 nonDomTradeoffs.hasAny === !allOthersSameOrWorse
+  const fs = require("fs");
+  const path = require("path");
+  const routePath = path.join(__dirname, "..", "..", "out", "data", "route.json");
+  if (fs.existsSync(routePath)) {
+    const route = JSON.parse(fs.readFileSync(routePath, "utf8"));
+    let checked = 0;
+    for (const ch of route.chars || []) {
+      const w = RL.walk(ch, {}, {});
+      const mx = RL.buildStepMatrixData(ch, w, route.options, route.stats);
+      for (const it of mx.stepRows) {
+        if (it.isRecord || it.isExam) continue;
+        checked++;
+        assert.ok(it.nonDomTradeoffs, `${ch.name} S${it.s.key} 应包含 nonDomTradeoffs`);
+        assert.equal(
+          it.nonDomTradeoffs.hasAny,
+          !it.allOthersSameOrWorse,
+          `${ch.name} S${it.s.key} nonDomTradeoffs.hasAny 必须与 !allOthersSameOrWorse 严格等价`
+        );
+      }
+    }
+    assert.ok(checked > 50, "应至少校验 50 步真实规划升级");
+  }
+});
+
+test("parseTrainNeedItem 与 summarizeSkillTrainingPlan 全面汇总全员未来技能训练需求并实时响应技能升级", () => {
+  assert.equal(typeof RL.parseTrainNeedItem, "function", "route_logic 应导出 parseTrainNeedItem");
+  assert.equal(typeof RL.summarizeSkillTrainingPlan, "function", "route_logic 应导出 summarizeSkillTrainingPlan");
+
+  // 1) 字符串解析与实时技能重算
+  const p1 = RL.parseTrainNeedItem("箭术 D+→C（1 段）");
+  assert.deepEqual(p1, { skill: "箭术", curRank: "D+", targetRank: "C", gapRanks: 1, optionalAny: false });
+  const p2 = RL.parseTrainNeedItem("黑魔术 E+→D（1 段）（任选一项）", { 黑魔术: "D" });
+  assert.equal(p2.gapRanks, 0, "当前技能已升至目标等级时 gapRanks 应为 0");
+  assert.equal(p2.optionalAny, true);
+
+  // 2) 合成角色：主路线必练 + 上级本命合并去重 + P2权5并入去重 + 0训达标角色识别
+  const chars = [
+    {
+      name: "米迦艾拉", slug: "michaela", tier: "P0", level: 27, planFrom: 27, curClass: "士兵",
+      owned: ["斗士", "士兵", "平民"],
+      skills: { 箭术: "D+", 枪术: "C+", 斧术: "B+", 重装术: "C", 飞行术: "D" },
+      steps: [
+        {
+          key: "3", src: "plan", frm: 29, exam: true, cls: "弓箭手", roll: 17.87, pct: 100, curPct: 50,
+          train: ["箭术 D+→C（1 段）"], trainOk: true, trainLv: 29,
+          opts: [{ classes: ["士兵"], owned: [true], gains: ["HP", "力"], cnt: 2, score: 8 }],
+        },
+      ],
+      l45: {
+        futureAdv: {
+          part1RoleTopCls: "巨型重甲兵",
+          candidates: [
+            { cls: "巨型重甲兵", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "迪线第1部可开", trainRanks: 0, trainNeed: [], bestExam: { examLv: 36 } },
+            { cls: "卫士", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "已解锁 ✓", trainRanks: 1, trainNeed: ["枪术 C+→B（1 段）"], bestExam: { examLv: 36 } },
+            { cls: "驭龙兵", roleFit: "later_role", isPart1Dietrich: false, availLabel: "须他线", trainRanks: 2, trainNeed: ["飞行术 D→C（2 段）"], bestExam: { examLv: 36 } },
+          ],
+        },
+      },
+    },
+    {
+      name: "奇洛伊卡", slug: "chiloica", tier: "P1", level: 21, planFrom: 21, curClass: "弓箭手",
+      owned: ["猎兵", "斗士", "弓箭手", "平民"],
+      skills: { 箭术: "C", 马术: "E" },
+      steps: [],
+      l45: {
+        futureAdv: {
+          part1RoleTopCls: "游侠",
+          candidates: [
+            { cls: "游侠", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv10", trainRanks: 2, trainNeed: ["箭术 C→B（2 段）（任选一项）"], bestExam: { examLv: 35 } },
+            { cls: "狙击手", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv8", trainRanks: 2, trainNeed: ["箭术 C→B（2 段）"], bestExam: { examLv: 35 } },
+          ],
+        },
+      },
+    },
+    {
+      name: "乌尔坦德", slug: "urtand", tier: "P2", level: 22, planFrom: 22, curClass: "牧师",
+      owned: ["诅咒师", "牧师", "平民"],
+      skills: { 白魔术: "C", 黑魔术: "D+" },
+      steps: [],
+      l45: {
+        futureAdv: {
+          part1RoleTopCls: "主教",
+          candidates: [
+            { cls: "主教", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv8", trainRanks: 2, trainNeed: ["白魔术 C→B（2 段）"], bestExam: { examLv: 34 } },
+            { cls: "先知", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv8", trainRanks: 3, trainNeed: ["黑魔术 D+→B（3 段）"], bestExam: { examLv: 34 } },
+          ],
+        },
+      },
+      p2W5Notice: {
+        w5Stats: ["魔"],
+        trainedCandidates: [
+          { cls: "先知", tier: "上级", gold: 3000, trainRanks: 3, trainSkills: ["黑魔术 D+→B（3 段）"], scope: "Lv32~45 上级窗口", w5Steps: [{ lv: 37, gainsW5: ["魔"], dScore: 7 }] },
+        ],
+      },
+    },
+    {
+      name: "迪托利希", slug: "dietrich", tier: "P0", level: 31, planFrom: 31, curClass: "剑客",
+      owned: ["剑客", "斗士", "士兵", "平民"],
+      skills: { 剑术: "A+" },
+      steps: [],
+      l45: {
+        futureAdv: {
+          part1RoleTopCls: "侍道",
+          candidates: [
+            { cls: "侍道", roleFit: "role_primary", isPart1Dietrich: true, availLabel: "名声Lv8", trainRanks: 0, trainNeed: [], bestExam: { examLv: 36 } },
+          ],
+        },
+      },
+    },
+  ];
+
+  const sum = RL.summarizeSkillTrainingPlan(chars, {}, {});
+  // 主路线必练排最前
+  assert.equal(sum.items[0].category, "main_exam");
+  assert.equal(sum.items[0].name, "米迦艾拉");
+  assert.equal(sum.items[0].skill, "箭术");
+  assert.equal(sum.items[0].curRank, "D+");
+  assert.equal(sum.items[0].targetRank, "C");
+  assert.equal(sum.items[0].gapRanks, 1);
+  assert.match(sum.items[0].reason, /弓箭手/);
+
+  // 奇洛伊卡 游侠 + 狙击手 合并为同一条 箭术 C→B
+  const chiloRows = sum.items.filter(x => x.name === "奇洛伊卡" && x.skill === "箭术");
+  assert.equal(chiloRows.length, 1, "同角色同技能的多个第1部本命上级应合并去重");
+  assert.deepEqual(chiloRows[0].targetClasses, ["游侠", "狙击手"]);
+  assert.equal(chiloRows[0].gapRanks, 2);
+
+  // 乌尔坦德 先知 黑魔术 D+→B 在 adv_primary 与 p2W5Notice 中重合，不重复生成两条，且带 P2 权5 标注
+  const urtBlk = sum.items.filter(x => x.name === "乌尔坦德" && x.skill === "黑魔术");
+  assert.equal(urtBlk.length, 1, "与本命上级重合的 P2 权5 技能不应重复建行");
+  assert.match(urtBlk[0].reason, /权5|魔/);
+
+  // 迪托利希无任何技能训练需求 -> 归入 zeroTrainChars
+  assert.ok(sum.zeroTrainChars.some(z => z.name === "迪托利希"), "全程 0 训的迪托利希应进入 zeroTrainChars");
+
+  // 3) 玩家本地将米迦艾拉箭术练到 C 后，该条主路线必练自动消失
+  const sumTrained = RL.summarizeSkillTrainingPlan(chars, {}, { michaela: { skills: { 箭术: "C" } } });
+  assert.equal(sumTrained.items.filter(x => x.name === "米迦艾拉" && x.category === "main_exam").length, 0);
+
+  // 4) 全站真实 route.json (shot_1228) 完整性校验
+  const fs = require("fs");
+  const path = require("path");
+  const routePath = path.join(__dirname, "..", "..", "out", "data", "route.json");
+  if (fs.existsSync(routePath)) {
+    const route = JSON.parse(fs.readFileSync(routePath, "utf8"));
+    const realSum = RL.summarizeSkillTrainingPlan(route.chars || [], {}, {});
+    assert.ok(realSum.items.length >= 10, `真实全员未来技能训练需求应覆盖至少 10 项，实得 ${realSum.items.length}`);
+    assert.ok(realSum.items.some(x => x.name === "米迦艾拉" && x.skill === "箭术" && x.category === "main_exam"));
+    assert.ok(realSum.items.some(x => x.name === "奇洛伊卡" && x.skill === "箭术" && x.targetRank === "B"));
+    assert.ok(realSum.items.some(x => x.name === "伊欧" && x.skill === "重装术" && x.targetRank === "E+"));
+    assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.category === "p2_w5_opt"));
+    assert.ok(realSum.zeroTrainChars.some(z => z.name === "迪托利希"));
+    assert.ok(realSum.zeroTrainChars.some(z => z.name === "艾丝梅拉尔达"));
+    assert.ok(realSum.zeroTrainChars.some(z => z.name === "诺克裘拉"));
+  }
+});

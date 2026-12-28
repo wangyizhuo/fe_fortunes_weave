@@ -71,11 +71,12 @@ class TestAffinityModule(unittest.TestCase):
         self.assertEqual(d["supportSnapshot"]["date"], "2026-12-14")
         by_name = {x["name"]: x for x in d["roster"]}
         self.assertGreaterEqual(len(by_name), 40)
-        # 迪线已满足友好度（待招）角色（2026-12-27 班迪兹/穆/莱桑达均已入队）
-        for met_name in ("杰斯塔", "奥琳琵娅", "索绯雅", "乌修拉", "盖茨", "佩佩"):
+        # 迪线已满足友好度（待招）角色（2026-12-28 班迪兹/穆/莱桑达/奥琳琵娅均已入队）
+        for met_name in ("杰斯塔", "索绯雅", "乌修拉", "盖茨", "佩佩"):
             self.assertIn(met_name, by_name)
             self.assertTrue(by_name[met_name]["dietAffinityMet"], f"{met_name} 应标记为迪线友好度已满足")
             self.assertEqual(by_name[met_name]["statusKey"], "met")
+        self.assertEqual(by_name["奥琳琵娅"]["statusKey"], "recruited")
         self.assertEqual(by_name["班迪兹"]["statusKey"], "recruited")
         self.assertEqual(by_name["班迪兹"]["currentSupport"], 2)
         self.assertEqual(by_name["穆"]["statusKey"], "recruited")
@@ -274,26 +275,26 @@ class TestClassesModule(unittest.TestCase):
                 self.assertEqual(p["status"], "identical", f"{p['name']} 应已新旧一致")
                 self.assertEqual(p["defaultPick"], "new_best", f"{p['name']} 应默认确认 new_best")
         self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "Lv36 考侍道")
-        self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv24 考骑甲鸵兵 + Lv29 考重装步兵 + 跳过 3 次")
+        self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv29 考重装步兵 + 跳过 3 次")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
-        self.assertEqual(by_name["奇洛伊卡"]["options"][0]["title"], "Lv25 考弓箭手 + Lv26 考战车兵")
-        self.assertEqual(by_name["伊欧"]["options"][0]["title"], "Lv25 考战车兵")
+        self.assertEqual(by_name["奇洛伊卡"]["options"][0]["title"], "Lv25 考战车兵 + 跳过 1 次")
+        self.assertEqual(by_name["伊欧"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["法毕欧"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["乌尔坦德"]["options"][0]["title"], "不考新职业")
-        self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "不考新职业")
+        self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "跳过 2 次")
         self.assertEqual(by_name["哥莱亚斯"]["options"][0]["title"], "Lv31 考士兵")
         self.assertEqual(len(by_name["努蒂奴"]["options"][0]["diffVsBaseline"]["statDiff"]), 9)
-        # 直接校验 _exam_skill_details：艾丝梅拉尔达 斗拳手（8% -> 练 3 段 50%）与 努蒂奴 Lv16 已练满技能（斧 C + 重装 E+ -> 8%）
+        # 直接校验 _exam_skill_details：shot_1228 艾丝梅拉尔达 格斗术已升至 D（32% -> 练 1 段 D→D+ 50%）与 努蒂奴 Lv16 已练满技能（斧 C + 重装 E+ -> 8%）
         from modules.route.choice_builder import _exam_skill_details
         from modules.route.two_stage_planner import prepare_goal_first_planner
         p_es, _ = prepare_goal_first_planner("艾丝梅拉尔达")
-        brawler_sk = _exam_skill_details(p_es, "斗拳手", 21, roll=45.60)
-        self.assertEqual(brawler_sk["curPct"], 8)
-        self.assertEqual(brawler_sk["minTrainRanks"], 3)
+        brawler_sk = _exam_skill_details(p_es, "斗拳手", 26, roll=45.60)
+        self.assertEqual(brawler_sk["curPct"], 32)
+        self.assertEqual(brawler_sk["minTrainRanks"], 1)
         self.assertEqual(brawler_sk["minPassPct"], 50)
-        self.assertIn("格斗术 E→D+", brawler_sk["minReqText"])
-        self.assertIn("格斗术 E（要求 C，差4段）", brawler_sk["skillSummary"])
+        self.assertIn("格斗术 D→D+", brawler_sk["minReqText"])
+        self.assertIn("格斗术 D（要求 C，差2段）", brawler_sk["skillSummary"])
         p_nu, _ = prepare_goal_first_planner("努蒂奴")
         armor_sk = _exam_skill_details(p_nu, "重装步兵", 16, roll=7.31)
         self.assertEqual(armor_sk["curPct"], 8)
@@ -306,7 +307,7 @@ class TestSkillsModule(unittest.TestCase):
         d = build_skills_data()
         self.assertGreater(d["summary"]["skillCount"], 500)
         self.assertEqual(d["summary"]["charCount"], 63)
-        self.assertEqual(d["summary"]["recruitedCount"], 14)
+        self.assertEqual(d["summary"]["recruitedCount"], 15)
         by_name = {s["name"]: s for s in d["skills"]}
         self.assertEqual(by_name["传送"]["rating"], "S")
         self.assertEqual(by_name["体格+"]["rating"], "S")
@@ -585,7 +586,7 @@ class TestExploreModule(unittest.TestCase):
             _re.search(r"神道之门\s*[→\->传]+\s*(卡拉|芙托娜|柯雷尔|茱拉|史米尔诺斯|欧若拉)", json.dumps(cp, ensure_ascii=False)),
             "第 1 部迪线仅开放马兹神道之门，禁止误写其他神殿神道之门传送",
         )
-        self.assertEqual(d.get("shotKey"), "shot_1227c", "explore.json 应透传当前 shotKey 供前端首屏检测快照推进")
+        self.assertEqual(d.get("shotKey"), "shot_1228", "explore.json 应透传当前 shotKey 供前端首屏检测快照推进")
         self.assertRegex(str(d.get("exploreSnapshotKey") or ""), r"^2026-12-27:[0-9a-f]{10}$", "explore.json 应生成确定性 exploreSnapshotKey")
         nodes_by_id = {n["id"]: n for n in cp["mapNodes"]}
         self.assertTrue(nodes_by_id["ch9_dione"]["defaultDone"], "已完成的迪欧涅堡垒应标 defaultDone=True")
@@ -634,7 +635,7 @@ class TestExploreModule(unittest.TestCase):
         self.assertEqual(sq_sum["challengeCount"], 9)
         self.assertEqual(sq_sum["recruitCount"], 10)
         self.assertEqual(sq_sum["readyInBagCount"], 1)
-        self.assertEqual(sq_sum["alreadyRecruitedCount"], 1)
+        self.assertEqual(sq_sum["alreadyRecruitedCount"], 4)
         q_by_name = {q["name"]: q for q in sq["quests"]}
         self.assertTrue(q_by_name["神明吃的东西"]["readyInBag"])
         self.assertEqual(q_by_name["神明吃的东西"]["inventoryCheck"]["item"], "拉朗")
@@ -714,9 +715,9 @@ class TestGrowthAuditModule(unittest.TestCase):
             ])
             self.assertEqual(_re.findall(r"[\u3040-\u30ff]+", visible), [], f"{name} 诊断文本含日文假名")
         self.assertFalse(by_name["迪托利希"]["fourRoutes"]["canFuse"])
-        self.assertEqual(by_name["迪托利希"]["past"]["recorded"]["levels"], 29)
+        self.assertEqual(by_name["迪托利希"]["past"]["recorded"]["levels"], 30)
         self.assertEqual(by_name["乌尔坦德"]["join"]["baseLevel"], 15)
-        self.assertEqual(by_name["乌尔坦德"]["past"]["recorded"]["levels"], 6)
+        self.assertEqual(by_name["乌尔坦德"]["past"]["recorded"]["levels"], 7)
         self.assertEqual(by_name["诺克裘拉"]["join"]["mode"], "auto_leveled")
         self.assertEqual(by_name["伊欧"]["mount"]["name"], "罗西南")
         self.assertFalse(by_name["乌尔坦德"]["magicProfile"]["hasRemoteHeal"])
@@ -725,7 +726,7 @@ class TestGrowthAuditModule(unittest.TestCase):
         self.assertTrue(by_name["杨界"]["magicProfile"]["hasPhysic"])
         self.assertAlmostEqual(
             by_name["艾丝梅拉尔达"]["past"]["total"]["totalDiff"] + by_name["艾丝梅拉尔达"]["future"]["totalDiff"],
-            28.2,
+            27.6,
             places=1,
         )
 
@@ -1011,9 +1012,9 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual(len(sc_data), 1)
         self.assertIn("cycle_id", {c["name"] for c in sc_data[0]["columns"]})
 
-        rd_proc = subprocess.run([sys.executable, cli, "--route-diff", "迪托利希", "--exam", "1:恶棍", "--json"], capture_output=True, text=True, check=True)
+        rd_proc = subprocess.run([sys.executable, cli, "--route-diff", "迪托利希", "--exam", "2:恶棍", "--json"], capture_output=True, text=True, check=True)
         rd_data = json.loads(rd_proc.stdout)
-        self.assertEqual(rd_data["zeroExam"]["score"], 118)
+        self.assertEqual(rd_data["zeroExam"]["score"], 98)
         self.assertEqual(rd_data["compare"]["levelDiff"], -1)
         self.assertEqual(len(rd_data["compare"]["extraSeeds"]), 1)
 
@@ -1024,8 +1025,8 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual((p45["迪托利希"].get("adv") or {}).get("exam"), "侍道")
         self.assertEqual((p45["迪托利希"].get("adv") or {}).get("lv"), 36)
         self.assertEqual((p45["迪托利希"].get("adv") or {}).get("usedLevels"), 5)
-        self.assertEqual(p45["迪托利希"]["total"], 237)
-        self.assertEqual(p45["迪托利希"]["follow"]["total"], 237)
+        self.assertEqual(p45["迪托利希"]["total"], 217)
+        self.assertEqual(p45["迪托利希"]["follow"]["total"], 217)
         fa = p45["迪托利希"].get("futureAdv")
         self.assertIsInstance(fa, dict)
         self.assertEqual(fa["fromLv"], 32)
@@ -1261,12 +1262,13 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         by_name = {c["name"]: c for c in rd["chars"]}
         nut = by_name["努蒂奴"]
         self.assertEqual(nut["weights"][3], 5, "努蒂奴原始速度权重必须保持 5")
-        nut_st1 = next(st for st in nut["steps"] if st.get("src") == "plan" and st.get("frm") == 18)
-        bd = nut_st1.get("balanceDetail")
-        self.assertIsNotNone(bd, "努蒂奴 Lv18 均衡换职步应携带结构化 balanceDetail")
-        self.assertIn("原始权重 力5/速5/技4", bd["inlineExplain"])
-        self.assertIn("10.25=10.25", bd["inlineExplain"])
-        self.assertIn("中级>初级", bd["inlineExplain"])
+        gol = by_name["哥莱亚斯"]
+        gol_st = next(st for st in gol["steps"] if st.get("src") == "plan" and st.get("frm") == 28)
+        bd = gol_st.get("balanceDetail")
+        self.assertIsNotNone(bd, "哥莱亚斯 Lv28 均衡换职步应携带结构化 balanceDetail")
+        self.assertIn("原始权重 力5/技4/防5/魔防3/幸2", bd["inlineExplain"])
+        self.assertIn("17=17", bd["inlineExplain"])
+        self.assertIn("中级>基础", bd["inlineExplain"])
 
         dt = by_name["迪托利希"]
         dt_exam = next(st for st in dt["steps"] if st.get("src") == "plan" and st.get("exam") and st.get("cls") == "侍道")

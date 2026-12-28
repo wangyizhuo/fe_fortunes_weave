@@ -50,7 +50,7 @@ class TestAdvEarlyTiming(unittest.TestCase):
         # 真实加权分绝不能混入虚拟早转加分（P10 守恒）
         sum_rows = sum(r.score + r.bonus for r in best.rows if r.action == "升级")
         self.assertEqual(best.total, sum_rows)
-        self.assertEqual(best.total, 237)
+        self.assertEqual(best.total, 217)
         self.assertEqual(best.gold, 3800)
 
         steps = plan45.steps_of(p, best)
@@ -68,18 +68,18 @@ class TestAdvEarlyTiming(unittest.TestCase):
         sam_used = sum(1 for s in steps if s.get("cls") == "侍道")
         self.assertEqual(sam_used, 5)
 
-        # 同等 16 乱数：P0 cap=12 跳过低分乱数（Lv36 土匪 + Lv36 侍道 + Lv42 跳过），终点 Lv43
+        # 同等 15 乱数（Lv31 起）：P0 cap=12 跳过低分乱数（Lv36 土匪 + Lv36 侍道 + Lv42 跳过），终点 Lv43
         lv_ups = sum(1 for s in steps if "cls" in s)
         self.assertEqual(p.level + lv_ups, 43)
 
     def test_dietrich_plan45_entry_and_future_adv_contract(self):
         entry = plan45._build_one("迪托利希")
-        self.assertEqual(entry["total"], 237)
+        self.assertEqual(entry["total"], 217)
         self.assertEqual(entry["adv"]["exam"], "侍道")
         self.assertEqual(entry["adv"]["lv"], 36)
         self.assertEqual(entry["adv"]["usedLevels"], 5)
         # follow 仅锁定 Lv35 前步，不应阻塞 Lv36 考侍道
-        self.assertEqual(entry["follow"]["total"], 237)
+        self.assertEqual(entry["follow"]["total"], 217)
         self.assertEqual(entry["follow"]["adv"]["lv"], 36)
         self.assertEqual(entry["loss"], 0.0)
         self.assertEqual(entry["diffs"], [])
@@ -109,10 +109,10 @@ class TestAdvEarlyTiming(unittest.TestCase):
         self.assertEqual(len(diff["extraSeeds"]), 2)
 
     def test_other_chars_no_regression_and_cache_scope_isolation(self):
-        # 1) 非迪托利希关键角色：法毕欧 262/254.8，米迦艾拉 锻造师@Lv35，伊欧（保证单考战车兵后）铁甲骑兵@Lv42
+        # 1) 非迪托利希关键角色（shot_1228）：法毕欧 251/243.8，米迦艾拉 锻造师@Lv35，伊欧（已考战车兵）铁甲骑兵@Lv42
         fabio = plan45._build_one("法毕欧")
-        self.assertEqual(fabio["total"], 262)
-        self.assertAlmostEqual(fabio["net"], 254.8, places=1)
+        self.assertEqual(fabio["total"], 251)
+        self.assertAlmostEqual(fabio["net"], 243.8, places=1)
         mika = plan45._build_one("米迦艾拉")
         self.assertEqual((mika.get("adv") or {}).get("exam"), "锻造师")
         self.assertEqual((mika.get("adv") or {}).get("lv"), 35)
@@ -155,7 +155,7 @@ class TestAdvEarlyTiming(unittest.TestCase):
         self.assertIn("侍道", p_main.exam_options)
         pl_main = p_main.rule_plan()
         self.assertIsNotNone(pl_main)
-        self.assertEqual(pl_main.total, 128)
+        self.assertEqual(pl_main.total, 108)
         self.assertEqual(pl_main.gold, 3000)
         ex_rows = []
         cur_lv = p_main.level
@@ -164,9 +164,9 @@ class TestAdvEarlyTiming(unittest.TestCase):
                 cur_lv += 1
             else:
                 ex_rows.append((r.step, cur_lv, r.cls))
-        self.assertEqual(ex_rows, [(6, 36, "侍道")])
+        self.assertEqual(ex_rows, [(5, 36, "侍道")])
 
-        # 校验 out/data/route.json 中 #plan 表格 steps 与 route 均直接包含 Lv36 考侍道、Lv32+ 上级可考、伊欧保底战车兵、哥莱亚斯考士兵
+        # 校验 out/data/route.json 中 #plan 表格 steps 与 route 均直接包含 Lv36 考侍道、Lv32+ 上级可考、伊欧已拥战车兵、哥莱亚斯考士兵
         route_path = ROOT / "out" / "data" / "route.json"
         if route_path.exists():
             rt = json.loads(route_path.read_text(encoding="utf-8"))
@@ -175,12 +175,11 @@ class TestAdvEarlyTiming(unittest.TestCase):
             self.assertIn("侍道", di.get("required") or [])
             plan_exams = [s for s in di.get("steps") or [] if s.get("src") == "plan" and s.get("exam") and s.get("cls") == "侍道"]
             self.assertEqual(len(plan_exams), 1)
-            self.assertEqual(plan_exams[0].get("key"), "7")
+            self.assertEqual(plan_exams[0].get("key"), "6")
             self.assertEqual(di["l45"]["adv"]["exam"], "侍道")
             self.assertEqual(di["l45"]["adv"]["lv"], 36)
             io_c = next(c for c in rt["chars"] if c["name"] == "伊欧")
-            self.assertIn("战车兵", io_c.get("required") or [])
-            self.assertTrue(any(s.get("src") == "plan" and s.get("exam") and s.get("cls") == "战车兵" for s in io_c["steps"]))
+            self.assertIn("战车兵", io_c.get("owned") or [])
             io_lv32 = next(s for s in io_c["steps"] if s.get("src") == "plan" and s.get("frm") == 32)
             self.assertTrue(any(e.get("tier") == "上级" and e.get("cls") == "卫士" and e.get("pass") for e in (io_lv32.get("routes") or {}).get("exams") or []))
             go_c = next(c for c in rt["chars"] if c["name"] == "哥莱亚斯")

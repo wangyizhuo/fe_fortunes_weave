@@ -114,6 +114,9 @@ def _char_config_slice(name: str, scope: str = "") -> dict[str, Any]:
         if k == "advEarlyTimingRule" and scope != "plan45" and name not in (cfg.get("requiredAdv") or {}):
             # advEarlyTimingRule 仅影响 plan45 及配置了 requiredAdv 的角色，不击穿其余无上级必考角色的主规划缓存
             continue
+        if k == "p2Weight5Rule" and name not in ((cfg.get("tiers") or {}).get("P2") or []):
+            # p2Weight5Rule 仅作用于 P2 角色，改动该规则绝不击穿其余非 P2 角色缓存
+            continue
         if k in _PER_CHAR_DICT_KEYS and isinstance(v, dict):
             if name in v:
                 out[k] = v[name]

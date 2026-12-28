@@ -2396,6 +2396,116 @@
   }
 
   /**
+   * 提取本步所有未被当前选项 9 维支配的真实属性互换（含权重 < 4 的低权互换），确保页面不再把真实取舍折叠成「无」：
+   *  - 仅保留至少有 1 项属性严格高于 curVec 的备选行（单纯相同或严格更差自动剔除）；
+   *  - 按「已有 (owned)」与「未考 (need)」分组，同 9 维向量合并职业名（保留可达性优先顺序）；
+   *  - 各组内执行 9 维 Pareto 精简（剔除被同组其他选项 9 维支配的严格劣项，如诺克裘拉 S8 天翼兵/轻骑兵被战车兵支配）；
+   *  - 跨组去重：若某未考选项被任意已有选项 9 维支配（含完全同 9 维，如哥莱亚斯 S5 平民覆盖未考 6 职），则剔除该未考项；
+   *  - 数学不变量：对任意升级步，hasAny === !allOthersSameOrWorse 恒成立。
+   */
+  function collectNonDominatedTradeoffs(curVec, altRows, stats = U.DEFAULT_STATS) {
+    const empty = { owned: [], unowned: [], all: [], hasAny: false };
+    if (!Array.isArray(curVec) || !curVec.length || !Array.isArray(altRows) || !altRows.length) {
+      return empty;
+    }
+    const n = stats.length;
+    const vecDominates = (a, b) => {
+      for (let i = 0; i < n; i++) {
+        if ((Number(a[i]) || 0) < (Number(b[i]) || 0)) return false;
+      }
+      return true;
+    };
+
+    const nonDom = altRows.filter(
+      r => r && !r.isCurrent && Array.isArray(r.vec) && !vecDominates(curVec, r.vec)
+    );
+    if (!nonDom.length) return empty;
+
+    const buildBucket = kind => {
+      const bySig = new Map();
+      for (const alt of nonDom) {
+        if (alt.kind !== kind) continue;
+        const v = alt.vec.slice(0, n).map(x => Number(x) || 0);
+        const sig = v.join(",");
+        const prev = bySig.get(sig);
+        const clsList = Array.isArray(alt.classes) ? alt.classes : [];
+        if (!prev) {
+          const gainStats = [];
+          const loseStats = [];
+          for (let i = 0; i < n; i++) {
+            const d = v[i] - (Number(curVec[i]) || 0);
+            if (d > 0) gainStats.push(stats[i]);
+            else if (d < 0) loseStats.push(stats[i]);
+          }
+          bySig.set(sig, {
+            kind,
+            sig,
+            vec: v,
+            gainStats,
+            loseStats,
+            classes: [...clsList],
+            dScore: alt.dScore ?? null,
+            dCnt: alt.dCnt ?? null,
+            score: alt.score ?? null,
+          });
+        } else {
+          for (const cn of clsList) {
+            if (!prev.classes.includes(cn)) prev.classes.push(cn);
+          }
+          if (alt.dScore != null && (prev.dScore == null || alt.dScore > prev.dScore)) {
+            prev.dScore = alt.dScore;
+          }
+          if (alt.dCnt != null && (prev.dCnt == null || alt.dCnt > prev.dCnt)) {
+            prev.dCnt = alt.dCnt;
+          }
+          if (alt.score != null && (prev.score == null || alt.score > prev.score)) {
+            prev.score = alt.score;
+          }
+        }
+      }
+      const list = [...bySig.values()];
+      // 同组 9 维 Pareto 精简：若存在 a !== b 使 a.vec >= b.vec 全维成立，剔除严格被支配的 b
+      const pruned = list.filter(
+        b => !list.some(a => a !== b && a.sig !== b.sig && vecDominates(a.vec, b.vec))
+      );
+      pruned.sort((a, b) =>
+        ((b.dScore ?? -999) - (a.dScore ?? -999)) ||
+        ((b.dCnt ?? -999) - (a.dCnt ?? -999)) ||
+        (b.gainStats.length - a.gainStats.length) ||
+        (a.loseStats.length - b.loseStats.length)
+      );
+      return pruned;
+    };
+
+    const ownedRaw = buildBucket("owned");
+    const unownedAll = buildBucket("need");
+    const unownedRaw = unownedAll.filter(u => !ownedRaw.some(o => vecDominates(o.vec, u.vec)));
+
+    const decorate = item => {
+      const gainStr = item.gainStats.map(x => `+${x}`).join("");
+      const loseStr = item.loseStats.length ? ` ${item.loseStats.map(x => `−${x}`).join("")}` : "";
+      const lbl = formatClassGroupLabel(item.classes, 3, "/");
+      return {
+        ...item,
+        diffText: `${gainStr}${loseStr}`,
+        clsShort: lbl.short,
+        clsAll: item.classes.join(" / "),
+      };
+    };
+
+    const owned = ownedRaw.map(decorate);
+    const unowned = unownedRaw.map(decorate);
+    const all = [...owned, ...unowned];
+    return {
+      owned,
+      unowned,
+      all,
+      hasAny: all.length > 0,
+    };
+  }
+
+
+  /**
    * 构建 #plan 9 维属性逐级矩阵表格（类似 #past「每一级」表格）的纯数据结构：
    *  - baseRow：当前裸能力基线行（若无 hist.now.raw 则回退 c.stats）
    *  - stepRows：每步的主行 9 维增量、体格阈值加分、全职业成长分组（含相对当前选择的 9 维 diffVec）、
@@ -2673,6 +2783,9 @@
       const hwTradeoff = (!isRecord && !isExam)
         ? analyzeStepHighWeightTradeoffs(vec, altRows, effStepWeights, stats, 4)
         : null;
+      const nonDomTradeoffs = (!isRecord && !isExam)
+        ? collectNonDominatedTradeoffs(vec, altRows, stats)
+        : null;
 
       const entry = {
         row,
@@ -2700,6 +2813,7 @@
         bestOtherOwned,
         bestOtherUnowned,
         hwTradeoff,
+        nonDomTradeoffs,
         opp,
         passExams,
         failTargets,
@@ -2931,6 +3045,288 @@
     return out;
   }
 
+  const SKILL_RANK_ORDER = ["E", "E+", "D", "D+", "C", "C+", "B", "B+", "A", "A+", "S", "S+"];
+  const _SKILL_RANK_IDX = new Map(SKILL_RANK_ORDER.map((r, i) => [r, i]));
+
+  /**
+   * 解析「箭术 D+→C（1 段）」「黑魔术 E+→D（1 段）（任选一项）」类技能需求字符串（纯函数，零 DOM）。
+   * 若传入 currentSkills（含玩家本地最新技能登记），自动用最新等级重算 curRank 与剩余 gapRanks。
+   */
+  function parseTrainNeedItem(text, currentSkills = null) {
+    const raw = String(text || "").trim();
+    if (!raw) return null;
+    const m = raw.match(/^(\S+?)\s+(?:([EDCBAS]\+?))?→([EDCBAS]\+?)/);
+    if (!m) return null;
+    const skill = m[1];
+    const parsedCur = m[2] || "";
+    const targetRank = m[3];
+    const optionalAny = /[（(]任选一项[）)]/.test(raw);
+    const liveCur = (currentSkills && typeof currentSkills === "object" && currentSkills[skill])
+      ? String(currentSkills[skill]).trim()
+      : "";
+    const curRank = liveCur || parsedCur;
+    let gapRanks = 0;
+    if (_SKILL_RANK_IDX.has(curRank) && _SKILL_RANK_IDX.has(targetRank)) {
+      gapRanks = Math.max(0, _SKILL_RANK_IDX.get(targetRank) - _SKILL_RANK_IDX.get(curRank));
+    } else {
+      const gm = raw.match(/[（(]\s*(\d+)\s*段\s*[）)]/);
+      gapRanks = gm ? Math.max(0, Number(gm[1])) : 0;
+    }
+    return { skill, curRank, targetRank, gapRanks, optionalAny };
+  }
+
+  const SKILL_TRAIN_CAT_META = {
+    main_exam: { order: 0, label: "主路线必练", badge: "🎯 主路线必练" },
+    adv_primary: { order: 1, label: "第1部本命上级", badge: "⭐ 第1部本命" },
+    adv_later: { order: 2, label: "他线/救世篇远期", badge: "🔒 他线/救世篇" },
+    p2_w5_opt: { order: 3, label: "P2权5可选告知", badge: "💡 P2权5可选" },
+  };
+
+  /**
+   * 汇总全员未来所有技能训练需求（主路线考试必练 + Lv32+ 第1部本命上级 + 他线远期本命 + P2 权5 需训练告知），
+   * 自动结合玩家本地技能进度与已完成步实时消解已达标项，同角色同技能同目标等级自动合并去重（纯函数，零 DOM）。
+   */
+  function summarizeSkillTrainingPlan(chars, prog, infoMap, options = {}) {
+    const ordered = sortCharsByTier(chars || []);
+    const doWalk = typeof options.walkFn === "function" ? options.walkFn : (c => walk(c, prog, infoMap));
+    const allItems = [];
+    const zeroTrainChars = [];
+    const byChar = new Map();
+
+    const addUnique = (arr, v) => { if (v && !arr.includes(v)) arr.push(v); };
+
+    for (const c of ordered) {
+      if (!c || !c.name) continue;
+      const w = doWalk(c);
+      const ci = (w && w.ci) ? w.ci : charInfo(c, infoMap);
+      const curSkills = (ci && ci.skills) ? ci.skills : (c.skills || {});
+      const curLv = ci && ci.level != null ? ci.level : (c.level ?? null);
+      const curClass = (w && w.cur) || (ci && ci.curClass) || c.curClass || "";
+      const sl = U.slug(c);
+      const doneKeys = new Set(((w && w.rows) || []).filter(r => r && r.done && r.s).map(r => r.s.key));
+      const ownedNow = new Set((ci && Array.isArray(ci.owned)) ? ci.owned : (c.owned || []));
+      const charMap = new Map();
+
+      const upsert = (category, parsed, payload) => {
+        if (!parsed || parsed.gapRanks <= 0) return null;
+        const key = `${category}::${parsed.skill}::${parsed.targetRank}`;
+        let rec = charMap.get(key);
+        const meta = SKILL_TRAIN_CAT_META[category] || SKILL_TRAIN_CAT_META.adv_primary;
+        if (!rec) {
+          rec = {
+            name: c.name,
+            slug: sl,
+            tier: c.tier || "P1",
+            strengthTier: c.strengthTier || "",
+            curLv,
+            curClass,
+            category,
+            categoryOrder: meta.order,
+            categoryLabel: meta.label,
+            categoryBadge: meta.badge,
+            skill: parsed.skill,
+            curRank: parsed.curRank,
+            targetRank: parsed.targetRank,
+            gapRanks: parsed.gapRanks,
+            optionalAny: Boolean(parsed.optionalAny),
+            targetLv: payload.targetLv ?? null,
+            levelsLeft: (payload.targetLv != null && curLv != null) ? Math.max(0, payload.targetLv - curLv) : null,
+            targetClasses: [],
+            primaryMatched: false,
+            detailParts: [],
+            extraNotes: [],
+            reason: "",
+          };
+          charMap.set(key, rec);
+        } else {
+          if (payload.targetLv != null && (rec.targetLv == null || payload.targetLv < rec.targetLv)) {
+            rec.targetLv = payload.targetLv;
+            rec.levelsLeft = curLv != null ? Math.max(0, rec.targetLv - curLv) : null;
+          }
+          if (!parsed.optionalAny) rec.optionalAny = false;
+        }
+        addUnique(rec.targetClasses, payload.cls);
+        if (payload.isPrimary) rec.primaryMatched = true;
+        addUnique(rec.detailParts, payload.detail);
+        return rec;
+      };
+
+      const findCoveringHigher = (cats, skill, targetRank) => {
+        const tgtIdx = _SKILL_RANK_IDX.get(targetRank);
+        if (tgtIdx == null) return null;
+        for (const rec of charMap.values()) {
+          if (!cats.includes(rec.category) || rec.skill !== skill) continue;
+          const exIdx = _SKILL_RANK_IDX.get(rec.targetRank);
+          if (exIdx != null && exIdx >= tgtIdx) return rec;
+        }
+        return null;
+      };
+
+      // 1) 主路线必练（优先从未完成推演步读取，兼顾仅提供 trainPlan 的数据）
+      const seenMainKeys = new Set();
+      for (const row of (w && w.rows) || []) {
+        if (!row || row.done || !row.s || !row.r || !row.r.exam) continue;
+        const s = row.s;
+        const cls = row.r.examCls != null ? row.r.examCls : examName(s);
+        if (!cls || ownedNow.has(cls)) continue;
+        if (!Array.isArray(s.train) || !s.train.length || s.trainOk === false) continue;
+        seenMainKeys.add(s.key);
+        const tgtLv = s.trainLv != null ? s.trainLv : (row.frm ?? null);
+        const pctTxt = (s.curPct != null && s.pct != null)
+          ? `当前 ${s.curPct}%→练后 ${s.pct}%${s.roll != null ? `，判 ${s.roll}%` : ""}`
+          : (s.roll != null ? `判 ${s.roll}%` : "");
+        for (const tr of s.train) {
+          const parsed = parseTrainNeedItem(tr, curSkills);
+          upsert("main_exam", parsed, { cls, targetLv: tgtLv, isPrimary: true, detail: pctTxt });
+        }
+      }
+      for (const tp of c.trainPlan || []) {
+        if (!tp || doneKeys.has(tp.key) || seenMainKeys.has(tp.key)) continue;
+        if (!tp.cls || ownedNow.has(tp.cls)) continue;
+        for (const tr of tp.train || []) {
+          const parsed = parseTrainNeedItem(tr, curSkills);
+          upsert("main_exam", parsed, { cls: tp.cls, targetLv: tp.lv ?? null, isPrimary: true, detail: "" });
+        }
+      }
+
+      // 2) Lv32+ 上级本命（第1部 role_primary 与 他线/救世篇 later_role）
+      const fa = (c.l45 && c.l45.futureAdv) || null;
+      const topCls = fa ? (fa.part1RoleTopCls || "") : "";
+      const cands = (fa && Array.isArray(fa.candidates)) ? fa.candidates : [];
+      const readyPrimaryClasses = [];
+      for (const cand of cands) {
+        if (!cand || !cand.cls || ownedNow.has(cand.cls)) continue;
+        if (cand.roleFit !== "role_primary" && cand.roleFit !== "later_role") continue;
+        const rawNeeds = Array.isArray(cand.trainNeed) ? cand.trainNeed : [];
+        const parsedNeeds = rawNeeds.map(tr => parseTrainNeedItem(tr, curSkills)).filter(p => p && p.gapRanks > 0);
+        if (cand.roleFit === "role_primary" && parsedNeeds.length === 0) {
+          addUnique(readyPrimaryClasses, cand.cls);
+          continue;
+        }
+        const cat = cand.roleFit === "role_primary" ? "adv_primary" : "adv_later";
+        const tgtLv = (cand.bestExam && cand.bestExam.examLv != null) ? cand.bestExam.examLv : 35;
+        const isTop = Boolean(topCls && cand.cls === topCls);
+        for (const parsed of parsedNeeds) {
+          if (cat === "adv_later") {
+            const cov = findCoveringHigher(["main_exam", "adv_primary"], parsed.skill, parsed.targetRank);
+            if (cov) {
+              addUnique(cov.extraNotes, `另兼他线 ${cand.cls}`);
+              continue;
+            }
+          }
+          upsert(cat, parsed, {
+            cls: cand.cls,
+            targetLv: tgtLv,
+            isPrimary: isTop,
+            detail: cand.availLabel && !String(cand.availLabel).includes("须他线") ? "" : "",
+          });
+        }
+      }
+
+      // 3) P2 权5 需训练告知（不自动训练，仅显式提醒；若与本命上级同技能且目标≤后者，直接并入标注避免重复行）
+      const p2n = c.p2W5Notice;
+      if (p2n && Array.isArray(p2n.trainedCandidates)) {
+        for (const cand of p2n.trainedCandidates) {
+          if (!cand || !cand.cls || ownedNow.has(cand.cls)) continue;
+          const w5Steps = Array.isArray(cand.w5Steps) ? cand.w5Steps : [];
+          const w5Stats = [...new Set(w5Steps.flatMap(x => x.gainsW5 || []))];
+          const w5Lvs = w5Steps.map(x => `Lv${x.lv}`);
+          const tgtLv = w5Steps.length ? w5Steps[0].lv : (cand.tier === "上级" ? 35 : 20);
+          const gainTxt = w5Stats.length
+            ? `+${w5Stats.join("/")}${w5Lvs.length ? `(${w5Lvs.slice(0, 3).join("/")})` : ""}`
+            : (Array.isArray(cand.promoFloorW5) && cand.promoFloorW5.length ? `保底 ${cand.promoFloorW5.join("、")}` : "权5增益");
+          const costTxt = cand.gold ? `${cand.gold}G` : "";
+          const p2Tag = `${cand.cls} ${gainTxt}${costTxt ? `·${costTxt}` : ""}`;
+          for (const tr of cand.trainSkills || []) {
+            const parsed = parseTrainNeedItem(tr, curSkills);
+            if (!parsed || parsed.gapRanks <= 0) continue;
+            const cov = findCoveringHigher(["main_exam", "adv_primary"], parsed.skill, parsed.targetRank);
+            if (cov) {
+              addUnique(cov.extraNotes, `兼 P2 权5 告知（${p2Tag}）`);
+              continue;
+            }
+            upsert("p2_w5_opt", parsed, {
+              cls: cand.cls,
+              targetLv: tgtLv,
+              isPrimary: false,
+              detail: p2Tag,
+            });
+          }
+        }
+      }
+
+      // 4) 生成清晰简练的原因文案
+      const charItems = [...charMap.values()].map(rec => {
+        const clsTxt = rec.targetClasses.join(" / ");
+        const optTxt = rec.optionalAny ? "（多武器任选一项）" : "";
+        let baseReason = "";
+        if (rec.category === "main_exam") {
+          const lvTxt = rec.targetLv != null ? `Lv${rec.targetLv} ` : "";
+          const det = rec.detailParts.length ? `（${rec.detailParts.join("；")}）` : "";
+          baseReason = `主路线 ${lvTxt}考 ${clsTxt}${det}`;
+        } else if (rec.category === "adv_primary") {
+          const roleTag = rec.primaryMatched ? "第1部首选本命" : "第1部备选本命";
+          baseReason = `${roleTag} ${clsTxt}${optTxt}`;
+        } else if (rec.category === "adv_later") {
+          baseReason = `他线/救世篇远期本命 ${clsTxt}${optTxt}`;
+        } else {
+          const det = rec.detailParts.length ? rec.detailParts.join("、") : clsTxt;
+          baseReason = `P2 权5 可选告知（不自动练）：${det}${optTxt}`;
+        }
+        rec.reason = rec.extraNotes.length ? `${baseReason}；${rec.extraNotes.join("；")}` : baseReason;
+        return rec;
+      });
+
+      const hasMain = charItems.some(x => x.category === "main_exam");
+      const hasAdvPrimary = charItems.some(x => x.category === "adv_primary");
+      const topIsReady = Boolean(topCls && readyPrimaryClasses.includes(topCls));
+      if (!hasMain && (!hasAdvPrimary || topIsReady)) {
+        zeroTrainChars.push({
+          name: c.name,
+          slug: sl,
+          tier: c.tier || "P1",
+          allZero: !hasAdvPrimary && charItems.length === 0,
+          part1AllZero: !hasAdvPrimary,
+          readyClasses: readyPrimaryClasses.length ? readyPrimaryClasses : (topCls ? [topCls] : []),
+        });
+      }
+
+      byChar.set(c.name, charItems);
+      allItems.push(...charItems);
+    }
+
+    // 排序：类别优先级 → 主路线按剩余等级升序 → P 档位 → 差段数升序 → 角色名 → 技能名
+    allItems.sort((a, b) => {
+      if (a.categoryOrder !== b.categoryOrder) return a.categoryOrder - b.categoryOrder;
+      if (a.category === "main_exam") {
+        const la = a.levelsLeft != null ? a.levelsLeft : 999;
+        const lb = b.levelsLeft != null ? b.levelsLeft : 999;
+        if (la !== lb) return la - lb;
+      }
+      const tp = tierOrderOf(a.tier) - tierOrderOf(b.tier);
+      if (tp !== 0) return tp;
+      if (a.primaryMatched !== b.primaryMatched) return a.primaryMatched ? -1 : 1;
+      const lvA = a.targetLv != null ? a.targetLv : 999;
+      const lvB = b.targetLv != null ? b.targetLv : 999;
+      if (lvA !== lvB) return lvA - lvB;
+      if (a.gapRanks !== b.gapRanks) return a.gapRanks - b.gapRanks;
+      const cn = String(a.name).localeCompare(String(b.name), "zh-CN");
+      if (cn !== 0) return cn;
+      return String(a.skill).localeCompare(String(b.skill), "zh-CN");
+    });
+
+    const counts = {
+      total: allItems.length,
+      mainExam: allItems.filter(x => x.category === "main_exam").length,
+      advPrimary: allItems.filter(x => x.category === "adv_primary").length,
+      advLater: allItems.filter(x => x.category === "adv_later").length,
+      p2W5Opt: allItems.filter(x => x.category === "p2_w5_opt").length,
+      totalRanks: allItems.reduce((acc, x) => acc + (x.gapRanks || 0), 0),
+    };
+
+    return { items: allItems, counts, zeroTrainChars, byChar };
+  }
+
   return {
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, isClassOwnedAtStep, eqName,
     examVerdict, computeBalancedWeights, walk, applyClassSwitchOnly, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
@@ -2940,9 +3336,10 @@
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses, charSnapshotSig, sanitizeStaleProg,
     CLASS_TIER_ORDER, TIER_MIN_LEVEL, LOW_EXAM_ROLL_THRESHOLD, DEFAULT_DYNAMIC_STR_WEIGHT_RULE, STEP_NOTE_CATEGORY_META,
+    SKILL_RANK_ORDER, SKILL_TRAIN_CAT_META, parseTrainNeedItem, summarizeSkillTrainingPlan,
     computeDynamicStrWeight, stepWeightsAt, predictNormalFutureStrGains, rescoreOptsForStrWeight,
     isLowExamRoll, summarizeLowExamRolls, sortClassesByTier,
     inferTrainRanks, sortUnownedByReachability, formatClassGroupLabel,
-    parseFloorVec, analyzeStepHighWeightTradeoffs, buildStepMatrixData, computeCharGrowthSummary, groupStepNoteSegments,
+    parseFloorVec, analyzeStepHighWeightTradeoffs, collectNonDominatedTradeoffs, buildStepMatrixData, computeCharGrowthSummary, groupStepNoteSegments,
   };
 });

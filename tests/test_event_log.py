@@ -198,14 +198,15 @@ class TestP0SkipThreshold12(unittest.TestCase):
 
     def test_esmeralda_takes_armored_ostrich_s1_for_extra_def(self) -> None:
         p = R.make_planner("艾丝梅拉尔达", R.TARGET["艾丝梅拉尔达"])
+        # shot_1228 艾丝梅拉尔达已实机考过骑甲鸵兵并连升 2 级（含 +1 防）
+        self.assertIn("骑甲鸵兵", p.owned)
         plans, k = PL.plan_all(p, R.MAX_EXAMS)
         pl = plans[k]
-        # S1（Lv24）在 <=12 规则下考 骑甲鸵兵（0训100%，与斗拳手全步同成长且省 4 段格斗术训练）
-        self.assertEqual(pl.raw_actions[0], ("考试", "骑甲鸵兵"))
-        # S2（Lv25）用骑甲鸵兵吃下 +1 防（23 分，含 HP 力 速 技 防 幸）
-        self.assertEqual(pl.raw_actions[1], ("升级", "骑甲鸵兵"))
-        self.assertEqual(pl.rows[1].gains[5], 1)  # 防 +1
-        self.assertEqual(pl.rows[1].score, 23)
+        # 后续仍在 P0 <=12 规则下于 S4(Lv29) 跳过、S5 考重装步兵，并再于 S8/S9 跳过低分乱数
+        self.assertEqual(pl.raw_actions[0], ("升级", "天翼兵"))
+        self.assertEqual(pl.raw_actions[3], ("考试", "跳过"))
+        self.assertEqual(pl.raw_actions[4], ("考试", "重装步兵"))
+        self.assertEqual(sum(1 for a, c in pl.raw_actions if a == "考试" and c == "跳过"), 3)
 
     def test_goliath_p1_not_regressed_by_p0_cap_12(self) -> None:
         p = R.make_planner("哥莱亚斯", R.TARGET["哥莱亚斯"])
