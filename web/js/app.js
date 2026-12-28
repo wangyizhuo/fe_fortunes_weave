@@ -38,6 +38,12 @@
     el.classList.toggle("warn", !!warn);
   }
 
+  function scrollBehavior() {
+    return (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      ? "auto"
+      : "smooth";
+  }
+
   function domainOf(v) {
     if (v === "meal") return "affinity";
     if (v === "items") return "items";
@@ -191,10 +197,23 @@
     return { manifest: MANIFEST, changelog: DATA.changelog };
   }
 
+  let pendingDedupRouteLoad = null;
+
   function reconcileOnlineDataNow() {
     if (!store) return null;
     if (store.reconcileOnlineData) {
-      return store.reconcileOnlineData(DATA.route, DATA.explore);
+      const res = store.reconcileOnlineData(DATA.route, DATA.explore);
+      if (res && res.needsRouteForDedup && !DATA.route && !pendingDedupRouteLoad) {
+        pendingDedupRouteLoad = ensureModules(["route"])
+          .then(() => {
+            reconcileRouteSnapshotOnce();
+            if (offlineCtrl) offlineCtrl.render();
+            render();
+          })
+          .catch(() => {})
+          .finally(() => { pendingDedupRouteLoad = null; });
+      }
+      return res;
     }
     if (DATA.route && store.reconcileSnapshot) {
       const shotKey = (DATA.route.rulesMeta && DATA.route.rulesMeta.shotKey) || "";
@@ -620,7 +639,7 @@
         if (!box.closest(".cmt-float-composer")) {
           const r = box.getBoundingClientRect();
           if (r.top < 80 || r.bottom > window.innerHeight - 20) {
-            box.scrollIntoView({ behavior: "smooth", block: "center" });
+            box.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
           }
         }
       }
@@ -669,7 +688,7 @@
     render();
     if (parsed.target) {
       const hit = document.querySelector('[data-ent-focused="true"]');
-      if (hit) hit.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (hit) hit.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
       else scrollTo(0, 0);
     }
   }
@@ -834,7 +853,7 @@
         }
         render();
         const stg = document.getElementById("chCanvasWrap");
-        if (stg) stg.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (stg) stg.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
         return;
       }
 
@@ -872,7 +891,7 @@
       }
       render();
       const stg = document.getElementById("expCanvasWrap");
-      if (stg) stg.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (stg) stg.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
     }
 
     // 绑定探索地图拖拽平移、仅缩放地图（捏合 / Ctrl+滚轮 / 双击）与点位 Hover 详情卡
@@ -1119,7 +1138,7 @@
         }
         render();
         const stg = document.getElementById("expCanvasWrap");
-        if (mat && stg) stg.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (mat && stg) stg.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
         return;
       }
       const expPin = e.target.closest("[data-exp-pin]");
@@ -1164,7 +1183,7 @@
           ];
           render();
           const stg = document.getElementById("expCanvasWrap");
-          if (stg) stg.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (stg) stg.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
         }
         return;
       }
@@ -1233,7 +1252,7 @@
       if (chpScroll) {
         const sid = chpScroll.dataset.chpScroll || "";
         const el = sid ? document.getElementById(sid) : null;
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (el) el.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
         return;
       }
       const chpMode = e.target.closest("[data-chp-mode]");
@@ -1293,7 +1312,7 @@
         render();
         if (isJump) {
           const stg = document.getElementById("sec-chapter-map");
-          if (stg) stg.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (stg) stg.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
         }
         return;
       }
@@ -1386,7 +1405,7 @@
           ];
           render();
           const stg = document.getElementById("chCanvasWrap");
-          if (stg) stg.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (stg) stg.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
         }
         return;
       }
@@ -1517,7 +1536,7 @@
           }
           render();
           const stg = document.getElementById("expCanvasWrap");
-          if (stg) stg.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (stg) stg.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
         }
         return;
       }
@@ -1548,7 +1567,7 @@
       const auJump = e.target.closest("[data-au-jump]");
       if (auJump) {
         const el = document.getElementById(auJump.dataset.auJump || "");
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (el) el.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
         return;
       }
 
@@ -2419,7 +2438,7 @@
     }
 
     if (hit) {
-      hit.scrollIntoView({ behavior: "smooth", block: "center" });
+      hit.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
       hit.classList.add("sync-jump-flash");
       setTimeout(() => hit.classList.remove("sync-jump-flash"), 2000);
     } else {
@@ -2457,7 +2476,9 @@
     try {
       const initParsed = LL.parseRouteHash(location.hash, ALL_VIEWS, "next");
       store.loadLocal();
+      if (store.initMultiTabSync) store.initMultiTabSync();
       await loadModuleData(initParsed.view);
+      if (pendingDedupRouteLoad) await pendingDedupRouteLoad;
       const hasActiveSwController = Boolean(
         typeof navigator !== "undefined" &&
         navigator.serviceWorker &&

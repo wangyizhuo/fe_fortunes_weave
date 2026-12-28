@@ -181,22 +181,31 @@ async function syncCacheIncrementally(prec, opts) {
 
   const fetchedCount = stRes.cached + dtRes.cached;
   const failed = [...stRes.failed, ...dtRes.failed];
-  const lastSync = {
-    at: new Date().toISOString(),
-    version: target.version,
-    builtAt: target.builtAt,
-    mode: plan.mode,
-    fetchedCount,
-    reusedCount: plan.reusedCount,
-    totalCount: plan.totalCount,
-    fetchedBytes: plan.fetchedBytes,
-    reusedBytes: plan.reusedBytes,
-    updatedDataModules: plan.updatedDataModules,
-    reusedDataModules: plan.reusedDataModules,
-    updatedStaticCount: stRes.cached,
-    updatedDataRels: dtRes.succeeded,
-    summaryText: plan.summaryText,
-  };
+  const prevSync = prevMeta && prevMeta.lastSync && typeof prevMeta.lastSync === "object" ? prevMeta.lastSync : null;
+  const preservePrevSameVer =
+    plan.mode === "noop" &&
+    fetchedCount === 0 &&
+    prevSync &&
+    prevSync.version === target.version &&
+    Number(prevSync.fetchedCount || 0) > 0;
+  const lastSync = preservePrevSameVer
+    ? { ...prevSync, at: prevSync.at || new Date().toISOString() }
+    : {
+        at: new Date().toISOString(),
+        version: target.version,
+        builtAt: target.builtAt,
+        mode: plan.mode,
+        fetchedCount,
+        reusedCount: plan.reusedCount,
+        totalCount: plan.totalCount,
+        fetchedBytes: plan.fetchedBytes,
+        reusedBytes: plan.reusedBytes,
+        updatedDataModules: plan.updatedDataModules,
+        reusedDataModules: plan.reusedDataModules,
+        updatedStaticCount: stRes.cached,
+        updatedDataRels: dtRes.succeeded,
+        summaryText: plan.summaryText,
+      };
   OWN_LAST_SYNC = lastSync;
 
   await writeCacheMeta({

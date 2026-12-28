@@ -19,11 +19,53 @@
   function createStore(onRender, onStatus) {
     const CL = root.FE.commentsLogic;
     const EL = root.FE.eventLogLogic;
+    const TSL = root.FE.tabSyncLogic;
     const PROFILE_STORE_KEY = "fe-fw-profiles-v1";
+    const TAB_ID_KEY = "fe-fw-tab-id-v1";
+    const TAB_PROFILE_KEY = "fe-fw-tab-profile-v1";
+    const FOCUS_KEY_PREFIX = "route-focus:";
     let profileStore = EL ? EL.createProfileStore({}) : { schemaVersion: 1, activeProfileId: "default", profiles: {} };
 
+    function getOrCreateTabId() {
+      try {
+        const existing = sessionStorage.getItem(TAB_ID_KEY);
+        if (existing) return existing;
+        const created = "tab_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+        sessionStorage.setItem(TAB_ID_KEY, created);
+        return created;
+      } catch (_) {
+        return "tab_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      }
+    }
+
+    function readTabProfileId() {
+      try {
+        return sessionStorage.getItem(TAB_PROFILE_KEY) || "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function writeTabProfileId(pid) {
+      try {
+        sessionStorage.setItem(TAB_PROFILE_KEY, String(pid || "default"));
+      } catch (_) {}
+    }
+
+    const tabId = getOrCreateTabId();
+    let syncedRev = 0;
+    let baseData = TSL ? TSL.extractProfileData({}) : null;
+    let broadcastCh = null;
+    let multiTabInitialized = false;
+    const peerTabs = new Map(); // tabId -> { profileId, lastSeen }
+
     const state = {
+      tabId,
       activeProfileId: "default",
+      syncedRev: 0,
+      syncConflicts: [],
+      tabSyncEvents: [],
+      peerTabCount: 1,
       clientEvents: [],
       prog: {},
       progShotKey: null,
@@ -154,26 +196,180 @@
       state.clientEvents = Array.isArray(d.eventLog) ? d.eventLog : (Array.isArray(d.clientEvents) ? d.clientEvents : []);
     }
 
-    function saveLocal() {
+    function recordTabSyncLog(text, kind) {
+      if (!text) return;
+      const now = new Date();
+      const hhmmss = now.toTimeString().slice(0, 8);
+      const next = [
+        { at: now.toISOString(), time: hhmmss, text: String(text), kind: kind || "info" },
+        ...(state.tabSyncEvents || []),
+      ].slice(0, 12);
+      state.tabSyncEvents = next;
+    }
+
+    function updatePeerTabCount() {
+      const now = Date.now();
+      let sameProfPeers = 0;
+      for (const [tid, info] of peerTabs.entries()) {
+        if (now - info.lastSeen > 60000) {
+          peerTabs.delete(tid);
+          continue;
+        }
+        if (info.profileId === state.activeProfileId) sameProfPeers += 1;
+      }
+      state.peerTabCount = 1 + sameProfPeers;
+    }
+
+    function readStoredProfileEnvelope(pid) {
+      if (!TSL) return null;
       try {
-        const snap = snapshotCurrentProfileFields();
+        const raw = localStorage.getItem(TSL.profileDataKey(pid));
+        return raw ? TSL.parseProfileEnvelope(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function readFreshLegacyProfileStore() {
+      if (!EL) return profileStore;
+      try {
+        const raw = localStorage.getItem(PROFILE_STORE_KEY);
+        if (raw) return EL.createProfileStore(JSON.parse(raw));
+      } catch (_) {}
+      return EL.createProfileStore(profileStore);
+    }
+
+    function readProfilesMetaV2() {
+      if (!TSL) return null;
+      try {
+        const raw = localStorage.getItem(TSL.PROFILE_META_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === "object" && parsed.profiles) ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeProfilesMetaV2(storeObj, revOverridePid, revVal) {
+      if (!TSL || !storeObj || !storeObj.profiles) return;
+      try {
+        const existing = readProfilesMetaV2() || { schemaVersion: TSL.TAB_SYNC_SCHEMA_VERSION, defaultProfileId: "default", profiles: {} };
+        const nextProfiles = {};
+        for (const [pid, p] of Object.entries(storeObj.profiles)) {
+          const prevMeta = existing.profiles && existing.profiles[pid];
+          nextProfiles[pid] = {
+            profileId: pid,
+            label: (p && p.label) || (prevMeta && prevMeta.label) || (pid === "default" ? "默认主档" : pid),
+            createdAt: (p && p.createdAt) || (prevMeta && prevMeta.createdAt) || new Date().toISOString(),
+            updatedAt: (p && p.updatedAt) || new Date().toISOString(),
+            rev: pid === revOverridePid ? revVal : ((prevMeta && prevMeta.rev) || 0),
+          };
+        }
+        const meta = {
+          schemaVersion: TSL.TAB_SYNC_SCHEMA_VERSION,
+          defaultProfileId: storeObj.activeProfileId || existing.defaultProfileId || "default",
+          profiles: nextProfiles,
+          updatedAt: new Date().toISOString(),
+          writerTabId: tabId,
+        };
+        localStorage.setItem(TSL.PROFILE_META_KEY, JSON.stringify(meta));
+      } catch (_) {}
+    }
+
+    function broadcastMessage(payload) {
+      if (!broadcastCh) return;
+      try {
+        broadcastCh.postMessage({ ...payload, senderTabId: tabId, ts: Date.now() });
+      } catch (_) {}
+    }
+
+    function dataSignature(obj) {
+      if (!TSL) return JSON.stringify(obj || {});
+      return JSON.stringify(TSL.extractProfileData(obj || {}));
+    }
+
+    function saveLocal(opts) {
+      const o = opts || {};
+      try {
         const pid = state.activeProfileId || "default";
+        let snap = snapshotCurrentProfileFields();
+        let nextRev = syncedRev + 1;
+        let detectedConflicts = [];
+
+        // 原子读-合并-写：提交前先读当前 profile 在 localStorage 中的最新 revision；
+        // 若另一标签页已先提交（stored.rev > syncedRev），执行三路字段级合并，防止静默覆盖丢数据并检测真冲突！
+        if (TSL) {
+          const storedEnv = readStoredProfileEnvelope(pid);
+          if (storedEnv) {
+            if (!o.skipThreeWay && storedEnv.rev > syncedRev) {
+              const localClean = TSL.extractProfileData(snap);
+              const res = TSL.mergeProfileThreeWay(baseData || {}, localClean, storedEnv.data, {
+                prefer: o.prefer || "local",
+                localTabId: tabId,
+                remoteTabId: storedEnv.writerTabId,
+                remoteRev: storedEnv.rev,
+              });
+              applyProfileDataToState(res.merged);
+              snap = snapshotCurrentProfileFields();
+              if (res.conflicts.length > 0) {
+                detectedConflicts = res.conflicts;
+                state.syncConflicts = TSL.mergeConflictList(state.syncConflicts, res.conflicts);
+                recordTabSyncLog(res.summaryText, "conflict");
+                if (typeof onStatus === "function") onStatus(`⚠ ${res.summaryText}`, "warn");
+              } else if (res.remoteAppliedCount > 0) {
+                recordTabSyncLog(res.summaryText, "merge");
+              }
+            }
+            nextRev = Math.max(storedEnv.rev, syncedRev) + 1;
+          }
+          const env = TSL.buildProfileEnvelope({
+            profileId: pid,
+            rev: nextRev,
+            baseRev: syncedRev,
+            writerTabId: tabId,
+            updatedAt: snap.updatedAt,
+            data: snap,
+          });
+          if (pid === "default") {
+            env.legacyMirrorSig = dataSignature(env.data);
+          }
+          localStorage.setItem(TSL.profileDataKey(pid), JSON.stringify(env));
+          syncedRev = nextRev;
+          state.syncedRev = syncedRev;
+          baseData = TSL.cloneProfileData(env.data);
+        }
+
+        // 读取磁盘最新 profileStore，仅更新当前 pid 切片，严禁覆盖其他标签页/其他档案的切片！
         if (EL) {
-          profileStore = EL.createProfileStore(profileStore);
-          const prev = profileStore.profiles[pid] || EL.createEmptyProfile(pid, pid === "default" ? "默认主档" : pid);
+          const freshStore = readFreshLegacyProfileStore();
+          const prev = freshStore.profiles[pid] || EL.createEmptyProfile(pid, pid === "default" ? "默认主档" : pid);
           profileStore = {
-            ...profileStore,
-            activeProfileId: pid,
+            ...freshStore,
+            // 仅在显式要求更新默认档案时改写全局 activeProfileId，避免多标签页互相抢占活跃档案
+            activeProfileId: o.updateDefaultActive ? pid : (freshStore.activeProfileId || "default"),
             profiles: {
-              ...profileStore.profiles,
+              ...freshStore.profiles,
               [pid]: { ...prev, ...snap, profileId: pid },
             },
           };
           localStorage.setItem(PROFILE_STORE_KEY, JSON.stringify(profileStore));
+          writeProfilesMetaV2(profileStore, pid, syncedRev);
         }
+
         // 默认主档同步写入 legacy route-state2，保证向下 100% 兼容
         if (pid === "default") {
           localStorage.setItem("route-state2", JSON.stringify(snap));
+        }
+
+        if (!o.silentBroadcast) {
+          broadcastMessage({
+            type: "PROFILE_UPDATED",
+            profileId: pid,
+            rev: syncedRev,
+            conflictCount: detectedConflicts.length,
+            conflicts: detectedConflicts,
+          });
         }
       } catch (_) {}
     }
@@ -182,45 +378,316 @@
       try {
         const rawLegacy = localStorage.getItem("route-state2");
         const legacy = rawLegacy ? JSON.parse(rawLegacy) : null;
-        const rawProfiles = localStorage.getItem(PROFILE_STORE_KEY);
-        if (EL && rawProfiles) {
-          profileStore = EL.createProfileStore(JSON.parse(rawProfiles));
-          // 若当前档案为 default 且外部/旧版直接改写了 route-state2，则自动同步进 default 档案（非 default 档案完全隔离）
-          if (profileStore.activeProfileId === "default" && legacy && typeof legacy === "object") {
-            const def = profileStore.profiles.default || {};
+        const freshStore = readFreshLegacyProfileStore();
+        const metaV2 = readProfilesMetaV2();
+
+        // 将 v2 meta 中的档案补齐到 profileStore，防止只存在 v2 键的档案丢失
+        if (EL && metaV2 && metaV2.profiles) {
+          for (const [pid, pm] of Object.entries(metaV2.profiles)) {
+            if (!freshStore.profiles[pid]) {
+              const env = readStoredProfileEnvelope(pid);
+              freshStore.profiles[pid] = {
+                ...EL.createEmptyProfile(pid, (pm && pm.label) || pid),
+                ...(env ? env.data : {}),
+                profileId: pid,
+              };
+            }
+          }
+        }
+        profileStore = freshStore;
+
+        // 每个浏览器标签页优先使用自己 sessionStorage 绑定的档案 ID，实现多标签页跨档案完全隔离
+        const tabPid = readTabProfileId();
+        const defaultPid = (metaV2 && metaV2.defaultProfileId && profileStore.profiles[metaV2.defaultProfileId])
+          ? metaV2.defaultProfileId
+          : (profileStore.activeProfileId || "default");
+        const pid = (tabPid && profileStore.profiles[tabPid]) ? tabPid : (profileStore.profiles[defaultPid] ? defaultPid : "default");
+        state.activeProfileId = pid;
+        writeTabProfileId(pid);
+
+        const env = readStoredProfileEnvelope(pid);
+        let chosenData = null;
+
+        if (pid === "default" && legacy && typeof legacy === "object") {
+          const legSig = dataSignature(legacy);
+          if (env) {
+            // 若外部代码/测试直接改写了 route-state2（签名不同于我们上次镜像时的 legacyMirrorSig），优先采纳 route-state2
+            const envSig = env.legacyMirrorSig || dataSignature(env.data);
+            if (legSig !== envSig) {
+              chosenData = legacy;
+              syncedRev = env.rev + 1;
+            } else {
+              chosenData = env.data;
+              syncedRev = env.rev;
+            }
+          } else {
+            const def = (profileStore.profiles && profileStore.profiles.default) || {};
             const syncKeys = [
               "prog", "progShotKey", "exploreShotKey", "charSigs", "info",
               "routePicks", "planComments", "exploreVisited", "chapterDone",
               "questDone", "stargazeSaved", "eventLog",
             ];
-            const legDiffers = syncKeys.some(k => {
-              if (!(k in legacy)) return false;
-              return JSON.stringify(legacy[k]) !== JSON.stringify(def[k]);
-            });
-            if (legDiffers) {
-              profileStore.profiles.default = { ...def, ...legacy, profileId: "default" };
-            }
+            const legDiffers = syncKeys.some(k => (k in legacy) && JSON.stringify(legacy[k]) !== JSON.stringify(def[k]));
+            chosenData = legDiffers ? { ...def, ...legacy } : def;
+            syncedRev = 1;
           }
-          state.activeProfileId = profileStore.activeProfileId || "default";
-          applyProfileDataToState(profileStore.profiles[state.activeProfileId]);
-          return;
+        } else if (env) {
+          chosenData = env.data;
+          syncedRev = env.rev;
+        } else {
+          chosenData = (profileStore.profiles && profileStore.profiles[pid]) || {};
+          syncedRev = 0;
         }
-        state.activeProfileId = "default";
-        applyProfileDataToState(legacy || {});
-        if (EL) {
-          profileStore = EL.createProfileStore({
-            activeProfileId: "default",
-            profiles: { default: { ...EL.createEmptyProfile("default", "默认主档"), ...snapshotCurrentProfileFields() } },
-          });
+
+        applyProfileDataToState(chosenData);
+        state.syncedRev = syncedRev;
+        if (TSL) {
+          baseData = TSL.cloneProfileData(snapshotCurrentProfileFields());
+          // 首次将旧版数据引导写入 v2 独立键，使跨标签页版本比对立即生效
+          if (!env || (pid === "default" && legacy && dataSignature(legacy) !== (env.legacyMirrorSig || dataSignature(env.data)))) {
+            const initEnv = TSL.buildProfileEnvelope({
+              profileId: pid,
+              rev: Math.max(1, syncedRev),
+              baseRev: 0,
+              writerTabId: tabId,
+              data: baseData,
+            });
+            if (pid === "default") initEnv.legacyMirrorSig = dataSignature(initEnv.data);
+            syncedRev = initEnv.rev;
+            state.syncedRev = syncedRev;
+            localStorage.setItem(TSL.profileDataKey(pid), JSON.stringify(initEnv));
+          }
         }
       } catch (_) {}
+    }
+
+    function syncFromStorageNow(reason) {
+      if (!TSL || state.db) return { synced: false, conflicts: [] };
+      const pid = state.activeProfileId || "default";
+      // 先刷新档案列表元数据（跨档案只刷新列表，绝不污染当前档案数据）
+      profileStore = readFreshLegacyProfileStore();
+      const metaV2 = readProfilesMetaV2();
+      if (EL && metaV2 && metaV2.profiles) {
+        for (const [k, pm] of Object.entries(metaV2.profiles)) {
+          if (!profileStore.profiles[k]) {
+            const pEnv = readStoredProfileEnvelope(k);
+            profileStore.profiles[k] = {
+              ...EL.createEmptyProfile(k, (pm && pm.label) || k),
+              ...(pEnv ? pEnv.data : {}),
+              profileId: k,
+            };
+          }
+        }
+        // 若另一标签页删除了本页正在查看的非默认档案，安全切回 default 并提示
+        if (pid !== "default" && !metaV2.profiles[pid]) {
+          state.activeProfileId = "default";
+          writeTabProfileId("default");
+          loadLocal();
+          recordTabSyncLog(`档案「${pid}」已在其他标签页删除，已自动切回默认主档`, "warn");
+          onRender();
+          return { synced: true, conflicts: [] };
+        }
+      }
+
+      const storedEnv = readStoredProfileEnvelope(pid);
+      if (!storedEnv) return { synced: false, conflicts: [] };
+      if (storedEnv.rev <= syncedRev) return { synced: false, conflicts: [] };
+      if (storedEnv.writerTabId && storedEnv.writerTabId === tabId) {
+        syncedRev = storedEnv.rev;
+        state.syncedRev = syncedRev;
+        return { synced: false, conflicts: [] };
+      }
+
+      const localSnap = TSL.extractProfileData(snapshotCurrentProfileFields());
+      const res = TSL.mergeProfileThreeWay(baseData || {}, localSnap, storedEnv.data, {
+        prefer: "remote",
+        localTabId: tabId,
+        remoteTabId: storedEnv.writerTabId,
+        remoteRev: storedEnv.rev,
+      });
+
+      const draftConflicts = TSL.detectDraftOverlaps(
+        {
+          routePickDrafts: state.routePickDrafts,
+          editingCommentId: state.editingCommentId,
+        },
+        baseData || {},
+        storedEnv.data,
+        { localTabId: tabId, remoteTabId: storedEnv.writerTabId, remoteRev: storedEnv.rev }
+      );
+      const allConflicts = [...res.conflicts, ...draftConflicts];
+
+      applyProfileDataToState(res.merged);
+      syncedRev = storedEnv.rev;
+      state.syncedRev = syncedRev;
+      baseData = TSL.cloneProfileData(res.merged);
+
+      if (allConflicts.length > 0) {
+        state.syncConflicts = TSL.mergeConflictList(state.syncConflicts, allConflicts);
+        const msg = `检测到 ${allConflicts.length} 处多标签页冲突/覆盖（rev ${storedEnv.rev}）`;
+        recordTabSyncLog(msg, "conflict");
+        if (typeof onStatus === "function") onStatus(`⚠ ${msg}`, "warn");
+      } else if (res.changed || res.remoteAppliedCount > 0) {
+        const msg = res.summaryText || `已同步另一标签页更新（rev ${storedEnv.rev}${reason ? " · " + reason : ""}）`;
+        recordTabSyncLog(msg, "sync");
+        if (typeof onStatus === "function") onStatus("多标签页已实时同步", "on");
+      }
+
+      // 若三路合并既合入了远端改动又保留了本页尚未落盘的差异，写回收敛后的合集供对方也看到
+      if (res.localKeptCount > 0 && !TSL.deepEqual(res.merged, storedEnv.data)) {
+        saveLocal({ skipThreeWay: true });
+      }
+      onRender();
+      return { synced: true, conflicts: allConflicts };
+    }
+
+    function initMultiTabSync() {
+      if (multiTabInitialized || typeof window === "undefined") return;
+      multiTabInitialized = true;
+
+      // 1) 原生 localStorage storage 事件（跨同源标签页可靠送达）
+      window.addEventListener("storage", e => {
+        if (!e || !e.key) return;
+        const pid = state.activeProfileId || "default";
+        if (TSL && e.key === TSL.profileDataKey(pid)) {
+          syncFromStorageNow("storage");
+          return;
+        }
+        if (TSL && e.key === TSL.PROFILE_META_KEY) {
+          profileStore = readFreshLegacyProfileStore();
+          const metaV2 = readProfilesMetaV2();
+          if (pid !== "default" && metaV2 && metaV2.profiles && !metaV2.profiles[pid]) {
+            syncFromStorageNow("profile_deleted");
+          } else {
+            onRender();
+          }
+          return;
+        }
+        if (pid === "default" && e.key === "route-state2" && e.newValue) {
+          // 兼容外部/旧页直接改写 route-state2
+          const storedEnv = readStoredProfileEnvelope("default");
+          if (storedEnv && storedEnv.rev > syncedRev) {
+            syncFromStorageNow("legacy");
+          }
+        }
+      });
+
+      // 2) BroadcastChannel 低延迟实时同步 + 在线标签页心跳发现 + 冲突互告
+      if (typeof BroadcastChannel !== "undefined" && TSL) {
+        try {
+          broadcastCh = new BroadcastChannel(TSL.TAB_CHANNEL_NAME);
+          broadcastCh.onmessage = ev => {
+            const msg = ev && ev.data;
+            if (!msg || msg.senderTabId === tabId) return;
+            if (msg.type === "TAB_HELLO") {
+              peerTabs.set(msg.senderTabId, { profileId: msg.profileId || "default", lastSeen: Date.now() });
+              updatePeerTabCount();
+              broadcastMessage({ type: "TAB_PONG", profileId: state.activeProfileId });
+              onRender();
+              return;
+            }
+            if (msg.type === "TAB_PONG" || msg.type === "TAB_PROFILE_SWITCH") {
+              peerTabs.set(msg.senderTabId, { profileId: msg.profileId || "default", lastSeen: Date.now() });
+              updatePeerTabCount();
+              onRender();
+              return;
+            }
+            if (msg.type === "TAB_BYE") {
+              peerTabs.delete(msg.senderTabId);
+              updatePeerTabCount();
+              onRender();
+              return;
+            }
+            if (msg.type === "PROFILE_UPDATED") {
+              peerTabs.set(msg.senderTabId, { profileId: msg.profileId || "default", lastSeen: Date.now() });
+              updatePeerTabCount();
+              if (msg.profileId === state.activeProfileId) {
+                // 若对方写入时检测到冲突，同步在当前标签页也登记冲突视图（角色视角 local/remote 互换）
+                if (Array.isArray(msg.conflicts) && msg.conflicts.length > 0) {
+                  const flipped = msg.conflicts.map(c => ({
+                    ...c,
+                    localValue: c.remoteValue,
+                    remoteValue: c.localValue,
+                    appliedSide: c.appliedSide === "local" ? "remote" : "local",
+                  }));
+                  state.syncConflicts = TSL.mergeConflictList(state.syncConflicts, flipped);
+                }
+                syncFromStorageNow("channel");
+              } else {
+                // 不同档案的更新绝不污染本页状态，仅刷新档案列表计数
+                profileStore = readFreshLegacyProfileStore();
+                onRender();
+              }
+            }
+          };
+          broadcastMessage({ type: "TAB_HELLO", profileId: state.activeProfileId });
+        } catch (_) {
+          broadcastCh = null;
+        }
+      }
+
+      // 3) 切回前台时主动补齐可能被移动端/后台节流延迟的跨标签页更新
+      if (typeof document !== "undefined") {
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") {
+            syncFromStorageNow("resume");
+            broadcastMessage({ type: "TAB_HELLO", profileId: state.activeProfileId });
+          }
+        });
+      }
+      window.addEventListener("beforeunload", () => {
+        broadcastMessage({ type: "TAB_BYE", profileId: state.activeProfileId });
+      });
+    }
+
+    function resolveSyncConflict(conflictId, choice) {
+      if (!TSL || !conflictId) return false;
+      const idx = (state.syncConflicts || []).findIndex(c => c && c.id === conflictId);
+      if (idx < 0) return false;
+      const cf = state.syncConflicts[idx];
+      const curData = TSL.extractProfileData(snapshotCurrentProfileFields());
+      const res = TSL.resolveConflictEntry(curData, cf, choice === "local" ? "local" : "remote");
+      if (res.changed) {
+        applyProfileDataToState(res.nextData);
+      }
+      state.syncConflicts = state.syncConflicts.filter(c => c && c.id !== conflictId);
+      recordTabSyncLog(`已解决冲突「${cf.label}」：${choice === "local" ? "保留本页值" : "采用另一标签页值"}`, "resolve");
+      saveLocal({ skipThreeWay: true });
+      if (typeof onStatus === "function") {
+        onStatus(state.syncConflicts.length ? `仍有 ${state.syncConflicts.length} 处冲突待确认` : "多标签页冲突已全部解决", state.syncConflicts.length ? "warn" : "on");
+      }
+      onRender();
+      return true;
+    }
+
+    function dismissSyncConflict(conflictId) {
+      const before = (state.syncConflicts || []).length;
+      state.syncConflicts = (state.syncConflicts || []).filter(c => c && c.id !== conflictId);
+      if (state.syncConflicts.length !== before) {
+        onRender();
+        return true;
+      }
+      return false;
     }
 
     function listProfiles() {
       if (!EL) {
         return [{ profileId: "default", label: "默认主档", eventCount: (state.clientEvents || []).length, active: true }];
       }
-      profileStore = EL.createProfileStore(profileStore);
+      profileStore = readFreshLegacyProfileStore();
+      const metaV2 = readProfilesMetaV2();
+      if (metaV2 && metaV2.profiles) {
+        for (const [pid, pm] of Object.entries(metaV2.profiles)) {
+          if (!profileStore.profiles[pid]) {
+            const pEnv = readStoredProfileEnvelope(pid);
+            profileStore.profiles[pid] = {
+              ...EL.createEmptyProfile(pid, (pm && pm.label) || pid),
+              ...(pEnv ? pEnv.data : {}),
+              profileId: pid,
+            };
+          }
+        }
+      }
       return Object.values(profileStore.profiles).map(p => ({
         profileId: p.profileId,
         label: p.label || p.profileId,
@@ -232,13 +699,21 @@
     function createProfile(label) {
       if (!EL) return state.activeProfileId;
       saveLocal();
-      profileStore = EL.addProfile(profileStore, label);
+      const fresh = readFreshLegacyProfileStore();
+      profileStore = EL.addProfile(fresh, label);
       state.activeProfileId = profileStore.activeProfileId;
+      writeTabProfileId(state.activeProfileId);
       state.pendingConfirm = null;
       state.routePickDrafts = {};
+      state.syncConflicts = [];
       state.snapshotResetNotice = "";
+      syncedRev = 0;
+      state.syncedRev = 0;
       applyProfileDataToState(profileStore.profiles[state.activeProfileId]);
-      saveLocal();
+      if (TSL) baseData = TSL.cloneProfileData(snapshotCurrentProfileFields());
+      saveLocal({ skipThreeWay: true });
+      broadcastMessage({ type: "TAB_PROFILE_SWITCH", profileId: state.activeProfileId });
+      updatePeerTabCount();
       onRender();
       return state.activeProfileId;
     }
@@ -246,13 +721,28 @@
     function switchProfile(targetProfileId) {
       if (!EL) return state.activeProfileId;
       saveLocal();
-      profileStore = EL.switchProfile(profileStore, targetProfileId);
-      state.activeProfileId = profileStore.activeProfileId;
+      const fresh = readFreshLegacyProfileStore();
+      const switched = EL.switchProfile(fresh, targetProfileId);
+      const nextPid = switched.activeProfileId;
+      profileStore = fresh;
+      state.activeProfileId = nextPid;
+      writeTabProfileId(nextPid);
       state.pendingConfirm = null;
       state.routePickDrafts = {};
+      state.syncConflicts = [];
       state.snapshotResetNotice = "";
-      applyProfileDataToState(profileStore.profiles[state.activeProfileId]);
-      saveLocal();
+      const env = readStoredProfileEnvelope(nextPid);
+      if (env) {
+        applyProfileDataToState(env.data);
+        syncedRev = env.rev;
+      } else {
+        applyProfileDataToState(profileStore.profiles[nextPid]);
+        syncedRev = 0;
+      }
+      state.syncedRev = syncedRev;
+      if (TSL) baseData = TSL.cloneProfileData(snapshotCurrentProfileFields());
+      broadcastMessage({ type: "TAB_PROFILE_SWITCH", profileId: state.activeProfileId });
+      updatePeerTabCount();
       onRender();
       return state.activeProfileId;
     }
@@ -260,11 +750,20 @@
     function deleteProfile(targetProfileId) {
       if (!EL || targetProfileId === "default") return state.activeProfileId;
       saveLocal();
-      profileStore = EL.removeProfile(profileStore, targetProfileId);
-      state.activeProfileId = profileStore.activeProfileId;
+      const fresh = readFreshLegacyProfileStore();
+      profileStore = EL.removeProfile(fresh, targetProfileId);
+      try {
+        if (TSL) localStorage.removeItem(TSL.profileDataKey(targetProfileId));
+        localStorage.setItem(PROFILE_STORE_KEY, JSON.stringify(profileStore));
+        writeProfilesMetaV2(profileStore, "", 0);
+      } catch (_) {}
+      state.activeProfileId = "default";
+      writeTabProfileId("default");
       state.pendingConfirm = null;
-      applyProfileDataToState(profileStore.profiles[state.activeProfileId]);
-      saveLocal();
+      state.syncConflicts = [];
+      loadLocal();
+      broadcastMessage({ type: "TAB_PROFILE_SWITCH", profileId: state.activeProfileId });
+      updatePeerTabCount();
       onRender();
       return state.activeProfileId;
     }
@@ -322,6 +821,22 @@
 
     function reconcileSnapshot(chars, currentShotKey) {
       if (!currentShotKey) return false;
+      const SL = root.FE && root.FE.syncLogic;
+      if (SL && SL.dedupProgAgainstServer) {
+        const ded = SL.dedupProgAgainstServer(chars, state.prog, state.info, state.charSigs, state.progShotKey, currentShotKey, state.clientEvents);
+        let updated = ded.changed;
+        if (ded.changed) state.prog = ded.prog;
+        if (JSON.stringify(state.charSigs || {}) !== JSON.stringify(ded.charSigs || {})) {
+          state.charSigs = ded.charSigs || {};
+          updated = true;
+        }
+        if (state.progShotKey !== currentShotKey) {
+          state.progShotKey = currentShotKey;
+          updated = true;
+        }
+        if (updated && !state.db) saveLocal({ skipThreeWay: true });
+        return ded.changed;
+      }
       const res = RL.sanitizeStaleProg(chars, state.prog, state.info, state.progShotKey, currentShotKey, state.charSigs);
       let updated = false;
       if (res.changed) {
@@ -338,7 +853,7 @@
         state.progShotKey = currentShotKey;
         updated = true;
       }
-      if (updated && !state.db) saveLocal();
+      if (updated && !state.db) saveLocal({ skipThreeWay: true });
       return res.changed;
     }
 
@@ -355,21 +870,28 @@
       }
       const res = SL.reconcileOnlineSnapshotReset(state, routeData, exploreData);
       let eventsPruned = false;
-      if (res.resetTriggered && res.reason === "shotKey" && (state.clientEvents || []).length) {
-        state.clientEvents = [];
-        eventsPruned = true;
-      } else if (EL && routeData && Array.isArray(routeData.chars) && (state.clientEvents || []).length) {
+      let prunedEventCount = 0;
+      let keptEventCount = (state.clientEvents || []).length;
+      if (EL && routeData && Array.isArray(routeData.chars) && (state.clientEvents || []).length) {
         const allServerEvents = [];
         const charSnapMap = {};
         for (const c of routeData.chars) {
           if (Array.isArray(c.eventLog)) allServerEvents.push(...c.eventLog);
-          charSnapMap[c.name] = { level: c.level, curClass: c.curClass, seed: c.curSeed };
+          charSnapMap[c.name] = {
+            level: c.level,
+            curClass: c.curClass,
+            owned: c.owned || [],
+            skills: c.skills || {},
+            seed: c.curSeed,
+          };
         }
-        const recEv = EL.reconcileClientEvents(allServerEvents, state.clientEvents, charSnapMap);
-        if (recEv.prunedCount > 0) {
+        const recEv = EL.reconcileClientEvents(allServerEvents, state.clientEvents, charSnapMap, routeData.chars);
+        if (recEv.prunedCount > 0 || recEv.rebasedCount > 0) {
           state.clientEvents = recEv.active;
           eventsPruned = true;
+          prunedEventCount = recEv.prunedCount;
         }
+        keptEventCount = recEv.active.length;
       }
       if (!res.changed && !eventsPruned) return res;
       if (res.changed) {
@@ -383,25 +905,43 @@
         state.charSigs = res.charSigs;
         state.progShotKey = res.progShotKey;
         state.exploreShotKey = res.exploreShotKey;
-        if (res.notice) state.snapshotResetNotice = res.notice;
+      }
+      let finalNotice = res.notice || "";
+      if (!finalNotice && prunedEventCount > 0) {
+        const span = res.fromKey && res.toKey ? `（${res.fromKey} → ${res.toKey}）` : "";
+        finalNotice = keptEventCount > 0
+          ? `版本更新去重${span}：已自动清理与服务端一致的 ${prunedEventCount} 条本地乱数事件，保留服务端尚未包含的 ${keptEventCount} 条`
+          : `版本更新去重${span}：本地 ${prunedEventCount} 条乱数事件均已同步至服务端，已自动清空`;
+      }
+      if (finalNotice) {
+        state.snapshotResetNotice = finalNotice;
+        recordTabSyncLog(finalNotice, "dedup");
       }
       if (state.db) {
         for (const k of res.clearedProgKeys || []) queue("progress/" + k, null);
         for (const k of res.clearedInfoKeys || []) queue("chars/" + k, null);
       } else {
-        saveLocal();
+        saveLocal({ skipThreeWay: true });
       }
-      return { ...res, changed: res.changed || eventsPruned };
+      return { ...res, notice: finalNotice, changed: res.changed || eventsPruned, prunedEventCount };
     }
 
     function loadFocus(chars) {
-      try { state.focus = localStorage.getItem("route-focus") || ""; } catch (_) {}
+      try {
+        const pid = state.activeProfileId || "default";
+        const scoped = sessionStorage.getItem(FOCUS_KEY_PREFIX + pid);
+        state.focus = scoped != null ? scoped : (localStorage.getItem("route-focus") || "");
+      } catch (_) {}
       if (state.focus && !(chars || []).some(c => U.slug(c) === state.focus)) state.focus = "";
     }
 
     function setFocus(slugVal) {
       state.focus = slugVal || "";
-      try { localStorage.setItem("route-focus", state.focus); } catch (_) {}
+      try {
+        const pid = state.activeProfileId || "default";
+        sessionStorage.setItem(FOCUS_KEY_PREFIX + pid, state.focus);
+        if (pid === "default") localStorage.setItem("route-focus", state.focus);
+      } catch (_) {}
     }
 
     async function flush() {
@@ -448,6 +988,9 @@
       if (p.chance != null) val.chance = p.chance;
       if (p.ok) val.ok = true;
       if (Object.keys(val).length) {
+        // 附带种子/判定锚点：版本更新后可精准去重已吸收步并将未吸收未来步自动重锚定到新步号
+        if (s && s.seed != null) val.seed = Number(s.seed) & 0x7fffffff;
+        if (s && s.roll != null) val.roll = Number(s.roll);
         state.prog[key] = val;
         queue("progress/" + key, { ...val, at: new Date().toISOString() });
       } else {
@@ -791,6 +1334,7 @@
       state.questDone = {};
       state.stargazeSaved = {};
       state.clientEvents = [];
+      state.syncConflicts = [];
       state.snapshotResetNotice = "";
       if (state.db) {
         for (const k of progKeys) queue("progress/" + k, null);
@@ -798,12 +1342,13 @@
         for (const n of pickNames) queue("routePicks/" + U.slug({ name: n }), null);
         for (const id of cmtIds) queue("planComments/" + id, null);
       }
-      saveLocal();
+      saveLocal({ skipThreeWay: true });
       onRender();
     }
 
     return {
-      state, loadLocal, reconcileSnapshot, reconcileAuxState, reconcileOnlineData, loadFocus, setFocus, setProg, setCharInfo,
+      state, loadLocal, initMultiTabSync, syncFromStorageNow, resolveSyncConflict, dismissSyncConflict,
+      reconcileSnapshot, reconcileAuxState, reconcileOnlineData, loadFocus, setFocus, setProg, setCharInfo,
       setRoutePick, clearRoutePick, resetAllRoutePicks,
       addPlanComment, updatePlanComment, toggleResolvePlanComment, deletePlanComment, clearAllPlanComments,
       setExploreVisited, setChapterDone, setQuestDone, saveStargaze, deleteStargaze,

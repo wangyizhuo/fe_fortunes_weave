@@ -411,13 +411,36 @@
     return st;
   }
 
+  const SKILL_RANK_ORDER = ["", "E", "E+", "D", "D+", "C", "C+", "B", "B+", "A", "A+", "S", "S+"];
+
+  function skillRankIndex(rk) {
+    const idx = SKILL_RANK_ORDER.indexOf(String(rk || "").trim().toUpperCase());
+    return idx >= 0 ? idx : -1;
+  }
+
+  function isSeedReachableWithin(startSeed, targetSeed, maxSteps) {
+    if (startSeed == null || targetSeed == null) return false;
+    let cur = Number(startSeed) >>> 0;
+    const tgt = Number(targetSeed) >>> 0;
+    const limit = Math.max(0, maxSteps | 0);
+    for (let i = 0; i <= limit; i++) {
+      if (cur === tgt) return true;
+      cur = nextSeed31(cur);
+    }
+    return false;
+  }
+
   /**
-   * 合并并消解：已被服务器同种子或已同步等级吸收的 client_local 事件自动剔除。
+   * 合并并语义去重：
+   * - 已被服务端 eventLog 或最新角色快照吸收/覆盖的 client_local 事件自动去重；
+   * - 服务端尚未包含的 client_local 事件完整保留；若角色步骤序号整体平移，则按 seedBefore 自动重锚定 stepKey。
    */
-  function reconcileClientEvents(serverEvents, clientEvents, charSnapMap) {
+  function reconcileClientEvents(serverEvents, clientEvents, charSnapMap, routeChars) {
     const srvIds = new Set();
     const srvSeeds = new Set();
     const srvMaxLv = new Map();
+    const snapByChar = new Map();
+
     for (const ev of (serverEvents || [])) {
       if (!ev) continue;
       if (ev.id) srvIds.add(ev.id);
@@ -430,27 +453,133 @@
     }
     if (charSnapMap && typeof charSnapMap === "object") {
       for (const [nm, snap] of Object.entries(charSnapMap)) {
-        if (snap && snap.level != null) {
+        if (!snap || typeof snap !== "object") continue;
+        snapByChar.set(nm, { ...snap });
+        if (snap.level != null) {
           const cur = srvMaxLv.get(nm);
           const lv = Number(snap.level);
           if (cur == null || lv > cur) srvMaxLv.set(nm, lv);
         }
       }
     }
+    if (Array.isArray(routeChars)) {
+      for (const c of routeChars) {
+        if (!c || !c.name) continue;
+        const prev = snapByChar.get(c.name) || {};
+        const stepBySeed = new Map();
+        for (const s of (c.steps || [])) {
+          if (s && s.seed != null) stepBySeed.set(Number(s.seed) >>> 0, s);
+        }
+        snapByChar.set(c.name, {
+          ...prev,
+          level: c.level != null ? Number(c.level) : prev.level,
+          curClass: c.curClass || prev.curClass || "",
+          owned: Array.isArray(c.owned) ? c.owned : (prev.owned || []),
+          skills: (c.skills && typeof c.skills === "object") ? c.skills : (prev.skills || {}),
+          seed: c.curSeed != null ? (Number(c.curSeed) >>> 0) : prev.seed,
+          stepBySeed,
+        });
+        if (c.level != null) {
+          const cur = srvMaxLv.get(c.name);
+          const lv = Number(c.level);
+          if (cur == null || lv > cur) srvMaxLv.set(c.name, lv);
+        }
+      }
+    }
+
     const active = [];
     const absorbed = [];
+    let rebasedCount = 0;
+
     for (const ev of (clientEvents || [])) {
       if (!ev) continue;
+      const snap = snapByChar.get(ev.char) || null;
       let isAbsorbed = false;
-      if (ev.id && srvIds.has(ev.id)) isAbsorbed = true;
-      else if (ev.consumesSeed && ev.seedBefore != null && srvSeeds.has(`${ev.char}|${Number(ev.seedBefore) >>> 0}`)) isAbsorbed = true;
-      else if (ev.levelAfter != null && srvMaxLv.has(ev.char) && Number(ev.levelAfter) <= srvMaxLv.get(ev.char) && (ev.type === "level_up" || ev.type === "snapshot_sync")) {
+      let nextEv = ev;
+
+      if (ev.id && srvIds.has(ev.id)) {
         isAbsorbed = true;
+      } else if (ev.consumesSeed && ev.seedBefore != null) {
+        const sb = Number(ev.seedBefore) >>> 0;
+        const sa = ev.seedAfter != null ? (Number(ev.seedAfter) >>> 0) : nextSeed31(sb);
+        if (srvSeeds.has(`${ev.char}|${sb}`)) {
+          isAbsorbed = true;
+        } else if (snap && snap.seed != null && isSeedReachableWithin(sa, snap.seed, 40)) {
+          // 服务端种子已到达或越过该事件执行后的 seedAfter → 已被服务端吸收
+          isAbsorbed = true;
+        } else if (
+          ev.type === "level_up" &&
+          ev.levelAfter != null &&
+          srvMaxLv.has(ev.char) &&
+          Number(ev.levelAfter) <= srvMaxLv.get(ev.char)
+        ) {
+          isAbsorbed = true;
+        } else if (
+          ev.type === "exam" &&
+          ev.examPassed !== false &&
+          ev.examTarget &&
+          snap &&
+          Array.isArray(snap.owned) &&
+          snap.owned.includes(ev.examTarget) &&
+          (snap.seed == null || !snap.stepBySeed || !snap.stepBySeed.has(sb))
+        ) {
+          isAbsorbed = true;
+        } else if (snap && snap.stepBySeed && snap.stepBySeed.has(sb)) {
+          const matchedStep = snap.stepBySeed.get(sb);
+          const newStepKey = String(matchedStep.key || "");
+          if (newStepKey && newStepKey !== String(ev.stepKey || "")) {
+            nextEv = { ...ev, stepKey: newStepKey };
+            rebasedCount += 1;
+          }
+        }
+      } else if (ev.type === "level_up" && ev.levelAfter != null && srvMaxLv.has(ev.char) && Number(ev.levelAfter) <= srvMaxLv.get(ev.char)) {
+        isAbsorbed = true;
+      } else if (ev.type === "change_class" && snap) {
+        if (ev.classAfter && snap.curClass && ev.classAfter === snap.curClass) {
+          isAbsorbed = true;
+        } else if (ev.levelAfter != null && snap.level != null && Number(ev.levelAfter) < Number(snap.level)) {
+          isAbsorbed = true;
+        }
+      } else if (ev.type === "skill_update" && snap && ev.skillsDelta && typeof ev.skillsDelta === "object") {
+        const srvSkills = snap.skills || {};
+        const remainDelta = {};
+        for (const [sk, rk] of Object.entries(ev.skillsDelta)) {
+          if (!rk) continue;
+          const srvRk = srvSkills[sk] || "";
+          if (rk === srvRk) continue;
+          const locIdx = skillRankIndex(rk);
+          const srvIdx = skillRankIndex(srvRk);
+          if (locIdx >= 0 && srvIdx >= 0 && srvIdx >= locIdx) continue;
+          remainDelta[sk] = rk;
+        }
+        if (Object.keys(remainDelta).length === 0) {
+          isAbsorbed = true;
+        } else if (Object.keys(remainDelta).length !== Object.keys(ev.skillsDelta).length) {
+          nextEv = { ...ev, skillsDelta: remainDelta };
+        }
+      } else if (ev.type === "snapshot_sync") {
+        const lvAbsorbed = ev.levelAfter == null || (srvMaxLv.has(ev.char) && Number(ev.levelAfter) <= srvMaxLv.get(ev.char));
+        const clsAbsorbed = !snap || !ev.classAfter || ev.classAfter === snap.curClass || (ev.levelAfter != null && snap.level != null && Number(ev.levelAfter) < Number(snap.level));
+        let skAbsorbed = true;
+        if (snap && ev.skillsDelta && typeof ev.skillsDelta === "object") {
+          const srvSkills = snap.skills || {};
+          for (const [sk, rk] of Object.entries(ev.skillsDelta)) {
+            if (!rk || rk === (srvSkills[sk] || "")) continue;
+            const locIdx = skillRankIndex(rk);
+            const srvIdx = skillRankIndex(srvSkills[sk] || "");
+            if (!(locIdx >= 0 && srvIdx >= 0 && srvIdx >= locIdx)) {
+              skAbsorbed = false;
+              break;
+            }
+          }
+        }
+        if (lvAbsorbed && clsAbsorbed && skAbsorbed) isAbsorbed = true;
       }
+
       if (isAbsorbed) absorbed.push(ev);
-      else active.push(ev);
+      else active.push(nextEv);
     }
-    return { active, absorbed, prunedCount: absorbed.length };
+    return { active, absorbed, prunedCount: absorbed.length, rebasedCount };
   }
 
   function mergeCharacterTimeline(serverEvents, clientEvents, charName) {

@@ -556,13 +556,63 @@
           </div>`
         : "";
 
+      const TSL = root.FE && root.FE.tabSyncLogic;
+      const syncConflicts = (ctx && ctx.state && Array.isArray(ctx.state.syncConflicts)) ? ctx.state.syncConflicts : [];
+      const tabSyncEvents = (ctx && ctx.state && Array.isArray(ctx.state.tabSyncEvents)) ? ctx.state.tabSyncEvents : [];
+      const peerTabCount = (ctx && ctx.state && ctx.state.peerTabCount) || 1;
+      const syncedRev = (ctx && ctx.state && ctx.state.syncedRev) || 0;
+      const lastTabEv = tabSyncEvents.length ? tabSyncEvents[0] : null;
+      const tabSyncBarHtml = `<div class="tab-sync-bar" id="tabSyncBar" data-tab-peers="${peerTabCount}" data-tab-rev="${syncedRev}">
+          <div class="tab-sync-row">
+            <span class="tab-sync-status">🔀 多标签页同步：当前档案 <b>${U.esc(activePid)}</b> · 版本 rev ${syncedRev} · 同档案在线 <b>${peerTabCount}</b> 页（不同档案自动隔离）</span>
+            <button type="button" class="btn ghost sync-mini-btn" data-tab-sync-now>↻ 立即检查同步</button>
+          </div>
+          ${lastTabEv ? `<div class="hint tab-sync-last">最近同步（${U.esc(lastTabEv.time)}）：${U.esc(lastTabEv.text)}</div>` : ""}
+        </div>`;
+      const conflictBoxHtml = syncConflicts.length
+        ? `<div class="tab-conflict-box" id="tabConflictPanel" data-tab-conflicts="${syncConflicts.length}">
+            <div class="tab-conflict-head">
+              <b>⚠ 检测到 ${syncConflicts.length} 处多标签页冲突 / 覆盖</b>
+              <span class="sev must">需确认</span>
+            </div>
+            <p class="hint">两个标签页并发修改了同一条记录（非冲突项已自动合并）。请逐项选择保留本页或采用另一标签页的值：</p>
+            <ul class="tab-conflict-list">
+              ${syncConflicts.map(cf => {
+                const sm = TSL && TSL.formatConflictSummary ? TSL.formatConflictSummary(cf) : {
+                  id: cf.id,
+                  label: cf.label || `${cf.domain}:${cf.key}`,
+                  baseText: String(cf.baseValue ?? "—"),
+                  localText: String(cf.localValue ?? "—"),
+                  remoteText: String(cf.remoteValue ?? "—"),
+                  appliedLabel: "",
+                };
+                return `<li class="tab-conflict-item" data-conflict-item="${U.esc(sm.id)}">
+                  <div class="tab-conflict-title"><b>${U.esc(sm.label)}</b> <span class="hint">${U.esc(sm.appliedLabel)}</span></div>
+                  <div class="tab-conflict-diff">
+                    <span>基准：<code>${U.esc(sm.baseText)}</code></span>
+                    <span>本页：<code>${U.esc(sm.localText)}</code></span>
+                    <span>另一标签页：<code>${U.esc(sm.remoteText)}</code></span>
+                  </div>
+                  <div class="tab-conflict-acts">
+                    <button type="button" class="btn pri sync-mini-btn" data-conflict-resolve="local" data-conflict-id="${U.esc(sm.id)}">✓ 保留本页</button>
+                    <button type="button" class="btn sync-mini-btn" data-conflict-resolve="remote" data-conflict-id="${U.esc(sm.id)}">↻ 采用另一标签页</button>
+                    <button type="button" class="btn ghost sync-mini-btn" data-conflict-dismiss="${U.esc(sm.id)}">忽略</button>
+                  </div>
+                </li>`;
+              }).join("")}
+            </ul>
+          </div>`
+        : "";
+
       return `<div class="offline-sync-sec" id="offlineSyncSec">
         <div class="offline-panel-head">
           <b>📤 离线记录、事件日志与多用户同步中心</b>
-          <span class="sev ${summary.hasChanges ? "soon" : "ok"}">${summary.hasChanges ? `待同步 ${summary.totalCount} 项` : "已同步"}</span>
+          <span class="sev ${syncConflicts.length ? "must" : (summary.hasChanges ? "soon" : "ok")}">${syncConflicts.length ? `冲突 ${syncConflicts.length} 处` : (summary.hasChanges ? `待同步 ${summary.totalCount} 项` : "已同步")}</span>
         </div>
         ${profileBarHtml}
-        <p class="offline-panel-txt">离线改动均按当前档案存本机；联网后一键复制给 AI，或导出与服务器同构的事件日志 JSON。检测到线上新上传数据时会自动清空旧本地升级记录与标记状态。</p>
+        ${tabSyncBarHtml}
+        ${conflictBoxHtml}
+        <p class="offline-panel-txt">离线改动均按当前档案存本机；版本更新后自动与服务端语义去重（仅保留服务端尚未包含的本地改动），多标签页自动隔离档案、实时同步并检测并发冲突。</p>
         ${resetNotice}
         ${pills.length ? `<div class="sync-pills">${pills.join("")}</div>` : ""}
         ${renderSafetyInspector(summary)}
@@ -611,14 +661,23 @@
       const installInfo = getInstallMode();
       const syncData = computeSyncSummary();
       const pendingCount = syncData && syncData.summary ? syncData.summary.totalCount : 0;
+      const syncCtx = getSyncContext();
+      const conflictCount = (syncCtx && syncCtx.state && Array.isArray(syncCtx.state.syncConflicts))
+        ? syncCtx.state.syncConflicts.length
+        : 0;
 
       renderVersionPill();
       onVersionUiSync(vs);
 
-      btn.className = "offline-pill " + info.tone;
-      btn.title = pendingCount > 0 ? `${info.title} · 本机有 ${pendingCount} 项待同步（点击打开安全盘）` : info.title;
+      btn.className = "offline-pill " + (conflictCount > 0 ? "warn" : info.tone);
+      const badgeParts = [info.label];
+      if (pendingCount > 0) badgeParts.push(`待同步 ${pendingCount}`);
+      if (conflictCount > 0) badgeParts.push(`⚠ 冲突 ${conflictCount}`);
+      btn.title = conflictCount > 0
+        ? `检测到 ${conflictCount} 处多标签页并发冲突（点击查看并解决）`
+        : (pendingCount > 0 ? `${info.title} · 本机有 ${pendingCount} 项待同步（点击打开安全盘）` : info.title);
       btn.setAttribute("aria-expanded", st.panelOpen ? "true" : "false");
-      labelEl.textContent = pendingCount > 0 ? `${info.label} · 待同步 ${pendingCount}` : info.label;
+      labelEl.textContent = badgeParts.join(" · ");
 
       if (updateBtn) {
         updateBtn.hidden = !info.showUpdateBtn;
@@ -733,6 +792,10 @@
       if (!remoteSemver || !swSemver || remoteSemver === swSemver) return;
       if (CL.compareSemver(remoteSemver, swSemver) <= 0) return;
       if (autoSyncedRemoteVer === remoteSemver) return;
+      if (st.registration && typeof st.registration.update === "function") {
+        await st.registration.update().catch(() => {});
+        if (st.registration.installing || st.registration.waiting || st.hasUpdate) return;
+      }
       autoSyncedRemoteVer = remoteSemver;
       const worker = navigator.serviceWorker.controller || (st.registration && st.registration.active);
       if (!worker) return;
@@ -1103,6 +1166,47 @@
     });
 
     panel.addEventListener("click", async e => {
+      if (e.target.closest("[data-tab-sync-now]")) {
+        const ctx = getSyncContext();
+        if (ctx && ctx.store && ctx.store.syncFromStorageNow) {
+          const res = ctx.store.syncFromStorageNow("manual");
+          if (res && res.conflicts && res.conflicts.length) {
+            st.syncFeedback = `⚠ 检测到 ${res.conflicts.length} 处多标签页并发冲突，请在上方逐项选择保留版本。`;
+            st.syncFeedbackWarn = true;
+          } else if (res && res.synced) {
+            st.syncFeedback = "✓ 已从其他标签页同步最新改动。";
+            st.syncFeedbackWarn = false;
+          } else {
+            st.syncFeedback = "✓ 当前标签页已是最新同步状态（无新改动、无冲突）。";
+            st.syncFeedbackWarn = false;
+          }
+          renderUi();
+        }
+        return;
+      }
+      const cfResBtn = e.target.closest("[data-conflict-resolve]");
+      if (cfResBtn) {
+        const ctx = getSyncContext();
+        const cid = cfResBtn.dataset.conflictId;
+        const side = cfResBtn.dataset.conflictResolve;
+        if (ctx && ctx.store && ctx.store.resolveSyncConflict && cid) {
+          ctx.store.resolveSyncConflict(cid, side);
+          st.syncFeedback = side === "local" ? "✓ 已保留本页版本并同步至所有同档案标签页。" : "✓ 已采用另一标签页版本并同步收敛。";
+          st.syncFeedbackWarn = false;
+          renderUi();
+        }
+        return;
+      }
+      const cfDisBtn = e.target.closest("[data-conflict-dismiss]");
+      if (cfDisBtn) {
+        const ctx = getSyncContext();
+        const cid = cfDisBtn.dataset.conflictDismiss;
+        if (ctx && ctx.store && ctx.store.dismissSyncConflict && cid) {
+          ctx.store.dismissSyncConflict(cid);
+          renderUi();
+        }
+        return;
+      }
       if (e.target.closest("[data-profile-add-toggle]")) {
         st.profileAddOpen = !st.profileAddOpen;
         st.profileNameDraft = "";
@@ -1373,7 +1477,8 @@
       pollWorkerStatus();
       if (focusSync) {
         const sec = document.getElementById("offlineSyncSec");
-        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const bh = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ? "auto" : "smooth";
+        if (sec) sec.scrollIntoView({ behavior: bh, block: "nearest" });
       }
     }
 

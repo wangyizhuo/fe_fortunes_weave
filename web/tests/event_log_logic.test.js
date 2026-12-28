@@ -140,3 +140,48 @@ test("多用户档案 createProfileStore / addProfile / switchProfile / removePr
   st = EL.removeProfile(st, "alice");
   assert.equal(st.profiles.alice, undefined);
 });
+
+test("reconcileClientEvents：版本更新后语义去重已同步事件，并保留/重锚定服务端尚无的本地事件", () => {
+  const s0 = 2015491172;
+  const s1 = EL.nextSeed31(s0);
+  const s2 = EL.nextSeed31(s1);
+
+  const clientEvents = [
+    // 1) s0 升级已被服务端推进至 s1 吸收 → 去重
+    EL.createEvent({ char: "迪托利希", type: "level_up", source: "client_local", seq: 1, seedBefore: s0, levelBefore: 30, levelAfter: 31, classAfter: "剑客", stepKey: "1" }),
+    // 2) s1 仍在服务端未来窗口（新 stepKey 变为 "1"）→ 保留并重锚定 stepKey "2" → "1"
+    EL.createEvent({ char: "迪托利希", type: "level_up", source: "client_local", seq: 2, seedBefore: s1, levelBefore: 31, levelAfter: 32, classAfter: "斗士", stepKey: "2" }),
+    // 3) 0 乱数换职为当前服务端已是 "剑客" → 去重
+    EL.createEvent({ char: "迪托利希", type: "change_class", source: "client_local", seq: 3, seedBefore: s1, levelBefore: 31, levelAfter: 31, classAfter: "剑客" }),
+    // 4) 0 乱数换职为 "斗士"（服务端仍 "剑客"）→ 保留
+    EL.createEvent({ char: "迪托利希", type: "change_class", source: "client_local", seq: 4, seedBefore: s1, levelBefore: 31, levelAfter: 31, classAfter: "斗士" }),
+    // 5) 技能更新：剑术 B+（服务端已是 B+ → 去重），枪术 C+（服务端仅 C → 仅保留枪术）
+    EL.createEvent({ char: "迪托利希", type: "skill_update", source: "client_local", seq: 5, seedBefore: s1, levelBefore: 31, levelAfter: 31, skillsDelta: { 剑术: "B+", 枪术: "C+" } }),
+  ];
+
+  const routeChars = [
+    {
+      name: "迪托利希",
+      level: 31,
+      curClass: "剑客",
+      owned: ["平民", "剑客", "斗士"],
+      skills: { 剑术: "B+", 枪术: "C" },
+      curSeed: s1,
+      steps: [
+        { key: 1, seed: s1, roll: EL.examRollPct(s1) },
+        { key: 2, seed: s2, roll: EL.examRollPct(s2) },
+      ],
+    },
+  ];
+
+  const rec = EL.reconcileClientEvents([], clientEvents, null, routeChars);
+  assert.equal(rec.prunedCount, 2, "应去重已被服务端吸收的 s0 升级与同职 change_class");
+  assert.equal(rec.rebasedCount, 1, "未吸收的 s1 升级应重锚定 stepKey");
+  assert.equal(rec.active.length, 3);
+  const lvEv = rec.active.find(e => e.type === "level_up");
+  assert.equal(lvEv.stepKey, "1");
+  const swEv = rec.active.find(e => e.type === "change_class");
+  assert.equal(swEv.classAfter, "斗士");
+  const skEv = rec.active.find(e => e.type === "skill_update");
+  assert.deepEqual(skEv.skillsDelta, { 枪术: "C+" });
+});

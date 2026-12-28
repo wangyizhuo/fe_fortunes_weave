@@ -409,21 +409,91 @@ test("仅换职（info.curClass 变更、等级不变）接入安全盘与同步
   assert.deepEqual(rec.info, {});
 });
 
-test("reconcileOnlineSnapshotReset：线上新数据上传（shotKey 推进）自动清空全部本地升级记录与标记状态，保留批注", () => {
+test("reconcileOnlineSnapshotReset：版本更新后语义去重——与服务端相同/已吸收的改动自动去重，仅保留服务端尚无的本地改动", () => {
   const ch = SAMPLE_ROUTE.chars[0];
   const sl = U.slug(ch);
-  const k0 = U.keyOf(ch, ch.steps[0]);
+  const s0 = ch.steps[0];
+  const s1 = ch.steps[1];
+  const k0 = U.keyOf(ch, s0);
+  const k1 = U.keyOf(ch, s1);
+
+  // 模拟：更新前浏览器有两类本地改动
+  // A) 服务端新版已经包含的改动（应去重）：
+  //    - chapterDone["node:ch9_fezzan"]=true（服务端已 defaultDone:true）
+  //    - questDone["SQID_オリンピア交渉2"]=true（服务端已 done:true）
+  //    - exploreVisited["sp_done"]=true（服务端已 defaultVisited:true）
+  //    - info[sl] 中 level=30、curClass="佣兵"、owned=["平民","佣兵"] 与服务端一致，但 skills.剑术="A" 服务端尚未包含（应仅留技能差异）
+  //    - stargazeSaved["迪托利希"] 已被服务端种子追平（去重）
+  //    - routePicks["迪托利希"] 已是新版默认方案且无备注（去重）
+  //    - prog[k0] 无锚点旧步且角色签名推进（剔除防错位），而 prog[k1] 带 seed 锚点且仍在新窗口内（保留并重锚定）
+  // B) 服务端新版尚未包含的本地改动（应完整保留）：
+  //    - chapterDone["node:ch9_crystal_cave"]=true（服务端仍 defaultDone:false）
+  //    - questDone["SQ_CUSTOM"]=true（服务端仍 done:false）
+  //    - exploreVisited["sp_todo"]=true（服务端仍 defaultVisited:false）
+  //    - routePicks["努蒂奴"] 非默认+有备注
+  //    - info[sl].skills.剑术="A"（服务端仅 "B"）
+  //    - planComments 未处理批注
+  const seed0 = 100001;
+  const seed1 = 100002;
+  const newRoute = {
+    ...SAMPLE_ROUTE,
+    chars: [
+      {
+        ...ch,
+        level: 30,
+        curClass: "佣兵",
+        owned: ["平民", "佣兵"],
+        skills: { 剑术: "B", 斧术: "C" },
+        curSeed: seed1,
+        steps: [
+          { ...s1, key: 1, seed: seed1, roll: 55.12 },
+        ],
+      },
+    ],
+    rulesMeta: { shotKey: "shot_1227" },
+    routeProposals: [
+      { name: "迪托利希", defaultPick: "new_best", options: [{ id: "new_best", title: "最优" }] },
+      { name: "努蒂奴", defaultPick: "new_best", options: [{ id: "new_best", title: "最优" }, { id: "alt_plan", title: "备选" }] },
+    ],
+  };
+  const newExplore = {
+    shotKey: "shot_1227",
+    exploreSnapshotKey: "2026-12-27:newhash123",
+    chapterPlan: {
+      mapNodes: [
+        { id: "ch9_fezzan", name: "费赞", defaultDone: true },
+        { id: "ch9_crystal_cave", name: "水晶洞窟", defaultDone: false },
+      ],
+    },
+    sidequests: {
+      quests: [
+        { id: "SQID_オリンピア交渉2", name: "奥琳琵娅2", done: true },
+        { id: "SQ_CUSTOM", name: "未同步支线", done: false },
+      ],
+    },
+    routes: {
+      dietrich: {
+        spots: [
+          { id: "sp_done", name: "已同步点", defaultVisited: true },
+          { id: "sp_todo", name: "服务端尚无的采集点", defaultVisited: false },
+        ],
+      },
+    },
+  };
 
   const dirtyOldState = {
     progShotKey: "shot_1222",
     exploreShotKey: "2026-12-22:oldhash000",
     charSigs: { [sl]: "29|佣兵|佣兵,平民|12.34" },
-    prog: { [k0]: { done: true, choice: "佣兵", ok: true } },
-    info: { [sl]: { level: 30, curClass: "佣兵", owned: ["平民", "佣兵"], skills: { 剑术: "A" } } },
-    stargazeSaved: { 迪托利希: { level: 29, seed: 100, seedAfter: 200, observations: [{ lv: 29 }] } },
-    chapterDone: { "node:ch9_fezzan": true, "quest:q_olympia_2": true, "node:ch9_crystal_cave": true },
+    prog: {
+      [k0]: { done: true, seed: seed0 },
+      [k1]: { choice: "剑圣", seed: seed1, roll: 55.12 },
+    },
+    info: { [sl]: { level: 30, curClass: "佣兵", owned: ["平民", "佣兵"], skills: { 剑术: "A", 斧术: "C" } } },
+    stargazeSaved: { 迪托利希: { level: 29, seed: seed1, seedAfter: seed1, observations: [{ lv: 29 }] } },
+    chapterDone: { "node:ch9_fezzan": true, "node:ch9_crystal_cave": true },
     questDone: { SQID_オリンピア交渉2: true, SQ_CUSTOM: true },
-    exploreVisited: { sp1: true, sp2: true },
+    exploreVisited: { sp_done: true, sp_todo: true },
     routePicks: {
       迪托利希: { optionId: "new_best", note: "" },
       努蒂奴: { optionId: "alt_plan", note: "手动改选保留" },
@@ -433,75 +503,60 @@ test("reconcileOnlineSnapshotReset：线上新数据上传（shotKey 推进）�
     ],
   };
 
-  const newRoute = {
-    ...SAMPLE_ROUTE,
-    rulesMeta: { shotKey: "shot_1227" },
-    routeProposals: [
-      { name: "迪托利希", defaultPick: "new_best", options: [{ id: "new_best", title: "最优" }] },
-      { name: "努蒂奴", defaultPick: "new_best", options: [{ id: "new_best", title: "最优" }, { id: "alt_plan", title: "备选" }] },
-    ],
-  };
-  const newExplore = {
-    ...SAMPLE_EXPLORE,
-    shotKey: "shot_1227",
-    exploreSnapshotKey: "2026-12-27:newhash123",
-  };
-
-  // 1) 首屏加载 #next（仅 route + explore）触发全量清空
+  // 1) route + explore 齐备时执行语义去重
   const res = SYNC.reconcileOnlineSnapshotReset(dirtyOldState, newRoute, newExplore);
   assert.equal(res.changed, true);
   assert.equal(res.resetTriggered, true);
-  assert.equal(res.reason, "shotKey");
+  assert.equal(res.needsRouteForDedup, false);
   assert.equal(res.progShotKey, "shot_1227");
   assert.equal(res.exploreShotKey, "2026-12-27:newhash123");
-  assert.deepEqual(res.prog, {}, "升级步骤 prog 应全部清空");
-  assert.deepEqual(res.info, {}, "角色状态覆盖 info 应全部清空");
-  assert.deepEqual(res.stargazeSaved, {}, "观星记录 stargazeSaved 应全部清空");
-  assert.deepEqual(res.chapterDone, {}, "章节标记 chapterDone 应全部清空");
-  assert.deepEqual(res.questDone, {}, "支线标记 questDone 应全部清空");
-  assert.deepEqual(res.exploreVisited, {}, "探索标记 exploreVisited 应全部清空");
-  assert.equal(res.upgradeCleared, 3);
-  assert.equal(res.markCleared, 7);
-  assert.equal(res.totalCleared, 10);
-  assert.match(res.notice, /shot_1222 → shot_1227/);
-  // 默认项无备注的 routePicks 剔除，非默认/带备注保留
+
+  // 与服务端一致的 4 类标记被去重，服务端尚无的 3 类标记完整保留
+  assert.deepEqual(res.chapterDone, { "node:ch9_crystal_cave": true });
+  assert.deepEqual(res.questDone, { SQ_CUSTOM: true });
+  assert.deepEqual(res.exploreVisited, { sp_todo: true });
   assert.equal("迪托利希" in res.routePicks, false);
   assert.equal(res.routePicks["努蒂奴"].optionId, "alt_plan");
+  assert.deepEqual(res.stargazeSaved, {}, "已被服务端 curSeed 追平的观星记录应去重");
 
-  // 2) 首屏直接打开 #chapter（routeData 尚未加载，仅 exploreData 含 shotKey）也能立刻清空全部旧升级与标记
+  // info：与服务端一致的 level/curClass/owned/斧术=C 已去重，仅保留服务端尚无的 剑术=A
+  assert.ok(res.info[sl], "服务端尚无的 剑术=A 应保留在 info 中");
+  assert.equal(res.info[sl].skills["剑术"], "A");
+  assert.equal(res.info[sl].level, 30);
+
+  // prog：已被消费/出窗的 k0 被剔除，仍在未来窗口的 seed1 自动重锚定到新步号 key=1 并保留 choice="剑圣"
+  const rebasedKey = `${sl}-1`;
+  assert.equal(Object.keys(res.prog).length, 1);
+  assert.equal(res.prog[rebasedKey].choice, "剑圣");
+  assert.equal(res.rebasedProgCount, 1);
+  assert.match(res.notice, /版本更新去重/);
+  assert.match(res.notice, /保留服务端尚未包含/);
+
+  // 2) 首屏直开 #chapter（routeData 暂未加载）→ 立即去重 explore 侧，且标 needsRouteForDedup=true 绝不误清未同步的 prog/info
   const resExploreFirst = SYNC.reconcileOnlineSnapshotReset(dirtyOldState, null, newExplore);
-  assert.equal(resExploreFirst.resetTriggered, true);
-  assert.equal(resExploreFirst.reason, "shotKey");
-  assert.equal(resExploreFirst.progShotKey, "shot_1227");
-  assert.equal(resExploreFirst.exploreShotKey, "2026-12-27:newhash123");
-  assert.deepEqual(resExploreFirst.prog, {});
-  assert.deepEqual(resExploreFirst.info, {});
-  assert.deepEqual(resExploreFirst.stargazeSaved, {});
-  assert.deepEqual(resExploreFirst.chapterDone, {});
-  assert.deepEqual(resExploreFirst.questDone, {});
-  assert.deepEqual(resExploreFirst.exploreVisited, {});
-  assert.deepEqual(resExploreFirst.charSigs, {}, "routeData 未加载时置为空对象待 route.json 到达后采纳，且不误触发 legacy 清理");
+  assert.equal(resExploreFirst.needsRouteForDedup, true);
+  assert.equal(resExploreFirst.progShotKey, "shot_1222", "routeData 未加载前不提前推进 progShotKey，等待 route.json 到达后精准去重");
+  assert.deepEqual(resExploreFirst.chapterDone, { "node:ch9_crystal_cave": true });
+  assert.deepEqual(resExploreFirst.questDone, { SQ_CUSTOM: true });
+  assert.deepEqual(resExploreFirst.exploreVisited, { sp_todo: true });
+  assert.deepEqual(resExploreFirst.prog, dirtyOldState.prog, "routeData 未到前绝不误清空 prog");
 
-  // 随后后台预取加载 routeData（同一 shot_1227）时，不再误清用户刚刚新点的记录
-  const afterUserClick = {
+  // 随后 route.json 到达，完成第二阶段精准去重
+  const midState = {
     ...dirtyOldState,
-    prog: { [k0]: { done: true } },
-    info: {},
-    stargazeSaved: {},
-    chapterDone: { "node:ch9_crystal_cave": true },
-    questDone: {},
-    exploreVisited: {},
+    chapterDone: resExploreFirst.chapterDone,
+    questDone: resExploreFirst.questDone,
+    exploreVisited: resExploreFirst.exploreVisited,
     progShotKey: resExploreFirst.progShotKey,
     exploreShotKey: resExploreFirst.exploreShotKey,
-    charSigs: resExploreFirst.charSigs,
   };
-  const resRouteFollowup = SYNC.reconcileOnlineSnapshotReset(afterUserClick, newRoute, newExplore);
-  assert.equal(resRouteFollowup.resetTriggered, false);
-  assert.deepEqual(resRouteFollowup.prog, { [k0]: { done: true } });
-  assert.deepEqual(resRouteFollowup.chapterDone, { "node:ch9_crystal_cave": true });
+  const resRouteFollowup = SYNC.reconcileOnlineSnapshotReset(midState, newRoute, newExplore);
+  assert.equal(resRouteFollowup.progShotKey, "shot_1227");
+  assert.equal(resRouteFollowup.prog[rebasedKey].choice, "剑圣");
+  assert.equal(resRouteFollowup.chapterDone["node:ch9_crystal_cave"], true);
 });
 
-test("reconcileOnlineSnapshotReset：同 shotKey 下 exploreSnapshotKey 推进自动清空标记状态，且保留同快照真实离线修改", () => {
+test("reconcileOnlineSnapshotReset：同 shotKey 下 exploreSnapshotKey 推进仅去重与服务端相同标记，保留服务端未包含的标记与同快照 prog", () => {
   const ch = SAMPLE_ROUTE.chars[0];
   const sl = U.slug(ch);
   const k0 = U.keyOf(ch, ch.steps[0]);
@@ -515,35 +570,65 @@ test("reconcileOnlineSnapshotReset：同 shotKey 下 exploreSnapshotKey 推进�
     prog: { [k0]: { done: true } },
     info: {},
     stargazeSaved: {},
-    chapterDone: { "node:ch9_crystal_cave": true },
-    questDone: { SQ_1: true },
-    exploreVisited: { sp1: true },
+    chapterDone: { "node:ch9_fezzan": true, "node:ch9_crystal_cave": true },
+    questDone: { SQ_DONE: true, SQ_TODO: true },
+    exploreVisited: { sp1: true, sp2: true },
     routePicks: {},
     planComments: [],
   };
 
-  // A) exploreSnapshotKey 推进（如仅更新材料/支线/章节进度）→ 自动清空全部本地标记状态
-  const updatedExplore = { ...SAMPLE_EXPLORE, shotKey: "shot_1227", exploreSnapshotKey: "2026-12-28:bbb2222222" };
+  const updatedExplore = {
+    shotKey: "shot_1227",
+    exploreSnapshotKey: "2026-12-28:bbb2222222",
+    chapterPlan: {
+      mapNodes: [
+        { id: "ch9_fezzan", name: "费赞", defaultDone: true },
+        { id: "ch9_crystal_cave", name: "水晶洞窟", defaultDone: false },
+      ],
+    },
+    sidequests: {
+      quests: [
+        { id: "SQ_DONE", name: "已同步支线", done: true },
+        { id: "SQ_TODO", name: "未同步支线", done: false },
+      ],
+    },
+    routes: {
+      dietrich: {
+        spots: [
+          { id: "sp1", name: "已同步采集点", defaultVisited: true },
+          { id: "sp2", name: "未同步采集点", defaultVisited: false },
+        ],
+      },
+    },
+  };
+
   const resExp = SYNC.reconcileOnlineSnapshotReset(curState, baseRoute, updatedExplore);
   assert.equal(resExp.resetTriggered, true);
   assert.equal(resExp.reason, "exploreSnapshotKey");
   assert.equal(resExp.exploreShotKey, "2026-12-28:bbb2222222");
-  assert.deepEqual(resExp.chapterDone, {});
-  assert.deepEqual(resExp.questDone, {});
-  assert.deepEqual(resExp.exploreVisited, {});
+  // 服务端已有项被去重，服务端尚无项完整保留
+  assert.deepEqual(resExp.chapterDone, { "node:ch9_crystal_cave": true });
+  assert.deepEqual(resExp.questDone, { SQ_TODO: true });
+  assert.deepEqual(resExp.exploreVisited, { sp2: true });
   assert.equal(resExp.markCleared, 3);
+  assert.equal(resExp.keptCounts.chapterDone, 1);
+  assert.equal(resExp.keptCounts.questDone, 1);
+  assert.equal(resExp.keptCounts.exploreVisited, 1);
   // 同 shotKey 且角色未变，保留本地升级步骤
-  assert.deepEqual(resExp.prog, { [k0]: { done: true } });
+  assert.equal(resExp.prog[k0].done, true);
 
-  // B) 同一快照下（shotKey 与 exploreSnapshotKey 均未变）→ 保留所有真实本地离线修改
-  const sameExplore = { ...SAMPLE_EXPLORE, shotKey: "shot_1227", exploreSnapshotKey: "2026-12-27:aaa1111111" };
-  const resSame = SYNC.reconcileOnlineSnapshotReset(curState, baseRoute, sameExplore);
-  assert.equal(resSame.resetTriggered, false);
-  assert.deepEqual(resSame.prog, { [k0]: { done: true } });
-  assert.deepEqual(resSame.chapterDone, { "node:ch9_crystal_cave": true });
-  assert.deepEqual(resSame.questDone, { SQ_1: true });
-  assert.deepEqual(resSame.exploreVisited, { sp1: true });
+  // 若服务端已全部同步且本地全部与服务端一致 → 清空至 0
+  const allSyncedState = {
+    ...curState,
+    prog: {},
+    chapterDone: { "node:ch9_fezzan": true },
+    questDone: { SQ_DONE: true },
+    exploreVisited: { sp1: true },
+  };
+  const resAll = SYNC.reconcileOnlineSnapshotReset(allSyncedState, baseRoute, updatedExplore);
+  assert.deepEqual(resAll.chapterDone, {});
+  assert.deepEqual(resAll.questDone, {});
+  assert.deepEqual(resAll.exploreVisited, {});
+  assert.equal(resAll.totalKept, 0);
+  assert.match(resAll.notice, /均已同步至服务端，已自动清空/);
 });
-
-
-

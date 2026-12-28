@@ -77,6 +77,30 @@ def detect_dirty_files() -> list[str]:
     return files
 
 
+def _select_auto_e2e_methods(files: list[str], all_methods: list[str], cat: str) -> list[str]:
+    """按变更文件路径精准映射受影响的 E2E 域，避免改单模块被迫全量重跑 9 组浏览器用例。"""
+    if cat == "full":
+        return list(all_methods)
+    pats: set[str] = set()
+    for raw in files:
+        p = str(raw).replace("\\", "/")
+        if any(k in p for k in ("index.html", "styles.css", "app.js", "utils.js", "sticky_header")):
+            pats.update(("all_tabs", "sticky", "badge"))
+        if any(k in p for k in ("sw.js", "sw-assets", "offline", "sync_logic", "tab_sync", "store.js", "changelog", "manifest")):
+            pats.update(("offline_pwa", "pwa_two_version"))
+        if any(k in p for k in ("route", "audit", "stargaze", "planner", "plan45")):
+            pats.update(("route_plan", "badge", "unequal"))
+        if any(k in p for k in ("affinity", "meal", "items", "explore", "chapter", "quests", "place_links", "place_thumb")):
+            pats.add("affinity_items_explore")
+        if any(k in p for k in ("classes", "skills", "chars", "links_logic")):
+            pats.add("codex_classes_skills")
+        if "test_browser_e2e" in p:
+            return list(all_methods)
+    if not pats:
+        pats.add("all_tabs")
+    return [m for m in all_methods if any(pt in m.lower() for pt in pats)]
+
+
 def build_verify_plan(
     mode: str,
     e2e_filter: str = "",
@@ -108,13 +132,13 @@ def build_verify_plan(
         elif classification.get("checks_args"):
             fast_jobs.append({"id": "checks_light", "phase": "verify", "nature": "verify_check", "module": "checks", "cmd": [sys.executable, "levelup/rng/checks.py", *classification["checks_args"]]})
         if cat in ("web-only", "data-and-web", "full"):
-            # 仅在涉及前端/全量改动时纳入 E2E
+            # 仅在涉及前端/全量改动时纳入 E2E，并按改动域精准裁切
             all_m = discover_e2e_methods()
             if e2e_filter:
                 pat = e2e_filter.lower()
                 e2e_methods = [m for m in all_m if pat in m.lower()]
-            elif cat == "full":
-                e2e_methods = all_m
+            else:
+                e2e_methods = _select_auto_e2e_methods(files, all_m, cat)
         return {"mode": mode, "classification": classification, "fastJobs": fast_jobs, "e2eMethods": e2e_methods}
 
     # fast 或 all 模式（自动覆盖 tests/ 下全部非浏览器 Python 单元测试模块）
@@ -156,21 +180,37 @@ def _run_job(job: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _sort_fast_jobs_lpt(fast_jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """按 2026-12-28 实测耗时降序排列快速任务（LPT），杜绝慢任务落到队尾拖长墙钟。"""
+    hints = {
+        "tests.test_adv_timing": 9,
+        "tests.test_two_stage_planner": 6,
+        "tests.test_modules": 5,
+        "tests.test_dynamic_str_weight": 3,
+        "tests.test_p2_weight5_rule": 3,
+        "checks_full": 3,
+        "js_tests": 3,
+        "tests.test_logic_integrity": 2,
+        "tests.test_event_log": 1,
+    }
+    return sorted(fast_jobs, key=lambda j: (-hints.get(j["id"], 2), j["id"]))
+
+
 def _partition_e2e_into_buckets(methods: list[str], workers: int) -> list[list[str]]:
-    """把 Playwright E2E 用例按历史相对权重均衡切分为 workers 个进程桶，既最大化并行度又避免多开 Chromium 实例浪费启动时间。"""
+    """把 Playwright E2E 用例按真实实测耗时权重均衡切分为 workers 个进程桶，最大化并行度且消除木桶长尾。"""
     if not methods:
         return []
     k = max(1, min(workers, len(methods)))
-    # 估算每个用例权重（基于实测画像：all_tabs ~18s, route ~16s, pwa/sticky ~12s, affinity/codex ~10s, unequal ~2s）
+    # 权重取自 2026-12-28 优化后实测逐项耗时画像（LPT 贪心装箱确保多 worker 同刻收尾）
     weight_hints = {
-        "test_all_tabs_desktop_and_mobile_no_errors_no_overflow": 18,
+        "test_offline_pwa_and_mobile_app_experience": 24,
+        "test_interactive_affinity_items_explore": 23,
+        "test_all_tabs_desktop_and_mobile_no_errors_no_overflow": 16,
         "test_interactive_route_plan_opts_mine": 16,
-        "test_interactive_flows_across_three_domains": 35,
-        "test_offline_pwa_and_mobile_app_experience": 12,
-        "test_pwa_two_version_upgrade_displays_accurate_semver": 14,
-        "test_web_mobile_and_app_sticky_headers_and_usability": 10,
-        "test_interactive_affinity_items_explore": 11,
-        "test_interactive_codex_classes_skills_chars": 8,
+        "test_pwa_two_version_upgrade_displays_accurate_semver": 11,
+        "test_interactive_codex_classes_skills_chars": 10,
+        "test_badge_layout_no_vertical_stacking_and_compact_optional_switch_copy": 8,
+        "test_web_mobile_and_app_sticky_headers_and_usability": 7,
         "test_unequal_level_comparisons_visibly_show_level_diff_and_extra_seeds": 2,
     }
     ordered = sorted(methods, key=lambda m: (-weight_hints.get(m, 10), m))
@@ -183,39 +223,56 @@ def _partition_e2e_into_buckets(methods: list[str], workers: int) -> list[list[s
     return [b for b in buckets if b]
 
 
+def _build_e2e_jobs(e2e_methods: list[str], workers: int) -> list[dict[str, Any]]:
+    buckets = _partition_e2e_into_buckets(e2e_methods, workers)
+    e2e_jobs = []
+    for idx, b in enumerate(buckets):
+        targets = [f"tests.test_browser_e2e.TestBrowserE2E.{m}" for m in b]
+        label = b[0] if len(b) == 1 else f"e2e_worker_{idx+1}({len(b)} tests)"
+        e2e_jobs.append({
+            "id": label,
+            "phase": "verify",
+            "nature": "verify_e2e",
+            "module": "browser_e2e",
+            "cmd": [sys.executable, "-m", "unittest", *targets],
+            "methods": b,
+        })
+    return e2e_jobs
+
+
 def execute_plan(plan: dict[str, Any], workers: int = 2, failfast: bool = False) -> dict[str, Any]:
     t_start = time.perf_counter()
     results: list[dict[str, Any]] = []
+    fast_jobs = _sort_fast_jobs_lpt(list(plan["fastJobs"]))
+    e2e_methods = list(plan["e2eMethods"])
+    cpu_cnt = max(1, os.cpu_count() or 2)
 
-    # 1) 快速层并发执行（JS 单测 + Python 单测 + checks.py）
-    fast_jobs = plan["fastJobs"]
-    if fast_jobs:
-        fast_workers = max(1, min(len(fast_jobs), max(2, workers * 2)))
-        with concurrent.futures.ThreadPoolExecutor(max_workers=fast_workers) as ex:
-            futs = [ex.submit(_run_job, j) for j in fast_jobs]
-            for f in concurrent.futures.as_completed(futs):
-                results.append(f.result())
-
-    fast_failed = any(not r["ok"] for r in results)
-
-    # 2) E2E 层按桶多进程并发执行（每个桶只启 1 个 Chromium，避免 N 倍启动开销）
-    e2e_methods = plan["e2eMethods"]
-    if e2e_methods and not (failfast and fast_failed):
-        buckets = _partition_e2e_into_buckets(e2e_methods, workers)
-        e2e_jobs = []
-        for idx, b in enumerate(buckets):
-            targets = [f"tests.test_browser_e2e.TestBrowserE2E.{m}" for m in b]
-            label = b[0] if len(b) == 1 else f"e2e_worker_{idx+1}({len(b)} tests)"
-            e2e_jobs.append({
-                "id": label,
-                "phase": "verify",
-                "nature": "verify_e2e",
-                "module": "browser_e2e",
-                "cmd": [sys.executable, "-m", "unittest", *targets],
-                "methods": b,
-            })
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(e2e_jobs))) as ex:
-            futs = [ex.submit(_run_job, j) for j in e2e_jobs]
+    if failfast or not e2e_methods or not fast_jobs:
+        # 单层或 failfast 模式：严格按 CPU 核数限流并 LPT 降序调度，避免 CPU-bound 进程超发抖动
+        if fast_jobs:
+            fast_workers = max(1, min(len(fast_jobs), cpu_cnt))
+            with concurrent.futures.ThreadPoolExecutor(max_workers=fast_workers) as ex:
+                futs = [ex.submit(_run_job, j) for j in fast_jobs]
+                for f in concurrent.futures.as_completed(futs):
+                    results.append(f.result())
+        fast_failed = any(not r["ok"] for r in results)
+        if e2e_methods and not (failfast and fast_failed):
+            e2e_jobs = _build_e2e_jobs(e2e_methods, workers)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(len(e2e_jobs), max(workers, 1)))) as ex:
+                futs = [ex.submit(_run_job, j) for j in e2e_jobs]
+                for f in concurrent.futures.as_completed(futs):
+                    results.append(f.result())
+    else:
+        # 统一无屏障、按真实 CPU 核数精准限流的 LPT 单池调度：
+        # 1) 杜绝「2 Chromium + 1 Python = 3 重进程争抢 2 核」导致的 L2/L3 抖动（102s → ~75s）；
+        # 2) 当 workers <= cpu_cnt 且 E2E 项数足够时多拆 1 桶（如 2 核拆 3 桶），让 3 桶 E2E + 全部快速单测在 2 核上紧密装箱、同刻收尾。
+        pool_slots = max(1, min(cpu_cnt, max(workers, 2)))
+        bucket_cnt = workers + 1 if (len(e2e_methods) >= workers + 2 and workers <= cpu_cnt) else workers
+        e2e_jobs = _build_e2e_jobs(e2e_methods, bucket_cnt)
+        # 统一 LPT 顺序：先排 3 个 E2E 重桶（约 43s / 40s / 34s），再排 LPT 降序快速单测，让先空闲的核无缝吃掉全部快速层
+        unified_jobs = [*e2e_jobs, *fast_jobs]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=pool_slots) as ex:
+            futs = [ex.submit(_run_job, j) for j in unified_jobs]
             for f in concurrent.futures.as_completed(futs):
                 results.append(f.result())
 
@@ -248,10 +305,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="智能分层并行验证与耗时分析器")
     grp = ap.add_mutually_exclusive_group()
     grp.add_argument("--auto", action="store_true", help="按当前 git 变更自动选最小验证集")
-    grp.add_argument("--fast", action="store_true", help="并行跑全部非浏览器单测 + checks.py（<10s）")
-    grp.add_argument("--all", action="store_true", help="全量验证（含并行 Playwright E2E）")
+    grp.add_argument("--fast", action="store_true", help="并行跑全部非浏览器单测 + checks.py")
+    grp.add_argument("--all", action="store_true", help="全量验证（统一无屏障并发：单测 + checks + 并行 Playwright E2E）")
     grp.add_argument("--e2e", metavar="PATTERN", help="仅跑匹配的 E2E 测试方法（支持子串，'all' 跑全部 E2E）")
-    ap.add_argument("--workers", type=int, default=2, help="E2E 并发进程数（2核 VM 默认 2）")
+    ap.add_argument("--workers", type=int, default=2, help="E2E 并发进程数（默认 2，适配 2 核 VM）")
     ap.add_argument("--failfast", action="store_true", help="快速层失败时跳过 E2E")
     ap.add_argument("--record-ledger", action="store_true", help="写入 out/perf_ledger.jsonl")
     ap.add_argument("--json", action="store_true", help="以 JSON 输出")

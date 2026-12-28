@@ -25,6 +25,8 @@ ALL_TABS = ["next", "plan", "past", "l45", "long", "audit", "opts", "mine", "sta
 
 
 class _QuietUTF8Handler(http.server.SimpleHTTPRequestHandler):
+    _MEM_CACHE: dict[str, tuple[bytes, str]] = {}
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(OUT_DIR), **kwargs)
 
@@ -35,6 +37,32 @@ class _QuietUTF8Handler(http.server.SimpleHTTPRequestHandler):
         if t in ("text/html", "application/json", "text/plain", "text/css", "application/javascript"):
             return t + "; charset=utf-8"
         return t
+
+    def do_GET(self):
+        path = self.translate_path(self.path)
+        if os.path.isdir(path):
+            index_p = os.path.join(path, "index.html")
+            if os.path.isfile(index_p):
+                path = index_p
+        if os.path.isfile(path):
+            cached = self._MEM_CACHE.get(path)
+            if cached is None:
+                with open(path, "rb") as fh:
+                    raw = fh.read()
+                ctype = self.guess_type(path)
+                cached = self._MEM_CACHE[path] = (raw, ctype)
+            raw, ctype = cached
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "public, max-age=3600")
+            self.end_headers()
+            try:
+                self.wfile.write(raw)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            return
+        super().do_GET()
 
     def log_message(self, format, *args):
         pass
@@ -51,6 +79,7 @@ class TestBrowserE2E(unittest.TestCase):
     def setUpClass(cls):
         if not (OUT_DIR / "index.html").exists():
             raise RuntimeError("请先运行 python3 build_site.py 生成 out/")
+        _QuietUTF8Handler._MEM_CACHE.clear()
         cls.route_data = json.loads((OUT_DIR / "data" / "route.json").read_text(encoding="utf-8"))
         cls.httpd = _ReuseTCPServer(("127.0.0.1", 0), _QuietUTF8Handler)
         cls.port = cls.httpd.server_address[1]
@@ -91,6 +120,7 @@ class TestBrowserE2E(unittest.TestCase):
         ctx = self.browser.new_context(
             viewport={"width": width, "height": height},
             service_workers="allow" if allow_sw else "block",
+            reduced_motion="reduce",
         )
         ctx.route("**/*fonts.g*/*", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
         page = ctx.new_page()
@@ -130,85 +160,91 @@ class TestBrowserE2E(unittest.TestCase):
 
         fetched_json = set()
         seen_link_kinds = set()
-        for width, height in ((1200, 900), (390, 844)):
-            ctx, page = self._new_ctx_page(width, height)
-            page_errors = []
-            console_errors = []
-            failed_reqs = []
+        ctx, page = self._new_ctx_page(1200, 900)
+        page_errors = []
+        console_errors = []
+        failed_reqs = []
 
-            def _bind(pg):
-                page_errors.clear()
-                console_errors.clear()
-                failed_reqs.clear()
-                pg.on("pageerror", lambda err: page_errors.append(str(err)))
-                pg.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
-                pg.on(
-                    "response",
-                    lambda resp: (
-                        fetched_json.add(resp.url.split("/")[-1]) if resp.url.endswith(".json") and resp.status == 200 else None,
-                        failed_reqs.append(f"{resp.status} {resp.url}") if resp.status >= 400 and "fonts.googleapis" not in resp.url else None,
-                    ),
-                )
+        def _bind(pg):
+            page_errors.clear()
+            console_errors.clear()
+            failed_reqs.clear()
+            pg.on("pageerror", lambda err: page_errors.append(str(err)))
+            pg.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+            pg.on(
+                "response",
+                lambda resp: (
+                    fetched_json.add(resp.url.split("/")[-1]) if resp.url.endswith(".json") and resp.status == 200 else None,
+                    failed_reqs.append(f"{resp.status} {resp.url}") if resp.status >= 400 and "fonts.googleapis" not in resp.url else None,
+                ),
+            )
 
-            _bind(page)
+        _bind(page)
+        try:
+            for vp_idx, (width, height) in enumerate(((1200, 900), (390, 844))):
+                if vp_idx > 0:
+                    page_errors.clear()
+                    console_errors.clear()
+                    failed_reqs.clear()
+                    page.set_viewport_size({"width": width, "height": height})
 
-            for idx, tab in enumerate(ALL_TABS):
-                if idx == 0:
-                    page = self._goto_safe(ctx, page, f"{self.base_url}#{tab}", _bind)
-                else:
-                    page.evaluate("t => { location.hash = '#' + t; }", tab)
-                page.wait_for_selector("#view > *", timeout=20000)
-                page.wait_for_function("() => (document.querySelector('#view')?.textContent || '').trim().length > 50", timeout=20000)
-                page.wait_for_timeout(20)
-
-                if idx == 0 and width == 1200:
-                    dom_order = page.evaluate("""() => [...document.querySelectorAll('#domains a')].map(a => a.dataset.domain)""")
-                    self.assertEqual(
-                        dom_order,
-                        ["route", "affinity", "explore", "items", "classes", "skills", "chars"],
-                        f"顶部导航 Tab 顺序不符: {dom_order}",
+                for idx, tab in enumerate(ALL_TABS):
+                    if vp_idx == 0 and idx == 0:
+                        page = self._goto_safe(ctx, page, f"{self.base_url}#{tab}", _bind)
+                    else:
+                        page.evaluate("t => { location.hash = '#' + t; }", tab)
+                    page.wait_for_function(
+                        "() => { const v = document.querySelector('#view'); return Boolean(v && v.children.length > 0 && (v.textContent || '').trim().length > 50); }",
+                        timeout=20000,
                     )
 
-                # 展开所有折叠块一起检查排版、渲染内容和实体超链接有效性
-                page.evaluate("() => document.querySelectorAll('#view details').forEach(d => d.open = true)")
-                page.wait_for_timeout(25)
+                    if vp_idx == 0 and idx == 0:
+                        dom_order = page.evaluate("""() => [...document.querySelectorAll('#domains a')].map(a => a.dataset.domain)""")
+                        self.assertEqual(
+                            dom_order,
+                            ["route", "affinity", "explore", "items", "classes", "skills", "chars"],
+                            f"顶部导航 Tab 顺序不符: {dom_order}",
+                        )
 
-                check = page.evaluate(
-                    """(vw) => {
-                      const sw = document.documentElement.scrollWidth;
-                      const txt = document.querySelector('#view')?.textContent || '';
-                      const badWords = ['undefined', 'NaN', '[object Object]'].filter(w => txt.includes(w));
-                      const kanaMatches = txt.match(/[\\u3040-\\u30ff]+/g) || [];
-                      const entLinks = [...document.querySelectorAll('#view a[data-ent-kind]')].map(a => ({
-                        kind: a.dataset.entKind,
-                        name: a.dataset.entName,
-                        href: a.getAttribute('href') || '',
-                      }));
-                      return { overflow: sw > vw + 1 ? sw : 0, badWords, kanaMatches: [...new Set(kanaMatches)].slice(0, 8), textLen: txt.trim().length, entLinks };
-                    }""",
-                    width,
-                )
-                self.assertGreater(check["textLen"], 50, f"[{width}px #{tab}] 页面渲染内容为空")
-                self.assertEqual(check["overflow"], 0, f"[{width}px #{tab}] 页面横向溢出 {check['overflow']}px > {width}px")
-                self.assertEqual(check["badWords"], [], f"[{width}px #{tab}] 页面出现异常文字: {check['badWords']}")
-                self.assertEqual(check["kanaMatches"], [], f"[{width}px #{tab}] 页面不允许出现日文假名: {check['kanaMatches']}")
-                for lk in check["entLinks"]:
-                    k = lk["kind"]
-                    seen_link_kinds.add(k)
-                    self.assertIn(k, valid_by_kind, f"[{width}px #{tab}] 未知实体链接类型: {lk}")
-                    self.assertIn(lk["name"], valid_by_kind[k], f"[{width}px #{tab}] 死链实体: {lk}")
-                    self.assertTrue(lk["href"].startswith("#"), f"[{width}px #{tab}] 非规范 hash 链接: {lk}")
+                    # 展开所有折叠块一起检查排版、渲染内容和实体超链接有效性（单次 evaluate 合并展开 + 审计，减少往返与重复排版）
+                    check = page.evaluate(
+                        """(vw) => {
+                          document.querySelectorAll('#view details').forEach(d => { d.open = true; });
+                          const sw = document.documentElement.scrollWidth;
+                          const txt = document.querySelector('#view')?.textContent || '';
+                          const badWords = ['undefined', 'NaN', '[object Object]'].filter(w => txt.includes(w));
+                          const kanaMatches = txt.match(/[\\u3040-\\u30ff]+/g) || [];
+                          const entLinks = [...document.querySelectorAll('#view a[data-ent-kind]')].map(a => ({
+                            kind: a.dataset.entKind,
+                            name: a.dataset.entName,
+                            href: a.getAttribute('href') || '',
+                          }));
+                          return { overflow: sw > vw + 1 ? sw : 0, badWords, kanaMatches: [...new Set(kanaMatches)].slice(0, 8), textLen: txt.trim().length, entLinks };
+                        }""",
+                        width,
+                    )
+                    self.assertGreater(check["textLen"], 50, f"[{width}px #{tab}] 页面渲染内容为空")
+                    self.assertEqual(check["overflow"], 0, f"[{width}px #{tab}] 页面横向溢出 {check['overflow']}px > {width}px")
+                    self.assertEqual(check["badWords"], [], f"[{width}px #{tab}] 页面出现异常文字: {check['badWords']}")
+                    self.assertEqual(check["kanaMatches"], [], f"[{width}px #{tab}] 页面不允许出现日文假名: {check['kanaMatches']}")
+                    for lk in check["entLinks"]:
+                        k = lk["kind"]
+                        seen_link_kinds.add(k)
+                        self.assertIn(k, valid_by_kind, f"[{width}px #{tab}] 未知实体链接类型: {lk}")
+                        self.assertIn(lk["name"], valid_by_kind[k], f"[{width}px #{tab}] 死链实体: {lk}")
+                        self.assertTrue(lk["href"].startswith("#"), f"[{width}px #{tab}] 非规范 hash 链接: {lk}")
 
-            if width == 1200:
-                perf_rep = page.evaluate("() => window.__FE_PERF__ ? window.__FE_PERF__.report() : null")
-                self.assertIsNotNone(perf_rep, "前端性能遥测 window.__FE_PERF__ 必须就绪")
-                self.assertGreaterEqual(perf_rep["network"]["fileCount"], 7, f"应记录全部 7 份 JSON 拉取遥测: {perf_rep['network']}")
-                self.assertGreaterEqual(perf_rep["render"]["count"], len(ALL_TABS), f"应记录全部 17 视图渲染遥测: {perf_rep['render']}")
-                self.assertEqual(perf_rep["render"]["count"], len(ALL_TABS), f"冷启动不应触发重复双渲染: {perf_rep['render']}")
+                if width == 1200:
+                    perf_rep = page.evaluate("() => window.__FE_PERF__ ? window.__FE_PERF__.report() : null")
+                    self.assertIsNotNone(perf_rep, "前端性能遥测 window.__FE_PERF__ 必须就绪")
+                    self.assertGreaterEqual(perf_rep["network"]["fileCount"], 7, f"应记录全部 7 份 JSON 拉取遥测: {perf_rep['network']}")
+                    self.assertGreaterEqual(perf_rep["render"]["count"], len(ALL_TABS), f"应记录全部 17 视图渲染遥测: {perf_rep['render']}")
+                    self.assertEqual(perf_rep["render"]["count"], len(ALL_TABS), f"冷启动不应触发重复双渲染: {perf_rep['render']}")
 
-            self.assertEqual(page_errors, [], f"[{width}px] JS pageerror: {page_errors}")
-            self.assertEqual(console_errors, [], f"[{width}px] console.error: {console_errors}")
-            self.assertEqual(failed_reqs, [], f"[{width}px] HTTP 错误请求: {failed_reqs}")
+                self.assertEqual(page_errors, [], f"[{width}px] JS pageerror: {page_errors}")
+                self.assertEqual(console_errors, [], f"[{width}px] console.error: {console_errors}")
+                self.assertEqual(failed_reqs, [], f"[{width}px] HTTP 错误请求: {failed_reqs}")
+        finally:
             ctx.close()
 
         self.assertEqual(seen_link_kinds, {"class", "skill", "char"}, f"应覆盖全部三类实体超链接，实际: {seen_link_kinds}")
@@ -2339,6 +2375,7 @@ class TestBrowserE2E(unittest.TestCase):
         ios_ctx = self.browser.new_context(
             viewport={"width": 390, "height": 844},
             service_workers="block",
+            reduced_motion="reduce",
             user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
         )
         ios_ctx.route("**/*fonts.g*/*", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
@@ -2363,9 +2400,7 @@ class TestBrowserE2E(unittest.TestCase):
         desk_page.close()
         desk_ctx.close()
 
-        # 10) 端到端回归：模拟浏览器残留旧快照（shot_1222）的本地升级数据与标记状态，
-        #     验证首屏直开 #chapter 与 #next 均能即时自动清空全部旧升级/标记状态（仅保留未解决批注）并展示提示，
-        #     且同 shotKey 下 exploreSnapshotKey 推进仅清空标记状态、保留当期升级记录。
+        # 10) 端到端回归：版本更新后「语义去重」——与服务端相同/已吸收的改动自动去重，仅保留服务端尚无的本地改动
         reset_ctx, reset_page = self._new_ctx_page(1200, 900)
         reset_ctx.add_init_script(
             """(() => {
@@ -2376,60 +2411,137 @@ class TestBrowserE2E(unittest.TestCase):
                     progShotKey: 'shot_1222',
                     exploreShotKey: '2026-12-22:oldhash000',
                     prog: { 'dietrich-1': { done: true } },
-                    info: { 'yokai': { level: 26, curClass: '重装步兵', owned: ['平民', '牧师', '重装步兵'], skills: {} } },
+                    info: { 'yokai': { level: 26, curClass: '重装步兵', owned: ['平民', '牧师', '重装步兵'], skills: { '杖术': 'S' } } },
                     stargazeSaved: { '法毕欧': { level: 23, seed: 40235901, seedAfter: 29944871, observations: [{ lv: 23 }] } },
-                    chapterDone: { 'quest:q_olympia_2': true, 'node:ch9_crystal_cave': true },
-                    questDone: { 'SQID_オリンピア交渉2': true, 'SQID_オリンピア交渉3': true },
-                    exploreVisited: { 'dietrich-8141': true },
+                    chapterDone: { 'quest:q_olympia_2': true, 'node:ch9_dagsion': true },
+                    questDone: { 'SQID_オリンピア交渉2': true, 'SQID_ジェスター交渉1': true },
+                    exploreVisited: { '14024': true },
                     routePicks: {},
                     planComments: [
-                        { id: 'cmt-survive-1', targetLabel: '测试批注', viewHash: '#plan', text: '新快照不应误删未处理批注', resolved: false }
+                        { id: 'cmt-survive-1', targetLabel: '测试批注', viewHash: '#plan', text: '新版本去重不应误删未处理批注', resolved: false }
                     ],
                 }));
             })();"""
         )
         reset_page = self._goto_safe(reset_ctx, reset_page, f"{self.base_url}#chapter")
         reset_page.wait_for_selector("#sec-chapter-text")
-        cleared_after_chp = reset_page.evaluate("""() => JSON.parse(localStorage.getItem('route-state2') || '{}')""")
-        self.assertEqual(cleared_after_chp.get("progShotKey"), "shot_1228", "首屏直开 #chapter 应即时推进 progShotKey 至 shot_1228")
-        self.assertRegex(str(cleared_after_chp.get("exploreShotKey") or ""), r"^2026-12-27:[0-9a-f]{10}$")
-        self.assertEqual(cleared_after_chp.get("prog"), {}, "旧快照本地升级进度 prog 应自动清空")
-        self.assertEqual(cleared_after_chp.get("info"), {}, "旧快照本地角色覆写 info 应自动清空")
-        self.assertEqual(cleared_after_chp.get("stargazeSaved"), {}, "旧快照本地观星记录 stargazeSaved 应自动清空")
-        self.assertEqual(cleared_after_chp.get("chapterDone"), {}, "旧快照本地章节标记 chapterDone 应自动清空")
-        self.assertEqual(cleared_after_chp.get("questDone"), {}, "旧快照本地支线标记 questDone 应自动清空")
-        self.assertEqual(cleared_after_chp.get("exploreVisited"), {}, "旧快照本地探索采集标记 exploreVisited 应自动清空")
-        self.assertEqual(len(cleared_after_chp.get("planComments") or []), 1, "未处理批注应完整保留")
-        self.assertIn("待同步 1", reset_page.inner_text("#offlineBtn"), "清空 6 类旧记录后顶部应仅余 1 条保留批注")
+        dedup_after = reset_page.evaluate("""() => JSON.parse(localStorage.getItem('route-state2') || '{}')""")
+        self.assertEqual(dedup_after.get("progShotKey"), "shot_1228", "首屏直开 #chapter 应后台完成 route 去重并推进 progShotKey 至 shot_1228")
+        self.assertRegex(str(dedup_after.get("exploreShotKey") or ""), r"^2026-12-27:[0-9a-f]{10}$")
+        self.assertEqual(dedup_after.get("prog"), {}, "无种子锚点且角色已推进的旧 prog 应安全剔除")
+        self.assertEqual(dedup_after.get("stargazeSaved"), {}, "已被服务端推进吸收的观星记录应去重")
+        # 杨界 info 中落后的 level=26 与已一致的 curClass/owned 被去重，但服务端尚未包含的 杖术=S 完整保留！
+        self.assertIn("yokai", dedup_after.get("info") or {}, "服务端尚无的本地技能改动应保留在 info 中")
+        self.assertEqual((dedup_after.get("info") or {})["yokai"].get("skills", {}).get("杖术"), "S")
+        # 章节/支线/探索：服务端已完成的 q_olympia_2 / オリンピア交渉2 去重，服务端尚未完成的 ch9_dagsion / ジェスター交渉1 / 14024 完整保留！
+        self.assertEqual(dedup_after.get("chapterDone"), {"node:ch9_dagsion": True}, "chapterDone 应去重已同步项并保留服务端尚无项")
+        self.assertEqual(dedup_after.get("questDone"), {"SQID_ジェスター交渉1": True}, "questDone 应去重已同步项并保留服务端尚无项")
+        self.assertEqual(dedup_after.get("exploreVisited"), {"14024": True}, "exploreVisited 应保留服务端尚未标记的采集点")
+        self.assertEqual(len(dedup_after.get("planComments") or []), 1, "未处理批注应完整保留")
         reset_page.click("#offlineBtn")
         reset_page.wait_for_selector('#offlinePanel [data-snapshot-reset-notice="1"]')
         notice_txt = reset_page.inner_text('#offlinePanel [data-snapshot-reset-notice="1"]')
-        self.assertIn("shot_1222 → shot_1228", notice_txt)
-        self.assertIn("已自动清空", notice_txt)
+        self.assertIn("版本更新去重", notice_txt)
+        self.assertIn("保留服务端尚未包含", notice_txt)
         reset_page.click("[data-offline-close]")
-
-        # 进一步验证：同 shot_1227 下若仅 exploreSnapshotKey 过期（旧版探索/支线/材料快照），刷新 #chapter 自动清空标记状态但保留当期 prog
-        reset_page.evaluate(
-            """() => {
-                const cur = JSON.parse(localStorage.getItem('route-state2') || '{}');
-                cur.exploreShotKey = '2026-12-26:staleexp00';
-                cur.prog = { 'dietrich-1': { done: true } };
-                cur.chapterDone = { 'node:ch9_crystal_cave': true };
-                cur.questDone = { 'SQID_オリンピア交渉3': true };
-                cur.exploreVisited = { 'dietrich-8141': true };
-                localStorage.setItem('route-state2', JSON.stringify(cur));
-            }"""
-        )
-        reset_page.reload(wait_until="load")
-        reset_page.wait_for_selector("#sec-chapter-text")
-        cleared_exp = reset_page.evaluate("""() => JSON.parse(localStorage.getItem('route-state2') || '{}')""")
-        self.assertRegex(str(cleared_exp.get("exploreShotKey") or ""), r"^2026-12-27:[0-9a-f]{10}$")
-        self.assertEqual(cleared_exp.get("chapterDone"), {}, "exploreSnapshotKey 推进后 chapterDone 应自动清空")
-        self.assertEqual(cleared_exp.get("questDone"), {}, "exploreSnapshotKey 推进后 questDone 应自动清空")
-        self.assertEqual(cleared_exp.get("exploreVisited"), {}, "exploreSnapshotKey 推进后 exploreVisited 应自动清空")
-        self.assertEqual(cleared_exp.get("prog"), {"dietrich-1": {"done": True}}, "同 shotKey 下仅探索更新不应误清当期升级进度")
         reset_page.close()
         reset_ctx.close()
+
+        # 11) 真实双标签页 E2E：多标签页跨档案隔离（互不污染）、同档案实时同步、无冲突三路合并、并发同项冲突检测与一键解决
+        mt_ctx, tab_a = self._new_ctx_page(1200, 900)
+        tab_a = self._goto_safe(mt_ctx, tab_a, f"{self.base_url}#chapter")
+        tab_a.wait_for_selector("#sec-chapter-text")
+        tab_b = mt_ctx.new_page()
+        tab_b = self._goto_safe(mt_ctx, tab_b, f"{self.base_url}#chapter")
+        tab_b.wait_for_selector("#sec-chapter-text")
+
+        # 11.1 同档案（default）实时同步：Tab A 勾选「quest:q_god_food」，Tab B 无需刷新立即同步为已勾选且顶部待同步计数一致
+        cb_sel = 'input[data-chp-done="quest:q_god_food"]'
+        tab_a.locator(cb_sel).first.check()
+        tab_b.wait_for_function(
+            f"() => {{ const el = document.querySelector({cb_sel!r}); return Boolean(el && el.checked); }}",
+            timeout=5000,
+        )
+        self.assertIn("待同步 1", tab_b.inner_text("#offlineBtn"), "Tab B 应实时同步 Tab A 的勾选并更新待同步计数")
+
+        # 11.2 跨档案完全隔离（互不污染）：Tab B 创建并切到「二周目」档案后修改另一任务，Tab A 保持在 default 不受任何污染
+        tab_b.click("#offlineBtn")
+        tab_b.wait_for_selector("[data-profile-add-toggle]")
+        tab_b.click("[data-profile-add-toggle]")
+        tab_b.fill("[data-profile-new-name]", "二周目")
+        tab_b.click("[data-profile-add-ok]")
+        tab_b.wait_for_selector('#profileBar[data-active-profile="二周目"]')
+        tab_b.click("[data-offline-close]")
+        # 在「二周目」中勾选 quest:q_sister_acc（default 中未勾），且 quest:q_god_food 在二周目应为未勾
+        self.assertFalse(tab_b.locator(cb_sel).first.is_checked(), "新档案「二周目」不应继承或污染主档勾选")
+        tab_b.locator('input[data-chp-done="quest:q_sister_acc"]').first.check()
+        tab_b.wait_for_function("() => document.getElementById('offlineBtn').textContent.includes('待同步 1')", timeout=5000)
+        # Tab A 仍在 default：既保留 q_god_food，也绝不被「二周目」的 q_sister_acc 污染
+        self.assertTrue(tab_a.locator(cb_sel).first.is_checked(), "Tab A 主档原勾选绝不能被 Tab B 切档案操作抹掉")
+        self.assertFalse(tab_a.locator('input[data-chp-done="quest:q_sister_acc"]').first.is_checked(), "Tab B 新档案改动绝不能污染 Tab A 主档")
+
+        # 11.3 切回同一档案（default）后模拟真实并发写（同基线 rev 下两页修改不同字段 vs 修改同一字段）
+        tab_b.click("#offlineBtn")
+        tab_b.select_option("[data-profile-select]", "default")
+        tab_b.wait_for_selector('#profileBar[data-active-profile="default"]')
+        tab_b.click("[data-offline-close]")
+        self.assertTrue(tab_b.locator(cb_sel).first.is_checked(), "Tab B 切回 default 后应完整恢复主档数据")
+
+        # 模拟并发竞态：把磁盘上 default 的 rev 往前推进 1 个版本（相当于另一标签页刚刚先落盘），
+        # 同时写入一个非冲突项（node:ch9_dada=true）和一个冲突项（quest:q_sister_acc=true），
+        # 然后在 Tab B 上点击勾选 quest:q_sister_acc=true（同值收敛）与取消勾选 quest:q_god_food（冲突：远端改为 false vs 本页操作）
+        tab_b.evaluate(
+            """() => {
+                const k = 'fe-fw-profile-data-v2:default';
+                const env = JSON.parse(localStorage.getItem(k));
+                env.rev = (env.rev || 1) + 1;
+                env.writerTabId = 'tab_simulated_peer';
+                env.data.chapterDone = { ...(env.data.chapterDone || {}), 'node:ch9_dada': true, 'quest:q_god_food': true, 'node:ch9_dagsion': true };
+                env.data.prog = { ...(env.data.prog || {}), 'dietrich-1': { choice: '斗士' } };
+                localStorage.setItem(k, JSON.stringify(env));
+            }"""
+        )
+        # 此时 Tab B 内存 syncedRev 落后于磁盘 rev，再由 Tab B 并发修改同一项 node:ch9_dagsion（先标 false 或通过改选同字段冲突）
+        # 我们先在 Tab B 触发一次非冲突勾选（quest:q_olympia_3），验证远端 node:ch9_dada 与本页 quest:q_olympia_3 无损合并、零冲突
+        tab_b.locator('input[data-chp-done="quest:q_olympia_3"]').first.check()
+        merged_after = tab_b.evaluate("""() => JSON.parse(localStorage.getItem('fe-fw-profile-data-v2:default')).data.chapterDone""")
+        self.assertTrue(merged_after.get("node:ch9_dada"), "三路合并必须保留另一标签页并发写入的 node:ch9_dada（严禁覆盖丢失）")
+        self.assertTrue(merged_after.get("quest:q_olympia_3"), "三路合并必须保留本页写入的 quest:q_olympia_3")
+
+        # 11.4 真实并发冲突检测 + 顶部警告 + 面板对比展示 + 一键解决并跨标签页收敛
+        # 让磁盘上的 rev 模拟另一标签页先把 quest:q_god_food 改成了取消（从 true 删掉），同时 Tab B 在未收到前改了同一键或另一键不同值：
+        # 基准此时为 quest:q_sister_acc 未设；磁盘远端将 quest:q_sister_acc 设为 false，Tab B 将 quest:q_sister_acc 设为 true -> 必检出冲突！
+        tab_b.evaluate(
+            """() => {
+                const k = 'fe-fw-profile-data-v2:default';
+                const env = JSON.parse(localStorage.getItem(k));
+                env.rev = (env.rev || 1) + 1;
+                env.writerTabId = 'tab_simulated_conflict_peer';
+                env.data.chapterDone = { ...(env.data.chapterDone || {}), 'quest:q_sister_acc': false };
+                localStorage.setItem(k, JSON.stringify(env));
+            }"""
+        )
+        tab_b.locator('input[data-chp-done="quest:q_sister_acc"]').first.check()
+        tab_b.wait_for_function("() => document.getElementById('offlineBtn').textContent.includes('冲突 1')", timeout=5000)
+        tab_b.click("#offlineBtn")
+        tab_b.wait_for_selector('#tabConflictPanel[data-tab-conflicts="1"]')
+        cf_txt = tab_b.inner_text("#tabConflictPanel")
+        self.assertIn("quest:q_sister_acc", cf_txt)
+        self.assertIn("本页", cf_txt)
+        self.assertIn("另一标签页", cf_txt)
+        # 一键点击「↻ 采用另一标签页」解决冲突 -> 冲突清零、quest:q_sister_acc 收敛为未勾选并同步回 Tab A
+        tab_b.click('[data-conflict-resolve="remote"]')
+        tab_b.wait_for_function("() => !document.getElementById('tabConflictPanel')", timeout=5000)
+        self.assertNotIn("冲突", tab_b.inner_text("#offlineBtn"))
+        tab_a.wait_for_function(
+            "() => { const el = document.querySelector('input[data-chp-done=\"quest:q_olympia_3\"]'); return Boolean(el && el.checked); }",
+            timeout=5000,
+        )
+        self.assertFalse(tab_a.locator('input[data-chp-done="quest:q_sister_acc"]').first.is_checked(), "冲突解决后 Tab A 应同步收敛为最终选定值")
+
+        tab_b.close()
+        tab_a.close()
+        mt_ctx.close()
 
     def test_pwa_two_version_upgrade_displays_accurate_semver(self):
         """TDD 端到端回归：真实两版本 (v1 -> v2) Service Worker 升级与 GitHub Pages CDN max-age=600 场景，
@@ -2443,7 +2555,19 @@ class TestBrowserE2E(unittest.TestCase):
         import urllib.parse as _urlparse
 
         def _make_version_dir(base_out: Path, dst: Path, semver: str, build_tag: str, shot_key: str, entries: list, js_marker: str, mtime_shift: int = 0):
-            _shutil.copytree(base_out, dst)
+            _shutil.copytree(
+                base_out,
+                dst,
+                ignore=_shutil.ignore_patterns(
+                    "bundle_data.js",
+                    "page_data.json",
+                    "fefw.db",
+                    "build_telemetry.json",
+                    "perf_ledger.jsonl",
+                    "turn_telemetry.jsonl",
+                    "build_history.tsv",
+                ),
+            )
             app_p = dst / "js" / "app.js"
             app_p.write_text(f"window.__FE_TEST_BUILD__ = { _json.dumps(js_marker) };\n" + app_p.read_text(encoding="utf-8"), encoding="utf-8")
 
@@ -2476,8 +2600,11 @@ class TestBrowserE2E(unittest.TestCase):
             swa["version"] = sw_ver
             swa["semver"] = semver
             swa["builtAt"] = m["builtAt"]
+            mutated_rels = {"./js/app.js", "./data/manifest.json", "./data/changelog.json"}
             for rel in [*swa["staticAssets"], *swa["dataAssets"]]:
                 if rel == "./":
+                    continue
+                if rel not in mutated_rels and rel in swa["assetHashes"] and rel in swa["assetSizes"]:
                     continue
                 fp = dst / rel[2:]
                 if fp.is_file():
@@ -2589,7 +2716,7 @@ class TestBrowserE2E(unittest.TestCase):
 
             try:
                 # ===== 路径 1：停留在 v1.65.0 页面 -> 部署 v1.66.0（不改 route.json）-> 点击「↻ 立即更新离线缓存」 =====
-                ctx1 = self.browser.new_context(viewport={"width": 390, "height": 844}, service_workers="allow")
+                ctx1 = self.browser.new_context(viewport={"width": 390, "height": 844}, service_workers="allow", reduced_motion="reduce")
                 ctx1.route("**/*fonts.g*/*", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
                 p1 = ctx1.new_page()
                 p1.goto(base_url + "#next", wait_until="load", timeout=20000)
@@ -2644,7 +2771,7 @@ class TestBrowserE2E(unittest.TestCase):
                 # ===== 路径 3：旧 SW (v1.65.0) 控场下，服务端升级到 v1.66.0 后重新打开页面 -> 点「↻ 切换到 v1.66.0」 =====
                 srv_state["stale_cdn_plain_meta"] = False
                 srv_state["dir"] = v1_dir
-                ctx2 = self.browser.new_context(viewport={"width": 390, "height": 844}, service_workers="allow")
+                ctx2 = self.browser.new_context(viewport={"width": 390, "height": 844}, service_workers="allow", reduced_motion="reduce")
                 ctx2.route("**/*fonts.g*/*", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
                 p2 = ctx2.new_page()
                 p2.goto(base_url + "#next", wait_until="load", timeout=20000)
@@ -2774,12 +2901,16 @@ class TestBrowserE2E(unittest.TestCase):
             )
 
         # ---- 1) Web 桌面端（1280x900）与窄屏 Web/平板（1024x768）----
-        for vw, vh, exp_src in [(1280, 900, "native"), (1024, 768, "mirror")]:
-            ctx, page = self._new_ctx_page(vw, vh)
-            errors = []
-            page.on("pageerror", lambda e: errors.append(str(e)))
-            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-            page = self._goto_safe(ctx, page, root_url + "#plan")
+        ctx, page = self._new_ctx_page(1280, 900)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page = self._goto_safe(ctx, page, root_url + "#plan")
+        for idx_vp, (vw, vh, exp_src) in enumerate([(1280, 900, "native"), (1024, 768, "mirror")]):
+            errors.clear()
+            if idx_vp > 0:
+                page.set_viewport_size({"width": vw, "height": vh})
+                page.evaluate("() => { location.hash = '#plan'; window.scrollTo(0, 0); }")
             page.wait_for_selector("table.plan-matrix")
             res = _audit_plan_sticky(page, exp_src)
             self.assertLessEqual(res["docOverflow"], 1, f"{vw}px #plan 不应有水平溢出: {res}")
@@ -2808,17 +2939,17 @@ class TestBrowserE2E(unittest.TestCase):
             self.assertFalse(sk_sticky["hidden"], f"{vw}px #skills 超长表滚屏时应展示吸顶表头: {sk_sticky}")
             self.assertIn("技能", sk_sticky["txt"])
             self.assertEqual(errors, [], f"{vw}px 出现运行时错误: {errors}")
-            page.close()
-            ctx.close()
 
         # ---- 2) 手机 Web（390x844 iPhone + 360x740 小屏 Android）----
         for vw, vh in [(390, 844), (360, 740)]:
-            ctx, page = self._new_ctx_page(vw, vh)
-            errors = []
-            page.on("pageerror", lambda e: errors.append(str(e)))
-            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-            page = self._goto_safe(ctx, page, root_url + "#plan")
+            errors.clear()
+            page.set_viewport_size({"width": vw, "height": vh})
+            page.evaluate("() => { location.hash = '#plan'; window.scrollTo(0, 0); }")
+            page.wait_for_selector(".plan-sec-bar")
+            if page.locator('.plan-sec-bar button[data-plan-sec="steps"]').count():
+                page.click('.plan-sec-bar button[data-plan-sec="steps"]')
             page.wait_for_selector("table.plan-matrix")
+            page.evaluate("() => { const d = document.querySelector('#esmeralda details.cbody'); if (d) d.open = false; window.scrollTo(0, 0); window.__FE_STICKY__ && window.__FE_STICKY__.syncNow(); }")
 
             # 2.1 迪托利希主表：无 75vh 纵向锁死 + 吸顶可见 + 列对齐 + 双向横向滑 + 左侧 Lv 固定
             m_res = _audit_plan_sticky(page, "mirror")
@@ -2882,7 +3013,6 @@ class TestBrowserE2E(unittest.TestCase):
             page.evaluate("() => window.scrollTo(0, 0)")
             tog = page.locator("#dietrich table.plan-matrix [data-step-toggle]").first
             tog.click()
-            page.wait_for_timeout(30)
             after_tog = _audit_plan_sticky(page, "mirror")
             self.assertTrue(after_tog["health"]["ok"], f"{vw}px 展开步骤后吸顶应保持正常: {after_tog}")
 
@@ -2949,13 +3079,15 @@ class TestBrowserE2E(unittest.TestCase):
                 self.assertGreaterEqual(mob_ergo["mainPadB"], 72, f"main 底部应留足防底栏遮挡空间: {mob_ergo}")
 
             self.assertEqual(errors, [], f"{vw}px 手机端出现运行时错误: {errors}")
-            page.close()
-            ctx.close()
+
+        page.close()
+        ctx.close()
 
         # ---- 3) PWA / APP 独立安装模式（Standalone + 灵动岛 safe-area + Service Worker 断网直开 #plan）----
         app_ctx = self.browser.new_context(
             viewport={"width": 390, "height": 844},
             service_workers="allow",
+            reduced_motion="reduce",
         )
         app_ctx.route("**/*fonts.g*/*", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
         app_page = app_ctx.new_page()
@@ -3012,13 +3144,15 @@ class TestBrowserE2E(unittest.TestCase):
             ("tablet_820", {"width": 820, "height": 1180}),
             ("mobile_390", {"width": 390, "height": 844}),
         ]
-        for vp_name, vp in viewports:
-            ctx = self.browser.new_context(viewport=vp)
-            ctx.route("**/*fonts.g*/*", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
-            page = ctx.new_page()
-            errors = []
-            page.on("pageerror", lambda e: errors.append(str(e)))
-            page = self._goto_safe(ctx, page, root_url + "#next")
+        ctx, page = self._new_ctx_page(1280, 900)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page = self._goto_safe(ctx, page, root_url + "#next")
+        for idx_vp, (vp_name, vp) in enumerate(viewports):
+            errors.clear()
+            if idx_vp > 0:
+                page.set_viewport_size(vp)
+                page.evaluate("() => { location.hash = '#next'; window.scrollTo(0, 0); }")
             page.wait_for_selector("#sec-next-overview")
 
             # 1) #next 严禁再出现四字「可选换职」，全部同成长可选换职徽章统一为两字「可换」且单行水平渲染
@@ -3078,48 +3212,8 @@ class TestBrowserE2E(unittest.TestCase):
             self.assertEqual(next_audit["allSevIssues"], [], f"{vp_name} #next 存在竖排/折行/被劫持的 .sev 徽章: {next_audit['allSevIssues']}")
             self.assertLessEqual(next_audit["docOverflow"], 1, f"{vp_name} #next 不应产生水平溢出: {next_audit['docOverflow']}")
 
-            # 2) 验证卡片内 radio 选项 <label class="opt"> 仍保留正常 grid 排版（限定 label.opt 无回归）
-            first_more = page.locator("article.card ol.next li.first .acts details.more > summary").first
-            first_more.click()
-            page.wait_for_selector("article.card ol.next li.first label.opt")
-            radio_opt_display = page.evaluate("""() => {
-              const el = document.querySelector('article.card ol.next li.first label.opt');
-              return el ? getComputedStyle(el).display : null;
-            }""")
-            self.assertEqual(radio_opt_display, "grid", f"{vp_name} 卡片单选行 label.opt 应保持 grid 布局")
-
-            # 3) 跨视图校验 #chapter 与 #items：.tag.opt 绝不被 grid 劫持，所有短分类胶囊 .cat-pill（≤8字）绝不竖排换行
-            for route_hash in ("#chapter", "#items"):
-                page.evaluate(f"location.hash = {route_hash!r}")
-                page.wait_for_timeout(120)
-                cross_audit = page.evaluate("""(route) => {
-                  const bad = [];
-                  for (const el of document.querySelectorAll('#view .sev, #view .tag.opt, #view .cat-pill')) {
-                    const r = el.getBoundingClientRect();
-                    if (r.width === 0 || r.height === 0) continue;
-                    const cs = getComputedStyle(el);
-                    const text = el.textContent.trim();
-                    if (!text) continue;
-                    const range = document.createRange();
-                    range.selectNodeContents(el);
-                    const rects = [...range.getClientRects()].filter(x => x.width > 0.5 && x.height > 0.5);
-                    const lines = new Set(rects.map(x => Math.round(x.top / 4))).size;
-                    const checkWrap = el.classList.contains('sev') || el.classList.contains('opt') || text.length <= 8;
-                    if (cs.display === 'grid' || (checkWrap && (lines > 1 || r.height > 28))) {
-                      bad.push({ route, cls: el.className, text, w: Math.round(r.width), h: Math.round(r.height), lines, display: cs.display, ws: cs.whiteSpace });
-                    }
-                  }
-                  return {
-                    bad,
-                    docOverflow: Math.round(document.documentElement.scrollWidth - document.documentElement.clientWidth),
-                  };
-                }""", route_hash)
-                self.assertEqual(cross_audit["bad"], [], f"{vp_name} {route_hash} 存在竖排或被 grid 劫持的徽章: {cross_audit['bad']}")
-                self.assertLessEqual(cross_audit["docOverflow"], 1, f"{vp_name} {route_hash} 不应产生页面级水平溢出: {cross_audit['docOverflow']}")
-
-            # 4) 验证 #next 独立「未来技能训练总览 & 非100%考试告知」专区（#sec-next-training）在桌面端与手机端均默认可见、零页面溢出，
+            # 2) 验证 #next 独立「未来技能训练总览 & 非100%考试告知」专区（#sec-next-training）在桌面端与手机端均默认可见、零页面溢出，
             #    验证「非100%非本命考试告知」（预计转职等级、乱数、当前技能通过率%）与「需练技能表」（主路线必练 0 项、P2 无非本命高级职业）
-            page.evaluate("location.hash = '#next'")
             page.wait_for_selector("#sec-next-training table.next-train-tbl")
             train_chk = page.evaluate("""() => {
               const sec = document.querySelector('#sec-next-training');
@@ -3156,6 +3250,45 @@ class TestBrowserE2E(unittest.TestCase):
             self.assertNotIn("侍道", train_chk["nutRowsTxt"], f"{vp_name} P2 努蒂奴训练行不得出现非本命侍道")
             self.assertNotIn("游侠", train_chk["nutRowsTxt"], f"{vp_name} P2 努蒂奴训练行不得出现非本命游侠")
 
+            # 3) 验证卡片内 radio 选项 <label class="opt"> 仍保留正常 grid 排版（限定 label.opt 无回归）
+            first_more = page.locator("article.card ol.next li.first .acts details.more > summary").first
+            first_more.click()
+            page.wait_for_selector("article.card ol.next li.first label.opt")
+            radio_opt_display = page.evaluate("""() => {
+              const el = document.querySelector('article.card ol.next li.first label.opt');
+              return el ? getComputedStyle(el).display : null;
+            }""")
+            self.assertEqual(radio_opt_display, "grid", f"{vp_name} 卡片单选行 label.opt 应保持 grid 布局")
+
+            # 4) 跨视图校验 #chapter 与 #items：.tag.opt 绝不被 grid 劫持，所有短分类胶囊 .cat-pill（≤8字）绝不竖排换行
+            for route_hash, wait_sel in (("#chapter", "#sec-chapter-hero"), ("#items", "#itemQuery")):
+                page.evaluate(f"location.hash = {route_hash!r}")
+                page.wait_for_selector(wait_sel)
+                cross_audit = page.evaluate("""(route) => {
+                  const bad = [];
+                  for (const el of document.querySelectorAll('#view .sev, #view .tag.opt, #view .cat-pill')) {
+                    const r = el.getBoundingClientRect();
+                    if (r.width === 0 || r.height === 0) continue;
+                    const cs = getComputedStyle(el);
+                    const text = el.textContent.trim();
+                    if (!text) continue;
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    const rects = [...range.getClientRects()].filter(x => x.width > 0.5 && x.height > 0.5);
+                    const lines = new Set(rects.map(x => Math.round(x.top / 4))).size;
+                    const checkWrap = el.classList.contains('sev') || el.classList.contains('opt') || text.length <= 8;
+                    if (cs.display === 'grid' || (checkWrap && (lines > 1 || r.height > 28))) {
+                      bad.push({ route, cls: el.className, text, w: Math.round(r.width), h: Math.round(r.height), lines, display: cs.display, ws: cs.whiteSpace });
+                    }
+                  }
+                  return {
+                    bad,
+                    docOverflow: Math.round(document.documentElement.scrollWidth - document.documentElement.clientWidth),
+                  };
+                }""", route_hash)
+                self.assertEqual(cross_audit["bad"], [], f"{vp_name} {route_hash} 存在竖排或被 grid 劫持的徽章: {cross_audit['bad']}")
+                self.assertLessEqual(cross_audit["docOverflow"], 1, f"{vp_name} {route_hash} 不应产生页面级水平溢出: {cross_audit['docOverflow']}")
+
             if vp_name == "desktop_1280":
                 # 4.5) 验证 #l45 P2 角色（努蒂奴）严格仅限本命高级职业且显式展示 P2 铁律徽章
                 page.evaluate("location.hash = '#l45'")
@@ -3172,7 +3305,6 @@ class TestBrowserE2E(unittest.TestCase):
                 self.assertNotIn("游侠", nut_l45_txt)
                 # 还原角色筛选为「全部」，避免后续 #plan 聚焦残留努蒂奴
                 page.click('#who button[data-who=""]')
-                page.wait_for_timeout(20)
 
             # 5) 验证 #plan 逐级矩阵「取舍」列：所有职业相同或严格更差时直接显示「无（所有职业相同或严格更差）」，绝不把单纯变差的职业放进取舍
             if vp_name == "desktop_1280":
@@ -3213,10 +3345,13 @@ class TestBrowserE2E(unittest.TestCase):
                     self.assertNotIn(forbid_sub, chk["text"], f"{slug} S{step_key} 不应出现被支配项或隐藏占位: {chk}")
                     self.assertEqual(chk["noBetterCount"], 0, f"{slug} #plan 绝不应再有 data-no-tradeoff=no-better: {chk}")
                     self.assertFalse(chk["hasHiddenText"], f"{slug} #plan 绝不应再有「无（其余仅低权折损项）」: {chk}")
+                # 还原角色筛选为「全部」，确保后续平板/手机端视图干净
+                page.click('#who button[data-who=""]')
 
             self.assertEqual(errors, [], f"{vp_name} 出现运行时错误: {errors}")
-            page.close()
-            ctx.close()
+
+        page.close()
+        ctx.close()
 
 
 if __name__ == "__main__":

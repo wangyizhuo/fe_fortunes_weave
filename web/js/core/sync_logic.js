@@ -150,23 +150,314 @@
     return false;
   }
 
+  const SKILL_RANK_ORDER = ["", "E", "E+", "D", "D+", "C", "C+", "B", "B+", "A", "A+", "S", "S+"];
+
+  function skillRankIndex(rk) {
+    const idx = SKILL_RANK_ORDER.indexOf(String(rk || "").trim().toUpperCase());
+    return idx >= 0 ? idx : -1;
+  }
+
+  /**
+   * 角色本地状态覆写（info[slug]）与最新服务端角色 c 逐字段语义去重：
+   * - 与服务端相同或已被服务端追平/超越的字段自动去重；
+   * - 服务端尚未包含的本地字段（如更高技能、新增已考职业、未同步转职/升级）完整保留，
+   *   且 owned 自动与服务端最新 c.owned 合并，防止丢失服务端新增职业。
+   */
+  function dedupCharInfoAgainstServer(inf, c) {
+    if (!c || !inf || typeof inf !== "object") {
+      return { nextInf: inf || null, changed: false, removedEntire: false };
+    }
+    const baseLv = c.level != null ? Number(c.level) : null;
+    const baseCls = String(c.curClass || "");
+    const baseOwned = Array.isArray(c.owned) ? c.owned : [];
+    const baseOwnedSet = new Set(baseOwned);
+    const baseSkills = (c.skills && typeof c.skills === "object") ? c.skills : {};
+
+    let hasAnyDiff = false;
+    const cleaned = {};
+
+    // 1) level：仅当本地等级严格高于服务端等级时保留；等于或落后于服务端则去重
+    const locLv = inf.level != null ? Number(inf.level) : null;
+    if (locLv != null && (baseLv == null || locLv > baseLv)) {
+      cleaned.level = locLv;
+      hasAnyDiff = true;
+    }
+
+    // 2) curClass：与服务端相同则去重；若旧本地记录针对的等级已低于当前服务端等级则视为过时去重；否则保留
+    const locCls = inf.curClass ? String(inf.curClass) : "";
+    const staleOldLevelCls = locLv != null && baseLv != null && locLv < baseLv;
+    if (locCls && locCls !== baseCls && !staleOldLevelCls) {
+      cleaned.curClass = locCls;
+      if (inf.curClassLv != null) cleaned.curClassLv = inf.curClassLv;
+      hasAnyDiff = true;
+    }
+
+    // 3) owned：去除服务端已拥有的职业，仅保留服务端尚无的新增职业（并与服务端最新 owned 合并）
+    if (Array.isArray(inf.owned)) {
+      const extraOwned = inf.owned.filter(x => x && !baseOwnedSet.has(x));
+      if (extraOwned.length > 0) {
+        cleaned.owned = [...new Set([...baseOwned, ...extraOwned])];
+        hasAnyDiff = true;
+      }
+    }
+
+    // 4) skills：去除与服务端相同或服务端已达到/超越的技能，仅保留服务端尚未同步的本地技能提升
+    if (inf.skills && typeof inf.skills === "object") {
+      const remainSkills = {};
+      for (const [sk, rk] of Object.entries(inf.skills)) {
+        if (!rk) continue;
+        const srvRk = String(baseSkills[sk] || "");
+        if (rk === srvRk) continue;
+        const locIdx = skillRankIndex(rk);
+        const srvIdx = skillRankIndex(srvRk);
+        if (locIdx >= 0 && srvIdx >= 0 && srvIdx >= locIdx) continue;
+        remainSkills[sk] = rk;
+      }
+      if (Object.keys(remainSkills).length > 0) {
+        cleaned.skills = remainSkills;
+        hasAnyDiff = true;
+      }
+    }
+
+    if (!hasAnyDiff) {
+      return { nextInf: null, changed: true, removedEntire: true };
+    }
+    // 补全 RL.charInfo 期望的基础字段语义（仅当其余字段确有本地差异时）
+    const finalInf = {
+      level: cleaned.level != null ? cleaned.level : baseLv,
+      owned: cleaned.owned || [...baseOwned],
+      skills: cleaned.skills ? { ...baseSkills, ...cleaned.skills } : { ...baseSkills },
+    };
+    if (cleaned.curClass) finalInf.curClass = cleaned.curClass;
+    if (cleaned.curClassLv != null) finalInf.curClassLv = cleaned.curClassLv;
+    const changed = JSON.stringify(finalInf) !== JSON.stringify(inf);
+    return { nextInf: finalInf, changed, removedEntire: false };
+  }
+
+  /**
+   * 逐步骤本地进度（prog）与最新服务端角色列表语义去重与重锚定：
+   * - 与服务端推荐/自动态完全一致的字段去重；
+   * - 已被服务端消费的种子（seedBefore 已被推进越过）自动去重；
+   * - 服务端未推进的角色完整保留其本地未同步步骤（仅剔除已与新推荐一致的 choice/done）；
+   * - 服务端已推进的角色：带 seed（或由 clientEvents 锚定 / 唯一 roll 锚定）且仍在新窗口内的未来步骤自动重锚定到新 stepKey 保留，
+   *   无锚点的旧偏移步骤安全剔除防止错位污染。
+   */
+  function dedupProgAgainstServer(chars, prog, nextInfo, savedCharSigs, savedShotKey, currentShotKey, clientEvents) {
+    const src = (prog && typeof prog === "object") ? prog : {};
+    const freshCharSigs = {};
+    for (const c of chars || []) {
+      freshCharSigs[U.slug(c)] = RL.charSnapshotSig(c);
+    }
+
+    // 从 clientEvents 建立 `${slug}-${stepKey}` -> { seed, roll } 锚点索引
+    const evAnchorByKey = new Map();
+    for (const ev of (Array.isArray(clientEvents) ? clientEvents : [])) {
+      if (ev && ev.slug && ev.stepKey && ev.seedBefore != null) {
+        evAnchorByKey.set(`${ev.slug}-${ev.stepKey}`, {
+          seed: Number(ev.seedBefore) & 0x7fffffff,
+          roll: ev.roll != null ? Number(ev.roll) : null,
+        });
+      }
+    }
+
+    const prevSigs = (savedCharSigs && typeof savedCharSigs === "object" && Object.keys(savedCharSigs).length > 0)
+      ? savedCharSigs
+      : null;
+    const shotChanged = Boolean(savedShotKey && currentShotKey && savedShotKey !== currentShotKey);
+
+    const nextProg = {};
+    const prunedKeys = [];
+    let rebasedCount = 0;
+    let changed = false;
+
+    const charBySlug = new Map((chars || []).map(c => [U.slug(c), c]));
+    const handledKeys = new Set();
+
+    for (const c of chars || []) {
+      const sl = U.slug(c);
+      const freshSig = freshCharSigs[sl];
+      const prevSig = prevSigs ? prevSigs[sl] : null;
+      const charAdvanced = prevSig ? (prevSig !== freshSig) : shotChanged;
+
+      const stepByKey = new Map();
+      const stepBySeed = new Map();
+      const rollCount = new Map();
+      const stepByRoll = new Map();
+      for (const s of (c.steps || [])) {
+        if (!s) continue;
+        stepByKey.set(String(s.key), s);
+        if (s.seed != null) stepBySeed.set(Number(s.seed) & 0x7fffffff, s);
+        if (s.roll != null) {
+          const rk = String(s.roll);
+          rollCount.set(rk, (rollCount.get(rk) || 0) + 1);
+          stepByRoll.set(rk, s);
+        }
+      }
+
+      const cleanWalk = RL.walk(c, {}, nextInfo || {});
+      const cleanAutoByKey = new Map();
+      for (const row of (cleanWalk.rows || [])) {
+        if (row && row.s) cleanAutoByKey.set(String(row.s.key), Boolean(row.auto));
+      }
+
+      const prefix = `${sl}-`;
+      for (const [k, rawP] of Object.entries(src)) {
+        if (!k.startsWith(prefix)) continue;
+        handledKeys.add(k);
+        if (!rawP || typeof rawP !== "object") {
+          prunedKeys.push(k);
+          changed = true;
+          continue;
+        }
+        const stepKeyPart = k.slice(prefix.length);
+        const evAnc = evAnchorByKey.get(k) || null;
+        const ancSeed = rawP.seed != null ? (Number(rawP.seed) & 0x7fffffff) : (evAnc ? evAnc.seed : null);
+        const ancRoll = rawP.roll != null ? Number(rawP.roll) : (evAnc ? evAnc.roll : null);
+
+        let targetStep = null;
+        if (ancSeed != null) {
+          // 若服务端 curSeed 已到达或推进越过 nextSeed31(ancSeed)，说明该乱数步已被服务端吸收 → 去重
+          if (c.curSeed != null && isSeedReachableWithin(nextSeed31(ancSeed), c.curSeed, 40)) {
+            prunedKeys.push(k);
+            changed = true;
+            continue;
+          }
+          if (stepBySeed.has(ancSeed)) {
+            targetStep = stepBySeed.get(ancSeed);
+          } else {
+            prunedKeys.push(k);
+            changed = true;
+            continue;
+          }
+        } else if (!charAdvanced) {
+          targetStep = stepByKey.get(stepKeyPart) || null;
+          if (!targetStep) {
+            prunedKeys.push(k);
+            changed = true;
+            continue;
+          }
+        } else if (ancRoll != null && rollCount.get(String(ancRoll)) === 1) {
+          targetStep = stepByRoll.get(String(ancRoll)) || null;
+        } else {
+          // 角色已推进且旧条目无种子/唯一 roll 锚点，无法安全映射到新步号 → 剔除以防错位污染
+          prunedKeys.push(k);
+          changed = true;
+          continue;
+        }
+
+        if (!targetStep) {
+          prunedKeys.push(k);
+          changed = true;
+          continue;
+        }
+
+        // 针对目标步骤做字段级语义去重（与服务端推荐/默认完全一致的字段直接剔除）
+        const recChoice = RL.recOf(targetStep);
+        const autoDone = cleanAutoByKey.get(String(targetStep.key));
+        const kept = {};
+        if (typeof rawP.done === "boolean" && rawP.done !== autoDone) {
+          kept.done = rawP.done;
+        }
+        if (rawP.choice && rawP.choice !== recChoice) {
+          kept.choice = rawP.choice;
+          if (rawP.ok) kept.ok = true;
+        }
+        if (typeof rawP.chance === "number" && Number.isFinite(rawP.chance)) {
+          kept.chance = rawP.chance;
+        }
+
+        if (Object.keys(kept).length === 0) {
+          prunedKeys.push(k);
+          changed = true;
+          continue;
+        }
+
+        if (targetStep.seed != null) kept.seed = Number(targetStep.seed) & 0x7fffffff;
+        else if (ancSeed != null) kept.seed = ancSeed;
+        if (targetStep.roll != null) kept.roll = Number(targetStep.roll);
+        else if (ancRoll != null) kept.roll = ancRoll;
+
+        const newKey = U.keyOf(c, targetStep);
+        if (newKey !== k) {
+          rebasedCount += 1;
+          changed = true;
+        } else if (JSON.stringify(kept) !== JSON.stringify(rawP)) {
+          changed = true;
+        }
+        nextProg[newKey] = kept;
+      }
+
+      // 兼容无 savedShotKey 的老旧遗留数据：若旧 choice 导致原本无缺职业的角色报错「前面没有考到它」，剥离失效 choice
+      if (!savedShotKey) {
+        const wCur = RL.walk(c, nextProg, nextInfo || {});
+        const curHasMissing = (wCur.rows || []).some(r => !r.done && r.missing);
+        if (curHasMissing) {
+          const cleanHasMissing = (cleanWalk.rows || []).some(r => !r.done && r.missing);
+          if (!cleanHasMissing) {
+            for (const s of (c.steps || [])) {
+              const sk = U.keyOf(c, s);
+              if (nextProg[sk] && nextProg[sk].choice !== undefined) {
+                delete nextProg[sk].choice;
+                delete nextProg[sk].ok;
+                const meaningful = ("done" in nextProg[sk]) || ("chance" in nextProg[sk]);
+                if (!meaningful) {
+                  delete nextProg[sk];
+                  prunedKeys.push(sk);
+                }
+                changed = true;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 清理未知角色的孤立 prog key
+    for (const k of Object.keys(src)) {
+      if (handledKeys.has(k)) continue;
+      const slugPart = k.split("-")[0];
+      if (!charBySlug.has(slugPart)) {
+        prunedKeys.push(k);
+        changed = true;
+      }
+    }
+
+    return {
+      prog: nextProg,
+      charSigs: freshCharSigs,
+      prunedKeys,
+      rebasedCount,
+      keptCount: Object.keys(nextProg).length,
+      changed,
+    };
+  }
+
   /**
    * 自动清理本机存储中「已被最新线上快照吸收 / 与线上默认态完全一致」的冗余覆盖，
-   * 彻底杜绝线上同步完后顶部仍挂着找不到来源的「待同步 1」。
+   * 仅保留服务端尚未包含的真实本地改动。
    * 纯函数，不修改输入对象。
    */
   function reconcileAuxiliaryLocalState(state, routeData, exploreData) {
     const st = state || {};
     let prunedCount = 0;
+    const prunedByKind = {
+      info: 0,
+      chapterDone: 0,
+      questDone: 0,
+      exploreVisited: 0,
+      routePicks: 0,
+      stargazeSaved: 0,
+    };
 
     const nextChapterDone = { ...(st.chapterDone || {}) };
     const chMeta = extractChapterItemMetaMap(exploreData);
     if (chMeta.size > 0) {
       for (const [k, v] of Object.entries(nextChapterDone)) {
         const meta = chMeta.get(k);
-        if (meta && Boolean(v) === Boolean(meta.defaultDone)) {
+        if (!meta || Boolean(v) === Boolean(meta.defaultDone)) {
           delete nextChapterDone[k];
           prunedCount += 1;
+          prunedByKind.chapterDone += 1;
         }
       }
     }
@@ -176,9 +467,10 @@
     if (qMeta.size > 0) {
       for (const [id, v] of Object.entries(nextQuestDone)) {
         const meta = qMeta.get(id);
-        if (meta && Boolean(v) === Boolean(meta.defaultDone)) {
+        if (!meta || Boolean(v) === Boolean(meta.defaultDone)) {
           delete nextQuestDone[id];
           prunedCount += 1;
+          prunedByKind.questDone += 1;
         }
       }
     }
@@ -188,9 +480,10 @@
     if (spMeta.size > 0) {
       for (const [id, v] of Object.entries(nextExploreVisited)) {
         const meta = spMeta.get(id);
-        if (!v || (meta && meta.defaultVisited)) {
+        if (!v || !meta || meta.defaultVisited) {
           delete nextExploreVisited[id];
           prunedCount += 1;
+          prunedByKind.exploreVisited += 1;
         }
       }
     }
@@ -205,6 +498,7 @@
         if (pr && pr.defaultPick && pick && pick.optionId === pr.defaultPick && !note) {
           delete nextRoutePicks[nm];
           prunedCount += 1;
+          prunedByKind.routePicks += 1;
         }
       }
     }
@@ -219,23 +513,25 @@
         if (isStargazeAbsorbedByServer(entry, c)) {
           delete nextStargazeSaved[nm];
           prunedCount += 1;
+          prunedByKind.stargazeSaved += 1;
         }
       }
       const charBySlug = new Map(chars.map(c => [U.slug(c), c]));
       for (const [sl, inf] of Object.entries(nextInfo)) {
         const c = charBySlug.get(sl);
-        if (!c || !inf || typeof inf !== "object") continue;
-        const sameLv = inf.level == null || inf.level === c.level;
-        const sameCls = !inf.curClass || inf.curClass === (c.curClass || "");
-        const baseOwned = c.owned || [];
-        const sameOwned = !Array.isArray(inf.owned) || (
-          inf.owned.length === baseOwned.length && baseOwned.every(x => inf.owned.includes(x))
-        );
-        const sameSkills = !inf.skills || Object.entries(inf.skills).every(
-          ([sk, rk]) => !rk || rk === ((c.skills && c.skills[sk]) || "")
-        );
-        if (sameLv && sameCls && sameOwned && sameSkills) {
+        if (!c) {
           delete nextInfo[sl];
+          prunedCount += 1;
+          prunedByKind.info += 1;
+          continue;
+        }
+        const ded = dedupCharInfoAgainstServer(inf, c);
+        if (ded.removedEntire) {
+          delete nextInfo[sl];
+          prunedCount += 1;
+          prunedByKind.info += 1;
+        } else if (ded.changed) {
+          nextInfo[sl] = ded.nextInf;
           prunedCount += 1;
         }
       }
@@ -244,6 +540,7 @@
     return {
       changed: prunedCount > 0,
       prunedCount,
+      prunedByKind,
       info: nextInfo,
       chapterDone: nextChapterDone,
       questDone: nextQuestDone,
@@ -258,15 +555,14 @@
   }
 
   /**
-   * 检测线上上传数据是否已推进到新快照（routeData.rulesMeta.shotKey / exploreData.shotKey
-   * 或 exploreData.exploreSnapshotKey 发生变化），并在推进时自动清空旧本地升级数据与标记状态：
-   * - 场景 A（全局快照 shotKey 推进，如 shot_1222 → shot_1227）：
-   *   清空全部本地升级数据（prog / info / stargazeSaved）与全部本地标记状态（chapterDone / questDone / exploreVisited），
-   *   同时按最新默认方案剔除无备注的冗余 routePicks（保留用户未解决的 planComments）。
-   * - 场景 B（同 shotKey 下探索/章节/支线/材料快照 exploreSnapshotKey 推进）：
-   *   清空全部本地标记状态（chapterDone / questDone / exploreVisited），并继续执行单角色升级消解。
-   * - 场景 C（同一快照）：
-   *   保留真实本地离线改动，仅按单角色 charSig 变化与线上 defaultDone 自动消解已被吸收的条目。
+   * 版本 / 快照更新后的「语义去重」核对纯函数（严禁盲目全清尚未同步至服务端的本地改动）：
+   * - 对比最新服务端 routeData / exploreData，自动剔除所有与服务端一致或已被服务端追平吸收的本地改动
+   *   （同完成态的 chapterDone / questDone / exploreVisited、同默认方案的无备注 routePicks、
+   *    已被追平的 stargazeSaved、info 中与服务端相同/落后的字段、prog 中已被消费的种子或与新推荐一致的选项）；
+   * - 服务端尚未包含的本地改动全部精准保留（未推进角色的 prog、带种子锚点的未来步重锚定、info 中服务端尚无的新职业/高技能、
+   *   服务端仍未勾选的章节/支线/采集点与全部未处理批注）；
+   * - 若用户首屏打开 #chapter 且 routeData 尚未加载、而本地仍有 route 侧改动且 shotKey 推进，返回 needsRouteForDedup=true
+   *   通知外壳后台拉取 route.json 完成精准去重，绝不在未看到 routeData 前误清空未同步进度。
    * 纯函数，不修改输入对象，零 DOM 依赖。
    */
   function reconcileOnlineSnapshotReset(state, routeData, exploreData) {
@@ -281,199 +577,132 @@
     const savedExploreShotKey = typeof st.exploreShotKey === "string" ? st.exploreShotKey.trim() : "";
     const chars = (routeData && Array.isArray(routeData.chars) && routeData.chars) || null;
 
-    const freshCharSigs = chars
-      ? Object.fromEntries(chars.map(c => [U.slug(c), RL.charSnapshotSig(c)]))
-      : null;
+    const shotAdvanced = Boolean(savedRouteShotKey && curRouteShotKey && savedRouteShotKey !== curRouteShotKey);
+    const exploreShotAdvanced = Boolean(savedExploreShotKey && curExploreShotKey && savedExploreShotKey !== curExploreShotKey);
 
-    const pruneDefaultPicks = picks => {
-      const nextPicks = { ...(picks || {}) };
-      const proposals = (routeData && routeData.routeProposals) || [];
-      let removed = 0;
-      if (proposals.length > 0) {
-        const propByName = new Map(proposals.map(p => [p.name, p]));
-        for (const [nm, pick] of Object.entries(nextPicks)) {
-          const pr = propByName.get(nm);
-          const note = pick && pick.note ? String(pick.note).trim() : "";
-          if (pr && pr.defaultPick && pick && pick.optionId === pr.defaultPick && !note) {
-            delete nextPicks[nm];
-            removed += 1;
-          }
-        }
-      }
-      return { routePicks: nextPicks, removed };
-    };
-
-    // 场景 A：全局快照 shotKey 推进（无论先打开 #next 还是 #chapter/#quests/#explore 均即时触发）
-    if (savedRouteShotKey && curRouteShotKey && savedRouteShotKey !== curRouteShotKey) {
-      const clearedCounts = {
-        prog: countObjKeys(st.prog),
-        info: countObjKeys(st.info),
-        stargazeSaved: countObjKeys(st.stargazeSaved),
-        chapterDone: countObjKeys(st.chapterDone),
-        questDone: countObjKeys(st.questDone),
-        exploreVisited: countObjKeys(st.exploreVisited),
-      };
-      const upgradeCleared = clearedCounts.prog + clearedCounts.info + clearedCounts.stargazeSaved;
-      const markCleared = clearedCounts.chapterDone + clearedCounts.questDone + clearedCounts.exploreVisited;
-      const totalCleared = upgradeCleared + markCleared;
-      const picked = pruneDefaultPicks(st.routePicks);
-
-      let notice = "";
-      if (totalCleared > 0) {
-        const parts = [];
-        if (upgradeCleared > 0) parts.push(`升级记录 ${upgradeCleared} 项`);
-        if (markCleared > 0) parts.push(`标记状态 ${markCleared} 项`);
-        notice = `检测到线上已更新数据（${savedRouteShotKey} → ${curRouteShotKey}），已自动清空旧本地${parts.join("与")}`;
-      }
-
-      return {
-        changed: true,
-        resetTriggered: true,
-        reason: "shotKey",
-        fromKey: savedRouteShotKey,
-        toKey: curRouteShotKey,
-        clearedCounts,
-        upgradeCleared,
-        markCleared,
-        totalCleared,
-        clearedProgKeys: Object.keys(st.prog || {}),
-        clearedInfoKeys: Object.keys(st.info || {}),
-        notice,
-        prog: {},
-        info: {},
-        stargazeSaved: {},
-        chapterDone: {},
-        questDone: {},
-        exploreVisited: {},
-        routePicks: picked.routePicks,
-        charSigs: freshCharSigs || {},
-        progShotKey: curRouteShotKey,
-        exploreShotKey: curExploreShotKey || null,
-      };
-    }
-
-    // 场景 B：同 shotKey 下探索/章节/支线/材料快照推进 → 清空全部本地标记状态
-    const exploreShotAdvanced = Boolean(
-      savedExploreShotKey && curExploreShotKey && savedExploreShotKey !== curExploreShotKey
+    const hasPendingRouteLocal = Boolean(
+      countObjKeys(st.prog) > 0 ||
+      countObjKeys(st.info) > 0 ||
+      countObjKeys(st.stargazeSaved) > 0 ||
+      countObjKeys(st.routePicks) > 0 ||
+      (Array.isArray(st.clientEvents) && st.clientEvents.length > 0)
     );
+    const needsRouteForDedup = Boolean(!chars && shotAdvanced && hasPendingRouteLocal);
 
     let nextProg = { ...(st.prog || {}) };
     let nextInfo = { ...(st.info || {}) };
     let nextCharSigs = st.charSigs && typeof st.charSigs === "object" ? { ...st.charSigs } : null;
-    let nextStargaze = { ...(st.stargazeSaved || {}) };
     let clearedProgKeys = [];
     let clearedInfoKeys = [];
-    let sigClearedSgCount = 0;
+    let rebasedProgCount = 0;
     let changed = false;
 
-    if (chars) {
-      const prevSigs = nextCharSigs;
-      const prevInfoKeys = new Set(Object.keys(nextInfo));
-      const san = RL.sanitizeStaleProg(
-        chars,
-        nextProg,
-        nextInfo,
-        savedRouteShotKey || null,
-        curRouteShotKey || null,
-        prevSigs
-      );
-      nextProg = san.prog;
-      nextInfo = san.info || nextInfo;
-      clearedProgKeys = Array.isArray(san.prunedKeys) ? san.prunedKeys : [];
-      for (const k of prevInfoKeys) {
-        if (!(k in nextInfo)) clearedInfoKeys.push(k);
-      }
-      if (san.changed) changed = true;
-
-      // 若单角色 charSig 在同 shotKey 下推进，同步清理该角色旧观星记录
-      if (prevSigs) {
-        for (const c of chars) {
-          const sl = U.slug(c);
-          if (prevSigs[sl] && prevSigs[sl] !== san.charSigs[sl] && c.name && (c.name in nextStargaze)) {
-            delete nextStargaze[c.name];
-            sigClearedSgCount += 1;
-            changed = true;
-          }
-        }
-      }
-      if (JSON.stringify(prevSigs || {}) !== JSON.stringify(san.charSigs || {})) {
-        nextCharSigs = san.charSigs;
-        changed = true;
-      }
-    }
-
-    let nextChapterDone = { ...(st.chapterDone || {}) };
-    let nextQuestDone = { ...(st.questDone || {}) };
-    let nextExploreVisited = { ...(st.exploreVisited || {}) };
-    let clearedCounts = {
-      prog: clearedProgKeys.length,
-      info: clearedInfoKeys.length,
-      stargazeSaved: sigClearedSgCount,
-      chapterDone: 0,
-      questDone: 0,
-      exploreVisited: 0,
-    };
-
-    if (exploreShotAdvanced) {
-      clearedCounts.chapterDone = countObjKeys(nextChapterDone);
-      clearedCounts.questDone = countObjKeys(nextQuestDone);
-      clearedCounts.exploreVisited = countObjKeys(nextExploreVisited);
-      nextChapterDone = {};
-      nextQuestDone = {};
-      nextExploreVisited = {};
-      changed = true;
-    }
-
+    // 1) 辅助与标记类字段语义去重（仅去重与服务端一致/已吸收项，完整保留服务端尚无的本地改动）
+    const prevInfoKeys = new Set(Object.keys(nextInfo));
     const aux = reconcileAuxiliaryLocalState(
       {
         ...st,
         prog: nextProg,
         info: nextInfo,
-        stargazeSaved: nextStargaze,
-        chapterDone: nextChapterDone,
-        questDone: nextQuestDone,
-        exploreVisited: nextExploreVisited,
       },
       routeData,
       exploreData
     );
     if (aux.changed) changed = true;
-    if (aux.info) {
-      for (const k of Object.keys(nextInfo)) {
-        if (!(k in aux.info) && !clearedInfoKeys.includes(k)) clearedInfoKeys.push(k);
-      }
-      nextInfo = aux.info;
+    nextInfo = aux.info || {};
+    for (const k of prevInfoKeys) {
+      if (!(k in nextInfo)) clearedInfoKeys.push(k);
     }
 
-    const nextProgShotKey = curRouteShotKey || savedRouteShotKey || null;
+    // 2) routeData 已到达时，执行逐步骤 prog 语义去重与种子重锚定
+    if (chars) {
+      const progDed = dedupProgAgainstServer(
+        chars,
+        nextProg,
+        nextInfo,
+        nextCharSigs,
+        savedRouteShotKey || null,
+        curRouteShotKey || null,
+        st.clientEvents
+      );
+      nextProg = progDed.prog;
+      clearedProgKeys = progDed.prunedKeys;
+      rebasedProgCount = progDed.rebasedCount;
+      if (progDed.changed) changed = true;
+      if (JSON.stringify(nextCharSigs || {}) !== JSON.stringify(progDed.charSigs || {})) {
+        nextCharSigs = progDed.charSigs;
+        changed = true;
+      }
+    }
+
+    // 仅当 routeData 已到达（或本地本就无 route 待去重项）时才推进 progShotKey，避免未拿到 route.json 前丢失去重机会
+    const nextProgShotKey = (chars || !needsRouteForDedup)
+      ? (curRouteShotKey || savedRouteShotKey || null)
+      : (savedRouteShotKey || null);
     const nextExploreShotKey = curExploreShotKey || savedExploreShotKey || null;
     if (nextProgShotKey !== (st.progShotKey || null)) changed = true;
     if (nextExploreShotKey !== (st.exploreShotKey || null)) changed = true;
 
+    const clearedCounts = {
+      prog: clearedProgKeys.length,
+      info: clearedInfoKeys.length,
+      stargazeSaved: aux.prunedByKind.stargazeSaved,
+      chapterDone: aux.prunedByKind.chapterDone,
+      questDone: aux.prunedByKind.questDone,
+      exploreVisited: aux.prunedByKind.exploreVisited,
+      routePicks: aux.prunedByKind.routePicks,
+    };
+    const keptCounts = {
+      prog: countObjKeys(nextProg),
+      info: countObjKeys(nextInfo),
+      stargazeSaved: countObjKeys(aux.stargazeSaved),
+      chapterDone: countObjKeys(aux.chapterDone),
+      questDone: countObjKeys(aux.questDone),
+      exploreVisited: countObjKeys(aux.exploreVisited),
+      routePicks: countObjKeys(aux.routePicks),
+    };
+
     const upgradeCleared = clearedCounts.prog + clearedCounts.info + clearedCounts.stargazeSaved;
     const markCleared = clearedCounts.chapterDone + clearedCounts.questDone + clearedCounts.exploreVisited;
-    const totalCleared = upgradeCleared + markCleared;
+    const totalCleared = upgradeCleared + markCleared + clearedCounts.routePicks;
+    const totalKept =
+      keptCounts.prog + keptCounts.info + keptCounts.stargazeSaved +
+      keptCounts.chapterDone + keptCounts.questDone + keptCounts.exploreVisited +
+      keptCounts.routePicks;
+
+    const reason = shotAdvanced ? "shotKey" : (exploreShotAdvanced ? "exploreSnapshotKey" : (totalCleared > 0 ? "semanticDedup" : ""));
+    const fromKey = shotAdvanced ? savedRouteShotKey : (exploreShotAdvanced ? savedExploreShotKey : "");
+    const toKey = shotAdvanced ? curRouteShotKey : (exploreShotAdvanced ? curExploreShotKey : "");
 
     let notice = "";
-    if (exploreShotAdvanced && totalCleared > 0) {
-      const parts = [];
-      if (upgradeCleared > 0) parts.push(`升级记录 ${upgradeCleared} 项`);
-      if (markCleared > 0) parts.push(`标记状态 ${markCleared} 项`);
-      notice = `检测到线上探索/章节/支线新数据，已自动清空旧本地${parts.join("与")}`;
-    } else if (!exploreShotAdvanced && upgradeCleared > 0) {
-      notice = `检测到线上角色数据推进，已自动清空旧本地升级记录 ${upgradeCleared} 项`;
+    if (totalCleared > 0) {
+      const span = fromKey && toKey ? `（${fromKey} → ${toKey}）` : "";
+      if (totalKept > 0) {
+        notice = `版本更新去重${span}：已自动清理与服务端一致的 ${totalCleared} 项本地改动，保留服务端尚未包含的 ${totalKept} 项本地改动`;
+      } else {
+        notice = `版本更新去重${span}：本地 ${totalCleared} 项改动均已同步至服务端，已自动清空`;
+      }
+      if (rebasedProgCount > 0) {
+        notice += `（含 ${rebasedProgCount} 步按乱数种子自动重锚定）`;
+      }
     }
 
     return {
       changed,
-      resetTriggered: exploreShotAdvanced || upgradeCleared > 0,
-      reason: exploreShotAdvanced ? "exploreSnapshotKey" : (upgradeCleared > 0 ? "charSig" : ""),
-      fromKey: exploreShotAdvanced ? savedExploreShotKey : "",
-      toKey: exploreShotAdvanced ? curExploreShotKey : "",
+      resetTriggered: totalCleared > 0 || shotAdvanced || exploreShotAdvanced,
+      needsRouteForDedup,
+      reason,
+      fromKey,
+      toKey,
       clearedCounts,
+      dedupedCounts: clearedCounts,
+      keptCounts,
       upgradeCleared,
       markCleared,
       totalCleared,
+      totalDeduped: totalCleared,
+      totalKept,
+      rebasedProgCount,
       clearedProgKeys,
       clearedInfoKeys,
       notice,
@@ -1238,6 +1467,8 @@
     extractQuestMetaMap,
     extractSpotMetaMap,
     isStargazeAbsorbedByServer,
+    dedupCharInfoAgainstServer,
+    dedupProgAgainstServer,
     reconcileAuxiliaryLocalState,
     reconcileOnlineSnapshotReset,
     buildPendingSyncItems,

@@ -988,10 +988,15 @@ def _build_one(name):
     }
 
 
+def build_one_cached(name):
+    """带单角色切片缓存的 Lv45 规划构建入口（自动感知代码/配置变更，FE_NO_CACHE=1 时直跑 _build_one）。"""
+    return rng_cache.cached_char_build("plan45", name, _CACHE_CODE_FILES, lambda n=name: _build_one(n))
+
+
 def main():
     res = {}
     for name in R.OWNED:
-        entry = rng_cache.cached_char_build("plan45", name, _CACHE_CODE_FILES, lambda n=name: _build_one(n))
+        entry = build_one_cached(name)
         res[name] = entry
         print(name, "45最优", entry["total"], entry["net"], "按35走", entry["follow"]["total"], entry["follow"]["net"],
               "上级", entry["adv"], "转职", [(x["lv"], x["exam"]) for x in entry["steps"] if "exam" in x],

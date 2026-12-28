@@ -962,7 +962,13 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
     def test_trajectory_fast_verify_turn_timer_and_schema_cli(self):
         import subprocess
         from scripts.analyze_trajectory import analyze_trajectory, classify_task_log
-        from scripts.fast_verify import _partition_e2e_into_buckets, build_verify_plan, discover_e2e_methods
+        from scripts.fast_verify import (
+            _partition_e2e_into_buckets,
+            _select_auto_e2e_methods,
+            _sort_fast_jobs_lpt,
+            build_verify_plan,
+            discover_e2e_methods,
+        )
         from scripts.turn_timer import format_turn_markdown, summarize_turn
 
         # 1) 轨迹分类与聚合（使用临时样例日志目录）
@@ -979,7 +985,7 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
             self.assertEqual(rep["byCategory"]["gh_ci_wait"]["runs"], 1)
             self.assertEqual(classify_task_log("Ran 19 tests in 2.1s")["category"], "unittest_py")
 
-        # 2) fast_verify 分层计划与 7 个分域 E2E 均衡分桶
+        # 2) fast_verify 分层计划、按域精准裁切 E2E、LPT 排序与多桶均衡切分
         e2e_methods = discover_e2e_methods()
         self.assertGreaterEqual(len(e2e_methods), 7)
         self.assertIn("test_interactive_affinity_items_explore", e2e_methods)
@@ -989,6 +995,13 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual(len(buckets), 2)
         self.assertEqual(sorted(m for b in buckets for m in b), sorted(e2e_methods))
 
+        # 仅改 tab_sync / store.js 时自动只选离线/PWA 域 E2E，不跑全部 9 组
+        sliced_sync = _select_auto_e2e_methods(["web/js/core/tab_sync_logic.js"], e2e_methods, "web-only")
+        self.assertIn("test_offline_pwa_and_mobile_app_experience", sliced_sync)
+        self.assertLess(len(sliced_sync), len(e2e_methods))
+        sliced_codex = _select_auto_e2e_methods(["web/js/views/skills_view.js"], e2e_methods, "web-only")
+        self.assertEqual(sliced_codex, ["test_interactive_codex_classes_skills_chars"])
+
         plan_data = build_verify_plan("auto", dirty_files=["config/explore_config.json"])
         self.assertEqual(plan_data["e2eMethods"], [])
         self.assertEqual(plan_data["classification"]["category"], "data-only")
@@ -996,6 +1009,8 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         plan_fast = build_verify_plan("fast")
         self.assertEqual(plan_fast["e2eMethods"], [])
         self.assertGreaterEqual(len(plan_fast["fastJobs"]), 5)
+        lpt_fast = _sort_fast_jobs_lpt(plan_fast["fastJobs"])
+        self.assertEqual(lpt_fast[0]["id"], "tests.test_adv_timing")
 
         # 3) turn_timer 聚合与 Markdown 输出
         trec = summarize_turn(
