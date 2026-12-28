@@ -107,7 +107,7 @@
  },
  "权重": {
   "HP": 2,
-  "力": 1,
+  "力": 3,
   "魔": 5,
   "速": 5,
   "技": 5,
@@ -631,7 +631,7 @@
   },
   "到Lv45": {
    "from": 27,
-   "total": 314,
+   "total": 320,
    "pts": 80,
    "add": [
     9,
@@ -813,7 +813,7 @@
       "魔防",
       "幸"
      ],
-     "score": 27,
+     "score": 29,
      "roll": 4.47
     },
     {
@@ -840,7 +840,7 @@
       "防",
       "魔防"
      ],
-     "score": 19,
+     "score": 21,
      "roll": 47.37
     },
     {
@@ -874,20 +874,20 @@
       "魔防",
       "魅"
      ],
-     "score": 11,
+     "score": 13,
      "roll": 11.11
     }
    ],
    "adv": null,
    "exams": 0,
-   "net": 314.0,
+   "net": 320.0,
    "advOptions": [],
    "requiredAdv": [],
    "requiredAdvTrain": {},
    "follow": {
-    "total": 314,
+    "total": 320,
     "pts": 80,
-    "net": 314.0,
+    "net": 320.0,
     "exams": 0,
     "steps": [
      {
@@ -1058,7 +1058,7 @@
        "魔防",
        "幸"
       ],
-      "score": 27,
+      "score": 29,
       "roll": 4.47
      },
      {
@@ -1085,7 +1085,7 @@
        "防",
        "魔防"
       ],
-      "score": 19,
+      "score": 21,
       "roll": 47.37
      },
      {
@@ -1119,7 +1119,7 @@
        "魔防",
        "魅"
       ],
-      "score": 11,
+      "score": 13,
       "roll": 11.11
      }
     ],
@@ -1190,7 +1190,7 @@
      ]
     },
     "rolePlan": {
-     "intendedRole": "高双防高速前线续航奶 / 副法（力3→1、防/魔防3→4）",
+     "intendedRole": "高双防高速前线续航奶 / 副法（力维持3、防/魔防3→4）",
      "primaryPart1": [
       "主教",
       "先知"
@@ -1213,7 +1213,7 @@
       "大主教",
       "贤士"
      ],
-     "rationale": "本线乱数魔防+7.0/防+6.3/速+6.2 全面起飞、未来力-7.0，已弃力（3→1）强化双防（3→4）；白魔已 B、黑魔已 C+：0 训「主教」直接承接前线抗刀与远程圣疗/结界，1 段黑魔「先知」兼顾高魔补刀与速度咒缚；0 训「锻造师」亦可顺手兼修斧+黑魔。",
+     "rationale": "本线乱数魔防+7.0/防+6.3/速+6.2 全面起飞，保持力权重 3 不变并强化双防（防/魔防 3→4）；白魔已 B、黑魔已 C+：0 训「主教」直接承接前线抗刀与远程圣疗/结界，1 段黑魔「先知」兼顾高魔补刀与速度咒缚；0 训「锻造师」亦可顺手兼修斧+黑魔。",
      "statDiscussionNote": "「游侠」(3段剑) 与「狙击手」(4段箭) 虽多出技速成长，但完全丢掉白黑魔续航职能；仅在你明确打算转型物理/凹成长数值时再额外讨论。",
      "p2PrimaryOnly": false
     },
@@ -1230,7 +1230,7 @@
       "advCanPass0": true,
       "ownedBestCls": "诅咒师",
       "ownedBestPts": 6,
-      "ownedBestW": 24,
+      "ownedBestW": 26,
       "ownedBestGains": [
        "力",
        "魔",
@@ -1241,16 +1241,16 @@
       ],
       "bestAdvCls": "神鸵兵",
       "bestAdvPts": 7,
-      "bestAdvW": 28,
+      "bestAdvW": 30,
       "bestAdvDeltaW": 4,
       "bestPart1AdvCls": "锻造师",
       "bestPart1AdvPts": 7,
-      "bestPart1AdvW": 28,
+      "bestPart1AdvW": 30,
       "bestPart1AdvDeltaW": 4,
       "groups": [
        {
         "pts": 7,
-        "w": 28,
+        "w": 30,
         "stats": [
          "力",
          "魔",
@@ -1268,7 +1268,7 @@
        },
        {
         "pts": 6,
-        "w": 24,
+        "w": 26,
         "stats": [
          "力",
          "魔",
@@ -1286,7 +1286,7 @@
        },
        {
         "pts": 6,
-        "w": 23,
+        "w": 25,
         "stats": [
          "力",
          "速",
@@ -1305,7 +1305,7 @@
        },
        {
         "pts": 6,
-        "w": 21,
+        "w": 23,
         "stats": [
          "HP",
          "力",
@@ -1320,7 +1320,7 @@
        },
        {
         "pts": 6,
-        "w": 20,
+        "w": 22,
         "stats": [
          "力",
          "速",
@@ -1335,7 +1335,7 @@
        },
        {
         "pts": 5,
-        "w": 19,
+        "w": 21,
         "stats": [
          "力",
          "速",
@@ -1358,7 +1358,7 @@
       "advCanPass0": true,
       "ownedBestCls": "诅咒师",
       "ownedBestPts": 4,
-      "ownedBestW": 11,
+      "ownedBestW": 13,
       "ownedBestGains": [
        "力",
        "速",
@@ -1367,16 +1367,16 @@
       ],
       "bestAdvCls": "狙击手",
       "bestAdvPts": 5,
-      "bestAdvW": 16,
+      "bestAdvW": 18,
       "bestAdvDeltaW": 5,
       "bestPart1AdvCls": "狙击手",
       "bestPart1AdvPts": 5,
-      "bestPart1AdvW": 16,
+      "bestPart1AdvW": 18,
       "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 5,
-        "w": 16,
+        "w": 18,
         "stats": [
          "力",
          "速",
@@ -1393,7 +1393,7 @@
        },
        {
         "pts": 4,
-        "w": 11,
+        "w": 13,
         "stats": [
          "力",
          "速",
@@ -1603,7 +1603,7 @@
        },
        {
         "pts": 5,
-        "w": 13,
+        "w": 15,
         "stats": [
          "HP",
          "力",
@@ -2128,7 +2128,7 @@
       "advCanPass0": true,
       "ownedBestCls": "诅咒师",
       "ownedBestPts": 6,
-      "ownedBestW": 24,
+      "ownedBestW": 26,
       "ownedBestGains": [
        "力",
        "魔",
@@ -2139,16 +2139,16 @@
       ],
       "bestAdvCls": "神鸵兵",
       "bestAdvPts": 7,
-      "bestAdvW": 28,
+      "bestAdvW": 30,
       "bestAdvDeltaW": 4,
       "bestPart1AdvCls": "锻造师",
       "bestPart1AdvPts": 7,
-      "bestPart1AdvW": 28,
+      "bestPart1AdvW": 30,
       "bestPart1AdvDeltaW": 4,
       "groups": [
        {
         "pts": 7,
-        "w": 28,
+        "w": 30,
         "stats": [
          "力",
          "魔",
@@ -2166,7 +2166,7 @@
        },
        {
         "pts": 6,
-        "w": 24,
+        "w": 26,
         "stats": [
          "力",
          "魔",
@@ -2184,7 +2184,7 @@
        },
        {
         "pts": 6,
-        "w": 23,
+        "w": 25,
         "stats": [
          "力",
          "速",
@@ -2203,7 +2203,7 @@
        },
        {
         "pts": 6,
-        "w": 21,
+        "w": 23,
         "stats": [
          "HP",
          "力",
@@ -2218,7 +2218,7 @@
        },
        {
         "pts": 6,
-        "w": 20,
+        "w": 22,
         "stats": [
          "力",
          "速",
@@ -2233,7 +2233,7 @@
        },
        {
         "pts": 5,
-        "w": 19,
+        "w": 21,
         "stats": [
          "力",
          "速",
@@ -2335,7 +2335,7 @@
       "advCanPass0": true,
       "ownedBestCls": "牧师",
       "ownedBestPts": 5,
-      "ownedBestW": 19,
+      "ownedBestW": 21,
       "ownedBestGains": [
        "力",
        "魔",
@@ -2345,16 +2345,16 @@
       ],
       "bestAdvCls": "侍道",
       "bestAdvPts": 5,
-      "bestAdvW": 19,
+      "bestAdvW": 21,
       "bestAdvDeltaW": 0,
       "bestPart1AdvCls": "侍道",
       "bestPart1AdvPts": 5,
-      "bestPart1AdvW": 19,
+      "bestPart1AdvW": 21,
       "bestPart1AdvDeltaW": 0,
       "groups": [
        {
         "pts": 5,
-        "w": 19,
+        "w": 21,
         "stats": [
          "力",
          "魔",
@@ -2373,7 +2373,7 @@
        },
        {
         "pts": 4,
-        "w": 14,
+        "w": 16,
         "stats": [
          "力",
          "魔",
@@ -2398,22 +2398,8 @@
         ]
        },
        {
-        "pts": 2,
-        "w": 10,
-        "stats": [
-         "魔",
-         "技"
-        ],
-        "classes": [
-         "诅咒师",
-         "先知",
-         "主教",
-         "游唱诗人"
-        ]
-       },
-       {
         "pts": 3,
-        "w": 9,
+        "w": 11,
         "stats": [
          "力",
          "防",
@@ -2426,7 +2412,7 @@
        },
        {
         "pts": 3,
-        "w": 8,
+        "w": 10,
         "stats": [
          "HP",
          "力",
@@ -2434,6 +2420,20 @@
         ],
         "classes": [
          "巨型重甲兵"
+        ]
+       },
+       {
+        "pts": 2,
+        "w": 10,
+        "stats": [
+         "魔",
+         "技"
+        ],
+        "classes": [
+         "诅咒师",
+         "先知",
+         "主教",
+         "游唱诗人"
         ]
        }
       ]
@@ -2640,7 +2640,7 @@
       "advCanPass0": true,
       "ownedBestCls": "诅咒师",
       "ownedBestPts": 4,
-      "ownedBestW": 11,
+      "ownedBestW": 13,
       "ownedBestGains": [
        "力",
        "速",
@@ -2649,16 +2649,16 @@
       ],
       "bestAdvCls": "狙击手",
       "bestAdvPts": 5,
-      "bestAdvW": 16,
+      "bestAdvW": 18,
       "bestAdvDeltaW": 5,
       "bestPart1AdvCls": "狙击手",
       "bestPart1AdvPts": 5,
-      "bestPart1AdvW": 16,
+      "bestPart1AdvW": 18,
       "bestPart1AdvDeltaW": 5,
       "groups": [
        {
         "pts": 5,
-        "w": 16,
+        "w": 18,
         "stats": [
          "力",
          "速",
@@ -2675,7 +2675,7 @@
        },
        {
         "pts": 4,
-        "w": 11,
+        "w": 13,
         "stats": [
          "力",
          "速",
@@ -2710,8 +2710,8 @@
       "endLv": 46,
       "seeds": 14,
       "pts": 60,
-      "total": 233,
-      "wStat": 230,
+      "total": 239,
+      "wStat": 236,
       "tg": 3,
       "g": [
        6,
@@ -2732,8 +2732,8 @@
       "skipLv": 32,
       "skipRoll": 55.66,
       "pts": 58,
-      "total": 225,
-      "wStat": 222,
+      "total": 231,
+      "wStat": 228,
       "tg": 3,
       "g": [
        6,
@@ -2864,7 +2864,7 @@
        3,
        3
       ],
-      "baseStatsDiffW": 46,
+      "baseStatsDiffW": 44,
       "floorGains": [],
       "innate": [
        "白魔术的探究",
@@ -2890,11 +2890,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 225,
+       "total": 231,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 241.5,
+       "timingScore": 247.5,
        "strictWins": [
         {
          "step": 8,
@@ -3108,11 +3108,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 225,
+       "total": 231,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 241.5,
+       "timingScore": 247.5,
        "strictWins": [
         {
          "step": 8,
@@ -3326,11 +3326,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 225,
+       "total": 231,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 241.5,
+       "timingScore": 247.5,
        "strictWins": [
         {
          "step": 8,
@@ -3585,7 +3585,7 @@
        0,
        -1
       ],
-      "baseStatsDiffW": 61,
+      "baseStatsDiffW": 59,
       "floorGains": [],
       "innate": [
        "黑魔术的探究",
@@ -3639,11 +3639,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 228,
+       "total": 234,
        "advUsedLevels": 8,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 244.5,
+       "timingScore": 250.5,
        "strictWins": [
         {
          "step": 12,
@@ -3873,11 +3873,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 228,
+       "total": 234,
        "advUsedLevels": 8,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 244.5,
+       "timingScore": 250.5,
        "strictWins": [
         {
          "step": 12,
@@ -4107,11 +4107,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 58,
-       "total": 229,
+       "total": 235,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 238.0,
+       "timingScore": 244.0,
        "strictWins": [
         {
          "step": 12,
@@ -4510,11 +4510,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 225,
+       "total": 231,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 241.5,
+       "timingScore": 247.5,
        "strictWins": [
         {
          "step": 9,
@@ -4728,11 +4728,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 225,
+       "total": 231,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 241.5,
+       "timingScore": 247.5,
        "strictWins": [
         {
          "step": 9,
@@ -4946,11 +4946,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 58,
-       "total": 226,
+       "total": 232,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 235.0,
+       "timingScore": 241.0,
        "strictWins": [
         {
          "step": 9,
@@ -5309,7 +5309,7 @@
        1,
        -1
       ],
-      "baseStatsDiffW": 53,
+      "baseStatsDiffW": 51,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -5371,11 +5371,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 60,
-       "total": 241,
+       "total": 247,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 257.5,
+       "timingScore": 263.5,
        "strictWins": [
         {
          "step": 4,
@@ -5613,11 +5613,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 60,
-       "total": 241,
+       "total": 247,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 257.5,
+       "timingScore": 263.5,
        "strictWins": [
         {
          "step": 4,
@@ -5855,11 +5855,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 60,
-       "total": 241,
+       "total": 247,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 257.5,
+       "timingScore": 263.5,
        "strictWins": [
         {
          "step": 4,
@@ -6135,7 +6135,7 @@
        0,
        0
       ],
-      "baseStatsDiffW": 41,
+      "baseStatsDiffW": 39,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -6196,11 +6196,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 59,
-       "total": 236,
+       "total": 242,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 252.5,
+       "timingScore": 258.5,
        "strictWins": [
         {
          "step": 10,
@@ -6430,11 +6430,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 59,
-       "total": 236,
+       "total": 242,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 252.5,
+       "timingScore": 258.5,
        "strictWins": [
         {
          "step": 10,
@@ -6664,11 +6664,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 60,
-       "total": 237,
+       "total": 243,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 246.0,
+       "timingScore": 252.0,
        "strictWins": [
         {
          "step": 10,
@@ -7043,7 +7043,7 @@
        0,
        0
       ],
-      "baseStatsDiffW": 45,
+      "baseStatsDiffW": 43,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -7090,11 +7090,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 58,
-       "total": 232,
+       "total": 238,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 248.5,
+       "timingScore": 254.5,
        "strictWins": [
         {
          "step": 4,
@@ -7324,11 +7324,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 58,
-       "total": 232,
+       "total": 238,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 248.5,
+       "timingScore": 254.5,
        "strictWins": [
         {
          "step": 4,
@@ -7558,11 +7558,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 59,
-       "total": 232,
+       "total": 238,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 241.0,
+       "timingScore": 247.0,
        "strictWins": [
         {
          "step": 10,
@@ -7930,7 +7930,7 @@
        0,
        0
       ],
-      "baseStatsDiffW": 30,
+      "baseStatsDiffW": 28,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -7971,11 +7971,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 58,
-       "total": 231,
+       "total": 237,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 247.5,
+       "timingScore": 253.5,
        "strictWins": [
         {
          "step": 10,
@@ -8197,11 +8197,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 58,
-       "total": 231,
+       "total": 237,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 247.5,
+       "timingScore": 253.5,
        "strictWins": [
         {
          "step": 10,
@@ -8423,11 +8423,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 59,
-       "total": 232,
+       "total": 238,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 241.0,
+       "timingScore": 247.0,
        "strictWins": [
         {
          "step": 10,
@@ -8795,7 +8795,7 @@
        0,
        0
       ],
-      "baseStatsDiffW": 6,
+      "baseStatsDiffW": 12,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -8808,7 +8808,7 @@
        {
         "step": 3,
         "lv": 34,
-        "deltaW": 1,
+        "deltaW": 3,
         "deltaPts": 1,
         "diffText": "力+1"
        }
@@ -8822,11 +8822,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 56,
-       "total": 221,
+       "total": 227,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 237.5,
+       "timingScore": 243.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -9031,11 +9031,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 56,
-       "total": 221,
+       "total": 227,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 237.5,
+       "timingScore": 243.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -9240,11 +9240,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 222,
+       "total": 228,
        "advUsedLevels": 4,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 231.0,
+       "timingScore": 237.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -9595,7 +9595,7 @@
        0,
        0
       ],
-      "baseStatsDiffW": 9,
+      "baseStatsDiffW": 13,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -9607,7 +9607,7 @@
        {
         "step": 3,
         "lv": 34,
-        "deltaW": 1,
+        "deltaW": 3,
         "deltaPts": 1,
         "diffText": "力+1"
        }
@@ -9621,11 +9621,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 56,
-       "total": 221,
+       "total": 227,
        "advUsedLevels": 6,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 237.5,
+       "timingScore": 243.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -9830,11 +9830,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 56,
-       "total": 221,
+       "total": 227,
        "advUsedLevels": 6,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 237.5,
+       "timingScore": 243.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -10039,11 +10039,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 222,
+       "total": 228,
        "advUsedLevels": 3,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 231.0,
+       "timingScore": 237.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -10411,11 +10411,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 56,
-       "total": 221,
+       "total": 227,
        "advUsedLevels": 6,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 237.5,
+       "timingScore": 243.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -10620,11 +10620,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 56,
-       "total": 221,
+       "total": 227,
        "advUsedLevels": 6,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 237.5,
+       "timingScore": 243.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -10829,11 +10829,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 222,
+       "total": 228,
        "advUsedLevels": 4,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 231.0,
+       "timingScore": 237.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -11185,7 +11185,7 @@
        0,
        3
       ],
-      "baseStatsDiffW": 7,
+      "baseStatsDiffW": 5,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -11203,11 +11203,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 56,
-       "total": 221,
+       "total": 227,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 237.5,
+       "timingScore": 243.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -11412,11 +11412,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 56,
-       "total": 221,
+       "total": 227,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 237.5,
+       "timingScore": 243.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -11621,11 +11621,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 222,
+       "total": 228,
        "advUsedLevels": 4,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 231.0,
+       "timingScore": 237.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -11975,7 +11975,7 @@
        0,
        3
       ],
-      "baseStatsDiffW": 19,
+      "baseStatsDiffW": 17,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -12002,11 +12002,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 225,
+       "total": 231,
        "advUsedLevels": 9,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 241.5,
+       "timingScore": 247.5,
        "strictWins": [
         {
          "step": 9,
@@ -12220,11 +12220,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 225,
+       "total": 231,
        "advUsedLevels": 9,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 241.5,
+       "timingScore": 247.5,
        "strictWins": [
         {
          "step": 9,
@@ -12438,11 +12438,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 58,
-       "total": 226,
+       "total": 232,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 235.0,
+       "timingScore": 241.0,
        "strictWins": [
         {
          "step": 9,
@@ -12801,7 +12801,7 @@
        0,
        5
       ],
-      "baseStatsDiffW": 72,
+      "baseStatsDiffW": 70,
       "floorGains": [],
       "innate": [
        "战技装备+2",
@@ -12848,11 +12848,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 60,
-       "total": 241,
+       "total": 247,
        "advUsedLevels": 6,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 257.5,
+       "timingScore": 263.5,
        "strictWins": [
         {
          "step": 4,
@@ -13082,11 +13082,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 60,
-       "total": 241,
+       "total": 247,
        "advUsedLevels": 6,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 257.5,
+       "timingScore": 263.5,
        "strictWins": [
         {
          "step": 4,
@@ -13316,11 +13316,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 60,
-       "total": 241,
+       "total": 247,
        "advUsedLevels": 6,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 257.5,
+       "timingScore": 263.5,
        "strictWins": [
         {
          "step": 4,
@@ -13587,7 +13587,7 @@
        0,
        3
       ],
-      "baseStatsDiffW": 32,
+      "baseStatsDiffW": 34,
       "floorGains": [],
       "innate": [
        "战象装甲",
@@ -13642,11 +13642,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 58,
-       "total": 231,
+       "total": 237,
        "advUsedLevels": 6,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 247.5,
+       "timingScore": 253.5,
        "strictWins": [
         {
          "step": 13,
@@ -13868,11 +13868,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 58,
-       "total": 231,
+       "total": 237,
        "advUsedLevels": 6,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 247.5,
+       "timingScore": 253.5,
        "strictWins": [
         {
          "step": 13,
@@ -14094,11 +14094,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 59,
-       "total": 232,
+       "total": 238,
        "advUsedLevels": 4,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 241.0,
+       "timingScore": 247.0,
        "strictWins": [
         {
          "step": 13,
@@ -14469,7 +14469,7 @@
        0,
        0
       ],
-      "baseStatsDiffW": 25,
+      "baseStatsDiffW": 23,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -14503,11 +14503,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 58,
-       "total": 230,
+       "total": 236,
        "advUsedLevels": 8,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 246.5,
+       "timingScore": 252.5,
        "strictWins": [
         {
          "step": 9,
@@ -14729,11 +14729,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 58,
-       "total": 230,
+       "total": 236,
        "advUsedLevels": 8,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 246.5,
+       "timingScore": 252.5,
        "strictWins": [
         {
          "step": 9,
@@ -14955,11 +14955,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 59,
-       "total": 231,
+       "total": 237,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 240.0,
+       "timingScore": 246.0,
        "strictWins": [
         {
          "step": 9,
@@ -15329,7 +15329,7 @@
        0,
        0
       ],
-      "baseStatsDiffW": 16,
+      "baseStatsDiffW": 18,
       "floorGains": [],
       "innate": [
        "乘降术",
@@ -15342,7 +15342,7 @@
        {
         "step": 3,
         "lv": 34,
-        "deltaW": 1,
+        "deltaW": 3,
         "deltaPts": 1,
         "diffText": "力+1"
        }
@@ -15356,11 +15356,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 56,
-       "total": 221,
+       "total": 227,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 237.5,
+       "timingScore": 243.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -15565,11 +15565,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 56,
-       "total": 221,
+       "total": 227,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 237.5,
+       "timingScore": 243.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -15774,11 +15774,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 222,
+       "total": 228,
        "advUsedLevels": 4,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 231.0,
+       "timingScore": 237.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -16148,11 +16148,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 56,
-       "total": 221,
+       "total": 227,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 237.5,
+       "timingScore": 243.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -16357,11 +16357,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 56,
-       "total": 221,
+       "total": 227,
        "advUsedLevels": 7,
        "earlyLevelsToToLv": 11,
        "timingBonus": 16.5,
-       "timingScore": 237.5,
+       "timingScore": 243.5,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -16566,11 +16566,11 @@
        "isLowRoll": false,
        "endLv": 45,
        "pts": 57,
-       "total": 222,
+       "total": 228,
        "advUsedLevels": 5,
        "earlyLevelsToToLv": 6,
        "timingBonus": 9.0,
-       "timingScore": 231.0,
+       "timingScore": 237.0,
        "strictWins": [],
        "diffVsSkip": {
         "g": [
@@ -16893,7 +16893,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 61,
-      "total": 250,
+      "total": 256,
       "strictWins": [
        {
         "step": 4,
@@ -17243,7 +17243,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 61,
-      "total": 249,
+      "total": 255,
       "strictWins": [
        {
         "step": 4,
@@ -17585,7 +17585,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 60,
-      "total": 246,
+      "total": 252,
       "strictWins": [
        {
         "step": 4,
@@ -17935,7 +17935,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 60,
-      "total": 245,
+      "total": 251,
       "strictWins": [
        {
         "step": 10,
@@ -18277,7 +18277,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 60,
-      "total": 245,
+      "total": 251,
       "strictWins": [
        {
         "step": 10,
@@ -18619,7 +18619,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 60,
-      "total": 244,
+      "total": 250,
       "strictWins": [
        {
         "step": 10,
@@ -18955,7 +18955,7 @@
       "includesRolePrimary": false,
       "endLv": 45,
       "pts": 62,
-      "total": 253,
+      "total": 259,
       "strictWins": [
        {
         "step": 4,
@@ -19305,7 +19305,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 61,
-      "total": 250,
+      "total": 256,
       "strictWins": [
        {
         "step": 4,
@@ -19655,7 +19655,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 61,
-      "total": 249,
+      "total": 255,
       "strictWins": [
        {
         "step": 4,
@@ -19997,7 +19997,7 @@
       "includesRolePrimary": false,
       "endLv": 45,
       "pts": 61,
-      "total": 249,
+      "total": 255,
       "strictWins": [
        {
         "step": 4,
@@ -20339,7 +20339,7 @@
       "includesRolePrimary": false,
       "endLv": 45,
       "pts": 61,
-      "total": 249,
+      "total": 255,
       "strictWins": [
        {
         "step": 4,
@@ -20681,7 +20681,7 @@
       "includesRolePrimary": false,
       "endLv": 45,
       "pts": 61,
-      "total": 249,
+      "total": 255,
       "strictWins": [
        {
         "step": 4,
@@ -21025,7 +21025,7 @@
       "includesRolePrimary": true,
       "endLv": 45,
       "pts": 62,
-      "total": 255,
+      "total": 261,
       "strictWins": [
        {
         "step": 4,
@@ -21361,6 +21361,348 @@
       }
      },
      {
+      "first": "舞者",
+      "firstStep": 3,
+      "firstLv": 34,
+      "firstRoll": 48.23,
+      "firstPct": 50,
+      "second": "战象兵",
+      "secondStep": 8,
+      "secondLv": 38,
+      "secondRoll": 55.54,
+      "secondPct": 100,
+      "isPart1Dietrich": false,
+      "includesRolePrimary": false,
+      "endLv": 45,
+      "pts": 63,
+      "total": 260,
+      "strictWins": [
+       {
+        "step": 4,
+        "lv": 34,
+        "cls": "舞者",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 10,
+        "lv": 39,
+        "cls": "舞者",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "速+1"
+       },
+       {
+        "step": 13,
+        "lv": 42,
+        "cls": "舞者",
+        "deltaW": 10,
+        "deltaPts": 2,
+        "diffText": "速+1 技+1"
+       },
+       {
+        "step": 14,
+        "lv": 43,
+        "cls": "战象兵",
+        "deltaW": 5,
+        "deltaPts": 1,
+        "diffText": "技+1"
+       },
+       {
+        "step": 15,
+        "lv": 44,
+        "cls": "战象兵",
+        "deltaW": 5,
+        "deltaPts": 2,
+        "diffText": "HP+1 力+1"
+       }
+      ],
+      "diffVsOneSkip": {
+       "g": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        -1,
+        1,
+        1,
+        -2
+       ],
+       "statDiffText": "力+1 速+1 技+1 防-1 魔防+1 幸+1 魅-2",
+       "pts": 2,
+       "w": 15,
+       "levelDiff": -1,
+       "endA": 45,
+       "endB": 46,
+       "seeds": 15,
+       "extraSeeds": [
+        {
+         "step": 1,
+         "roll": 55.66,
+         "nonLevelLabel": "1跳不转上级",
+         "nonLevelLv": 32,
+         "nonLevelAction": "跳过",
+         "levelLabel": "舞者+战象兵",
+         "levelLv": 32,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "魔防",
+          "幸"
+         ],
+         "levelPts": 2,
+         "levelW": 8,
+         "bestOwned": {
+          "pts": 2,
+          "w": 8,
+          "stats": [
+           "魔防",
+           "幸"
+          ],
+          "classes": [
+           "诅咒师",
+           "牧师",
+           "重装步兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 3,
+          "w": 13,
+          "stats": [
+           "技",
+           "魔防",
+           "幸"
+          ],
+          "classes": [
+           "侍道",
+           "狙击手",
+           "森林骑士",
+           "先知",
+           "游侠",
+           "舞者",
+           "战象兵"
+          ]
+         },
+         "line": "第 1 颗乱数（1跳不转上级 Lv32 跳过，判定 55.66%）：舞者+战象兵 Lv32 用 诅咒师 升级涨 魔防 幸（2点/8分）；已有最佳 诅咒师/牧师/重装步兵/平民（2点/8分）"
+        },
+        {
+         "step": 3,
+         "roll": 48.23,
+         "nonLevelLabel": "舞者+战象兵",
+         "nonLevelLv": 34,
+         "nonLevelAction": "考 舞者",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 33,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 12,
+         "bestOwned": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "牧师",
+           "重装步兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 17,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 3 颗乱数（舞者+战象兵 Lv34 考 舞者，判定 48.23%）：1跳不转上级 Lv33 用 诅咒师 升级涨 HP 速 防 魅（4点/12分）；已有最佳 诅咒师/牧师/重装步兵/平民（4点/12分）"
+        },
+        {
+         "step": 8,
+         "roll": 55.54,
+         "nonLevelLabel": "舞者+战象兵",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "1跳不转上级",
+         "levelLv": 38,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "速",
+          "技",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 3,
+          "w": 11,
+          "stats": [
+           "速",
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "牧师",
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 15,
+          "stats": [
+           "速",
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 8 颗乱数（舞者+战象兵 Lv38 考 战象兵，判定 55.54%）：1跳不转上级 Lv38 用 诅咒师 升级涨 速 技 魅（3点/11分）；已有最佳 诅咒师/牧师/重装步兵（3点/11分）"
+        }
+       ]
+      },
+      "diffVsNoExam": {
+       "g": [
+        0,
+        1,
+        0,
+        1,
+        1,
+        -1,
+        0,
+        0,
+        -2
+       ],
+       "statDiffText": "力+1 速+1 技+1 防-1 魅-2",
+       "pts": 0,
+       "w": 7,
+       "levelDiff": -2,
+       "endA": 45,
+       "endB": 47,
+       "seeds": 15,
+       "extraSeeds": [
+        {
+         "step": 3,
+         "roll": 48.23,
+         "nonLevelLabel": "舞者+战象兵",
+         "nonLevelLv": 34,
+         "nonLevelAction": "考 舞者",
+         "levelLabel": "0考不转上级",
+         "levelLv": 34,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "HP",
+          "速",
+          "防",
+          "魅"
+         ],
+         "levelPts": 4,
+         "levelW": 12,
+         "bestOwned": {
+          "pts": 4,
+          "w": 12,
+          "stats": [
+           "HP",
+           "速",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "牧师",
+           "重装步兵",
+           "平民"
+          ]
+         },
+         "bestAll": {
+          "pts": 5,
+          "w": 17,
+          "stats": [
+           "HP",
+           "速",
+           "技",
+           "防",
+           "魅"
+          ],
+          "classes": [
+           "狙击手",
+           "战象兵"
+          ]
+         },
+         "line": "第 3 颗乱数（舞者+战象兵 Lv34 考 舞者，判定 48.23%）：0考不转上级 Lv34 用 诅咒师 升级涨 HP 速 防 魅（4点/12分）；已有最佳 诅咒师/牧师/重装步兵/平民（4点/12分）"
+        },
+        {
+         "step": 8,
+         "roll": 55.54,
+         "nonLevelLabel": "舞者+战象兵",
+         "nonLevelLv": 38,
+         "nonLevelAction": "考 战象兵",
+         "levelLabel": "0考不转上级",
+         "levelLv": 39,
+         "levelClass": "诅咒师",
+         "levelStats": [
+          "速",
+          "技",
+          "魅"
+         ],
+         "levelPts": 3,
+         "levelW": 11,
+         "bestOwned": {
+          "pts": 3,
+          "w": 11,
+          "stats": [
+           "速",
+           "技",
+           "魅"
+          ],
+          "classes": [
+           "诅咒师",
+           "牧师",
+           "重装步兵"
+          ]
+         },
+         "bestAll": {
+          "pts": 4,
+          "w": 15,
+          "stats": [
+           "速",
+           "技",
+           "魔防",
+           "魅"
+          ],
+          "classes": [
+           "主教"
+          ]
+         },
+         "line": "第 8 颗乱数（舞者+战象兵 Lv38 考 战象兵，判定 55.54%）：0考不转上级 Lv39 用 诅咒师 升级涨 速 技 魅（3点/11分）；已有最佳 诅咒师/牧师/重装步兵（3点/11分）"
+        }
+       ]
+      }
+     },
+     {
       "first": "游侠",
       "firstStep": 3,
       "firstLv": 34,
@@ -21375,7 +21717,7 @@
       "includesRolePrimary": false,
       "endLv": 45,
       "pts": 62,
-      "total": 254,
+      "total": 260,
       "strictWins": [
        {
         "step": 4,
@@ -21717,7 +22059,7 @@
       "includesRolePrimary": false,
       "endLv": 45,
       "pts": 62,
-      "total": 254,
+      "total": 260,
       "strictWins": [
        {
         "step": 4,
@@ -22045,348 +22387,6 @@
       }
      },
      {
-      "first": "舞者",
-      "firstStep": 3,
-      "firstLv": 34,
-      "firstRoll": 48.23,
-      "firstPct": 50,
-      "second": "战象兵",
-      "secondStep": 8,
-      "secondLv": 38,
-      "secondRoll": 55.54,
-      "secondPct": 100,
-      "isPart1Dietrich": false,
-      "includesRolePrimary": false,
-      "endLv": 45,
-      "pts": 62,
-      "total": 254,
-      "strictWins": [
-       {
-        "step": 4,
-        "lv": 34,
-        "cls": "舞者",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 10,
-        "lv": 39,
-        "cls": "舞者",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       },
-       {
-        "step": 13,
-        "lv": 42,
-        "cls": "舞者",
-        "deltaW": 10,
-        "deltaPts": 2,
-        "diffText": "速+1 技+1"
-       },
-       {
-        "step": 14,
-        "lv": 43,
-        "cls": "战象兵",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "技+1"
-       },
-       {
-        "step": 15,
-        "lv": 44,
-        "cls": "舞者",
-        "deltaW": 5,
-        "deltaPts": 1,
-        "diffText": "速+1"
-       }
-      ],
-      "diffVsOneSkip": {
-       "g": [
-        -1,
-        0,
-        0,
-        2,
-        1,
-        -1,
-        1,
-        1,
-        -2
-       ],
-       "statDiffText": "HP-1 速+2 技+1 防-1 魔防+1 幸+1 魅-2",
-       "pts": 1,
-       "w": 15,
-       "levelDiff": -1,
-       "endA": 45,
-       "endB": 46,
-       "seeds": 15,
-       "extraSeeds": [
-        {
-         "step": 1,
-         "roll": 55.66,
-         "nonLevelLabel": "1跳不转上级",
-         "nonLevelLv": 32,
-         "nonLevelAction": "跳过",
-         "levelLabel": "舞者+战象兵",
-         "levelLv": 32,
-         "levelClass": "诅咒师",
-         "levelStats": [
-          "魔防",
-          "幸"
-         ],
-         "levelPts": 2,
-         "levelW": 8,
-         "bestOwned": {
-          "pts": 2,
-          "w": 8,
-          "stats": [
-           "魔防",
-           "幸"
-          ],
-          "classes": [
-           "诅咒师",
-           "牧师",
-           "重装步兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 3,
-          "w": 13,
-          "stats": [
-           "技",
-           "魔防",
-           "幸"
-          ],
-          "classes": [
-           "侍道",
-           "狙击手",
-           "森林骑士",
-           "先知",
-           "游侠",
-           "舞者",
-           "战象兵"
-          ]
-         },
-         "line": "第 1 颗乱数（1跳不转上级 Lv32 跳过，判定 55.66%）：舞者+战象兵 Lv32 用 诅咒师 升级涨 魔防 幸（2点/8分）；已有最佳 诅咒师/牧师/重装步兵/平民（2点/8分）"
-        },
-        {
-         "step": 3,
-         "roll": 48.23,
-         "nonLevelLabel": "舞者+战象兵",
-         "nonLevelLv": 34,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 33,
-         "levelClass": "诅咒师",
-         "levelStats": [
-          "HP",
-          "速",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 12,
-         "bestOwned": {
-          "pts": 4,
-          "w": 12,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "诅咒师",
-           "牧师",
-           "重装步兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 5,
-          "w": 17,
-          "stats": [
-           "HP",
-           "速",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "狙击手",
-           "战象兵"
-          ]
-         },
-         "line": "第 3 颗乱数（舞者+战象兵 Lv34 考 舞者，判定 48.23%）：1跳不转上级 Lv33 用 诅咒师 升级涨 HP 速 防 魅（4点/12分）；已有最佳 诅咒师/牧师/重装步兵/平民（4点/12分）"
-        },
-        {
-         "step": 8,
-         "roll": 55.54,
-         "nonLevelLabel": "舞者+战象兵",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 战象兵",
-         "levelLabel": "1跳不转上级",
-         "levelLv": 38,
-         "levelClass": "诅咒师",
-         "levelStats": [
-          "速",
-          "技",
-          "魅"
-         ],
-         "levelPts": 3,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 3,
-          "w": 11,
-          "stats": [
-           "速",
-           "技",
-           "魅"
-          ],
-          "classes": [
-           "诅咒师",
-           "牧师",
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 15,
-          "stats": [
-           "速",
-           "技",
-           "魔防",
-           "魅"
-          ],
-          "classes": [
-           "主教"
-          ]
-         },
-         "line": "第 8 颗乱数（舞者+战象兵 Lv38 考 战象兵，判定 55.54%）：1跳不转上级 Lv38 用 诅咒师 升级涨 速 技 魅（3点/11分）；已有最佳 诅咒师/牧师/重装步兵（3点/11分）"
-        }
-       ]
-      },
-      "diffVsNoExam": {
-       "g": [
-        -1,
-        0,
-        0,
-        2,
-        1,
-        -1,
-        0,
-        0,
-        -2
-       ],
-       "statDiffText": "HP-1 速+2 技+1 防-1 魅-2",
-       "pts": -1,
-       "w": 7,
-       "levelDiff": -2,
-       "endA": 45,
-       "endB": 47,
-       "seeds": 15,
-       "extraSeeds": [
-        {
-         "step": 3,
-         "roll": 48.23,
-         "nonLevelLabel": "舞者+战象兵",
-         "nonLevelLv": 34,
-         "nonLevelAction": "考 舞者",
-         "levelLabel": "0考不转上级",
-         "levelLv": 34,
-         "levelClass": "诅咒师",
-         "levelStats": [
-          "HP",
-          "速",
-          "防",
-          "魅"
-         ],
-         "levelPts": 4,
-         "levelW": 12,
-         "bestOwned": {
-          "pts": 4,
-          "w": 12,
-          "stats": [
-           "HP",
-           "速",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "诅咒师",
-           "牧师",
-           "重装步兵",
-           "平民"
-          ]
-         },
-         "bestAll": {
-          "pts": 5,
-          "w": 17,
-          "stats": [
-           "HP",
-           "速",
-           "技",
-           "防",
-           "魅"
-          ],
-          "classes": [
-           "狙击手",
-           "战象兵"
-          ]
-         },
-         "line": "第 3 颗乱数（舞者+战象兵 Lv34 考 舞者，判定 48.23%）：0考不转上级 Lv34 用 诅咒师 升级涨 HP 速 防 魅（4点/12分）；已有最佳 诅咒师/牧师/重装步兵/平民（4点/12分）"
-        },
-        {
-         "step": 8,
-         "roll": 55.54,
-         "nonLevelLabel": "舞者+战象兵",
-         "nonLevelLv": 38,
-         "nonLevelAction": "考 战象兵",
-         "levelLabel": "0考不转上级",
-         "levelLv": 39,
-         "levelClass": "诅咒师",
-         "levelStats": [
-          "速",
-          "技",
-          "魅"
-         ],
-         "levelPts": 3,
-         "levelW": 11,
-         "bestOwned": {
-          "pts": 3,
-          "w": 11,
-          "stats": [
-           "速",
-           "技",
-           "魅"
-          ],
-          "classes": [
-           "诅咒师",
-           "牧师",
-           "重装步兵"
-          ]
-         },
-         "bestAll": {
-          "pts": 4,
-          "w": 15,
-          "stats": [
-           "速",
-           "技",
-           "魔防",
-           "魅"
-          ],
-          "classes": [
-           "主教"
-          ]
-         },
-         "line": "第 8 颗乱数（舞者+战象兵 Lv38 考 战象兵，判定 55.54%）：0考不转上级 Lv39 用 诅咒师 升级涨 速 技 魅（3点/11分）；已有最佳 诅咒师/牧师/重装步兵（3点/11分）"
-        }
-       ]
-      }
-     },
-     {
       "first": "游侠",
       "firstStep": 3,
       "firstLv": 34,
@@ -22401,7 +22401,7 @@
       "includesRolePrimary": false,
       "endLv": 45,
       "pts": 62,
-      "total": 253,
+      "total": 259,
       "strictWins": [
        {
         "step": 4,
@@ -22751,7 +22751,7 @@
       "includesRolePrimary": false,
       "endLv": 45,
       "pts": 62,
-      "total": 253,
+      "total": 259,
       "strictWins": [
        {
         "step": 4,
@@ -23427,6 +23427,167 @@
     "why": "现在技能不够（箭术 D→C（2 段）），P1 按规则不练技能，不练成功率 32%"
    },
    {
+    "cls": "土匪",
+    "floor": [],
+    "vsRoute": {
+     "g": [
+      0,
+      1,
+      -1,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      0
+     ],
+     "pts": -1,
+     "w": -4,
+     "gold": 500,
+     "train": 0,
+     "seeds": 11,
+     "endA": 37,
+     "endB": 38,
+     "levelDiff": -1,
+     "extraSeeds": [
+      {
+       "step": 1,
+       "roll": 62.94,
+       "nonLevelLabel": "考土匪",
+       "nonLevelLv": 27,
+       "nonLevelAction": "考土匪",
+       "levelLabel": "现在路线",
+       "levelLv": 27,
+       "levelClass": "牧师",
+       "levelStats": [
+        "魔",
+        "技"
+       ],
+       "levelPts": 2,
+       "levelW": 10,
+       "bestOwned": {
+        "cls": "牧师",
+        "classes": [
+         "牧师",
+         "重装步兵",
+         "诅咒师",
+         "平民"
+        ],
+        "pts": 2,
+        "w": 10,
+        "stats": [
+         "魔",
+         "技"
+        ],
+        "g": [
+         0,
+         0,
+         1,
+         0,
+         1,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       "bestAll": {
+        "cls": "牧师",
+        "classes": [
+         "牧师",
+         "重装步兵",
+         "诅咒师",
+         "平民",
+         "土匪",
+         "萨满巫师",
+         "剑客",
+         "恶棍",
+         "斗拳手",
+         "弓箭手",
+         "骑甲鸵兵",
+         "轻骑兵",
+         "士兵",
+         "斗士",
+         "猎兵",
+         "飞鸵兵"
+        ],
+        "pts": 2,
+        "w": 10,
+        "stats": [
+         "魔",
+         "技"
+        ],
+        "g": [
+         0,
+         0,
+         1,
+         0,
+         1,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       "groups": [
+        {
+         "pts": 2,
+         "w": 10,
+         "stats": [
+          "魔",
+          "技"
+         ],
+         "classes": [
+          "牧师",
+          "重装步兵",
+          "诅咒师",
+          "平民",
+          "土匪",
+          "萨满巫师",
+          "剑客",
+          "恶棍",
+          "斗拳手",
+          "弓箭手",
+          "骑甲鸵兵",
+          "轻骑兵",
+          "士兵",
+          "斗士",
+          "猎兵",
+          "飞鸵兵"
+         ]
+        }
+       ],
+       "promoFloorVsLevel": {
+        "levelCls": "诅咒师",
+        "levelPts": 2,
+        "levelW": 10,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": []
+       },
+       "line": "第 1 颗乱数（考土匪 Lv27 未升级·考土匪，判定值 62.94%；现在路线在 Lv27 用牧师升级涨 魔、技，2 点 / 10 加权分）｜当前已有最佳 牧师/重装步兵/诅咒师等4职（2 点 / 10 加权分｜魔、技）"
+      }
+     ],
+     "seedDiff": [
+      "第 1 颗乱数（考土匪 Lv27 未升级·考土匪，判定值 62.94%；现在路线在 Lv27 用牧师升级涨 魔、技，2 点 / 10 加权分）｜当前已有最佳 牧师/重装步兵/诅咒师等4职（2 点 / 10 加权分｜魔、技）"
+     ],
+     "seedDiffDetail": {
+      "seeds": 11,
+      "endA": 37,
+      "endB": 38,
+      "levelDiff": -1,
+      "headline": "同 11 颗乱数：现在路线多升 1 级（Lv38 vs Lv37），整体数值差（现在路线减考土匪）：力-1 魔+1 技+1（+1 点 / +7 加权分）"
+     }
+    },
+    "lv": 27,
+    "roll": 62.94,
+    "pctNow": 100,
+    "pct": 100,
+    "ranks": 0,
+    "train": [],
+    "why": "能考；同 11 颗乱数下考它到 Lv37 vs 现路线到 Lv38（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+   },
+   {
     "cls": "萨满巫师",
     "floor": [],
     "vsRoute": {
@@ -23577,167 +23738,6 @@
       "endB": 38,
       "levelDiff": -1,
       "headline": "同 11 颗乱数：现在路线多升 1 级（Lv38 vs Lv37），整体数值差（现在路线减考萨满巫师）：魔+1（+1 点 / +5 加权分）"
-     }
-    },
-    "lv": 27,
-    "roll": 62.94,
-    "pctNow": 100,
-    "pct": 100,
-    "ranks": 0,
-    "train": [],
-    "why": "能考；同 11 颗乱数下考它到 Lv37 vs 现路线到 Lv38（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
-   },
-   {
-    "cls": "土匪",
-    "floor": [],
-    "vsRoute": {
-     "g": [
-      0,
-      1,
-      -1,
-      0,
-      -1,
-      0,
-      0,
-      0,
-      0
-     ],
-     "pts": -1,
-     "w": -6,
-     "gold": 500,
-     "train": 0,
-     "seeds": 11,
-     "endA": 37,
-     "endB": 38,
-     "levelDiff": -1,
-     "extraSeeds": [
-      {
-       "step": 1,
-       "roll": 62.94,
-       "nonLevelLabel": "考土匪",
-       "nonLevelLv": 27,
-       "nonLevelAction": "考土匪",
-       "levelLabel": "现在路线",
-       "levelLv": 27,
-       "levelClass": "牧师",
-       "levelStats": [
-        "魔",
-        "技"
-       ],
-       "levelPts": 2,
-       "levelW": 10,
-       "bestOwned": {
-        "cls": "牧师",
-        "classes": [
-         "牧师",
-         "重装步兵",
-         "诅咒师",
-         "平民"
-        ],
-        "pts": 2,
-        "w": 10,
-        "stats": [
-         "魔",
-         "技"
-        ],
-        "g": [
-         0,
-         0,
-         1,
-         0,
-         1,
-         0,
-         0,
-         0,
-         0
-        ]
-       },
-       "bestAll": {
-        "cls": "牧师",
-        "classes": [
-         "牧师",
-         "重装步兵",
-         "诅咒师",
-         "平民",
-         "土匪",
-         "萨满巫师",
-         "剑客",
-         "恶棍",
-         "斗拳手",
-         "弓箭手",
-         "骑甲鸵兵",
-         "轻骑兵",
-         "士兵",
-         "斗士",
-         "猎兵",
-         "飞鸵兵"
-        ],
-        "pts": 2,
-        "w": 10,
-        "stats": [
-         "魔",
-         "技"
-        ],
-        "g": [
-         0,
-         0,
-         1,
-         0,
-         1,
-         0,
-         0,
-         0,
-         0
-        ]
-       },
-       "groups": [
-        {
-         "pts": 2,
-         "w": 10,
-         "stats": [
-          "魔",
-          "技"
-         ],
-         "classes": [
-          "牧师",
-          "重装步兵",
-          "诅咒师",
-          "平民",
-          "土匪",
-          "萨满巫师",
-          "剑客",
-          "恶棍",
-          "斗拳手",
-          "弓箭手",
-          "骑甲鸵兵",
-          "轻骑兵",
-          "士兵",
-          "斗士",
-          "猎兵",
-          "飞鸵兵"
-         ]
-        }
-       ],
-       "promoFloorVsLevel": {
-        "levelCls": "诅咒师",
-        "levelPts": 2,
-        "levelW": 10,
-        "hasHigher": false,
-        "hasPassableHigher": false,
-        "candidates": []
-       },
-       "line": "第 1 颗乱数（考土匪 Lv27 未升级·考土匪，判定值 62.94%；现在路线在 Lv27 用牧师升级涨 魔、技，2 点 / 10 加权分）｜当前已有最佳 牧师/重装步兵/诅咒师等4职（2 点 / 10 加权分｜魔、技）"
-      }
-     ],
-     "seedDiff": [
-      "第 1 颗乱数（考土匪 Lv27 未升级·考土匪，判定值 62.94%；现在路线在 Lv27 用牧师升级涨 魔、技，2 点 / 10 加权分）｜当前已有最佳 牧师/重装步兵/诅咒师等4职（2 点 / 10 加权分｜魔、技）"
-     ],
-     "seedDiffDetail": {
-      "seeds": 11,
-      "endA": 37,
-      "endB": 38,
-      "levelDiff": -1,
-      "headline": "同 11 颗乱数：现在路线多升 1 级（Lv38 vs Lv37），整体数值差（现在路线减考土匪）：力-1 魔+1 技+1（+1 点 / +9 加权分）"
      }
     },
     "lv": 27,
@@ -24637,6 +24637,12 @@
     "scope": "诺克裘拉、伊欧、杨界、法毕欧、乌尔坦德",
     "rule": "个人决定（全面采纳乱数成长诊断强烈建议 + 诺克裘拉 Lv22 考牧师并标记后续重装技能；其余 6 人维持现状）：① 诺克裘拉拍板 S1 Lv22（判 14.55%）考「牧师」（required/trainCase 加入牧师、examAtOverride=1，主路线与两阶段 100% 新旧一致）：白魔术 E→C 最低练 1 段 E→E+ 估 18%（偏险建议实测）或练 2 段 E→D 估 32% 稳过，白嫖 魔+3/魔防+4 保底，同 16 乱数 Lv22→37 拿 75 点（升级68+保底7）/ 266 分（成长246+保底20）/ 净 252.0（1训计），比 S4 0 训考牧师多 HP+1 魔+1 魔防+1 幸+2 魅+1（+6 点/+14 分）；并在 #next 未来技能训练总览明确聚焦标记后续重装线必练技能——第 1 部 Lv37「巨型重甲兵」（重装术 E→D 2 段 + 斧术 D→B 4 段，防+9 且在 Lv38+ 兑现重甲 +4 防红利）与第 3 部救世篇最上级「要塞」（续练重装术 D→C 共 4 段 + 斧术 B→A 共 6 段）；② 伊欧（P2）权重调为 [3,3,1,5,5,5,5,2,1]（力5→3、防4→5），顺应全周期 力-5.2/技+6.5/魅+7.9/幸+4.0 转型「高技必杀 + 双防战车/铁骑控场核」，预留蕾达线（名声6）补力因果融合（Lv25→38 路线 0 变动）；③ 杨界（P1）权重调为 [2,1,5,5,5,4,4,4,1]（力3→1、防/魔防3→4），顺应 魔防+7.0/防+6.3/速+6.2/未来力-7.0 升级为「高双防高速前线续航奶/副法」（Lv27→38 路线 0 变动）；④ 法毕欧（P1）权重调为 [2,1,5,5,5,2,2,3,1]（魔4→5），应对未来 魔-6.0 死保每点魔力并预留蕾达线（名声9）补魔融合（Lv25→34 路线 0 变动）；⑤ 乌尔坦德（P2）权重调为 [2,1,5,1,4,2,5,3,1]（速3→1、魔防4→5、技3→4），顺应 速-5.5/魔+8.2/技+7.9/HP+7.5/魔防+5.0 放弃追击转为「高魔单发炮台 + 抗魔贴身奶」（Lv22→34 路线 0 变动）。",
     "where": "levelup/rng/run_plans.py#TRAIN_CASE; levelup/rng/run_plans.py#EXAM_AT_OVERRIDE; web/js/core/route_logic.js#summarizeSkillTrainingPlan"
+   },
+   {
+    "date": "2026-12-28",
+    "scope": "杨界",
+    "rule": "个人决定微调：杨界力量权重维持 3 不变（保留防 3→4、魔防 3→4），最终权重为 [HP2,力3,魔5,速5,技5,防4,魔防4,幸4,魅1]（Lv27→38 主路线与 Lv32→45 上级路线均 0 步变动）。",
+    "where": "levelup/rng/run_plans.py#make_planner"
    }
   ]
  },
