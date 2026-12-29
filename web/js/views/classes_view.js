@@ -223,8 +223,9 @@
         .filter(t => byType.has(t))
         .map(t => `<optgroup label="${U.esc(t)}系坐骑">${byType.get(t).map(m => {
           const isDef = defMount.mountId && m.id === defMount.mountId;
-          const lbl = isDef && defMount.owner ? `${m.name}（${defMount.owner}当前）` : m.name;
-          return `<option value="${U.esc(m.id)}"${selectedMountId === m.id ? " selected" : ""}>${U.esc(lbl)}</option>`;
+          const baseLbl = isDef && defMount.owner ? `${m.name}（${defMount.owner}当前）` : m.name;
+          const availTag = m.part1DietrichAvailable === false ? " [第3部/凯伊]" : "";
+          return `<option value="${U.esc(m.id)}"${selectedMountId === m.id ? " selected" : ""}>${U.esc(baseLbl + availTag)}</option>`;
         }).join("")}</optgroup>`).join("");
       const bondOpts = [1, 2, 3, 4, 5].map(lv => {
         const isDefBond = activeMount && defMount.mountId === activeMount.id && defMount.bondLevel === lv;
@@ -248,7 +249,12 @@
         const x1 = fmtVec(1);
         const x2 = fmtVec(2);
         const isHorse = activeMount.type === "马";
-        summaryTxt = `<span class="cls-mount-sum">当前生效：<b>${U.esc(activeMount.name)}（${U.esc(activeMount.type)} · 亲密 ${selectedBond}）</b> → 仅对<b>「${U.esc(activeMount.type)}」系职业</b>生效 <b>×1</b>（${U.esc(x1.text)}，合计 +${x1.tot}%）${
+        const availNote = activeMount.availabilityLabel
+          ? (activeMount.part1DietrichAvailable === false
+              ? ` <span class="tag warn" data-mount-avail="part3">🔒 ${U.esc(activeMount.availabilityLabel)}</span>`
+              : ` <span class="tag ok" data-mount-avail="part1">✓ ${U.esc(activeMount.availabilityLabel)}</span>`)
+          : "";
+        summaryTxt = `<span class="cls-mount-sum">当前生效：<b>${U.esc(activeMount.name)}（${U.esc(activeMount.type)} · 亲密 ${selectedBond}）</b>${availNote} → 仅对<b>「${U.esc(activeMount.type)}」系职业</b>生效 <b>×1</b>（${U.esc(x1.text)}，合计 +${x1.tot}%）${
           isHorse ? ` ｜ <span class="cls-chariot-hi">🛞 <b>战车兵 ×2 双倍坐骑奖励</b>（${U.esc(x2.text)}，合计 <b>+${x2.tot}%</b>）</span>` : ""
         } <span class="hint">（不影响其他坐骑系与步兵）</span></span>`;
       }

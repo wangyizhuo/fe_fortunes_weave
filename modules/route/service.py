@@ -32,7 +32,7 @@ from modules.event_log import (  # noqa: E402
 )
 from .audit_builder import build_growth_audit_data  # noqa: E402
 from .choice_builder import _exam_skill_details, build_route_proposals  # noqa: E402
-from .config_loader import load_route_config  # noqa: E402
+from .config_loader import load_route_config, native_classes_of  # noqa: E402
 
 _SERVICE_CACHE_CODE_FILES = (
     "levelup/rng/fe_growth.py",
@@ -164,15 +164,17 @@ def _load_json(name: str, default: Any = None) -> Any:
 def build_rules_meta(cfg: Any, tiers_data: dict[str, Any] | None = None) -> dict[str, Any]:
     """把当前生效的规则元数据导出给前端说明区，避免 HTML 模板硬编码过时规则。"""
     p0_list = [n for n in cfg.order if n in cfg.p0]
+    p1_list = [n for n in cfg.order if n in cfg.p1]
     p2_list = [n for n in cfg.order if n in cfg.p2]
-    p1_list = [n for n in cfg.order if n not in cfg.p0 and n not in cfg.p2]
+    p3_list = [n for n in cfg.order if n in cfg.p3]
     td = tiers_data if tiers_data is not None else load_character_tiers()
     return {
         "shotKey": cfg.shot_key,
         "renown": cfg.renown,
-        "tiers": {"P0": p0_list, "P1": p1_list, "P2": p2_list},
+        "tiers": {"P0": p0_list, "P1": p1_list, "P2": p2_list, "P3": p3_list},
         "skipRule": cfg.skip_rule,
-        "p2Weight5Rule": dict(cfg.p2_weight5_rule),
+        "p3Weight5Rule": dict(cfg.p3_weight5_rule),
+        "p2Weight5Rule": dict(cfg.p3_weight5_rule),
         "badExamRule": dict(cfg.bad_exam_rule),
         "dynamicStrWeightRule": dict(cfg.dynamic_str_weight_rule),
         "lockStrWeight": [n for n in cfg.order if n in cfg.lock_str_weight],
@@ -211,17 +213,17 @@ def build_rules_meta(cfg: Any, tiers_data: dict[str, Any] | None = None) -> dict
 
 
 def build_p2_w5_notices(name: str, p: Any, plan: Any) -> dict[str, Any] | None:
-    """为 P2 角色生成权重 5 能力成本规则告知数据（纯只读分析，不修改任何全局/规划器状态）：
+    """为 P3 角色生成权重 5 能力成本规则告知数据（继承原 P2 规则；纯只读分析，不修改任何全局/规划器状态）：
       - activeRuleSkips     : 本次因「0 权 5 能力且纯分 ≤ skipZeroW5Cap」触发跳过或衔接 Lv34 上级停靠的步骤；
       - trainedCandidates   : 需额外练技能（trainRanks > 0）才能考过、但可在主线或 Lv32~45 上级窗口增加权重 5 能力的职业
-                              （P2 按规则不自动训练，特此告知所需技能段数、手形金币与具体加点等级）；
+                              （P3 按规则不自动训练，特此告知所需技能段数、手形金币与具体加点等级）；
       - zeroTrainTradeoffs  : 0 训即可考（免手形金币扣分）、能在未来步骤增加权重 5 能力，但因同乱数考试本身会少升 1 级
                               而未自动采纳的取舍候选（同时给出同乱数差与同等级差，交给用户决定）。
     """
     rule = getattr(p, "p2_weight5_rule", None)
     if not rule or not rule.get("enabled", True) or not rule.get("notifyTrainedW5Options", True):
         return None
-    if R.tier_of(name) != "P2":
+    if R.tier_of(name) != "P3":
         return None
 
     min_w = int(rule.get("minWeight", 5))
@@ -230,7 +232,7 @@ def build_p2_w5_notices(name: str, p: Any, plan: Any) -> dict[str, Any] | None:
         return None
     w5_stats = [STATS[i] for i in w5_idx]
 
-    # 1) 汇总已触发的 P2 0权5低分跳过（含衔接 Lv34 上级停靠的 stop_adv）
+    # 1) 汇总已触发的 P3 0权5低分跳过（含衔接 Lv34 上级停靠的 stop_adv）
     why = getattr(plan, "why", None) or {}
     active_skips: list[dict[str, Any]] = []
     seen_skip_steps: set[int] = set()
@@ -815,6 +817,7 @@ def _build_owned_char_plan_uncached(
     c["required"] = list(p.required)
     p2_notice = build_p2_w5_notices(name, p, plan)
     if p2_notice is not None:
+        c["p3W5Notice"] = p2_notice
         c["p2W5Notice"] = p2_notice
 
     have = list(R.OWNED[name])
@@ -986,6 +989,146 @@ def _build_owned_char_plan_uncached(
     return {"fields": c, "planSteps": plan_steps, "reasonsCurPct": reasons_cur_pct}
 
 
+def _parse_floor_gains(floor_list: list[str] | None, weights: list[int]) -> tuple[int, int]:
+    """解析转职保底文案列表（如 ['魔 7→10', '魔防 6→10'] 或 ['魔+3']），返回 (floorPts, floorW)。"""
+    stat_idx = {k: i for i, k in enumerate(STATS)}
+    pts = 0
+    w_tot = 0
+    for raw in floor_list or []:
+        txt = str(raw or "").strip()
+        if not txt:
+            continue
+        m = re.match(r"^(HP|魔防|力|魔|速|技|防|幸|魅)\s*(\d+)\s*(?:→|->)\s*(\d+)", txt)
+        if m:
+            idx = stat_idx.get(m.group(1), -1)
+            d = int(m.group(3)) - int(m.group(2))
+            if idx >= 0 and d > 0:
+                pts += d
+                w_tot += d * (int(weights[idx]) if idx < len(weights) else 0)
+            continue
+        m = re.match(r"^(HP|魔防|力|魔|速|技|防|幸|魅)\s*\+\s*(\d+)", txt)
+        if m:
+            idx = stat_idx.get(m.group(1), -1)
+            d = int(m.group(2))
+            if idx >= 0 and d > 0:
+                pts += d
+                w_tot += d * (int(weights[idx]) if idx < len(weights) else 0)
+    return pts, w_tot
+
+
+def _attach_canonical_exam_benefits(
+    c: dict[str, Any],
+    name: str,
+    cfg: Any,
+    plan45_entry: dict[str, Any] | None,
+    reasons_entry: dict[str, Any] | None,
+) -> None:
+    """为角色主规划中的每场考试步骤挂接全站唯一权威的 `examBenefit` 结构（#next / #plan / #opts 同构数据源）。"""
+    native_set = set(c.get("nativeClasses") or [])
+    intended_role = str(c.get("intendedRole") or "")
+    weights = list(c.get("weights") or [0] * 9)
+    plan_to = c.get("planTo")
+
+    # 从 plan45.steps 统计每个职业在 Lv45 窗口内的实际使用级数（覆盖中级/初级长线收益，如努蒂奴战车兵 8 级）
+    l45_counts: dict[str, int] = {}
+    for pst in (plan45_entry or {}).get("steps") or []:
+        if isinstance(pst, dict) and not pst.get("exam") and pst.get("cls"):
+            cl = str(pst["cls"])
+            l45_counts[cl] = l45_counts.get(cl, 0) + 1
+
+    # 从 reasons.json 索引每场考试的精确 strictLvs 与等乱数 vsDrop（单一权威来源）
+    r_exams = ((reasons_entry or {}).get("route") or {}).get("exams") or []
+    reasons_by_key: dict[tuple[str, int | None], dict[str, Any]] = {}
+    reasons_by_cls: dict[str, dict[str, Any]] = {}
+    for re_item in r_exams:
+        if isinstance(re_item, dict) and re_item.get("cls"):
+            cl = str(re_item["cls"])
+            reasons_by_key[(cl, re_item.get("lv"))] = re_item
+            reasons_by_cls.setdefault(cl, re_item)
+
+    lv_walk = c.get("planFrom") if c.get("planFrom") is not None else c.get("level")
+    for st in c.get("steps") or []:
+        if st.get("src") != "plan":
+            continue
+        if not st.get("exam"):
+            if lv_walk is not None:
+                lv_walk += 1
+            continue
+        cls_name = str(st.get("cls") or "")
+        if not cls_name:
+            continue
+        ex_lv = st.get("trainLv") if st.get("trainLv") is not None else lv_walk
+        r_item = reasons_by_key.get((cls_name, ex_lv)) or reasons_by_cls.get(cls_name) or {}
+
+        use_arr = st.get("use") if isinstance(st.get("use"), list) else None
+        used = int(use_arr[0]) if use_arr and len(use_arr) >= 1 else int(r_item.get("used") or 0)
+        use_diff = str(use_arr[1]) if use_arr and len(use_arr) >= 2 else "能力一样"
+        use_score = int(use_arr[2]) if use_arr and len(use_arr) >= 3 else 0
+        used_strict = int(use_arr[3]) if use_arr and len(use_arr) >= 4 else int(r_item.get("usedStrict") or 0)
+        used_tied = int(use_arr[4]) if use_arr and len(use_arr) >= 5 else int(r_item.get("usedTied") or 0)
+        strict_lvs = [int(x) for x in (r_item.get("strictLvs") or [])]
+
+        floor_list = list(st.get("floor") or [])
+        floor_pts, floor_w = _parse_floor_gains(floor_list, weights)
+
+        l45_use = dict(st["l45Use"]) if isinstance(st.get("l45Use"), dict) else None
+        l45_cnt = l45_counts.get(cls_name, 0)
+        if l45_use is None and l45_cnt > used:
+            l45_use = {"endLv": 45, "usedLevels": int(l45_cnt)}
+        elif l45_use is not None and l45_cnt > int(l45_use.get("usedLevels") or 0):
+            l45_use["usedLevels"] = int(l45_cnt)
+
+        vs_drop_raw = r_item.get("vsDrop")
+        vs_drop: dict[str, Any] | None = None
+        if isinstance(vs_drop_raw, dict):
+            vs_drop = {
+                "altLabel": "不考它",
+                "g": list(vs_drop_raw.get("g") or [0] * 9),
+                "pts": int(vs_drop_raw.get("pts") or 0),
+                "w": int(vs_drop_raw.get("w") or 0),
+                "floorW": int(vs_drop_raw.get("floorW") or 0),
+                "gold": int(vs_drop_raw.get("gold") or 0),
+                "train": int(vs_drop_raw.get("train") or 0),
+                "seeds": vs_drop_raw.get("seeds"),
+                "endA": vs_drop_raw.get("endA"),
+                "endB": vs_drop_raw.get("endB"),
+                "levelDiff": int(vs_drop_raw.get("levelDiff") or 0),
+                "extraSeeds": list(vs_drop_raw.get("extraSeeds") or []),
+                "seedDiff": list(vs_drop_raw.get("seedDiff") or []),
+                "seedDiffDetail": vs_drop_raw.get("seedDiffDetail"),
+            }
+
+        is_native = cls_name in native_set
+        tier_name = str(_TIER.get(cls_name) or r_item.get("tier") or "中级")
+        step_num = int(st["key"]) if str(st.get("key") or "").isdigit() else None
+        st["examBenefit"] = {
+            "cls": cls_name,
+            "tier": tier_name,
+            "lv": ex_lv,
+            "step": step_num,
+            "roll": st.get("roll"),
+            "pct": st.get("pct"),
+            "curPct": st.get("curPct"),
+            "isNative": is_native,
+            "roleTag": "本命" if is_native else "非本命",
+            "intendedRole": intended_role,
+            "planTo": plan_to,
+            "used": used,
+            "usedStrict": used_strict,
+            "usedTied": used_tied,
+            "strictLvs": strict_lvs,
+            "useDiff": use_diff,
+            "useScore": use_score,
+            "floor": floor_list,
+            "floorPts": floor_pts,
+            "floorW": floor_w,
+            "l45Use": l45_use,
+            "vsDrop": vs_drop,
+            "dropNote": "" if vs_drop is not None else str(r_item.get("dropNote") or ""),
+            "why": str(r_item.get("why") or ""),
+        }
+
+
 def build_route_data() -> dict[str, Any]:
     """构建路线规划模块的完整纯数据结构（route.json）。"""
     cfg = load_route_config()
@@ -1041,6 +1184,8 @@ def build_route_data() -> dict[str, Any]:
             "boosted": shot.get("boosted", []),
             "skills": shot.get("skills", {}),
             "owned": owned,
+            "nativeClasses": native_classes_of(cfg, name),
+            "intendedRole": str((cfg.adv_role_plan.get(name) or {}).get("intendedRole") or ""),
             "classChoices": opts_pool,
             "weights": w,
             "required": list(dict.fromkeys(list(R.REQUIRED.get(name, [])) + req_adv_active)),
@@ -1205,9 +1350,11 @@ def build_route_data() -> dict[str, Any]:
         if name in long_map:
             c["long"] = long_map[name]
 
+        _attach_canonical_exam_benefits(c, name, cfg, plan45_map.get(name), reasons_map.get(name))
+
         chars.append(c)
 
-    chars.sort(key=lambda ch: char_sort_key(ch["name"], ch.get("tier", "P2"), ch.get("strengthTier", "D"), current_lord=current_lord))
+    chars.sort(key=lambda ch: char_sort_key(ch["name"], ch.get("tier", "P3"), ch.get("strengthTier", "D"), current_lord=current_lord))
 
     # 离线观星算乱数所需的完整成长率表（64 角色 / 86 职业含贵族与下马 / 27 坐骑）与全员元数据
     cur_stats_all = _load_json("current_stats.json", {})
@@ -1336,6 +1483,7 @@ def build_route_data() -> dict[str, Any]:
         "charMeta": char_meta,
         "classMeta": class_meta,
         "rosterMounts": roster_mounts,
+        "routeMountRules": dict(cfg.route_mount_rules),
     }
 
     with timing.timed("route.eventLog"):

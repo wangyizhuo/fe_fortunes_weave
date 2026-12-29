@@ -787,7 +787,7 @@ def _search_best_class_set(
         raise RuntimeError(f"{p.name} 找不到任何满足硬约束的合法方案")
 
     def _eff_marginal_thr(base_ev: EvaluatedPlan, ext_ev: EvaluatedPlan) -> float:
-        if policy.tier == "P2" and ext_ev.breakdown.train_ranks <= base_ev.breakdown.train_ranks:
+        if policy.tier == "P3" and ext_ev.breakdown.train_ranks <= base_ev.breakdown.train_ranks:
             if p.p2_w5_waived_exam_gold(ext_ev.actions) > p.p2_w5_waived_exam_gold(base_ev.actions):
                 return min(policy.min_marginal_gain, 2.0)
         return policy.min_marginal_gain

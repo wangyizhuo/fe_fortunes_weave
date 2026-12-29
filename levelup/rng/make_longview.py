@@ -95,8 +95,8 @@ def build_long_entry(name):
     wcur = [wpick(S) for S in range(MAXS + 1)]
     wlo = [wpick(S, False) for S in range(MAXS + 1)]
 
-    tier = "P0" if name in R.P0 else "P2" if name in R.P2 else "other"
-    rule = R.SKIP_RULE[tier]
+    tier = R.tier_of(name)
+    rule = R.SKIP_RULE.get(tier) or R.SKIP_RULE.get("P2") or R.SKIP_RULE["other"]
     target_lv = R.TARGET[name]
     j, n_done, wrec = 0, 0, 0
     while n_done < N and wrec < MAXS:

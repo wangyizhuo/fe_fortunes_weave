@@ -253,17 +253,17 @@ class TestDynamicStrWeightPlannerIntegration(unittest.TestCase):
         w_bal, _ = p.balanced_weights([40, 30, 8, 20, 20, 12, 8, 12, 7], w_str_override=info["weight"], lock_str_5=info["locked"])
         self.assertEqual(w_bal[1], 5.0)
 
-        # shot_1228 奇洛伊卡已考过弓箭手，两阶段规划在 S6 (roll 3.81% < 0训 32%) 考战车兵按 0 训计费
+        # 奇洛伊卡（P1 ≤10 跳过/考试线）已考过弓箭手，在同主窗口（16 乱数 → Lv33）两阶段规划于 S6 (roll 3.81% < 0训 32%) 考战车兵按 0 训计费
         p_gf, tier = prepare_goal_first_planner("奇洛伊卡")
         self.assertEqual(tier, "P1")
         self.assertIn("弓箭手", p_gf.owned)
         from modules.route.two_stage_planner import plan_two_stage
-        ts = plan_two_stage(p_gf, tier=tier)
+        ts = plan_two_stage(p_gf, tier=tier, target_level=33, max_seeds=16)
         self.assertEqual(ts.best.breakdown.train_ranks, 0)
         ex_steps = [(st + 1, cls) for st, cls in sorted(ts.best.exam_at.items())]
         self.assertEqual(ex_steps, [(6, "战车兵")])
-        # 同样验证：伊欧已从 P0 调回 P2
-        self.assertEqual(R.tier_of("伊欧"), "P2")
+        # 同样验证：伊欧已统一调档为 P3
+        self.assertEqual(R.tier_of("伊欧"), "P3")
 
 
 if __name__ == "__main__":

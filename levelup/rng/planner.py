@@ -1429,9 +1429,12 @@ class Planner:
                 ):
                     continue   # 要考得过，而且考完还要用它升级或吃到转职保底
                 why = (r[1].get("why") or {}).get(st) or {}
-                br = getattr(self, "bad_rule", None)   # 11-25 Yizhuo 规则 1：P0 以外的人也按 P0 的标准判断「不好」
-                bad = why.get("want_skip") if not br or "avg15" not in why else (
-                    (why["s"] <= br["cap"] + 1e-6) or (why["s"] <= why["avg15"] * (1 - br["pct"]) + 1e-6))
+                br = getattr(self, "bad_rule", None)   # 11-25 Yizhuo 规则 1：P0 以外按本档跳过条件或统一坏乱数线判断可考乱数
+                bad = bool(why.get("want_skip")) or (
+                    bool(br) and "avg15" in why and (
+                        (why["s"] <= br["cap"] + 1e-6) or (why["s"] <= why["avg15"] * (1 - br["pct"]) + 1e-6)
+                    )
+                )
                 if bad:
                     chosen = st
                     info[c] = {

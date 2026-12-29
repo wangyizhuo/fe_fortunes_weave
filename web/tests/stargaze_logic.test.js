@@ -312,3 +312,67 @@ test("computeLongOutlook 与 Python longview.json 全员 11 人逐位一致，�
   assert.equal(ykPriest.stats[1].rate, 30);
 });
 
+test("TDD: 迪线第1部无野生马（仅伊欧自带罗西南为例外，第3部救世篇解锁）坐骑可用性与快捷选配逻辑", () => {
+  const rulesP1 = {
+    currentRoute: "dietrich",
+    currentPart: 1,
+    part1WildMountsAvailable: false,
+    wildHorseUnlockPart: 3,
+    part1DietrichExceptions: { 伊欧: ["RID_ロシナン"] },
+  };
+  const rosterMounts = [{ id: "RID_ロシナン", name: "罗西南", type: "马", bondLevel: 5, owner: "伊欧", ownerExclusive: true }];
+
+  // 1) classifyMountAvailability：逐坐骑逐角色判定
+  const ioRoci = SL.classifyMountAvailability("RID_ロシナン", gd.mounts["RID_ロシナン"], { charName: "伊欧", routeMountRules: rulesP1 });
+  assert.equal(ioRoci.available, true);
+  assert.equal(ioRoci.scope, "part1_personal");
+
+  const nutRoci = SL.classifyMountAvailability("RID_ロシナン", gd.mounts["RID_ロシナン"], { charName: "努蒂奴", routeMountRules: rulesP1 });
+  assert.equal(nutRoci.available, false);
+  assert.equal(nutRoci.scope, "other_owner");
+  assert.match(nutRoci.label, /伊欧/);
+
+  for (const mid of ["RID_馬", "RID_汗血馬", "RID_ユニコーン", "RID_黒馬"]) {
+    const res = SL.classifyMountAvailability(mid, gd.mounts[mid], { charName: "努蒂奴", routeMountRules: rulesP1 });
+    assert.equal(res.available, false, `${mid} 在迪线第1部必须不可用`);
+    assert.equal(res.scope, "part3_or_kai");
+    assert.match(res.label, /第3部.*无马|迪线第1部无马/);
+  }
+
+  const defHorse = SL.classifyMountAvailability("RID_デフォルト騎馬", gd.mounts["RID_デフォルト騎馬"], { charName: "努蒂奴", routeMountRules: rulesP1 });
+  assert.equal(defHorse.available, true);
+  assert.equal(defHorse.scope, "default");
+
+  // 切到第 3 部救世篇后，野生马/汗血马全部开放
+  const rulesP3 = { ...rulesP1, currentPart: 3, part1WildMountsAvailable: true };
+  const nutP3 = SL.classifyMountAvailability("RID_汗血馬", gd.mounts["RID_汗血馬"], { charName: "努蒂奴", routeMountRules: rulesP3 });
+  assert.equal(nutP3.available, true);
+
+  // 2) selectQuickMountsForChar：伊欧在战车兵只推罗西南，不误推野生马/汗血马；努蒂奴/奇洛伊卡在战车兵零野生马快捷按钮并给出明确无马说明
+  const qIo = SL.selectQuickMountsForChar(gd.mounts, "马", { charName: "伊欧", rosterMounts, routeMountRules: rulesP1 });
+  assert.deepEqual(qIo.buttons.map(b => b.id), ["RID_ロシナン"]);
+  assert.equal(qIo.unavailableNotice, "");
+
+  const qNut = SL.selectQuickMountsForChar(gd.mounts, "马", { charName: "努蒂奴", rosterMounts, routeMountRules: rulesP1 });
+  assert.deepEqual(qNut.buttons, [], "迪线第1部努蒂奴不得推荐野生马/汗血马/伊欧罗西南作为第1部快捷坐骑");
+  assert.match(qNut.unavailableNotice, /迪线第1部无马/);
+  assert.match(qNut.unavailableNotice, /伊欧/);
+  assert.match(qNut.unavailableNotice, /第3部/);
+
+  // 第 3 部模式下，努蒂奴选马类职业正常显示野生马/汗血马快捷选项
+  const qNutP3 = SL.selectQuickMountsForChar(gd.mounts, "马", { charName: "努蒂奴", rosterMounts, routeMountRules: rulesP3 });
+  assert.ok(qNutP3.buttons.some(b => b.id === "RID_馬" || b.id === "RID_汗血馬"));
+
+  // 3) groupMountsForPicker：带 charName + routeMountRules 时，野生马标为第3部/凯伊篇限定，且为非伊欧角色区分伊欧专属
+  const gNut = SL.groupMountsForPicker(gd.mounts, "马", rosterMounts, { charName: "努蒂奴", routeMountRules: rulesP1 });
+  const matchGrp = gNut.find(g => g.key === "match:马");
+  assert.ok(matchGrp, "仍应保留马类下拉分组以供第3部模拟");
+  assert.match(matchGrp.label, /第3部|迪线第1部无马/);
+  const bonusHorses = matchGrp.items.filter(it => it.hasBonus);
+  assert.ok(bonusHorses.length >= 4);
+  assert.ok(bonusHorses.every(it => it.part1Available === false));
+  const defHorseItem = matchGrp.items.find(it => it.id === "RID_デフォルト騎馬");
+  assert.ok(defHorseItem && defHorseItem.part1Available === true, "默认马（0 加成）第1部仍可作为基础坐骑使用");
+});
+
+

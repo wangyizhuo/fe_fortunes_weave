@@ -282,26 +282,27 @@ class TestClassesModule(unittest.TestCase):
         from modules.route.choice_builder import build_route_proposals
         props = build_route_proposals()
         self.assertEqual(len(props), 11)
-        # 严格按 当前主角 -> P -> 综合强度(SS~D) -> 名字(拼音) 排序；伊欧已回落 P2
+        # 严格按 当前主角 -> P(P0>P1>P2>P3) -> 综合强度(SS~D) -> 名字(拼音) 排序；原 P1 拆为 P1/P2，原 P2 下移为 P3
         self.assertEqual(
             [p["name"] for p in props],
-            ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "法毕欧", "哥莱亚斯", "诺克裘拉", "奇洛伊卡", "努蒂奴", "杨界", "乌尔坦德", "伊欧"],
+            ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "法毕欧", "哥莱亚斯", "奇洛伊卡", "诺克裘拉", "努蒂奴", "杨界", "乌尔坦德", "伊欧"],
         )
         by_name = {p["name"]: p for p in props}
-        self.assertEqual(by_name["伊欧"]["tier"], "P2")
+        self.assertEqual(by_name["伊欧"]["tier"], "P3")
+        self.assertEqual(by_name["乌尔坦德"]["tier"], "P3")
         self.assertEqual(by_name["伊欧"]["strengthTier"], "B")
         self.assertEqual(by_name["迪托利希"]["strengthTier"], "S")
+        self.assertEqual(by_name["法毕欧"]["tier"], "P1")
         self.assertEqual(by_name["哥莱亚斯"]["tier"], "P1")
-        self.assertEqual(by_name["诺克裘拉"]["tier"], "P1")
-        self.assertEqual(by_name["努蒂奴"]["tier"], "P1")
-        # 除努蒂奴(confirmed_default: old_baseline 双考牧师+战车兵)外，其余人新旧完全一致或已确认 new_best
+        self.assertEqual(by_name["奇洛伊卡"]["tier"], "P1")
+        self.assertEqual(by_name["诺克裘拉"]["tier"], "P2")
+        self.assertEqual(by_name["努蒂奴"]["tier"], "P2")
+        self.assertEqual(by_name["杨界"]["tier"], "P2")
+        # P1 新增 <=10 分跳过/考试窗口后，法毕欧/哥莱亚斯在 #mine 出现两阶段候选（pending）；其余人新旧一致或已确认默认
         for p in props:
-            if p["name"] == "诺克裘拉":
-                self.assertIn(p["status"], ("identical", "confirmed_default"))
-                self.assertEqual(p["defaultPick"], "new_best")
-                noc_opts = {o["id"]: o for o in p["options"]}
-                self.assertEqual(noc_opts["new_best"]["title"], "Lv22 考牧师")
-            elif p["name"] == "米迦艾拉":
+            if p["name"] in ("法毕欧", "哥莱亚斯"):
+                self.assertEqual(p["status"], "pending", f"{p['name']} 新 P1 窗口应提供待确认对比选项")
+            elif p["name"] in ("诺克裘拉", "米迦艾拉"):
                 self.assertIn(p["status"], ("identical", "confirmed_default"))
                 self.assertEqual(p["defaultPick"], "new_best")
             elif p["name"] == "努蒂奴":
@@ -313,13 +314,14 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["迪托利希"]["options"][0]["title"], "Lv36 考侍道")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv29 考重装步兵 + 跳过 3 次")
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
-        self.assertEqual(by_name["奇洛伊卡"]["options"][0]["title"], "Lv25 考战车兵 + 跳过 1 次")
+        self.assertEqual(by_name["奇洛伊卡"]["options"][0]["title"], "Lv25 考战车兵 + 跳过 3 次")
+        self.assertEqual(by_name["诺克裘拉"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["伊欧"]["options"][0]["title"], "Lv27 考恶棍")
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "不考新职业")
-        self.assertEqual(by_name["法毕欧"]["options"][0]["title"], "不考新职业")
+        self.assertIn("考斗士", by_name["法毕欧"]["options"][0]["title"])
         self.assertEqual(by_name["乌尔坦德"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "Lv21 考牧师 + Lv23 考战车兵")
-        self.assertEqual(by_name["哥莱亚斯"]["options"][0]["title"], "Lv31 考士兵")
+        self.assertIn("Lv31 考士兵", by_name["哥莱亚斯"]["options"][0]["title"])
         self.assertEqual(len(by_name["努蒂奴"]["options"][0]["diffVsBaseline"]["statDiff"]), 9)
         # 直接校验 _exam_skill_details：shot_1228 艾丝梅拉尔达 格斗术已升至 D（32% -> 练 1 段 D→D+ 50%）与 努蒂奴 Lv16 已练满技能（斧 C + 重装 E+ -> 8%）
         from modules.route.choice_builder import _exam_skill_details
@@ -388,7 +390,7 @@ class TestSkillsModule(unittest.TestCase):
         self.assertEqual(c_by_name["救世主"]["strengthTier"], "SS")
         self.assertEqual(c_by_name["蕾达"]["strengthTier"], "SS")
         self.assertEqual(c_by_name["伊欧"]["strengthTier"], "B")
-        self.assertEqual(c_by_name["伊欧"]["dietrichPriority"], "P2")
+        self.assertEqual(c_by_name["伊欧"]["dietrichPriority"], "P3")
         # 露露蒂雅（Ludia）须含完整马术 D~S+（5 项）与飞行术 D~S+（5 项），且接入 fireemblem.top 迪线名声 9 与入队装备
         ludia = c_by_name["露露蒂雅"]
         self.assertEqual(

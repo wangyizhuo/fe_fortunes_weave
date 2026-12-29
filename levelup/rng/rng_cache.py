@@ -105,17 +105,22 @@ def _load_json_memo(rel_path: str) -> Any:
 def _char_config_slice(name: str, scope: str = "") -> dict[str, Any]:
     cfg = _load_json_memo("config/route_config.json") or {}
     out: dict[str, Any] = {}
+    tiers_cfg = cfg.get("tiers") or {}
+    p3_members = tiers_cfg.get("P3") if "P3" in tiers_cfg else (tiers_cfg.get("P2") or [])
     for k, v in cfg.items():
         if k in _IGNORED_META_KEYS:
             continue
-        if k == "advRolePlan" and scope != "plan45" and name not in ((cfg.get("tiers") or {}).get("P2") or []):
-            # 非 P2 角色的 advRolePlan 仅用于 plan45 Lv35→45 角色定位分析；P2 角色的本命上级约束同步生效于主规划与 route_service
+        if k == "advRolePlan" and scope != "plan45" and name not in p3_members:
+            # 非 P3 角色的 advRolePlan 仅用于 plan45 Lv35→45 角色定位分析；P3 角色的本命上级约束同步生效于主规划与 route_service
             continue
         if k == "advEarlyTimingRule" and scope != "plan45" and name not in (cfg.get("requiredAdv") or {}):
             # advEarlyTimingRule 仅影响 plan45 及配置了 requiredAdv 的角色，不击穿其余无上级必考角色的主规划缓存
             continue
-        if k == "p2Weight5Rule" and name not in ((cfg.get("tiers") or {}).get("P2") or []):
-            # p2Weight5Rule 仅作用于 P2 角色，改动该规则绝不击穿其余非 P2 角色缓存
+        if k in ("p3Weight5Rule", "p2Weight5Rule") and name not in p3_members:
+            # p3Weight5Rule 仅作用于 P3 角色，改动该规则绝不击穿其余非 P3 角色缓存
+            continue
+        if k == "routeMountRules" and name not in (cfg.get("mount") or {}):
+            # routeMountRules 仅作用于挂载了坐骑的角色与元数据校验，不击穿无坐骑角色缓存
             continue
         if k in _PER_CHAR_DICT_KEYS and isinstance(v, dict):
             if name in v:

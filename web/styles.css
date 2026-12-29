@@ -145,7 +145,7 @@ mark { background: var(--tint); color: inherit; padding: 0 2px; border-radius: 2
 .grid > * { min-width: 0; }
 .cho td.note { min-width: 12em; }
 .rec { font-size: 11.5px; font-weight: 700; border-radius: 3px; padding: 0 6px; white-space: nowrap; }
-.rec.r1 { color: var(--good); background: var(--good-bg); } .rec.r2 { color: var(--exam); background: var(--exam-bg); } .rec.r3 { color: var(--muted); background: var(--line); } .rec.r0 { color: var(--accent-ink); background: var(--tint); }
+.rec.r1 { color: var(--good); background: var(--good-bg); } .rec.r2 { color: var(--exam); background: var(--exam-bg); } .rec.r3 { color: var(--accent-ink); background: var(--tint); } .rec.r4 { color: var(--muted); background: var(--line); } .rec.r0 { color: var(--accent-ink); background: var(--tint); }
 tr.cur td { background: var(--tint); }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
 .ch { padding: 12px 16px 10px; display: grid; gap: 6px; border-bottom: 1px solid var(--line); }
@@ -3599,4 +3599,74 @@ tr.is-skipped td { opacity: .68; }
   .hero-badge { white-space: normal; line-height: 1.35; }
   .item-ch-tag { white-space: normal; }
 }
+
+/* 同构转职/考试收益展示组件（跨 #next / #plan / #opts 统一数据源、展示方式与模板） */
+.exb-wrap {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.exb-wrap.exb-compact {
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.exb-wrap.exb-non-native {
+  padding: 4px 7px;
+  border-radius: 6px;
+  border-left: 3px solid var(--exam);
+  background: color-mix(in srgb, var(--exam-bg) 55%, var(--panel));
+}
+.exb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+}
+.exb-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.exb-role.non-native {
+  background: var(--exam-bg);
+  color: var(--exam);
+  border: 1px solid color-mix(in srgb, var(--exam) 45%, var(--line));
+}
+.exb-role.native {
+  background: color-mix(in srgb, var(--good-bg) 75%, var(--panel));
+  color: var(--good);
+  border: 1px solid color-mix(in srgb, var(--good) 40%, var(--line));
+}
+.exb-main {
+  color: var(--ink);
+}
+.exb-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.exb-vsdrop {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.sg-mount-unavail {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--exam-bg) 55%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--exam) 38%, var(--line));
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 

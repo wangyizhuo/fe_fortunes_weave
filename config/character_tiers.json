@@ -11,25 +11,25 @@
     {
       "tier": "S",
       "pserMap": "T0 战神 / T0.5",
-      "defaultP": "P0",
+      "defaultP": "P0 / P1",
       "desc": "顶级战力或不可替代功能核心（含迪托利希、凯伊、法毕欧、艾丝、索绯雅等）"
     },
     {
       "tier": "A",
       "pserMap": "T1 / T1.5",
-      "defaultP": "P1",
+      "defaultP": "P1 / P2",
       "desc": "入队及时、全面拔尖或中后期潜力优秀的主力人选"
     },
     {
       "tier": "B",
       "pserMap": "T2",
-      "defaultP": "P2",
+      "defaultP": "P3（成长突出升 P2）",
       "desc": "需较多资源/多线合成补强，按路线需求培养（如伊欧、努蒂奴、乌尔坦德）"
     },
     {
       "tier": "C",
       "pserMap": "T2.5",
-      "defaultP": "P2 / 过渡",
+      "defaultP": "P3 / 过渡（成长爆涨升 P2）",
       "desc": "数值偏平庸但有局部特色，仅在路线缺口且低成本时过渡（如杨界）"
     },
     {
@@ -39,7 +39,7 @@
       "desc": "入队极晚或机制缺陷，基本不投入养成资源"
     }
   ],
-  "priorityLinkNote": "路线优先级（P0/P1/P2）以角色综合强度（SS~D）为基准挂钩（SS/S→P0、A→P1、B→P2、C/D→不主练），但因多线因果融合分工、单线开荒阵容缺口与个人培养需求，各路线实操 P 级可与基准上下浮动（例如迪线：米迦 A→P0、法毕欧 S→P1、杨界 C→P1；伊欧已回落基准 P2）。",
+  "priorityLinkNote": "路线优先级（P0/P1/P2/P3）由路线定位与长线乱数预期共同决定：P0 为路线绝对主力核心（≤12 分可跳过/考试）；P1 为本身特技机制与长线属性双优的强核（≤10 分可跳过/考试：法毕欧/哥莱亚斯/奇洛伊卡）；P2 为主要因本线成长或路线缺口提升/转型的成员（≤8 分跳过线：诺克裘拉/努蒂奴/杨界）；P3 为原 P2 统一调档成员（≤6 分跳过线 + 权5放宽告知 + 高级仅限本命：乌尔坦德/伊欧）。",
   "characters": {
     "救世主": {
       "rating": "SS",
@@ -65,7 +65,7 @@
       "role": "必杀战神主角",
       "defaultPriority": "P0",
       "dietrichPriority": "P0",
-      "priorityNote": "强度 S（主角必出击），迪线绝对核心 P0",
+      "priorityNote": "强度 S（主角必出击），路线定位与 415% 全游第一成长双核心，定为 P0（≤12 分可跳过/考试）",
       "summary": "415总成长全游第一（60技/50速/50HP），搭配杀意与必杀体系从头杀穿到尾；迪线绝对核心 P0。"
     },
     "赛奥朵拉": {
@@ -90,7 +90,7 @@
       "rating": "B",
       "pserTier": "T2",
       "role": "唯一两格舞娘",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "军师之才可扩战技射程实现两格跳舞，但防速成长太差，硬走舞娘性价比偏低。"
@@ -108,9 +108,9 @@
       "rating": "B",
       "pserTier": "T2",
       "role": "高魔单发贴身奶",
-      "defaultPriority": "P2",
-      "dietrichPriority": "P2",
-      "priorityNote": "强度 B（T2）定为 P2；基于本线乱数诊断（速-5.5/魔+8.2/技+7.9/HP+7.5/魔防+5.0），个人决定弃追击调权（速3→1、魔防4→5、技3→4），转高魔单发炮台+抗魔贴身奶",
+      "defaultPriority": "P3",
+      "dietrichPriority": "P3",
+      "priorityNote": "原 P2 统一调档为 P3（≤6 分跳过线 + 权5放宽告知 + 高级仅限本命）；强度 B（T2），本线虽总点超预期但速-5.5 追击断裂，已调权（速3→1、魔防4→5、技3→4）转高魔单发炮台+抗魔贴身奶",
       "summary": "385高综合成长且三线早来、迷宫被动实用；本线乱数速亏魔爆，已弃追击定位为高魔单发副法（火山爆焰/辉光）+ 抗魔贴身奶（凯伊线可补速融合）。"
     },
     "法毕欧": {
@@ -119,7 +119,7 @@
       "role": "顶级黑魔核心",
       "defaultPriority": "P0",
       "dietrichPriority": "P1",
-      "priorityNote": "强度 S（T0.5 黑魔顶级）定为 P1；基于本线乱数未来魔-6.0/技+5.5/魅+8.8，个人决定魔权重 4→5 死保魔力，兼顾必杀黑魔/计策控场并预留蕾达线补魔融合",
+      "priorityNote": "强度 S（T0.5 顶级黑魔：唤暗3格光环+月神Λ/死神）与长线综合 +10.0，依特技与路线核心地位定为 P1（≤10 分可跳过/考试，严防未来魔-6.0 哑火，魔权 5 并预留蕾达线补魔融合）",
       "summary": "初始10魔/50魔成长，等级精通3格光环+全队必杀+5；法表含3格史莱姆、死神、唯一无视魔防【月神Λ】与暗黑冲击；本线魔权已提至5死保魔力。"
     },
     "艾丝梅拉尔达": {
@@ -128,7 +128,7 @@
       "role": "专属遗产战神",
       "defaultPriority": "P0",
       "dietrichPriority": "P0",
-      "priorityNote": "强度 S（T0.5 顶级前排），迪线物攻核心 P0",
+      "priorityNote": "强度 S（T0.5 专属遗产前排）+ 长线全面拉爆（+8.0 · 力+3/速+4/防+2/魔防+2），迪线物攻核心 P0（≤12 分可跳过/考试）",
       "summary": "55HP/55力/45防顶尖物攻前排，擅长枪斧带投掷技能与中期专属遗产，多线合成上限极高。"
     },
     "米迦艾拉": {
@@ -137,14 +137,14 @@
       "role": "高机动前排",
       "defaultPriority": "P1",
       "dietrichPriority": "P0",
-      "priorityNote": "强度 A（T1），因开局即入队且承担迪线物理开荒主力，从基准 P1 上调为 P0",
+      "priorityNote": "强度 A（T1）+ 铁血追击机制，因开局入队承担迪线物理开荒主力且防+4/魔防+5/力+2 稳健，上调为 P0（≤12 分可跳过/考试）",
       "summary": "开局入队、力防HP成长均前四，兼备重装移动术与步行再移动，P3要塞或飞龙都能独自牵制援军。"
     },
     "波拿帕尔特": {
       "rating": "B",
       "pserTier": "T2",
       "role": "光环黑魔副手",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "350成长标准黑魔模板，被动概率给相邻队友加属性，但法表与魔力不够突出。"
@@ -171,7 +171,7 @@
       "rating": "B",
       "pserTier": "T2",
       "role": "小回避前排",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "女王线初始角色，320成长偏力速防，小回避T定位但技能普通，不值得双线重投。"
@@ -252,7 +252,7 @@
       "rating": "B",
       "pserTier": "T2",
       "role": "开箱即用重装",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "敌方回合首击减半伤害，入队即高攻防体格，适合临时顶线但培养上限一般。"
@@ -279,7 +279,7 @@
       "rating": "C",
       "pserTier": "T2.5",
       "role": "关底圣枪底子",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "特技给队友加防、标准卫士→圣枪模板，但入队接近第1部关底，出场窗口太晚。"
@@ -324,7 +324,7 @@
       "rating": "B",
       "pserTier": "T2",
       "role": "幸运概率赌狗",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "50HP/50力/50幸，被动依赖幸运触发，后期打Boss可当垫子，日常偏白板。"
@@ -360,18 +360,18 @@
       "rating": "B",
       "pserTier": "T2",
       "role": "骑兵主力（兼重甲/白魔）",
-      "defaultPriority": "P2",
-      "dietrichPriority": "P1",
-      "priorityNote": "强度 B（T2），本线调升为 P1 走骑兵线主力（可兼重甲或白魔法），以 S2 牧师 + S5 战车兵双考取代早期两次跳过",
-      "summary": "穿行被动+白魔【救援】，三线早来；本线升格 P1 走骑兵主力线（兼重甲/白魔），S2 牧师+S5 战车兵双考取代跳过并衔接森林骑士/荣光骑士/主教/巨型重甲兵。"
+      "defaultPriority": "P3",
+      "dietrichPriority": "P2",
+      "priorityNote": "基准强度 B（T2），因本线长线成长 +8.0（力+3/技+2/魔防+3）与骑兵/重甲/白魔路线需求提升并维持 P2（≤8 分跳过线），以 S2 牧师 + S5 战车兵双考取代早期两次跳过",
+      "summary": "穿行被动+白魔【救援】，三线早来；本线因成长提升维持 P2 走骑兵主力线（兼重甲/白魔），S2 牧师+S5 战车兵双考取代跳过并衔接森林骑士/荣光骑士/主教/巨型重甲兵。"
     },
     "伊欧": {
       "rating": "B",
       "pserTier": "T2",
       "role": "高技双防铁骑核",
-      "defaultPriority": "P2",
-      "dietrichPriority": "P2",
-      "priorityNote": "强度 B（T2）定为 P2；基于本线乱数诊断（力-5.2/技+6.5/魅+7.9/幸+4.0），个人决定调权为力5→3、防4→5，Lv27 0 训考恶棍补 2 速，转型高技必杀+双防战车/铁骑控场核（配罗西南×2，上级仅走本命卫士/荣光骑士/铁甲骑兵，蕾达线补力融合）",
+      "defaultPriority": "P3",
+      "dietrichPriority": "P3",
+      "priorityNote": "原 P2 统一调档为 P3（≤6 分跳过线 + 权5放宽告知 + 高级仅限本命）；强度 B（T2），本线力-5.2 但技+6.5/魅+7.9/防+5 核爆，调权为力3/防5，Lv27 0 训考恶棍补 2 速，配罗西南×2 走本命卫士/荣光骑士/铁甲骑兵（蕾达线补力融合）",
       "summary": "初始Lv20骑兵特化；本线乱数缺力但技防幸魅爆涨，已转战车兵配满亲密罗西南×2 并在 Lv27 0 训考恶棍补 S4/S8 两点速度，上级仅走本命卫士/荣光骑士/铁甲骑兵。"
     },
     "卡塔妮雅": {
@@ -387,7 +387,7 @@
       "rating": "C",
       "pserTier": "T2.5",
       "role": "战车特化副手",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "个人特技绑定战车猛攻，但双防与力量偏低且入队晚，仅特定场合可用。"
@@ -396,7 +396,7 @@
       "rating": "B",
       "pserTier": "T2",
       "role": "高速魔剑飞马",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "370成长（55速/45技/40魔防），天生飞马剑模板但缺上级魔法飞行职，需多资源开发。"
@@ -406,17 +406,17 @@
       "pserTier": "T1.5",
       "role": "重防魔武前排（原回避拳·已转型）",
       "defaultPriority": "P1",
-      "dietrichPriority": "P1",
-      "priorityNote": "强度 A（T1.5）定为 P1；基于本线乱数诊断（速-4.8/防+4.9/魔+1.0），个人决定转型重防魔武前排（速5→3、防3→5、魔1→4），Lv22 练白魔考牧师吃保底，后续练重装术/斧术直指 Lv37 巨型重甲兵与要塞",
+      "dietrichPriority": "P2",
+      "priorityNote": "强度 A（T1.5），本线因长线速-4.8/防+4.9 放弃回避拳转型重防魔武前排（速5→3、防3→5、魔1→4），已实机 Lv22 转牧师吃保底；依本线成长转型定位维持 P2（≤8 分跳过线），后续练重装术/斧术直指 Lv37 巨型重甲兵→要塞",
       "summary": "50HP/45力/45速，常态为高机动回避斗拳手；本线因乱数速亏防爆，已拍板 Lv22 考牧师吃魔/魔防保底并转型重防魔武前排，后续练重装术/斧术直指巨型重甲兵→要塞。"
     },
     "杨界": {
       "rating": "C",
       "pserTier": "T2.5",
       "role": "高双防高速续航奶",
-      "defaultPriority": "P2",
-      "dietrichPriority": "P1",
-      "priorityNote": "强度 C（T2.5）因本线法系/辅助缺口上调 P1；基于本线乱数魔防+7.0/防+6.3/速+6.2，个人决定维持力权重 3 不变、强化双防（防/魔防 3→4）转型前线抗刀续航奶/副法",
+      "defaultPriority": "P3",
+      "dietrichPriority": "P2",
+      "priorityNote": "基准强度 C（T2.5），因本线魔防+7.0/防+6.3/速+6.2 成长大幅超预期且补齐法系辅助缺口，依成长提升并维持 P2（≤8 分跳过线；力维持 3、防/魔防 3→4 转型前线续航奶/副法）",
       "summary": "被动按幸运回血与高血加防；本线双防与速度全面爆涨打破脆皮短板，维持力权重 3 不变并强化双防（3→4），担任前线高双防续航奶与副法。"
     },
     "索绯雅": {
@@ -461,14 +461,14 @@
       "role": "卡位一夫当关",
       "defaultPriority": "P1",
       "dietrichPriority": "P1",
-      "priorityNote": "强度 A（T1.5），与基准一致定为 P1（重甲极限物坦，不可转骑兵/飞行）",
+      "priorityNote": "强度 A（T1.5），60力/55HP/50防极限物坦 + 压制(-5移动)不可替代封路特技，长线 +5.0（防+3/HP+2/魔防+2），定为 P1（≤10 分可跳过/考试）",
       "summary": "60力/55HP/50防极限物坦，Lv35精通减敌5移动实现卡位封路，配传送极强。"
     },
     "杰斯塔": {
       "rating": "B",
       "pserTier": "T2",
       "role": "剑系回避T",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "60速高回避剑士，但基础力量偏低、入队晚且招募条件苛刻。"
@@ -477,7 +477,7 @@
       "rating": "B",
       "pserTier": "T2",
       "role": "下位剑回避",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "55速成长但初始力量仅9、总成长305偏低，相比同定位回避T属下位替代。"
@@ -486,7 +486,7 @@
       "rating": "B",
       "pserTier": "T2",
       "role": "高魔缺远奶",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "55魔成长第一且45魔防，但缺乏远程圣疗且低幸运难触发省回数被动，可作替补奶或雷电剑。"
@@ -504,7 +504,7 @@
       "rating": "B",
       "pserTier": "T2",
       "role": "高技低力弓骑",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "60技巧突出但力量偏低、被动协同弱，擅长弓骑但难弥补输出面板差距。"
@@ -513,7 +513,7 @@
       "rating": "C",
       "pserTier": "T2.5",
       "role": "平庸水桶副手",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "360成长看似不差，但特技与技能精通表毫无亮点，整体偏平庸。"
@@ -560,7 +560,7 @@
       "role": "高速暴虐物攻",
       "defaultPriority": "P1",
       "dietrichPriority": "P1",
-      "priorityNote": "强度 A（T1.5），与基准一致定为 P1（0 训练弓手稳健副核）",
+      "priorityNote": "强度 A（T1.5），暴虐/威迫强攻特技 + 长线属性大幅变好（+9.0 · 速+6.0/防+6.0/幸+2.0），定为 P1（≤10 分可跳过/考试）",
       "summary": "55HP/55速/50技暴虐物攻手，0训练转弓箭手/猎兵线极为省心，P1稳定主力。"
     },
     "易尼奥尼": {
@@ -594,7 +594,7 @@
       "rating": "C",
       "pserTier": "T2.5",
       "role": "P3临时拳手",
-      "defaultPriority": "P2",
+      "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "入队自带43力/33防且概率无视攻速追击，可当P3临时打拳工具人，但无法转职无培养空间。"

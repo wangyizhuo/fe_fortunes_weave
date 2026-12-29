@@ -277,3 +277,37 @@ test("diagnoseCharacter 准确区分：独占主角 / 偏科推荐互补合成 /
   const resWithRemote = AL.computeCharFullAudit(withRemote, { includeGap: true }, auditRoot, GROWTH_DATA.classes);
   assert.ok(resWithRemote.diagnosis.roleShift.recommendedRole.includes("远程圣疗"));
 });
+
+test("TDD: resolveFutureMountBonus 严格校验坐骑类型匹配且迪线第1部非伊欧无马匹加成", () => {
+  const ioMount = {
+    id: "RID_ロシナン",
+    name: "罗西南",
+    type: "马",
+    level: 5,
+    growthBonus: [5, 0, 0, 5, 5, 10, 5, 0, 0],
+    chariotBonus: [10, 0, 0, 10, 10, 20, 10, 0, 0],
+  };
+  const ioChar = makeSampleChar({ name: "伊欧", mount: ioMount });
+  const nutChar = makeSampleChar({ name: "努蒂奴", mount: null });
+  const mountedSet = new Set(["飞鸵兵", "轻骑兵", "战车兵", "骑甲鸵兵", "天翼兵", "驭龙兵", "荣光骑士", "森林骑士", "铁甲骑兵"]);
+
+  // 伊欧（马：罗西南）：战车兵 ×2、轻骑兵/森林骑士 ×1；但飞鸵兵/天翼兵不是马，严禁错误叠加罗西南！
+  assert.deepEqual(AL.resolveFutureMountBonus(ioChar, "战车兵", mountedSet, GROWTH_DATA.classes), [10, 0, 0, 10, 10, 20, 10, 0, 0]);
+  assert.deepEqual(AL.resolveFutureMountBonus(ioChar, "轻骑兵", mountedSet, GROWTH_DATA.classes), [5, 0, 0, 5, 5, 10, 5, 0, 0]);
+  assert.deepEqual(AL.resolveFutureMountBonus(ioChar, "森林骑士", mountedSet, GROWTH_DATA.classes), [5, 0, 0, 5, 5, 10, 5, 0, 0]);
+  assert.deepEqual(AL.resolveFutureMountBonus(ioChar, "飞鸵兵", mountedSet, GROWTH_DATA.classes), [0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(AL.resolveFutureMountBonus(ioChar, "天翼兵", mountedSet, GROWTH_DATA.classes), [0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(AL.resolveFutureMountBonus(ioChar, "恶棍", mountedSet, GROWTH_DATA.classes), [0, 0, 0, 0, 0, 0, 0, 0, 0]);
+
+  // 努蒂奴（迪线第 1 部无野生马，mount=null）：战车兵 / 轻骑兵均 0 坐骑成长加成
+  assert.deepEqual(AL.resolveFutureMountBonus(nutChar, "战车兵", mountedSet, GROWTH_DATA.classes), [0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(AL.resolveFutureMountBonus(nutChar, "轻骑兵", mountedSet, GROWTH_DATA.classes), [0, 0, 0, 0, 0, 0, 0, 0, 0]);
+
+  // computeCharFullAudit 切换伊欧至飞鸵兵时 mountApplied 必须为 false
+  const auditRoot = { mountedClasses: [...mountedSet] };
+  const ioOstrich = AL.computeCharFullAudit(ioChar, { futureClass: "飞鸵兵", forceRecompute: true }, auditRoot, GROWTH_DATA.classes);
+  assert.equal(ioOstrich.mountApplied, false, "伊欧切非马类骑乘职（飞鸵兵）不得应用马坐骑加成");
+  const ioChariot = AL.computeCharFullAudit(ioChar, { futureClass: "战车兵", forceRecompute: true }, auditRoot, GROWTH_DATA.classes);
+  assert.equal(ioChariot.mountApplied, true, "伊欧切战车兵应应用罗西南×2 加成");
+});
+

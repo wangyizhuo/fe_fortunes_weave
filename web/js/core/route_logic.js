@@ -883,7 +883,7 @@
     return lines.join("\n");
   }
 
-  const TIER_ORDER = { P0: 0, P1: 1, P2: 2 };
+  const TIER_ORDER = { P0: 0, P1: 1, P2: 2, P3: 3 };
   const STRENGTH_ORDER = { SS: 0, S: 1, A: 2, B: 3, C: 4, D: 5 };
 
   function tierOrderOf(tier) {
@@ -910,11 +910,12 @@
   function groupCharsByTier(chars, currentLord) {
     const sorted = sortCharsByTier(chars, currentLord);
     const out = [];
-    for (const tier of ["P0", "P1", "P2"]) {
+    const knownTiers = ["P0", "P1", "P2", "P3"];
+    for (const tier of knownTiers) {
       const items = sorted.filter(c => (c && c.tier) === tier);
       if (items.length) out.push({ tier, chars: items });
     }
-    const rest = sorted.filter(c => !c || !["P0", "P1", "P2"].includes(c.tier));
+    const rest = sorted.filter(c => !c || !knownTiers.includes(c.tier));
     if (rest.length) out.push({ tier: "其他", chars: rest });
     return out;
   }
@@ -982,12 +983,246 @@
   }
 
   /**
+   * 判定某职业是否属于该角色的「本命职业」（单一权威来源：charObj.nativeClasses，回退 l45.futureAdv.rolePlan）。
+   * 返回 true（本命）/ false（非本命）/ null（无角色元数据）。纯函数、零 DOM。
+   */
+  function isNativeClass(c, clsName) {
+    const cls = String(clsName || "").trim();
+    if (!c || !cls) return null;
+    if (Array.isArray(c.nativeClasses) && c.nativeClasses.length) {
+      return c.nativeClasses.includes(cls);
+    }
+    const rp = c.l45 && c.l45.futureAdv && c.l45.futureAdv.rolePlan;
+    if (rp && typeof rp === "object") {
+      const list = [
+        ...(Array.isArray(rp.nativeMid) ? rp.nativeMid : []),
+        ...(Array.isArray(rp.primaryPart1) ? rp.primaryPart1 : []),
+        ...(Array.isArray(rp.laterIdeal) ? rp.laterIdeal : []),
+      ];
+      if (list.length) return list.includes(cls);
+    }
+    return null;
+  }
+
+  /**
+   * 获取/投影某场考试的唯一权威同构 `examBenefit` 对象（优先直接复用服务端 `step.examBenefit`，
+   * 保证 #next / #plan / #opts 100% 共享同一份数据源；若遇到本地手工改考或旧测试夹具则按相同结构兜底合成）。
+   */
+  function resolveExamBenefit(c, step, reasonsMap = null, optionsMap = null, explicitCls = "", explicitLv = null) {
+    if (!c || !step) return null;
+    const cls = String(explicitCls || step.cls || "").trim();
+    if (!cls) return null;
+    if (step.examBenefit && typeof step.examBenefit === "object" && step.examBenefit.cls === cls) {
+      return step.examBenefit;
+    }
+    const lv = explicitLv != null ? explicitLv : (step.trainLv ?? step.frm ?? null);
+    const native = isNativeClass(c, cls);
+    const isNative = native === true;
+    const wt = Array.isArray(c.weights) ? c.weights : Array(U.DEFAULT_STATS.length).fill(0);
+    const isOrig = Boolean(step.exam && step.cls === cls);
+    const useArr = isOrig && Array.isArray(step.use) ? step.use : null;
+
+    const rEntry = reasonsMap && reasonsMap[c.name];
+    const rExams = (rEntry && rEntry.route && Array.isArray(rEntry.route.exams)) ? rEntry.route.exams : [];
+    const rMatch = rExams.find(e => e && e.cls === cls && (lv == null || e.lv === lv))
+      || rExams.find(e => e && e.cls === cls)
+      || null;
+
+    let floorList = (isOrig && Array.isArray(step.floor)) ? [...step.floor] : [];
+    if (!floorList.length && rMatch && Array.isArray(rMatch.floor)) {
+      floorList = [...rMatch.floor];
+    }
+    if (!floorList.length && optionsMap && optionsMap[c.name] && Array.isArray(optionsMap[c.name].options)) {
+      const hit = optionsMap[c.name].options.find(x => x && x.cls === cls);
+      if (hit && Array.isArray(hit.floor)) floorList = [...hit.floor];
+    }
+    const flVec = parseFloorVec(floorList, U.DEFAULT_STATS);
+    const floorPts = U.psum(flVec);
+    const floorW = U.wsum(flVec, wt);
+
+    const used = useArr && useArr[0] != null ? Number(useArr[0]) : Number((rMatch && rMatch.used) || 0);
+    const useDiff = useArr && useArr[1] != null ? String(useArr[1]) : "能力一样";
+    const useScore = useArr && useArr[2] != null ? Number(useArr[2]) : 0;
+    const usedStrict = useArr && useArr[3] != null ? Number(useArr[3]) : Number((rMatch && rMatch.usedStrict) || 0);
+    const usedTied = useArr && useArr[4] != null ? Number(useArr[4]) : Number((rMatch && rMatch.usedTied) || 0);
+    const strictLvs = rMatch && Array.isArray(rMatch.strictLvs) ? rMatch.strictLvs.map(Number) : [];
+    const l45Use = (isOrig && step.l45Use && typeof step.l45Use === "object") ? { ...step.l45Use } : null;
+    const vdRaw = rMatch && rMatch.vsDrop && typeof rMatch.vsDrop === "object" ? rMatch.vsDrop : null;
+    const vsDrop = vdRaw ? {
+      altLabel: "不考它",
+      g: Array.isArray(vdRaw.g) ? [...vdRaw.g] : Array(U.DEFAULT_STATS.length).fill(0),
+      pts: Number(vdRaw.pts || 0),
+      w: Number(vdRaw.w || 0),
+      floorW: Number(vdRaw.floorW || 0),
+      gold: Number(vdRaw.gold || 0),
+      train: Number(vdRaw.train || 0),
+      seeds: vdRaw.seeds ?? null,
+      endA: vdRaw.endA ?? null,
+      endB: vdRaw.endB ?? null,
+      levelDiff: Number(vdRaw.levelDiff || 0),
+      extraSeeds: Array.isArray(vdRaw.extraSeeds) ? vdRaw.extraSeeds : [],
+      seedDiff: Array.isArray(vdRaw.seedDiff) ? vdRaw.seedDiff : [],
+      seedDiffDetail: vdRaw.seedDiffDetail || null,
+    } : null;
+
+    return {
+      cls,
+      tier: (rMatch && rMatch.tier) || FALLBACK_CLASS_TIER[cls] || "中级",
+      lv,
+      step: /^\d+$/.test(String(step.key || "")) ? Number(step.key) : null,
+      roll: step.roll ?? null,
+      pct: isOrig ? (step.pct ?? null) : null,
+      curPct: isOrig ? (step.curPct ?? null) : null,
+      isNative,
+      roleTag: isNative ? "本命" : "非本命",
+      intendedRole: String(c.intendedRole || ""),
+      planTo: c.planTo ?? null,
+      used,
+      usedStrict,
+      usedTied,
+      strictLvs,
+      useDiff,
+      useScore,
+      floor: floorList,
+      floorPts,
+      floorW,
+      l45Use,
+      vsDrop,
+      dropNote: vsDrop ? "" : String((rMatch && rMatch.dropNote) || ""),
+      why: String((rMatch && rMatch.why) || ""),
+    };
+  }
+
+  /**
+   * 将规范化 `examBenefit` 转为跨 #next / #plan / #opts 完全同构的纯展示模型（零 DOM）。
+   */
+  function buildExamBenefitModel(benefit, stats = U.DEFAULT_STATS) {
+    if (!benefit || typeof benefit !== "object" || !benefit.cls) return null;
+    const isNative = Boolean(benefit.isNative);
+    const roleTag = benefit.roleTag || (isNative ? "本命" : "非本命");
+    const roleBadgeText = isNative ? "⭐ 本命" : "🎯 非本命·收益";
+    const used = Number(benefit.used || 0);
+    const usedStrict = Number(benefit.usedStrict || 0);
+    const usedTied = Number(benefit.usedTied || 0);
+    const strictLvs = Array.isArray(benefit.strictLvs) ? benefit.strictLvs.filter(x => x != null) : [];
+    const useDiff = String(benefit.useDiff || "能力一样");
+    const useScore = Number(benefit.useScore || 0);
+    const floor = Array.isArray(benefit.floor) ? benefit.floor.filter(Boolean) : [];
+    const floorPts = Number(benefit.floorPts || 0);
+    const floorW = Number(benefit.floorW || 0);
+    const l45 = benefit.l45Use && typeof benefit.l45Use === "object" ? benefit.l45Use : null;
+    const planTo = benefit.planTo != null ? benefit.planTo : null;
+
+    const lvListTxt = strictLvs.length ? ` · Lv${strictLvs.join("/")}` : "";
+    let upgradeText = "";
+    if (used > 0 && (useScore !== 0 || (useDiff && useDiff !== "能力一样"))) {
+      const scoreSgn = useScore >= 0 ? `+${useScore}` : String(useScore);
+      upgradeText = `升级用 ${used} 级（严优 ${usedStrict}+同分 ${usedTied}${lvListTxt}）：${useDiff}（${scoreSgn} 分）`;
+    } else if (used > 0) {
+      upgradeText = planTo != null
+        ? `至 Lv${planTo} 用 ${used} 级（严优 ${usedStrict}+同分 ${usedTied}，${useDiff}）`
+        : `升级用 ${used} 级（${useDiff}）`;
+    } else if (floor.length) {
+      upgradeText = "仅吃转职保底（0 级升级）";
+    } else if (l45 && Number(l45.usedLevels || 0) > 0) {
+      upgradeText = planTo != null ? `至 Lv${planTo} 截点 0 级` : "主窗口 0 级";
+    } else {
+      upgradeText = "拿职业 / 精通（本窗口 0 级升级）";
+    }
+
+    const floorText = floor.length
+      ? `转职保底：${floor.join("、")}${floorPts > 0 ? `（+${floorPts}点 / +${floorW}分）` : ""}`
+      : "";
+
+    let l45Text = "";
+    if (l45 && (Number(l45.usedLevels || 0) > used || l45.baseStatsDiff || l45.mastery)) {
+      const parts = [];
+      const endLv = l45.endLv || 45;
+      if (Number(l45.usedLevels || 0) > 0) parts.push(`延伸至 Lv${endLv} 共用 ${l45.usedLevels} 级`);
+      if (l45.baseStatsDiff) {
+        const bw = Number(l45.baseStatsDiffW || 0);
+        parts.push(`面板补正 ${l45.baseStatsDiff}${bw ? `（${bw > 0 ? "+" : ""}${bw}分）` : ""}`);
+      }
+      if (l45.mastery) parts.push(`精通「${l45.mastery}」`);
+      if (l45.pureGrowthLv && benefit.lv != null && l45.pureGrowthLv !== benefit.lv && l45.ptsPerEarlyLevel != null) {
+        parts.push(`早转优胜 Lv${l45.pureGrowthLv} 晚转`);
+      }
+      l45Text = parts.join(" · ");
+    }
+
+    const vd = benefit.vsDrop && typeof benefit.vsDrop === "object" ? benefit.vsDrop : null;
+    const vsDrop = vd ? {
+      altLabel: vd.altLabel || "不考它",
+      g: Array.isArray(vd.g) ? vd.g : Array(stats.length).fill(0),
+      pts: Number(vd.pts || 0),
+      w: Number(vd.w || 0),
+      floorW: Number(vd.floorW || 0),
+      gold: Number(vd.gold || 0),
+      train: Number(vd.train || 0),
+      seeds: vd.seeds ?? null,
+      endA: vd.endA ?? null,
+      endB: vd.endB ?? null,
+      levelDiff: Number(vd.levelDiff || 0),
+      extraSeeds: Array.isArray(vd.extraSeeds) ? vd.extraSeeds : [],
+      seedDiff: Array.isArray(vd.seedDiff) ? vd.seedDiff : [],
+      seedDiffDetail: vd.seedDiffDetail || null,
+    } : null;
+
+    return {
+      cls: benefit.cls,
+      tier: benefit.tier || "",
+      lv: benefit.lv ?? null,
+      isNative,
+      roleTag,
+      roleBadgeText,
+      intendedRole: benefit.intendedRole || "",
+      planTo,
+      used,
+      usedStrict,
+      usedTied,
+      strictLvs,
+      useDiff,
+      useScore,
+      upgradeText,
+      floor,
+      floorPts,
+      floorW,
+      floorText,
+      l45Text,
+      vsDrop,
+      dropNote: benefit.dropNote || "",
+      why: benefit.why || "",
+      hasBenefit: Boolean(useScore > 0 || floorPts > 0 || (l45 && Number(l45.usedLevels || 0) > 0)),
+    };
+  }
+
+  /**
+   * 统一格式化单步免费「换职」的属性收益文案（跨 #next 与 #plan 完全同构，纯函数、零 DOM）。
+   */
+  function formatSwitchBenefitText(sw, detailed = false) {
+    if (!sw || !sw.fromGains) return "";
+    const parts = [
+      ...(sw.addedStats || []).map(k => `+${k}`),
+      ...(sw.removedStats || []).map(k => `−${k}`),
+    ];
+    if (!parts.length) return "";
+    const metric = sw.cntDiff ? `${U.sgn(sw.cntDiff)} 点 · ${U.sgn(sw.scoreDiff)} 分` : `${U.sgn(sw.scoreDiff)} 分`;
+    const rText = (detailed || (sw.scoreDiff != null && sw.scoreDiff <= 0))
+      ? (sw.reasonSummary || sw.reasonTag || "")
+      : (sw.reasonTag || "");
+    const reason = rText ? ` · ${rText}` : "";
+    return `${parts.join(" ")}（${metric}${reason}）`;
+  }
+
+  /**
    * 判定某次升级步骤中，从当前职业 fromCls 切换到目标职业 row.choice 属于「必须转职（影响成长数值）」
    * 还是「可选转职（当前职业与目标职业在本次升级加点、点数、加权分完全相同，仅因高阶级/精通偏好排在前面）」。
-   * 纯函数、零 DOM。
+   * 若传入 charObj，同步标注目标职业是否本命（isNative / roleTag）。纯函数、零 DOM。
    */
-  function classifyClassSwitch(row, fromCls) {
+  function classifyClassSwitch(row, fromCls, charObj = null) {
     const toCls = (row && row.choice) || "";
+    const toNative = charObj ? isNativeClass(charObj, toCls) : null;
+    const roleTag = toNative === true ? "本命" : (toNative === false ? "非本命" : "");
     const empty = {
       isSwitch: false,
       optional: false,
@@ -995,6 +1230,8 @@
       sameGrowth: true,
       fromCls: fromCls || "",
       toCls,
+      isNative: toNative,
+      roleTag,
       eqClasses: [],
       altClasses: [],
       fromGains: null,
@@ -1055,6 +1292,8 @@
         sameGrowth: true,
         fromCls,
         toCls,
+        isNative: toNative,
+        roleTag,
         eqClasses,
         altClasses,
         fromGains: [...toGains],
@@ -1118,6 +1357,8 @@
       sameGrowth: false,
       fromCls,
       toCls,
+      isNative: toNative,
+      roleTag,
       eqClasses,
       altClasses,
       fromGains,
@@ -1174,7 +1415,7 @@
         let firstMandatoryInfo = null;
         for (const st of segSteps) {
           const fakeRow = { s: st, choice: cls, r: resultOf(st, cls), ownedBefore: [...ownedSet] };
-          const sw = classifyClassSwitch(fakeRow, stayCls);
+          const sw = classifyClassSwitch(fakeRow, stayCls, c);
           if (sw.mandatory) {
             firstMandatoryInfo = sw;
             break;
@@ -1231,7 +1472,7 @@
     return out;
   }
 
-  function summarizeNextActions(chars, prog, infoMap, walkFn) {
+  function summarizeNextActions(chars, prog, infoMap, walkFn, reasonsMap = null, optionsMap = null) {
     const ordered = sortCharsByTier(chars);
     const doWalk = typeof walkFn === "function" ? walkFn : (c => walk(c, prog, infoMap));
     return ordered.map(c => {
@@ -1241,7 +1482,7 @@
       const curLv = w.ci.level ?? c.level ?? null;
       const curClass = w.cur || c.curClass || "";
 
-      let immediate = { kind: "done", mandatory: false, optional: false, lv: curLv, to: null, cls: curClass, fromCls: curClass, roll: null, isLowExamRoll: false, pct: null };
+      let immediate = { kind: "done", mandatory: false, optional: false, lv: curLv, to: null, cls: curClass, fromCls: curClass, roll: null, isLowExamRoll: false, pct: null, examBenefit: null };
       if (nx.length) {
         const first = nx[0];
         const s = first.s;
@@ -1249,6 +1490,7 @@
         const firstLowRoll = isLowExamRoll(firstRoll);
         if (first.r.exam) {
           const ex = first.r.examCls != null ? first.r.examCls : examName(s);
+          const exBen = ex ? resolveExamBenefit(c, s, reasonsMap, optionsMap, ex, first.frm) : null;
           immediate = {
             kind: ex ? "exam" : "skip",
             mandatory: true,
@@ -1263,6 +1505,7 @@
             curPct: s.curPct ?? null,
             train: s.train && s.trainOk ? [...s.train] : [],
             seedBest: examSeedOpportunityCost(s, first.ownedBefore),
+            examBenefit: exBen,
           };
         } else if (first.missing) {
           const lvGains = Array.isArray(first.r.gains) ? [...first.r.gains] : [];
@@ -1280,10 +1523,11 @@
             gains: lvGains,
             cnt: first.r.cnt ?? lvGains.length,
             score: first.r.score ?? 0,
+            examBenefit: null,
           };
         } else {
           const lvGains = Array.isArray(first.r.gains) ? [...first.r.gains] : [];
-          const sw0 = classifyClassSwitch(first, curClass);
+          const sw0 = classifyClassSwitch(first, curClass, c);
           if (sw0.mandatory) {
             immediate = {
               kind: "switch",
@@ -1300,6 +1544,7 @@
               cnt: first.r.cnt ?? lvGains.length,
               score: first.r.score ?? 0,
               switchInfo: sw0,
+              examBenefit: null,
             };
           } else if (sw0.optional) {
             immediate = {
@@ -1317,6 +1562,7 @@
               cnt: first.r.cnt ?? lvGains.length,
               score: first.r.score ?? 0,
               optionalSwitch: sw0,
+              examBenefit: null,
             };
           } else {
             immediate = {
@@ -1334,6 +1580,7 @@
               cnt: first.r.cnt ?? lvGains.length,
               score: first.r.score ?? 0,
               optionalSwitch: null,
+              examBenefit: null,
             };
           }
         }
@@ -1356,6 +1603,7 @@
           const ex = row.r.examCls != null ? row.r.examCls : examName(s);
           const seedBest = examSeedOpportunityCost(s, row.ownedBefore);
           if (ex) {
+            const exBen = resolveExamBenefit(c, s, reasonsMap, optionsMap, ex, row.frm);
             if (!nextExam) {
               nextExam = {
                 lv: row.frm,
@@ -1366,6 +1614,7 @@
                 stepsAway: i,
                 train: s.train && s.trainOk ? [...s.train] : [],
                 seedBest,
+                examBenefit: exBen,
               };
             }
             stopEntry = {
@@ -1380,6 +1629,7 @@
               train: s.train && s.trainOk ? [...s.train] : [],
               stepsAway: i,
               seedBest,
+              examBenefit: exBen,
             };
           } else {
             if (!nextSkip) {
@@ -1400,6 +1650,7 @@
               pct: null,
               stepsAway: i,
               seedBest,
+              examBenefit: null,
             };
           }
         } else {
@@ -1415,7 +1666,7 @@
             };
             if (row.choice) effCls = row.choice;
           } else {
-            const sw = classifyClassSwitch(row, effCls);
+            const sw = classifyClassSwitch(row, effCls, c);
             if (sw.mandatory) {
               if (!nextSwitch) {
                 nextSwitch = {
@@ -2515,7 +2766,7 @@
    *  - examSummary：剩余（未完成）所有考试与跳过节点的转职数据汇总
    *  - remain / endRow：剩余升级 9 维合计与终点预测能力
    */
-  function buildStepMatrixData(c, w, optionsMap = null, stats = U.DEFAULT_STATS, classTierMap = null) {
+  function buildStepMatrixData(c, w, optionsMap = null, stats = U.DEFAULT_STATS, classTierMap = null, reasonsMap = null) {
     const wt = c.weights || Array(stats.length).fill(0);
     const hasBare = Boolean(c.hist && c.hist.now && Array.isArray(c.hist.now.raw));
     const snapVec = hasBare ? [...c.hist.now.raw] : (Array.isArray(c.stats) ? [...c.stats] : null);
@@ -2787,6 +3038,10 @@
         ? collectNonDominatedTradeoffs(vec, altRows, stats)
         : null;
 
+      const examBenefit = (!isRecord && isExam && exCls)
+        ? resolveExamBenefit(c, s, reasonsMap, optionsMap, exCls, row.frm)
+        : null;
+
       const entry = {
         row,
         s,
@@ -2817,6 +3072,7 @@
         opp,
         passExams,
         failTargets,
+        examBenefit,
       };
       stepRows.push(entry);
 
@@ -2847,6 +3103,7 @@
           renown: isOrigExam ? (s.renown ?? null) : null,
           floor: floorList,
           use: isOrigExam ? (s.use || null) : null,
+          examBenefit,
           oppBest: opp && opp.best ? opp.best : null,
           oppAllBest: opp && opp.allBest ? opp.allBest : null,
         });
@@ -3122,7 +3379,7 @@
     exam_gap_notice: { order: 1, label: "非100%非本命考试告知", badge: "📢 非100%考试告知" },
     adv_primary: { order: 2, label: "第1部本命上级", badge: "⭐ 第1部本命" },
     adv_later: { order: 3, label: "他线/救世篇远期", badge: "🔒 他线/救世篇" },
-    p2_w5_opt: { order: 4, label: "P2权5可选告知", badge: "💡 P2权5可选" },
+    p2_w5_opt: { order: 4, label: "P3权5可选告知", badge: "💡 P3权5可选" },
   };
 
   /**
@@ -3271,7 +3528,8 @@
           ? Number(rawPct)
           : estimateExamRate(lvDiff, 0);
         const isAlreadyPassable = examRoll != null && liveCurPct != null && examRoll < liveCurPct;
-        const isPrimary = primaryClassSet.has(cls);
+        const nativeRes = isNativeClass(c, cls);
+        const isPrimary = nativeRes !== null ? nativeRes : primaryClassSet.has(cls);
         const minRk = minRanksToBeatRoll(lvDiff, liveTotalGap, examRoll);
 
         if (isAlreadyPassable) {
@@ -3287,6 +3545,7 @@
             const passTag = isTightMargin
               ? `0训可过（余量 +${marginPct}% 偏险，建议游戏内实测；${trainTip}）`
               : `0训可过（余量 +${marginPct}%，无需必练；${trainTip}）`;
+            const exBen = resolveExamBenefit(c, s, options.reasonsMap || null, options.optionsMap || null, cls, tgtLv);
             examGapNotices.push({
               name: c.name,
               slug: sl,
@@ -3308,6 +3567,7 @@
               isTightMargin,
               passWithoutTrain: true,
               isNonPrimary: !isPrimary,
+              examBenefit: exBen,
               skillGaps: parsedNeeds.map(p => ({
                 skill: p.skill,
                 curRank: p.curRank,
@@ -3433,8 +3693,8 @@
         }
       }
 
-      // 3) P2 权5 需训练告知（不自动训练，仅显式提醒；若与本命上级同技能且目标≤后者，直接并入标注避免重复行）
-      const p2n = c.p2W5Notice;
+      // 3) P3 权5 需训练告知（不自动训练，仅显式提醒；若与本命上级同技能且目标≤后者，直接并入标注避免重复行）
+      const p2n = c.p3W5Notice || c.p2W5Notice;
       if (p2n && Array.isArray(p2n.trainedCandidates)) {
         for (const cand of p2n.trainedCandidates) {
           if (!cand || !cand.cls || ownedNow.has(cand.cls)) continue;
@@ -3452,7 +3712,7 @@
             if (!parsed || parsed.gapRanks <= 0) continue;
             const cov = findCoveringHigher(["main_exam", "adv_primary"], parsed.skill, parsed.targetRank);
             if (cov) {
-              addUnique(cov.extraNotes, `兼 P2 权5 告知（${p2Tag}）`);
+              addUnique(cov.extraNotes, `兼 P3 权5 告知（${p2Tag}）`);
               continue;
             }
             upsert("p2_w5_opt", parsed, {
@@ -3493,7 +3753,7 @@
           baseReason = `他线/救世篇远期本命 ${clsTxt}${optTxt}${det}`;
         } else {
           const det = rec.detailParts.length ? rec.detailParts.join("、") : clsTxt;
-          baseReason = `P2 权5 可选告知（不自动练）：${det}${optTxt}`;
+          baseReason = `P3 权5 可选告知（不自动练）：${det}${optTxt}`;
         }
         rec.reason = rec.extraNotes.length ? `${baseReason}；${rec.extraNotes.join("；")}` : baseReason;
         return rec;
@@ -3565,7 +3825,9 @@
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, isClassOwnedAtStep, eqName,
     examVerdict, computeBalancedWeights, walk, applyClassSwitchOnly, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
     resolveRoutePick, summarizeRoutePicks, getChangedRoutePicks, formatRoutePicksExport,
-    tierOrderOf, sortCharsByTier, groupCharsByTier, examSeedOpportunityCost, classifyClassSwitch, annotateRouteSwitches, summarizeNextActions, isImmediateActionRow, partitionNextActions, sortNextActionsByUrgency,
+    tierOrderOf, sortCharsByTier, groupCharsByTier, examSeedOpportunityCost,
+    isNativeClass, resolveExamBenefit, buildExamBenefitModel, formatSwitchBenefitText,
+    classifyClassSwitch, annotateRouteSwitches, summarizeNextActions, isImmediateActionRow, partitionNextActions, sortNextActionsByUrgency,
     summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses, charSnapshotSig, sanitizeStaleProg,

@@ -57,9 +57,9 @@ class TestObjectiveClassification(unittest.TestCase):
 
 class TestPurifiedGoalFirstPlanner(unittest.TestCase):
     def test_nutinu_lv16_armor_knight_needs_no_more_mid_exams(self):
-        # shot_1228 努蒂奴已升格 P1（骑兵线，可兼重甲或白魔法），required=["牧师","战车兵"] 双考取代早期两次跳过（0 跳过、1000G、7 训）
+        # shot_1228 努蒂奴归为新 P2（成长与路线缺口转型：骑兵线兼重甲/白魔法），required=["牧师","战车兵"] 双考取代早期两次跳过（0 跳过、1000G、7 训）
         p, tier = prepare_goal_first_planner("努蒂奴")
-        self.assertEqual(tier, "P1")
+        self.assertEqual(tier, "P2")
         self.assertEqual(p.level, 20)
         self.assertIn("重装步兵", p.owned)
         res = plan_two_stage(p, tier)
@@ -69,31 +69,36 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(res.best.breakdown.train_ranks, 7)
 
     def test_urtand_lv19_wins_with_sl_warning_and_safe_fallback(self):
-        # 2026-12-28 shot_1228 乌尔坦德已实机升至 Lv22 牧师（owned 含牧师），在 Lv34 上级停靠窗口内无需再考新职业
+        # 2026-12-28 shot_1228 乌尔坦德已实机升至 Lv22 牧师（owned 含牧师，现为 P3），在 Lv34 上级停靠窗口内无需再考新职业
         p, tier = prepare_goal_first_planner("乌尔坦德")
+        self.assertEqual(tier, "P3")
         self.assertIn("牧师", p.owned)
         res = plan_two_stage(p, tier, target_level=34, max_seeds=12)
         self.assertEqual(res.best.exam_at, {})
         self.assertEqual(res.best.breakdown.gold, 0)
 
-        # 同时使用实机诺克裘拉 Lv22 考弓箭手（shot_1228 S1=step 0，0 训练估 18% vs 判定 14.55%，余量 3.45%）守卫 SL 警告与区间比较机制
-        p_noc, t_noc = prepare_goal_first_planner("诺克裘拉")
-        pol_noc = DEFAULT_TIER_POLICIES[t_noc]
-        p_noc.exam_req = dict(p_noc.exam_req, **{"弓箭手": (20, 3)})
-        ev_s0 = simulate_fixed_exams(p_noc, {0: "弓箭手"}, pol_noc, ("弓箭手",))
-        ev_s3 = simulate_fixed_exams(p_noc, {3: "弓箭手"}, pol_noc, ("弓箭手",))
-        self.assertIsNotNone(ev_s0)
-        self.assertIsNotNone(ev_s3)
-        self.assertGreaterEqual(len(ev_s0.sl_warnings), 1)
-        diff_sl = compare_timing_interval(p_noc, "弓箭手", ev_s0, ev_s3, pol_noc)
+        # 同时使用实机奇洛伊卡 Lv22 考恶棍（shot_1228 step 1，模拟差 1 段 0 训练估 50% vs 判定 48.11%，余量 1.89%）对比 step 4（44.91% 稳过）守卫 SL 警告与区间比较机制
+        p_ch, t_ch = prepare_goal_first_planner("奇洛伊卡")
+        pol_ch = DEFAULT_TIER_POLICIES[t_ch]
+        p_ch.exam_req = dict(p_ch.exam_req, **{"恶棍": (20, 1)})
+        p_ch._untrained_exam_req = dict(getattr(p_ch, "_untrained_exam_req", {}) or {}, **{"恶棍": (20, 1)})
+        p_ch.exam_train_ranks = dict(p_ch.exam_train_ranks or {}, **{"恶棍": 0})
+        ev_s1 = simulate_fixed_exams(p_ch, {1: "恶棍"}, pol_ch, ("恶棍",))
+        ev_s4 = simulate_fixed_exams(p_ch, {4: "恶棍"}, pol_ch, ("恶棍",))
+        self.assertIsNotNone(ev_s1)
+        self.assertIsNotNone(ev_s4)
+        self.assertGreaterEqual(len(ev_s1.sl_warnings), 1)
+        diff_sl = compare_timing_interval(p_ch, "恶棍", ev_s1, ev_s4, pol_ch)
         self.assertTrue(diff_sl.needs_sl_test)
 
     def test_no_skip_seeds_removed_dietrich_and_io_work_cleanly(self):
-        # 策略参数约束：精通不计入虚拟加权分，P2 提高额外职业边际门槛省金币与时间
+        # 策略参数约束：精通不计入虚拟加权分，四档优先级完整且 P3 提高额外职业边际门槛省金币与时间
         self.assertEqual(DEFAULT_TIER_POLICIES["P0"].mastery_pts_per_lv, 0.0)
         self.assertEqual(DEFAULT_TIER_POLICIES["P1"].mastery_pts_per_lv, 0.0)
         self.assertEqual(DEFAULT_TIER_POLICIES["P2"].mastery_pts_per_lv, 0.0)
-        self.assertGreater(DEFAULT_TIER_POLICIES["P2"].min_marginal_gain, DEFAULT_TIER_POLICIES["P0"].min_marginal_gain)
+        self.assertEqual(DEFAULT_TIER_POLICIES["P3"].mastery_pts_per_lv, 0.0)
+        self.assertEqual(DEFAULT_TIER_POLICIES["P1"].skip_cap, 10.0)
+        self.assertGreater(DEFAULT_TIER_POLICIES["P3"].min_marginal_gain, DEFAULT_TIER_POLICIES["P0"].min_marginal_gain)
 
         # 迪托利希（shot_1228 Lv31，P0 skip_cap=12，prepare_goal_first_planner 清空 noSkipSeeds）：
         # - ev_s0（强考 S1 恶棍）：S6(11分) ≤12 自动跳过（skips=1, pure=98）
@@ -111,9 +116,9 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(r_di.best.breakdown.skips, 1)
         self.assertEqual(r_di.best.breakdown.pure_stat_score, 98)
 
-        # 伊欧（shot_1228 Lv25 已考战车兵+满亲密罗西南，P2，required=["恶棍"]）：S3 Lv27 0 训考恶棍补 S4/S8 两点速（202 分，免金币扣分）
+        # 伊欧（shot_1228 Lv25 已考战车兵+满亲密罗西南，新 P3，required=["恶棍"]）：S3 Lv27 0 训考恶棍补 S4/S8 两点速（202 分，免金币扣分）
         p_io, t_io = prepare_goal_first_planner("伊欧")
-        self.assertEqual(t_io, "P2")
+        self.assertEqual(t_io, "P3")
         self.assertIn("战车兵", p_io.owned)
         self.assertIn("恶棍", p_io.required)
         self.assertEqual(p_io.no_skip_seeds, set())
@@ -131,12 +136,14 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(r_es.best.breakdown.skips, 3)
         self.assertEqual(r_es.best.breakdown.net_without_mastery, 152.0)
 
-        # 法毕欧（shot_1228 Lv25 萨满巫师，魔权 4→5）：后续不再需要额外中级考试
+        # 法毕欧（shot_1228 Lv25 萨满巫师，新 P1 ≤10 可跳过/考试）：自由寻优在 step 0 用 0 训初级考斗士 + 跳过 1 次（pure=158, net=141.6）
         p_fb, t_fb = prepare_goal_first_planner("法毕欧")
+        self.assertEqual(t_fb, "P1")
         self.assertIn("萨满巫师", p_fb.owned)
         r_fb = plan_two_stage(p_fb, t_fb)
-        self.assertEqual(r_fb.best.exam_at, {})
-        self.assertEqual(r_fb.best.breakdown.pure_stat_score, 162)
+        self.assertEqual(r_fb.best.exam_at, {0: "斗士"})
+        self.assertEqual(r_fb.best.breakdown.skips, 1)
+        self.assertEqual(r_fb.best.breakdown.pure_stat_score, 158)
 
     def test_equal_level_and_seed_cap_prevents_bad_level_and_cherry_pick_bias(self):
         from modules.route.choice_builder import build_route_proposals
@@ -157,13 +164,15 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
                     f"{pr['name']} {opt['id']} 消耗乱数超上限: {opt['seedsUsed']} > {opt['baselineSeedsUsed']}",
                 )
 
-        # shot_1228：全 11 人已确认（含努蒂奴 P1 双考牧师+战车兵与伊欧 Lv27 考恶棍）
+        # shot_1228（四档 P0-P3 + 诺克裘拉已转 Lv22 牧师）：
         self.assertEqual(by_name["艾丝梅拉尔达"]["status"], "identical")
         self.assertEqual(by_name["艾丝梅拉尔达"]["options"][0]["title"], "Lv29 考重装步兵 + 跳过 3 次")
         self.assertIn(by_name["米迦艾拉"]["status"], ("identical", "confirmed_default"))
         self.assertEqual(by_name["米迦艾拉"]["options"][0]["title"], "Lv29 考弓箭手 + 跳过 1 次")
         self.assertEqual(by_name["奇洛伊卡"]["status"], "identical")
-        self.assertEqual(by_name["奇洛伊卡"]["options"][0]["title"], "Lv25 考战车兵 + 跳过 1 次")
+        self.assertEqual(by_name["奇洛伊卡"]["options"][0]["title"], "Lv25 考战车兵 + 跳过 3 次")
+        self.assertEqual(by_name["诺克裘拉"]["status"], "identical")
+        self.assertEqual(by_name["诺克裘拉"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["伊欧"]["status"], "identical")
         self.assertEqual(by_name["伊欧"]["options"][0]["title"], "Lv27 考恶棍")
         self.assertEqual(by_name["杨界"]["status"], "identical")
@@ -171,8 +180,10 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(by_name["杨界"]["options"][0]["net"], 172.0)
         self.assertIn(by_name["努蒂奴"]["status"], ("identical", "confirmed_default"))
         self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "Lv21 考牧师 + Lv23 考战车兵")
-        self.assertEqual(by_name["哥莱亚斯"]["status"], "identical")
-        self.assertEqual(by_name["哥莱亚斯"]["options"][0]["title"], "Lv31 考士兵")
+        self.assertEqual(by_name["法毕欧"]["status"], "pending")
+        self.assertIn("考斗士", by_name["法毕欧"]["options"][0]["title"])
+        self.assertEqual(by_name["哥莱亚斯"]["status"], "pending")
+        self.assertIn("Lv31 考士兵", by_name["哥莱亚斯"]["options"][0]["title"])
 
     def test_mikhaila_archer_is_still_good_late(self):
         p, tier = prepare_goal_first_planner("米迦艾拉")

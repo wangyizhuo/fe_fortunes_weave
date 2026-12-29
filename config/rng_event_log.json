@@ -12,8 +12,8 @@
       "profileId": "default",
       "label": "默认主档（迪托利希篇）",
       "shotKey": "shot_1228",
-      "totalEvents": 133,
-      "seedConsumingEvents": 133,
+      "totalEvents": 134,
+      "seedConsumingEvents": 134,
       "characters": {
         "迪托利希": [
           {
@@ -5740,7 +5740,7 @@
             "roll": 22.69,
             "levelBefore": 20,
             "levelAfter": 21,
-            "classBefore": "平民",
+            "classBefore": "牧师",
             "classAfter": "斗拳手",
             "examTarget": null,
             "examPassed": null,
@@ -5814,6 +5814,45 @@
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机 Lv21→22 平民（HP/魔/速/幸/魅 5 点，9 项 0 误差吻合）"
+          },
+          {
+            "schemaVersion": 1,
+            "id": "evt:default:noctula:3:exam:646229454",
+            "seq": 3,
+            "profileId": "default",
+            "char": "诺克裘拉",
+            "slug": "noctula",
+            "type": "exam",
+            "source": "server_data",
+            "consumesSeed": true,
+            "seedBefore": 646229454,
+            "seedAfter": 138883741,
+            "roll": 14.55,
+            "levelBefore": 22,
+            "levelAfter": 22,
+            "classBefore": "平民",
+            "classAfter": "牧师",
+            "examTarget": "牧师",
+            "examPassed": true,
+            "examChance": null,
+            "gains": [],
+            "gainsVec": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "skillsDelta": null,
+            "stepKey": "x2",
+            "shotKey": "shot_1228",
+            "at": "",
+            "actor": "server",
+            "note": "2026-12-28 实机 Lv22 练白魔 E→E+ (18% > S1 判 14.55%) 1 次考过并转职牧师（吃魔 7→10、魔防 6→10 保底，中级考试券 -1）"
           }
         ]
       }

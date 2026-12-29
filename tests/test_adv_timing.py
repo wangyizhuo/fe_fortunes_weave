@@ -109,22 +109,22 @@ class TestAdvEarlyTiming(unittest.TestCase):
         self.assertEqual(len(diff["extraSeeds"]), 2)
 
     def test_other_chars_no_regression_and_cache_scope_isolation(self):
-        # 1) 非迪托利希关键角色（shot_1228）：法毕欧(魔权4→5) 262/254.8，米迦艾拉 锻造师@Lv35，伊欧（力5→3、防4→5）铁甲骑兵@Lv41
+        # 1) 非迪托利希关键角色（4 档优先级后）：P1 法毕欧(≤10 跳过线) 242/213.2，米迦艾拉 锻造师@Lv35，P3 伊欧 铁甲骑兵@Lv40
         fabio = plan45.build_one_cached("法毕欧")
-        self.assertEqual(fabio["total"], 262)
-        self.assertAlmostEqual(fabio["net"], 254.8, places=1)
+        self.assertEqual(fabio["total"], 242)
+        self.assertAlmostEqual(fabio["net"], 213.2, places=1)
         mika = plan45.build_one_cached("米迦艾拉")
         self.assertEqual((mika.get("adv") or {}).get("exam"), "锻造师")
         self.assertEqual((mika.get("adv") or {}).get("lv"), 35)
         io = plan45.build_one_cached("伊欧")
         self.assertEqual((io.get("adv") or {}).get("exam"), "铁甲骑兵")
         self.assertEqual((io.get("adv") or {}).get("lv"), 40)
-        # Lv32 起评估上级职业：法毕欧 Lv33 先知(估32% > 30.96%)、伊欧 Lv33 卫士(估32% > 2.32%，因 Lv27 考恶棍顺移1级)、乌尔坦德 Lv34 主教(估50% > 30.74%)
+        # Lv32 起评估上级职业：法毕欧 Lv35 先知(100% > 23.69%)、伊欧 Lv33 卫士(估32% > 2.32%)
         fb_fa = fabio["futureAdv"]
         self.assertEqual(fb_fa["fromLv"], 32)
         fb_sage = next(c for c in fb_fa["candidates"] if c["cls"] == "先知")
-        self.assertEqual(fb_sage["bestExam"]["examLv"], 33)
-        self.assertEqual(fb_sage["bestExam"]["examPct"], 32)
+        self.assertEqual(fb_sage["bestExam"]["examLv"], 35)
+        self.assertEqual(fb_sage["bestExam"]["examPct"], 100)
         self.assertLess(fb_sage["bestExam"]["examRoll"], fb_sage["bestExam"]["examPct"])
         io_guard = next(c for c in io["futureAdv"]["candidates"] if c["cls"] == "卫士")
         self.assertEqual(io_guard["bestExam"]["examLv"], 33)

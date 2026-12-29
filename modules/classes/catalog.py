@@ -129,8 +129,31 @@ def _load_mount_catalog(
             })
         mounts_list.sort(key=lambda x: (type_rank.get(x["type"], 99), 0 if "ロシナン" in x["id"] else 1, x["name"]))
 
+    route_mount_rules: dict[str, Any] = {}
     if route_cfg_path.exists():
+        from modules.route.config_loader import DEFAULT_ROUTE_MOUNT_RULES, is_mount_available_in_part1_dietrich
+
         rcfg = json.loads(route_cfg_path.read_text(encoding="utf-8"))
+        route_mount_rules = {**DEFAULT_ROUTE_MOUNT_RULES, **(rcfg.get("routeMountRules") or {})}
+        exc_map = route_mount_rules.get("part1DietrichExceptions") or {}
+        owner_by_mid: dict[str, str] = {}
+        for own, mids in exc_map.items():
+            for mid_exc in (mids or []):
+                owner_by_mid[str(mid_exc)] = str(own)
+        for m_item in mounts_list:
+            mid = m_item["id"]
+            p1_owner = owner_by_mid.get(mid, "")
+            ok_p1, scope_p1, lbl_p1 = is_mount_available_in_part1_dietrich(
+                mid,
+                p1_owner or None,
+                mount_type=m_item.get("type") or "",
+                rules=route_mount_rules,
+            )
+            m_item["part1DietrichAvailable"] = bool(ok_p1)
+            m_item["part1Owner"] = p1_owner
+            m_item["availabilityScope"] = scope_p1
+            m_item["availabilityLabel"] = lbl_p1
+
         shot_key = rcfg.get("shotKey") or "shot_1125"
         mount_cfg = rcfg.get("mount") or {}
         cur_stats_path = ROOT / "levelup" / "rng" / "current_stats.json"

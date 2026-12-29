@@ -39,15 +39,23 @@
     return s.endsWith(".0") ? s.slice(0, -2) : s;
   }
 
-  function resolveFutureMountBonus(charAudit, clsName, mountedSet) {
+  function resolveFutureMountBonus(charAudit, clsName, mountedSet, sgClasses) {
     const m = charAudit && charAudit.mount;
     if (!m || !clsName || clsName === "个人基础") return [0, 0, 0, 0, 0, 0, 0, 0, 0];
-    if (!mountedSet || !mountedSet.has(clsName)) return [0, 0, 0, 0, 0, 0, 0, 0, 0];
-    if (clsName === "战车兵" && Array.isArray(m.chariotBonus) && m.chariotBonus.length === 9) {
+    const clsInfo = sgClasses && sgClasses[clsName];
+    const clsMountType = clsInfo ? String(clsInfo.mount || "") : "";
+    if (clsInfo) {
+      if (!clsMountType) return [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      if (m.type && String(m.type) !== clsMountType) return [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    } else if (!mountedSet || !mountedSet.has(clsName)) {
+      return [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    }
+    const mx = clsInfo && Number(clsInfo.mountX) > 1 ? Number(clsInfo.mountX) : (clsName === "战车兵" ? 2 : 1);
+    if (mx === 2 && Array.isArray(m.chariotBonus) && m.chariotBonus.length === 9) {
       return m.chariotBonus.slice();
     }
     if (Array.isArray(m.growthBonus) && m.growthBonus.length === 9) {
-      return m.growthBonus.slice();
+      return mx > 1 ? m.growthBonus.map(v => v * mx) : m.growthBonus.slice();
     }
     return [0, 0, 0, 0, 0, 0, 0, 0, 0];
   }
@@ -104,7 +112,7 @@
           : ((futureClass === charAudit.future.baseClass && Array.isArray(charAudit.future.classMod))
               ? charAudit.future.classMod.slice()
               : [0, 0, 0, 0, 0, 0, 0, 0, 0]));
-    const mountBonus = resolveFutureMountBonus(charAudit, futureClass, mountedSet);
+    const mountBonus = resolveFutureMountBonus(charAudit, futureClass, mountedSet, sgClasses);
     const combinedMod = clsMod.map((m, i) => m + mountBonus[i]);
 
     const N = (charAudit.future && charAudit.future.levels) || 40;
@@ -727,6 +735,7 @@
     AUDIT_FILTERS,
     fmtSigned,
     classifyStatTrajectory,
+    resolveFutureMountBonus,
     computeCharFullAudit,
     diagnoseCharacter,
     matchesAuditFilter,

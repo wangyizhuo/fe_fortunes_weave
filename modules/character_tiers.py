@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TIERS_PATH = ROOT / "config" / "character_tiers.json"
 
 STRENGTH_ORDER = {"SS": 0, "S": 1, "A": 2, "B": 3, "C": 4, "D": 5}
-PRIORITY_ORDER = {"P0": 0, "P1": 1, "P2": 2}
+PRIORITY_ORDER = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
 MEAL_CONFIG_PATH = ROOT / "meals" / "meal_config.json"
 
 
@@ -37,7 +37,7 @@ def char_sort_key(
     strength_tier: str | None = None,
     current_lord: str | None = None,
 ) -> tuple[int, int, int, bytes]:
-    """统一排序键：当前主角永远第一 → P 级（P0→P1→P2）→ 综合强度（SS→S→A→B→C→D）→ 名字升序。"""
+    """统一排序键：当前主角永远第一 → P 级（P0→P1→P2→P3）→ 综合强度（SS→S→A→B→C→D）→ 名字升序。"""
     lord = current_lord if current_lord is not None else get_current_lord()
     return (
         0 if (lord and name == lord) else 1,

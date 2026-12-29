@@ -877,18 +877,141 @@
     return groups;
   }
 
+  const DEFAULT_ROUTE_MOUNT_RULES = {
+    currentRoute: "dietrich",
+    currentPart: 1,
+    part1WildMountsAvailable: false,
+    wildHorseUnlockPart: 3,
+    part1DietrichExceptions: { 伊欧: ["RID_ロシナン"] },
+  };
+
   /**
-   * 将全 27 坐骑按「★ 当前阵容已有坐骑」置顶 → 「✓ 匹配当前职业类别」 → 「其余类别坐骑」分组。
+   * 判定指定坐骑在当前路线/部数（默认迪托利希篇第 1 部）是否对某角色可用。
+   * 迪线第 1 部大地图无野生马及野生坐骑，仅伊欧自带专属「罗西南」为例外；野生马须第 3 部救世篇（或凯伊篇）解锁。
    */
-  function groupMountsForPicker(mountsMap, reqType, rosterMounts) {
+  function classifyMountAvailability(mountId, mountObj, opts) {
+    const o = opts || {};
+    const rules = { ...DEFAULT_ROUTE_MOUNT_RULES, ...(o.routeMountRules || {}) };
+    const mid = String(mountId || "");
+    const mType = (mountObj && mountObj.type) || "";
+    const stages = (mountObj && Array.isArray(mountObj.growthStages)) ? mountObj.growthStages : [];
+    const hasBonus = stages.some(st => Array.isArray(st) && st.some(v => v !== 0));
+    if (!mid || mid.startsWith("RID_デフォルト") || (mountObj && !hasBonus)) {
+      return { available: true, scope: "default", owner: "", label: "默认坐骑（0 加成）" };
+    }
+    const isDietrichP1 = (
+      String(rules.currentRoute || "dietrich") === "dietrich"
+      && Number(rules.currentPart || 1) === 1
+      && !rules.part1WildMountsAvailable
+    );
+    if (!isDietrichP1) {
+      return { available: true, scope: "unlocked", owner: "", label: "当前部数可用" };
+    }
+    const excMap = rules.part1DietrichExceptions || {};
+    let owner = "";
+    for (const [own, mids] of Object.entries(excMap)) {
+      if (Array.isArray(mids) && mids.includes(mid)) {
+        owner = own;
+        break;
+      }
+    }
+    if (owner) {
+      if (!o.charName || String(o.charName) === owner) {
+        return { available: true, scope: "part1_personal", owner, label: `迪线第1部唯一马匹（仅${owner}自带）` };
+      }
+      return { available: false, scope: "other_owner", owner, label: `${owner}专属（迪线第1部其他角色无马）` };
+    }
+    const isHorse = mType === "马" || /馬|ユニコーン|ロシナン/.test(mid);
+    return {
+      available: false,
+      scope: "part3_or_kai",
+      owner: "",
+      label: isHorse ? "仅第3部救世篇/凯伊篇可获（迪线第1部无马）" : "仅第3部救世篇/凯伊篇可捕（迪线第1部无野生坐骑）",
+    };
+  }
+
+  /**
+   * 为观星页「🐎 坐骑快捷选配」挑选当前角色在当前部数真实可用的坐骑按钮，避免迪线第 1 部对非伊欧角色误推野生马/汗血马。
+   */
+  function selectQuickMountsForChar(mountsMap, reqType, opts) {
+    const o = opts || {};
+    const mounts = mountsMap || {};
+    const rosterList = Array.isArray(o.rosterMounts) ? o.rosterMounts : [];
+    const rules = { ...DEFAULT_ROUTE_MOUNT_RULES, ...(o.routeMountRules || {}) };
+    const charName = String(o.charName || "");
+    const buttons = [];
+    const seen = new Set();
+
+    for (const rm of rosterList) {
+      if (!rm || !rm.id || seen.has(rm.id)) continue;
+      const mObj = mounts[rm.id];
+      const av = classifyMountAvailability(rm.id, mObj, { charName, routeMountRules: rules });
+      if (!av.available) continue;
+      if (reqType && mObj && mObj.type && mObj.type !== reqType) continue;
+      seen.add(rm.id);
+      buttons.push({
+        id: rm.id,
+        name: rm.name || (mObj && mObj.name) || rm.id,
+        bondLevel: Number(rm.bondLevel || 5),
+        owner: rm.owner || av.owner || "",
+        isRoster: true,
+        label: `★ ${rm.name || rm.id} Lv${rm.bondLevel || 5}${rm.owner ? ` (${rm.owner})` : ""}`,
+      });
+    }
+
+    if (reqType) {
+      const extras = Object.entries(mounts)
+        .filter(([id, mObj]) => {
+          if (!mObj || seen.has(id) || mObj.type !== reqType) return false;
+          const hasBonus = (mObj.growthStages || []).some(st => Array.isArray(st) && st.some(v => v !== 0));
+          if (!hasBonus) return false;
+          const av = classifyMountAvailability(id, mObj, { charName, routeMountRules: rules });
+          return av.available;
+        })
+        .slice(0, 5);
+      for (const [id, mObj] of extras) {
+        seen.add(id);
+        buttons.push({
+          id,
+          name: mObj.name || id,
+          bondLevel: 5,
+          owner: "",
+          isRoster: false,
+          label: `${mObj.name || id} Lv5`,
+        });
+      }
+    }
+
+    let unavailableNotice = "";
+    const isDietrichP1 = (
+      String(rules.currentRoute || "dietrich") === "dietrich"
+      && Number(rules.currentPart || 1) === 1
+      && !rules.part1WildMountsAvailable
+    );
+    if (reqType && buttons.length === 0 && isDietrichP1) {
+      unavailableNotice = reqType === "马"
+        ? "迪线第1部无马（仅伊欧自带罗西南为例外）；当前按默认马 0 加成计算，野生马/汗血马须第3部救世篇解锁（下方下拉仍可切第3部模拟）。"
+        : `迪线第1部无野生${reqType}坐骑；当前按默认${reqType} 0 加成计算，须第3部救世篇/凯伊篇解锁（下方下拉仍可切第3部模拟）。`;
+    }
+    return { buttons, unavailableNotice };
+  }
+
+  /**
+   * 将全 27 坐骑按「★ 当前阵容已有坐骑」置顶 → 「✓ 匹配当前职业类别」 → 「其余类别坐骑」分组，并附迪线第 1 部可用性标签。
+   */
+  function groupMountsForPicker(mountsMap, reqType, rosterMounts, opts) {
+    const o = opts || {};
     const mounts = mountsMap || {};
     const rosterList = Array.isArray(rosterMounts) ? rosterMounts : [];
     const rosterById = new Map(rosterList.map(r => [r.id, r]));
+    const rules = o.routeMountRules || null;
+    const charName = o.charName || "";
 
     const makeItem = (id, mObj, rInfo) => {
       const stages = Array.isArray(mObj.growthStages) ? mObj.growthStages : [];
       const lv5 = stages.length ? stages[stages.length - 1] : [0, 0, 0, 0, 0, 0, 0, 0, 0];
       const hasBonus = stages.some(st => Array.isArray(st) && st.some(v => v !== 0));
+      const av = rules ? classifyMountAvailability(id, mObj, { charName, routeMountRules: rules }) : { available: true, scope: "unlocked", label: "" };
       return {
         id,
         name: mObj.name || id,
@@ -899,6 +1022,9 @@
         matched: Boolean(reqType && mObj.type === reqType),
         hasBonus,
         lv5Summary: hasBonus ? formatGrowthBonusVec(lv5) : "无成长加成",
+        part1Available: av.available,
+        availabilityScope: av.scope,
+        availabilityLabel: av.label,
       };
     };
 
@@ -924,7 +1050,12 @@
         matchedItems.push(makeItem(id, mObj, rosterById.get(id)));
       }
       if (matchedItems.length) {
-        groups.push({ key: `match:${reqType}`, label: `✓ 匹配当前职业 · ${reqType} (${matchedItems.length})`, items: matchedItems });
+        const bonusItems = matchedItems.filter(it => it.hasBonus);
+        const allLocked = Boolean(rules) && bonusItems.length > 0 && bonusItems.every(it => !it.part1Available);
+        const lockSuffix = allLocked
+          ? (reqType === "马" ? " · 第3部救世篇/凯伊篇（迪线第1部无马）" : " · 第3部救世篇/凯伊篇（迪线第1部无）")
+          : "";
+        groups.push({ key: `match:${reqType}`, label: `✓ 匹配当前职业 · ${reqType}${lockSuffix} (${matchedItems.length})`, items: matchedItems });
       }
     }
 
@@ -1180,6 +1311,7 @@
     TOTAL_SEEDS,
     CLASS_TIER_ORDER,
     MOUNT_TYPE_ORDER,
+    DEFAULT_ROUTE_MOUNT_RULES,
     spread32,
     createRng,
     nextSeed,
@@ -1193,6 +1325,8 @@
     getMountBonus,
     resolveEffectiveMount,
     checkMountCompatibility,
+    classifyMountAvailability,
+    selectQuickMountsForChar,
     levelUp,
     scoreVec,
     prepareSolveSteps,

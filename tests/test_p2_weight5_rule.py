@@ -163,16 +163,16 @@ class TestP2Weight5RuleUnit(unittest.TestCase):
 
 class TestP2Weight5RuleRealRoster(unittest.TestCase):
     def test_nutino_promoted_to_p1_with_dual_exam_replacing_skips(self):
-        self.assertEqual(R.tier_of("努蒂奴"), "P1")
+        self.assertEqual(R.tier_of("努蒂奴"), "P2")
         p = R.make_planner("努蒂奴", R.TARGET["努蒂奴"])
-        self.assertIsNone(p.p2_weight5_rule, "努蒂奴已升为 P1，不应再启用 p2_weight5_rule")
-        self.assertIsNone(R.p2_allowed_adv_classes("努蒂奴"), "P1 努蒂奴不应受 P2 高级仅限本命硬约束")
+        self.assertIsNone(p.p2_weight5_rule, "努蒂奴维持 P2（原 P1 门槛），不应启用 P3 p3_weight5_rule")
+        self.assertIsNone(R.p2_allowed_adv_classes("努蒂奴"), "P2 努蒂奴不应受 P3 高级仅限本命硬约束")
         pl = p.rule_plan()
         exams = [(r.step + 1, r.level_at, r.cls) for r in pl.rows if r.action != "升级"]
         self.assertEqual(
             exams,
             [(2, 21, "牧师"), (5, 23, "战车兵")],
-            f"shot_1228 P1 努蒂奴应以 S2(Lv21) 牧师 + S5(Lv23) 战车兵双考取代早期两次跳过: {exams}",
+            f"shot_1228 P2 努蒂奴应以 S2(Lv21) 牧师 + S5(Lv23) 战车兵双考取代早期两次跳过: {exams}",
         )
         self.assertEqual(pl.gold, 1000)
         self.assertEqual(p.train_ranks(pl.raw_actions), 7, "牧师(4段白魔)+战车兵(3段箭术) 合计应精确计为 7 段训练")

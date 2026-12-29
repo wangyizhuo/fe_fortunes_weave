@@ -44,13 +44,21 @@
       html += `<option value="__global__"${selectedMountId === "__global__" || selectedMountId === undefined ? " selected" : ""}>跟随全局坐骑</option>`;
     }
     html += `<option value=""${selectedMountId === "" ? " selected" : ""}>${U.esc(o.emptyLabel || "无坐骑 / 0 加成")}</option>`;
-    const groups = SL.groupMountsForPicker(mountsMap, reqType, rosterMounts);
+    const groups = SL.groupMountsForPicker(mountsMap, reqType, rosterMounts, {
+      charName: o.charName || "",
+      routeMountRules: o.routeMountRules || null,
+    });
     for (const grp of groups) {
       html += `<optgroup label="${U.esc(grp.label)}">` +
         grp.items.map(it => {
           const extraParts = [];
           if (it.isRoster && it.owner) extraParts.push(`${it.owner} Lv${it.defaultBond}`);
           else if (it.type) extraParts.push(it.type);
+          if (it.part1Available === false && it.availabilityScope === "part3_or_kai") {
+            extraParts.push("第3部/凯伊");
+          } else if (it.part1Available === false && it.availabilityScope === "other_owner" && it.availabilityLabel) {
+            extraParts.push(it.availabilityLabel);
+          }
           if (!o.compact && it.lv5Summary) extraParts.push(it.lv5Summary);
           const suffix = extraParts.length ? ` · ${extraParts.join(" / ")}` : "";
           return `<option value="${U.esc(it.id)}"${it.id === selectedMountId ? " selected" : ""}>${U.esc(it.name)}${U.esc(suffix)}</option>`;
@@ -76,7 +84,7 @@
     return `<span class="sg-m-pill soon">🐎 可配【${U.esc(compat.reqType)}】坐骑（未选或 Lv0 计 0 加成）</span>`;
   }
 
-  function renderObsCard(obs, idx, totalObs, sg, gd, classMeta, rosterMounts, allClasses, ownedClasses) {
+  function renderObsCard(obs, idx, totalObs, sg, gd, classMeta, rosterMounts, allClasses, ownedClasses, routeMountRules) {
     const mode = obs.skip ? "skip" : (obs.sameSeedAsPrev && idx > 0 ? "same" : "level");
     const clsInfo = obs.cls && gd.classes ? gd.classes[obs.cls] : null;
     const reqMountType = (clsInfo && clsInfo.mount) || "";
@@ -107,7 +115,7 @@
 
     const rowMountHtml = mode !== "skip" && reqMountType ? `<div class="sg-obs-mount-bar">
       <label class="sg-inline-lbl">🐎 本条坐骑（${U.esc(reqMountType)}）
-        <select class="sg-sel xs" data-sg-obs-mount="${idx}" aria-label="本条记录坐骑">${renderGroupedMountOptions(gd.mounts, reqMountType, rosterMounts, obsMountVal, { includeGlobal: true, compact: true })}</select>
+        <select class="sg-sel xs" data-sg-obs-mount="${idx}" aria-label="本条记录坐骑">${renderGroupedMountOptions(gd.mounts, reqMountType, rosterMounts, obsMountVal, { includeGlobal: true, compact: true, charName: sg.charName, routeMountRules })}</select>
       </label>
       ${showObsMlv ? `<select class="sg-sel xs" data-sg-obs-mlv="${idx}" aria-label="本条坐骑亲密等级">
         ${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${(obs.mountLevel || 1) === n ? " selected" : ""}>亲密 Lv${n}</option>`).join("")}
@@ -144,7 +152,7 @@
     </div>`;
   }
 
-  function renderForecastSection(sg, gd, classMeta, rosterMounts, allClasses, ownedClasses, weights) {
+  function renderForecastSection(sg, gd, classMeta, rosterMounts, allClasses, ownedClasses, weights, routeMountRules) {
     const seedNum = sg.seedInput !== "" && /^\d+$/.test(String(sg.seedInput).trim())
       ? Number(String(sg.seedInput).trim())
       : null;
@@ -210,7 +218,7 @@
       const cfg = (sg.mountByType && sg.mountByType[tp]) || { id: "", level: 0 };
       return `<div class="sg-mtype-item">
         <span class="sg-mtype-lbl">${U.esc(tp)}</span>
-        <select class="sg-sel xs" data-sg-mtype-id="${U.esc(tp)}" aria-label="${U.esc(tp)}类对比坐骑">${renderGroupedMountOptions(gd.mounts, tp, rosterMounts, cfg.id || "", { emptyLabel: "默认 0 加成", compact: true })}</select>
+        <select class="sg-sel xs" data-sg-mtype-id="${U.esc(tp)}" aria-label="${U.esc(tp)}类对比坐骑">${renderGroupedMountOptions(gd.mounts, tp, rosterMounts, cfg.id || "", { emptyLabel: "默认 0 加成", compact: true, charName: sg.charName, routeMountRules })}</select>
         <select class="sg-sel xs" data-sg-mtype-lv="${U.esc(tp)}" aria-label="${U.esc(tp)}类坐骑亲密度"${!cfg.id ? " disabled" : ""}>
           ${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${(cfg.level || 1) === n ? " selected" : ""}>Lv${n}</option>`).join("")}
         </select>
@@ -270,7 +278,7 @@
             ${!isNonLv ? `<select class="sg-sel xs" data-sg-step-cls="${r.idx}" aria-label="本步职业">${renderGroupedClassOptions(allClasses, classMeta, ownedClasses, r.cls)}</select>` : ""}
           </div>
           ${!isNonLv && stepReqMount ? `<div class="sg-step-ctrls mt">
-            <select class="sg-sel xs" data-sg-step-mount="${r.idx}" aria-label="本步坐骑">${renderGroupedMountOptions(gd.mounts, stepReqMount, rosterMounts, stepMountVal, { includeGlobal: true, compact: true })}</select>
+            <select class="sg-sel xs" data-sg-step-mount="${r.idx}" aria-label="本步坐骑">${renderGroupedMountOptions(gd.mounts, stepReqMount, rosterMounts, stepMountVal, { includeGlobal: true, compact: true, charName: sg.charName, routeMountRules })}</select>
             ${showStepMlv ? `<select class="sg-sel xs" data-sg-step-mlv="${r.idx}" aria-label="本步坐骑亲密度">
               ${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${(ov.mountLevel || 1) === n ? " selected" : ""}>Lv${n}</option>`).join("")}
             </select>` : ""}
@@ -349,6 +357,7 @@
     const charMeta = sgPayload.charMeta || {};
     const classMeta = sgPayload.classMeta || {};
     const rosterMounts = sgPayload.rosterMounts || [];
+    const routeMountRules = sgPayload.routeMountRules || SL.DEFAULT_ROUTE_MOUNT_RULES;
     const presetMap = new Map(presets.map(p => [p.name, p]));
     const allChars = Object.keys(gd.characters || {});
     const allClasses = Object.keys(gd.classes || {});
@@ -421,26 +430,21 @@
       }).join("")}
     </div>` : "";
 
-    // 4) 坐骑快捷条：阵容已有坐骑 + 当前职业若为骑乘职业时提供同类别热门坐骑一键配对
-    const mountQuickBtns = [];
-    for (const rm of rosterMounts) {
-      const on = sg.mountId === rm.id && sg.mountLevel === rm.bondLevel;
-      mountQuickBtns.push(`<button type="button" class="sg-quick-chip${on ? " on" : ""}" data-sg-quick-mount="${U.esc(rm.id)}" data-sg-quick-bond="${rm.bondLevel}">★ ${U.esc(rm.name)} Lv${rm.bondLevel} (${U.esc(rm.owner)})</button>`);
-    }
-    if (curReqMount) {
-      const matchMounts = Object.entries(gd.mounts || {})
-        .filter(([id, m]) => m && m.type === curReqMount && !rosterMounts.some(r => r.id === id) && (m.growthStages || []).some(st => st.some(v => v !== 0)))
-        .slice(0, 5);
-      for (const [mId, mObj] of matchMounts) {
-        const on = sg.mountId === mId;
-        mountQuickBtns.push(`<button type="button" class="sg-quick-chip${on ? " on" : ""}" data-sg-quick-mount="${U.esc(mId)}" data-sg-quick-bond="5">${U.esc(mObj.name)} Lv5</button>`);
-      }
-    }
+    // 4) 坐骑快捷条：严格遵循当前路线与部数规则（迪线第 1 部无野生马，仅伊欧自带罗西南）
+    const qMounts = SL.selectQuickMountsForChar(gd.mounts, curReqMount, {
+      charName: sg.charName,
+      rosterMounts,
+      routeMountRules,
+    });
+    const mountQuickBtns = qMounts.buttons.map(b => {
+      const on = sg.mountId === b.id && (b.isRoster ? sg.mountLevel === b.bondLevel : true);
+      return `<button type="button" class="sg-quick-chip${on ? " on" : ""}" data-sg-quick-mount="${U.esc(b.id)}" data-sg-quick-bond="${b.bondLevel}">${U.esc(b.label)}</button>`;
+    });
     if (sg.mountId) {
       mountQuickBtns.push(`<button type="button" class="sg-quick-chip" data-sg-quick-mount="" data-sg-quick-bond="0">清除坐骑</button>`);
     }
-    const mountQuickHtml = mountQuickBtns.length ? `<div class="sg-quick-strip">
-      <span class="hint">🐎 坐骑快捷选配：</span>${mountQuickBtns.join("")}
+    const mountQuickHtml = (mountQuickBtns.length || qMounts.unavailableNotice) ? `<div class="sg-quick-strip" data-sg-mount-quick>
+      <span class="hint">🐎 坐骑快捷选配：</span>${mountQuickBtns.join("")}${qMounts.unavailableNotice ? `<span class="hint sg-mount-unavail" data-sg-mount-unavail="1">${U.esc(qMounts.unavailableNotice)}</span>` : ""}
     </div>` : "";
 
     // 期望候选数评估
@@ -603,7 +607,7 @@
           </label>
           <label class="sg-field">
             <span>坐骑</span>
-            <select class="sg-sel" data-sg-mount>${renderGroupedMountOptions(gd.mounts, curReqMount, rosterMounts, sg.mountId || "")}</select>
+            <select class="sg-sel" data-sg-mount>${renderGroupedMountOptions(gd.mounts, curReqMount, rosterMounts, sg.mountId || "", { charName: sg.charName, routeMountRules })}</select>
           </label>
           <label class="sg-field">
             <span>坐骑亲密</span>
@@ -641,7 +645,7 @@
         </div>
         <p class="hint">${U.esc(est.recommendation)}（支持全 ${allClasses.length} 职业与单行换坐骑；同级切两职业选「同级换职对照」可不耗乱数快速收敛候选）</p>
         <div class="sg-obs-list">
-          ${sg.observations.map((obs, idx) => renderObsCard(obs, idx, sg.observations.length, sg, gd, classMeta, rosterMounts, allClasses, ownedClasses)).join("")}
+          ${sg.observations.map((obs, idx) => renderObsCard(obs, idx, sg.observations.length, sg, gd, classMeta, rosterMounts, allClasses, ownedClasses, routeMountRules)).join("")}
         </div>
         <div class="sg-obs-toolbar">
           <button type="button" class="btn" data-sg-obs-add="level">+ 加一级观星</button>
@@ -673,7 +677,7 @@
         ${solverHtml}
       </section>
 
-      ${renderForecastSection(sg, gd, classMeta, rosterMounts, allClasses, ownedClasses, weights)}
+      ${renderForecastSection(sg, gd, classMeta, rosterMounts, allClasses, ownedClasses, weights, routeMountRules)}
     </section>`;
   }
 

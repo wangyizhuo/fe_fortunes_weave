@@ -71,12 +71,16 @@ TRAIN_CASE = CFG.train_case
 TRAIN_TO_PASS = CFG.train_to_pass
 MAGIC_MIN_WEIGHT = CFG.magic_min_weight
 P0 = CFG.p0
+P1 = CFG.p1
 P2 = CFG.p2
+P3 = CFG.p3
 PERMIT_GOLD = CFG.permit_gold
 GOLD_PER_PT = CFG.gold_per_pt
 THRESHOLDS = {k: ((0.0, 0.0) if not v or v <= 0 else (round(500 / v, 1), round(300 / v, 1))) for k, v in GOLD_PER_PT.items()}
-P2_SKIP_BELOW = CFG.p2_skip_below
-P2_WEIGHT5_RULE = CFG.p2_weight5_rule
+P3_SKIP_BELOW = CFG.p3_skip_below
+P2_SKIP_BELOW = P3_SKIP_BELOW
+P3_WEIGHT5_RULE = CFG.p3_weight5_rule
+P2_WEIGHT5_RULE = P3_WEIGHT5_RULE
 ORDER = CFG.order
 HORIZON_MIN_LEVEL = CFG.horizon_min_level
 HORIZON_MIN_STEPS = CFG.horizon_min_steps
@@ -93,18 +97,23 @@ NO_SKIP_SEEDS = CFG.no_skip_seeds
 EQUAL_SEEDS = CFG.equal_seeds
 ADV_CLASSES = CFG.adv_classes
 ADV_ROLE_PLAN = CFG.adv_role_plan
-P2_ALLOWED_ADV = CFG.p2_allowed_adv
+P3_ALLOWED_ADV = CFG.p3_allowed_adv
+P2_ALLOWED_ADV = P3_ALLOWED_ADV
 DYNAMIC_STR_WEIGHT_RULE = CFG.dynamic_str_weight_rule
 LOCK_STR_WEIGHT = CFG.lock_str_weight
 ADV_EXAM_MIN_LEVEL = CFG.adv_exam_min_level
 ADV_EARLY_TIMING_RULE = CFG.adv_early_timing_rule
+ROUTE_MOUNT_RULES = CFG.route_mount_rules
 
 
-def p2_allowed_adv_classes(name):
-    """P2 角色若启用 advMustBePrimary，返回仅允许的本命高级职业列表（上级+最上级）；非 P2 返回 None。"""
-    if name in P2 and P2_WEIGHT5_RULE.get("advMustBePrimary", True) and name in P2_ALLOWED_ADV:
-        return list(P2_ALLOWED_ADV[name])
+def p3_allowed_adv_classes(name):
+    """P3 角色若启用 advMustBePrimary，返回仅允许的本命高级职业列表（上级+最上级）；非 P3 返回 None。"""
+    if name in P3 and P3_WEIGHT5_RULE.get("advMustBePrimary", True) and name in P3_ALLOWED_ADV:
+        return list(P3_ALLOWED_ADV[name])
     return None
+
+
+p2_allowed_adv_classes = p3_allowed_adv_classes
 
 with open(os.path.join(HERE, "fw_characters.json"), encoding="utf-8") as _f:
     _SEX = {c["name"]: c.get("sex") for c in json.load(_f)}
@@ -365,8 +374,14 @@ def train_need(name, cls):
 
 
 def tier_of(name):
-    """优先级标签：P0 / P1 / P2。"""
-    return "P0" if name in P0 else "P2" if name in P2 else "P1"
+    """优先级标签：P0 / P1 / P2 / P3（由路线定位与长线乱数预期共同决定）。"""
+    if name in P0:
+        return "P0"
+    if name in P1:
+        return "P1"
+    if name in P3:
+        return "P3"
+    return "P2"
 
 
 def _TIER_RANK_OF(c):
@@ -439,15 +454,18 @@ def make_planner(name, target=None, *, include_part1_adv_pool: bool = False):
     p.confident = set(CONFIDENT.get(name, []))
     p.require_mid = not any(_TIER_RANK_OF(c) >= 2 for c in OWNED[name])
     p.equal_seeds = EQUAL_SEEDS
-    tier = "P0" if name in P0 else "P2" if name in P2 else "other"
-    p.thresholds = THRESHOLDS[tier]
-    p.gold_per_pt, p.permit_gold = GOLD_PER_PT[tier], dict(PERMIT_GOLD)
+    tier = tier_of(name)
+    rule_tier = tier if tier in SKIP_RULE else ("P2" if "P2" in SKIP_RULE else "other")
+    gpp_tier = tier if tier in GOLD_PER_PT else ("P2" if "P2" in GOLD_PER_PT else "other")
+    p.thresholds = THRESHOLDS[gpp_tier]
+    p.gold_per_pt, p.permit_gold = GOLD_PER_PT[gpp_tier], dict(PERMIT_GOLD)
     p.rule_based = True
-    p.skip_threshold = P2_SKIP_BELOW if name in P2 else (0.0 if not GOLD_PER_PT[tier] or GOLD_PER_PT[tier] <= 0 else PERMIT_GOLD["初级"] / GOLD_PER_PT[tier])
-    p.skip_rule = SKIP_RULE[tier]
-    p.p2_weight5_rule = dict(P2_WEIGHT5_RULE) if name in P2 else None
-    _p2_adv = p2_allowed_adv_classes(name)
-    p.p2_allowed_adv = frozenset(_p2_adv) if _p2_adv is not None else None
+    p.skip_threshold = P3_SKIP_BELOW if tier == "P3" else (0.0 if not GOLD_PER_PT[gpp_tier] or GOLD_PER_PT[gpp_tier] <= 0 else PERMIT_GOLD["初级"] / GOLD_PER_PT[gpp_tier])
+    p.skip_rule = SKIP_RULE[rule_tier]
+    p.p2_weight5_rule = dict(P3_WEIGHT5_RULE) if tier == "P3" else None
+    p.p3_weight5_rule = p.p2_weight5_rule
+    _p3_adv = p3_allowed_adv_classes(name)
+    p.p2_allowed_adv = frozenset(_p3_adv) if _p3_adv is not None else None
     p.no_skip_seeds = NO_SKIP_SEEDS.get(name, set())
     p.first_bad_exam = name not in P0
     p.bad_rule = BAD_EXAM_RULE

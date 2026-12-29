@@ -995,9 +995,36 @@ def u_comparison_contract():
             for m in opt.get("marginals") or []:
                 _verify(f"routeProposals[{nm}].{oid}.marginals[{m.get('cls')}]", m)
 
-    # 2. chars（#plan 的 exam_benefit / midGain / altMid）
+    # 2. chars（#plan 的 exam_benefit / midGain / altMid + 全站同构 steps[].examBenefit）
+    reasons_all = pg.get("reasons") or {}
     for c in _plan_chars(pg):
         nm = c.get("name", "?")
+        native_set = set(c.get("nativeClasses") or [])
+        r_exams_by_key = {
+            (e.get("cls"), e.get("lv")): e
+            for e in ((reasons_all.get(nm) or {}).get("route") or {}).get("exams") or []
+            if e.get("cls")
+        }
+        for st in c.get("steps") or []:
+            if st.get("src") == "plan" and st.get("exam") and st.get("cls"):
+                eb_s = st.get("examBenefit")
+                if not isinstance(eb_s, dict):
+                    bad.append(f"chars[{nm}].steps[{st.get('key')}] ({st.get('cls')}) 缺少规范化同构字段 examBenefit")
+                    continue
+                exp_native = st["cls"] in native_set
+                if eb_s.get("isNative") != exp_native:
+                    bad.append(f"chars[{nm}].steps[{st.get('key')}] ({st.get('cls')}) examBenefit.isNative={eb_s.get('isNative')} 与 nativeClasses 不一致")
+                vd_s = eb_s.get("vsDrop")
+                if isinstance(vd_s, dict):
+                    _verify(f"chars[{nm}].steps[{st.get('key')}].examBenefit.vsDrop", vd_s)
+                    r_match = r_exams_by_key.get((st.get("cls"), eb_s.get("lv")))
+                    if r_match and isinstance(r_match.get("vsDrop"), dict):
+                        for fk in ("g", "pts", "w", "levelDiff", "endA", "endB", "seeds"):
+                            if vd_s.get(fk) != r_match["vsDrop"].get(fk):
+                                bad.append(
+                                    f"chars[{nm}].steps[{st.get('key')}] examBenefit.vsDrop.{fk} ({vd_s.get(fk)}) "
+                                    f"与 reasons.json ({r_match['vsDrop'].get(fk)}) 不同构"
+                                )
         for eb in (c.get("hist") or {}).get("exam_benefit") or []:
             _verify(f"detail[{nm}].exam_benefit[{eb.get('cls')}]", eb)
         for mg in c.get("midGain") or []:
@@ -1110,6 +1137,8 @@ def d_local_policy_and_role_adv():
             dt_tbl_shido = [s for s in (dt_ch.get("steps") or []) if s.get("src") == "plan" and s.get("exam") and s.get("cls") == "侍道" and s.get("trainLv") == 36]
             if not dt_tbl_shido:
                 bad.append("out/data/route.json：迪托利希 #plan 表格步骤未反映 Lv36 考试「侍道」（单一数据源未同步）")
+    from modules.route.config_loader import validate_route_mounts
+    bad.extend(validate_route_mounts(R.CFG))
     return bad
 
 

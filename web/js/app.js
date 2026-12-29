@@ -489,7 +489,7 @@
       const groups = RL.groupCharsByTier(chars, lord);
       const allBtn = `<button type="button" data-who="" aria-pressed="${store.state.focus === ""}">全部</button>`;
       const grpHtml = groups.map(g => {
-        const cls = g.tier === "P0" ? "r1" : g.tier === "P1" ? "r2" : "r3";
+        const cls = g.tier === "P0" ? "r1" : g.tier === "P1" ? "r2" : g.tier === "P2" ? "r3" : "r4";
         const btns = g.chars.map(c => {
           const slug = U.slug(c);
           const crown = c.isLord || (lord && c.name === lord) ? "★" : "";

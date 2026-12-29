@@ -667,6 +667,7 @@ def _build_future_adv(name: str, p35, plan35) -> dict | None:
         "rationale": str(rp_cfg.get("rationale") or ""),
         "statDiscussionNote": "" if p2_primary_only else str(rp_cfg.get("statDiscussionNote") or ""),
         "p2PrimaryOnly": p2_primary_only,
+        "p3PrimaryOnly": p2_primary_only,
     }
 
     # 4) 双上级组合优选（同 S+1=12 乱数 → Lv45）：输出「迪线第1部·含定位主推双职」「迪线第1部·全双职」「全周期双职」

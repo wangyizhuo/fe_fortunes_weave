@@ -405,8 +405,9 @@
       const recruitBoxHtml = renderRecruitDetailBox(ch, ros);
       const joinEqBoxHtml = renderJoinEquipmentBox(ch);
 
+      const prioClsOf = p => (p === "P0" ? "r1" : p === "P1" ? "r2" : p === "P2" ? "r3" : "r4");
       const prioTag = ch.dietrichPriority
-        ? `<span class="rec ${ch.dietrichPriority === "P0" ? "r1" : ch.dietrichPriority === "P1" ? "r2" : "r3"}" title="${U.esc(ch.priorityNote || "")}">迪线 ${U.esc(ch.dietrichPriority)}</span>`
+        ? `<span class="rec ${prioClsOf(ch.dietrichPriority)}" title="${U.esc(ch.priorityNote || "")}">迪线 ${U.esc(ch.dietrichPriority)}</span>`
         : (ch.defaultPriority ? `<span class="cat-pill" title="综合强度基准优先级">基准 ${U.esc(ch.defaultPriority)}</span>` : "");
 
       const routeSlug = U.SLUG && U.SLUG[ch.name];
@@ -478,7 +479,7 @@
         const rt = routeByName.get(ch.name);
         const routeSlug = U.SLUG && U.SLUG[ch.name];
         const prioBadge = ch.dietrichPriority
-          ? `<span class="rec ${ch.dietrichPriority === "P0" ? "r1" : ch.dietrichPriority === "P1" ? "r2" : "r3"}">${U.esc(ch.dietrichPriority)}</span>`
+          ? `<span class="rec ${ch.dietrichPriority === "P0" ? "r1" : ch.dietrichPriority === "P1" ? "r2" : ch.dietrichPriority === "P2" ? "r3" : "r4"}">${U.esc(ch.dietrichPriority)}</span>`
           : (ch.defaultPriority ? `<span class="cat-pill">${U.esc(ch.defaultPriority)}</span>` : "");
         const statusBadge = ch.recruited
           ? `<span class="rec r1">已招${rt && rt.level ? " Lv" + rt.level : ""}</span>`

@@ -42,21 +42,32 @@ def _load_json(path: Path, default: Any = None) -> Any:
 
 
 def _mount_bonus_for(name: str, cls_name: str, level: int) -> list[int]:
-    """计算指定角色在某职业下的当前坐骑成长加成（含战车兵 ×2）。"""
-    if name not in R.MOUNT or cls_name not in R.MOUNTED:
+    """计算指定角色在某职业下的当前坐骑成长加成（严格校验坐骑类型匹配、战车兵 ×2 与迪线第1部坐骑可用规则）。"""
+    if name not in R.MOUNT:
+        return [0] * 9
+    cls_info = (R.data.classes or {}).get(cls_name) or {}
+    cls_mount_type = str(cls_info.get("mount") or "")
+    if not cls_mount_type:
         return [0] * 9
     m_id, m_fn = R.MOUNT[name]
     m_lv = m_fn(level)
     m_raw = (R.data.mounts or {}).get(m_id)
     if not m_raw or m_lv < 1:
         return [0] * 9
+    if str(m_raw.get("type") or "") != cls_mount_type:
+        return [0] * 9
+    from modules.route.config_loader import is_mount_available_in_part1_dietrich
+    ok_avail, _scope, _lbl = is_mount_available_in_part1_dietrich(
+        m_id, name, mount_type=cls_mount_type, rules=R.ROUTE_MOUNT_RULES
+    )
+    if not ok_avail:
+        return [0] * 9
     stages = m_raw.get("growthStages") or []
     if not stages:
         return [0] * 9
     vec = list(stages[min(m_lv, len(stages)) - 1])
-    if cls_name == "战车兵":
-        return [v * 2 for v in vec]
-    return vec
+    mx = int(cls_info.get("mountX") or 1)
+    return [v * mx for v in vec]
 
 
 def _recorded_levelups_up_to(name: str, cur_lv: int) -> list[dict[str, Any]]:
@@ -251,7 +262,7 @@ def build_growth_audit_data() -> dict[str, Any]:
         goal = dict(goals_map.get(name) or {})
         ct = get_character_tier(name, tiers_data)
         tier_key = R.tier_of(name)
-        rule_tier = "P0" if name in R.P0 else ("P2" if name in R.P2 else "other")
+        rule_tier = tier_key if tier_key in R.SKIP_RULE else ("P0" if name in R.P0 else ("P3" if name in R.P3 else "P2"))
         skip_rule = R.SKIP_RULE[rule_tier]
 
         # 与 stargaze_logic.js computeLongOutlook 逐位一致预计算默认职业的跳过曲线摘要
@@ -303,6 +314,7 @@ def build_growth_audit_data() -> dict[str, Any]:
                 mount_info = {
                     "id": m_id,
                     "name": m_raw.get("name") or m_id,
+                    "type": m_raw.get("type") or "",
                     "bondLevel": m_lv,
                     "growthBonus": stage_vec,
                     "chariotBonus": [v * 2 for v in stage_vec],
@@ -434,5 +446,6 @@ def build_growth_audit_data() -> dict[str, Any]:
         "fusionRules": cfg.get("fusionRules") or {},
         "statBoosters": cfg.get("statBoosters") or {},
         "mountedClasses": sorted(R.MOUNTED),
+        "routeMountRules": dict(R.ROUTE_MOUNT_RULES),
         "chars": items,
     }

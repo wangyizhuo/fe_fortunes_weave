@@ -1239,7 +1239,8 @@
      ],
      "rationale": "迪线第 1 部无飞行上级（驭龙兵在凯伊/赛奥朵拉线），枪斧与重装基础极扎实：本命近战输出选「勇士」（仅差1段斧，力+4），纯扛线反杀选 0 训「巨型重甲兵」（防+8）或已解锁 0 训「卫士」（抗魔枪盾）。",
      "statDiscussionNote": "「狙击手」早转成长(168分)仅比本命「勇士」(166分)高2分，却要硬练4段箭术并放弃枪斧前排定位，通常不建议为2分偏离路线。",
-     "p2PrimaryOnly": false
+     "p2PrimaryOnly": false,
+     "p3PrimaryOnly": false
     },
     "part1TopCls": "勇士",
     "part1RoleTopCls": "勇士",

@@ -258,7 +258,7 @@ test("summarizeNextActions sorts by P0→P1→P2 and extracts next exam, switch,
     { name: "迪托利希", tier: "P0", strengthTier: "S", isLord: true },
     { name: "艾丝梅拉尔达", tier: "P0", strengthTier: "S" },
     { name: "法毕欧", tier: "P1", strengthTier: "S" },
-    { name: "乌尔坦德", tier: "P2", strengthTier: "B" },
+    { name: "乌尔坦德", tier: "P3", strengthTier: "B" },
     { name: "努蒂奴", tier: "P2", strengthTier: "B" },
   ];
   assert.deepEqual(
@@ -266,10 +266,11 @@ test("summarizeNextActions sorts by P0→P1→P2 and extracts next exam, switch,
     ["迪托利希", "艾丝梅拉尔达", "米迦艾拉", "法毕欧", "努蒂奴", "乌尔坦德"]
   );
   const groups = RL.groupCharsByTier(mixed, "迪托利希");
-  assert.deepEqual(groups.map(g => g.tier), ["P0", "P1", "P2"]);
+  assert.deepEqual(groups.map(g => g.tier), ["P0", "P1", "P2", "P3"]);
   assert.deepEqual(groups[0].chars.map(c => c.name), ["迪托利希", "艾丝梅拉尔达", "米迦艾拉"]);
   assert.deepEqual(groups[1].chars.map(c => c.name), ["法毕欧"]);
-  assert.deepEqual(groups[2].chars.map(c => c.name), ["努蒂奴", "乌尔坦德"]);
+  assert.deepEqual(groups[2].chars.map(c => c.name), ["努蒂奴"]);
+  assert.deepEqual(groups[3].chars.map(c => c.name), ["乌尔坦德"]);
 });
 
 test("summarizeOptionHighlights ranks top core-stat pair and single stats including baseline and floorOnly", () => {
@@ -2186,42 +2187,172 @@ test("estimateExamRate、minRanksToBeatRoll、parseTrainNeedItem 与 summarizeSk
   if (fs.existsSync(routePath)) {
     const route = JSON.parse(fs.readFileSync(routePath, "utf8"));
     const realSum = RL.summarizeSkillTrainingPlan(route.chars || [], {}, {});
-    assert.equal(realSum.counts.mainExam, 3, "shot_1228 主路线必练应为 3 项（诺克裘拉白魔 + 努蒂奴牧师白魔/战车兵箭术）");
-    const nocMain = realSum.items.find(x => x.name === "诺克裘拉" && x.category === "main_exam");
-    assert.ok(nocMain, "诺克裘拉 Lv22 考牧师白魔术应出现在主路线必练");
-    assert.equal(nocMain.skill, "白魔术");
-    assert.equal(nocMain.targetLv, 22);
-    assert.equal(nocMain.minRanksToPass, 1, "诺克裘拉 Lv22 考牧师最低练 1 段白魔(E→E+ 18%>14.55%)即可过");
+    assert.equal(realSum.counts.mainExam, 2, "诺克裘拉已实机转牧师后，主路线必练应为 2 项（努蒂奴牧师白魔 + 战车兵箭术）");
+    assert.ok(!realSum.items.some(x => x.name === "诺克裘拉" && x.category === "main_exam"), "诺克裘拉已转牧师，主路线必练不应再列白魔术");
     const nocHeavy = realSum.items.find(x => x.name === "诺克裘拉" && x.category === "adv_primary" && x.skill === "重装术");
     assert.ok(nocHeavy && nocHeavy.targetRank === "D" && nocHeavy.gapRanks === 2, "应明确标记诺克裘拉后续重装术 E→D（2段，巨型重甲兵）");
     assert.ok(nocHeavy.reason.includes("要塞") && nocHeavy.reason.includes("续练至 C"), `诺克裘拉重装术应附带最上级要塞续练标注: ${nocHeavy.reason}`);
     const nocAxe = realSum.items.find(x => x.name === "诺克裘拉" && x.category === "adv_primary" && x.skill === "斧术");
     assert.ok(nocAxe && nocAxe.targetRank === "B" && nocAxe.gapRanks === 4, "应明确标记诺克裘拉后续斧术 D→B（4段，巨型重甲兵）");
     assert.ok(nocAxe.reason.includes("要塞") && nocAxe.reason.includes("续练至 A"), `诺克裘拉斧术应附带最上级要塞续练标注: ${nocAxe.reason}`);
-    assert.equal(realSum.counts.examGapNotice, 2, "shot_1228 非100%非本命考试告知应包含 2 项（米迦艾拉/奇洛伊卡）");
+    assert.equal(realSum.counts.examGapNotice, 3, "shot_1228 非100%非本命考试告知应包含 3 项（米迦艾拉/奇洛伊卡/法毕欧）");
     assert.deepEqual(
       realSum.examGapNotices.map(x => [x.name, x.cls, x.targetLv, x.examRoll, x.curPct]),
       [
         ["米迦艾拉", "弓箭手", 29, 17.87, 50],
         ["奇洛伊卡", "战车兵", 25, 3.81, 32],
+        ["法毕欧", "斗士", 32, 30.96, 50],
       ],
-      "2 项非100%非本命考试告知的预计等级、乱数、当前通过率%与排序必须精确匹配"
+      "3 项非100%非本命考试告知的预计等级、乱数、当前通过率%与排序必须精确匹配"
     );
     assert.ok(realSum.items.length >= 10, `真实全员未来技能训练需求应覆盖至少 10 项，实得 ${realSum.items.length}`);
     assert.ok(realSum.items.some(x => x.name === "奇洛伊卡" && x.skill === "箭术" && x.targetRank === "B" && x.minRanksToPass === 1));
     assert.ok(realSum.items.some(x => x.name === "伊欧" && x.skill === "重装术" && x.targetRank === "E+"));
-    assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.category === "main_exam" && x.skill === "白魔术" && x.targetRank === "C"), "P1 努蒂奴主路线必练应包含 Lv21 牧师（白魔术 E→C）");
-    assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.category === "main_exam" && x.skill === "箭术" && x.targetRank === "C"), "P1 努蒂奴主路线必练应包含 Lv23 战车兵（箭术 E+→C）");
-    assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.skill === "箭术" && x.targetRank === "B" && x.targetClasses.includes("森林骑士")), "P1 努蒂奴未来本命上级训练应包含森林骑士（箭术→B）");
+    assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.category === "main_exam" && x.skill === "白魔术" && x.targetRank === "C"), "P2 努蒂奴主路线必练应包含 Lv21 牧师（白魔术 E→C）");
+    assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.category === "main_exam" && x.skill === "箭术" && x.targetRank === "C"), "P2 努蒂奴主路线必练应包含 Lv23 战车兵（箭术 E+→C）");
+    assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.skill === "箭术" && x.targetRank === "B" && x.targetClasses.includes("森林骑士")), "P2 努蒂奴未来本命上级训练应包含森林骑士（箭术→B）");
     const urtRows = realSum.items.filter(x => x.name === "乌尔坦德");
-    assert.ok(urtRows.length >= 2, "P2 乌尔坦德应包含本命上级训练项（主教/先知）");
+    assert.ok(urtRows.length >= 2, "P3 乌尔坦德应包含本命上级训练项（主教/先知）");
     for (const row of urtRows) {
-      assert.ok(!row.targetClasses.includes("锻造师") && !row.targetClasses.includes("游侠") && !row.targetClasses.includes("侍道"), `P2 乌尔坦德不得包含非本命高级职业: ${row.targetClasses}`);
+      assert.ok(!row.targetClasses.includes("锻造师") && !row.targetClasses.includes("游侠") && !row.targetClasses.includes("侍道"), `P3 乌尔坦德不得包含非本命高级职业: ${row.targetClasses}`);
     }
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "迪托利希"));
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "艾丝梅拉尔达"));
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "米迦艾拉"));
-    assert.ok(!realSum.zeroTrainChars.some(z => z.name === "诺克裘拉"), "诺克裘拉现含 Lv22 主路线必练白魔，不应再列在 0 训达标名单");
+    assert.ok(!realSum.zeroTrainChars.some(z => z.name === "诺克裘拉"), "诺克裘拉第1部首选本命巨型重甲兵需练重装术/斧术，不归入 0 训达标名单");
     assert.ok(!realSum.zeroTrainChars.some(z => z.name === "努蒂奴"), "努蒂奴现含 Lv21 牧师与 Lv23 战车兵主路线必练，不应列在 0 训达标名单");
   }
 });
+
+test("TDD: isNativeClass / resolveExamBenefit / buildExamBenefitModel 与跨 #next/#plan/#opts 同构契约", () => {
+  const ioBenefit = {
+    cls: "恶棍",
+    tier: "中级",
+    lv: 27,
+    step: 3,
+    isNative: false,
+    roleTag: "非本命",
+    intendedRole: "高技必杀 + 双防战车/铁骑控场核",
+    planTo: 37,
+    used: 7,
+    usedStrict: 2,
+    usedTied: 5,
+    strictLvs: [27, 31],
+    useDiff: "速+2",
+    useScore: 10,
+    floor: [],
+    floorPts: 0,
+    floorW: 0,
+    l45Use: { endLv: 45, usedLevels: 9 },
+    vsDrop: {
+      seeds: 13,
+      altLabel: "不考它",
+      endA: 37,
+      endB: 38,
+      levelDiff: -1,
+      g: [0, 0, 0, 1, -1, 0, 0, -1, 0],
+      pts: -1,
+      w: -2,
+      floorW: 0,
+      gold: 500,
+      train: 0,
+      extraSeeds: [{ step: 3, roll: 97.44, nonLevelLv: 27, line: "第 3 颗乱数（考恶棍在 Lv27 未升级）" }],
+      seedDiffDetail: { levelDiff: -1, endA: 37, endB: 38, headline: "同 13 乱数，考恶棍少升 1 级", items: [] },
+    },
+  };
+  const ioChar = {
+    name: "伊欧",
+    tier: "P2",
+    level: 25,
+    planFrom: 25,
+    planTo: 37,
+    curClass: "战车兵",
+    owned: ["轻骑兵", "平民", "战车兵"],
+    nativeClasses: ["轻骑兵", "战车兵", "卫士", "荣光骑士", "森林骑士", "铁甲骑兵", "英勇骑士", "奥利哈铁骑"],
+    weights: [3, 3, 1, 5, 5, 5, 5, 2, 1],
+    steps: [
+      {
+        key: "1", src: "plan", exam: false, cls: "战车兵", frm: 25, roll: 50.0,
+        gains: ["技", "防"], cnt: 2, score: 10,
+        opts: [
+          { classes: ["战车兵"], owned: [true], gains: ["技", "防"], cnt: 2, score: 10 },
+          { classes: ["平民"], owned: [true], gains: ["HP", "幸"], cnt: 2, score: 5 },
+        ],
+      },
+      {
+        key: "2", src: "plan", exam: false, cls: "平民", frm: 26, roll: 60.0,
+        gains: ["速", "防"], cnt: 2, score: 10,
+        opts: [
+          { classes: ["平民"], owned: [true], gains: ["速", "防"], cnt: 2, score: 10 },
+          { classes: ["战车兵"], owned: [true], gains: ["防"], cnt: 1, score: 5 },
+        ],
+      },
+      {
+        key: "3", src: "plan", exam: true, cls: "恶棍", roll: 97.44, pct: 100, curPct: 100,
+        train: ["剑术 D→C（2 段）"], trainOk: false,
+        use: [7, "速+2", 10, 2, 5],
+        floor: [],
+        examBenefit: ioBenefit,
+        opts: [
+          { classes: ["战车兵"], owned: [true], gains: ["速", "技", "幸"], cnt: 3, score: 12 },
+        ],
+      },
+    ],
+  };
+
+  // 1) 本命判定纯函数
+  assert.equal(RL.isNativeClass(ioChar, "战车兵"), true);
+  assert.equal(RL.isNativeClass(ioChar, "恶棍"), false);
+  assert.equal(RL.isNativeClass(ioChar, "平民"), false);
+
+  // 2) resolveExamBenefit 直接复用规范数据源 + buildExamBenefitModel 输出完整展示模型
+  const resolved = RL.resolveExamBenefit(ioChar, ioChar.steps[2]);
+  assert.deepEqual(resolved, ioBenefit);
+  const model = RL.buildExamBenefitModel(resolved);
+  assert.equal(model.isNative, false);
+  assert.equal(model.roleTag, "非本命");
+  assert.match(model.roleBadgeText, /非本命/);
+  assert.match(model.upgradeText, /速\+2/);
+  assert.match(model.upgradeText, /\+10\s*分/);
+  assert.match(model.upgradeText, /Lv27\/31/);
+  assert.match(model.l45Text, /Lv45.*9\s*级/);
+  assert.equal(model.vsDrop.levelDiff, -1);
+
+  // 3) #next (summarizeNextActions) 与 #plan (buildStepMatrixData) 共享 100% 同一 examBenefit 数据源
+  const w = RL.walk(ioChar, {}, {});
+  const nextRows = RL.summarizeNextActions([ioChar], {}, {});
+  const mx = RL.buildStepMatrixData(ioChar, w);
+  assert.deepEqual(nextRows[0].nextExam.examBenefit, ioBenefit);
+  assert.deepEqual(nextRows[0].followingStop.examBenefit, ioBenefit);
+  assert.deepEqual(mx.examSummary[0].examBenefit, ioBenefit);
+  assert.deepEqual(mx.stepRows[2].examBenefit, ioBenefit);
+
+  // 4) 必须换职（非本命职业如 平民）：classifyClassSwitch 携带 isNative=false 与统一收益文本
+  const sw = RL.classifyClassSwitch(w.rows[1], "战车兵", ioChar);
+  assert.equal(sw.mandatory, true);
+  assert.equal(sw.isNative, false);
+  assert.equal(sw.roleTag, "非本命");
+  const swTxt = RL.formatSwitchBenefitText(sw);
+  assert.match(swTxt, /\+速/);
+  assert.match(swTxt, /\+5\s*分/);
+});
+
+test("TDD: 4 档优先级（P0/P1/P2/P3）排序与 P3 权重5 告知兼容", () => {
+  assert.equal(RL.tierOrderOf("P0"), 0);
+  assert.equal(RL.tierOrderOf("P1"), 1);
+  assert.equal(RL.tierOrderOf("P2"), 2);
+  assert.equal(RL.tierOrderOf("P3"), 3);
+  assert.ok(RL.tierOrderOf("P2") < RL.tierOrderOf("P3"));
+  assert.ok(RL.tierOrderOf("P3") < RL.tierOrderOf("P9"));
+
+  const sorted = RL.sortCharsByTier([
+    { name: "伊欧", tier: "P3", strengthTier: "B" },
+    { name: "杨界", tier: "P2", strengthTier: "C" },
+    { name: "法毕欧", tier: "P1", strengthTier: "S" },
+    { name: "迪托利希", tier: "P0", strengthTier: "S" },
+  ], "迪托利希");
+  assert.deepEqual(sorted.map(c => c.name), ["迪托利希", "法毕欧", "杨界", "伊欧"]);
+  assert.match(RL.SKILL_TRAIN_CAT_META.p2_w5_opt.label, /P3/);
+});
+
+

@@ -209,11 +209,15 @@ class TestP0SkipThreshold12(unittest.TestCase):
         self.assertEqual(sum(1 for a, c in pl.raw_actions if a == "考试" and c == "跳过"), 3)
 
     def test_goliath_p1_not_regressed_by_p0_cap_12(self) -> None:
+        # 哥莱亚斯为新 P1（≤10 跳过/考试线，不受 P0 ≤12 影响），S8 考士兵 + S13(8分) 0训考猎兵吃保底至 Lv36 (187分)
+        self.assertEqual(R.SKIP_RULE["P1"]["cap"], 10)
+        self.assertEqual(R.SKIP_RULE["P2"]["cap"], 8)
         p = R.make_planner("哥莱亚斯", R.TARGET["哥莱亚斯"])
         plans, k = PL.plan_all(p, R.MAX_EXAMS)
         pl = plans[k]
-        self.assertEqual(pl.total, 170)
+        self.assertEqual(pl.total, 187)
         self.assertIn(("考试", "士兵"), pl.raw_actions)
+        self.assertIn(("考试", "猎兵"), pl.raw_actions)
 
     def test_adv_exam_min_level_enforced_in_exam_ok(self) -> None:
         import plan45
