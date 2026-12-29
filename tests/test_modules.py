@@ -201,6 +201,27 @@ class TestItemsModule(unittest.TestCase):
         self.assertGreaterEqual(len(jialan["obtain"]["map"]), 3)
         self.assertIn("黑翼之谷", d["placeUrls"])
 
+        # 新增：placeMeta 完整坐标索引 + 全部获取渠道章节非空 + 武器兵种特攻交叉核验
+        pm = d.get("placeMeta") or {}
+        self.assertGreaterEqual(len(pm), 300)
+        for sample_pl in ("菲那渔村", "城塞都市蒙思", "黑翼之谷", "涅梅亚大洞窟", "瓦卢哈拉矿山"):
+            self.assertIn(sample_pl, pm)
+            self.assertIsInstance(pm[sample_pl]["x"], (int, float))
+            self.assertIsInstance(pm[sample_pl]["y"], (int, float))
+        eff_defs = {e["key"]: e for e in (d.get("effectivenessDefs") or [])}
+        self.assertEqual(eff_defs["cavalry"]["count"], 29)
+        self.assertEqual(eff_defs["armored"]["count"], 6)
+        self.assertEqual(eff_defs["flying"]["count"], 16)
+        self.assertEqual(eff_defs["beast"]["count"], 1)
+        self.assertEqual(eff_defs["noboon"]["count"], 1)
+        self.assertEqual(cat_by_name["战锤"]["effectiveness"][0]["tier"], "effplus")
+        self.assertEqual(len(cat_by_name["斧枪"]["effectiveness"]), 2)
+        for it in d["itemsCatalog"]:
+            obt = it.get("obtain") or {}
+            for ch_key in ("barter", "tavern", "shops", "map", "dungeons", "quests", "joinEquip"):
+                for row in obt.get(ch_key) or []:
+                    self.assertTrue(row.get("chapter"), f"{it['name']} obtain.{ch_key} 缺少获取章节: {row}")
+
 
 class TestRouteConfigAndBugfixes(unittest.TestCase):
     def test_route_config_loaded_from_json(self):

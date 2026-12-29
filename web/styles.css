@@ -3601,6 +3601,102 @@ tr.is-skipped td { opacity: .68; }
   display: inline-block; font-size: 11.5px; padding: 1px 6px; border-radius: 6px;
   background: var(--chip); color: var(--ink); white-space: nowrap;
 }
+.item-ch-tag.p3 {
+  background: color-mix(in srgb, #7c3aed 14%, var(--panel));
+  color: #6d28d9;
+  border: 1px solid color-mix(in srgb, #7c3aed 35%, var(--line));
+}
+@media (prefers-color-scheme: dark) {
+  .item-ch-tag.p3 { color: #c4b5fd; }
+}
+.item-shop-hd { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; }
+.item-stat-box.wide { min-width: 112px; }
+
+/* 武器兵种额外伤害：游戏内风格纹章图标（绿=有效×2 / 金星=特效×3 / 紫金=破冥府加护）+ 多选框筛选 */
+.weff-filter-row { align-items: flex-start; }
+.weff-chks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.weff-chk {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px; cursor: pointer; user-select: none;
+  font-size: 12.5px; font-weight: 600; color: var(--ink);
+  background: var(--panel); border: 1px solid var(--line);
+  transition: border-color .14s ease, background .14s ease, box-shadow .14s ease;
+}
+.weff-chk:hover { border-color: var(--accent); background: var(--tint); }
+.weff-chk input[type="checkbox"] {
+  width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer;
+}
+.weff-chk.on {
+  background: var(--tint); border-color: var(--accent); color: var(--accent-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.weff-chk-super.on {
+  background: color-mix(in srgb, #d97706 16%, var(--panel));
+  border-color: #d97706; color: #b45309;
+}
+.weff-chk-ic {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 5px;
+  background: color-mix(in srgb, var(--good) 15%, var(--bg));
+  color: var(--good);
+}
+.weff-chk[data-eff-key="flying"] .weff-chk-ic {
+  background: color-mix(in srgb, #d97706 16%, var(--bg));
+  color: #b45309;
+}
+.weff-chk[data-eff-key="noboon"] .weff-chk-ic {
+  background: color-mix(in srgb, #7c3aed 16%, var(--bg));
+  color: #6d28d9;
+}
+.weff-cnt { font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 500; }
+.weff-clr { padding: 3px 9px; font-size: 12px; }
+
+.weff-strip {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  vertical-align: middle;
+}
+.weff-strip.full { gap: 6px; }
+.weff-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 1px 6px 1px 4px; border-radius: 6px;
+  font-size: 11.5px; font-weight: 700; line-height: 1.4; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.weff-strip.full .weff-badge {
+  padding: 3px 9px 3px 6px; font-size: 12.5px; border-radius: 8px; gap: 4px;
+}
+.weff-badge.tier-eff {
+  background: color-mix(in srgb, #15803d 13%, var(--panel));
+  color: #166534;
+  border-color: color-mix(in srgb, #16a34a 45%, var(--line));
+}
+.weff-badge.tier-effplus {
+  background: linear-gradient(135deg, color-mix(in srgb, #f59e0b 22%, var(--panel)), color-mix(in srgb, #eab308 14%, var(--panel)));
+  color: #92400e;
+  border-color: color-mix(in srgb, #d97706 58%, var(--line));
+  box-shadow: 0 1px 2px color-mix(in srgb, #d97706 16%, transparent);
+}
+.weff-badge.tier-noboon {
+  background: color-mix(in srgb, #7c3aed 14%, var(--panel));
+  color: #5b21b6;
+  border-color: color-mix(in srgb, #8b5cf6 48%, var(--line));
+}
+.weff-svg { display: block; flex: 0 0 auto; }
+.weff-star { font-size: 10px; line-height: 1; color: #d97706; }
+.weff-txt { font-family: var(--mono); letter-spacing: -.01em; }
+.item-eff-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.weff-extra-pill {
+  display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 8px;
+  font-size: 12px; background: var(--bg); border: 1px solid var(--line); color: var(--muted);
+}
+@media (prefers-color-scheme: dark) {
+  .weff-badge.tier-eff { color: #86efac; }
+  .weff-badge.tier-effplus { color: #fcd34d; }
+  .weff-badge.tier-noboon { color: #ddd6fe; }
+  .weff-chk-super.on { color: #fcd34d; }
+  .weff-chk[data-eff-key="flying"] .weff-chk-ic { color: #fcd34d; }
+  .weff-chk[data-eff-key="noboon"] .weff-chk-ic { color: #c4b5fd; }
+}
 .item-mat-chip {
   display: inline-flex; align-items: center; gap: 2px;
   padding: 1px 6px; margin: 1px 2px 1px 0; border-radius: 6px;
@@ -3650,6 +3746,7 @@ tr.is-skipped td { opacity: .68; }
   .item-crumb { padding: 6px 10px; font-size: 12px; }
   .hero-badge { white-space: normal; line-height: 1.35; }
   .item-ch-tag { white-space: normal; }
+  .weff-chk { padding: 4px 8px; font-size: 12px; }
 }
 
 /* 同构转职/考试收益展示组件（跨 #next / #plan / #opts 统一数据源、展示方式与模板） */

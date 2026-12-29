@@ -98,6 +98,8 @@
       itemsTab: "all", // all | catalog | tiers | shops | barter | materials
       itemsWeaponTier: "全部", // 全部 | SS | S | A | B
       itemsHeroFilter: "全部", // 全部 | 全部主角 | 迪托利希 | 凯伊 | 赛奥朵拉 | 蕾达 | 仅限定
+      itemsEffFilters: [], // [] | ["cavalry" | "armored" | "flying" | "beast" | "noboon"]
+      itemsEffSuperOnly: false, // true = 仅看特效（威力×3）
       itemsDbGroup: "全部",
       itemsDbOnlyUse: "all", // all | barter | obtainBarter | quest | rebuild
       classesTier: "全部",

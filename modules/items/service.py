@@ -34,6 +34,8 @@ def build_items_data(config_path: str | Path = DEFAULT_CONFIG) -> dict[str, Any]
         "materials": cat["materials"],
         "itemsCatalog": cat["itemsCatalog"],
         "placeUrls": cat["placeUrls"],
+        "placeMeta": cat["placeMeta"],
+        "effectivenessDefs": cat["effectivenessDefs"],
         "mountsByFlavor": cat["mountsByFlavor"],
         "weaponTiers": cat["weaponTiers"],
         "notes": cat["notes"],

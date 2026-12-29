@@ -387,6 +387,34 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("招募 · 穆", jl_page)
         self.assertIn("第 3 部据点 / 神殿重建需求", jl_page)
         self.assertIn("世界地图采集 / 探索点", jl_page)
+        self.assertIn("第1部 第5章起", jl_page)
+        # 悬停佳兰的地图采集点 .pl-ref 芯片应弹出本地大地图缩略图悬浮卡 #placeThumbHoverCard
+        jl_chip = page.locator(".item-map-pill .pl-ref").first
+        self.assertGreaterEqual(page.locator(".item-map-pill .pl-ref").count(), 3)
+        jl_chip.scroll_into_view_if_needed()
+        page.wait_for_timeout(60)
+        jl_chip.hover()
+        page.wait_for_selector("#placeThumbHoverCard:not([hidden])")
+        self.assertTrue(page.locator("#placeThumbHoverCard .plh-map").is_visible())
+        self.assertIn("fireemblem.top", page.locator("#placeThumbHoverCard").inner_text())
+        page.mouse.move(4, 4)
+
+        # 2.3) 独立武器详情页（#items/战锤）：校验游戏内兵种特效金星徽章、商店/迷宫地点缩略图芯片与章节列
+        page.evaluate("() => { location.hash = '#items/' + encodeURIComponent('战锤'); }")
+        page.wait_for_selector(".item-eff-hero .weff-badge.tier-effplus")
+        hm_page = page.inner_text("#view")
+        self.assertIn("对重装特效（威力×3）", hm_page)
+        self.assertIn("可购章节", hm_page)
+        self.assertIn("可进章节", hm_page)
+        self.assertIn("王都格兰·亚拉功", hm_page)
+        self.assertIn("涅梅亚大洞窟", hm_page)
+        hm_shop_chip = page.locator('[data-cmt-target="item:obtain:战锤"] .pl-ref').first
+        hm_shop_chip.scroll_into_view_if_needed()
+        page.wait_for_timeout(60)
+        hm_shop_chip.hover()
+        page.wait_for_selector("#placeThumbHoverCard:not([hidden])")
+        self.assertTrue(page.locator("#placeThumbHoverCard .plh-map").is_visible())
+        page.mouse.move(4, 4)
 
         # 直达 #items/魅惑面具 验证跨源核验纠错提示与黑翼之谷全部主角标识
         page.evaluate("() => { location.hash = '#items/' + encodeURIComponent('魅惑面具'); }")
@@ -406,6 +434,30 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_selector("#itemQuery")
         page.fill("#itemQuery", "")
         page.wait_for_timeout(20)
+
+        # 2.4) 武器兵种额外伤害图标与 Checkbox 筛选交互（重装 6 件 -> 叠加仅特效×3 缩至 2 件 -> 清空恢复）
+        page.click('button[data-item-tab="all"]')
+        self.assertEqual(page.locator('input[data-item-eff]').count(), 5)
+        self.assertGreaterEqual(page.locator('.weff-chk svg.weff-svg').count(), 5)
+        page.check('input[data-item-eff="armored"]')
+        page.wait_for_timeout(25)
+        arm_txt = page.inner_text("#view")
+        self.assertIn("按兵种特效筛选命中（命中 6 件", arm_txt)
+        self.assertIn("伏力萨", arm_txt)
+        self.assertIn("战锤", arm_txt)
+        self.assertIn("斧枪", arm_txt)
+        self.assertGreaterEqual(page.locator(".weff-badge svg.weff-svg").count(), 6)
+        page.check('input[data-item-eff-super]')
+        page.wait_for_timeout(25)
+        arm_super_txt = page.inner_text("#view")
+        self.assertIn("命中 2 件", arm_super_txt)
+        self.assertIn("战锤", arm_super_txt)
+        self.assertIn("柯雷尔的大锤", arm_super_txt)
+        self.assertNotIn("伏力萨", arm_super_txt)
+        page.click('[data-item-eff-clear]')
+        page.wait_for_timeout(25)
+        self.assertFalse(page.is_checked('input[data-item-eff="armored"]'))
+        self.assertFalse(page.is_checked('input[data-item-eff-super]'))
 
         # 2.5) 探索规划：先验证当前章节具体规划（#chapter 文字版 + 地图版），再切回全图素材与商会（#explore）
         page.click('#domains a[data-domain="explore"]')

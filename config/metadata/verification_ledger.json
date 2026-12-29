@@ -1,102 +1,114 @@
 {
   "schemaVersion": 1,
-  "verifiedAt": "2026-12-28T12:50:29Z",
+  "verifiedAt": "2026-12-29T07:38:28Z",
   "note": "基线入库（已核验的本地完整游戏数据）",
   "files": {
     "config/community_skills_ref.json": {
       "sha256": "9830f5cbc211bcd81c0b39ff405f383e7632f6e6ed25c654bdd301061eb1b8f5",
       "bytes": 127350,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/explore_map_ref.json": {
       "sha256": "a39a4644a53885ba57abc5a7200499d22a4472fa8c5fd6d3f4948ddeb7931bb9",
       "bytes": 254276,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/fireemblem_top_recruitment.json": {
       "sha256": "e6e376f768050bd83ce09bf950de5dae081c21ddf1b18bb180b84013c23f6f5d",
       "bytes": 446852,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/metadata/fw_items.json": {
       "sha256": "ce9ad72dfd0f41d96c3e53c6d134d344fdb30d3eccf3e7940b375450b152d46b",
       "bytes": 323404,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/metadata/fw_misc.json": {
       "sha256": "6fe73caf971536002e1fdf3c78f8dd0156a16165f7a0b0a00612a86b8064e4b7",
       "bytes": 127249,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/metadata/fw_paralogues.json": {
       "sha256": "fb821668492d6dda133e471b7fb663d3511538a82eb02c8bd3c4d698cf10a7f3",
       "bytes": 7827,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/metadata/fw_quests.json": {
       "sha256": "656e1e6c6e0d0013960f0432bcb3b5932be89c74f0515219f59ec93ed47dbb4b",
       "bytes": 101633,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/metadata/fw_story.json": {
       "sha256": "6f62103a5cfc58ce2efc0b028c28a2f23d628bacd4a0d68d622d5b474ab7ad26",
       "bytes": 104186,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/metadata/fw_supports.json": {
       "sha256": "023909a22794dc381ef66f27fdc7e66dd1cf56bdc6f7065b650c6c4d0194c2b5",
       "bytes": 23402,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/metadata/hyperwiki_barter.json": {
       "sha256": "cb25eef6486722d075016180c9a61bf2e97a338c5b485ffa8f3bb366fcb4186c",
       "bytes": 50640,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
+      "method": "local_verified_baseline"
+    },
+    "config/metadata/hyperwiki_obtain_chapters.json": {
+      "sha256": "8862a6ef1f3c77ffcb5aacefd641c1c8137834443318bbd452640c0c895e8403",
+      "bytes": 180181,
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/metadata/map_unlocks.json": {
       "sha256": "5c90dd4a425e8714f7a5dc19ff9a9ab9b3eb530ba9af1bf69bfd70252b3a044c",
       "bytes": 51163,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
+      "method": "local_verified_baseline"
+    },
+    "config/metadata/weapon_effectiveness.json": {
+      "sha256": "04b15f9136d7fc4f2b82e9d0624ba34b7e712f1944195a9adac970201e5e37a8",
+      "bytes": 17453,
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/metadata/world_map_fetop.json": {
       "sha256": "b70a7a672667a7e15d79b1c6a3bd69f4706fa142392db81eaef253e7ae216ea8",
       "bytes": 557359,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/recruit_quests.json": {
       "sha256": "f75e467333c0eed15eeedec2c7d019ebb484dc5bc39d8614cbe3f80cef358f38",
       "bytes": 39153,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/sidequests_data.json": {
       "sha256": "07efaa442cc2a098d8e4477a9fd801cf79cfec3b52208dc5eb212de40bdb8f25",
       "bytes": 118808,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "config/weapon_tier_ref.json": {
       "sha256": "b48480322caae160d35e78080e516ded5c30d7dd924238a895b5a4d834384f9b",
       "bytes": 30055,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     },
     "levelup/rng/fw_classes.json": {
       "sha256": "f88475d3e09c4141113b051f59417f8cb93bb6486eabaf58e4372ec7edfb8aab",
       "bytes": 77605,
-      "verifiedAt": "2026-12-28T12:50:29Z",
+      "verifiedAt": "2026-12-29T07:38:28Z",
       "method": "local_verified_baseline"
     }
   },

@@ -752,5 +752,11 @@
   "scope": "角色图鉴（Reddit Community Tier List 外网授权与真实社区讨论同步）",
   "rule": "① 依用户明确授权在 .agents/hooks/guard_external_query.py、AGENTS.md 铁律 10 与 scripts/turn_timer.py 白名单放行 Reddit 社区（r/FE_Fortunes_Weave、r/fireemblem）Tier List 讨论贴外网查询，其余游戏攻略站/Wiki 仍保持纯本机 SQLite 强拦截；② 拉取 r/FE_Fortunes_Weave 每日《Community Tier List》（主持 u/Anthropos2497，截至 2026-12-28）真实社区投票结论与逐角色讨论摘要更新至 config/character_tiers.json：同步最新定档齐利科 A、内森 B、佩佩开创 F 档（已评 59 人、盛托利翁投票中倾向 B/B+、3 名终盘角色待评），新增 F 档图例，按原帖明确规则「同梯队内不排序（unordered）」移除此前按图片左到右推算的伪 #1~#56 排位，全员 63 名角色均替换为真实 Reddit 社区优缺点、推荐构筑、默认职业陷阱与争议总结（并保留原帖链接）。",
   "where": "modules/character_tiers.py#load_character_tiers; web/js/core/char_hover_logic.js#formatRedditTierLabel; .agents/hooks/guard_external_query.py#is_allowed_reddit_tierlist_query"
+ },
+ {
+  "date": "2026-12-29",
+  "scope": "道具百科（地点缩略图悬浮卡、获取章节与武器兵种特攻筛选）",
+  "rule": "① 全道具获取地点全面接入地图双链与 240×160 本地大地图裁剪缩略图悬浮卡（.pl-ref + #placeThumbHoverCard）：修复【据点商店】括号内逗号误切与【迷宫宝箱】多地点粘连，在 config/items_config.json 统一 35 组城镇/迷宫别名，在 out/data/items.json 导出覆盖全部 326 处引用地点的 placeMeta 精确像素坐标，并在 jumpToPlace 自动懒加载 explore 模块以保证冷启动直达 #items 时也可一键定位大地图；② 补齐全部 7 类获取渠道（以物易物 / 酒馆调制 / 城镇商店与安娜商店 / 世界地图采集 / 迷宫宝箱 / 支线与外传任务 / 角色入队自带）的「第几章可获取」标注（基于 hyperwiki.jp 解包 766 条入手表 + sidequests_data.json + map_unlocks.json + recruitment.json，零空白章节）；③ 基于 Yu Phas's Temple 解包 EFFECTIVE 表 × Anna's Notebook 0 差异交叉核验，在 config/metadata/weapon_effectiveness.json 结构化入库全部 49 件兵种有效/特效武器（骑兵 29 / 重装 6 / 飞行 16 / 兽 1 / 破冥府加护 1），前端渲染游戏内风格兵种纹章 SVG 图标（绿=有效×2 / 金星=特效×3 / 紫金=破冥府）及多选复选框筛选（支持兵种多选 OR +「仅特效×3」AND 组合）。",
+  "where": "modules/items/catalog.py#_build_fetop_map_indexes; modules/items/catalog.py#_parse_hw_shop_cond; web/js/core/items_logic.js#matchesWeaponEffectiveness; web/js/core/items_logic.js#buildItemsPlaceRegistry"
  }
 ]

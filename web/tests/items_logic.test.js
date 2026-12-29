@@ -157,3 +157,99 @@ test("filterWeaponTiers filters by tier, category, keyword, and pinyin", () => {
   assert.equal(IL.filterWeaponTiers(weapons, "全部", "levin", "全部")[0].name, "雷电剑");
   assert.equal(IL.filterWeaponTiers(weapons, "全部", "ldj", "全部")[0].name, "雷电剑");
 });
+
+test("toggleEffFilter and matchesWeaponEffectiveness support multi-select OR and onlySuperEff (x3) AND", () => {
+  assert.deepEqual(IL.toggleEffFilter([], "armored"), ["armored"]);
+  assert.deepEqual(IL.toggleEffFilter(["armored"], "cavalry"), ["armored", "cavalry"]);
+  assert.deepEqual(IL.toggleEffFilter(["armored", "cavalry"], "armored"), ["cavalry"]);
+
+  const hammer = { name: "战锤", effectiveness: [{ target: "armored", tier: "effplus", mult: 3, short: "重装特效" }] };
+  const flyssa = { name: "伏力萨", effectiveness: [{ target: "armored", tier: "eff", mult: 2, short: "重装有效" }] };
+  const halberd = {
+    name: "斧枪",
+    effectiveness: [
+      { target: "armored", tier: "eff", mult: 2, short: "重装有效" },
+      { target: "cavalry", tier: "eff", mult: 2, short: "骑兵有效" },
+    ],
+  };
+  const horsekiller = {
+    name: "屠马弓",
+    effectiveness: [
+      { target: "cavalry", tier: "eff", mult: 2, short: "骑兵有效" },
+      { target: "flying", tier: "effplus", mult: 3, short: "飞行特效" },
+    ],
+  };
+  const plainSword = { name: "铁剑" };
+
+  assert.equal(IL.matchesWeaponEffectiveness(plainSword, [], false), true);
+  assert.equal(IL.matchesWeaponEffectiveness(plainSword, ["armored"], false), false);
+  assert.equal(IL.matchesWeaponEffectiveness(flyssa, ["armored"], false), true);
+  assert.equal(IL.matchesWeaponEffectiveness(flyssa, ["armored"], true), false);
+  assert.equal(IL.matchesWeaponEffectiveness(hammer, ["armored"], true), true);
+  assert.equal(IL.matchesWeaponEffectiveness(halberd, ["cavalry"], false), true);
+  assert.equal(IL.matchesWeaponEffectiveness(horsekiller, ["cavalry"], true), false); // cavalry is x2, not x3
+  assert.equal(IL.matchesWeaponEffectiveness(horsekiller, ["flying"], true), true);   // flying is x3
+  assert.equal(IL.matchesWeaponEffectiveness(horsekiller, [], true), true);           // superOnly alone matches any x3
+});
+
+test("buildItemsPlaceRegistry builds map-thumb registry directly from items.json placeMeta without explore.json", () => {
+  const PL = require("../js/core/place_links_logic.js");
+  const reg = IL.buildItemsPlaceRegistry(
+    {
+      placeMeta: {
+        "菲那渔村": { name: "菲那渔村", x: 1850, y: 1200, kind: "据点", region: "帝都东南", feMapUrl: "https://fireemblem.top/maps?test=1" },
+        "城塞都市蒙斯": { name: "城塞都市蒙思", x: 1400, y: 800, kind: "据点", region: "帝都北", feMapUrl: "https://fireemblem.top/maps?test=2" },
+      },
+    },
+    null,
+    PL
+  );
+  const p1 = PL.resolvePlace(reg, "菲那渔村");
+  assert.ok(p1);
+  assert.equal(p1.x, 1850);
+  assert.equal(p1.feMapUrl, "https://fireemblem.top/maps?test=1");
+  const p2 = PL.resolvePlace(reg, "城塞都市蒙斯");
+  assert.ok(p2);
+  assert.equal(p2.x, 1400);
+});
+
+test("real out/data/items.json passes effectiveness counts, chapter completeness, and placeMeta coverage", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const itemsPath = path.resolve(__dirname, "../../out/data/items.json");
+  if (!fs.existsSync(itemsPath)) return;
+  const data = JSON.parse(fs.readFileSync(itemsPath, "utf8"));
+  const catalog = data.itemsCatalog || [];
+
+  assert.equal(IL.filterItemsCatalog(catalog, { effFilters: ["armored"] }).length, 6);
+  assert.equal(IL.filterItemsCatalog(catalog, { effFilters: ["armored"], onlySuperEff: true }).length, 2);
+  assert.equal(IL.filterItemsCatalog(catalog, { effFilters: ["cavalry"] }).length, 29);
+  assert.equal(IL.filterItemsCatalog(catalog, { effFilters: ["cavalry"], onlySuperEff: true }).length, 1);
+  assert.equal(IL.filterItemsCatalog(catalog, { effFilters: ["flying"] }).length, 16);
+  assert.equal(IL.filterItemsCatalog(catalog, { effFilters: ["beast"] }).length, 1);
+  assert.equal(IL.filterItemsCatalog(catalog, { effFilters: ["noboon"] }).length, 1);
+
+  const pm = data.placeMeta || {};
+  assert.ok(Object.keys(pm).length >= 300);
+  for (const it of catalog) {
+    const obt = it.obtain || {};
+    for (const sh of obt.shops || []) {
+      assert.ok(sh.chapter, `${it.name} shop ${sh.place} missing chapter`);
+      assert.ok(!sh.place.includes("G）"), `broken shop place parse: ${sh.place}`);
+      if (sh.place !== "旅行商人") {
+        assert.ok(pm[sh.place], `${it.name} shop ${sh.place} missing placeMeta`);
+      }
+    }
+    for (const sp of obt.map || []) {
+      assert.ok(sp.chapter, `${it.name} map ${sp.place} missing chapter`);
+      assert.ok(pm[sp.place], `${it.name} map ${sp.place} missing placeMeta`);
+    }
+    for (const dg of obt.dungeons || []) {
+      assert.ok(dg.chapter, `${it.name} dungeon ${dg.place} missing chapter`);
+      assert.ok(pm[dg.place], `${it.name} dungeon ${dg.place} missing placeMeta`);
+    }
+    for (const qu of obt.quests || []) {
+      assert.ok(qu.chapter, `${it.name} quest ${qu.title} missing chapter`);
+    }
+  }
+});

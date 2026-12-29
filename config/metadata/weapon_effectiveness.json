@@ -1,0 +1,826 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-29T07:22:48Z",
+  "sources": [
+    "https://yuphastemple.com/data/weapons.json (datamined EFFECTIVE table)",
+    "https://annasnotebook.net/weapons/ (cross-validated 0 discrepancies)"
+  ],
+  "types": [
+    {
+      "key": "cavalry",
+      "label": "骑兵",
+      "icon": "cavalry",
+      "desc": "枪系全员、斩马刀、长柄斧、屠马弓（有效×2）与骑士杀手（特效×3）"
+    },
+    {
+      "key": "armored",
+      "label": "重装",
+      "icon": "armored",
+      "desc": "伏力萨、巨剑、斧枪、长戟（有效×2）与战锤、柯雷尔的大锤（特效×3）"
+    },
+    {
+      "key": "flying",
+      "label": "飞行",
+      "icon": "flying",
+      "desc": "弓系全员（特效×3）"
+    },
+    {
+      "key": "beast",
+      "label": "兽",
+      "icon": "beast",
+      "desc": "猎兽弓（有效×2）"
+    },
+    {
+      "key": "noboon",
+      "label": "破冥府",
+      "icon": "noboon",
+      "desc": "净化剑（使敌方「冥府加护」无效）"
+    }
+  ],
+  "weapons": {
+    "亚革杰之弓": {
+      "en": "Azaga's Bow",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "伊迪亚之弓": {
+      "en": "Idah's Bow",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "伏力萨": {
+      "en": "Flyssa",
+      "codes": [
+        "armored"
+      ],
+      "eff": [
+        {
+          "target": "armored",
+          "tier": "eff",
+          "mult": 2,
+          "short": "重装有效",
+          "label": "对重装有效（威力×2）"
+        }
+      ]
+    },
+    "偃月刀": {
+      "en": "Guandao",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "冰冻救世之枪": {
+      "en": "Chosen Lance",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "净化剑": {
+      "en": "Cleansing Blade",
+      "codes": [
+        "noboon"
+      ],
+      "eff": [
+        {
+          "target": "noboon",
+          "tier": "noboon",
+          "mult": 0,
+          "short": "破冥府加护",
+          "label": "使敌人「冥府加护」无效"
+        }
+      ]
+    },
+    "卡拉的弓": {
+      "en": "Kalla's Bow",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "圣枪阿萨勒": {
+      "en": "Assal",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "妖枪 温黛塔": {
+      "en": "Vendetta",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "屠马弓": {
+      "en": "Horsekiller Bow",
+      "codes": [
+        "cavalry",
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        },
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "巨剑": {
+      "en": "Greatsword",
+      "codes": [
+        "armored"
+      ],
+      "eff": [
+        {
+          "target": "armored",
+          "tier": "eff",
+          "mult": 2,
+          "short": "重装有效",
+          "label": "对重装有效（威力×2）"
+        }
+      ],
+      "forgeEff": "锻造 +3 后：对大型单位伤害提升"
+    },
+    "战弓": {
+      "en": "War Bow",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ],
+      "forgeEff": "锻造 +3 后：对大型单位伤害提升"
+    },
+    "战锤": {
+      "en": "Hammer",
+      "codes": [
+        "armored+"
+      ],
+      "eff": [
+        {
+          "target": "armored",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "重装特效",
+          "label": "对重装特效（威力×3）"
+        }
+      ]
+    },
+    "投枪": {
+      "en": "Pilum",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "斧枪": {
+      "en": "Halberd",
+      "codes": [
+        "armored",
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "armored",
+          "tier": "eff",
+          "mult": 2,
+          "short": "重装有效",
+          "label": "对重装有效（威力×2）"
+        },
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "斩马刀": {
+      "en": "Zanbato",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "无铭之枪": {
+      "en": "The Nameless",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "木制弓": {
+      "en": "Wooden Bow",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "木制枪": {
+      "en": "Wooden Spear",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "柯雷尔的大锤": {
+      "en": "Credna's Mallet",
+      "codes": [
+        "armored+"
+      ],
+      "eff": [
+        {
+          "target": "armored",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "重装特效",
+          "label": "对重装特效（威力×3）"
+        }
+      ]
+    },
+    "标枪": {
+      "en": "Javelin",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "欧若拉之星枪": {
+      "en": "Star Spear",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ],
+      "artEff": "专属战技「星光瞬闪」对冥魔有效"
+    },
+    "毒弓": {
+      "en": "Venin Bow",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "猎兽弓": {
+      "en": "Hunter's Bow",
+      "codes": [
+        "beast",
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "beast",
+          "tier": "eff",
+          "mult": 2,
+          "short": "兽有效",
+          "label": "对兽有效（威力×2）"
+        },
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "短弓": {
+      "en": "Mini Bow",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "短枪": {
+      "en": "Short Spear",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "索雷尔的辉枪": {
+      "en": "Shining Spear",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "试作品11号": {
+      "en": "Prototype XI",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "试作品7号": {
+      "en": "Prototype VII",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "辛萨的鱼叉": {
+      "en": "Sinza's Trident",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "达·米纳弓": {
+      "en": "Da Mina Bow",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "达·米纳枪": {
+      "en": "Da Mina Spear",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "邪枪 哈诺亚": {
+      "en": "Onoa",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "邪枪 穆恩": {
+      "en": "Muen",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "铁弓": {
+      "en": "Iron Bow",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "铁枪": {
+      "en": "Iron Spear",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "银弓": {
+      "en": "Silver Bow",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "银枪": {
+      "en": "Silver Spear",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "长弓": {
+      "en": "Longbow",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "长戟": {
+      "en": "Ji",
+      "codes": [
+        "armored",
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "armored",
+          "tier": "eff",
+          "mult": 2,
+          "short": "重装有效",
+          "label": "对重装有效（威力×2）"
+        },
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "长柄刀": {
+      "en": "Glaive",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "长柄斧": {
+      "en": "Bardiche",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ],
+      "forgeEff": "锻造 +3 后：对大型单位伤害提升"
+    },
+    "露露之枪": {
+      "en": "Lulu's Spear",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "青铜弓": {
+      "en": "Bronze Bow",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "青铜枪": {
+      "en": "Bronze Spear",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "风弓": {
+      "en": "Tempest Bow",
+      "codes": [
+        "flying+"
+      ],
+      "eff": [
+        {
+          "target": "flying",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "飞行特效",
+          "label": "对飞行特效（威力×3）"
+        }
+      ]
+    },
+    "马哈马杜之枪": {
+      "en": "Mahadu's Spear",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ]
+    },
+    "骑士杀手": {
+      "en": "Ridersbane",
+      "codes": [
+        "cavalry+"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "effplus",
+          "mult": 3,
+          "short": "骑兵特效",
+          "label": "对骑兵特效（威力×3）"
+        }
+      ]
+    },
+    "魔枪 古拉迪乌斯": {
+      "en": "Grasitha",
+      "codes": [
+        "cavalry"
+      ],
+      "eff": [
+        {
+          "target": "cavalry",
+          "tier": "eff",
+          "mult": 2,
+          "short": "骑兵有效",
+          "label": "对骑兵有效（威力×2）"
+        }
+      ],
+      "artEff": "专属战技「无尘」对兽·龙有效"
+    },
+    "安萨拉": {
+      "en": "",
+      "codes": [],
+      "eff": [],
+      "artEff": "专属战技「血闪」对龙有效"
+    },
+    "安萨拉改": {
+      "en": "",
+      "codes": [],
+      "eff": [],
+      "artEff": "专属战技「血闪」对龙有效"
+    }
+  }
+}

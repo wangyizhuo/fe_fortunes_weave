@@ -527,6 +527,7 @@
       focusTarget,
       routeData: DATA.route,
       affinityData: DATA.affinity,
+      exploreData: DATA.explore,
       classesData: DATA.classes,
       skillsData: DATA.skills,
       manifest: MANIFEST,
@@ -814,7 +815,13 @@
     }
 
     function jumpToPlace(info) {
-      if (!info || !DATA.explore) return;
+      if (!info) return;
+      if (!DATA.explore) {
+        ensureModules(["explore"]).then(() => {
+          if (DATA.explore) jumpToPlace(info);
+        });
+        return;
+      }
       const x = Number(info.x);
       const y = Number(info.y);
       const mw = DATA.explore.mapWidth || 3328;
@@ -1247,7 +1254,8 @@
 
       // --- 全站任意地点本地缩略图 / 行内双链定位跳转 ---
       const plJump = e.target.closest("[data-pl-jump]");
-      if (plJump && DATA.explore) {
+      if (plJump) {
+        e.preventDefault();
         const src = plJump.dataset.plName ? plJump : (plJump.closest(".pl-ref") || plJump);
         jumpToPlace({
           scope: plJump.dataset.plJump || src.dataset.plScope || (store.state.view === "chapter" ? "chapter" : "explore"),
@@ -1638,6 +1646,13 @@
       if (itemDbUse) {
         clearEntityFocusFor("items");
         store.state.itemsDbOnlyUse = itemDbUse.dataset.itemDbUse;
+        render();
+        return;
+      }
+      if (e.target.closest("[data-item-eff-clear]")) {
+        clearEntityFocusFor("items");
+        store.state.itemsEffFilters = [];
+        store.state.itemsEffSuperOnly = false;
         render();
         return;
       }
@@ -2205,6 +2220,22 @@
         else cur.delete(ut);
         store.state.skillsUnitTypes = [...cur];
         store.state.skillsShowAll = false;
+        render();
+        return;
+      }
+      if (e.target.matches("[data-item-eff]")) {
+        clearEntityFocusFor("items");
+        const key = e.target.dataset.itemEff;
+        const cur = new Set(store.state.itemsEffFilters || []);
+        if (e.target.checked) cur.add(key);
+        else cur.delete(key);
+        store.state.itemsEffFilters = [...cur];
+        render();
+        return;
+      }
+      if (e.target.matches("[data-item-eff-super]")) {
+        clearEntityFocusFor("items");
+        store.state.itemsEffSuperOnly = Boolean(e.target.checked);
         render();
         return;
       }

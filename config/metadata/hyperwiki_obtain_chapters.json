@@ -1,0 +1,6909 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-29T07:24:29Z",
+  "source": "https://hyperwiki.jp/fefw/ (11 datamined item tables)",
+  "counts": {
+    "武器屋": 164,
+    "サブクエスト": 56,
+    "ダンジョン": 248,
+    "行商人": 157,
+    "道具屋": 119,
+    "アンナの店": 22
+  },
+  "entries": [
+    {
+      "page": "weapon1",
+      "item_jp": "木製の剣",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "300",
+      "stock_jp": "∞",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "木製の剣",
+      "kind": "武器屋",
+      "place_jp": "フィーナの漁村",
+      "price_jp": "150",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "木製の剣",
+      "kind": "武器屋",
+      "place_jp": "カリアネイラの港",
+      "price_jp": "150",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "木製の剣",
+      "kind": "武器屋",
+      "place_jp": "レギアの町",
+      "price_jp": "225",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "木製の剣",
+      "kind": "武器屋",
+      "place_jp": "ザスタの集落",
+      "price_jp": "150",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "木製の剣",
+      "kind": "武器屋",
+      "place_jp": "オシリスの村",
+      "price_jp": "150",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "木製の剣",
+      "kind": "サブクエスト",
+      "place_jp": "うちの武器屋へ寄ってくれ",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "毒の剣",
+      "kind": "武器屋",
+      "place_jp": "ザスタの集落",
+      "price_jp": "2100",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "毒の剣",
+      "kind": "武器屋",
+      "place_jp": "キラの村",
+      "price_jp": "2800",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "毒の剣",
+      "kind": "ダンジョン",
+      "place_jp": "百穴岩窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "青銅の剣",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "青銅の剣",
+      "kind": "武器屋",
+      "place_jp": "フィーナの漁村",
+      "price_jp": "375",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "青銅の剣",
+      "kind": "武器屋",
+      "place_jp": "王都グランアラゴン",
+      "price_jp": "450",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "青銅の剣",
+      "kind": "武器屋",
+      "place_jp": "海都アレクトー",
+      "price_jp": "400",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "青銅の剣",
+      "kind": "武器屋",
+      "place_jp": "カリアネイラの港",
+      "price_jp": "400",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "青銅の剣",
+      "kind": "武器屋",
+      "place_jp": "レギアの町",
+      "price_jp": "375",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "青銅の剣",
+      "kind": "武器屋",
+      "place_jp": "ザスタの集落",
+      "price_jp": "375",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "青銅の剣",
+      "kind": "武器屋",
+      "place_jp": "ウィリー村",
+      "price_jp": "250",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "疾風の剣",
+      "kind": "武器屋",
+      "place_jp": "ウィリー村",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "疾風の剣",
+      "kind": "行商人",
+      "place_jp": "タシット平原",
+      "price_jp": "3200",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "清めの剣",
+      "kind": "武器屋",
+      "place_jp": "オシリスの村",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "鉄の剣",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部7章以降"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "鉄の剣",
+      "kind": "武器屋",
+      "place_jp": "王都グランアラゴン",
+      "price_jp": "1350",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "鉄の剣",
+      "kind": "武器屋",
+      "place_jp": "海都アレクトー",
+      "price_jp": "1200",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "鉄の剣",
+      "kind": "武器屋",
+      "place_jp": "カリアネイラの港",
+      "price_jp": "1200",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "鉄の剣",
+      "kind": "武器屋",
+      "place_jp": "レギアの町",
+      "price_jp": "1125",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "鉄の剣",
+      "kind": "武器屋",
+      "place_jp": "ザスタの集落",
+      "price_jp": "750",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "鉄の剣",
+      "kind": "武器屋",
+      "place_jp": "オシリスの村",
+      "price_jp": "750",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "鉄の剣",
+      "kind": "武器屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "フリッサ",
+      "kind": "武器屋",
+      "place_jp": "カリアネイラの港",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "フリッサ",
+      "kind": "武器屋",
+      "place_jp": "ザスタの集落",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "フリッサ",
+      "kind": "行商人",
+      "place_jp": "ネイピアの森",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "フリッサ",
+      "kind": "行商人",
+      "place_jp": "地平の交差点",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "フリッサ",
+      "kind": "行商人",
+      "place_jp": "ウツナ峠",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "フリッサ",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "キルソード",
+      "kind": "武器屋",
+      "place_jp": "レギアの町",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "キルソード",
+      "kind": "行商人",
+      "place_jp": "ネイピアの森",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "キルソード",
+      "kind": "行商人",
+      "place_jp": "地平の交差点",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "キルソード",
+      "kind": "行商人",
+      "place_jp": "ウツナ峠",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "キルソード",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "キルソード",
+      "kind": "ダンジョン",
+      "place_jp": "暗がりの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "ダ・ミナの剣",
+      "kind": "武器屋",
+      "place_jp": "王都グランアラゴン",
+      "price_jp": "4000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "ダ・ミナの剣",
+      "kind": "武器屋",
+      "place_jp": "カリアネイラの港",
+      "price_jp": "4000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "ダ・ミナの剣",
+      "kind": "武器屋",
+      "place_jp": "黒煙の谷ダミナ",
+      "price_jp": "4000",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "ダ・ミナの剣",
+      "kind": "武器屋",
+      "place_jp": "オシリスの村",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "ダ・ミナの剣",
+      "kind": "武器屋",
+      "place_jp": "ウィリー村",
+      "price_jp": "2000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "ダ・ミナの剣",
+      "kind": "行商人",
+      "place_jp": "ミンタカの岩門",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "ダ・ミナの剣",
+      "kind": "行商人",
+      "place_jp": "天馬岩",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "邪剣ヴェロキネ",
+      "kind": "ダンジョン",
+      "place_jp": "禁断の森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "斬馬刀",
+      "kind": "武器屋",
+      "place_jp": "フィーナの漁村",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "グレートソード",
+      "kind": "武器屋",
+      "place_jp": "王都グランアラゴン",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "グレートソード",
+      "kind": "行商人",
+      "place_jp": "死将の塚",
+      "price_jp": "3200",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "グレートソード",
+      "kind": "行商人",
+      "place_jp": "ミンタカの岩門",
+      "price_jp": "3200",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "グレートソード",
+      "kind": "行商人",
+      "place_jp": "タルボス北道",
+      "price_jp": "3200",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "銀の剣",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "10000",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon1",
+      "item_jp": "銀の剣",
+      "kind": "武器屋",
+      "place_jp": "ウィリー村",
+      "price_jp": "10000",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "木製の槍",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "300",
+      "stock_jp": "∞",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "木製の槍",
+      "kind": "武器屋",
+      "place_jp": "フィーナの漁村",
+      "price_jp": "150",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "木製の槍",
+      "kind": "武器屋",
+      "place_jp": "アギーニョ村",
+      "price_jp": "150",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "手槍",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部5章以降"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "手槍",
+      "kind": "武器屋",
+      "place_jp": "領都カッシート",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "手槍",
+      "kind": "武器屋",
+      "place_jp": "ジーマの港",
+      "price_jp": "750",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "手槍",
+      "kind": "武器屋",
+      "place_jp": "パンドラの港町",
+      "price_jp": "750",
+      "stock_jp": "2(補充2)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "手槍",
+      "kind": "行商人",
+      "place_jp": "クノール小洞窟",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "手槍",
+      "kind": "行商人",
+      "place_jp": "首狩り岩",
+      "price_jp": "1500",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "青銅の槍",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "青銅の槍",
+      "kind": "武器屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "375",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "青銅の槍",
+      "kind": "武器屋",
+      "place_jp": "フィーナの漁村",
+      "price_jp": "375",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "青銅の槍",
+      "kind": "武器屋",
+      "place_jp": "領都カッシート",
+      "price_jp": "500",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "青銅の槍",
+      "kind": "武器屋",
+      "place_jp": "海都アレクトー",
+      "price_jp": "400",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "青銅の槍",
+      "kind": "武器屋",
+      "place_jp": "アギーニョ村",
+      "price_jp": "250",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "青銅の槍",
+      "kind": "武器屋",
+      "place_jp": "パンドラの港町",
+      "price_jp": "250",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ショートスピア",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "3000",
+      "stock_jp": "2(補充0)",
+      "cond_jp": "1部10章以降"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ショートスピア",
+      "kind": "武器屋",
+      "place_jp": "領都カッシート",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ショートスピア",
+      "kind": "武器屋",
+      "place_jp": "ジーマの港",
+      "price_jp": "1500",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ショートスピア",
+      "kind": "武器屋",
+      "place_jp": "パンドラの港町",
+      "price_jp": "2250",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ショートスピア",
+      "kind": "行商人",
+      "place_jp": "クノール小洞窟",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ショートスピア",
+      "kind": "行商人",
+      "place_jp": "首狩り岩",
+      "price_jp": "2400",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "グレイブ",
+      "kind": "武器屋",
+      "place_jp": "領都カッシート",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "グレイブ",
+      "kind": "行商人",
+      "place_jp": "クノール小洞窟",
+      "price_jp": "3200",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "鉄の槍",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部7章以降"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "鉄の槍",
+      "kind": "武器屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "1125",
+      "stock_jp": "2(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "鉄の槍",
+      "kind": "武器屋",
+      "place_jp": "フィーナの漁村",
+      "price_jp": "750",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "鉄の槍",
+      "kind": "武器屋",
+      "place_jp": "領都カッシート",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "鉄の槍",
+      "kind": "武器屋",
+      "place_jp": "海都アレクトー",
+      "price_jp": "1200",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "鉄の槍",
+      "kind": "武器屋",
+      "place_jp": "アギーニョ村",
+      "price_jp": "750",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "鉄の槍",
+      "kind": "武器屋",
+      "place_jp": "ジーマの港",
+      "price_jp": "750",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "鉄の槍",
+      "kind": "武器屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "鉄の槍",
+      "kind": "武器屋",
+      "place_jp": "パンドラの港町",
+      "price_jp": "750",
+      "stock_jp": "2(補充2)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "スレンドスピア",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "12000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "スレンドスピア",
+      "kind": "武器屋",
+      "place_jp": "ジーマの港",
+      "price_jp": "12000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "スレンドスピア",
+      "kind": "武器屋",
+      "place_jp": "パンドラの港町",
+      "price_jp": "12000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "スレンドスピア",
+      "kind": "ダンジョン",
+      "place_jp": "暗がりの洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ゲキ",
+      "kind": "武器屋",
+      "place_jp": "パンドラの港町",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "偃月刀",
+      "kind": "武器屋",
+      "place_jp": "ジーマの港",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "偃月刀",
+      "kind": "行商人",
+      "place_jp": "首狩り岩",
+      "price_jp": "3200",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ハルバード",
+      "kind": "武器屋",
+      "place_jp": "ライオーの港",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ナイトキラー",
+      "kind": "武器屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ナイトキラー",
+      "kind": "武器屋",
+      "place_jp": "ザスタの集落",
+      "price_jp": "3000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "邪槍ハノーア",
+      "kind": "ダンジョン",
+      "place_jp": "巨人の足跡砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ダ・ミナの槍",
+      "kind": "武器屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "4000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ダ・ミナの槍",
+      "kind": "武器屋",
+      "place_jp": "フィーナの漁村",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ダ・ミナの槍",
+      "kind": "武器屋",
+      "place_jp": "ジーマの港",
+      "price_jp": "2000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ダ・ミナの槍",
+      "kind": "武器屋",
+      "place_jp": "黒煙の谷ダミナ",
+      "price_jp": "4000",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ダ・ミナの槍",
+      "kind": "行商人",
+      "place_jp": "ミンタカの岩門",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "ダ・ミナの槍",
+      "kind": "行商人",
+      "place_jp": "天馬岩",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "銀の槍",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "10000",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon2",
+      "item_jp": "邪槍ムーエン",
+      "kind": "ダンジョン",
+      "place_jp": "クーガー大森林帯",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "鷹爪斧",
+      "kind": "武器屋",
+      "place_jp": "トバリンの村",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "木製の斧",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "300",
+      "stock_jp": "∞",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "木製の斧",
+      "kind": "武器屋",
+      "place_jp": "トバリンの村",
+      "price_jp": "150",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "木製の斧",
+      "kind": "武器屋",
+      "place_jp": "ベネトナシュの村",
+      "price_jp": "150",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "手斧",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部5章以降"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "手斧",
+      "kind": "武器屋",
+      "place_jp": "ライオーの港",
+      "price_jp": "1350",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "手斧",
+      "kind": "武器屋",
+      "place_jp": "トバリンの村",
+      "price_jp": "750",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "手斧",
+      "kind": "武器屋",
+      "place_jp": "ベネトナシュの村",
+      "price_jp": "750",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "手斧",
+      "kind": "武器屋",
+      "place_jp": "マオン城郭",
+      "price_jp": "1200",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "青銅の斧",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "青銅の斧",
+      "kind": "武器屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "375",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "青銅の斧",
+      "kind": "武器屋",
+      "place_jp": "王都グランアラゴン",
+      "price_jp": "450",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "青銅の斧",
+      "kind": "武器屋",
+      "place_jp": "海都アレクトー",
+      "price_jp": "400",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "青銅の斧",
+      "kind": "武器屋",
+      "place_jp": "ライオーの港",
+      "price_jp": "450",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "青銅の斧",
+      "kind": "武器屋",
+      "place_jp": "マオン城郭",
+      "price_jp": "400",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ショートアクス",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "3000",
+      "stock_jp": "2(補充0)",
+      "cond_jp": "1部10章以降"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ショートアクス",
+      "kind": "武器屋",
+      "place_jp": "ライオーの港",
+      "price_jp": "2700",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ショートアクス",
+      "kind": "武器屋",
+      "place_jp": "ベネトナシュの村",
+      "price_jp": "1500",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ショートアクス",
+      "kind": "武器屋",
+      "place_jp": "マオン城郭",
+      "price_jp": "2400",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ショートアクス",
+      "kind": "ダンジョン",
+      "place_jp": "アヌ島",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "鉄の斧",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部7章以降"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "鉄の斧",
+      "kind": "武器屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "1125",
+      "stock_jp": "2(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "鉄の斧",
+      "kind": "武器屋",
+      "place_jp": "王都グランアラゴン",
+      "price_jp": "1350",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "鉄の斧",
+      "kind": "武器屋",
+      "place_jp": "海都アレクトー",
+      "price_jp": "1200",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "鉄の斧",
+      "kind": "武器屋",
+      "place_jp": "ライオーの港",
+      "price_jp": "1350",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "鉄の斧",
+      "kind": "武器屋",
+      "place_jp": "トバリンの村",
+      "price_jp": "750",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "鉄の斧",
+      "kind": "武器屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "鉄の斧",
+      "kind": "武器屋",
+      "place_jp": "マオン城郭",
+      "price_jp": "1200",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "鉄の斧",
+      "kind": "サブクエスト",
+      "place_jp": "名高き必殺の剣",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "シールドアクス",
+      "kind": "武器屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "バルディッシュ",
+      "kind": "武器屋",
+      "place_jp": "ベネトナシュの村",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "邪斧ヴェルハイト",
+      "kind": "ダンジョン",
+      "place_jp": "封呪の祭壇",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "スマッシュアクス",
+      "kind": "武器屋",
+      "place_jp": "マオン城郭",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "スマッシュアクス",
+      "kind": "行商人",
+      "place_jp": "セドー砦",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ハンマー",
+      "kind": "武器屋",
+      "place_jp": "王都グランアラゴン",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ハンマー",
+      "kind": "行商人",
+      "place_jp": "死将の塚",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ハンマー",
+      "kind": "行商人",
+      "place_jp": "ミンタカの岩門",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ハンマー",
+      "kind": "行商人",
+      "place_jp": "タルボス北道",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ハンマー",
+      "kind": "ダンジョン",
+      "place_jp": "ネメアー大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "サガリス",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "12000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "サガリス",
+      "kind": "武器屋",
+      "place_jp": "ベネトナシュの村",
+      "price_jp": "12000",
+      "stock_jp": "2(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ダ・ミナの斧",
+      "kind": "武器屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "4000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ダ・ミナの斧",
+      "kind": "武器屋",
+      "place_jp": "王都グランアラゴン",
+      "price_jp": "4000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ダ・ミナの斧",
+      "kind": "武器屋",
+      "place_jp": "ライオーの港",
+      "price_jp": "4000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ダ・ミナの斧",
+      "kind": "武器屋",
+      "place_jp": "黒煙の谷ダミナ",
+      "price_jp": "4000",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ダ・ミナの斧",
+      "kind": "武器屋",
+      "place_jp": "マオン城郭",
+      "price_jp": "3200",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ダ・ミナの斧",
+      "kind": "行商人",
+      "place_jp": "ミンタカの岩門",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "ダ・ミナの斧",
+      "kind": "行商人",
+      "place_jp": "天馬岩",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "邪斧ガンドギャ",
+      "kind": "ダンジョン",
+      "place_jp": "砂影の砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon3",
+      "item_jp": "銀の斧",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "10000",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "木製の弓",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "300",
+      "stock_jp": "∞",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "木製の弓",
+      "kind": "武器屋",
+      "place_jp": "リベイラ村",
+      "price_jp": "150",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "木製の弓",
+      "kind": "武器屋",
+      "place_jp": "オレンスの町",
+      "price_jp": "150",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "木製の弓",
+      "kind": "武器屋",
+      "place_jp": "ヤーマン村",
+      "price_jp": "150",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "毒の弓",
+      "kind": "武器屋",
+      "place_jp": "ヤーマン村",
+      "price_jp": "2800",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "毒の弓",
+      "kind": "武器屋",
+      "place_jp": "キラの村",
+      "price_jp": "2800",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "毒の弓",
+      "kind": "ダンジョン",
+      "place_jp": "禁断の森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "青銅の弓",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "青銅の弓",
+      "kind": "武器屋",
+      "place_jp": "リベイラ村",
+      "price_jp": "250",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "青銅の弓",
+      "kind": "武器屋",
+      "place_jp": "オレンスの町",
+      "price_jp": "375",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "青銅の弓",
+      "kind": "武器屋",
+      "place_jp": "ヤーマン村",
+      "price_jp": "400",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "青銅の弓",
+      "kind": "行商人",
+      "place_jp": "常霧平原",
+      "price_jp": "250",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "獣狩りの弓",
+      "kind": "武器屋",
+      "place_jp": "リベイラ村",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "獣狩りの弓",
+      "kind": "行商人",
+      "place_jp": "常霧平原",
+      "price_jp": "3000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "獣狩りの弓",
+      "kind": "ダンジョン",
+      "place_jp": "ガレーン砦跡",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "鉄の弓",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部7章以降"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "鉄の弓",
+      "kind": "武器屋",
+      "place_jp": "リベイラ村",
+      "price_jp": "750",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "鉄の弓",
+      "kind": "武器屋",
+      "place_jp": "オレンスの町",
+      "price_jp": "1125",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "鉄の弓",
+      "kind": "武器屋",
+      "place_jp": "ヤーマン村",
+      "price_jp": "750",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "鉄の弓",
+      "kind": "武器屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "鉄の弓",
+      "kind": "行商人",
+      "place_jp": "常霧平原",
+      "price_jp": "1200",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "風の弓",
+      "kind": "武器屋",
+      "place_jp": "オレンスの町",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "風の弓",
+      "kind": "行商人",
+      "place_jp": "ネイピアの森",
+      "price_jp": "3200",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "風の弓",
+      "kind": "行商人",
+      "place_jp": "地平の交差点",
+      "price_jp": "3200",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "風の弓",
+      "kind": "行商人",
+      "place_jp": "ウツナ峠",
+      "price_jp": "3200",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "風の弓",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "3200",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "風の弓",
+      "kind": "サブクエスト",
+      "place_jp": "奇石の採集依頼",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "馬殺しの弓",
+      "kind": "武器屋",
+      "place_jp": "ヤーマン村",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "アガゼの弓",
+      "kind": "ダンジョン",
+      "place_jp": "ワルハラ鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "ダ・ミナの弓",
+      "kind": "武器屋",
+      "place_jp": "オレンスの町",
+      "price_jp": "4000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "ダ・ミナの弓",
+      "kind": "武器屋",
+      "place_jp": "黒煙の谷ダミナ",
+      "price_jp": "4000",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "ダ・ミナの弓",
+      "kind": "行商人",
+      "place_jp": "ミンタカの岩門",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "ダ・ミナの弓",
+      "kind": "行商人",
+      "place_jp": "天馬岩",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "ロングボウ",
+      "kind": "武器屋",
+      "place_jp": "アギーニョ村",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "バトルボウ",
+      "kind": "武器屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "銀の弓",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "10000",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon4",
+      "item_jp": "銀の弓",
+      "kind": "武器屋",
+      "place_jp": "オレンスの町",
+      "price_jp": "10000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "木製の籠手",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "300",
+      "stock_jp": "∞",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "木製の籠手",
+      "kind": "武器屋",
+      "place_jp": "デモニクの村",
+      "price_jp": "150",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "サラマンダー",
+      "kind": "ダンジョン",
+      "place_jp": "南の通路",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "青銅の籠手",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "青銅の籠手",
+      "kind": "武器屋",
+      "place_jp": "城塞都市モンス",
+      "price_jp": "400",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "青銅の籠手",
+      "kind": "武器屋",
+      "place_jp": "デモニクの村",
+      "price_jp": "375",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "青銅の籠手",
+      "kind": "武器屋",
+      "place_jp": "ニーザの港",
+      "price_jp": "250",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "青銅の籠手",
+      "kind": "行商人",
+      "place_jp": "ガラマンテス塩湖",
+      "price_jp": "500",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "青銅の籠手",
+      "kind": "行商人",
+      "place_jp": "戦士の道",
+      "price_jp": "500",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "鉄の籠手",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部7章以降"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "鉄の籠手",
+      "kind": "武器屋",
+      "place_jp": "城塞都市モンス",
+      "price_jp": "1200",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "鉄の籠手",
+      "kind": "武器屋",
+      "place_jp": "デモニクの村",
+      "price_jp": "750",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "鉄の籠手",
+      "kind": "武器屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "鉄の籠手",
+      "kind": "武器屋",
+      "place_jp": "ニーザの港",
+      "price_jp": "1125",
+      "stock_jp": "3(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "鉄の籠手",
+      "kind": "行商人",
+      "place_jp": "ガラマンテス塩湖",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "鉄の籠手",
+      "kind": "行商人",
+      "place_jp": "戦士の道",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "乾坤圏",
+      "kind": "武器屋",
+      "place_jp": "海都アレクトー",
+      "price_jp": "5000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "ダ・ミナの籠手",
+      "kind": "武器屋",
+      "place_jp": "城塞都市モンス",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "ダ・ミナの籠手",
+      "kind": "武器屋",
+      "place_jp": "デモニクの村",
+      "price_jp": "4000",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "ダ・ミナの籠手",
+      "kind": "武器屋",
+      "place_jp": "黒煙の谷ダミナ",
+      "price_jp": "4000",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "ダ・ミナの籠手",
+      "kind": "武器屋",
+      "place_jp": "ニーザの港",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "ダ・ミナの籠手",
+      "kind": "行商人",
+      "place_jp": "ミンタカの岩門",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "ダ・ミナの籠手",
+      "kind": "行商人",
+      "place_jp": "天馬岩",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "ダ・ミナの籠手",
+      "kind": "行商人",
+      "place_jp": "ガラマンテス塩湖",
+      "price_jp": "4000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "8章以降"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "ダ・ミナの籠手",
+      "kind": "行商人",
+      "place_jp": "戦士の道",
+      "price_jp": "4000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "8章以降"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "身躱しの籠手",
+      "kind": "武器屋",
+      "place_jp": "デモニクの村",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "反撃の籠手",
+      "kind": "武器屋",
+      "place_jp": "城塞都市モンス",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "反撃の籠手",
+      "kind": "行商人",
+      "place_jp": "ガラマンテス塩湖",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "反撃の籠手",
+      "kind": "行商人",
+      "place_jp": "戦士の道",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "対魔の鉄甲",
+      "kind": "武器屋",
+      "place_jp": "ニーザの港",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "対魔の鉄甲",
+      "kind": "行商人",
+      "place_jp": "セドー砦",
+      "price_jp": "2400",
+      "stock_jp": "1(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "ジャマダハル",
+      "kind": "武器屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "風火輪",
+      "kind": "ダンジョン",
+      "place_jp": "ディオネ砦(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "銀の籠手",
+      "kind": "武器屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "10000",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon5",
+      "item_jp": "銀の籠手",
+      "kind": "武器屋",
+      "place_jp": "ニーザの港",
+      "price_jp": "10000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "木製の盾",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "300",
+      "stock_jp": "∞",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "木製の盾",
+      "kind": "ダンジョン",
+      "place_jp": "ガレーン砦跡",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "青銅の盾",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "500",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部5章以降"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "青銅の盾",
+      "kind": "道具屋",
+      "place_jp": "城塞都市モンス",
+      "price_jp": "375",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "鉄の盾",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部7章以降"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "鉄の盾",
+      "kind": "道具屋",
+      "place_jp": "城塞都市モンス",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "ダ・ミナの盾",
+      "kind": "道具屋",
+      "place_jp": "城塞都市モンス",
+      "price_jp": "4000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "ダ・ミナの盾",
+      "kind": "道具屋",
+      "place_jp": "黒煙の谷ダミナ",
+      "price_jp": "4000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "銀の盾",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "10000",
+      "stock_jp": "2(補充1)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "銀の盾",
+      "kind": "道具屋",
+      "place_jp": "城塞都市モンス",
+      "price_jp": "10000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "銀の盾",
+      "kind": "ダンジョン",
+      "place_jp": "ニグリア鉱山(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "銀の盾",
+      "kind": "ダンジョン",
+      "place_jp": "イアペトス大洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "魔封じの盾",
+      "kind": "ダンジョン",
+      "place_jp": "封呪の祭壇(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "魔封じの盾",
+      "kind": "ダンジョン",
+      "place_jp": "ディオネ砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "魔封じの盾",
+      "kind": "ダンジョン",
+      "place_jp": "竜骨の森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "苦悶の盾",
+      "kind": "ダンジョン",
+      "place_jp": "地図にない島",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "射手の指輪",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "10000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部10章"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "射手の指輪",
+      "kind": "ダンジョン",
+      "place_jp": "コーラス鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "幻影の指輪",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "10000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部10章"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "幻影の指輪",
+      "kind": "ダンジョン",
+      "place_jp": "北の通路",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "狩人の指輪",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "10000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部10章"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "狩人の指輪",
+      "kind": "ダンジョン",
+      "place_jp": "竜骨の森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "女神の指輪",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "10000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部10章"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "女神の指輪",
+      "kind": "ダンジョン",
+      "place_jp": "ニグリア鉱山(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "巨人の指輪",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "10000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部10章"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "巨人の指輪",
+      "kind": "ダンジョン",
+      "place_jp": "ニグリア鉱山(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "巨人の指輪",
+      "kind": "ダンジョン",
+      "place_jp": "クーガー大森林帯(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "疾風の指輪",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "10000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部10章"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "毒喰の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "百穴岩窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "毒狩の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "魔獣の通り跡",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "風来の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "熱の道の洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "迅雷の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "ガレーン砦跡(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "轟炎の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "熱の道の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "翠嵐の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "迷いの森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "祝勝の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "迷いの森(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "必聖の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "巨人の足跡砦(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "挑戦の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "ディオネ砦(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "追撃の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "滝の裏の洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "追撃の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "封呪の祭壇(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "絶風の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "砂影の砦(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "奇跡の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "ニグリア鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "精霊の宝珠",
+      "kind": "ダンジョン",
+      "place_jp": "アヌ島(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "剣殺しの護符",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "22000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部11章"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "剣殺しの護符",
+      "kind": "ダンジョン",
+      "place_jp": "クーガー大森林帯(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "槍殺しの護符",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "22000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部11章"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "斧殺しの護符",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "22000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部11章"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "斧殺しの護符",
+      "kind": "ダンジョン",
+      "place_jp": "ハイン砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "弓殺しの護符",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "22000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部11章"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "弓殺しの護符",
+      "kind": "ダンジョン",
+      "place_jp": "崩れ砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "籠手殺しの護符",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "22000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部11章"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "籠手殺しの護符",
+      "kind": "ダンジョン",
+      "place_jp": "ノーアの洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "海霊のお守り",
+      "kind": "道具屋",
+      "place_jp": "フィーナの漁村",
+      "price_jp": "10000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "海霊のお守り",
+      "kind": "サブクエスト",
+      "place_jp": "ダーリンに釣り合うために",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "陽炎の勲章",
+      "kind": "サブクエスト",
+      "place_jp": "謎のブツ回収依頼",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "至福なる舌",
+      "kind": "ダンジョン",
+      "place_jp": "バロール神殿",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "魔毒の骨鎖",
+      "kind": "ダンジョン",
+      "place_jp": "コロイオス砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "魔道の杖",
+      "kind": "ダンジョン",
+      "place_jp": "コロイオス砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "修道会の杖",
+      "kind": "サブクエスト",
+      "place_jp": "原初なる結晶",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "癒しの杖",
+      "kind": "ダンジョン",
+      "place_jp": "ルベスの森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "癒しの杖",
+      "kind": "ダンジョン",
+      "place_jp": "アヌ島",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "癒しの杖",
+      "kind": "ダンジョン",
+      "place_jp": "百穴岩窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "魅了の仮面",
+      "kind": "ダンジョン",
+      "place_jp": "ルベスの森(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "weapon6",
+      "item_jp": "波乱の仮面",
+      "kind": "ダンジョン",
+      "place_jp": "ノーアの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "宿屋でお待ちしています",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "ヴァレリの八つ牙",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "グランナダの盗賊退治",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "地図にない島",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソダンの魔橋関",
+      "price_jp": "30",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "星生まれの花園",
+      "price_jp": "30",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "クーガーの屋根",
+      "price_jp": "30",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "古都トリスタン",
+      "price_jp": "30",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "30",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ワルハラ鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "ならず者への報復",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "一度は神殿を参拝ください",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ニグリア鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "異教徒の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "毛むくじゃらのでけえ獣",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "イアペトス大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "イアペトス大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ニグリア鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "暗がりの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "幻の虫真珠２",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "幻の虫真珠２",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソダンの魔橋関",
+      "price_jp": "50",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "星生まれの花園",
+      "price_jp": "50",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "クーガーの屋根",
+      "price_jp": "50",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "古都トリスタン",
+      "price_jp": "50",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "50",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "毛むくじゃらのでけえ獣",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "ならず者への報復",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "でっけえ鳥が出た！",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソダンの魔橋関",
+      "price_jp": "300",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降カイ篇"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "星生まれの花園",
+      "price_jp": "300",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降カイ篇"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "クーガーの屋根",
+      "price_jp": "300",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降カイ篇"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "古都トリスタン",
+      "price_jp": "300",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降カイ篇"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "300",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "6章以降カイ篇"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "でっけえ鳥が出た！",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "人の消える森",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソダンの魔橋関",
+      "price_jp": "50",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "星生まれの花園",
+      "price_jp": "50",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "クーガーの屋根",
+      "price_jp": "50",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "古都トリスタン",
+      "price_jp": "50",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "50",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソダンの魔橋関",
+      "price_jp": "100",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "星生まれの花園",
+      "price_jp": "100",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "クーガーの屋根",
+      "price_jp": "100",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "古都トリスタン",
+      "price_jp": "100",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "100",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソダンの魔橋関",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "星生まれの花園",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "クーガーの屋根",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "古都トリスタン",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソダンの魔橋関",
+      "price_jp": "300",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "星生まれの花園",
+      "price_jp": "300",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "クーガーの屋根",
+      "price_jp": "300",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "古都トリスタン",
+      "price_jp": "300",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "300",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "その名はダ・ミナ",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソダンの魔橋関",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "星生まれの花園",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "クーガーの屋根",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "古都トリスタン",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "アギーニョの盗賊退治",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソダンの魔橋関",
+      "price_jp": "600",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "星生まれの花園",
+      "price_jp": "600",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "クーガーの屋根",
+      "price_jp": "600",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "古都トリスタン",
+      "price_jp": "600",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "food",
+      "item_jp": "餌・食材の入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "600",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "劇場で感動のひと時を",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "神威法王の秘め事",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "彼のことが知りたくて",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "遠きにありて思う味",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ネメアー大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アディティの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "地図にない島",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "クーガー大森林帯",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ディオネ砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "元気の出る木の実",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "神威法王の秘め事",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "封呪の祭壇",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "神が口にするもの",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "思い出の我が家２",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "ギスコの財宝のありか",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "テルマエで美と健康を",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "素敵な贈り物は贈り物屋で！",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "present",
+      "item_jp": "贈り物の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "酒場に来ない酒飲み",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "鍛冶屋を使ったことあるかい？",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ニグリア鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "コーラス鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ガレーン砦跡",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "暗がりの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "異教徒の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ノーアの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ワルハラ鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ネメアー大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ハイン砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "崩れ砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "砂影の砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ディオネ砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "コロイオス砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "竜骨の森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アディティの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "イアペトス大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "巨人の足跡砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アヌ島",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "魔獣の通り跡",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "蠢く異形の影",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ニグリア鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "コーラス鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ガレーン砦跡",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "暗がりの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "異教徒の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ノーアの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "崩れ砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "コロイオス砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アディティの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "イアペトス大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "迷いの森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "クーガー大森林帯",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ルベスの森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "禁断の森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "砂影の砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "封呪の祭壇",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "イアペトス大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "巨人の足跡砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "バロール神殿",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "暴れゴーレムの討伐",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "暗がりの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ノーアの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "地図にない島",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アヌ島",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "バロール神殿",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "コーラス鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "クーガー大森林帯",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "崩れ砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "封呪の祭壇",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ディオネ砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アヌ島",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "幻の虫真珠３",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "コーラス鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "異教徒の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ネメアー大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ハイン砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ディオネ砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "巨人の足跡砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "魔獣の通り跡",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "天下無双の果たし状３",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ガレーン砦跡",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "暗がりの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "砂影の砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アディティの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アヌ島",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "不可侵なる取引",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ワルハラ鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "禁断の森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "魔獣の通り跡",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ネメアー大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "熱の道の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "滝の裏の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "北の通路",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "南の通路",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "百穴岩窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "懐かしく苦き味",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "コーラス鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ノーアの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "コロイオス砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "竜骨の森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "イアペトス大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "バロール神殿",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "暗がりの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "クーガー大森林帯",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "禁断の森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "封呪の祭壇",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "竜骨の森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アディティの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "イアペトス大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "巨人の足跡砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "バロール神殿",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ニグリア鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ワルハラ鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "地図にない島",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "イアペトス大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アヌ島",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "迷いの森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "異教徒の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "クーガー大森林帯",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アディティの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "巨人の足跡砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "熱の道の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "滝の裏の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "竜骨の森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "北の通路",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "南の通路",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "百穴岩窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "暗がりの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ネメアー大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ルベスの森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "砂影の砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "封呪の祭壇",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "魔獣の通り跡",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "material",
+      "item_jp": "鉱石・強化素材の入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "バロール神殿",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "死将の塚",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ミンタカの岩門",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "タルボス北道",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "チェレ島",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "静寂の海",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "300",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "225",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "リベイラ村",
+      "price_jp": "225",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "フィーナの漁村",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都グランアラゴン",
+      "price_jp": "270",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "領都カッシート",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "城塞都市モンス",
+      "price_jp": "300",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ライオーの港",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "カリアネイラの港",
+      "price_jp": "240",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "レギアの町",
+      "price_jp": "270",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "オレンスの町",
+      "price_jp": "300",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "デモニクの村",
+      "price_jp": "225",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ザスタの集落",
+      "price_jp": "225",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "オシリスの村",
+      "price_jp": "150",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "300",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "マオン城郭",
+      "price_jp": "300",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ニーザの港",
+      "price_jp": "225",
+      "stock_jp": "5(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "パンドラの港町",
+      "price_jp": "225",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "道具屋にお越しください",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "失われた試合観戦",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "狙われた古の石板",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "コーラス鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ガレーン砦跡",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "異教徒の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "死将の塚",
+      "price_jp": "800",
+      "stock_jp": "3(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ミンタカの岩門",
+      "price_jp": "800",
+      "stock_jp": "3(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "タルボス北道",
+      "price_jp": "800",
+      "stock_jp": "3(補充0)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "チェレ島",
+      "price_jp": "800",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "静寂の海",
+      "price_jp": "800",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "800",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部6章以降"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "600",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "リベイラ村",
+      "price_jp": "600",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "フィーナの漁村",
+      "price_jp": "800",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都グランアラゴン",
+      "price_jp": "720",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "領都カッシート",
+      "price_jp": "800",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "海都アレクトー",
+      "price_jp": "600",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ライオーの港",
+      "price_jp": "800",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "カリアネイラの港",
+      "price_jp": "640",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "レギアの町",
+      "price_jp": "400",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "オレンスの町",
+      "price_jp": "800",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ザスタの集落",
+      "price_jp": "600",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ジーマの港",
+      "price_jp": "400",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "オシリスの村",
+      "price_jp": "400",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "800",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ニーザの港",
+      "price_jp": "600",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "パンドラの港町",
+      "price_jp": "600",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "ガルム・ガルム・ガルム！",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "熱の道の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "砂影の砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ディオネ砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "魔獣の通り跡",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "チェレ島",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "静寂の海",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部10章以降"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "2250",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "リベイラ村",
+      "price_jp": "2250",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都グランアラゴン",
+      "price_jp": "2700",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "カリアネイラの港",
+      "price_jp": "2400",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "オレンスの町",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ジーマの港",
+      "price_jp": "1500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "マオン城郭",
+      "price_jp": "3000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ニーザの港",
+      "price_jp": "2250",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "遺構を彷徨う骸骨",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ニグリア鉱山(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ガレーン砦跡(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "暗がりの洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ネメアー大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ネメアー大洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "巨人の足跡砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "北の通路(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "バロール神殿",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "500",
+      "stock_jp": "∞",
+      "cond_jp": "1部6章以降"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "オシリスの村",
+      "price_jp": "250",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "滝の裏の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ノーアの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "花びらにのせる想い",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "400",
+      "stock_jp": "∞",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "デモニクの村",
+      "price_jp": "200",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ザスタの集落",
+      "price_jp": "200",
+      "stock_jp": "10(補充10)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "キラの村",
+      "price_jp": "200",
+      "stock_jp": "10(補充10)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "マオン城郭",
+      "price_jp": "400",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ワルハラ鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "首狩り岩",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "チェレ島",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "静寂の海",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ジーマの港",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "思い出の我が家",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ハイン砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "北の通路",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "バロール神殿(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "首狩り岩",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "チェレ島",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "静寂の海",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "デモニクの村",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ジーマの港",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "秘密のかがやき",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "異教徒の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "バロール神殿(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "consume",
+      "item_jp": "消費アイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ボンバエの隠れ里",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "20000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ルベスの森(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "竜骨の森(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "イアペトス大洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "20000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "崩れ砦(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "北の通路(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "20000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "クーガー大森林帯(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "禁断の森(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アディティの洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "百穴岩窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "20000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "熱の道の洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "暗がりの洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ネメアー大洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "20000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ガレーン砦跡(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ワルハラ鉱山(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "巨人の足跡砦(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "バロール神殿(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "20000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ノーアの洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "コーラス鉱山(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "魔獣の通り跡(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "砂の王宮",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "砂の王宮(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "地図にない島(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "禁断の森(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "コロイオス砦(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "異教徒の洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ハイン砦(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "南の通路(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "タシット平原",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "進行_段階_道具屋_販売増加_最大"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都グランアラゴン",
+      "price_jp": "1000",
+      "stock_jp": "3(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "カリアネイラの港",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "レギアの町",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "1000",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ノーアの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ディオネ砦(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "コロイオス砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アディティの洞窟(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "魔獣の通り跡(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "タシット平原",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "進行_段階_道具屋_販売増加_最大"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "カリアネイラの港",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "レギアの町",
+      "price_jp": "500",
+      "stock_jp": "3(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "1000",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "伝説の彫刻家の遺産",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ルベスの森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "タシット平原",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "進行_段階_道具屋_販売増加_最大"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "1000",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "伝説の彫刻家の遺産",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ネメアー大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "禁断の森",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "進行_段階_道具屋_販売増加_最大"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "カリアネイラの港",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "伝説の彫刻家の遺産",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "熱の道の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ディオネ砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "セドー砦",
+      "price_jp": "1000",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "進行_段階_道具屋_販売増加_最大"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "マオン城郭",
+      "price_jp": "500",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "バスク宿場町",
+      "price_jp": "500",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "パンドラの港町",
+      "price_jp": "1000",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "禍々しき生贄集団",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "暗がりの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "崩れ砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "イアペトス大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "セドー砦",
+      "price_jp": "1000",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "1000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "進行_段階_道具屋_販売増加_最大"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "マオン城郭",
+      "price_jp": "500",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "バスク宿場町",
+      "price_jp": "500",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "パンドラの港町",
+      "price_jp": "1000",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "姿を消す呪術道具",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "奪われた星の記録",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ニグリア鉱山",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "暗がりの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "クノール小洞窟",
+      "price_jp": "300",
+      "stock_jp": "3(補充2)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "湖畔の廃屋",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "女神の門",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "タルタロス大遺構",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "メガエラの灯台",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "石ころの山",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "300",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "フィーナの漁村",
+      "price_jp": "300",
+      "stock_jp": "2(補充2)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "領都カッシート",
+      "price_jp": "300",
+      "stock_jp": "3(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "タシット平原",
+      "price_jp": "640",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "クノール小洞窟",
+      "price_jp": "800",
+      "stock_jp": "1(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "湖畔の廃屋",
+      "price_jp": "800",
+      "stock_jp": "2(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "女神の門",
+      "price_jp": "800",
+      "stock_jp": "2(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "タルタロス大遺構",
+      "price_jp": "800",
+      "stock_jp": "2(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "メガエラの灯台",
+      "price_jp": "800",
+      "stock_jp": "2(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "石ころの山",
+      "price_jp": "800",
+      "stock_jp": "2(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "800",
+      "stock_jp": "2(補充1)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "800",
+      "stock_jp": "2(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "2000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部9章"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "湖畔の廃屋",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "女神の門",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "タルタロス大遺構",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "メガエラの灯台",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "石ころの山",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "2000",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "2000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "2000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "消えた金貨の追跡",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "3000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部9章"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "6000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "フィーナの漁村",
+      "price_jp": "6000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "領都カッシート",
+      "price_jp": "6000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都メガエラ",
+      "price_jp": "1800",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都ブレストン",
+      "price_jp": "1800",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ネイピアの森",
+      "price_jp": "640",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "地平の交差点",
+      "price_jp": "640",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ウツナ峠",
+      "price_jp": "640",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "640",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "オレンスの町",
+      "price_jp": "800",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "パンドラの港町",
+      "price_jp": "400",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ネイピアの森",
+      "price_jp": "240",
+      "stock_jp": "2(補充2)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "地平の交差点",
+      "price_jp": "240",
+      "stock_jp": "2(補充2)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ウツナ峠",
+      "price_jp": "240",
+      "stock_jp": "2(補充2)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "240",
+      "stock_jp": "2(補充2)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "海都アレクトー",
+      "price_jp": "225",
+      "stock_jp": "5(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "バスク宿場町",
+      "price_jp": "150",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "王都グランアラゴン",
+      "price_jp": "2000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "輝石の洞",
+      "price_jp": "50",
+      "stock_jp": "10(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "50",
+      "stock_jp": "10(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "リベイラ村",
+      "price_jp": "100",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ライオーの港",
+      "price_jp": "100",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "バスク宿場町",
+      "price_jp": "50",
+      "stock_jp": "3(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "500",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部9章"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "輝石の洞",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "輝石の洞",
+      "price_jp": "50",
+      "stock_jp": "10(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "50",
+      "stock_jp": "10(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "リベイラ村",
+      "price_jp": "100",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "領都カッシート",
+      "price_jp": "100",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ライオーの港",
+      "price_jp": "100",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "デモニクの村",
+      "price_jp": "50",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ザスタの集落",
+      "price_jp": "50",
+      "stock_jp": "5(補充5)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "500",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部9章"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "輝石の洞",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "ノーアの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "輝石の洞",
+      "price_jp": "50",
+      "stock_jp": "10(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "50",
+      "stock_jp": "10(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "フィーナの漁村",
+      "price_jp": "100",
+      "stock_jp": "5(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "海都アレクトー",
+      "price_jp": "100",
+      "stock_jp": "5(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ライオーの港",
+      "price_jp": "100",
+      "stock_jp": "3(補充3)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ニーザの港",
+      "price_jp": "50",
+      "stock_jp": "10(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "パンドラの港町",
+      "price_jp": "50",
+      "stock_jp": "5(補充5)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "アンナの店",
+      "place_jp": "帝都ダグシオン",
+      "price_jp": "500",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部9章"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "輝石の洞",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "行商人",
+      "place_jp": "ソシエ湾",
+      "price_jp": "500",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "6章以降"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "レギアの町",
+      "price_jp": "100",
+      "stock_jp": "1(補充1)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "黒煙の谷ダミナ",
+      "price_jp": "100",
+      "stock_jp": "5(補充3)",
+      "cond_jp": ""
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "オレンスの町",
+      "price_jp": "2000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "3部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "道具屋",
+      "place_jp": "ジーマの港",
+      "price_jp": "2000",
+      "stock_jp": "1(補充0)",
+      "cond_jp": "1部"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "滝の裏の洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "南の通路",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "イアペトス大洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "地図にない島(第3部)",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "アディティの洞窟",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "サブクエスト",
+      "place_jp": "帝国の安全のために",
+      "price_jp": "–",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    },
+    {
+      "page": "other",
+      "item_jp": "その他のアイテムの入手方法",
+      "kind": "ダンジョン",
+      "place_jp": "巨人の足跡砦",
+      "price_jp": "1個",
+      "stock_jp": "–",
+      "cond_jp": "–"
+    }
+  ]
+}
