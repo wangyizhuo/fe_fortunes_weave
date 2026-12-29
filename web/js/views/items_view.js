@@ -488,8 +488,8 @@
     const placeUrls = D.placeUrls || {};
 
     const wtData = D.weaponTiers || null;
-    const allRatedWeapons = (wtData && wtData.weapons) || [];
     const allCatalog = D.itemsCatalog || [];
+    const allUnifiedWeapons = IL.buildUnifiedWeapons(allCatalog, wtData);
 
     const catalogRes = IL.filterItemsCatalog(allCatalog, {
       group: tab === "catalog" ? dbGroup : "全部",
@@ -499,7 +499,13 @@
       onlySuperEff: effSuperOnly,
       query: q,
     });
-    const ratedRes = IL.filterWeaponTiers(allRatedWeapons, cat, q, wtFilter, effFilters, effSuperOnly);
+    const unifiedWeaponsRes = IL.filterUnifiedWeapons(allUnifiedWeapons, {
+      category: cat,
+      weaponTier: wtFilter,
+      effFilters,
+      onlySuperEff: effSuperOnly,
+      query: q,
+    });
     const shopRes = IL.filterTowns(D.towns, cat, q, wtFilter, effFilters, effSuperOnly);
     const barterRes = IL.filterBarter(D.barter, cat, q, wtFilter, heroFilter, effFilters, effSuperOnly);
     const matRes = IL.filterMaterials(D.materials, cat, q, wtFilter, heroFilter, effFilters, effSuperOnly);
@@ -508,13 +514,29 @@
       `<button type="button" class="fchip" data-item-cat="${U.esc(c)}" aria-pressed="${c === cat}">${U.esc(c)}</button>`
     ).join("");
 
-    const wtCounts = { SS: 0, S: 0, A: 0, B: 0 };
-    for (const w of allRatedWeapons) {
-      if (wtCounts[w.tier] != null) wtCounts[w.tier] += 1;
+    const wtCounts = { rated: 0, unrated: 0, SS: 0, S: 0, A: 0, B: 0 };
+    for (const w of allUnifiedWeapons) {
+      if (w.tier && wtCounts[w.tier] != null) {
+        wtCounts[w.tier] += 1;
+        wtCounts.rated += 1;
+      } else {
+        wtCounts.unrated += 1;
+      }
     }
-    const wtChips = allRatedWeapons.length
-      ? [["全部", "全评级"], ["SS", `SS（${wtCounts.SS}）`], ["S", `S（${wtCounts.S}）`], ["A", `A（${wtCounts.A}）`], ["B", `B（${wtCounts.B}）`]]
-          .map(([k, label]) => `<button type="button" class="pill${wtFilter === k ? " on" : ""}${k !== "全部" ? " ctier-" + k : ""}" data-item-wt="${k}">${U.esc(label)}</button>`)
+    const wtChips = allUnifiedWeapons.length
+      ? [
+          ["全部", `全武器（${allUnifiedWeapons.length}）`],
+          ["已评级", `已评级（${wtCounts.rated}）`],
+          ["SS", `SS（${wtCounts.SS}）`],
+          ["S", `S（${wtCounts.S}）`],
+          ["A", `A（${wtCounts.A}）`],
+          ["B", `B（${wtCounts.B}）`],
+          ["未评级", `未评级（${wtCounts.unrated}）`],
+        ]
+          .map(([k, label]) => {
+            const clsTier = (k === "SS" || k === "S" || k === "A" || k === "B") ? ` ctier-${k}` : (k === "未评级" ? " ctier-NA-pill" : "");
+            return `<button type="button" class="pill${wtFilter === k ? " on" : ""}${clsTier}" data-item-wt="${U.esc(k)}">${U.esc(label)}</button>`;
+          })
           .join("")
       : "";
 
@@ -546,12 +568,12 @@
     </div>`;
 
     const subTabs = [
-      ["all", `全部（${effActive ? `${catalogRes.length} 命中` : `${allCatalog.length} 道具`} · ${barterRes.length} 兑换 · ${shopRes.itemCount} 商品）`],
+      ["all", `全部（${effActive ? `${unifiedWeaponsRes.length} 武器` : `${allCatalog.length} 道具`} · ${barterRes.length} 兑换 · ${shopRes.itemCount} 商品）`],
+      ["tiers", `🏆 武器评级与特效（${unifiedWeaponsRes.length}/${allUnifiedWeapons.length}）`],
       ["catalog", `📖 道具百科（${catalogRes.length}/${allCatalog.length}）`],
       ["materials", `🌿 材料能换什么（${matRes.length}）`],
       ["barter", `🔄 以物易物（${barterRes.length}）`],
       ["shops", `🏪 城镇商店（${shopRes.townCount} 城 / ${shopRes.itemCount}）`],
-      ["tiers", `🏆 武器评级（${ratedRes.length}/${allRatedWeapons.length}）`],
     ].map(([id, label]) =>
       `<button type="button" class="fchip" data-item-tab="${id}" aria-pressed="${tab === id}">${U.esc(label)}</button>`
     ).join("");
@@ -618,13 +640,13 @@
             </table></div>`
           : `<p class="txt">没有匹配的道具，试试取消部分兵种特效筛选或输入拼音首字母（如 mhmj / jialan / dmnj）。</p>`}
       </section>`;
-    } else if (tab === "all") {
-      if (qTrim || effActive) {
+    } else if (tab === "all" && !effActive) {
+      // 仅在非兵种特效筛选状态下展示道具百科直达（勾选兵种特效时统一并入下方「武器评级与特效总表」，不再分表重复！）
+      if (qTrim) {
         const preview = catalogRes.slice(0, 60);
-        const titleHint = effActive && !qTrim ? "按兵种特效筛选命中" : "道具百科直达";
         catalogHtml = `<section class="alerts" data-cmt-target="items:quickdb" data-cmt-label="道具 · 道具百科搜索直达">
           <div class="ct" style="align-items:center">
-            <h2>📖 ${titleHint}（命中 ${catalogRes.length} 件 · 点击打开独立详情页）</h2>
+            <h2>📖 道具百科直达（命中 ${catalogRes.length} 件 · 点击打开独立详情页）</h2>
             <span class="r">
               ${catalogRes.length > 60 ? `<button type="button" class="btn ghost" data-item-tab="catalog">查看全部 ${catalogRes.length} 件 →</button>` : ""}
             </span>
@@ -649,53 +671,78 @@
       }
     }
 
-    // 最强武器评级总表（含游戏内兵种特效图标 + 商店/商会地图缩略图悬浮卡与章节）
+    // 统一武器评级与兵种特效总表（已评级 SS~B 与未评级全部 106 把武器合一展示，勾选兵种特效直接在本表联动筛选！）
     const wtSrc = (wtData && wtData.source) || {};
-    const wtRows = ratedRes.map(w => {
+    const matchedRatedCnt = unifiedWeaponsRes.filter(w => w.rated).length;
+    const matchedUnratedCnt = unifiedWeaponsRes.length - matchedRatedCnt;
+    const wtRows = unifiedWeaponsRes.map(w => {
       const statsStr = [
-        w.might != null ? `威${w.might}` : "",
-        w.hit != null ? `命${w.hit}` : "",
-        w.crit ? `必${w.crit}` : "",
-        w.avoid ? `避${w.avoid}` : "",
+        w.might != null && String(w.might) !== "" ? `威${w.might}` : "",
+        w.hit != null && String(w.hit) !== "" ? `命${w.hit}` : "",
+        w.crit && String(w.crit) !== "0" ? `必${w.crit}` : "",
+        w.avoid && String(w.avoid) !== "0" ? `避${w.avoid}` : "",
         w.range ? `射${w.range}` : "",
-        w.weight != null ? `重${w.weight}` : "",
-        w.durability != null ? `耐${w.durability}` : "",
+        w.weight != null && String(w.weight) !== "" ? `重${w.weight}` : "",
+        w.durability != null && String(w.durability) !== "" ? `耐${w.durability}` : "",
       ].filter(Boolean).join(" · ");
-      const placeLinks = Array.isArray(w.shopPlaceLinks) && w.shopPlaceLinks.length ? w.shopPlaceLinks : null;
-      const places = placeLinks
-        ? `<div class="item-ex-list">${placeLinks.map(po =>
-            `<div class="item-ex-row">${renderPlaceChip(placeReg, placeUrls, po.place, po.label)}${po.chapter ? ` ${renderChapterTag(po.chapter)}` : ""}</div>`
-          ).join("")}</div>`
-        : ((w.shopPlaces || []).length
-            ? w.shopPlaces.map(p => `<span class="cat-pill">${U.esc(p)}</span>`).join(" ")
-            : `<span class="hint">迷宫 / 任务 / 锻造进化</span>`);
-      const prioMap = w.tier === "SS" || w.tier === "S" ? `<span class="exp-tier t-P0">P0</span>`
-        : w.tier === "A" ? `<span class="exp-tier t-P1">P1</span>`
-        : `<span class="exp-tier t-P2">P2</span>`;
+
+      const placeBlocks = [];
+      if (Array.isArray(w.obtainPlaces) && w.obtainPlaces.length) {
+        for (const po of w.obtainPlaces.slice(0, 4)) {
+          placeBlocks.push(`<div class="item-ex-row">${renderPlaceChip(placeReg, placeUrls, po.place, po.label)}${po.chapter ? ` ${renderChapterTag(po.chapter)}` : ""}</div>`);
+        }
+        if (w.obtainPlaces.length > 4) {
+          placeBlocks.push(`<div class="hint">…等 ${w.obtainPlaces.length} 处（点武器名看全部）</div>`);
+        }
+      }
+      if (!placeBlocks.length && Array.isArray(w.obtainQuests) && w.obtainQuests.length) {
+        for (const qu of w.obtainQuests.slice(0, 2)) {
+          placeBlocks.push(`<div class="item-ex-row"><span class="cat-pill">任务</span> ${U.esc(qu.title)}${qu.chapter ? ` ${renderChapterTag(qu.chapter)}` : ""}</div>`);
+        }
+      }
+      const places = placeBlocks.length
+        ? `<div class="item-ex-list">${placeBlocks.join("")}</div>`
+        : `<span class="hint">${(w.obtainOther && w.obtainOther.length) ? U.esc(w.obtainOther[0]) : "迷宫 / 任务 / 剧情获取"}</span>`;
+
+      const ratingCell = w.tier
+        ? `${renderWeaponTierBadge(w.tier, w.reason, w.forge)}${w.tier === "SS" || w.tier === "S" ? `<span class="exp-tier t-P0">P0</span>` : (w.tier === "A" ? `<span class="exp-tier t-P1">P1</span>` : `<span class="exp-tier t-P2">P2</span>`)}`
+        : `<span class="ctier ctier-NA" title="未入选最强武器评级榜">未评级</span>`;
+
       const effHtml = renderEffBadges(w.effectiveness);
-      return `<tr>
-        <td>${renderWeaponTierBadge(w.tier, w.reason, w.forge)}${prioMap}</td>
+      const extraEffectNotes = [
+        w.forgeEff ? `<div class="hint">🔨 ${U.esc(w.forgeEff)}</div>` : "",
+        w.artEff ? `<div class="hint">✨ ${U.esc(w.artEff)}</div>` : "",
+      ].filter(Boolean).join("");
+      const statsLabel = w.isForgedStats ? "" : (statsStr ? ` <span class="hint">(基础)</span>` : "");
+
+      return `<tr${w.tier === "SS" || w.tier === "S" ? ' class="cur"' : ""}>
+        <td>${ratingCell}</td>
         <td><b>${renderItemLink(w.name, q, { target: w.itemId || w.repoName || w.name })}</b>${w.en ? ` <span class="ent-en">${IL.highlightMatch(w.en, q)}</span>` : ""}${w.forge ? ` <span class="hint">${U.esc(w.forge)}</span>` : ""}${effHtml ? `<div style="margin-top:3px">${effHtml}</div>` : ""}</td>
         <td><span class="cat-pill">${U.esc(w.type)}</span>${w.rank ? ` <span class="hint">${U.esc(w.rank)}</span>` : ""}</td>
-        <td class="note" style="font-family:var(--mono);font-size:12px">${U.esc(statsStr || "—")}</td>
-        <td class="note">${IL.highlightMatch(w.effect || w.description || "—", q)}</td>
-        <td class="note">${IL.highlightMatch(w.reason || "—", q)}</td>
+        <td class="note" style="font-family:var(--mono);font-size:12px">${U.esc(statsStr || "—")}${statsLabel}</td>
+        <td class="note">${IL.highlightMatch(w.effect || w.description || "—", q)}${extraEffectNotes}</td>
+        <td class="note">${w.reason ? IL.highlightMatch(w.reason, q) : `<span class="hint">未评级</span>`}</td>
         <td class="note">${places}</td>
       </tr>`;
     }).join("");
 
-    const wtHtml = allRatedWeapons.length && (tab === "all" || tab === "tiers") ? `<section class="alerts" data-cmt-target="items:weapons" data-cmt-label="道具 · 最强武器评级总榜">
+    const wtTableMarkup = unifiedWeaponsRes.length
+      ? `<div class="scroll"><table class="wt-tbl"><tr><th>评级 / 优先级</th><th>武器名 / 兵种特效</th><th>类型</th><th>数值</th><th>特效 / 战技 / 说明</th><th>评级理由</th><th>获取地点（悬停看地图）与章节</th></tr>${wtRows}</table></div>`
+      : `<p class="txt">没有匹配当前筛选条件的武器。</p>`;
+
+    const wtAlwaysOpen = tab === "tiers" || effActive || wtFilter !== "全部";
+    const wtHtml = allUnifiedWeapons.length && (tab === "all" || tab === "tiers") ? `<section class="alerts" id="weaponsUnifiedSection" data-cmt-target="items:weapons" data-cmt-label="道具 · 武器评级与特效总表">
       <div class="ct" style="align-items:center">
-        <h2>🏆 武器评级（${ratedRes.length}/${allRatedWeapons.length} 件 · SS/S→P0 · A→P1 · B→P2）</h2>
+        <h2>🏆 武器评级与特效总表（命中 ${unifiedWeaponsRes.length}/${allUnifiedWeapons.length} 件 · 已评级 ${matchedRatedCnt} · 未评级 ${matchedUnratedCnt}）</h2>
         <span class="r">
           ${wtSrc.url ? `<a class="btn ghost" href="${U.esc(wtSrc.url)}" target="_blank" rel="noopener">原评级（${U.esc(wtSrc.title || "Archi-gjj")}）↗</a>` : ""}
-          ${cmtBtn("items:weapons", "道具 · 最强武器评级总榜")}
+          ${cmtBtn("items:weapons", "道具 · 武器评级与特效总表")}
         </span>
       </div>
-      ${wtSrc.note ? `<p class="hint" style="margin:2px 0 4px">${U.esc(wtSrc.note)}</p>` : ""}
-      ${tab === "tiers"
-        ? (ratedRes.length ? `<div class="scroll"><table class="wt-tbl"><tr><th>评级 / 优先级</th><th>武器名 / 兵种特效</th><th>类型</th><th>强化数值</th><th>特效 / 战技</th><th>评级理由</th><th>商店 / 商会获取（悬停看地图）</th></tr>${wtRows}</table></div>` : `<p class="txt">没有匹配当前筛选条件的评级武器。</p>`)
-        : `<details class="more"${(wtFilter !== "全部" || effActive) ? " open" : ""}><summary>展开 ${ratedRes.length} 件武器评级详情（商店 / 商会 / 材料已内联标注 SS~B 与兵种特效）</summary><div class="scroll" style="margin-top:8px"><table class="wt-tbl"><tr><th>评级 / 优先级</th><th>武器名 / 兵种特效</th><th>类型</th><th>强化数值</th><th>特效 / 战技</th><th>评级理由</th><th>商店 / 商会获取（悬停看地图）</th></tr>${wtRows}</table></div></details>`}
+      <p class="hint" style="margin:2px 0 4px">全站 ${allUnifiedWeapons.length} 把武器统一收口到同一张表：SS/S→P0、A→P1、B→P2，未入选评级榜标注「未评级」；上方勾选兵种特效（有效×2 / 特效×3）与评级胶囊直接在本表联动筛选。${wtSrc.note ? ` ${U.esc(wtSrc.note)}` : ""}</p>
+      ${wtAlwaysOpen
+        ? wtTableMarkup
+        : `<details class="more"><summary>展开全部 ${unifiedWeaponsRes.length} 件武器（已评级 ${matchedRatedCnt} · 未评级 ${matchedUnratedCnt} · 商店 / 商会 / 材料均已内联标注评级与兵种特效）</summary><div style="margin-top:8px">${wtTableMarkup}</div></details>`}
     </section>` : "";
 
     // 材料反查（清清楚楚列出每种材料能换什么 + 地图缩略图悬浮卡 + 可换章节 + 可换主角）

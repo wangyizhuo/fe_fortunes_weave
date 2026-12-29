@@ -216,6 +216,9 @@ class TestItemsModule(unittest.TestCase):
         self.assertEqual(eff_defs["noboon"]["count"], 1)
         self.assertEqual(cat_by_name["战锤"]["effectiveness"][0]["tier"], "effplus")
         self.assertEqual(len(cat_by_name["斧枪"]["effectiveness"]), 2)
+        cat_ids = {it["id"] for it in d["itemsCatalog"]}
+        for w in d["weaponTiers"]["weapons"]:
+            self.assertIn(w.get("itemId"), cat_ids, f"评级武器 {w['name']} 未关联到 itemsCatalog")
         for it in d["itemsCatalog"]:
             obt = it.get("obtain") or {}
             for ch_key in ("barter", "tavern", "shops", "map", "dungeons", "quests", "joinEquip"):

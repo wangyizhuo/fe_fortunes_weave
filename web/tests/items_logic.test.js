@@ -252,4 +252,23 @@ test("real out/data/items.json passes effectiveness counts, chapter completeness
       assert.ok(qu.chapter, `${it.name} quest ${qu.title} missing chapter`);
     }
   }
+
+  // 统一武器评级与特效总表：106 把武器零重复合并（38 已评级 + 68 未评级），按兵种特效与评级联合筛选
+  const unified = IL.buildUnifiedWeapons(catalog, data.weaponTiers);
+  assert.equal(unified.length, 106);
+  assert.equal(unified.filter(w => w.rated).length, 38);
+  assert.equal(unified.filter(w => !w.rated).length, 68);
+  // 骑兵有效/特效 29 件中同时包含已评级与未评级（且已评级排前）
+  const cav = IL.filterUnifiedWeapons(unified, { effFilters: ["cavalry"] });
+  assert.equal(cav.length, 29);
+  assert.ok(cav.some(w => w.rated) && cav.some(w => !w.rated));
+  assert.equal(cav[0].tier, "SS");
+  // 重装 6 件中全部 6 件均已合并评级（战锤/柯雷尔的大锤/伏力萨/长戟 S，巨剑/斧枪 A）
+  const arm = IL.filterUnifiedWeapons(unified, { effFilters: ["armored"] });
+  assert.equal(arm.length, 6);
+  assert.equal(IL.filterUnifiedWeapons(unified, { effFilters: ["armored"], onlySuperEff: true }).length, 2);
+  // 评级胶囊「未评级」与「已评级」精确划分
+  assert.equal(IL.filterUnifiedWeapons(unified, { weaponTier: "已评级" }).length, 38);
+  assert.equal(IL.filterUnifiedWeapons(unified, { weaponTier: "未评级" }).length, 68);
+  assert.equal(IL.filterUnifiedWeapons(unified, { weaponTier: "未评级", effFilters: ["cavalry"] }).length, 16);
 });

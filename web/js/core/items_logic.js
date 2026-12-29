@@ -214,17 +214,25 @@
     });
   }
 
+  function matchesWeaponTier(tierVal, wtFilter) {
+    const wt = wtFilter && wtFilter !== "全部" ? wtFilter : "";
+    if (!wt) return true;
+    const t = String(tierVal || "").trim();
+    if (wt === "已评级") return Boolean(t);
+    if (wt === "未评级") return !t;
+    return t === wt;
+  }
+
   function filterTowns(towns, category, query, weaponTier, effFilters, onlySuperEff) {
     const q = String(query || "").trim();
     const cat = category || "全部";
-    const wt = weaponTier && weaponTier !== "全部" ? weaponTier : "";
     const out = [];
     let totalItems = 0;
     for (const t of towns || []) {
       const townHit = q && matchQ(`${t.cn || ""} ${t.placeCn || ""} ${t.en || ""}`, q);
       const items = (t.items || []).filter(it =>
         (cat === "全部" || matchesCategory(it.cat, cat)) &&
-        (!wt || it.weaponTier === wt) &&
+        matchesWeaponTier(it.weaponTier, weaponTier) &&
         matchesWeaponEffectiveness(it, effFilters, onlySuperEff) &&
         (!q || townHit || matchQ(`${it.cn || ""} ${it.en || ""} ${it.chapter || ""} ${it.note || ""} ${it.weaponTier || ""} ${it.weaponReason || ""} ${effHaystack(it)}`, q))
       );
@@ -238,10 +246,9 @@
   function filterBarter(barter, category, query, weaponTier, heroFilter, effFilters, onlySuperEff) {
     const q = String(query || "").trim();
     const cat = category || "全部";
-    const wt = weaponTier && weaponTier !== "全部" ? weaponTier : "";
     return (barter || []).filter(x =>
       (cat === "全部" || matchesCategory(x.type, cat)) &&
-      (!wt || x.weaponTier === wt) &&
+      matchesWeaponTier(x.weaponTier, weaponTier) &&
       matchesHeroFilter(x, heroFilter) &&
       matchesWeaponEffectiveness(x, effFilters, onlySuperEff) &&
       (!q || matchQ(
@@ -254,13 +261,12 @@
   function filterMaterials(materials, category, query, weaponTier, heroFilter, effFilters, onlySuperEff) {
     const q = String(query || "").trim();
     const cat = category || "全部";
-    const wt = weaponTier && weaponTier !== "全部" ? weaponTier : "";
     const out = [];
     for (const m of materials || []) {
       const matHit = q && matchQ(m.material || "", q);
       const usedIn = (m.usedIn || []).filter(u =>
         (cat === "全部" || matchesCategory(u.type, cat)) &&
-        (!wt || u.weaponTier === wt) &&
+        matchesWeaponTier(u.weaponTier, weaponTier) &&
         matchesHeroFilter(u, heroFilter) &&
         matchesWeaponEffectiveness(u, effFilters, onlySuperEff) &&
         (!q || matHit || matchQ(
@@ -277,16 +283,225 @@
   function filterWeaponTiers(weapons, category, query, weaponTier, effFilters, onlySuperEff) {
     const q = String(query || "").trim();
     const cat = category || "全部";
-    const wt = weaponTier && weaponTier !== "全部" ? weaponTier : "";
     return (weapons || []).filter(w =>
       (cat === "全部" || w.type === cat) &&
-      (!wt || w.tier === wt) &&
+      matchesWeaponTier(w.tier, weaponTier) &&
       matchesWeaponEffectiveness(w, effFilters, onlySuperEff) &&
       (!q || matchQ(
-        `${w.name || ""} ${w.en || ""} ${w.repoName || ""} ${w.type || ""} ${w.effect || ""} ${w.reason || ""} ${w.description || ""} ${effHaystack(w)} ${(w.shopPlaces || []).join(" ")}`,
+        `${w.name || ""} ${w.altName || ""} ${w.en || ""} ${w.repoName || ""} ${w.type || ""} ${w.effect || ""} ${w.reason || ""} ${w.description || ""} ${effHaystack(w)} ${(w.shopPlaces || []).join(" ")}`,
         q
       ))
     );
+  }
+
+  const WEAPON_TIER_ORDER = { SS: 0, S: 1, A: 2, B: 3 };
+
+  /**
+   * 合并全量武器（itemsCatalog kind==="weapon" 共 106 件）与最强武器评级榜（weaponTiers 38 件）为单一权威武器总表：
+   * - 已评级武器保留 SS/S/A/B 评级、强化数值与评级理由；
+   * - 未入选评级榜的武器标记 tier:""（界面展示「未评级」），同时保留基础数值、兵种特效图标与全渠道获取地点/章节；
+   * - 排序规则：SS → S → A → B（保留原榜序）→ 未评级（兵种特效×3 优先、再有效×2、再按图鉴原序）。
+   */
+  function buildUnifiedWeapons(itemsCatalog, weaponTiers) {
+    const catalog = Array.isArray(itemsCatalog) ? itemsCatalog : [];
+    const wtList = (weaponTiers && Array.isArray(weaponTiers.weapons)) ? weaponTiers.weapons : [];
+
+    const wtById = new Map();
+    const wtByName = new Map();
+    wtList.forEach((w, idx) => {
+      const wrapped = { ...w, _wtIdx: idx };
+      if (w.itemId) wtById.set(w.itemId, wrapped);
+      for (const k of [w.repoName, w.name]) {
+        if (k && !wtByName.has(k)) wtByName.set(k, wrapped);
+      }
+    });
+
+    const buildObtainPlaces = (it, wt) => {
+      const places = [];
+      const seen = new Set();
+      const pushPlace = (place, label, chapter, kind) => {
+        const p = String(place || "").trim();
+        if (!p) return;
+        const key = `${p}|${kind || ""}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        places.push({ place: p, label: label || p, chapter: chapter || "", kind: kind || "" });
+      };
+      const obt = (it && it.obtain) || {};
+      for (const b of obt.barter || []) {
+        pushPlace(b.placeCn, `${b.placeCn}商会以物易物`, b.chapter, "barter");
+      }
+      for (const sh of obt.shops || []) {
+        const lbl = sh.price ? `${sh.place}（${sh.price}）` : sh.place;
+        pushPlace(sh.place, lbl, sh.chapter, sh.kind || "shop");
+      }
+      for (const dg of obt.dungeons || []) {
+        const suffix = dg.note ? `(${dg.note})` : "";
+        pushPlace(dg.place, `${dg.place}宝箱${suffix}`, dg.chapter, `dungeon-${dg.part || 1}`);
+      }
+      if (!places.length && wt && Array.isArray(wt.shopPlaceLinks)) {
+        for (const po of wt.shopPlaceLinks) {
+          pushPlace(po.place, po.label, po.chapter, "shop");
+        }
+      }
+      return places;
+    };
+
+    const matchedWtIdx = new Set();
+    const rows = [];
+
+    catalog.forEach((it, catIdx) => {
+      if (!it || it.kind !== "weapon") return;
+      let wt = wtById.get(it.id) || wtByName.get(it.name) || null;
+      if (!wt && Array.isArray(it.aliases)) {
+        for (const al of it.aliases) {
+          if (wtByName.has(al)) {
+            wt = wtByName.get(al);
+            break;
+          }
+        }
+      }
+      if (wt) matchedWtIdx.add(wt._wtIdx);
+      const st = it.stats || {};
+      const obt = it.obtain || {};
+      const effList = (Array.isArray(it.effectiveness) && it.effectiveness.length)
+        ? it.effectiveness
+        : ((wt && Array.isArray(wt.effectiveness)) ? wt.effectiveness : []);
+      const obtainPlaces = buildObtainPlaces(it, wt);
+      const obtainQuests = (obt.quests || []).map(q => ({ title: q.title, chapter: q.chapter || "" }));
+      const tier = (wt && wt.tier) || it.weaponTier || "";
+
+      rows.push({
+        id: it.id,
+        itemId: it.id,
+        name: it.name,
+        altName: (wt && wt.name && wt.name !== it.name) ? wt.name : "",
+        repoName: (wt && wt.repoName) || it.name,
+        aliases: it.aliases || [],
+        en: it.en || (wt && wt.en) || "",
+        type: it.cat || (wt && wt.type) || "武器",
+        tier,
+        rated: Boolean(tier),
+        rank: (wt && wt.rank) || st.rank || "",
+        forge: (wt && wt.forge) || (it.forge && it.forge.maxLv ? `可锻+${it.forge.maxLv}` : ""),
+        isForgedStats: Boolean(wt && wt.might != null),
+        might: (wt && wt.might != null) ? wt.might : (st.might != null ? st.might : null),
+        hit: (wt && wt.hit != null) ? wt.hit : (st.hit != null ? st.hit : null),
+        crit: (wt && wt.crit != null) ? wt.crit : (st.crit != null ? st.crit : null),
+        avoid: (wt && wt.avoid != null) ? wt.avoid : (st.avo != null ? st.avo : null),
+        range: (wt && wt.range) || st.range || "",
+        weight: (wt && wt.weight != null) ? wt.weight : (st.weight != null ? st.weight : null),
+        durability: (wt && wt.durability != null) ? wt.durability : (st.dur != null ? st.dur : null),
+        effect: (wt && wt.effect) || it.text || (wt && wt.description) || "",
+        description: (wt && wt.description) || it.text || "",
+        reason: (wt && wt.reason) || it.weaponReason || "",
+        effectiveness: effList,
+        forgeEff: it.forgeEff || "",
+        artEff: it.artEff || "",
+        obtainPlaces,
+        obtainQuests,
+        obtainOther: (obt.other || []).slice(0, 2),
+        shopPlaces: obtainPlaces.map(p => p.label),
+        _wtIdx: wt ? wt._wtIdx : 9999,
+        _catIdx: catIdx,
+      });
+    });
+
+    // 兜底：若 weaponTiers 中存在尚未关联 catalog 的独立条目，仍安全并入
+    wtList.forEach((w, idx) => {
+      if (matchedWtIdx.has(idx)) return;
+      rows.push({
+        id: w.itemId || w.name,
+        itemId: w.itemId || "",
+        name: w.name,
+        altName: "",
+        repoName: w.repoName || w.name,
+        aliases: [],
+        en: w.en || "",
+        type: w.type || "武器",
+        tier: w.tier || "",
+        rated: Boolean(w.tier),
+        rank: w.rank || "",
+        forge: w.forge || "",
+        isForgedStats: w.might != null,
+        might: w.might != null ? w.might : null,
+        hit: w.hit != null ? w.hit : null,
+        crit: w.crit != null ? w.crit : null,
+        avoid: w.avoid != null ? w.avoid : null,
+        range: w.range || "",
+        weight: w.weight != null ? w.weight : null,
+        durability: w.durability != null ? w.durability : null,
+        effect: w.effect || w.description || "",
+        description: w.description || "",
+        reason: w.reason || "",
+        effectiveness: Array.isArray(w.effectiveness) ? w.effectiveness : [],
+        forgeEff: "",
+        artEff: "",
+        obtainPlaces: Array.isArray(w.shopPlaceLinks) ? w.shopPlaceLinks : [],
+        obtainQuests: [],
+        obtainOther: [],
+        shopPlaces: Array.isArray(w.shopPlaces) ? w.shopPlaces : [],
+        _wtIdx: idx,
+        _catIdx: 9999 + idx,
+      });
+    });
+
+    const effRank = r => {
+      const effs = r.effectiveness || [];
+      if (!effs.length) return 2;
+      return effs.some(e => e.tier === "effplus") ? 0 : 1;
+    };
+
+    rows.sort((a, b) => {
+      const ta = WEAPON_TIER_ORDER[a.tier] ?? 9;
+      const tb = WEAPON_TIER_ORDER[b.tier] ?? 9;
+      if (ta !== tb) return ta - tb;
+      if (a.rated) return a._wtIdx - b._wtIdx;
+      const ea = effRank(a);
+      const eb = effRank(b);
+      if (ea !== eb) return ea - eb;
+      return a._catIdx - b._catIdx;
+    });
+
+    return rows;
+  }
+
+  /**
+   * 筛选统一的「武器评级与特效总表」：支持分类、评级（全部/已评级/SS/S/A/B/未评级）、兵种特效复选框与拼音关键词搜索。
+   */
+  function filterUnifiedWeapons(weapons, opts) {
+    const o = opts || {};
+    const cat = o.category || "全部";
+    const wt = o.weaponTier && o.weaponTier !== "全部" ? o.weaponTier : "";
+    const effFilters = Array.isArray(o.effFilters) ? o.effFilters : [];
+    const onlySuperEff = Boolean(o.onlySuperEff);
+    const q = String(o.query || "").trim();
+
+    return (weapons || []).filter(w => {
+      if (cat !== "全部" && w.type !== cat) return false;
+      if (wt === "已评级" && !w.tier) return false;
+      else if (wt === "未评级" && w.tier) return false;
+      else if (wt && wt !== "已评级" && wt !== "未评级" && w.tier !== wt) return false;
+      if (!matchesWeaponEffectiveness(w, effFilters, onlySuperEff)) return false;
+      if (!q) return true;
+      const placesTxt = (w.obtainPlaces || []).map(p => `${p.place} ${p.label} ${p.chapter}`).join(" ");
+      const questsTxt = (w.obtainQuests || []).map(qu => `${qu.title} ${qu.chapter}`).join(" ");
+      const hay = [
+        w.name,
+        w.altName || "",
+        ...(w.aliases || []),
+        w.en || "",
+        w.type || "",
+        w.tier || "未评级",
+        w.effect || "",
+        w.reason || "",
+        w.description || "",
+        effHaystack(w),
+        placesTxt,
+        questsTxt,
+      ].join(" ");
+      return matchQ(hay, q);
+    });
   }
 
   function highlightMatch(text, query) {
@@ -304,9 +519,12 @@
     CATALOG_GROUPS,
     HERO_FILTERS,
     WEAPON_EFF_TYPES,
+    WEAPON_TIER_ORDER,
     toggleEffFilter,
     matchesWeaponEffectiveness,
     buildItemsPlaceRegistry,
+    buildUnifiedWeapons,
+    filterUnifiedWeapons,
     matchesCategory,
     matchesHeroFilter,
     findItemInCatalog,

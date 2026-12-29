@@ -3611,6 +3611,12 @@ tr.is-skipped td { opacity: .68; }
 }
 .item-shop-hd { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; }
 .item-stat-box.wide { min-width: 112px; }
+.ctier-NA {
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
 
 /* 武器兵种额外伤害：游戏内风格纹章图标（绿=有效×2 / 金星=特效×3 / 紫金=破冥府加护）+ 多选框筛选 */
 .weff-filter-row { align-items: flex-start; }

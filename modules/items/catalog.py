@@ -76,17 +76,21 @@ def _load_json_safe(path: Path) -> Any:
 
 def _index_weapon_tiers(
     weapon_tiers: dict[str, Any] | None,
+    aliases: dict[str, str] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
     by_jp: dict[str, dict[str, Any]] = {}
     by_cn: dict[str, dict[str, Any]] = {}
     if not weapon_tiers:
         return by_jp, by_cn
+    al = aliases or {}
     for w in weapon_tiers.get("weapons") or []:
         if w.get("jp"):
             by_jp[w["jp"]] = w
         for k in (w.get("name"), w.get("repoName"), w.get("officialName")):
             if k:
                 by_cn[k] = w
+                if k in al:
+                    by_cn[al[k]] = w
     return by_jp, by_cn
 
 
@@ -1463,7 +1467,7 @@ def build_catalog(
     aliases: dict[str, str] = cfg.get("itemAliases", {})
     place_aliases: dict[str, str] = cfg.get("placeAliases", {})
     hw_shop_place_aliases: dict[str, str] = cfg.get("hwShopPlaceAliases", {})
-    wt_by_jp, wt_by_cn = _index_weapon_tiers(weapon_tiers)
+    wt_by_jp, wt_by_cn = _index_weapon_tiers(weapon_tiers, aliases)
 
     # 加载本地结构化元数据（零网络！）
     fwi = _load_json_safe(ROOT / "config" / "metadata" / "fw_items.json")
