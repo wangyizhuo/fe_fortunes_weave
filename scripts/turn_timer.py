@@ -99,8 +99,8 @@ def summarize_turn(
     for h in top_hotspots:
         h["pct"] = round((h["sec"] / denom) * 100, 1)
 
-    # 政策审计：普通问答严禁额外外部游戏站查询（仅允许 git/gh/gdrive 及 sync_metadata/verify_external_data）
-    allowed_ext_mods = {"git_gh", "gdrive", "sync_metadata", "verify_external_data", "deploy"}
+    # 政策审计：普通问答严禁额外外部游戏站查询（仅允许 git/gh/gdrive、sync_metadata/verify_external_data 及经授权的 reddit_tierlist）
+    allowed_ext_mods = {"git_gh", "gdrive", "sync_metadata", "verify_external_data", "deploy", "reddit_tierlist"}
     policy_warnings: list[str] = []
     for item in norm_steps:
         if item["nature"] in ("io_network", "external_io") and item["module"] not in allowed_ext_mods:

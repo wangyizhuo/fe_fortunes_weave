@@ -2187,7 +2187,9 @@ test("estimateExamRate、minRanksToBeatRoll、parseTrainNeedItem 与 summarizeSk
   if (fs.existsSync(routePath)) {
     const route = JSON.parse(fs.readFileSync(routePath, "utf8"));
     const realSum = RL.summarizeSkillTrainingPlan(route.chars || [], {}, {});
-    assert.equal(realSum.counts.mainExam, 0, "诺克裘拉已实机转牧师且努蒂奴采用方案 B 严格 0 训后，主路线必练应归零（0 项）");
+    assert.equal(realSum.counts.mainExam, 1, "杨界拍板 S6 Lv32 考弓箭手（判 55.66% 需练满箭术 D→C 2 段）后，主路线必练应仅含杨界 1 项");
+    const ykMain = realSum.items.find(x => x.name === "杨界" && x.category === "main_exam");
+    assert.ok(ykMain && ykMain.skill === "箭术" && ykMain.targetRank === "C" && ykMain.gapRanks === 2, "主路线必练应准确列出杨界箭术 D→C（2 段）");
     assert.ok(!realSum.items.some(x => x.name === "诺克裘拉" && x.category === "main_exam"), "诺克裘拉已转牧师，主路线必练不应再列白魔术");
     assert.ok(!realSum.items.some(x => x.name === "努蒂奴" && x.category === "main_exam"), "方案 B 努蒂奴严格 0 训，主路线必练不应再列牧师/战车兵");
     const nocHeavy = realSum.items.find(x => x.name === "诺克裘拉" && x.category === "adv_primary" && x.skill === "重装术");

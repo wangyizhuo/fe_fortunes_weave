@@ -233,15 +233,15 @@ class TestDynamicStrWeightPlannerIntegration(unittest.TestCase):
         self.assertEqual(pl.rows[0].score, 9)
 
     def test_real_roster_yokai_dynamic_3_to_5_to_3_trajectory(self):
-        # 实机杨界（2026-12-28 shot_1228 已升至 Lv27，基础力权重维持为 3，当前裸力=18）：
-        #   - Lv27~35（力=18，余 8，未来 5 级均达不到 20）：力权重全程动态抬至 5
-        #   - Lv36（力=18，未来 5 级窗口内 2 次涨力直达 20）：力权重自动回落为基础权重 3！
+        # 实机杨界（2026-12-28 shot_1228 Lv27，基础力权重维持为 3，当前裸力=18；2026-12-29 拍板 S6 Lv32 考弓箭手后乱数顺移 1 级）：
+        #   - Lv27~34（力=18，余 8，未来 5 级均达不到 20）：力权重全程动态抬至 5
+        #   - Lv35（力=18，未来 5 级窗口内 2 次涨力直达 20）：力权重自动回落为基础权重 3！
         p45 = R.make_planner("杨界", 45)
         pl45 = p45.best_plan(6)
         up_by_lv = {r.level_from: r for r in pl45.rows if r.action == "升级"}
-        for lv in range(27, 36):
+        for lv in range(27, 35):
             self.assertEqual(up_by_lv[lv].str_weight, 5, f"杨界 Lv{lv} 力权重应为 5")
-        self.assertEqual(up_by_lv[36].str_weight, 3)
+        self.assertEqual(up_by_lv[35].str_weight, 3)
 
     def test_chiloica_permanent_str_weight_lock_and_zero_train_chariot_exam(self):
         # 奇洛伊卡力量权重永久锁定为 5（无论当前裸力余几、是否领先速度/技巧，均不下调）

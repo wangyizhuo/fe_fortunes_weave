@@ -622,6 +622,7 @@ def build_skills_catalog() -> dict[str, Any]:
             "redditTier": ct["redditTier"],
             "redditRank": ct["redditRank"],
             "redditNote": ct["redditNote"],
+            "redditUrl": ct["redditUrl"],
             "role": ct["role"],
             "defaultPriority": ct["defaultPriority"],
             "dietrichPriority": ct["dietrichPriority"],

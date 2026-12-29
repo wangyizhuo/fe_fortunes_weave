@@ -91,6 +91,7 @@ def get_character_tier(name: str, tiers_data: dict[str, Any] | None = None) -> d
         "redditTier": entry.get("redditTier") or "",
         "redditRank": entry.get("redditRank"),
         "redditNote": entry.get("redditNote") or "",
+        "redditUrl": entry.get("redditUrl") or "",
         "role": entry.get("role") or "",
         "defaultPriority": entry.get("defaultPriority") or "",
         "dietrichPriority": entry.get("dietrichPriority"),

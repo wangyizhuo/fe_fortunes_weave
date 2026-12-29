@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "双源交叉参考：① B 站 UP 主 @Pser_hanser（憨色）《火焰纹章：万缕千丝全角色分析与推荐指南 Ver1.0》与仓库《角色强弱评价框架》；② Reddit 社区（r/fireemblem）《Fire Emblem: Fortune's Weave - All Characters Tier List》（2026-12-28，S+~D 共 56 名角色完整排位）。",
+  "source": "双源交叉参考：① B 站 UP 主 @Pser_hanser（憨色）《火焰纹章：万缕千丝全角色分析与推荐指南 Ver1.0》与仓库《角色强弱评价框架》；② Reddit 社区 r/FE_Fortunes_Weave 每日投票《Community Tier List》（主持 u/Anthropos2497，截至 2026-12-28，S+~F 共 59 名角色已完成定档，同梯队不排序；盛托利翁投票中，余 3 名终盘角色待评）。",
   "scale": [
     {
       "tier": "SS",
@@ -50,8 +50,9 @@
       "priorityNote": "",
       "summary": "390均衡成长，全游戏唯一12项全能且全战斗出场，自带破冥府加护，任意顶级职业皆可兜底清图。",
       "redditTier": "S+",
-      "redditRank": 1,
-      "redditNote": "全游第1（双榜顶峰）：12项全能+全战出场+2格破冥府加护，任意终盘职皆可兜底清图。"
+      "redditRank": null,
+      "redditNote": "全票 S+：第 3 部地图机制直接围绕其设计——光环直接无视冥府加护、圣焰清瘴气单刷、战奶双修全能；唯一小扣分点仅是第 3 部才入队。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1x8rhm9/"
     },
     "凯伊": {
       "rating": "S",
@@ -62,8 +63,9 @@
       "priorityNote": "",
       "summary": "个人特技移动力+1，370均衡成长，白魔习得【传送】，圣焰破盾兼顾范围输出，走地机动超越飞行。",
       "redditTier": "S",
-      "redditRank": 4,
-      "redditNote": "双榜S/T0：移动+1+白魔【传送】+370均衡成长，走地机动与战略功能顶级。"
+      "redditRank": null,
+      "redditNote": "S 档（少数投 A）：P3 纯战斗被评为四主角最弱（卡拉德瑞斯缺枪+魔最上级、魔法圣焰撞冥府加护衰减），但凭个人移动+1/+2、全队坐骑养成红利与冥火圣焰（大范围控场+守焰减伤 50%+清瘴气）稳坐 S；社区普遍推荐 P3 走物理/骑兵优于纯法。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xcxkok/"
     },
     "迪托利希": {
       "rating": "S",
@@ -74,8 +76,9 @@
       "priorityNote": "强度 S（主角必出击），路线定位与 415% 全游第一成长双核心，定为 P0（≤12 分可跳过/考试）",
       "summary": "415总成长全游第一（60技/50速/50HP），搭配杀意与必杀体系从头杀穿到尾；迪线绝对核心 P0。",
       "redditTier": "S+",
-      "redditRank": 2,
-      "redditNote": "全游第2（双榜S+/T0）：415%总成长全游第一+杀意必杀核，迪线无可动摇P0主力。"
+      "redditRank": null,
+      "redditNote": "全票 S+，公认纯战斗第一人（“现代鲁特加”）：高力速技必杀+太阳+侍道必杀回血+圣玉永动，灾难免除暴走扣血可白嫖诅咒武器与传送/眩晕圣焰，剑斧枪雷电剑全能；批评仅指偏个人战神缺团队辅助、不带诅咒武器启动稍慢、P3 极个别高速 Boss 可拼攻速。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xku76d/"
     },
     "赛奥朵拉": {
       "rating": "SS",
@@ -86,8 +89,9 @@
       "priorityNote": "",
       "summary": "380成长且70HP/50力/40双防，7格超远圣焰输出，重装/巨象或飞行路线皆可无双。",
       "redditTier": "S",
-      "redditRank": 5,
-      "redditNote": "双榜S/SS：70HP/50力/40双防+30%减半被动+7格圣焰，高难承伤与清场双强。"
+      "redditRank": null,
+      "redditNote": "S 档（部分投 A）：全游最高 HP 成长+暴走 50% 概率减伤 50%+无限 7 格落石在 P1–2 随便逃课狙击与拉 Boss；P3 落石撞冥府加护输出大跌，但靠卫士/圣枪混坦+远程圣疗稳居顶级前排；社区提醒裸力初始仅 6 且护手 +6 吃掉 +10 增益上限，易卡力需进重装/土匪补力。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xsksso/"
     },
     "蕾达": {
       "rating": "SS",
@@ -98,8 +102,9 @@
       "priorityNote": "",
       "summary": "370成长且速技顶尖（65速/50技），圣焰战技集范围再动、加攻防、混乱、召唤与破冥魔于一体，战略上限最高。",
       "redditTier": "S+",
-      "redditRank": 3,
-      "redditNote": "全游第3（双榜顶峰）：65速50技+圣焰范围再动/增减益/召唤，全游行动经济天花板。"
+      "redditRank": null,
+      "redditNote": "全票 S+（多票呼为全游第一/“蕾达档”）：首个强到舍不得只跳舞的舞娘——驱邪之歌破冥府加护并附特攻令全队对不死输出翻 4 倍，热情+10攻魔/+1移、冰水+10双防+群奶、天使 4 格再动，Lv35 特技圣焰后再动；且舞娘 90% 速成长还能打高伤/卡拉弓/火蜥蜴。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1y23zbk/"
     },
     "媞雅拉": {
       "rating": "B",
@@ -110,8 +115,9 @@
       "priorityNote": "",
       "summary": "军师之才可扩战技射程实现两格跳舞，但防速成长太差，硬走舞娘性价比偏低。",
       "redditTier": "A",
-      "redditRank": 19,
-      "redditNote": "跨社区最大黑马(A #19 vs T2)：欧美社区极高度评价「军师之才」友军战技射程+1（2格舞娘/功能辅），大幅高于憨色。"
+      "redditRank": null,
+      "redditNote": "A 档——全榜争议最大排位（多贴呼吁重投降回 B/B+）：靠一条高赞回复力捧“早期 C 级远程圣疗（凯伊高移队救命）+ P3 唯一 2 格跳舞（安全再动前排/联动蕾达四格舞）”冲上 A；大量反对者指其纸防、平庸攻魔、剑弱点且 2 格舞娘成型过晚。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xdv6if/"
     },
     "皮特鲁": {
       "rating": "A",
@@ -122,8 +128,9 @@
       "priorityNote": "",
       "summary": "全游戏唯一弓射程+1且60技巧成长第一，P2/P3弓手绝对MVP，适合猎兵→战车/狙击养成。",
       "redditTier": "B+",
-      "redditRank": 27,
-      "redditNote": "Reddit低于憨色(B+ vs T1)：60技+弓战技射程+1功能出色，但35力偏低拉低Reddit评级。"
+      "redditRank": null,
+      "redditNote": "B+ 档（B 与 A 激辩，多人不满其排在媞雅拉之下）：全游最稳狙击命中+独有弓战技射程+1（3 格曲射/封锁/狙击清 P2–3 飞行群极爽），凯伊线战车+汗血马表现堪称怪物；扣分在非凯伊线偏弱、低力成长且缺乱射/二连射。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xept6y/"
     },
     "乌尔坦德": {
       "rating": "B",
@@ -134,8 +141,9 @@
       "priorityNote": "原 P2 统一调档为 P3（≤6 分跳过线 + 权5放宽告知 + 高级仅限本命）；强度 B（T2），本线虽总点超预期但速-5.5 追击断裂，已调权（速3→1、魔防4→5、技3→4）转高魔单发炮台+抗魔贴身奶",
       "summary": "385高综合成长且三线早来、迷宫被动实用；本线乱数速亏魔爆，已弃追击定位为高魔单发副法（火山爆焰/辉光）+ 抗魔贴身奶（凯伊线可补速融合）。",
       "redditTier": "C",
-      "redditRank": 45,
-      "redditNote": "双榜偏低(C #45 vs T2)：385%总成长高但急救回复量小且35速偏慢，迪线定P3精准匹配。"
+      "redditRank": null,
+      "redditNote": "C 档（C 与 D 争论）：全游第一**迷宫刷级神挂件**（休整被动助重甲越 10–15 级刷迷宫）+385 高总成长+天使+黑天马/卫士融合潜力；但法表极烂（无圣疗/传送/救援/群疗/沉默）、成长大量浪费在幸魅、战技弱且凯伊线开不出本命卫士。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xfoavx/"
     },
     "法毕欧": {
       "rating": "S",
@@ -146,8 +154,9 @@
       "priorityNote": "强度 S（T0.5 顶级黑魔：唤暗3格光环+月神Λ/死神）与长线综合 +10.0，依特技与路线核心地位定为 P1（≤10 分可跳过/考试，严防未来魔-6.0 哑火，魔权 5 并预留蕾达线补魔融合）",
       "summary": "初始10魔/50魔成长，等级精通3格光环+全队必杀+5；法表含3格史莱姆、死神、唯一无视魔防【月神Λ】与暗黑冲击；本线魔权已提至5死保魔力。",
       "redditTier": "B",
-      "redditRank": 30,
-      "redditNote": "跨社区大分歧(B #30 vs T0.5)：憨色极推3格减必杀回避光环+顶级黑魔法表，Reddit因35速脆皮拉低至B；本线长线+10定P1恰作折中。"
+      "redditRank": null,
+      "redditNote": "B 档（P1–2 与 P3 断崖分化）：P1–2 顶级进攻黑魔（自带史莱姆/死神/女妖/暗黑冲击/唯一月神+暴击光环助迪/艾丝）；但 P3 跌成板凳——因魔法档案卷轴能让更强法师学会死神/史莱姆/暗黑冲击，只剩沉重低命中的月神，且缺天使与远程圣疗、P3 慢且脆。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xm4wze/"
     },
     "艾丝梅拉尔达": {
       "rating": "S",
@@ -158,8 +167,9 @@
       "priorityNote": "强度 S（T0.5 专属遗产前排）+ 长线全面拉爆（+8.0 · 力+3/速+4/防+2/魔防+2），迪线物攻核心 P0（≤12 分可跳过/考试）",
       "summary": "55HP/55力/45防顶尖物攻前排，擅长枪斧带投掷技能与中期专属遗产，多线合成上限极高。",
       "redditTier": "A+",
-      "redditRank": 9,
-      "redditNote": "双榜顶配(A+ #9 vs T0.5)：怪力减重80%+55HP/55力/45防，飞鸵/重装均强势，迪线P0稳固。"
+      "redditRank": null,
+      "redditNote": "A+ 档（A 与 S 激辩，公认非主角前三/“迪线二号主角”）：55 力/45 防怪物+两把 1–2 格专属投枪+减重特技+双连投掷（P2 秒大象神技），驭龙/重装/天翼/侍道/卫士皆强；未入 S 因缺圣焰、无重装移动术腿短、35 速技略脆及 P3 雷暴法师威胁。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xmrfpj/"
     },
     "米迦艾拉": {
       "rating": "A",
@@ -170,8 +180,9 @@
       "priorityNote": "强度 A（T1）+ 铁血追击机制，因开局入队承担迪线物理开荒主力且防+4/魔防+5/力+2 稳健，上调为 P0（≤12 分可跳过/考试）",
       "summary": "开局入队、力防HP成长均前四，兼备重装移动术与步行再移动，P3要塞或飞龙都能独自牵制援军。",
       "redditTier": "B",
-      "redditRank": 31,
-      "redditNote": "Reddit偏保守(B #31 vs T1)：先攻邻格命中+10、335%成长前期偏平庸；你迪线早入队且长线+15.8爆涨故定P0。"
+      "redditRank": null,
+      "redditNote": "B 档：早入队、+10 命中/+3 攻被动与均衡物理底子扎实，但“缺乏真正破格的亮点”在 P3 易被挤出出击位；社区核心共识是**斧擅长为陷阱**，走猎兵/恶棍/剑系路线强得多（也有人提独家血浴+）。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xnmuj8/"
     },
     "波拿帕尔特": {
       "rating": "B",
@@ -182,8 +193,9 @@
       "priorityNote": "",
       "summary": "350成长标准黑魔模板，被动概率给相邻队友加属性，但法表与魔力不够突出。",
       "redditTier": "C+",
-      "redditRank": 40,
-      "redditNote": "双榜一致偏低(C+ vs T2)：相邻友军技巧+3辅助范围窄，综合战力平庸。"
+      "redditRank": null,
+      "redditNote": "C+ 档（多人惊讶排在丹提之下）：45 魔/40 速高技成长其实优于法毕欧/丹提，火把免费蹭经验+早 C 魔剑+雷电剑/大贤者/卡拉德瑞斯灵活；但被“全游倒数级荒漠法表”（无圣疗/传送/群疗/托隆/雷暴、无上级魔剑）与单线锁定彻底毁掉。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xubx9m/"
     },
     "托比亚斯": {
       "rating": "A",
@@ -194,8 +206,9 @@
       "priorityNote": "",
       "summary": "60力第一/55HP/45防第三，完美契合重甲→要塞→巨象兵正统物坦大核。",
       "redditTier": "A",
-      "redditRank": 18,
-      "redditNote": "Reddit高于憨色(A vs T1.5)：60力55HP+战技攻击+3，爆发战技斩杀线突出。"
+      "redditRank": null,
+      "redditNote": "A 档：极致力防面板+多套强力爆发战技（全游第二乱射/Boss 秒杀机），P3 抗线与对决表现出色；社区多推荐借弓手线补低技巧命中，靠天然高力量碾压（投票时甚至忘了提他全 4 条 P2 都出场）。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xtfms4/"
     },
     "莉利安": {
       "rating": "A",
@@ -206,8 +219,9 @@
       "priorityNote": "",
       "summary": "55技/50幸，对无法反击敌人加命中，等级被动补攻，精通指挥可赋能队友，P3好用。",
       "redditTier": "C+",
-      "redditRank": 39,
-      "redditNote": "Reddit大幅低于憨色(C+ vs T1.5)：55技但35力/30魔/40速输出偏弱，安全策略仅限敌无法反击时生效。"
+      "redditRank": null,
+      "redditNote": "C+ 档（B 与 C 争论，有拥护者）：超高技巧命中+安全策略指令（范围+10 命中）+自带圣疗/死神副法路线；被 35% 低力量成长与激烈弓手内卷拖入 C+。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xv5vok/"
     },
     "莱桑达": {
       "rating": "B",
@@ -218,8 +232,9 @@
       "priorityNote": "",
       "summary": "女王线初始角色，320成长偏力速防，小回避T定位但技能普通，不值得双线重投。",
       "redditTier": "B",
-      "redditRank": 29,
-      "redditNote": "Reddit明显高于憨色(B #29 vs T2，高于法毕欧/米迦)：50速+先攻回避+15，迪线已招可作灵活替补。"
+      "redditRank": null,
+      "redditNote": "B 档（A~C 大分裂）：顶级个人技击杀滚雪球加速（+10 速）+飞枪+龙骑潜力，但堪称著名“默认职业陷阱”（鸵兵/轻骑会废掉力量→必须绕道土匪/斗士/斗拳补 40% 力与命中，且剑拳双弱点极难受），吃乱数上限高下限低。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xwc3vm/"
     },
     "巴卡尼亚": {
       "rating": "A",
@@ -230,8 +245,9 @@
       "priorityNote": "",
       "summary": "50HP/50力/45防，个人特技稳定减伤，稳健前排重装选择。",
       "redditTier": "A",
-      "redditRank": 17,
-      "redditNote": "Reddit高于憨色(A vs T1.5)：50HP/50力/45防+常驻10%减伤，高难稳健物理盾。"
+      "redditRank": null,
+      "redditNote": "A 档：无条件常驻减伤个人技+早拿重装移动术+（骑马也能生效→蕾达队最高机动）+铁壁重甲/圣骑坦度，P1–2 绝对前排支柱；P3 面对法师与圣焰位竞争略有回落。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1y3g4fh/"
     },
     "西洛可": {
       "rating": "S",
@@ -242,8 +258,9 @@
       "priorityNote": "",
       "summary": "380惊人成长无短板，步兵同时拥有闪身、步行移动术与步行再移动，单线培养即独一档。",
       "redditTier": "S",
-      "redditRank": 7,
-      "redditNote": "Reddit略高于憨色(S vs T0.5)：380%均衡成长+战后自回5HP，高持久前排主力。"
+      "redditRank": null,
+      "redditNote": "S 档（首位非主角 S，争议偏大）：380 总成长（全游第 6）+极佳黑白法表（群疗/传送/托隆/风刃）+雷电剑/双刃，个人技回避+每次战斗稳回 5 HP（闪避也回）在 P1–2 单人无双，顶级化身/大贤者/武僧候选；反方认为 40/40/45 力魔速偏水桶、P3 不偏爱易刮痧。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1y4bk0s/"
     },
     "奥琳琵娅": {
       "rating": "S",
@@ -254,8 +271,9 @@
       "priorityNote": "",
       "summary": "50魔成长一线法师，个人特技装备魔法+10必杀，搭死神轻松堆到70%+必杀，黑白双修。",
       "redditTier": "A+",
-      "redditRank": 15,
-      "redditNote": "双榜顶配(A+ #15 vs T0.5)：50魔+魔法必杀+10，迪线已入队，高爆法核潜力达P1级。"
+      "redditRank": null,
+      "redditNote": "A+ 档（B+~S 两极分化）：法表与远距功能天花板——早 B 托隆、S 雷暴、圣疗、沉默、罕见混乱、S 指挥 3 格推进、魔剑连击+魔法必杀+10%；P1–2 吸血必杀坦统治力极强，但反方指出 P3 高难因低速低技纸防+缺天使，吸血坦崩盘需转型圣疗/沉默/混乱/雷暴后排辅助。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1y6dbc3/"
     },
     "穆": {
       "rating": "A",
@@ -266,8 +284,9 @@
       "priorityNote": "",
       "summary": "自带良成长全属性加成，剑斧拳白魔均衡，多线因果融合收益最高的万能大西瓜。",
       "redditTier": "A+",
-      "redditRank": 10,
-      "redditNote": "Reddit极高评价(A+ #10 vs T1)：成长的预兆+50HP/50力/50速/50技(365%)，已入队但尚未进主阵容，潜力达P0/P1级。"
+      "redditRank": null,
+      "redditNote": "A+ 档（投票跨 B+~S）：4 擅长 0 弱点良成长村人、蕾达线早来，等效 50HP/50力/50速/50技/40防+顶级习得表（双刃/连射/影袭/突进/传送/再生/重装移动术），走探影/龙骑/武僧/肉舞娘皆猛；反方吐槽初始个人技只是“黑五打折”（把 185 烂成长抬回 365，Lv20 前等于白板）且起步慢。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1y7b0a5/"
     },
     "贝特兰": {
       "rating": "A",
@@ -278,8 +297,9 @@
       "priorityNote": "",
       "summary": "55力/50技/45防，圣言提供高额命中双防回避，自带破冥府加护战技，唯一缺点是个人被动看概率。",
       "redditTier": "B+",
-      "redditRank": 26,
-      "redditNote": "Reddit略低于憨色(B+ vs T1)：55力50技+5%无视攻速追击，概率触发偏不稳定。"
+      "redditRank": null,
+      "redditNote": "B+ 档（“DLC 前最惨圣焰领主”）：圣焰极强（+30 回避或 +20 双防随时化身低配迪/赛）且成长优秀；目前因仅 P3 正式入队+40 级自动升级导致低速拖累（需补侍道/速粉），社区共识 DLC 自带路线后必暴涨至 A+/S。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xghs8l/"
     },
     "谭利穆恩": {
       "rating": "S",
@@ -290,8 +310,9 @@
       "priorityNote": "",
       "summary": "400高成长与60幸运第一，10格超远圣焰可减半敌人命中攻速幸运或互换双攻双防，Boss战神效。",
       "redditTier": "S",
-      "redditRank": 6,
-      "redditNote": "双榜S/T0：400%极高总成长+双修全面面板，无明显短板的万金油战神。"
+      "redditRank": null,
+      "redditNote": "S 档（DLC 前最强副领主）：零投入 0–10 格范围减益圣焰（力魔互换废掉远程雷暴法师、双防互换造秒杀、攻速/命中减半瘫痪 Boss 与飞行）+不屈免暴走扣血+全队幸运+5；自动升级战斗力偏弱且 Boss 同类减益限中一次，但功能完全不吃面板。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xxw9ow/"
     },
     "欧露赫露": {
       "rating": "A",
@@ -302,8 +323,9 @@
       "priorityNote": "",
       "summary": "力60/防60/魔防60全游第一坦度，45魔成长，奶队友同时回自己血，打不动的铁壁圣职。",
       "redditTier": "A+",
-      "redditRank": 14,
-      "redditNote": "Reddit高看(A+ #14 vs T1)：60力/60防/60魔防+坚如磐石防+5，无视腿短的顶级双防钢铁要塞。"
+      "redditRank": null,
+      "redditNote": "A+ 档（DLC 后大概率升 S）：全游最强纯奶妈（唯一同时拥有远程圣疗+群疗+圣愈+天使+3 格克不死星光），60 双防铁壁且免疫诅咒武器副作用+清瘴气核爆圣焰；受限于 P3 才入队、技巧极低易 Miss（需喂秘传书/命中戒）与低 HP/速。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xogxze/"
     },
     "爱娜特莉亚": {
       "rating": "S",
@@ -314,8 +336,9 @@
       "priorityNote": "",
       "summary": "385无短板成长，白魔【传送】【沉默】，黑魔独占【裁决之剑】【彷徨之壁】【玻璃车轮】【托隆】，圣转神职首选。",
       "redditTier": "A+",
-      "redditRank": 13,
-      "redditNote": "双榜A+/T0.5：385%高成长+50魔/50速+回避+3，高速法师罕见兼具追击能力。"
+      "redditRank": null,
+      "redditNote": "A+ 档（B~S 分歧）：被赞拥有全游最强进攻法表与大范围爆发圣焰（大地之颚等配蕾达驱邪之歌毁天灭地）；纯粹因仅第 3 部入队被压在 A+，社区共识 DLC 路线实装后必进 S。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1y7u7oy/"
     },
     "盛托利翁": {
       "rating": "B",
@@ -327,7 +350,8 @@
       "summary": "敌方回合首击减半伤害，入队即高攻防体格，适合临时顶线但培养上限一般。",
       "redditTier": "",
       "redditRank": null,
-      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
+      "redditNote": "12/28 投票进行中（社区强倾向 B / B+）：公认最佳 P3 限定新援——落地 50% 防成长/53+ 超高防白值（配银盾对决 MVP）+意外廉价的 C 级救援（可转卫士/圣枪当铁壁救援手）+重击破甲+/防御架势；唯一扣分是 P3 中段入队出击位紧张。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yvzv2k/"
     },
     "特洛伊亚": {
       "rating": "S",
@@ -338,8 +362,9 @@
       "priorityNote": "",
       "summary": "力魔双45且带魔攻克飞专属遗产，拳系高命中与反击机制顶尖，直通破拳神将。",
       "redditTier": "A+",
-      "redditRank": 11,
-      "redditNote": "双榜A+/T0.5：50速双45力魔+手甲命中+10，极佳双刀拳系出力手。"
+      "redditRank": null,
+      "redditNote": "A+ 档（早期冷清贴定 A 后拆入 A+）：P3 顶级角色压缩——高速高命中够肉、自带魔拳克飞、兼备远程圣疗与武僧双刀输出，与欧露赫露并列 P3 最佳战奶；唯一扣分项是仅第 3 部可用。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xc0txr/"
     },
     "红花": {
       "rating": "A",
@@ -350,8 +375,9 @@
       "priorityNote": "",
       "summary": "350均衡法系成长（45魔/45速/45魔防），同时习得【传送】与【彷徨之壁】，战略功能极强。",
       "redditTier": "B+",
-      "redditRank": 25,
-      "redditNote": "双榜吻合(B+ vs T1.5)：350%法系成长+魔法命中+10，稳定中坚魔攻手。"
+      "redditRank": null,
+      "redditNote": "B+ 档——公认全榜最被严重低估角色（重评头号升 A/A+ 热门）：因第 2 个投票时缺乏分档参照惨落 B+；P3 Lv40 无自动升级惩罚入队（自带离谱 14 初始防！）、45 魔/45 速+全游顶配黑白法表（雷暴/救援/传送/物伤玻璃车轮）+步兵再移动，仅扣 P3 入队晚与前期补熟练。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1x9w8lw/"
     },
     "盖茨": {
       "rating": "C",
@@ -362,8 +388,9 @@
       "priorityNote": "",
       "summary": "特技给队友加防、标准卫士→圣枪模板，但入队接近第1部关底，出场窗口太晚。",
       "redditTier": "D",
-      "redditRank": 52,
-      "redditNote": "双榜垫底(D vs T2.5)：相邻防+3被动朴素，缺乏核心机制与不可替代性。"
+      "redditRank": null,
+      "redditNote": "D 档：成长与习得表其实不算太差，但 DLC 前单线且第 1 部关底才加入，可用性极差加上白值追赶成本高落入 D 档。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xhbm7t/"
     },
     "乌修拉": {
       "rating": "A",
@@ -374,8 +401,9 @@
       "priorityNote": "",
       "summary": "2格内队友共用道具袋，Boss战提供命中回避+15，P3战术功能价值极高（Pser_hanser称T1.5都嫌低）。",
       "redditTier": "C",
-      "redditRank": 47,
-      "redditNote": "Reddit大幅低于憨色(C vs T1.5)：2格共享道具袋偏功能工具人，35力/35魔战斗力偏弱。"
+      "redditRank": null,
+      "redditNote": "C 档（险些掉 D）：2 格共享运输队+落地熟练直转舞娘+尚可魔力拿雷电剑勉强保住 C；反方直指 P3 有多达 9 个圣焰领主自带运输队，其核心卖点彻底稀释。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xyqqoy/"
     },
     "迪雅各": {
       "rating": "D",
@@ -386,8 +414,9 @@
       "priorityNote": "",
       "summary": "需做猫猫外传且入队极晚，初始力量与成长均差，速技再高也打不出伤害。",
       "redditTier": "D",
-      "redditRank": 54,
-      "redditNote": "双榜垫底(D vs NPC)：5%防被追击触发率过低，无主力培养价值。"
+      "redditRank": null,
+      "redditNote": "D 档：DLC 前第 11 章+外传才加入可用性惨不忍睹，成长平庸、个人技鸡肋，除二连射外无任何不可替代性。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xpb4pt/"
     },
     "沙兰": {
       "rating": "A",
@@ -398,8 +427,9 @@
       "priorityNote": "",
       "summary": "魔与双防优秀，拉近后可接辅助魔法，白魔含圣疗/圣愈/救援/群体圣疗，黑魔还有彷徨之壁。",
       "redditTier": "B",
-      "redditRank": 37,
-      "redditNote": "Reddit略低于憨色(B vs T1.5)：拉近后接辅助魔法具战术巧思，但35速偏慢。"
+      "redditRank": null,
+      "redditNote": "B 档（C+~A+ 跨度极大，多人呼被低估）：超强功能组——群疗/救援+拉近+彷徨之壁行动经济+魔剑连击+白送一把火蜥蜴！纯粹被极差可用性（仅两线晚来）和紧张的白魔指南书竞争拉低。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1y9jhno/"
     },
     "丹提": {
       "rating": "A",
@@ -410,8 +440,9 @@
       "priorityNote": "",
       "summary": "45魔/40速/40技，自带托隆与风系魔法，适合作为法系副手与支援位补充。",
       "redditTier": "B",
-      "redditRank": 33,
-      "redditNote": "Reddit略低于憨色(B vs T1.5)：2格友军必杀回避光环偏防暴击功能向。"
+      "redditRank": null,
+      "redditNote": "B 档（不少人认为靠人设人气与雷暴滤镜略高估）：45 魔/40 速+托隆/雷暴/冻结与魔法战技尚可，但 20% 防零反手坦度、白魔孱弱、入队偏晚，难在奥琳/红花/爱娜之前练出雷暴。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xjzw1o/"
     },
     "希蒙": {
       "rating": "B",
@@ -422,8 +453,9 @@
       "priorityNote": "",
       "summary": "50HP/50力/50幸，被动依赖幸运触发，后期打Boss可当垫子，日常偏白板。",
       "redditTier": "C",
-      "redditRank": 49,
-      "redditNote": "双榜偏低(C vs T2)：50HP/50力但35速偏慢，死里逃生看幸运脸，迪线不招正确。"
+      "redditRank": null,
+      "redditNote": "C 档：死里逃生（奇迹）+高技幸必杀剑客（“低配奇迹绿”）配圣玉续航，恶棍→侍道/游侠面板尚可；但 DLC 前入队晚、个人技偏赌脸且剑士内卷严重。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1y08ryr/"
     },
     "妮涅": {
       "rating": "A",
@@ -434,8 +466,9 @@
       "priorityNote": "",
       "summary": "375总成长与50幸运，攻防魔均衡且兼具白魔支援能力，可补位辅助或前排副手。",
       "redditTier": "C+",
-      "redditRank": 42,
-      "redditNote": "Reddit显著低于憨色(C+ vs T1.5)：375%高成长但35速偏慢且被动仅对魔法敌生效，泛用性受限。"
+      "redditRank": null,
+      "redditNote": "C+ 档（原 C 拆分）：比乌尔坦德更强的魔防重装/白魔（自带圣疗+抗魔重装++重装移动+375 总成长）；但 DLC 前入队太晚，且成长过于分散每项都不拔尖。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xs01ea/"
     },
     "哪吒": {
       "rating": "A",
@@ -446,8 +479,9 @@
       "priorityNote": "",
       "summary": "50技/45速/45力，先攻概率增伤，推荐主拳路线搭配土匪补力。",
       "redditTier": "B",
-      "redditRank": 36,
-      "redditNote": "Reddit略低于憨色(B vs T1.5)：45力/45速/50技较均衡，50%先攻+3攻偏看脸。"
+      "redditRank": null,
+      "redditNote": "B 档（“拼多多版古扎岚”）：并列全游最高初始速（12）+45/45 力速成长底子好；受限于招募较晚（凯伊线需 6R+沙虫肉）、50% 概率触发的看脸个人技与平庸战技表。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yai8xa/"
     },
     "古扎岚": {
       "rating": "A",
@@ -458,8 +492,9 @@
       "priorityNote": "",
       "summary": "低级高白值且除魔系外全面拔尖，剑拳步兵擅长且多线早来，打拳玩剑或游侠均强势。",
       "redditTier": "A+",
-      "redditRank": 8,
-      "redditNote": "Reddit大幅高看(A+ #8 vs T1)：50速45力45技+随机命中/回避/必杀+10，高速物理主力极受欧美社区推崇。"
+      "redditRank": null,
+      "redditNote": "A+ 档（险进 S，主持甚至在后续贴玩梗放进 S+）：“只靠纯战斗强能排多高”的标杆——超高白值、多线早期入队、优质个人技与 A 级剑战技全时期无短板；仅因缺少圣焰/团队功能性 X 因子止步 A+。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1ydu6to/"
     },
     "努蒂奴": {
       "rating": "B",
@@ -470,8 +505,9 @@
       "priorityNote": "基准强度 B（T2），因本线长线成长 +8.0（力+3/技+2/魔防+3）与骑兵/重甲/白魔路线需求维持 P2（≤8 分跳过线），严格遵循 P2 不专门练技能规则（取消 7 段特批，S2/S5 0 训跳过，600G / 0 训 / 净 179.6）",
       "summary": "穿行被动+白魔【救援】，三线早来；本线因成长提升维持 P2（严格 0 训不专门练中级技能，S2/S5 跳过省 400G+7 段训练），Lv35+ 衔接本命巨型重甲兵/卫士或森林骑士/荣光骑士/主教。",
       "redditTier": "C",
-      "redditRank": 50,
-      "redditNote": "双榜一致偏低(C #50 vs T2，迪线11种子最低)：骑兵穿行+救援有局部功能但面板平庸；本线凭+8.0成长暂留P2(严格0训)，可考虑视资源降回P3。"
+      "redditRank": null,
+      "redditNote": "C 档（投票横跨 F~A+！）：“S 级人设，C/D 级战斗”——纸面机制独特（骑兵穿行+给骑兵群发穿行+B 重装移动++同时习得圣愈与救援+B 托隆），适合小众 LTC 救援工具人；实战因面板平庸脆皮、低体格且缺魔武混合 Lv45 最上级（女武神丢武器、圣骑丢魔法）陷入尴尬。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yd58bo/"
     },
     "伊欧": {
       "rating": "B",
@@ -482,8 +518,9 @@
       "priorityNote": "原 P2 统一调档为 P3（≤6 分跳过线 + 权5放宽告知 + 高级仅限本命）；强度 B（T2），本线力-5.2 但技+6.5/魅+7.9/防+5 核爆，调权为力3/防5，Lv27 0 训考恶棍补 2 速，配罗西南×2 走本命卫士/荣光骑士/铁甲骑兵（蕾达线补力融合）",
       "summary": "初始Lv20骑兵特化；本线乱数缺力但技防幸魅爆涨，已转战车兵配满亲密罗西南×2 并在 Lv27 0 训考恶棍补 S4/S8 两点速度，上级仅走本命卫士/荣光骑士/铁甲骑兵。",
       "redditTier": "C+",
-      "redditRank": 44,
-      "redditNote": "双榜一致偏低(C+ #44 vs T2)：骑兵先攻防+3/必回+30偏保守，迪线因罗西南×2留队但定P3精准匹配。"
+      "redditRank": null,
+      "redditNote": "C+ 档：迪线伪杰根（3R 招 Lv20 自带专属战马罗西南，早转战车吃坐骑×2 成长堪称 P1 稳健前排与铁骑/圣骑）；但 Lv20 自动升级白值惨烈（11 速！）、40 力且无亮点战技、罗西南绑定骑兵、非迪线入队极晚（很多玩家招他只为 P3 把罗西南扒给别人）。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yf6f5v/"
     },
     "卡塔妮雅": {
       "rating": "A",
@@ -494,8 +531,9 @@
       "priorityNote": "",
       "summary": "360成长（55速/50技），双攻均衡且白魔法表极佳，可走高速雷电剑或回避T。",
       "redditTier": "A+",
-      "redditRank": 16,
-      "redditNote": "Reddit大幅高看(A+ #16 vs T1.5)：55速50技360%成长+攻速差命中+20，高速剑/雷电剑手感极佳。"
+      "redditRank": null,
+      "redditNote": "A+ 档（大量 S 票）：公认“35 力/55 速飞行少女组第一人”，蕾达线早期白给；个人技超模（快于敌人给 +20 命中/+3 攻/+20 回避合计 43 点白嫖）+55 速+神级法表（圣疗/传送/天使/托隆/风刃）+连打/重装跳跃+；社区共识默认飞翼兵是陷阱，转法师/贤者/武僧/圣天翼拿火蜥蜴或雷电剑最炸裂。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1ygeiqe/"
     },
     "班迪兹": {
       "rating": "C",
@@ -506,8 +544,9 @@
       "priorityNote": "",
       "summary": "个人特技绑定战车猛攻，但双防与力量偏低且入队晚，仅特定场合可用。",
       "redditTier": "D",
-      "redditRank": 55,
-      "redditNote": "双榜垫底(D #55 vs T2.5)：仅限战车兵命中+20且成长平庸，迪线已招但确认不投入。"
+      "redditRank": null,
+      "redditNote": "D 档（社区戏称“最该拿去炖汤的人”）：被强塞进战车兵（+20 命中、Lv35 +2 冲锋），遭 Lv20 自动升级毁白值、35/35/35 力速防惨淡、名声 7–9 晚来（凯伊线最晚！），社区戏称“第 17 好战车兵”（完败托比亚斯/大刀/皮特鲁/奇洛/伊欧），唯一遮羞布是高命乱射。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1ymtdl4/"
     },
     "亚历珊德拉": {
       "rating": "B",
@@ -518,8 +557,9 @@
       "priorityNote": "",
       "summary": "370成长（55速/45技/40魔防），天生飞马剑模板但缺上级魔法飞行职，需多资源开发。",
       "redditTier": "B",
-      "redditRank": 35,
-      "redditNote": "双榜接近(B vs T2)：370%高总成长+55速，相邻友军命回+5适合抱团推进。"
+      "redditRank": null,
+      "redditNote": "B 档（B~C+ 争议）：Lv20 自带专属飞马布塞法洛斯（非凯伊线享 7 移+2 移飞行特权！）、高速度魔防配雷电剑不错；但普遍被视为“低配卡塔妮雅”——Lv20 裸力仅 12、35/35 力魔、相邻队友被动与孤军飞行反协同、缺 Lv35 飞马进阶且入队晚。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1ynlo69/"
     },
     "诺克裘拉": {
       "rating": "A",
@@ -530,8 +570,9 @@
       "priorityNote": "强度 A（T1.5），本线因长线速-4.8/防+4.9 放弃回避拳转型重防魔武前排（速5→3、防3→5、魔1→4），已实机 Lv22 转牧师吃保底；依本线成长转型定位维持 P2（≤8 分跳过线），后续练重装术/斧术直指 Lv37 巨型重甲兵→要塞",
       "summary": "50HP/45力/45速，常态为高机动回避斗拳手；本线因乱数速亏防爆，已拍板 Lv22 考牧师吃魔/魔防保底并转型重防魔武前排，后续练重装术/斧术直指巨型重甲兵→要塞。",
       "redditTier": "B+",
-      "redditRank": 24,
-      "redditNote": "Reddit排在迪线11种子第4(B+ #24，高于法毕欧/米迦/哥莱)：战斗后回避+3+均衡物理成长，印证本线P2/转型前排价值。"
+      "redditRank": null,
+      "redditNote": "B+ 档（系列讨论回复最少贴之一，投票跨 B~A+）：“低配古扎岚”——高下限、三线早来易招（赛 3R/凯 4R/迪 6R），45 力/45 速/40 防均衡物理+贯骑/影袭/突进/早 B 热浪/重装跳跃+；受限于上限不高、个人技 20% 概率触发且每阶段重置（Maddening 回避坦存疑）、剑弱点、白魔弱点难接武僧且 45 速偏临界。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yh7swf/"
     },
     "杨界": {
       "rating": "C",
@@ -542,8 +583,9 @@
       "priorityNote": "基准强度 C（T2.5），因本线魔防+7.0/防+6.3/速+6.2 成长大幅超预期且补齐法系辅助缺口，依成长提升并维持 P2（≤8 分跳过线；力维持 3、防/魔防 3→4 转型前线续航奶/副法）",
       "summary": "被动按幸运回血与高血加防；本线双防与速度全面爆涨打破脆皮短板，维持力权重 3 不变并强化双防（3→4），担任前线高双防续航奶与副法。",
       "redditTier": "B",
-      "redditRank": 38,
-      "redditNote": "Reddit显著高于憨色(B #38 vs T2.5)：破戒僧击杀概率满血+法表实用，印证迪线P2地位高于单纯C档。"
+      "redditRank": null,
+      "redditNote": "B 档（主持调侃“出乎意料挤进 B，大家实在太爱远程圣疗了”）：核心价值就是**迪线最早且唯一的天然远程圣疗奶**（配替换+A 托隆补刀+法师中少见的扎实 HP）；少数人安利治疗重甲+雷斧整活，但多数评价 35/40/35 面板平庸、P3 有欧露/奥琳/索绯雅后直接板凳。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yi1mvn/"
     },
     "索绯雅": {
       "rating": "S",
@@ -554,8 +596,9 @@
       "priorityNote": "",
       "summary": "回复+10且等级精通回复射程+2，圣疗变圣愈还能3格触发；四线皆可入队且单线即完全体，Pser_hanser盛赞可排主角头顶。",
       "redditTier": "A",
-      "redditRank": 20,
-      "redditNote": "Reddit略低于憨色(A vs T0.5)：回复+10顶级奶妈，Reddit偏向战斗/行动核心故排A而非S。"
+      "redditRank": null,
+      "redditNote": "A 档（投票跨 C+~S）：全游最强零投入纯奶——最高基础魔力+回复+10/+2 射程令普通圣疗跨半图满血（且旅舍不挑食全爱吃！）；扣分项为缺少群疗/传送/救援与进攻能力，P3 易被欧露赫露等全能战奶挤掉位置。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yitk0l/"
     },
     "努佐": {
       "rating": "A",
@@ -566,8 +609,9 @@
       "priorityNote": "",
       "summary": "50HP/50力/55速/45技，对克制目标追加攻击/增益，皮特鲁之下最强男弓。",
       "redditTier": "B+",
-      "redditRank": 23,
-      "redditNote": "双榜中高(B+ vs T1.5)：55速50力+特效攻击+3，高机动爆发但双防偏脆。"
+      "redditRank": null,
+      "redditNote": "B+ 档（不少玩家替他鸣不平认为不输易尼奥尼/奇洛）：极致力速技弓手+剑拳擅长+双刃与优质个人技，晚入队白值也没太亏；主要扣分在纸糊双防（可进战车补）与缺少乱射等顶级弓战技。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yjl6vg/"
     },
     "马吉迪": {
       "rating": "D",
@@ -578,8 +622,9 @@
       "priorityNote": "",
       "summary": "260成长全游垫底且缺技缺速，仅凭白魔【传送】【冻结】偶有工具人出场，无需练级。",
       "redditTier": "C",
-      "redditRank": 51,
-      "redditNote": "Reddit略高于憨色(C vs NPC)：260%极低总成长，靠50力+斧力+3勉强有前期砍人下限。"
+      "redditRank": null,
+      "redditNote": "C 档：社区除搞笑 A 级白魔传送/冻结（独角兽游吟诗人梗）外评价偏低；少数支持者指出凯伊线早来走战车兵（无畏触发冲锋增伤）或手甲路线爆发不错，但极低技速魔防魅力（5% 魅！）+他线晚来且斧弱命中拖垮整体。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1ylz1xk/"
     },
     "札可捏": {
       "rating": "D",
@@ -590,8 +635,9 @@
       "priorityNote": "",
       "summary": "285成长且60点歪到技巧，攻击严重缺失、各系技能无化学反应，不建议投入。",
       "redditTier": "D",
-      "redditRank": 56,
-      "redditNote": "双榜垫底(D #56 vs NPC)：285%低成长+30力，仅斧命中+10无出场空间。"
+      "redditRank": null,
+      "redditNote": "D 档：社区普遍嫌弃，仅靠相对较早入队+默认土匪才免于落入 F 档；Lv35 期望力量仅约 25 且零速零防，唯有转弓拿乱射或达格达大棒勉强整活。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yogvn5/"
     },
     "哥莱亚斯": {
       "rating": "A",
@@ -602,8 +648,9 @@
       "priorityNote": "强度 A（T1.5），60力/55HP/50防极限物坦 + 压制(-5移动)不可替代封路特技，长线 +5.0（防+3/HP+2/魔防+2），定为 P1（≤10 分可跳过/考试）",
       "summary": "60力/55HP/50防极限物坦，Lv35精通减敌5移动实现卡位封路，配传送极强。",
       "redditTier": "B",
-      "redditRank": 32,
-      "redditNote": "双榜中坚(B #32 vs T1.5)：60力50防+体格+5但禁骑飞/15速腿短，Reddit扣机动分；本线靠压制封路定P1。"
+      "redditRank": null,
+      "redditNote": "B 档（C~S 极端分歧）：极限纯物坦+Lv20 压制（-5 移，配近战叠到 -7 移！）能凭空造卡位点锁死 Boss/援军；但被“无重装移动术+全禁坐骑”（不吃靴子/传送永久 4 移）、个位数速度、FE6 级低技命中、怕魔与烦人的巨人肉招募狠狠拖累。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xj5p0l/"
     },
     "杰斯塔": {
       "rating": "B",
@@ -614,8 +661,9 @@
       "priorityNote": "",
       "summary": "60速高回避剑士，但基础力量偏低、入队晚且招募条件苛刻。",
       "redditTier": "C",
-      "redditRank": 46,
-      "redditNote": "双榜偏低(C vs T2)：60速高但35力输出低，「替换」+3防战术收益有限且招募3步全战成本高。"
+      "redditRank": null,
+      "redditNote": "C 档（B 与 C 分歧，多人呼低估）：极高速、连打/一二连拳/三连刺/圣疗武僧回避玩法亮眼，且第 11 章白送一把雷电剑；被繁琐三步招募战、低力防与拥挤的剑拳坑位拖低。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xi8ib2/"
     },
     "露露蒂雅": {
       "rating": "B",
@@ -626,8 +674,9 @@
       "priorityNote": "",
       "summary": "55速成长但初始力量仅9、总成长305偏低，相比同定位回避T属下位替代。",
       "redditTier": "C+",
-      "redditRank": 41,
-      "redditNote": "双榜一致偏低(C+ vs T2)：305%低总成长，仅靠55速+先攻攻速+3撑速但火力不足。"
+      "redditRank": null,
+      "redditNote": "C+ 档（B 与 C 激辩）：Lv4 初始 14 速+对慢速敌 +20 回避（感知+）是最稳回避坦之一（推荐进土匪/勇士大学补力或走斗拳/圣天翼）；但 35 力低魔低坦、战技法表平庸且名声 7–9 晚来（“低配罗蕾塔”）。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xzefns/"
     },
     "绯亚娜": {
       "rating": "B",
@@ -638,8 +687,9 @@
       "priorityNote": "",
       "summary": "55魔成长第一且45魔防，但缺乏远程圣疗且低幸运难触发省回数被动，可作替补奶或雷电剑。",
       "redditTier": "D",
-      "redditRank": 53,
-      "redditNote": "Reddit大幅低于憨色(D vs T2)：55魔但30HP/30速/20防极脆，迪线不招正确。"
+      "redditRank": null,
+      "redditNote": "D 档（C 与 F 激辩，主持评价“不算完全没用但也差不多了”）：虽有再生/托隆/S 救援与魔武战技，但纸糊物防（被低 15 级小兵秒杀）、无远程圣疗、低技低速，DLC 前全面遭上位替代。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1y1bdmi/"
     },
     "大刀": {
       "rating": "A",
@@ -650,8 +700,9 @@
       "priorityNote": "",
       "summary": "55力/50HP/45防，双方无法追击时攻+5，技能按力/防增伤，适合重装或战车短弓。",
       "redditTier": "A+",
-      "redditRank": 12,
-      "redditNote": "Reddit显著高看(A+ #12 vs T1.5)：55力45防+双方不追击时攻击+5，高难重击一击线极强。"
+      "redditRank": null,
+      "redditNote": "A+ 档（社区放下角色人设偏见给出高分）：公认“全游第一乱射（Haphazard）使用者”，怪物力量+重击破甲++适合反手个人技+战车/弓/重装一击斩杀 Boss（配卡拉弓+克蕾德娜极强），多线可用几乎无硬伤。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1ybiqb4/"
     },
     "哈尔温": {
       "rating": "B",
@@ -662,8 +713,9 @@
       "priorityNote": "",
       "summary": "60技巧突出但力量偏低、被动协同弱，擅长弓骑但难弥补输出面板差距。",
       "redditTier": "C+",
-      "redditRank": 43,
-      "redditNote": "双榜一致偏低(C+ vs T2)：60技+越打越准，但35力/30防面板缺乏终结力。"
+      "redditRank": null,
+      "redditNote": "C+ 档：拥有全游最炸裂的战技表之一（三连刺/二连射/双连投/贯骑）+越打越准个人技（能把达格达大棒等低命重斧打到近百命），但被 35% 力量、纸糊坦度、斧弱点及凯伊线刷椰枣招募折磨拖累。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1ycbfeh/"
     },
     "西提司": {
       "rating": "C",
@@ -674,8 +726,9 @@
       "priorityNote": "",
       "summary": "360成长看似不差，但特技与技能精通表毫无亮点，整体偏平庸。",
       "redditTier": "C",
-      "redditRank": 48,
-      "redditNote": "双榜一致偏低(C vs T2.5)：360%成长尚可但被动50%敌阶段先攻不稳定。"
+      "redditRank": null,
+      "redditNote": "C 档：中规中矩的龙骑/卫士/重甲替补；主持总结提到他同时拥有**圣愈与传送**的冷门优势在讨论中几乎无人提起，DLC 前入队过晚导致存在感低。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xqq0zw/"
     },
     "罗蕾塔": {
       "rating": "A",
@@ -686,8 +739,9 @@
       "priorityNote": "",
       "summary": "55速成长，满血稳定+20回避，双攻平均，参考卡塔妮雅走高速回避流。",
       "redditTier": "B",
-      "redditRank": 34,
-      "redditNote": "Reddit略低于憨色(B vs T1.5)：55速高但35力魔输出偏软，半血以上回避+10吃血线。"
+      "redditRank": null,
+      "redditNote": "B 档：高速满血回避飞马（配风骑/感知可堆 0% 敌命中），凯伊线早招转黑天马拿雷电剑表现亮眼，优于露露蒂雅；但 35 力魔易刮痧、挨打掉满血即破功，且在同模板下被卡塔妮雅压一头。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xq6ica/"
     },
     "内森": {
       "rating": "A",
@@ -697,9 +751,10 @@
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "55HP/60力/60技/45防顶尖物理成长且白魔习得【传送】，高难兼具爆发与战略价值。",
-      "redditTier": "",
+      "redditTier": "B",
       "redditRank": null,
-      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
+      "redditNote": "B 档（12/28 新定档，双壁另一人）：全游第一力+技总成长（60/60）+强白值够肉+顶级 A 级战技（双刃/三连刺/狂岚）+力量防御，P2–3 即插即用铁骑/战象/龙骑暴力输出；但被 25% 龟速（遭追击且被法师融化）、差初始熟练与仅两线晚来重创。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yu15v3/"
     },
     "齐利科": {
       "rating": "A",
@@ -709,9 +764,10 @@
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "50力/60速/50技高机动面板，不局限于骑兵，卫士/圣枪或补强队伍短板都很舒服。",
-      "redditTier": "",
+      "redditTier": "A",
       "redditRank": null,
-      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
+      "redditNote": "A 档（12/26 新定档，社区呼为“本作卡格茨/最强红绿骑”）：P2 第 2 章高白值无自动升级惩罚+全游第一力速技总成长（50/60/50=160%，力压迪托利希 155%！）+反手加速+重装移动/跳跃+，落地即转侍道/游侠/骑兵主 C；未能上 A+/S 仅因 P2 才加入（仅迪/蕾线）、初始武器熟练低及战技平庸。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yt1xxl/"
     },
     "嘉丝敏": {
       "rating": "A",
@@ -722,8 +778,9 @@
       "priorityNote": "",
       "summary": "被动高命中，枪斧重装精通，重装S解锁多重反击术（后攻无视攻速追击），重装系断档领先。",
       "redditTier": "B+",
-      "redditRank": 28,
-      "redditNote": "Reddit略低于憨色(B+ vs T1)：50HP/45防+后攻命中+20，反手体系偏吃站位。"
+      "redditRank": null,
+      "redditNote": "B+ 档：社区最看重其出众白魔功能（早 C 圣愈+A 级救援）与指挥系指令技，同时能兼任扎实重装；扣分在于纯战斗力平庸、单论重装坦度也不算最突出。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yp5a9d/"
     },
     "奇洛伊卡": {
       "rating": "A",
@@ -734,8 +791,9 @@
       "priorityNote": "强度 A（T1.5），暴虐/威迫强攻特技 + 长线属性大幅变好（+9.0 · 速+6.0/防+6.0/幸+2.0），定为 P1（≤10 分可跳过/考试）",
       "summary": "55HP/55速/50技暴虐物攻手，0训练转弓箭手/猎兵线极为省心，P1稳定主力。",
       "redditTier": "A",
-      "redditRank": 21,
-      "redditNote": "Reddit明显高看(A #21 vs T1.5，迪线11种子第3)：55速50技+异常状态攻+3必杀+10，印证P1定位扎实。"
+      "redditRank": null,
+      "redditNote": "A 档（“天然弓手之王/隐藏黑马”）：迪线与蕾线极早且低成本入队（名声 4，亚历珊德拉战前），40 力/55 速/50 技且 0 弱点，自带乱射（Haphazard）+高必杀弓战技，战车/游侠/弓骑表现极佳（在迪线吃战技强化尤为亮眼）；弱点是偏脆、个人技依赖敌方异常状态（巧配迪/谭）、支援少。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yqrbps/"
     },
     "易尼奥尼": {
       "rating": "A",
@@ -746,8 +804,9 @@
       "priorityNote": "",
       "summary": "26初始力+50力成长，放弃速度换极致单发暴力，装备弓力+3且强化弓战技必杀。",
       "redditTier": "A",
-      "redditRank": 22,
-      "redditNote": "Reddit高于憨色(A vs T1.5)：50力+装备弓力量+3，直伤物理弓狙击表现亮眼。"
+      "redditRank": null,
+      "redditNote": "A 档（B~A+ 分化）：单发最暴力纯弓手（12 初始力+50% 力成长+持弓力+3+穿透+战技增伤必杀），P1 后期即插即用无自动升级亏损，配卡拉弓+克蕾德娜/战车点杀极强且稀缺反击飞行；弱点为速技低于奇洛/努佐、缺乱射与二连射且入队偏晚。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1yrknkx/"
     },
     "佩佩": {
       "rating": "D",
@@ -757,9 +816,10 @@
       "dietrichPriority": null,
       "priorityNote": "",
       "summary": "全路线入队很晚且成长歪在速技，概率先攻缺乏伤害支撑，基本无培养价值。",
-      "redditTier": "",
+      "redditTier": "F",
       "redditRank": null,
-      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
+      "redditNote": "F 档（12/25 首位开创 F 档！）：锁在 P1 外传且 Lv30+ 才入队（全 P1 最差可用性），被 28 级自动升级彻底毁掉，30% 力成长落地不足 15 力（社区金句“0×4 的乱射还是 0”），魔与坦度俱烂；唯一就业是高速舞娘回避坦（人人都能当）。",
+      "redditUrl": "https://www.reddit.com/r/FE_Fortunes_Weave/comments/1ysbpx9/"
     },
     "亚丝望": {
       "rating": "D",
@@ -771,7 +831,8 @@
       "summary": "270成长且倒数第二章才加入，属性与成长已无意义，最多客串看板舞娘。",
       "redditTier": "",
       "redditRank": null,
-      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
+      "redditNote": "尚未开启投票（P3 倒数第二章入队，多贴预告为 D/F 档候选）。",
+      "redditUrl": ""
     },
     "塔霍尼雅": {
       "rating": "C",
@@ -783,7 +844,8 @@
       "summary": "入队自带43力/33防且概率无视攻速追击，可当P3临时打拳工具人，但无法转职无培养空间。",
       "redditTier": "",
       "redditRank": null,
-      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
+      "redditNote": "尚未开启投票（P3 终盘入队且锁定不可转职，多贴预告为 D/F 档候选，仅血浴+与临时拳手白值有提及）。",
+      "redditUrl": ""
     },
     "库拉普卡": {
       "rating": "D",
@@ -795,15 +857,20 @@
       "summary": "最终章才入队且无法转职，属性低于同期平均线，纯饮水机角色。",
       "redditTier": "",
       "redditRank": null,
-      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
+      "redditNote": "尚未开启投票（压轴收官贴+全员重评投票预告）：社区多贴提前公认全游真正垫底 F 档——最终章入队、锁定未进阶卫士不可转职、唯一法术仅莱亚连治疗都没有。",
+      "redditUrl": ""
     }
   },
   "redditMeta": {
-    "sourceLabel": "Reddit 社区 Tier List (2026-12-28)",
+    "sourceLabel": "Reddit 社区 Tier List (r/FE_Fortunes_Weave · 2026-12-28)",
+    "url": "https://www.reddit.com/r/FE_Fortunes_Weave/",
+    "host": "u/Anthropos2497",
     "date": "2026-12-28",
-    "rankedCount": 56,
-    "unrankedCount": 7,
-    "note": "基于用户上传的 Reddit TierMaker 全角色榜（S+ ~ D 共 56 人，同梯队内从左至右记为榜内排位 #1~#56）；未上榜 7 人为后期/隐藏/NPC 角色。"
+    "rankedCount": 59,
+    "unrankedCount": 4,
+    "unorderedWithinTier": true,
+    "criteria": "假定游玩全部 4 条第 1 部、4 条第 2 部、全部外传与第 3 部（Hard 难度、DLC 前），按评论赞数总和定档；官方规则明确「同梯队内不排序（unordered）」。",
+    "note": "直接同步自 r/FE_Fortunes_Weave 每日《Community Tier List》（u/Anthropos2497，截至 2026-12-28）：S+ ~ F 共 59 名角色已完成定档（12/25–28 新增 佩佩→F、齐利科→A、内森→B；盛托利翁投票中倾向 B/B+，亚丝望/塔霍尼雅/库拉普卡待评），每名角色均收录真实社区讨论摘要与原帖链接。"
   },
   "redditScale": [
     {
@@ -814,42 +881,47 @@
     {
       "tier": "S",
       "count": 4,
-      "desc": "顶级主角与无短板战神（凯伊、赛奥朵拉、谭利穆恩、西洛可）"
+      "desc": "改变战局的顶级领主与全能核（凯伊、赛奥朵拉、谭利穆恩、西洛可）"
     },
     {
       "tier": "A+",
       "count": 9,
-      "desc": "顶尖非主角主力核（含艾丝梅拉尔达、穆、奥琳琵娅、古扎岚等）"
+      "desc": "顶尖非主角绝对主力（古扎岚、艾丝梅拉尔达、穆、特洛伊亚、大刀、爱娜特莉亚、欧露赫露、奥琳琵娅、卡塔妮雅）"
     },
     {
       "tier": "A",
-      "count": 6,
-      "desc": "强力主力或独有机制核心（含奇洛伊卡、媞雅拉、索绯雅等）"
+      "count": 7,
+      "desc": "强力常驻主力或独特功能核（巴卡尼亚、托比亚斯、媞雅拉[最大争议]、索绯雅、奇洛伊卡、易尼奥尼、齐利科）"
     },
     {
       "tier": "B+",
       "count": 6,
-      "desc": "优质中坚（含诺克裘拉、皮特鲁、贝特兰等）"
+      "desc": "优质中坚（努佐、诺克裘拉、红花[最被低估]、贝特兰、皮特鲁、嘉丝敏）"
     },
     {
       "tier": "B",
-      "count": 10,
-      "desc": "实用战力/偏吃环境（含莱桑达、法毕欧、米迦艾拉、哥莱亚斯、杨界等）"
+      "count": 11,
+      "desc": "实用主力/轮换或吃环境（莱桑达、法毕欧、米迦艾拉、哥莱亚斯、丹提、罗蕾塔、亚历珊德拉、哪吒、沙兰、杨界、内森）"
     },
     {
       "tier": "C+",
       "count": 6,
-      "desc": "局部可用/偏功能（含伊欧、露露蒂雅、莉利安等）"
+      "desc": "局部强势/需投入补短板（莉利安、波拿帕尔特、露露蒂雅、妮涅、哈尔温、伊欧）"
     },
     {
       "tier": "C",
       "count": 7,
-      "desc": "资源性价比偏低（含乌尔坦德、努蒂奴、杰斯塔等）"
+      "desc": "特定场景功能工具人（乌尔坦德、杰斯塔、乌修拉、西提司、希蒙、努蒂奴、马吉迪）"
     },
     {
       "tier": "D",
       "count": 5,
-      "desc": "垫底/不推荐投入（盖茨、绯亚娜、迪雅各、班迪兹、札可捏）"
+      "desc": "全面被上位替代或入队极晚（盖茨、绯亚娜、迪雅各、班迪兹、札可捏）"
+    },
+    {
+      "tier": "F",
+      "count": 1,
+      "desc": "真爱专属/负收益工程角色（佩佩开创 F 档）"
     }
   ]
 }

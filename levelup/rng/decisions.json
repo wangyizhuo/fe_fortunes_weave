@@ -740,5 +740,17 @@
   "scope": "努蒂奴",
   "rule": "个人决定（方案 B：严格执行 P2「不专门练技能」规则）：取消 config/route_config.json 中努蒂奴的 required=[\"牧师\",\"战车兵\"] 与 trainCase=[\"牧师\",\"战车兵\"] 7 段特批训练例外（原 S2 考牧师判 71.63% 必须练满 4 段白魔 E→C，S5 考战车兵判 71.55% 必须练满 3 段箭术 E+→C，与 P2 trainAllowed=false 冲突）。改为严格 0 训路线：Lv20→34 同 16 颗乱数同终点 Lv34（levelDiff=0），S2(Lv21, 6分)/S5(Lv23, 6分) 0 训初级跳过，总计 60 点 / 194 分 / 600G / 0 训 / 净 179.6（相比原特批方案 62 点 / 198 分 / 1000G / 7 训 / 净 160.0，少 魔防-1、幸-1 共 -2 点/-4 分，省下 400G 与 7 段训练，净值 +19.6）；全员主路线必练归零（0 项），努蒂奴 Lv35+ 按迪线第 1 部无野生马口径优先衔接仅需 3 段训练的本命「巨型重甲兵」/「卫士」或骑兵/白魔上级。",
   "where": "levelup/rng/run_plans.py#REQUIRED; levelup/rng/run_plans.py#TRAIN_CASE; levelup/rng/run_plans.py#make_planner"
+ },
+ {
+  "date": "2026-12-29",
+  "scope": "杨界",
+  "rule": "个人决定（杨界 S6 考弓箭手）：将 config/route_config.json 杨界的 required 与 trainCase 加入「弓箭手」、examAtOverride 锁定第 6 步（S6 / Lv32，判定 55.66%），并移除阻碍 S6 考试的旧 noSkipSeeds 859110911（原 11/29 为免 300G 跳过保留的同一颗 S6 种子）。考前需练箭术 D→C 共 2 段（0 训 32% / 1 训 50% 均低于 55.66%，练满 2 段 100% 必过），手形 500G。同 11 颗乱数下（Lv27→37，总 43 点 / 169 分 / 500G / 2 训 / 净 153.0，弓箭手升级用 3 级：Lv32 严格更优 +1 技，Lv33/Lv36 同分并列）：① 对比原 0 考基线（Lv27→38，44 点 / 172 分 / 0G / 0 训 / 净 172.0）：levelDiff=-1（少升 1 级，消耗 S6 55.66% 牧师 魔防/幸 2 点 8 分种子），能力差 技+1 魔防-1 幸-1（-1 点 / -3 分）、多 500G 与 2 段箭术训练；② 对比 S1 考弓箭手（同 Lv37、同 500G、同 2 训，44 点 / 172 分 / 净 156.0）：levelDiff=0，S6 比 S1 能力差 魔+1 魔防-1 幸-1（-1 点 / -3 分），换取提前保留 S1 魔+技 10 分并省去早转切换。",
+  "where": "levelup/rng/run_plans.py#REQUIRED; levelup/rng/run_plans.py#TRAIN_CASE; levelup/rng/run_plans.py#EXAM_AT_OVERRIDE"
+ },
+ {
+  "date": "2026-12-29",
+  "scope": "角色图鉴（Reddit Community Tier List 外网授权与真实社区讨论同步）",
+  "rule": "① 依用户明确授权在 .agents/hooks/guard_external_query.py、AGENTS.md 铁律 10 与 scripts/turn_timer.py 白名单放行 Reddit 社区（r/FE_Fortunes_Weave、r/fireemblem）Tier List 讨论贴外网查询，其余游戏攻略站/Wiki 仍保持纯本机 SQLite 强拦截；② 拉取 r/FE_Fortunes_Weave 每日《Community Tier List》（主持 u/Anthropos2497，截至 2026-12-28）真实社区投票结论与逐角色讨论摘要更新至 config/character_tiers.json：同步最新定档齐利科 A、内森 B、佩佩开创 F 档（已评 59 人、盛托利翁投票中倾向 B/B+、3 名终盘角色待评），新增 F 档图例，按原帖明确规则「同梯队内不排序（unordered）」移除此前按图片左到右推算的伪 #1~#56 排位，全员 63 名角色均替换为真实 Reddit 社区优缺点、推荐构筑、默认职业陷阱与争议总结（并保留原帖链接）。",
+  "where": "modules/character_tiers.py#load_character_tiers; web/js/core/char_hover_logic.js#formatRedditTierLabel; .agents/hooks/guard_external_query.py#is_allowed_reddit_tierlist_query"
  }
 ]

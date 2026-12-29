@@ -299,16 +299,19 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["努蒂奴"]["tier"], "P2")
         self.assertEqual(by_name["杨界"]["tier"], "P2")
         self.assertEqual(by_name["迪托利希"]["redditTier"], "S+")
-        self.assertEqual(by_name["迪托利希"]["redditRank"], 2)
+        self.assertIsNone(by_name["迪托利希"]["redditRank"])
         self.assertEqual(by_name["奇洛伊卡"]["redditTier"], "A")
         self.assertEqual(by_name["努蒂奴"]["redditTier"], "C")
-        # P1 新增 <=10 分跳过/考试窗口后，法毕欧/哥莱亚斯在 #mine 出现两阶段候选（pending）；其余人新旧一致或已确认默认
+        # P1 新增 <=10 分跳过/考试窗口后，法毕欧/哥莱亚斯在 #mine 出现两阶段候选（pending）；杨界已确认 S6 Lv32 考弓箭手（old_baseline）；其余人新旧一致或已确认默认
         for p in props:
             if p["name"] in ("法毕欧", "哥莱亚斯"):
                 self.assertEqual(p["status"], "pending", f"{p['name']} 新 P1 窗口应提供待确认对比选项")
             elif p["name"] in ("诺克裘拉", "米迦艾拉"):
                 self.assertIn(p["status"], ("identical", "confirmed_default"))
                 self.assertEqual(p["defaultPick"], "new_best")
+            elif p["name"] == "杨界":
+                self.assertEqual(p["status"], "confirmed_default")
+                self.assertEqual(p["defaultPick"], "old_baseline")
             elif p["name"] == "努蒂奴":
                 self.assertIn(p["status"], ("identical", "confirmed_default"))
                 self.assertIn(p["defaultPick"], ("old_baseline", "new_best"))
@@ -321,7 +324,8 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["奇洛伊卡"]["options"][0]["title"], "Lv25 考战车兵 + 跳过 3 次")
         self.assertEqual(by_name["诺克裘拉"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["伊欧"]["options"][0]["title"], "Lv27 考恶棍")
-        self.assertEqual(by_name["杨界"]["options"][0]["title"], "不考新职业")
+        self.assertEqual(by_name["杨界"]["options"][0]["title"], "Lv32 考弓箭手")
+        self.assertEqual(by_name["杨界"]["options"][1]["title"], "Lv27 考弓箭手")
         self.assertIn("考斗士", by_name["法毕欧"]["options"][0]["title"])
         self.assertEqual(by_name["乌尔坦德"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "跳过 2 次")
@@ -960,6 +964,12 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertTrue(ok4, "专用外部核验脚本 verify_external_data.py 必须放行")
         ok5, _ = mod.evaluate_tool_call("run_command", {"CommandLine": "curl -sL https://fireemblem.top/api/world-map"}, env={"FE_ALLOW_EXTERNAL_VERIFY": "1"})
         self.assertTrue(ok5, "显式开启 FE_ALLOW_EXTERNAL_VERIFY=1 时应放行外部核验")
+        ok6, _ = mod.evaluate_tool_call("google_search", {"queries": ["reddit FE_Fortunes_Weave community tier list Dietrich"]}, env={})
+        self.assertTrue(ok6, "经授权的 Reddit Tier List 搜索必须放行")
+        ok7, _ = mod.evaluate_tool_call("google:browse", {"urls": ["https://www.reddit.com/r/FE_Fortunes_Weave/comments/1xku76d/"]}, env={})
+        self.assertTrue(ok7, "经授权的 r/FE_Fortunes_Weave 原帖浏览必须放行")
+        ok8, _ = mod.evaluate_tool_call("google_search", {"queries": ["reddit appmedia.jp tier list 万紫千红"]}, env={})
+        self.assertFalse(ok8, "混入外部攻略站域名时即使带 reddit/tier list 也必须拦截")
 
         # 2) classify_changes & verify_external_data：非游戏静态数据零外部核验，游戏静态数据须查台账
         c_normal = classify_paths(["config/route_config.json", "web/styles.css"])
@@ -975,9 +985,11 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertTrue(v_gd["ok"])
         self.assertEqual(v_gd["mode"], "VERIFIED")
 
-        # 3) turn_timer 自动捕获普通问答违规外网查询
+        # 3) turn_timer 自动捕获普通问答违规外网查询，但放行经授权的 reddit_tierlist
         t_bad = summarize_turn("问答", [{"label": "查Wiki", "phase": "verify", "nature": "io_network", "module": "web_verify", "sec": 5.0}])
         self.assertEqual(len(t_bad["policyWarnings"]), 1)
+        t_reddit = summarize_turn("查Reddit榜", [{"label": "拉取Reddit Tier List", "phase": "query", "nature": "io_network", "module": "reddit_tierlist", "sec": 2.5}])
+        self.assertEqual(t_reddit["policyWarnings"], [])
         t_good = summarize_turn("问答", [{"label": "本机SQL", "phase": "query", "nature": "compute_query", "module": "query_db", "sec": 0.02}])
         self.assertEqual(t_good["policyWarnings"], [])
 

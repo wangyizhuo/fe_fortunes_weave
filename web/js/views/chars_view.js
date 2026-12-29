@@ -453,7 +453,7 @@
         </div></div>
         <div class="sec">
           ${ch.tierSummary ? `<p class="sk-review" style="margin:0 0 6px"><b>综合评价：</b>${U.esc(ch.tierSummary)}</p>` : ""}
-          ${ch.redditNote ? `<p class="hint" style="margin:0 0 6px" data-ch-reddit-note="1">🌐 <b>Reddit Tier List 参考：</b>${U.esc(ch.redditNote)}</p>` : ""}
+          ${ch.redditNote ? `<p class="hint" style="margin:0 0 6px" data-ch-reddit-note="1">🌐 <b>Reddit 社区讨论摘要：</b>${U.esc(ch.redditNote)}${ch.redditUrl ? ` <a href="${U.esc(ch.redditUrl)}" target="_blank" rel="noopener noreferrer" data-ch-reddit-link="1">r/FE_Fortunes_Weave 原帖 ↗</a>` : ""}</p>` : ""}
           ${ch.priorityNote ? `<p class="hint" style="margin:0 0 6px">📌 迪线优先级：${U.esc(ch.priorityNote)}</p>` : ""}
           ${ch.note ? `<p class="hint" style="margin:0 0 8px">技能要点：${U.esc(ch.note)}</p>` : ""}
           ${growthBoxHtml}

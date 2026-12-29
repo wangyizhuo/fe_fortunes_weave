@@ -10,7 +10,7 @@
 | [法毕欧](characters/法毕欧.md) | P1 | Lv25 | 萨满巫师 | 145 | 242 |
 | [艾丝梅拉尔达](characters/艾丝梅拉尔达.md) | P0 | Lv26 | 骑甲鸵兵 | 152 | 300 |
 | [米迦艾拉](characters/米迦艾拉.md) | P0 | Lv27 | 士兵 | 139 | 244 |
-| [杨界](characters/杨界.md) | P2 | Lv27 | 重装步兵 | 172 | 320 |
+| [杨界](characters/杨界.md) | P2 | Lv27 | 重装步兵 | 169 | 332 |
 | [伊欧](characters/伊欧.md) | P3 | Lv25 | 战车兵 | 202 | 320 |
 | [奇洛伊卡](characters/奇洛伊卡.md) | P1 | Lv21 | 弓箭手 | 195 | 281 |
 | [努蒂奴](characters/努蒂奴.md) | P2 | Lv20 | 重装步兵 | 194 | 320 |

@@ -911,12 +911,12 @@ class TestBrowserE2E(unittest.TestCase):
         }""")
         self.assertLess(layout_chk["tierW"], 95, f"评级列过宽: {layout_chk['tierW']}px")
         self.assertEqual(layout_chk["overflows"], [], f"技能表单元格文字溢出重叠: {layout_chk['overflows']}")
-        # 在 #skills 悬停技能行内角色超链接 -> 弹出全局 #charHoverCard（含独有特技「强行突破」与 Reddit C #50），点击后再跳转详情页
+        # 在 #skills 悬停技能行内角色超链接 -> 弹出全局 #charHoverCard（含独有特技「强行突破」与 Reddit C），点击后再跳转详情页
         sk_nu_link = page.locator('a.sk-char-link[data-ent-kind="char"][data-ent-name="努蒂奴"]').first
         sk_nu_link.hover()
         page.wait_for_selector('#charHoverCard:not([hidden]) [data-chh-personal-skill="1"]', timeout=5000)
         chh_sk_txt = page.inner_text("#charHoverCard")
-        for kw in ("努蒂奴", "Nydine", "Reddit C #50", "独有特技", "强行突破"):
+        for kw in ("努蒂奴", "Nydine", "Reddit C", "独有特技", "强行突破"):
             self.assertIn(kw, chh_sk_txt, f"#skills 全局 #charHoverCard 缺少「{kw}」: {chh_sk_txt}")
         # 点击技能行内角色超链接 -> 自动切到独立 #chars/努蒂奴 角色详情页（含 6 档技能表）
         sk_nu_link.click()
@@ -998,19 +998,20 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertGreaterEqual(page.locator("[data-ch-recruit]").count(), 9)
         # 四档优先级（P0/P1/P2/P3）与 Reddit Tier List 梯队校验
         self.assertEqual(page.locator('[data-ch-reddit-legend="1"]').count(), 1, "#chars 顶部应展示 Reddit Tier List 梯队图例")
+        self.assertIn("F (1)", page.inner_text('[data-ch-reddit-legend="1"]'), "#chars 顶部 Reddit 图例应包含 F (1) 档")
         for nm, exp_p, exp_rd in (
-            ("迪托利希", "P0", "Reddit S+ #2"),
-            ("艾丝梅拉尔达", "P0", "Reddit A+ #9"),
-            ("法毕欧", "P1", "Reddit B #30"),
-            ("哥莱亚斯", "P1", "Reddit B #32"),
-            ("奇洛伊卡", "P1", "Reddit A #21"),
-            ("诺克裘拉", "P2", "Reddit B+ #24"),
-            ("努蒂奴", "P2", "Reddit C #50"),
-            ("杨界", "P2", "Reddit B #38"),
-            ("乌尔坦德", "P3", "Reddit C #45"),
-            ("伊欧", "P3", "Reddit C+ #44"),
-            ("穆", "已招", "Reddit A+ #10"),
-            ("奥琳琵娅", "已招", "Reddit A+ #15"),
+            ("迪托利希", "P0", "Reddit S+"),
+            ("艾丝梅拉尔达", "P0", "Reddit A+"),
+            ("法毕欧", "P1", "Reddit B"),
+            ("哥莱亚斯", "P1", "Reddit B"),
+            ("奇洛伊卡", "P1", "Reddit A"),
+            ("诺克裘拉", "P2", "Reddit B+"),
+            ("努蒂奴", "P2", "Reddit C"),
+            ("杨界", "P2", "Reddit B"),
+            ("乌尔坦德", "P3", "Reddit C"),
+            ("伊欧", "P3", "Reddit C+"),
+            ("穆", "已招", "Reddit A+"),
+            ("奥琳琵娅", "已招", "Reddit A+"),
         ):
             row_txt = page.inner_text(f'tr[data-ch-list-row="{nm}"]')
             self.assertIn(exp_p, row_txt, f"#chars 列表 {nm} 应显示 {exp_p}，实得: {row_txt}")
@@ -1019,7 +1020,7 @@ class TestBrowserE2E(unittest.TestCase):
         page.locator('a.ch-detail-link[data-ent-name="法毕欧"]').hover()
         page.wait_for_selector('#charHoverCard:not([hidden]) [data-chh-personal-skill="1"]', timeout=5000)
         chh_fb_txt = page.inner_text("#charHoverCard")
-        for kw in ("法毕欧", "Fabio", "综合 S", "憨色 T0.5", "Reddit B #30", "独有特技", "唤暗"):
+        for kw in ("法毕欧", "Fabio", "综合 S", "憨色 T0.5", "Reddit B", "独有特技", "唤暗"):
             self.assertIn(kw, chh_fb_txt, f"#chars 列表悬停法毕欧 #charHoverCard 缺少「{kw}」: {chh_fb_txt}")
         page.keyboard.press("Escape")
         page.wait_for_timeout(20)
@@ -1033,13 +1034,14 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("迪托利希", page.inner_text("#view"))
         page.click('[data-ch-clear]')
         page.wait_for_timeout(20)
-        # 从列表点击乌尔坦德进入详情页 -> 验证 9 项成长率表、四线招募条件表、Reddit Tier List 详情参考、入队自带装备与 6 档技能表，并返回保留分组
+        # 从列表点击乌尔坦德进入详情页 -> 验证 9 项成长率表、四线招募条件表、Reddit 社区讨论摘要与原帖外链、入队自带装备与 6 档技能表
         page.click('a.ch-detail-link[data-ent-name="乌尔坦德"]')
         page.wait_for_selector("table.ch-sk-tbl")
         ut_det_txt = page.inner_text("#view")
         self.assertIn("🎯 乌尔坦德", ut_det_txt)
-        self.assertIn("Reddit C #45", ut_det_txt)
-        self.assertEqual(page.locator('[data-ch-reddit-note="1"]').count(), 1, "角色详情页应展示 Reddit Tier List 参考简评")
+        self.assertIn("Reddit C", ut_det_txt)
+        self.assertEqual(page.locator('[data-ch-reddit-note="1"]').count(), 1, "角色详情页应展示 Reddit 社区讨论摘要")
+        self.assertEqual(page.locator('[data-ch-reddit-link="1"]').count(), 1, "角色详情页应附 r/FE_Fortunes_Weave 原帖外链")
         self.assertIn("个人成长率（%）", ut_det_txt)
         self.assertIn("不同主角线招募条件", ut_det_txt)
         self.assertIn("凯伊篇", ut_det_txt)
@@ -1126,6 +1128,15 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(20)
         self.assertIn("赛奥朵拉", page.inner_text("#view"))
         page.click('button[data-ch-grp="all"]')
+        page.wait_for_timeout(20)
+        for nm, exp_p, exp_rd in (
+            ("齐利科", "P1", "Reddit A"),
+            ("内森", "P1", "Reddit B"),
+            ("佩佩", "P3", "Reddit F"),
+        ):
+            row_txt = page.inner_text(f'tr[data-ch-list-row="{nm}"]')
+            self.assertIn(exp_p, row_txt, f"#chars 全部列表 {nm} 应显示 {exp_p}，实得: {row_txt}")
+            self.assertIn(exp_rd, row_txt, f"#chars 全部列表 {nm} 应显示 {exp_rd}，实得: {row_txt}")
         page.click('button[data-ch-tier="SS"]')
         page.wait_for_timeout(20)
         ss_txt = page.inner_text("#view")
@@ -1217,7 +1228,7 @@ class TestBrowserE2E(unittest.TestCase):
         ch_link_next.hover()
         page.wait_for_selector('#charHoverCard:not([hidden]) [data-chh-personal-skill="1"]', timeout=5000)
         chh_next_txt = page.inner_text("#charHoverCard")
-        for kw in ("奇洛伊卡", "Kiroc", "迪线 P1", "综合 A", "憨色 T1.5", "Reddit A #21", "独有特技", "暴虐", "315%", "点击跳转角色图鉴详情"):
+        for kw in ("奇洛伊卡", "Kiroc", "迪线 P1", "综合 A", "憨色 T1.5", "Reddit A", "独有特技", "暴虐", "315%", "点击跳转角色图鉴详情"):
             self.assertIn(kw, chh_next_txt, f"#next 全局 #charHoverCard 缺少「{kw}」: {chh_next_txt}")
         chh_box = page.evaluate("""() => {
             const r = document.getElementById('charHoverCard').getBoundingClientRect();
@@ -1930,16 +1941,16 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("Lv27→28", yk_txt)
         self.assertIn("牧师", yk_txt)
         self.assertIn("重装步兵", yk_txt)
-        self.assertIn("考试（到 萨满巫师）", yk_txt)
+        self.assertIn("考试（到 土匪）", yk_txt)
         self.assertIn("想换本步更高的未考职业？", yk_txt)
-        self.assertIn("改用 萨满巫师", yk_txt)
+        self.assertIn("改用 土匪", yk_txt)
         # 点选联动试改：第一步仅展开显式预览确认框，不静默改写；第二步点击确认后生效，再点撤销也需要显式确认
-        stage_btn = page.locator('button[data-early-exam-stage][data-early-exam-cls="萨满巫师"]').first
+        stage_btn = page.locator('button[data-early-exam-stage][data-early-exam-cls="土匪"]').first
         stage_btn.click()
         page.wait_for_timeout(20)
         self.assertIn("请确认以下 2 步联动修改", page.inner_text("#view"))
         self.assertEqual(page.locator("button[data-reset-char-steps]").count(), 0, "点击预览前不应静默修改步骤")
-        page.locator('button[data-early-exam-apply][data-early-exam-cls="萨满巫师"]').first.click()
+        page.locator('button[data-early-exam-apply][data-early-exam-cls="土匪"]').first.click()
         page.wait_for_timeout(20)
         self.assertGreater(page.locator("button[data-reset-char-steps]").count(), 0)
         page.locator("button[data-reset-char-steps]").first.click()
@@ -3465,7 +3476,7 @@ class TestBrowserE2E(unittest.TestCase):
             self.assertGreaterEqual(train_chk["rowCount"], 10, f"{vp_name} #sec-next-training 应列出至少 10 条未来技能训练需求: {train_chk['rowCount']}")
             self.assertEqual(train_chk["badBadges"], [], f"{vp_name} #sec-next-training 徽章不得竖排换行: {train_chk['badBadges']}")
             self.assertLessEqual(train_chk["docOverflow"], 1, f"{vp_name} #next 技能训练专区不应引起页面水平溢出: {train_chk['docOverflow']}")
-            for needle in ("未来技能训练总览", "主路线必练 0 项", "非100%非本命告知 3 项", "诺克", "重装术", "E → D", "巨型重甲兵", "要塞", "努蒂奴", "森林骑士", "米迦", "枪术", "C+ → B", "奇洛", "C → B", "最低练 1 段", "伊欧", "E → E+", "铁甲骑兵", "迪（第1部全0训"):
+            for needle in ("未来技能训练总览", "主路线必练 1 项", "杨界", "D → C", "非100%非本命告知 3 项", "诺克", "重装术", "E → D", "巨型重甲兵", "要塞", "努蒂奴", "森林骑士", "米迦", "枪术", "C+ → B", "奇洛", "C → B", "最低练 1 段", "伊欧", "E → E+", "铁甲骑兵", "迪（第1部全0训"):
                 self.assertIn(needle, train_chk["text"], f"{vp_name} #sec-next-training 缺少关键信息「{needle}」")
             self.assertIn("森林骑士", train_chk["nutRowsTxt"], f"{vp_name} P2 努蒂奴未来上级训练行应包含森林骑士")
             self.assertIn("巨型重甲兵", train_chk["nutRowsTxt"], f"{vp_name} P2 努蒂奴未来上级训练行应包含巨型重甲兵")
