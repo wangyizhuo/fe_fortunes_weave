@@ -569,9 +569,11 @@
 
     function renderStrengthBadge(obj) {
       if (!obj || !obj.strengthTier) return "";
+      const rdTxt = obj.redditTier ? `Reddit ${obj.redditTier}${obj.redditRank != null ? ` #${obj.redditRank}` : ""}` : "";
       const tip = [
         `综合强度 ${obj.strengthTier}`,
         obj.pserTier ? `憨色 ${obj.pserTier}` : "",
+        rdTxt,
         obj.role || "",
         obj.priorityNote || "",
       ].filter(Boolean).join(" · ");
@@ -1811,7 +1813,7 @@
         return `<tr class="${trCls}" data-next-row="${U.esc(r.name)}" data-next-group="${U.esc(groupKey)}" data-has-optional-switch="${hasOptSw ? "1" : "0"}" data-levels-to-action="${r.levelsToAction != null ? r.levelsToAction : ""}" data-cur-lv="${r.curLv != null ? r.curLv : ""}" data-tier="${U.esc(r.tier)}" data-strength="${U.esc(r.strengthTier)}">
           <td class="next-urg-cell" data-label="距下次行动">${fmtLevelsToAction(r)}</td>
           <td class="next-who next-who-main" data-label="角色">
-            <a href="#next" data-go="${sl}"><b>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${U.esc(shortNm)}</b></a>
+            <a href="#next" data-go="${sl}" data-char-hover="${U.esc(r.name)}"><b>${isLord ? '<span title="当前路线主角">★</span> ' : ""}${U.esc(shortNm)}</b></a>
             <span class="next-badges">${renderPTierBadge(r.tier, r.priorityNote)}${renderStrengthBadge(r)}</span>
             ${r.role ? `<span class="next-sub">${U.esc(r.role)} · ${LL.renderEntityLink(reg, "char", r.name, { label: "图鉴", bilingual: false })}</span>` : `<span class="next-sub">${LL.renderEntityLink(reg, "char", r.name, { label: "图鉴", bilingual: false })}</span>`}
           </td>

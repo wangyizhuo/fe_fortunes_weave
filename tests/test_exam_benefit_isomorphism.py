@@ -128,15 +128,15 @@ class TestExamBenefitIsomorphism(unittest.TestCase):
             self.assertGreaterEqual(eb["useScore"], exp_min_score)
             self.assertTrue(eb["strictLvs"], f"{pair} 必须列出严格更优生效等级 strictLvs")
 
-        # 努蒂奴 战车兵（Lv34 截点同分，但 Lv45 长线共用 8 级）必须附带 l45Use
-        nut_chariot = next(
-            (st["examBenefit"] for st in by_name["努蒂奴"]["steps"] if st.get("src") == "plan" and st.get("exam") and st.get("cls") == "战车兵"),
+        # 迪托利希 侍道（本命上级）必须附带 l45Use 且正确标为本命
+        di_samurai = next(
+            (st["examBenefit"] for st in by_name["迪托利希"]["steps"] if st.get("src") == "plan" and st.get("exam") and st.get("cls") == "侍道"),
             None,
         )
-        self.assertIsNotNone(nut_chariot)
-        self.assertTrue(nut_chariot["isNative"])
-        self.assertIsInstance(nut_chariot.get("l45Use"), dict)
-        self.assertGreaterEqual(nut_chariot["l45Use"]["usedLevels"], 8)
+        self.assertIsNotNone(di_samurai)
+        self.assertTrue(di_samurai["isNative"])
+        self.assertIsInstance(di_samurai.get("l45Use"), dict)
+        self.assertGreaterEqual(di_samurai["l45Use"]["usedLevels"], 6)
 
 
 if __name__ == "__main__":

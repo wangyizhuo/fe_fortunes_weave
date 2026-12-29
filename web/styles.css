@@ -888,6 +888,58 @@ article.ent-focused { border-color: var(--accent); box-shadow: 0 0 0 2px color-m
 .skh-rev b { color: var(--ink); }
 .skh-foot { margin-top: 6px; font-size: 11px; color: var(--accent-ink); text-align: right; font-weight: 600; }
 
+/* Reddit Tier List 多源梯队徽章（S+ ~ D，明暗双主题高对比度） */
+.rd-pill { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.35; border: 1px solid transparent; white-space: nowrap; vertical-align: middle; }
+.rd-sp { background: #f3e8ff; color: #6b21a8; border-color: #c084fc; }
+.rd-s { background: #e0e7ff; color: #3730a3; border-color: #818cf8; }
+.rd-ap { background: #dbeafe; color: #1d4ed8; border-color: #60a5fa; }
+.rd-a { background: #cffafe; color: #0e7490; border-color: #22d3ee; }
+.rd-bp { background: #dcfce7; color: #15803d; border-color: #4ade80; }
+.rd-b { background: #ecfccb; color: #3f6212; border-color: #a3e635; }
+.rd-cp { background: #fef9c3; color: #854d0e; border-color: #facc15; }
+.rd-c { background: #ffedd5; color: #9a3412; border-color: #fb923c; }
+.rd-d, .rd-f { background: #fee2e2; color: #991b1b; border-color: #f87171; }
+.rd-none { background: var(--tint); color: var(--muted); border-color: var(--line); font-weight: 500; }
+@media (prefers-color-scheme: dark) {
+  .rd-sp { background: #4c1d95; color: #f3e8ff; border-color: #a855f7; }
+  .rd-s { background: #312e81; color: #e0e7ff; border-color: #6366f1; }
+  .rd-ap { background: #1e3a8a; color: #dbeafe; border-color: #3b82f6; }
+  .rd-a { background: #164e63; color: #cffafe; border-color: #06b6d4; }
+  .rd-bp { background: #14532d; color: #dcfce7; border-color: #22c55e; }
+  .rd-b { background: #365314; color: #ecfccb; border-color: #84cc16; }
+  .rd-cp { background: #713f12; color: #fef9c3; border-color: #eab308; }
+  .rd-c { background: #7c2d12; color: #ffedd5; border-color: #f97316; }
+  .rd-d, .rd-f { background: #7f1d1d; color: #fee2e2; border-color: #ef4444; }
+}
+
+/* 全站角色 Hyperlink 全局 Hover 图鉴卡片（#charHoverCard） */
+.ch-hover-card { position: fixed; z-index: 10022; width: 380px; max-width: calc(100vw - 24px); max-height: min(76vh, 520px); overflow-y: auto; padding: 11px 13px; border-radius: 11px; border: 1.5px solid var(--accent); background: var(--panel); color: var(--ink); box-shadow: 0 12px 32px rgba(0, 0, 0, .22); font-size: 12.5px; line-height: 1.5; pointer-events: auto; }
+.chh-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 5px; }
+.chh-name { font-size: 14.5px; color: var(--ink); }
+.chh-tiers { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 6px; }
+.chh-sub { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.chh-sub b { color: var(--ink); }
+.chh-lbl { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent-ink); background: var(--tint); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; margin-right: 4px; white-space: nowrap; }
+.chh-ps { padding: 6px 8px; border-radius: 7px; background: var(--tint); border: 1px solid var(--line); margin-bottom: 6px; }
+.chh-ps-hd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 2px; }
+.chh-ps-txt { font-size: 12px; color: var(--ink); }
+.chh-growth { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 5px; font-size: 11.5px; }
+.chh-gstats { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.chh-gs { padding: 0 4px; border-radius: 4px; background: var(--tint); color: var(--muted); font-family: var(--mono); font-size: 11px; }
+.chh-gs b { color: var(--ink); margin-left: 2px; }
+.chh-gs.hi { background: color-mix(in srgb, var(--accent) 16%, var(--panel)); color: var(--accent-ink); font-weight: 600; }
+.chh-gs.hi b { color: var(--accent-ink); }
+.chh-rec-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 6px; font-size: 11.5px; }
+.chh-rc { padding: 0 5px; border-radius: 4px; font-size: 11px; border: 1px solid var(--line); }
+.chh-rc.ok { background: color-mix(in srgb, #16a34a 14%, var(--panel)); color: var(--ok); border-color: color-mix(in srgb, #16a34a 35%, var(--line)); }
+.chh-rc.no { background: var(--tint); color: var(--muted); opacity: .75; }
+.chh-rev { font-size: 12px; color: var(--muted); padding-top: 5px; margin-top: 5px; border-top: 1px dashed var(--line); }
+.chh-rev b, .chh-rd-note b { color: var(--ink); }
+.chh-rd-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.chh-foot { margin-top: 7px; padding-top: 5px; border-top: 1px dashed var(--line); text-align: right; font-size: 11.5px; font-weight: 600; }
+.chh-jump { color: var(--accent-ink); text-decoration: none; }
+.chh-jump:hover { text-decoration: underline; }
+
 /* 探索地图点位 Hover 悬浮详情卡片（与下方清单表数据一致） */
 .exp-hover-card { position: fixed; z-index: 10025; width: 370px; max-width: calc(100vw - 24px); max-height: min(68vh, 420px); overflow-y: auto; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--accent); background: var(--panel); color: var(--ink); box-shadow: 0 12px 30px rgba(0, 0, 0, .22); font-size: 12.5px; line-height: 1.5; pointer-events: auto; }
 .exph-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }

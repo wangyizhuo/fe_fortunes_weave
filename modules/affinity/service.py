@@ -29,6 +29,8 @@ def _enrich_tier(entry: dict[str, Any], tiers_data: dict[str, Any]) -> dict[str,
         "enName": t.get("enName", ""),
         "strengthTier": t["strengthTier"],
         "pserTier": t["pserTier"],
+        "redditTier": t["redditTier"],
+        "redditRank": t["redditRank"],
         "role": t["role"],
         "defaultPriority": t["defaultPriority"],
     }

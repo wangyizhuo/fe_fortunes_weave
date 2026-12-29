@@ -13,7 +13,7 @@
 | [杨界](characters/杨界.md) | P2 | Lv27 | 重装步兵 | 172 | 320 |
 | [伊欧](characters/伊欧.md) | P3 | Lv25 | 战车兵 | 202 | 320 |
 | [奇洛伊卡](characters/奇洛伊卡.md) | P1 | Lv21 | 弓箭手 | 195 | 281 |
-| [努蒂奴](characters/努蒂奴.md) | P2 | Lv20 | 重装步兵 | 198 | 335 |
+| [努蒂奴](characters/努蒂奴.md) | P2 | Lv20 | 重装步兵 | 194 | 320 |
 | [乌尔坦德](characters/乌尔坦德.md) | P3 | Lv22 | 牧师 | 200 | 354 |
 | [哥莱亚斯](characters/哥莱亚斯.md) | P1 | Lv24 | 重装步兵 | 187 | 302 |
 | [诺克裘拉](characters/诺克裘拉.md) | P2 | Lv22 | 牧师 | 246 | 368 |

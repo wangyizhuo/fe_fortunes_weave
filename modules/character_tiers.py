@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TIERS_PATH = ROOT / "config" / "character_tiers.json"
 
 STRENGTH_ORDER = {"SS": 0, "S": 1, "A": 2, "B": 3, "C": 4, "D": 5}
+REDDIT_ORDER = {"S+": 0, "S": 1, "A+": 2, "A": 3, "B+": 4, "B": 5, "C+": 6, "C": 7, "D": 8, "F": 9}
 PRIORITY_ORDER = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
 MEAL_CONFIG_PATH = ROOT / "meals" / "meal_config.json"
 
@@ -64,7 +65,15 @@ def load_char_en_map(path: str | Path = COMMUNITY_REF_PATH) -> dict[str, str]:
 def load_character_tiers(path: str | Path = TIERS_PATH) -> dict[str, Any]:
     p = Path(path)
     if not p.exists():
-        return {"source": "", "scale": [], "priorityLinkNote": "", "characters": {}, "charEnMap": load_char_en_map()}
+        return {
+            "source": "",
+            "scale": [],
+            "redditMeta": {},
+            "redditScale": [],
+            "priorityLinkNote": "",
+            "characters": {},
+            "charEnMap": load_char_en_map(),
+        }
     with open(p, encoding="utf-8") as f:
         data = json.load(f)
     data.setdefault("charEnMap", load_char_en_map())
@@ -79,6 +88,9 @@ def get_character_tier(name: str, tiers_data: dict[str, Any] | None = None) -> d
         "enName": en_map.get(name, ""),
         "strengthTier": entry.get("rating") or "",
         "pserTier": entry.get("pserTier") or "",
+        "redditTier": entry.get("redditTier") or "",
+        "redditRank": entry.get("redditRank"),
+        "redditNote": entry.get("redditNote") or "",
         "role": entry.get("role") or "",
         "defaultPriority": entry.get("defaultPriority") or "",
         "dietrichPriority": entry.get("dietrichPriority"),

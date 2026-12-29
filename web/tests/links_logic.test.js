@@ -102,10 +102,10 @@ test("bilingual registry resolves English names, renders bilingual spans, and om
   assert.equal(LL.getEntityEnName(reg, "char", "迪"), "Dietrich");
   assert.equal(LL.getEntityEnName(reg, "class", "剑客"), "Myrmidon");
 
-  // Inline references default to Chinese-only to save space (English stays in title tooltip)
+  // Inline references default to Chinese-only; char links omit native title so #charHoverCard does not overlap
   const chInline = LL.renderEntityLink(reg, "char", "迪托利希");
   assert.match(chInline, />迪托利希<\/a>$/);
-  assert.match(chInline, /title="查看角色图鉴：迪托利希 \(Dietrich\)"/);
+  assert.doesNotMatch(chInline, /\stitle=/, "角色链接默认不输出原生 title 以免与全局 #charHoverCard 冲突");
 
   // Encyclopedias and card headers explicitly opt in with bilingual: true
   const chCard = LL.renderEntityLink(reg, "char", "迪托利希", { bilingual: true });

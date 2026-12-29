@@ -1747,6 +1747,8 @@
         tier: c.tier || "P1",
         strengthTier: c.strengthTier || "",
         pserTier: c.pserTier || "",
+        redditTier: c.redditTier || "",
+        redditRank: c.redditRank ?? null,
         role: c.role || "",
         priorityNote: c.priorityNote || "",
         curLv,

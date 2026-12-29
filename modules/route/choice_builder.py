@@ -610,6 +610,8 @@ def _build_char_proposal(
         "tier": tier,
         "strengthTier": ct["strengthTier"],
         "pserTier": ct["pserTier"],
+        "redditTier": ct["redditTier"],
+        "redditRank": ct["redditRank"],
         "role": ct["role"],
         "defaultPriority": ct["defaultPriority"],
         "priorityNote": ct["priorityNote"],

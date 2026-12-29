@@ -57,16 +57,16 @@ class TestObjectiveClassification(unittest.TestCase):
 
 class TestPurifiedGoalFirstPlanner(unittest.TestCase):
     def test_nutinu_lv16_armor_knight_needs_no_more_mid_exams(self):
-        # shot_1228 努蒂奴归为新 P2（成长与路线缺口转型：骑兵线兼重甲/白魔法），required=["牧师","战车兵"] 双考取代早期两次跳过（0 跳过、1000G、7 训）
+        # 方案 B：努蒂奴维持 P2 且严格执行不专门练技能规则（取消 7 段特批训练），S2/S5 两颗 6 分烂种子 0 训跳过（2 跳过、600G、0 训）
         p, tier = prepare_goal_first_planner("努蒂奴")
         self.assertEqual(tier, "P2")
         self.assertEqual(p.level, 20)
         self.assertIn("重装步兵", p.owned)
         res = plan_two_stage(p, tier)
-        self.assertEqual(res.best.exam_at, {1: "牧师", 4: "战车兵"})
-        self.assertEqual(res.best.breakdown.skips, 0)
-        self.assertEqual(res.best.breakdown.gold, 1000)
-        self.assertEqual(res.best.breakdown.train_ranks, 7)
+        self.assertEqual(res.best.exam_at, {})
+        self.assertEqual(res.best.breakdown.skips, 2)
+        self.assertEqual(res.best.breakdown.gold, 600)
+        self.assertEqual(res.best.breakdown.train_ranks, 0)
 
     def test_urtand_lv19_wins_with_sl_warning_and_safe_fallback(self):
         # 2026-12-28 shot_1228 乌尔坦德已实机升至 Lv22 牧师（owned 含牧师，现为 P3），在 Lv34 上级停靠窗口内无需再考新职业
@@ -179,7 +179,7 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(by_name["杨界"]["options"][0]["title"], "不考新职业")
         self.assertEqual(by_name["杨界"]["options"][0]["net"], 172.0)
         self.assertIn(by_name["努蒂奴"]["status"], ("identical", "confirmed_default"))
-        self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "Lv21 考牧师 + Lv23 考战车兵")
+        self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "跳过 2 次")
         self.assertEqual(by_name["法毕欧"]["status"], "pending")
         self.assertIn("考斗士", by_name["法毕欧"]["options"][0]["title"])
         self.assertEqual(by_name["哥莱亚斯"]["status"], "pending")

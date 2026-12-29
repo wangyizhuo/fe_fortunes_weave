@@ -66,6 +66,9 @@ CREATE TABLE characters (
     start_class TEXT,
     strength_tier TEXT,
     pser_tier TEXT,
+    reddit_tier TEXT,
+    reddit_rank INTEGER,
+    reddit_note TEXT,
     role TEXT,
     default_priority TEXT,
     dietrich_priority TEXT,
@@ -555,7 +558,7 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
         g = ch.get("growth") or {}
         ps = ch.get("personalSkill") or {}
         cur.execute(
-            """INSERT INTO characters VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            """INSERT INTO characters VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 name,
                 ch.get("enName") or "",
@@ -564,6 +567,9 @@ def build_sqlite_db(db_path: Path = DEFAULT_DB_PATH) -> dict[str, int]:
                 ch.get("startClass") or "",
                 ch.get("strengthTier") or "",
                 ch.get("pserTier") or "",
+                ch.get("redditTier") or "",
+                ch.get("redditRank"),
+                ch.get("redditNote") or "",
                 ch.get("role") or "",
                 ch.get("defaultPriority") or "",
                 ch.get("dietrichPriority") or "",

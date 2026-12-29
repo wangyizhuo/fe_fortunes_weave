@@ -77,6 +77,8 @@
       const sk = lookupSkill(rawName);
       if (!sk) return;
       if (timer) { clearTimeout(timer); timer = null; }
+      const chEl = document.getElementById("charHoverCard");
+      if (chEl && !chEl.hidden) chEl.hidden = true;
       anchor = anchorEl;
       hoverEl.innerHTML = renderHtml(sk);
       hoverEl.hidden = false;

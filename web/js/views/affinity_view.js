@@ -28,7 +28,7 @@
     const lv2 = AL.listSupportTwoTargets(active);
 
     const ctierBadge = x => x.strengthTier
-      ? ` <span class="ctier ctier-${U.esc(x.strengthTier)}" title="综合强度 ${U.esc(x.strengthTier)}（憨色 ${U.esc(x.pserTier || "")}）${x.role ? " · " + U.esc(x.role) : ""}">${U.esc(x.strengthTier)}</span>`
+      ? ` <span class="ctier ctier-${U.esc(x.strengthTier)}" title="综合强度 ${U.esc(x.strengthTier)}（憨色 ${U.esc(x.pserTier || "")}${x.redditTier ? ` · Reddit ${U.esc(x.redditTier)}${x.redditRank != null ? ` #${x.redditRank}` : ""}` : ""}）${x.role ? " · " + U.esc(x.role) : ""}">${U.esc(x.strengthTier)}</span>`
       : "";
 
     const PM = root.FE.ui && root.FE.ui.planMode;

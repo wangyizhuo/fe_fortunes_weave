@@ -336,6 +336,8 @@ def build_growth_audit_data() -> dict[str, Any]:
             "tier": tier_key,
             "strengthTier": ct.get("strengthTier", ""),
             "pserTier": ct.get("pserTier", ""),
+            "redditTier": ct.get("redditTier", ""),
+            "redditRank": ct.get("redditRank"),
             "tierSummary": ct.get("tierSummary", ""),
             "weights": list(R.W[name]),
             "targetLevel": tgt_lv,

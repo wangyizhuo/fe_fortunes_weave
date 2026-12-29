@@ -3,6 +3,7 @@
   const U = root.FE.utils;
   const SL = root.FE.skillsLogic;
   const LL = root.FE.linksLogic;
+  const CHL = root.FE.charHoverLogic;
 
   const TIER_ORDER = SL.STRENGTH_TIERS || ["SS", "S", "A", "B", "C", "D"];
   const RANK_COLS = SL.RANK_BUCKETS || ["D", "C", "B", "A", "S", "S+"];
@@ -421,12 +422,25 @@
 
       const cmtBtn = PM ? PM.renderCommentBtn(state, `char-card:${ch.name}`, `角色图鉴 · ${ch.name}`) : "";
 
+      const redditPillOf = (ch, full) => {
+        if (!ch || !ch.redditTier) {
+          return full ? `<span class="rd-pill rd-none" data-ch-reddit-tier="">Reddit 未上榜</span>` : "";
+        }
+        const cls = CHL ? CHL.redditTierClass(ch.redditTier) : "rd-b";
+        const txt = CHL
+          ? CHL.formatRedditTierLabel(ch.redditTier, ch.redditRank)
+          : `Reddit ${ch.redditTier}${ch.redditRank != null ? ` #${ch.redditRank}` : ""}`;
+        const tip = ch.redditNote ? ` title="${U.esc(ch.redditNote)}"` : "";
+        return `<span class="rd-pill ${U.esc(cls)}" data-ch-reddit-tier="${U.esc(ch.redditTier)}"${tip}>${U.esc(txt)}</span>`;
+      };
+
       return `<article class="card sk-ch-card${ch.recruited ? " is-rec" : ""} ent-focused" id="ch-card-${U.esc(ch.name)}" data-ch-card="${U.esc(ch.name)}" data-cmt-target="char-card:${U.esc(ch.name)}" data-cmt-label="角色图鉴 · ${U.esc(ch.name)}" data-ent-focused="true">
         <div class="ch"><div class="ct">
-          ${ch.strengthTier ? `<span class="ctier ctier-${U.esc(ch.strengthTier)}" title="综合强度 ${U.esc(ch.strengthTier)}（憨色 ${U.esc(ch.pserTier || "")}）">${U.esc(ch.strengthTier)}</span>` : ""}
+          ${ch.strengthTier ? `<span class="ctier ctier-${U.esc(ch.strengthTier)}" title="综合强度 ${U.esc(ch.strengthTier)}（憨色 ${U.esc(ch.pserTier || "")}${ch.redditTier ? ` · Reddit ${U.esc(ch.redditTier)}` : ""}）">${U.esc(ch.strengthTier)}</span>` : ""}
           <h3>${U.esc(ch.name)}</h3>
           ${ch.enName ? `<span class="sk-en">${U.esc(ch.enName)}</span>` : ""}
-          ${ch.pserTier ? `<span class="cat-pill" title="Pser_hanser Ver1.0 原梯度">${U.esc(ch.pserTier)}</span>` : ""}
+          ${ch.pserTier ? `<span class="cat-pill" title="Pser_hanser Ver1.0 原梯度">憨色 ${U.esc(ch.pserTier)}</span>` : ""}
+          ${redditPillOf(ch, true)}
           ${ch.role ? `<span class="cat-pill">${U.esc(ch.role)}</span>` : ""}
           ${prioTag}
           ${ch.recruited ? `<span class="rec r1">迪线已招</span>` : (ch.dietrichRoute ? `<span class="rec r2">迪线可招</span>` : "")}
@@ -439,6 +453,7 @@
         </div></div>
         <div class="sec">
           ${ch.tierSummary ? `<p class="sk-review" style="margin:0 0 6px"><b>综合评价：</b>${U.esc(ch.tierSummary)}</p>` : ""}
+          ${ch.redditNote ? `<p class="hint" style="margin:0 0 6px" data-ch-reddit-note="1">🌐 <b>Reddit Tier List 参考：</b>${U.esc(ch.redditNote)}</p>` : ""}
           ${ch.priorityNote ? `<p class="hint" style="margin:0 0 6px">📌 迪线优先级：${U.esc(ch.priorityNote)}</p>` : ""}
           ${ch.note ? `<p class="hint" style="margin:0 0 8px">技能要点：${U.esc(ch.note)}</p>` : ""}
           ${growthBoxHtml}
@@ -484,6 +499,9 @@
         const statusBadge = ch.recruited
           ? `<span class="rec r1">已招${rt && rt.level ? " Lv" + rt.level : ""}</span>`
           : (ch.dietrichRoute ? `<span class="rec r2">迪线可招</span>` : `<span class="hint">其他线</span>`);
+        const rdBadge = ch.redditTier
+          ? `<span class="rd-pill ${U.esc(CHL ? CHL.redditTierClass(ch.redditTier) : "rd-b")}" data-ch-reddit-tier="${U.esc(ch.redditTier)}"${ch.redditNote ? ` title="${U.esc(ch.redditNote)}"` : ""}>${U.esc(CHL ? CHL.formatRedditTierLabel(ch.redditTier, ch.redditRank) : `Reddit ${ch.redditTier}`)}</span>`
+          : "";
         const psChip = ch.personalSkill && ch.personalSkill.name
           ? LL.renderEntityLink(reg, "skill", ch.personalSkill.name, { className: "ch-sk-chip tier-A" })
           : `<span class="hint">—</span>`;
@@ -504,7 +522,7 @@
           <td class="ch-l-name">
             <a href="${U.esc(detailHref)}" class="ch-detail-link" data-ent-kind="char" data-ent-name="${U.esc(ch.name)}"><b>${U.esc(ch.name)}</b>${ch.enName ? ` <span class="ent-en">${U.esc(ch.enName)}</span>` : ""}</a>
             ${ch.pserTier ? `<small class="hint">${U.esc(ch.pserTier)}</small>` : ""}
-            <div class="ch-l-sub">${prioBadge} ${statusBadge}</div>
+            <div class="ch-l-sub">${prioBadge} ${rdBadge} ${statusBadge}</div>
             <div class="hint ch-l-role-mini"><b>${U.esc(ch.role || "—")}</b> · ${ch.startClass ? LL.renderEntityLink(reg, "class", ch.startClass) : "—"}</div>
           </td>
           <td class="ch-l-growth">${renderGrowthInline(ch)}</td>
@@ -533,16 +551,20 @@
       </section>`;
     }).join("");
 
+    const redditLegendHtml = (skillsData.redditTierScale || []).length
+      ? `<div class="sk-legend" style="margin:4px 0" data-ch-reddit-legend="1"><span class="hint"><b>🌐 ${U.esc((skillsData.redditTierMeta && skillsData.redditTierMeta.sourceLabel) || "Reddit Tier List")}：</b></span>${(skillsData.redditTierScale || []).map(x => `<span class="rd-pill ${U.esc(CHL ? CHL.redditTierClass(x.tier) : "rd-b")}" title="${U.esc(x.desc || "")}">${U.esc(x.tier)} (${x.count})</span>`).join(" ")}</div>`
+      : "";
+
     return `
-      <p class="lede">按主角线与强度（SS~D）筛选全角色个人成长率、各线招募条件与核心特技，点角色进入完整详情。</p>
+      <p class="lede">按主角线与强度（SS~D，并附憨色 + Reddit 双社区 Tier List）筛选全角色个人成长率、各线招募条件与核心特技，悬停任意角色名可预览悬浮卡片、点角色进入完整详情。</p>
       <div class="toolbar">
         <div class="pills">${grpBtns}</div>
-        <input type="search" id="charSearch" data-ch-q value="${U.esc(query)}" placeholder="搜角色名、拼音/首字母（如 dtlx / 铁枪）、定位、技能、入队装备或招募任务…">
+        <input type="search" id="charSearch" data-ch-q value="${U.esc(query)}" placeholder="搜角色名、拼音/首字母（如 dtlx / 铁枪）、Reddit 梯队、定位、技能、入队装备或招募任务…">
         ${query.trim() || ctier !== "全部" ? `<a class="btn ghost" href="#chars" data-ch-clear>清空筛选</a>` : ""}
         <span class="meta">展示 <b>${chars.length}</b> 位角色</span>
       </div>
       <div class="sk-filter-row"><span class="sk-flbl">角色强度</span><div class="pills">${tierBtns}</div></div>
-      ${scaleLegend ? `<div class="sk-callout"><div class="sk-legend" style="margin-bottom:4px">${scaleLegend}</div>${U.esc(skillsData.priorityLinkNote || "")}${skillsData.characterTierSource ? `<br>${U.esc(skillsData.characterTierSource)}` : ""}</div>` : ""}
+      ${scaleLegend ? `<div class="sk-callout"><div class="sk-legend" style="margin-bottom:4px">${scaleLegend}</div>${redditLegendHtml}${U.esc(skillsData.priorityLinkNote || "")}${skillsData.characterTierSource ? `<br>${U.esc(skillsData.characterTierSource)}` : ""}</div>` : ""}
       <div class="grid one" style="margin-top:10px">${tierSections || `<section class="alerts"><p class="txt">当前分组与强度下没有匹配的角色。</p></section>`}</div>
     `;
   }

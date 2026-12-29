@@ -196,6 +196,7 @@
           ch.startClass,
           ch.strengthTier,
           ch.pserTier,
+          ch.redditTier ? `Reddit ${ch.redditTier}` : "",
           ch.role,
           ch.personalSkill ? `${ch.personalSkill.name} ${ch.personalSkill.text}` : "",
           ...(ch.lvSkills || []).map(x => x.name),

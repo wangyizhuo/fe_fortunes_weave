@@ -36,7 +36,7 @@
   function renderCharLink(name) {
     const raw = String(name || "").trim();
     if (!raw) return "";
-    return `<a href="${U.esc(charHref(raw))}" class="ent-link ent-char" title="查看角色图鉴：${U.esc(raw)}">${U.esc(raw)}</a>`;
+    return `<a href="${U.esc(charHref(raw))}" class="ent-link ent-char" data-ent-kind="char" data-ent-name="${U.esc(raw)}">${U.esc(raw)}</a>`;
   }
 
   function renderPlaceWithMap(placeCn, placeUrls, label) {

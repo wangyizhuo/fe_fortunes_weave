@@ -259,9 +259,9 @@
     const tierClasses = o.tierBadge && clsTierCode ? `cls-tier-badge cls-t-${clsTierCode}` : "";
     const cls = ["ent-link", `ent-${kind}`, tierClasses, o.className || ""].filter(Boolean).join(" ");
     const enName = getEntityEnName(registry, kind, canon);
-    // 技能链接由全站自定义 Hover 卡片承接，默认不输出原生 title 以避免双 tooltip 互相遮挡
+    // 技能与角色链接均由全站自定义 Hover 卡片（#skillHoverCard / #charHoverCard）承接，默认不输出原生 title 以避免双 tooltip 互相遮挡
     const tierHint = clsTier ? `（${clsTier}）` : "";
-    const defaultTitle = kind === "skill"
+    const defaultTitle = (kind === "skill" || kind === "char")
       ? ""
       : `查看${ENTITY_LABELS[kind] || "图鉴"}：${canon}${tierHint}${enName ? ` (${enName})` : ""}`;
     const title = o.title !== undefined ? o.title : defaultTitle;

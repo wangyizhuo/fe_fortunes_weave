@@ -800,6 +800,19 @@
       getCurrentView: () => store.state.view,
     });
 
+    // 绑定全站角色 Hyperlink 全局 Hover 图鉴卡片（独有特技 / 综合+憨色+Reddit多源TierList / 成长 / 招募）
+    if (root.FE.ui.charHover && typeof root.FE.ui.charHover.initCharHover === "function") {
+      root.FE.ui.charHover.initCharHover({
+        getCharacters: () => (DATA.skills && DATA.skills.characters) || [],
+        getSkills: () => (DATA.skills && DATA.skills.skills) || [],
+        getRouteChars: () => (DATA.route && DATA.route.chars) || [],
+        getRegistry: () => ENTITY_REGISTRY,
+        getCurrentView: () => store.state.view,
+        getCurrentFocus: () => store.state.charFocus || "",
+        ensureSkills: () => ensureModules(["skills"]),
+      });
+    }
+
     function jumpToPlace(info) {
       if (!info || !DATA.explore) return;
       const x = Number(info.x);

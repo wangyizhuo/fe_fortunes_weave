@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "综合参考 B 站 UP 主 @Pser_hanser（憨色）《火焰纹章：万缕千丝全角色分析与推荐指南 Ver1.0》与仓库《角色强弱评价框架》（含成长率、法表、个人特技、入场时机与多线融合价值）。",
+  "source": "双源交叉参考：① B 站 UP 主 @Pser_hanser（憨色）《火焰纹章：万缕千丝全角色分析与推荐指南 Ver1.0》与仓库《角色强弱评价框架》；② Reddit 社区（r/fireemblem）《Fire Emblem: Fortune's Weave - All Characters Tier List》（2026-12-28，S+~D 共 56 名角色完整排位）。",
   "scale": [
     {
       "tier": "SS",
@@ -39,7 +39,7 @@
       "desc": "入队极晚或机制缺陷，基本不投入养成资源"
     }
   ],
-  "priorityLinkNote": "路线优先级（P0/P1/P2/P3）由路线定位与长线乱数预期共同决定：P0 为路线绝对主力核心（≤12 分可跳过/考试）；P1 为本身特技机制与长线属性双优的强核（≤10 分可跳过/考试：法毕欧/哥莱亚斯/奇洛伊卡）；P2 为主要因本线成长或路线缺口提升/转型的成员（≤8 分跳过线：诺克裘拉/努蒂奴/杨界）；P3 为原 P2 统一调档成员（≤6 分跳过线 + 权5放宽告知 + 高级仅限本命：乌尔坦德/伊欧）。",
+  "priorityLinkNote": "路线优先级（P0/P1/P2/P3）综合参考双社区评级（憨色 Pser_hanser + Reddit Tier List）、本线定位与长线乱数预期共同决定：P0 为路线绝对主力核心（≤12 分可跳过/考试：迪托利希[S+]、艾丝梅拉尔达[A+]、米迦艾拉[B/本线长线+15.8]）；P1 为特技机制与长线属性双优强核（≤10 分可跳过/考试：法毕欧[T0.5/B]、哥莱亚斯[T1.5/B]、奇洛伊卡[A]）；P2 为主要因本线成长或路线缺口提升/转型成员（≤8 分跳过线：诺克裘拉[B+]、努蒂奴[C/严格0训]、杨界[B]）；P3 为原 P2 统一调档成员（≤6 分跳过线 + 权5放宽告知 + 高级仅限本命：乌尔坦德[C]、伊欧[C+]）。",
   "characters": {
     "救世主": {
       "rating": "SS",
@@ -48,7 +48,10 @@
       "defaultPriority": "P0",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "390均衡成长，全游戏唯一12项全能且全战斗出场，自带破冥府加护，任意顶级职业皆可兜底清图。"
+      "summary": "390均衡成长，全游戏唯一12项全能且全战斗出场，自带破冥府加护，任意顶级职业皆可兜底清图。",
+      "redditTier": "S+",
+      "redditRank": 1,
+      "redditNote": "全游第1（双榜顶峰）：12项全能+全战出场+2格破冥府加护，任意终盘职皆可兜底清图。"
     },
     "凯伊": {
       "rating": "S",
@@ -57,7 +60,10 @@
       "defaultPriority": "P0",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "个人特技移动力+1，370均衡成长，白魔习得【传送】，圣焰破盾兼顾范围输出，走地机动超越飞行。"
+      "summary": "个人特技移动力+1，370均衡成长，白魔习得【传送】，圣焰破盾兼顾范围输出，走地机动超越飞行。",
+      "redditTier": "S",
+      "redditRank": 4,
+      "redditNote": "双榜S/T0：移动+1+白魔【传送】+370均衡成长，走地机动与战略功能顶级。"
     },
     "迪托利希": {
       "rating": "S",
@@ -66,7 +72,10 @@
       "defaultPriority": "P0",
       "dietrichPriority": "P0",
       "priorityNote": "强度 S（主角必出击），路线定位与 415% 全游第一成长双核心，定为 P0（≤12 分可跳过/考试）",
-      "summary": "415总成长全游第一（60技/50速/50HP），搭配杀意与必杀体系从头杀穿到尾；迪线绝对核心 P0。"
+      "summary": "415总成长全游第一（60技/50速/50HP），搭配杀意与必杀体系从头杀穿到尾；迪线绝对核心 P0。",
+      "redditTier": "S+",
+      "redditRank": 2,
+      "redditNote": "全游第2（双榜S+/T0）：415%总成长全游第一+杀意必杀核，迪线无可动摇P0主力。"
     },
     "赛奥朵拉": {
       "rating": "SS",
@@ -75,7 +84,10 @@
       "defaultPriority": "P0",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "380成长且70HP/50力/40双防，7格超远圣焰输出，重装/巨象或飞行路线皆可无双。"
+      "summary": "380成长且70HP/50力/40双防，7格超远圣焰输出，重装/巨象或飞行路线皆可无双。",
+      "redditTier": "S",
+      "redditRank": 5,
+      "redditNote": "双榜S/SS：70HP/50力/40双防+30%减半被动+7格圣焰，高难承伤与清场双强。"
     },
     "蕾达": {
       "rating": "SS",
@@ -84,7 +96,10 @@
       "defaultPriority": "P0",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "370成长且速技顶尖（65速/50技），圣焰战技集范围再动、加攻防、混乱、召唤与破冥魔于一体，战略上限最高。"
+      "summary": "370成长且速技顶尖（65速/50技），圣焰战技集范围再动、加攻防、混乱、召唤与破冥魔于一体，战略上限最高。",
+      "redditTier": "S+",
+      "redditRank": 3,
+      "redditNote": "全游第3（双榜顶峰）：65速50技+圣焰范围再动/增减益/召唤，全游行动经济天花板。"
     },
     "媞雅拉": {
       "rating": "B",
@@ -93,7 +108,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "军师之才可扩战技射程实现两格跳舞，但防速成长太差，硬走舞娘性价比偏低。"
+      "summary": "军师之才可扩战技射程实现两格跳舞，但防速成长太差，硬走舞娘性价比偏低。",
+      "redditTier": "A",
+      "redditRank": 19,
+      "redditNote": "跨社区最大黑马(A #19 vs T2)：欧美社区极高度评价「军师之才」友军战技射程+1（2格舞娘/功能辅），大幅高于憨色。"
     },
     "皮特鲁": {
       "rating": "A",
@@ -102,7 +120,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "全游戏唯一弓射程+1且60技巧成长第一，P2/P3弓手绝对MVP，适合猎兵→战车/狙击养成。"
+      "summary": "全游戏唯一弓射程+1且60技巧成长第一，P2/P3弓手绝对MVP，适合猎兵→战车/狙击养成。",
+      "redditTier": "B+",
+      "redditRank": 27,
+      "redditNote": "Reddit低于憨色(B+ vs T1)：60技+弓战技射程+1功能出色，但35力偏低拉低Reddit评级。"
     },
     "乌尔坦德": {
       "rating": "B",
@@ -111,7 +132,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": "P3",
       "priorityNote": "原 P2 统一调档为 P3（≤6 分跳过线 + 权5放宽告知 + 高级仅限本命）；强度 B（T2），本线虽总点超预期但速-5.5 追击断裂，已调权（速3→1、魔防4→5、技3→4）转高魔单发炮台+抗魔贴身奶",
-      "summary": "385高综合成长且三线早来、迷宫被动实用；本线乱数速亏魔爆，已弃追击定位为高魔单发副法（火山爆焰/辉光）+ 抗魔贴身奶（凯伊线可补速融合）。"
+      "summary": "385高综合成长且三线早来、迷宫被动实用；本线乱数速亏魔爆，已弃追击定位为高魔单发副法（火山爆焰/辉光）+ 抗魔贴身奶（凯伊线可补速融合）。",
+      "redditTier": "C",
+      "redditRank": 45,
+      "redditNote": "双榜偏低(C #45 vs T2)：385%总成长高但急救回复量小且35速偏慢，迪线定P3精准匹配。"
     },
     "法毕欧": {
       "rating": "S",
@@ -120,7 +144,10 @@
       "defaultPriority": "P0",
       "dietrichPriority": "P1",
       "priorityNote": "强度 S（T0.5 顶级黑魔：唤暗3格光环+月神Λ/死神）与长线综合 +10.0，依特技与路线核心地位定为 P1（≤10 分可跳过/考试，严防未来魔-6.0 哑火，魔权 5 并预留蕾达线补魔融合）",
-      "summary": "初始10魔/50魔成长，等级精通3格光环+全队必杀+5；法表含3格史莱姆、死神、唯一无视魔防【月神Λ】与暗黑冲击；本线魔权已提至5死保魔力。"
+      "summary": "初始10魔/50魔成长，等级精通3格光环+全队必杀+5；法表含3格史莱姆、死神、唯一无视魔防【月神Λ】与暗黑冲击；本线魔权已提至5死保魔力。",
+      "redditTier": "B",
+      "redditRank": 30,
+      "redditNote": "跨社区大分歧(B #30 vs T0.5)：憨色极推3格减必杀回避光环+顶级黑魔法表，Reddit因35速脆皮拉低至B；本线长线+10定P1恰作折中。"
     },
     "艾丝梅拉尔达": {
       "rating": "S",
@@ -129,7 +156,10 @@
       "defaultPriority": "P0",
       "dietrichPriority": "P0",
       "priorityNote": "强度 S（T0.5 专属遗产前排）+ 长线全面拉爆（+8.0 · 力+3/速+4/防+2/魔防+2），迪线物攻核心 P0（≤12 分可跳过/考试）",
-      "summary": "55HP/55力/45防顶尖物攻前排，擅长枪斧带投掷技能与中期专属遗产，多线合成上限极高。"
+      "summary": "55HP/55力/45防顶尖物攻前排，擅长枪斧带投掷技能与中期专属遗产，多线合成上限极高。",
+      "redditTier": "A+",
+      "redditRank": 9,
+      "redditNote": "双榜顶配(A+ #9 vs T0.5)：怪力减重80%+55HP/55力/45防，飞鸵/重装均强势，迪线P0稳固。"
     },
     "米迦艾拉": {
       "rating": "A",
@@ -138,7 +168,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": "P0",
       "priorityNote": "强度 A（T1）+ 铁血追击机制，因开局入队承担迪线物理开荒主力且防+4/魔防+5/力+2 稳健，上调为 P0（≤12 分可跳过/考试）",
-      "summary": "开局入队、力防HP成长均前四，兼备重装移动术与步行再移动，P3要塞或飞龙都能独自牵制援军。"
+      "summary": "开局入队、力防HP成长均前四，兼备重装移动术与步行再移动，P3要塞或飞龙都能独自牵制援军。",
+      "redditTier": "B",
+      "redditRank": 31,
+      "redditNote": "Reddit偏保守(B #31 vs T1)：先攻邻格命中+10、335%成长前期偏平庸；你迪线早入队且长线+15.8爆涨故定P0。"
     },
     "波拿帕尔特": {
       "rating": "B",
@@ -147,7 +180,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "350成长标准黑魔模板，被动概率给相邻队友加属性，但法表与魔力不够突出。"
+      "summary": "350成长标准黑魔模板，被动概率给相邻队友加属性，但法表与魔力不够突出。",
+      "redditTier": "C+",
+      "redditRank": 40,
+      "redditNote": "双榜一致偏低(C+ vs T2)：相邻友军技巧+3辅助范围窄，综合战力平庸。"
     },
     "托比亚斯": {
       "rating": "A",
@@ -156,7 +192,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "60力第一/55HP/45防第三，完美契合重甲→要塞→巨象兵正统物坦大核。"
+      "summary": "60力第一/55HP/45防第三，完美契合重甲→要塞→巨象兵正统物坦大核。",
+      "redditTier": "A",
+      "redditRank": 18,
+      "redditNote": "Reddit高于憨色(A vs T1.5)：60力55HP+战技攻击+3，爆发战技斩杀线突出。"
     },
     "莉利安": {
       "rating": "A",
@@ -165,7 +204,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "55技/50幸，对无法反击敌人加命中，等级被动补攻，精通指挥可赋能队友，P3好用。"
+      "summary": "55技/50幸，对无法反击敌人加命中，等级被动补攻，精通指挥可赋能队友，P3好用。",
+      "redditTier": "C+",
+      "redditRank": 39,
+      "redditNote": "Reddit大幅低于憨色(C+ vs T1.5)：55技但35力/30魔/40速输出偏弱，安全策略仅限敌无法反击时生效。"
     },
     "莱桑达": {
       "rating": "B",
@@ -174,7 +216,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "女王线初始角色，320成长偏力速防，小回避T定位但技能普通，不值得双线重投。"
+      "summary": "女王线初始角色，320成长偏力速防，小回避T定位但技能普通，不值得双线重投。",
+      "redditTier": "B",
+      "redditRank": 29,
+      "redditNote": "Reddit明显高于憨色(B #29 vs T2，高于法毕欧/米迦)：50速+先攻回避+15，迪线已招可作灵活替补。"
     },
     "巴卡尼亚": {
       "rating": "A",
@@ -183,7 +228,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "50HP/50力/45防，个人特技稳定减伤，稳健前排重装选择。"
+      "summary": "50HP/50力/45防，个人特技稳定减伤，稳健前排重装选择。",
+      "redditTier": "A",
+      "redditRank": 17,
+      "redditNote": "Reddit高于憨色(A vs T1.5)：50HP/50力/45防+常驻10%减伤，高难稳健物理盾。"
     },
     "西洛可": {
       "rating": "S",
@@ -192,7 +240,10 @@
       "defaultPriority": "P0",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "380惊人成长无短板，步兵同时拥有闪身、步行移动术与步行再移动，单线培养即独一档。"
+      "summary": "380惊人成长无短板，步兵同时拥有闪身、步行移动术与步行再移动，单线培养即独一档。",
+      "redditTier": "S",
+      "redditRank": 7,
+      "redditNote": "Reddit略高于憨色(S vs T0.5)：380%均衡成长+战后自回5HP，高持久前排主力。"
     },
     "奥琳琵娅": {
       "rating": "S",
@@ -201,7 +252,10 @@
       "defaultPriority": "P0",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "50魔成长一线法师，个人特技装备魔法+10必杀，搭死神轻松堆到70%+必杀，黑白双修。"
+      "summary": "50魔成长一线法师，个人特技装备魔法+10必杀，搭死神轻松堆到70%+必杀，黑白双修。",
+      "redditTier": "A+",
+      "redditRank": 15,
+      "redditNote": "双榜顶配(A+ #15 vs T0.5)：50魔+魔法必杀+10，迪线已入队，高爆法核潜力达P1级。"
     },
     "穆": {
       "rating": "A",
@@ -210,7 +264,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "自带良成长全属性加成，剑斧拳白魔均衡，多线因果融合收益最高的万能大西瓜。"
+      "summary": "自带良成长全属性加成，剑斧拳白魔均衡，多线因果融合收益最高的万能大西瓜。",
+      "redditTier": "A+",
+      "redditRank": 10,
+      "redditNote": "Reddit极高评价(A+ #10 vs T1)：成长的预兆+50HP/50力/50速/50技(365%)，已入队但尚未进主阵容，潜力达P0/P1级。"
     },
     "贝特兰": {
       "rating": "A",
@@ -219,7 +276,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "55力/50技/45防，圣言提供高额命中双防回避，自带破冥府加护战技，唯一缺点是个人被动看概率。"
+      "summary": "55力/50技/45防，圣言提供高额命中双防回避，自带破冥府加护战技，唯一缺点是个人被动看概率。",
+      "redditTier": "B+",
+      "redditRank": 26,
+      "redditNote": "Reddit略低于憨色(B+ vs T1)：55力50技+5%无视攻速追击，概率触发偏不稳定。"
     },
     "谭利穆恩": {
       "rating": "S",
@@ -228,7 +288,10 @@
       "defaultPriority": "P0",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "400高成长与60幸运第一，10格超远圣焰可减半敌人命中攻速幸运或互换双攻双防，Boss战神效。"
+      "summary": "400高成长与60幸运第一，10格超远圣焰可减半敌人命中攻速幸运或互换双攻双防，Boss战神效。",
+      "redditTier": "S",
+      "redditRank": 6,
+      "redditNote": "双榜S/T0：400%极高总成长+双修全面面板，无明显短板的万金油战神。"
     },
     "欧露赫露": {
       "rating": "A",
@@ -237,7 +300,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "力60/防60/魔防60全游第一坦度，45魔成长，奶队友同时回自己血，打不动的铁壁圣职。"
+      "summary": "力60/防60/魔防60全游第一坦度，45魔成长，奶队友同时回自己血，打不动的铁壁圣职。",
+      "redditTier": "A+",
+      "redditRank": 14,
+      "redditNote": "Reddit高看(A+ #14 vs T1)：60力/60防/60魔防+坚如磐石防+5，无视腿短的顶级双防钢铁要塞。"
     },
     "爱娜特莉亚": {
       "rating": "S",
@@ -246,7 +312,10 @@
       "defaultPriority": "P0",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "385无短板成长，白魔【传送】【沉默】，黑魔独占【裁决之剑】【彷徨之壁】【玻璃车轮】【托隆】，圣转神职首选。"
+      "summary": "385无短板成长，白魔【传送】【沉默】，黑魔独占【裁决之剑】【彷徨之壁】【玻璃车轮】【托隆】，圣转神职首选。",
+      "redditTier": "A+",
+      "redditRank": 13,
+      "redditNote": "双榜A+/T0.5：385%高成长+50魔/50速+回避+3，高速法师罕见兼具追击能力。"
     },
     "盛托利翁": {
       "rating": "B",
@@ -255,7 +324,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "敌方回合首击减半伤害，入队即高攻防体格，适合临时顶线但培养上限一般。"
+      "summary": "敌方回合首击减半伤害，入队即高攻防体格，适合临时顶线但培养上限一般。",
+      "redditTier": "",
+      "redditRank": null,
+      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
     },
     "特洛伊亚": {
       "rating": "S",
@@ -264,7 +336,10 @@
       "defaultPriority": "P0",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "力魔双45且带魔攻克飞专属遗产，拳系高命中与反击机制顶尖，直通破拳神将。"
+      "summary": "力魔双45且带魔攻克飞专属遗产，拳系高命中与反击机制顶尖，直通破拳神将。",
+      "redditTier": "A+",
+      "redditRank": 11,
+      "redditNote": "双榜A+/T0.5：50速双45力魔+手甲命中+10，极佳双刀拳系出力手。"
     },
     "红花": {
       "rating": "A",
@@ -273,7 +348,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "350均衡法系成长（45魔/45速/45魔防），同时习得【传送】与【彷徨之壁】，战略功能极强。"
+      "summary": "350均衡法系成长（45魔/45速/45魔防），同时习得【传送】与【彷徨之壁】，战略功能极强。",
+      "redditTier": "B+",
+      "redditRank": 25,
+      "redditNote": "双榜吻合(B+ vs T1.5)：350%法系成长+魔法命中+10，稳定中坚魔攻手。"
     },
     "盖茨": {
       "rating": "C",
@@ -282,7 +360,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "特技给队友加防、标准卫士→圣枪模板，但入队接近第1部关底，出场窗口太晚。"
+      "summary": "特技给队友加防、标准卫士→圣枪模板，但入队接近第1部关底，出场窗口太晚。",
+      "redditTier": "D",
+      "redditRank": 52,
+      "redditNote": "双榜垫底(D vs T2.5)：相邻防+3被动朴素，缺乏核心机制与不可替代性。"
     },
     "乌修拉": {
       "rating": "A",
@@ -291,7 +372,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "2格内队友共用道具袋，Boss战提供命中回避+15，P3战术功能价值极高（Pser_hanser称T1.5都嫌低）。"
+      "summary": "2格内队友共用道具袋，Boss战提供命中回避+15，P3战术功能价值极高（Pser_hanser称T1.5都嫌低）。",
+      "redditTier": "C",
+      "redditRank": 47,
+      "redditNote": "Reddit大幅低于憨色(C vs T1.5)：2格共享道具袋偏功能工具人，35力/35魔战斗力偏弱。"
     },
     "迪雅各": {
       "rating": "D",
@@ -300,7 +384,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "需做猫猫外传且入队极晚，初始力量与成长均差，速技再高也打不出伤害。"
+      "summary": "需做猫猫外传且入队极晚，初始力量与成长均差，速技再高也打不出伤害。",
+      "redditTier": "D",
+      "redditRank": 54,
+      "redditNote": "双榜垫底(D vs NPC)：5%防被追击触发率过低，无主力培养价值。"
     },
     "沙兰": {
       "rating": "A",
@@ -309,7 +396,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "魔与双防优秀，拉近后可接辅助魔法，白魔含圣疗/圣愈/救援/群体圣疗，黑魔还有彷徨之壁。"
+      "summary": "魔与双防优秀，拉近后可接辅助魔法，白魔含圣疗/圣愈/救援/群体圣疗，黑魔还有彷徨之壁。",
+      "redditTier": "B",
+      "redditRank": 37,
+      "redditNote": "Reddit略低于憨色(B vs T1.5)：拉近后接辅助魔法具战术巧思，但35速偏慢。"
     },
     "丹提": {
       "rating": "A",
@@ -318,7 +408,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "45魔/40速/40技，自带托隆与风系魔法，适合作为法系副手与支援位补充。"
+      "summary": "45魔/40速/40技，自带托隆与风系魔法，适合作为法系副手与支援位补充。",
+      "redditTier": "B",
+      "redditRank": 33,
+      "redditNote": "Reddit略低于憨色(B vs T1.5)：2格友军必杀回避光环偏防暴击功能向。"
     },
     "希蒙": {
       "rating": "B",
@@ -327,7 +420,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "50HP/50力/50幸，被动依赖幸运触发，后期打Boss可当垫子，日常偏白板。"
+      "summary": "50HP/50力/50幸，被动依赖幸运触发，后期打Boss可当垫子，日常偏白板。",
+      "redditTier": "C",
+      "redditRank": 49,
+      "redditNote": "双榜偏低(C vs T2)：50HP/50力但35速偏慢，死里逃生看幸运脸，迪线不招正确。"
     },
     "妮涅": {
       "rating": "A",
@@ -336,7 +432,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "375总成长与50幸运，攻防魔均衡且兼具白魔支援能力，可补位辅助或前排副手。"
+      "summary": "375总成长与50幸运，攻防魔均衡且兼具白魔支援能力，可补位辅助或前排副手。",
+      "redditTier": "C+",
+      "redditRank": 42,
+      "redditNote": "Reddit显著低于憨色(C+ vs T1.5)：375%高成长但35速偏慢且被动仅对魔法敌生效，泛用性受限。"
     },
     "哪吒": {
       "rating": "A",
@@ -345,7 +444,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "50技/45速/45力，先攻概率增伤，推荐主拳路线搭配土匪补力。"
+      "summary": "50技/45速/45力，先攻概率增伤，推荐主拳路线搭配土匪补力。",
+      "redditTier": "B",
+      "redditRank": 36,
+      "redditNote": "Reddit略低于憨色(B vs T1.5)：45力/45速/50技较均衡，50%先攻+3攻偏看脸。"
     },
     "古扎岚": {
       "rating": "A",
@@ -354,7 +456,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "低级高白值且除魔系外全面拔尖，剑拳步兵擅长且多线早来，打拳玩剑或游侠均强势。"
+      "summary": "低级高白值且除魔系外全面拔尖，剑拳步兵擅长且多线早来，打拳玩剑或游侠均强势。",
+      "redditTier": "A+",
+      "redditRank": 8,
+      "redditNote": "Reddit大幅高看(A+ #8 vs T1)：50速45力45技+随机命中/回避/必杀+10，高速物理主力极受欧美社区推崇。"
     },
     "努蒂奴": {
       "rating": "B",
@@ -362,8 +467,11 @@
       "role": "骑兵主力（兼重甲/白魔）",
       "defaultPriority": "P3",
       "dietrichPriority": "P2",
-      "priorityNote": "基准强度 B（T2），因本线长线成长 +8.0（力+3/技+2/魔防+3）与骑兵/重甲/白魔路线需求提升并维持 P2（≤8 分跳过线），以 S2 牧师 + S5 战车兵双考取代早期两次跳过",
-      "summary": "穿行被动+白魔【救援】，三线早来；本线因成长提升维持 P2 走骑兵主力线（兼重甲/白魔），S2 牧师+S5 战车兵双考取代跳过并衔接森林骑士/荣光骑士/主教/巨型重甲兵。"
+      "priorityNote": "基准强度 B（T2），因本线长线成长 +8.0（力+3/技+2/魔防+3）与骑兵/重甲/白魔路线需求维持 P2（≤8 分跳过线），严格遵循 P2 不专门练技能规则（取消 7 段特批，S2/S5 0 训跳过，600G / 0 训 / 净 179.6）",
+      "summary": "穿行被动+白魔【救援】，三线早来；本线因成长提升维持 P2（严格 0 训不专门练中级技能，S2/S5 跳过省 400G+7 段训练），Lv35+ 衔接本命巨型重甲兵/卫士或森林骑士/荣光骑士/主教。",
+      "redditTier": "C",
+      "redditRank": 50,
+      "redditNote": "双榜一致偏低(C #50 vs T2，迪线11种子最低)：骑兵穿行+救援有局部功能但面板平庸；本线凭+8.0成长暂留P2(严格0训)，可考虑视资源降回P3。"
     },
     "伊欧": {
       "rating": "B",
@@ -372,7 +480,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": "P3",
       "priorityNote": "原 P2 统一调档为 P3（≤6 分跳过线 + 权5放宽告知 + 高级仅限本命）；强度 B（T2），本线力-5.2 但技+6.5/魅+7.9/防+5 核爆，调权为力3/防5，Lv27 0 训考恶棍补 2 速，配罗西南×2 走本命卫士/荣光骑士/铁甲骑兵（蕾达线补力融合）",
-      "summary": "初始Lv20骑兵特化；本线乱数缺力但技防幸魅爆涨，已转战车兵配满亲密罗西南×2 并在 Lv27 0 训考恶棍补 S4/S8 两点速度，上级仅走本命卫士/荣光骑士/铁甲骑兵。"
+      "summary": "初始Lv20骑兵特化；本线乱数缺力但技防幸魅爆涨，已转战车兵配满亲密罗西南×2 并在 Lv27 0 训考恶棍补 S4/S8 两点速度，上级仅走本命卫士/荣光骑士/铁甲骑兵。",
+      "redditTier": "C+",
+      "redditRank": 44,
+      "redditNote": "双榜一致偏低(C+ #44 vs T2)：骑兵先攻防+3/必回+30偏保守，迪线因罗西南×2留队但定P3精准匹配。"
     },
     "卡塔妮雅": {
       "rating": "A",
@@ -381,7 +492,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "360成长（55速/50技），双攻均衡且白魔法表极佳，可走高速雷电剑或回避T。"
+      "summary": "360成长（55速/50技），双攻均衡且白魔法表极佳，可走高速雷电剑或回避T。",
+      "redditTier": "A+",
+      "redditRank": 16,
+      "redditNote": "Reddit大幅高看(A+ #16 vs T1.5)：55速50技360%成长+攻速差命中+20，高速剑/雷电剑手感极佳。"
     },
     "班迪兹": {
       "rating": "C",
@@ -390,7 +504,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "个人特技绑定战车猛攻，但双防与力量偏低且入队晚，仅特定场合可用。"
+      "summary": "个人特技绑定战车猛攻，但双防与力量偏低且入队晚，仅特定场合可用。",
+      "redditTier": "D",
+      "redditRank": 55,
+      "redditNote": "双榜垫底(D #55 vs T2.5)：仅限战车兵命中+20且成长平庸，迪线已招但确认不投入。"
     },
     "亚历珊德拉": {
       "rating": "B",
@@ -399,7 +516,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "370成长（55速/45技/40魔防），天生飞马剑模板但缺上级魔法飞行职，需多资源开发。"
+      "summary": "370成长（55速/45技/40魔防），天生飞马剑模板但缺上级魔法飞行职，需多资源开发。",
+      "redditTier": "B",
+      "redditRank": 35,
+      "redditNote": "双榜接近(B vs T2)：370%高总成长+55速，相邻友军命回+5适合抱团推进。"
     },
     "诺克裘拉": {
       "rating": "A",
@@ -408,7 +528,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": "P2",
       "priorityNote": "强度 A（T1.5），本线因长线速-4.8/防+4.9 放弃回避拳转型重防魔武前排（速5→3、防3→5、魔1→4），已实机 Lv22 转牧师吃保底；依本线成长转型定位维持 P2（≤8 分跳过线），后续练重装术/斧术直指 Lv37 巨型重甲兵→要塞",
-      "summary": "50HP/45力/45速，常态为高机动回避斗拳手；本线因乱数速亏防爆，已拍板 Lv22 考牧师吃魔/魔防保底并转型重防魔武前排，后续练重装术/斧术直指巨型重甲兵→要塞。"
+      "summary": "50HP/45力/45速，常态为高机动回避斗拳手；本线因乱数速亏防爆，已拍板 Lv22 考牧师吃魔/魔防保底并转型重防魔武前排，后续练重装术/斧术直指巨型重甲兵→要塞。",
+      "redditTier": "B+",
+      "redditRank": 24,
+      "redditNote": "Reddit排在迪线11种子第4(B+ #24，高于法毕欧/米迦/哥莱)：战斗后回避+3+均衡物理成长，印证本线P2/转型前排价值。"
     },
     "杨界": {
       "rating": "C",
@@ -417,7 +540,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": "P2",
       "priorityNote": "基准强度 C（T2.5），因本线魔防+7.0/防+6.3/速+6.2 成长大幅超预期且补齐法系辅助缺口，依成长提升并维持 P2（≤8 分跳过线；力维持 3、防/魔防 3→4 转型前线续航奶/副法）",
-      "summary": "被动按幸运回血与高血加防；本线双防与速度全面爆涨打破脆皮短板，维持力权重 3 不变并强化双防（3→4），担任前线高双防续航奶与副法。"
+      "summary": "被动按幸运回血与高血加防；本线双防与速度全面爆涨打破脆皮短板，维持力权重 3 不变并强化双防（3→4），担任前线高双防续航奶与副法。",
+      "redditTier": "B",
+      "redditRank": 38,
+      "redditNote": "Reddit显著高于憨色(B #38 vs T2.5)：破戒僧击杀概率满血+法表实用，印证迪线P2地位高于单纯C档。"
     },
     "索绯雅": {
       "rating": "S",
@@ -426,7 +552,10 @@
       "defaultPriority": "P0",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "回复+10且等级精通回复射程+2，圣疗变圣愈还能3格触发；四线皆可入队且单线即完全体，Pser_hanser盛赞可排主角头顶。"
+      "summary": "回复+10且等级精通回复射程+2，圣疗变圣愈还能3格触发；四线皆可入队且单线即完全体，Pser_hanser盛赞可排主角头顶。",
+      "redditTier": "A",
+      "redditRank": 20,
+      "redditNote": "Reddit略低于憨色(A vs T0.5)：回复+10顶级奶妈，Reddit偏向战斗/行动核心故排A而非S。"
     },
     "努佐": {
       "rating": "A",
@@ -435,7 +564,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "50HP/50力/55速/45技，对克制目标追加攻击/增益，皮特鲁之下最强男弓。"
+      "summary": "50HP/50力/55速/45技，对克制目标追加攻击/增益，皮特鲁之下最强男弓。",
+      "redditTier": "B+",
+      "redditRank": 23,
+      "redditNote": "双榜中高(B+ vs T1.5)：55速50力+特效攻击+3，高机动爆发但双防偏脆。"
     },
     "马吉迪": {
       "rating": "D",
@@ -444,7 +576,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "260成长全游垫底且缺技缺速，仅凭白魔【传送】【冻结】偶有工具人出场，无需练级。"
+      "summary": "260成长全游垫底且缺技缺速，仅凭白魔【传送】【冻结】偶有工具人出场，无需练级。",
+      "redditTier": "C",
+      "redditRank": 51,
+      "redditNote": "Reddit略高于憨色(C vs NPC)：260%极低总成长，靠50力+斧力+3勉强有前期砍人下限。"
     },
     "札可捏": {
       "rating": "D",
@@ -453,7 +588,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "285成长且60点歪到技巧，攻击严重缺失、各系技能无化学反应，不建议投入。"
+      "summary": "285成长且60点歪到技巧，攻击严重缺失、各系技能无化学反应，不建议投入。",
+      "redditTier": "D",
+      "redditRank": 56,
+      "redditNote": "双榜垫底(D #56 vs NPC)：285%低成长+30力，仅斧命中+10无出场空间。"
     },
     "哥莱亚斯": {
       "rating": "A",
@@ -462,7 +600,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": "P1",
       "priorityNote": "强度 A（T1.5），60力/55HP/50防极限物坦 + 压制(-5移动)不可替代封路特技，长线 +5.0（防+3/HP+2/魔防+2），定为 P1（≤10 分可跳过/考试）",
-      "summary": "60力/55HP/50防极限物坦，Lv35精通减敌5移动实现卡位封路，配传送极强。"
+      "summary": "60力/55HP/50防极限物坦，Lv35精通减敌5移动实现卡位封路，配传送极强。",
+      "redditTier": "B",
+      "redditRank": 32,
+      "redditNote": "双榜中坚(B #32 vs T1.5)：60力50防+体格+5但禁骑飞/15速腿短，Reddit扣机动分；本线靠压制封路定P1。"
     },
     "杰斯塔": {
       "rating": "B",
@@ -471,7 +612,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "60速高回避剑士，但基础力量偏低、入队晚且招募条件苛刻。"
+      "summary": "60速高回避剑士，但基础力量偏低、入队晚且招募条件苛刻。",
+      "redditTier": "C",
+      "redditRank": 46,
+      "redditNote": "双榜偏低(C vs T2)：60速高但35力输出低，「替换」+3防战术收益有限且招募3步全战成本高。"
     },
     "露露蒂雅": {
       "rating": "B",
@@ -480,7 +624,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "55速成长但初始力量仅9、总成长305偏低，相比同定位回避T属下位替代。"
+      "summary": "55速成长但初始力量仅9、总成长305偏低，相比同定位回避T属下位替代。",
+      "redditTier": "C+",
+      "redditRank": 41,
+      "redditNote": "双榜一致偏低(C+ vs T2)：305%低总成长，仅靠55速+先攻攻速+3撑速但火力不足。"
     },
     "绯亚娜": {
       "rating": "B",
@@ -489,7 +636,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "55魔成长第一且45魔防，但缺乏远程圣疗且低幸运难触发省回数被动，可作替补奶或雷电剑。"
+      "summary": "55魔成长第一且45魔防，但缺乏远程圣疗且低幸运难触发省回数被动，可作替补奶或雷电剑。",
+      "redditTier": "D",
+      "redditRank": 53,
+      "redditNote": "Reddit大幅低于憨色(D vs T2)：55魔但30HP/30速/20防极脆，迪线不招正确。"
     },
     "大刀": {
       "rating": "A",
@@ -498,7 +648,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "55力/50HP/45防，双方无法追击时攻+5，技能按力/防增伤，适合重装或战车短弓。"
+      "summary": "55力/50HP/45防，双方无法追击时攻+5，技能按力/防增伤，适合重装或战车短弓。",
+      "redditTier": "A+",
+      "redditRank": 12,
+      "redditNote": "Reddit显著高看(A+ #12 vs T1.5)：55力45防+双方不追击时攻击+5，高难重击一击线极强。"
     },
     "哈尔温": {
       "rating": "B",
@@ -507,7 +660,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "60技巧突出但力量偏低、被动协同弱，擅长弓骑但难弥补输出面板差距。"
+      "summary": "60技巧突出但力量偏低、被动协同弱，擅长弓骑但难弥补输出面板差距。",
+      "redditTier": "C+",
+      "redditRank": 43,
+      "redditNote": "双榜一致偏低(C+ vs T2)：60技+越打越准，但35力/30防面板缺乏终结力。"
     },
     "西提司": {
       "rating": "C",
@@ -516,7 +672,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "360成长看似不差，但特技与技能精通表毫无亮点，整体偏平庸。"
+      "summary": "360成长看似不差，但特技与技能精通表毫无亮点，整体偏平庸。",
+      "redditTier": "C",
+      "redditRank": 48,
+      "redditNote": "双榜一致偏低(C vs T2.5)：360%成长尚可但被动50%敌阶段先攻不稳定。"
     },
     "罗蕾塔": {
       "rating": "A",
@@ -525,7 +684,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "55速成长，满血稳定+20回避，双攻平均，参考卡塔妮雅走高速回避流。"
+      "summary": "55速成长，满血稳定+20回避，双攻平均，参考卡塔妮雅走高速回避流。",
+      "redditTier": "B",
+      "redditRank": 34,
+      "redditNote": "Reddit略低于憨色(B vs T1.5)：55速高但35力魔输出偏软，半血以上回避+10吃血线。"
     },
     "内森": {
       "rating": "A",
@@ -534,7 +696,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "55HP/60力/60技/45防顶尖物理成长且白魔习得【传送】，高难兼具爆发与战略价值。"
+      "summary": "55HP/60力/60技/45防顶尖物理成长且白魔习得【传送】，高难兼具爆发与战略价值。",
+      "redditTier": "",
+      "redditRank": null,
+      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
     },
     "齐利科": {
       "rating": "A",
@@ -543,7 +708,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "50力/60速/50技高机动面板，不局限于骑兵，卫士/圣枪或补强队伍短板都很舒服。"
+      "summary": "50力/60速/50技高机动面板，不局限于骑兵，卫士/圣枪或补强队伍短板都很舒服。",
+      "redditTier": "",
+      "redditRank": null,
+      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
     },
     "嘉丝敏": {
       "rating": "A",
@@ -552,7 +720,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "被动高命中，枪斧重装精通，重装S解锁多重反击术（后攻无视攻速追击），重装系断档领先。"
+      "summary": "被动高命中，枪斧重装精通，重装S解锁多重反击术（后攻无视攻速追击），重装系断档领先。",
+      "redditTier": "B+",
+      "redditRank": 28,
+      "redditNote": "Reddit略低于憨色(B+ vs T1)：50HP/45防+后攻命中+20，反手体系偏吃站位。"
     },
     "奇洛伊卡": {
       "rating": "A",
@@ -561,7 +732,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": "P1",
       "priorityNote": "强度 A（T1.5），暴虐/威迫强攻特技 + 长线属性大幅变好（+9.0 · 速+6.0/防+6.0/幸+2.0），定为 P1（≤10 分可跳过/考试）",
-      "summary": "55HP/55速/50技暴虐物攻手，0训练转弓箭手/猎兵线极为省心，P1稳定主力。"
+      "summary": "55HP/55速/50技暴虐物攻手，0训练转弓箭手/猎兵线极为省心，P1稳定主力。",
+      "redditTier": "A",
+      "redditRank": 21,
+      "redditNote": "Reddit明显高看(A #21 vs T1.5，迪线11种子第3)：55速50技+异常状态攻+3必杀+10，印证P1定位扎实。"
     },
     "易尼奥尼": {
       "rating": "A",
@@ -570,7 +744,10 @@
       "defaultPriority": "P1",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "26初始力+50力成长，放弃速度换极致单发暴力，装备弓力+3且强化弓战技必杀。"
+      "summary": "26初始力+50力成长，放弃速度换极致单发暴力，装备弓力+3且强化弓战技必杀。",
+      "redditTier": "A",
+      "redditRank": 22,
+      "redditNote": "Reddit高于憨色(A vs T1.5)：50力+装备弓力量+3，直伤物理弓狙击表现亮眼。"
     },
     "佩佩": {
       "rating": "D",
@@ -579,7 +756,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "全路线入队很晚且成长歪在速技，概率先攻缺乏伤害支撑，基本无培养价值。"
+      "summary": "全路线入队很晚且成长歪在速技，概率先攻缺乏伤害支撑，基本无培养价值。",
+      "redditTier": "",
+      "redditRank": null,
+      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
     },
     "亚丝望": {
       "rating": "D",
@@ -588,7 +768,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "270成长且倒数第二章才加入，属性与成长已无意义，最多客串看板舞娘。"
+      "summary": "270成长且倒数第二章才加入，属性与成长已无意义，最多客串看板舞娘。",
+      "redditTier": "",
+      "redditRank": null,
+      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
     },
     "塔霍尼雅": {
       "rating": "C",
@@ -597,7 +780,10 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "入队自带43力/33防且概率无视攻速追击，可当P3临时打拳工具人，但无法转职无培养空间。"
+      "summary": "入队自带43力/33防且概率无视攻速追击，可当P3临时打拳工具人，但无法转职无培养空间。",
+      "redditTier": "",
+      "redditRank": null,
+      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
     },
     "库拉普卡": {
       "rating": "D",
@@ -606,7 +792,64 @@
       "defaultPriority": "P3",
       "dietrichPriority": null,
       "priorityNote": "",
-      "summary": "最终章才入队且无法转职，属性低于同期平均线，纯饮水机角色。"
+      "summary": "最终章才入队且无法转职，属性低于同期平均线，纯饮水机角色。",
+      "redditTier": "",
+      "redditRank": null,
+      "redditNote": "Reddit 2026-12-28 榜单未收录（后期/隐藏/NPC 角色）。"
     }
-  }
+  },
+  "redditMeta": {
+    "sourceLabel": "Reddit 社区 Tier List (2026-12-28)",
+    "date": "2026-12-28",
+    "rankedCount": 56,
+    "unrankedCount": 7,
+    "note": "基于用户上传的 Reddit TierMaker 全角色榜（S+ ~ D 共 56 人，同梯队内从左至右记为榜内排位 #1~#56）；未上榜 7 人为后期/隐藏/NPC 角色。"
+  },
+  "redditScale": [
+    {
+      "tier": "S+",
+      "count": 3,
+      "desc": "规则级天花板（救世主、迪托利希、蕾达）"
+    },
+    {
+      "tier": "S",
+      "count": 4,
+      "desc": "顶级主角与无短板战神（凯伊、赛奥朵拉、谭利穆恩、西洛可）"
+    },
+    {
+      "tier": "A+",
+      "count": 9,
+      "desc": "顶尖非主角主力核（含艾丝梅拉尔达、穆、奥琳琵娅、古扎岚等）"
+    },
+    {
+      "tier": "A",
+      "count": 6,
+      "desc": "强力主力或独有机制核心（含奇洛伊卡、媞雅拉、索绯雅等）"
+    },
+    {
+      "tier": "B+",
+      "count": 6,
+      "desc": "优质中坚（含诺克裘拉、皮特鲁、贝特兰等）"
+    },
+    {
+      "tier": "B",
+      "count": 10,
+      "desc": "实用战力/偏吃环境（含莱桑达、法毕欧、米迦艾拉、哥莱亚斯、杨界等）"
+    },
+    {
+      "tier": "C+",
+      "count": 6,
+      "desc": "局部可用/偏功能（含伊欧、露露蒂雅、莉利安等）"
+    },
+    {
+      "tier": "C",
+      "count": 7,
+      "desc": "资源性价比偏低（含乌尔坦德、努蒂奴、杰斯塔等）"
+    },
+    {
+      "tier": "D",
+      "count": 5,
+      "desc": "垫底/不推荐投入（盖茨、绯亚娜、迪雅各、班迪兹、札可捏）"
+    }
+  ]
 }

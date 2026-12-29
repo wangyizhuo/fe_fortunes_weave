@@ -734,5 +734,11 @@
   "scope": "全部",
   "rule": "四项 TDD 架构与实机同步：① 迪线第 1 部无野生马规则（伊欧为唯一例外，其余野生马仅第 3 部救世篇/凯伊线解锁）：在 config/route_config.json 新增 routeMountRules（单一权威数据源），由 modules/route/config_loader.py#validate_route_mounts 与 checks.py D7 强制守卫；同步修复审计/观星马系 vs 鸵鸟系坐骑类型错配，观星页与职业图鉴显式标注迪线第 1 部马匹可用性。② 实机进度同步（诺克裘拉 Lv22 已转职牧师；努蒂奴保持 Lv20 重装步兵）：诺克裘拉训练白魔术 E→E+（估 18% > 判定 14.55%）考过并转职牧师，seed_index 2→3、已有职业加入牧师、面板同步为 [37,18,11,15,13,13,13,15,11]（白嫖魔+3/魔防+4 转职保底），中级考试券库存 3→2；努蒂奴快照维持 Lv20 重装步兵（seed_index=7）不变。③ 全站同构「转职/考试收益与本命区分」体系：config/route_config.json（advRolePlan.nativeMid ∪ primaryPart1 ∪ laterIdeal）为全站唯一本命职业数据源，modules/route/service.py#_attach_canonical_exam_benefits 为所有考试步挂接规范化 examBenefit（与 reasons.json vsDrop 逐字段同源，由 checks.py U12 强制守卫），前端零 DOM 逻辑（route_logic.js#buildExamBenefitModel / formatSwitchBenefitText）与唯一共享模板（route_views.js#renderExamBenefitBlock / renderSwitchBenefitInline）贯穿 #next / #plan / #opts。④ 路线优先级重构为 4 档（P0 / P1 / P2 / P3，由路线定位与长线乱数预期共同决定）：原 P2（乌尔坦德、伊欧）全部下移为 P3（≤6 分且低 60% 跳过 + P3 权重5 放宽告知 + 高级职业严格仅限本命）；原 P1 拆分为新 P1（本身特技机制与长线属性双优：法毕欧、哥莱亚斯、奇洛伊卡，跳过/考试阈值提高至 ≤10 分或低 45% 即可跳过或考试）与新 P2（主要因本线成长或路线缺口提升/转型：诺克裘拉、努蒂奴、杨界，维持原 P1 ≤8 分且低 50% 跳过门槛）；P0（迪托利希、艾丝梅拉尔达、米迦艾拉，≤12 分）保持不变。",
   "where": "modules/route/config_loader.py#validate_route_mounts; modules/route/config_loader.py#native_classes_of; modules/route/audit_builder.py#_mount_bonus_for; modules/route/service.py#_attach_canonical_exam_benefits; modules/route/objective.py#_load_default_tier_policies; levelup/rng/run_plans.py#tier_of; levelup/rng/planner.py#_first_bad_timing; web/js/core/stargaze_logic.js#classifyMountAvailability; web/js/core/route_logic.js#buildExamBenefitModel"
+ },
+ {
+  "date": "2026-12-29",
+  "scope": "努蒂奴",
+  "rule": "个人决定（方案 B：严格执行 P2「不专门练技能」规则）：取消 config/route_config.json 中努蒂奴的 required=[\"牧师\",\"战车兵\"] 与 trainCase=[\"牧师\",\"战车兵\"] 7 段特批训练例外（原 S2 考牧师判 71.63% 必须练满 4 段白魔 E→C，S5 考战车兵判 71.55% 必须练满 3 段箭术 E+→C，与 P2 trainAllowed=false 冲突）。改为严格 0 训路线：Lv20→34 同 16 颗乱数同终点 Lv34（levelDiff=0），S2(Lv21, 6分)/S5(Lv23, 6分) 0 训初级跳过，总计 60 点 / 194 分 / 600G / 0 训 / 净 179.6（相比原特批方案 62 点 / 198 分 / 1000G / 7 训 / 净 160.0，少 魔防-1、幸-1 共 -2 点/-4 分，省下 400G 与 7 段训练，净值 +19.6）；全员主路线必练归零（0 项），努蒂奴 Lv35+ 按迪线第 1 部无野生马口径优先衔接仅需 3 段训练的本命「巨型重甲兵」/「卫士」或骑兵/白魔上级。",
+  "where": "levelup/rng/run_plans.py#REQUIRED; levelup/rng/run_plans.py#TRAIN_CASE; levelup/rng/run_plans.py#make_planner"
  }
 ]

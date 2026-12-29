@@ -2187,8 +2187,9 @@ test("estimateExamRate、minRanksToBeatRoll、parseTrainNeedItem 与 summarizeSk
   if (fs.existsSync(routePath)) {
     const route = JSON.parse(fs.readFileSync(routePath, "utf8"));
     const realSum = RL.summarizeSkillTrainingPlan(route.chars || [], {}, {});
-    assert.equal(realSum.counts.mainExam, 2, "诺克裘拉已实机转牧师后，主路线必练应为 2 项（努蒂奴牧师白魔 + 战车兵箭术）");
+    assert.equal(realSum.counts.mainExam, 0, "诺克裘拉已实机转牧师且努蒂奴采用方案 B 严格 0 训后，主路线必练应归零（0 项）");
     assert.ok(!realSum.items.some(x => x.name === "诺克裘拉" && x.category === "main_exam"), "诺克裘拉已转牧师，主路线必练不应再列白魔术");
+    assert.ok(!realSum.items.some(x => x.name === "努蒂奴" && x.category === "main_exam"), "方案 B 努蒂奴严格 0 训，主路线必练不应再列牧师/战车兵");
     const nocHeavy = realSum.items.find(x => x.name === "诺克裘拉" && x.category === "adv_primary" && x.skill === "重装术");
     assert.ok(nocHeavy && nocHeavy.targetRank === "D" && nocHeavy.gapRanks === 2, "应明确标记诺克裘拉后续重装术 E→D（2段，巨型重甲兵）");
     assert.ok(nocHeavy.reason.includes("要塞") && nocHeavy.reason.includes("续练至 C"), `诺克裘拉重装术应附带最上级要塞续练标注: ${nocHeavy.reason}`);
@@ -2208,8 +2209,6 @@ test("estimateExamRate、minRanksToBeatRoll、parseTrainNeedItem 与 summarizeSk
     assert.ok(realSum.items.length >= 10, `真实全员未来技能训练需求应覆盖至少 10 项，实得 ${realSum.items.length}`);
     assert.ok(realSum.items.some(x => x.name === "奇洛伊卡" && x.skill === "箭术" && x.targetRank === "B" && x.minRanksToPass === 1));
     assert.ok(realSum.items.some(x => x.name === "伊欧" && x.skill === "重装术" && x.targetRank === "E+"));
-    assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.category === "main_exam" && x.skill === "白魔术" && x.targetRank === "C"), "P2 努蒂奴主路线必练应包含 Lv21 牧师（白魔术 E→C）");
-    assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.category === "main_exam" && x.skill === "箭术" && x.targetRank === "C"), "P2 努蒂奴主路线必练应包含 Lv23 战车兵（箭术 E+→C）");
     assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.skill === "箭术" && x.targetRank === "B" && x.targetClasses.includes("森林骑士")), "P2 努蒂奴未来本命上级训练应包含森林骑士（箭术→B）");
     const urtRows = realSum.items.filter(x => x.name === "乌尔坦德");
     assert.ok(urtRows.length >= 2, "P3 乌尔坦德应包含本命上级训练项（主教/先知）");
@@ -2220,7 +2219,7 @@ test("estimateExamRate、minRanksToBeatRoll、parseTrainNeedItem 与 summarizeSk
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "艾丝梅拉尔达"));
     assert.ok(realSum.zeroTrainChars.some(z => z.name === "米迦艾拉"));
     assert.ok(!realSum.zeroTrainChars.some(z => z.name === "诺克裘拉"), "诺克裘拉第1部首选本命巨型重甲兵需练重装术/斧术，不归入 0 训达标名单");
-    assert.ok(!realSum.zeroTrainChars.some(z => z.name === "努蒂奴"), "努蒂奴现含 Lv21 牧师与 Lv23 战车兵主路线必练，不应列在 0 训达标名单");
+    assert.ok(!realSum.zeroTrainChars.some(z => z.name === "努蒂奴"), "努蒂奴第1部本命上级仍需技能训练，不归入 0 训达标名单");
   }
 });
 
