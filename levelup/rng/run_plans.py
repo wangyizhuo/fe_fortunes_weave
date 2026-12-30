@@ -555,6 +555,7 @@ def _mk(name, seed, level, target):
         stats=start_stats(name), exam_chance=EXAM_CHANCE.get(name),
     )
     p.skip_take = tuple(SKIP_TAKE.get(name, ()))
+    p.cur_class = (shot(name) or {}).get("class") or (OWNED[name][0] if OWNED.get(name) else None)
     p.dynamic_str_rule = dict(DYNAMIC_STR_WEIGHT_RULE)
     p.adv_early_timing_rule = dict(ADV_EARLY_TIMING_RULE)
     return p

@@ -764,5 +764,11 @@
   "scope": "道具图鉴架构重构（五域场景化标签页、上下文筛选与角色感知详情页）",
   "rule": "① 移除 24,326px 杂烩默认页「全部（all）」与顶栏 5 排全量堆叠的死筛选器（原 1280px 桌面顶栏 490px、390px 手机顶栏 984px 占满整屏），改为全局「极简搜索框（含清空与跨页最低价速查）+ 5 个实时计数场景化标签页」（📖 道具百科 / ⚔ 武器特效 / 🔄 商会酒馆 / 🌿 材料反查 / 🏪 城镇商店），桌面顶栏压缩至 134px（-73%）、手机端压至 186px（-81%），默认首屏高度由 24,326px 降至 3,505px（-85.6%）；② 所有筛选控件下沉并隔离至各自生效的标签页内（零死控件、零跨页泄漏）：百科采用「大类 → 动态细分类 → 用途速筛」+ 默认前 60 件分页；武器特效页内置类型+评级+5 种游戏内兵种特效 SVG 复选框直连 106 把单表；商会页补全阶段（第1部/仅第3部）与「隐藏已换」筛选并首次曝光原隐藏的 14 款帝都酒馆调制饮品；商店页仅保留真实有售的 10 个类别并改为智能默认折叠（仅展帝都达格席翁 1 城 + 28 城快捷直达胶囊，搜索或筛类自动展开）；③ 单道具独立页（#items/<名称>）改为角色感知排序：武器/盾/饰品等直装品 Hero 下直出「📦 全部获取方式」与默认展开的「🔨 锻造强化表」并移除空「其他用途」占位卡，材料/食材/任务品保持「🔄 可换什么 → 📌 任务/招募/重建用途 → 📦 获取方式」，Hero 顶部 KPI 胶囊全部支持一键平滑定位。",
   "where": "web/js/core/items_logic.js#filterItemsCatalog; web/js/core/items_logic.js#filterBarter; web/js/core/items_logic.js#filterTavernDrinks; web/js/views/items_view.js#renderItemsView"
+ },
+ {
+  "date": "2026-12-30",
+  "scope": "全员规划器与 #opts 表格（Lv36 前换职次数最小化 + 努蒂奴 Lv21 78% 实机通过率）",
+  "rule": "① 在 levelup/rng/exam_chance.json 录入努蒂奴 Lv21 实机通过率（轻骑兵 78%、天翼兵 78%），并修复 make_options.now_pct 优先读取实机观察值，使 S2（判定 71.63%）0 训可通过状态全链路准确生效；② 在 planner.py#_sim 与 two_stage_planner.py 落地「无损同加点滞留当前职业」规则（同步更新 checks.py P5，并保留 Tier>=3 上级/最上级职业同分顺势升阶护栏与考过同步更新 cur_cls）：当上一级职业与本级最优职业打出完全相同的 9 维加点时优先留原职（除非有更高阶 Tier>=3 上级职同分可升阶）；全员 11 人 9 维属性、点数、加权分、金币与训练均严格 +0 无损，Lv36 前总职业切换次数从 59 次降至 43 次（净省 16 次：法毕欧 8→4、伊欧 8→4、奇洛伊卡 8→5、努蒂奴 6→4、诺克裘拉 6→4、艾丝 2→1、杨界 6→5；哥莱亚斯因 Lv35 考过上级猎兵后顺势留任上级职而 3→4）；③ 在 make_options.py、route_logic.js（countSwitchesBeforeLv / formatSwitchCountCell）与 #opts 主表/跳过改考表/#plan 头部新增「Lv36 前换职次数」列及同分按换职更少排序。",
+  "where": "levelup/rng/planner.py#count_switches; levelup/rng/make_options.py#now_pct; web/js/core/route_logic.js#countSwitchesBeforeLv; web/js/core/route_logic.js#formatSwitchCountCell"
  }
 ]

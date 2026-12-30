@@ -193,6 +193,7 @@ def simulate_fixed_exams(
     - 默认不因公式余量拒绝方案，而是收集 SLTestWarning；仅在求稳过备选（avoid_sl_warnings=True）时过滤。
     """
     owned = list(p.owned)
+    cur_cls = getattr(p, "cur_class", None) or (owned[0] if owned else None)
     stats = list(p.stats) if p.stats else None
     cur_str = p.str_start
     no_skip_seeds = set(getattr(p, "no_skip_seeds", ()) or ())
@@ -263,6 +264,8 @@ def simulate_fixed_exams(
                 )
             step_train_ranks[cls] = max(step_train_ranks.get(cls, 0), need_rk)
             owned.append(cls)
+            if cur_cls is None or _TIER_RANK.get(_TIER.get(cls, ""), 0) >= _TIER_RANK.get(_TIER.get(cur_cls, ""), 0):
+                cur_cls = cls
             gold += pg.get(_TIER.get(cls, "中级"), 500)
             acts.append(("考试", cls))
             exams_taken += 1
@@ -286,6 +289,14 @@ def simulate_fixed_exams(
             )
 
         best_c = max(owned, key=val)
+        if cur_cls in owned and cur_cls != best_c:
+            best_tr = _TIER_RANK.get(_TIER.get(best_c, ""), 0)
+            cur_tr = _TIER_RANK.get(_TIER.get(cur_cls, ""), 0)
+            if not (best_tr >= 3 and best_tr > cur_tr):
+                g_best = p.result(step, lv, best_c)[1]
+                g_cur = p.result(step, lv, cur_cls)[1]
+                if g_cur == g_best:
+                    best_c = cur_cls
 
         want_skip = False
         can_skip = allow_skips and not keep
@@ -341,6 +352,7 @@ def simulate_fixed_exams(
         if cur_str is not None:
             cur_str += g[1]
         acts.append(("升级", best_c))
+        cur_cls = best_c
         done += 1
 
     if need_levels is not None and (done < need_levels or exams_taken < len(exam_at)):

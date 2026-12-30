@@ -632,3 +632,25 @@ test("reconcileOnlineSnapshotReset：同 shotKey 下 exploreSnapshotKey 推进�
   assert.equal(resAll.totalKept, 0);
   assert.match(resAll.notice, /均已同步至服务端，已自动清空/);
 });
+
+test("revertPendingSyncItem(info)：撤销角色状态还原等级时，同步清理来自 #next 的无 prog.done 支撑 level_up 与 change_class 事件", () => {
+  const st = {
+    info: { yokai: { level: 28, curClass: "牧师" } },
+    prog: { "yokai-s9": { done: true } },
+    clientEvents: [
+      { id: "ev-up-next", slug: "yokai", type: "level_up", consumesSeed: true, stepKey: "s0" },
+      { id: "ev-sw-next", slug: "yokai", type: "change_class", consumesSeed: false, stepKey: null },
+      { id: "ev-up-prog", slug: "yokai", type: "level_up", consumesSeed: true, stepKey: "s9" },
+      { id: "ev-other", slug: "dietrich", type: "change_class", consumesSeed: false, stepKey: null },
+    ],
+  };
+  const out = SYNC.revertPendingSyncItem(st, { kind: "info", slug: "yokai" });
+  assert.equal(out.changed, true);
+  assert.deepEqual(out.nextState.info, {});
+  assert.deepEqual(
+    out.nextState.clientEvents.map(e => e.id),
+    ["ev-up-prog", "ev-other"],
+    "撤销 info:yokai 应同时清理无 prog.done 支撑的 level_up 与 change_class，保留 prog.done 支撑项及其他角色事件",
+  );
+});
+

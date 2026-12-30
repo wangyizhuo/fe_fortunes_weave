@@ -353,7 +353,7 @@
    "手形金币": 600,
    "训练段": 0,
    "保底分": 2,
-   "路线": "24重装步兵 25重装步兵 26平民 27重装步兵 28重装步兵 29重装步兵 30重装步兵 [士兵] 31士兵 32士兵 33士兵 34士兵 [猎兵] 35士兵"
+   "路线": "24重装步兵 25重装步兵 26平民 27重装步兵 28重装步兵 29重装步兵 30重装步兵 [士兵] 31士兵 32士兵 33士兵 34士兵 [猎兵] 35猎兵"
   },
   "到Lv45": {
    "from": 24,
@@ -513,7 +513,7 @@
     },
     {
      "lv": 35,
-     "cls": "士兵",
+     "cls": "猎兵",
      "gains": [
       "HP",
       "力",
@@ -567,7 +567,7 @@
     },
     {
      "lv": 39,
-     "cls": "士兵",
+     "cls": "猎兵",
      "gains": [
       "HP",
       "力",
@@ -580,7 +580,7 @@
     },
     {
      "lv": 40,
-     "cls": "士兵",
+     "cls": "猎兵",
      "gains": [
       "力",
       "技",
@@ -772,7 +772,7 @@
      },
      {
       "lv": 35,
-      "cls": "士兵",
+      "cls": "猎兵",
       "gains": [
        "HP",
        "力",
@@ -826,7 +826,7 @@
      },
      {
       "lv": 39,
-      "cls": "士兵",
+      "cls": "猎兵",
       "gains": [
        "HP",
        "力",
@@ -839,7 +839,7 @@
      },
      {
       "lv": 40,
-      "cls": "士兵",
+      "cls": "猎兵",
       "gains": [
        "力",
        "技",
@@ -13847,9 +13847,9 @@
      "lv": 31,
      "roll": 97.03,
      "pct": 100,
-     "used": 5,
+     "used": 4,
      "usedStrict": 3,
-     "usedTied": 2,
+     "usedTied": 1,
      "strictLvs": [
       32,
       33,
@@ -17112,7 +17112,7 @@
          "nonLevelAction": "考士兵",
          "levelLabel": "现在",
          "levelLv": 35,
-         "levelClass": "士兵",
+         "levelClass": "猎兵",
          "levelStats": [
           "HP",
           "力",
@@ -17270,7 +17270,7 @@
            }
           ]
          },
-         "line": "第 14 颗乱数（Lv35 考 Lv35 未升级·考士兵，判定值 27.92%；现在在 Lv35 用士兵升级涨 HP、力、速、技、魔防，5 点 / 17 加权分）｜当前已有最佳 猎兵/平民（5 点 / 17 加权分｜HP、力、速、技、魔防）"
+         "line": "第 14 颗乱数（Lv35 考 Lv35 未升级·考士兵，判定值 27.92%；现在在 Lv35 用猎兵升级涨 HP、力、速、技、魔防，5 点 / 17 加权分）｜当前已有最佳 猎兵/平民（5 点 / 17 加权分｜HP、力、速、技、魔防）"
         }
        ],
        "explain": [
@@ -17294,9 +17294,9 @@
      "lv": 35,
      "roll": 89.98,
      "pct": 100,
-     "used": 0,
+     "used": 1,
      "usedStrict": 0,
-     "usedTied": 0,
+     "usedTied": 1,
      "strictLvs": [],
      "why": "默认：第一个不好、又能考过的乱数（用重装步兵升级涨 HP、防（加权 8 分），未来 15 级平均 14.6）。更早或更晚考的对比见下表，由你决定",
      "floor": [
@@ -19996,7 +19996,7 @@
          "nonLevelAction": "考猎兵",
          "levelLabel": "现在",
          "levelLv": 35,
-         "levelClass": "士兵",
+         "levelClass": "猎兵",
          "levelStats": [
           "HP",
           "力",
@@ -20182,7 +20182,7 @@
            }
           ]
          },
-         "line": "第 14 颗乱数（Lv35 考 Lv35 未升级·考猎兵，判定值 27.92%；现在在 Lv35 用士兵升级涨 HP、力、速、技、魔防，5 点 / 17 加权分）｜当前已有最佳 士兵/平民（5 点 / 17 加权分｜HP、力、速、技、魔防）"
+         "line": "第 14 颗乱数（Lv35 考 Lv35 未升级·考猎兵，判定值 27.92%；现在在 Lv35 用猎兵升级涨 HP、力、速、技、魔防，5 点 / 17 加权分）｜当前已有最佳 士兵/平民（5 点 / 17 加权分｜HP、力、速、技、魔防）"
         }
        ],
        "explain": [
@@ -20896,6 +20896,243 @@
     "why": "能考，但和现在路线比同乱数同升级数下能力更低"
    },
    {
+    "cls": "斗拳手",
+    "floor": [
+     "速 7→10"
+    ],
+    "vsRoute": {
+     "g": [
+      0,
+      -1,
+      0,
+      2,
+      -1,
+      -1,
+      0,
+      0,
+      0
+     ],
+     "pts": -1,
+     "w": -10,
+     "gold": 500,
+     "train": 0,
+     "seeds": 14,
+     "endA": 35,
+     "endB": 36,
+     "levelDiff": -1,
+     "extraSeeds": [
+      {
+       "step": 4,
+       "roll": 42.48,
+       "nonLevelLabel": "考斗拳手",
+       "nonLevelLv": 27,
+       "nonLevelAction": "考斗拳手",
+       "levelLabel": "现在路线",
+       "levelLv": 27,
+       "levelClass": "重装步兵",
+       "levelStats": [
+        "力",
+        "技",
+        "防"
+       ],
+       "levelPts": 3,
+       "levelW": 14,
+       "bestOwned": {
+        "cls": "重装步兵",
+        "classes": [
+         "重装步兵"
+        ],
+        "pts": 3,
+        "w": 14,
+        "stats": [
+         "力",
+         "技",
+         "防"
+        ],
+        "g": [
+         0,
+         1,
+         0,
+         0,
+         1,
+         1,
+         0,
+         0,
+         0
+        ]
+       },
+       "bestAll": {
+        "cls": "重装步兵",
+        "classes": [
+         "重装步兵",
+         "土匪",
+         "斗拳手"
+        ],
+        "pts": 3,
+        "w": 14,
+        "stats": [
+         "力",
+         "技",
+         "防"
+        ],
+        "g": [
+         0,
+         1,
+         0,
+         0,
+         1,
+         1,
+         0,
+         0,
+         0
+        ]
+       },
+       "groups": [
+        {
+         "pts": 3,
+         "w": 14,
+         "stats": [
+          "力",
+          "技",
+          "防"
+         ],
+         "classes": [
+          "重装步兵",
+          "土匪",
+          "斗拳手"
+         ]
+        },
+        {
+         "pts": 3,
+         "w": 12,
+         "stats": [
+          "力",
+          "防",
+          "幸"
+         ],
+         "classes": [
+          "剑客",
+          "恶棍",
+          "弓箭手"
+         ]
+        },
+        {
+         "pts": 2,
+         "w": 10,
+         "stats": [
+          "力",
+          "防"
+         ],
+         "classes": [
+          "平民",
+          "士兵",
+          "斗士",
+          "猎兵"
+         ]
+        }
+       ],
+       "promoFloorVsLevel": {
+        "levelCls": "重装步兵",
+        "levelPts": 3,
+        "levelW": 14,
+        "hasHigher": false,
+        "hasPassableHigher": false,
+        "candidates": [
+         {
+          "cls": "剑客",
+          "tier": "中级",
+          "floorStats": [
+           "速+3"
+          ],
+          "floorPts": 3,
+          "floorW": 6,
+          "diffPts": 0,
+          "diffW": -8,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "恶棍",
+          "tier": "中级",
+          "floorStats": [
+           "速+3"
+          ],
+          "floorPts": 3,
+          "floorW": 6,
+          "diffPts": 0,
+          "diffW": -8,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         },
+         {
+          "cls": "斗拳手",
+          "tier": "中级",
+          "floorStats": [
+           "速+3"
+          ],
+          "floorPts": 3,
+          "floorW": 6,
+          "diffPts": 0,
+          "diffW": -8,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 50.0
+         },
+         {
+          "cls": "弓箭手",
+          "tier": "中级",
+          "floorStats": [
+           "速+1"
+          ],
+          "floorPts": 1,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -12,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 50.0
+         },
+         {
+          "cls": "猎兵",
+          "tier": "初级",
+          "floorStats": [
+           "速+1"
+          ],
+          "floorPts": 1,
+          "floorW": 2,
+          "diffPts": -2,
+          "diffW": -12,
+          "higherThanLevel": false,
+          "canPass": true,
+          "pct": 100.0
+         }
+        ]
+       },
+       "line": "第 4 颗乱数（考斗拳手 Lv27 未升级·考斗拳手，判定值 42.48%；现在路线在 Lv27 用重装步兵升级涨 力、技、防，3 点 / 14 加权分）｜当前已有最佳 重装步兵（3 点 / 14 加权分｜力、技、防）"
+      }
+     ],
+     "seedDiff": [
+      "第 4 颗乱数（考斗拳手 Lv27 未升级·考斗拳手，判定值 42.48%；现在路线在 Lv27 用重装步兵升级涨 力、技、防，3 点 / 14 加权分）｜当前已有最佳 重装步兵（3 点 / 14 加权分｜力、技、防）"
+     ],
+     "seedDiffDetail": {
+      "seeds": 14,
+      "endA": 35,
+      "endB": 36,
+      "levelDiff": -1,
+      "headline": "同 14 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考斗拳手）：力+1 速-2 技+1 防+1（+1 点 / +10 加权分）"
+     }
+    },
+    "lv": 27,
+    "roll": 42.48,
+    "pctNow": 50,
+    "pct": 50,
+    "ranks": 0,
+    "train": [],
+    "why": "能考；同 14 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
+   },
+   {
     "cls": "弓箭手",
     "floor": [
      "速 7→8"
@@ -21323,243 +21560,6 @@
     "ranks": 0,
     "train": [],
     "why": "能考，但和现在路线比同乱数同升级数下能力更低"
-   },
-   {
-    "cls": "斗拳手",
-    "floor": [
-     "速 7→10"
-    ],
-    "vsRoute": {
-     "g": [
-      0,
-      -1,
-      0,
-      2,
-      -1,
-      -1,
-      0,
-      0,
-      0
-     ],
-     "pts": -1,
-     "w": -10,
-     "gold": 500,
-     "train": 0,
-     "seeds": 14,
-     "endA": 35,
-     "endB": 36,
-     "levelDiff": -1,
-     "extraSeeds": [
-      {
-       "step": 4,
-       "roll": 42.48,
-       "nonLevelLabel": "考斗拳手",
-       "nonLevelLv": 27,
-       "nonLevelAction": "考斗拳手",
-       "levelLabel": "现在路线",
-       "levelLv": 27,
-       "levelClass": "重装步兵",
-       "levelStats": [
-        "力",
-        "技",
-        "防"
-       ],
-       "levelPts": 3,
-       "levelW": 14,
-       "bestOwned": {
-        "cls": "重装步兵",
-        "classes": [
-         "重装步兵"
-        ],
-        "pts": 3,
-        "w": 14,
-        "stats": [
-         "力",
-         "技",
-         "防"
-        ],
-        "g": [
-         0,
-         1,
-         0,
-         0,
-         1,
-         1,
-         0,
-         0,
-         0
-        ]
-       },
-       "bestAll": {
-        "cls": "重装步兵",
-        "classes": [
-         "重装步兵",
-         "土匪",
-         "斗拳手"
-        ],
-        "pts": 3,
-        "w": 14,
-        "stats": [
-         "力",
-         "技",
-         "防"
-        ],
-        "g": [
-         0,
-         1,
-         0,
-         0,
-         1,
-         1,
-         0,
-         0,
-         0
-        ]
-       },
-       "groups": [
-        {
-         "pts": 3,
-         "w": 14,
-         "stats": [
-          "力",
-          "技",
-          "防"
-         ],
-         "classes": [
-          "重装步兵",
-          "土匪",
-          "斗拳手"
-         ]
-        },
-        {
-         "pts": 3,
-         "w": 12,
-         "stats": [
-          "力",
-          "防",
-          "幸"
-         ],
-         "classes": [
-          "剑客",
-          "恶棍",
-          "弓箭手"
-         ]
-        },
-        {
-         "pts": 2,
-         "w": 10,
-         "stats": [
-          "力",
-          "防"
-         ],
-         "classes": [
-          "平民",
-          "士兵",
-          "斗士",
-          "猎兵"
-         ]
-        }
-       ],
-       "promoFloorVsLevel": {
-        "levelCls": "重装步兵",
-        "levelPts": 3,
-        "levelW": 14,
-        "hasHigher": false,
-        "hasPassableHigher": false,
-        "candidates": [
-         {
-          "cls": "剑客",
-          "tier": "中级",
-          "floorStats": [
-           "速+3"
-          ],
-          "floorPts": 3,
-          "floorW": 6,
-          "diffPts": 0,
-          "diffW": -8,
-          "higherThanLevel": false,
-          "canPass": true,
-          "pct": 100.0
-         },
-         {
-          "cls": "恶棍",
-          "tier": "中级",
-          "floorStats": [
-           "速+3"
-          ],
-          "floorPts": 3,
-          "floorW": 6,
-          "diffPts": 0,
-          "diffW": -8,
-          "higherThanLevel": false,
-          "canPass": true,
-          "pct": 100.0
-         },
-         {
-          "cls": "斗拳手",
-          "tier": "中级",
-          "floorStats": [
-           "速+3"
-          ],
-          "floorPts": 3,
-          "floorW": 6,
-          "diffPts": 0,
-          "diffW": -8,
-          "higherThanLevel": false,
-          "canPass": true,
-          "pct": 50.0
-         },
-         {
-          "cls": "弓箭手",
-          "tier": "中级",
-          "floorStats": [
-           "速+1"
-          ],
-          "floorPts": 1,
-          "floorW": 2,
-          "diffPts": -2,
-          "diffW": -12,
-          "higherThanLevel": false,
-          "canPass": true,
-          "pct": 50.0
-         },
-         {
-          "cls": "猎兵",
-          "tier": "初级",
-          "floorStats": [
-           "速+1"
-          ],
-          "floorPts": 1,
-          "floorW": 2,
-          "diffPts": -2,
-          "diffW": -12,
-          "higherThanLevel": false,
-          "canPass": true,
-          "pct": 100.0
-         }
-        ]
-       },
-       "line": "第 4 颗乱数（考斗拳手 Lv27 未升级·考斗拳手，判定值 42.48%；现在路线在 Lv27 用重装步兵升级涨 力、技、防，3 点 / 14 加权分）｜当前已有最佳 重装步兵（3 点 / 14 加权分｜力、技、防）"
-      }
-     ],
-     "seedDiff": [
-      "第 4 颗乱数（考斗拳手 Lv27 未升级·考斗拳手，判定值 42.48%；现在路线在 Lv27 用重装步兵升级涨 力、技、防，3 点 / 14 加权分）｜当前已有最佳 重装步兵（3 点 / 14 加权分｜力、技、防）"
-     ],
-     "seedDiffDetail": {
-      "seeds": 14,
-      "endA": 35,
-      "endB": 36,
-      "levelDiff": -1,
-      "headline": "同 14 颗乱数：现在路线多升 1 级（Lv36 vs Lv35），整体数值差（现在路线减考斗拳手）：力+1 速-2 技+1 防+1（+1 点 / +10 加权分）"
-     }
-    },
-    "lv": 27,
-    "roll": 42.48,
-    "pctNow": 50,
-    "pct": 50,
-    "ranks": 0,
-    "train": [],
-    "why": "能考；同 14 颗乱数下考它到 Lv35 vs 现路线到 Lv36（少升 1 级，等级差 -1），等级不同不能单看总能力差，完整能力差与额外消耗乱数见下"
    }
   ],
   "excluded": [

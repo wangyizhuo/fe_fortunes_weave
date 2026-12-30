@@ -202,8 +202,8 @@ class TestP0SkipThreshold12(unittest.TestCase):
         self.assertIn("骑甲鸵兵", p.owned)
         plans, k = PL.plan_all(p, R.MAX_EXAMS)
         pl = plans[k]
-        # 后续仍在 P0 <=12 规则下于 S4(Lv29) 跳过、S5 考重装步兵，并再于 S8/S9 跳过低分乱数
-        self.assertEqual(pl.raw_actions[0], ("升级", "天翼兵"))
+        # 后续仍在 P0 <=12 规则下于 S4(Lv29) 跳过、S5 考重装步兵，并再于 S8/S9 跳过低分乱数；S1 同加点留在当前职业骑甲鸵兵（避免无效切职）
+        self.assertEqual(pl.raw_actions[0], ("升级", "骑甲鸵兵"))
         self.assertEqual(pl.raw_actions[3], ("考试", "跳过"))
         self.assertEqual(pl.raw_actions[4], ("考试", "重装步兵"))
         self.assertEqual(sum(1 for a, c in pl.raw_actions if a == "考试" and c == "跳过"), 3)

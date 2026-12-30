@@ -3823,13 +3823,66 @@
     return { items: allItems, examGapNotices, counts, zeroTrainChars, byChar };
   }
 
+  /**
+   * 统计一段路线（c.route 格式）在达到 beforeLv（默认 36 级）之前的实际换职（切职）次数、新职考试数与跳过数。
+   * @param {Array} route c.route 数组，每项形如 ["up", cls, lvFrom, lvTo] 或 ["exam", cls, lvAt, roll]
+   * @param {string} curClass 当前实机起点职业
+   * @param {number} [beforeLv=36] 统计截止等级（不含）
+   */
+  function countSwitchesBeforeLv(route, curClass, beforeLv = 36) {
+    let cur = curClass || "";
+    let switches = 0;
+    let exams = 0;
+    let skips = 0;
+    for (const x of route || []) {
+      if (!Array.isArray(x) || !x.length) continue;
+      if (x[0] === "up") {
+        const cls = x[1] || "";
+        const frm = Number(x[2]);
+        const to = Number(x[3]);
+        const lim = Number.isFinite(frm) ? frm : 0;
+        if (lim < beforeLv) {
+          if (cur && cls && cls !== cur) switches += 1;
+          if (cls) cur = cls;
+        } else if (!cur && cls) {
+          cur = cls;
+        }
+        if (Number.isFinite(to) && to >= beforeLv && lim >= beforeLv) break;
+      } else if (x[0] === "exam") {
+        const cls = x[1] || "";
+        const lvAt = Number(x[2]);
+        if (!Number.isFinite(lvAt) || lvAt < beforeLv) {
+          if (cls) exams += 1;
+          else skips += 1;
+        }
+      }
+    }
+    return { switches, exams, skips, beforeLv };
+  }
+
+  /**
+   * 将备选方案的 Lv36 前换职与基准差格式化为结构化文本（零 DOM，供 #opts 表格复用）。
+   */
+  function formatSwitchCountCell(diffObj) {
+    if (!diffObj || diffObj.switchesBefore36 == null) {
+      return { main: "—", sub: "", tone: "muted" };
+    }
+    const sw = Number(diffObj.switchesBefore36);
+    const dSw = Number(diffObj.switchDiff || 0);
+    const main = `${sw} 次`;
+    if (dSw < 0) return { main, sub: `少 ${Math.abs(dSw)} 次`, tone: "ok" };
+    if (dSw > 0) return { main, sub: `多 ${dSw} 次`, tone: "bad" };
+    return { main, sub: "同基准", tone: "muted" };
+  }
+
   return {
     charInfo, examName, isExamChoice, examChoiceCls, recOf, choiceOf, resultOf, stepName, isClassOwnedAtStep, eqName,
     examVerdict, computeBalancedWeights, walk, applyClassSwitchOnly, remain, findDecisions, compactRouteSegments, skipLevelsFor, buildSheetValues,
     resolveRoutePick, summarizeRoutePicks, getChangedRoutePicks, formatRoutePicksExport,
     tierOrderOf, sortCharsByTier, groupCharsByTier, examSeedOpportunityCost,
     isNativeClass, resolveExamBenefit, buildExamBenefitModel, formatSwitchBenefitText,
-    classifyClassSwitch, annotateRouteSwitches, summarizeNextActions, isImmediateActionRow, partitionNextActions, sortNextActionsByUrgency,
+    classifyClassSwitch, annotateRouteSwitches, countSwitchesBeforeLv, formatSwitchCountCell,
+    summarizeNextActions, isImmediateActionRow, partitionNextActions, sortNextActionsByUrgency,
     summarizeOptionHighlights, diffOptionGains,
     passableExamChoices, findEarlyExamSlot, collectEarlyExamShortcuts,
     summarizeExamPasses, summarizeL45ExamPasses, charSnapshotSig, sanitizeStaleProg,

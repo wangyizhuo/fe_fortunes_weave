@@ -876,7 +876,18 @@
       delete curInfo[spec.slug];
       next.info = curInfo;
       if (Array.isArray(st.clientEvents)) {
-        next.clientEvents = st.clientEvents.filter(ev => !(ev && ev.slug === spec.slug && !ev.consumesSeed));
+        const curProg = st.prog || {};
+        next.clientEvents = st.clientEvents.filter(ev => {
+          if (!ev || ev.slug !== spec.slug) return true;
+          if (!ev.consumesSeed) return false;
+          // 来自 #next「✓ 升完此级」的 level_up 事件直接推进 info[slug].level（未写 prog.done），
+          // 撤销 info[slug] 还原等级时须同步清理这些无 prog.done 支撑的升级事件，避免安全盘残留幽灵事件。
+          if (ev.type === "level_up") {
+            const pk = ev.stepKey != null ? `${spec.slug}-${ev.stepKey}` : "";
+            if (!pk || !(curProg[pk] && curProg[pk].done === true)) return false;
+          }
+          return true;
+        });
       }
       return { changed: true, nextState: next };
     }

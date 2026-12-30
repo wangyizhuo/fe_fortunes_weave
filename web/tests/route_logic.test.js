@@ -2356,4 +2356,37 @@ test("TDD: 4 档优先级（P0/P1/P2/P3）排序与 P3 权重5 告知兼容", ()
   assert.match(RL.SKILL_TRAIN_CAT_META.p2_w5_opt.label, /P3/);
 });
 
+test("TDD: countSwitchesBeforeLv 与 formatSwitchCountCell 精确统计 Lv36 前换职/考试次数", () => {
+  const route = [
+    ["up", "重装步兵", 20, 21],
+    ["exam", "", 21, 71.63],
+    ["up", "飞鸵兵", 21, 24],
+    ["up", "重装步兵", 24, 25],
+    ["up", "飞鸵兵", 25, 29],
+    ["up", "重装步兵", 29, 35],
+    ["up", "飞鸵兵", 35, 36],
+    ["up", "重装步兵", 36, 37], // Lv36 起不计入 Lv36 前
+  ];
+  const s36 = RL.countSwitchesBeforeLv(route, "重装步兵", 36);
+  assert.equal(s36.switches, 5);
+  assert.equal(s36.exams, 0);
+  assert.equal(s36.skips, 1);
+
+  const s35 = RL.countSwitchesBeforeLv(route, "重装步兵", 35);
+  assert.equal(s35.switches, 4);
+
+  assert.deepEqual(RL.formatSwitchCountCell({ switchesBefore36: 4, switchDiff: -2 }), {
+    main: "4 次", sub: "少 2 次", tone: "ok",
+  });
+  assert.deepEqual(RL.formatSwitchCountCell({ switchesBefore36: 6, switchDiff: 1 }), {
+    main: "6 次", sub: "多 1 次", tone: "bad",
+  });
+  assert.deepEqual(RL.formatSwitchCountCell({ switchesBefore36: 4, switchDiff: 0 }), {
+    main: "4 次", sub: "同基准", tone: "muted",
+  });
+  assert.deepEqual(RL.formatSwitchCountCell(null), {
+    main: "—", sub: "", tone: "muted",
+  });
+});
+
 

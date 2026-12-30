@@ -354,17 +354,20 @@ def p_same_class_pool():
     return bad
 
 
-@check("P5", "每级用最好的已有职业：加权分（含体格）不是最高就必须写明原因（均衡/体格）；同分取级别高的（Yizhuo：『22-23 为什么选 15 分而不是 16 分』『杨界有一级用平民更高但没选』『即便点数没区别也用中级拿精通』）")
+@check("P5", "每级用最好的已有职业：加权分（含体格）不是最高就必须写明原因（均衡/体格）；同加点优先留在当前职业（减少无效换职），必须切职时再取级别高的")
 def p_best_class():
     bad = []
     for n in ORDER:
         p, pl = plan(n)
         have = set(p.owned)
+        cur_cls = getattr(p, "cur_class", None) or (p.owned[0] if p.owned else None)
         cs = p.str_start
         for (a, c), r in zip(pl.raw_actions, pl.rows):
             if a != "升级":
                 if c not in (None, "跳过"):
                     have.add(c)
+                    if cur_cls is None or tier_rank(c) >= tier_rank(cur_cls):
+                        cur_cls = c
                 continue
             lv = r.level_from
             have_t = tuple(have)
@@ -378,8 +381,15 @@ def p_best_class():
                 bad.append(f"{n} Lv{lv}→{lv + 1}：用 {r.cls}（{mine}）不是最高（{best}），也没写原因")
             same = [x for x in have if p.result(r.step, lv, x)[1] == p.result(r.step, lv, r.cls)[1]]
             top = max(tier_rank(x) for x in same)
-            if tier_rank(r.cls) < top and not r.balance_note:
-                bad.append(f"{n} Lv{lv}→{lv + 1}：{r.cls} 和更高级的 {[x for x in same if tier_rank(x) == top]} 加点一样，应该用高级的")
+            if top >= 3 and (cur_cls is None or tier_rank(cur_cls) < top):
+                if tier_rank(r.cls) < top and not r.balance_note:
+                    bad.append(f"{n} Lv{lv}→{lv + 1}：{r.cls} 和更高级的上级职业 {[x for x in same if tier_rank(x) == top]} 加点一样，应该用上级职业")
+            elif cur_cls in same and r.cls != cur_cls and not r.balance_note:
+                bad.append(f"{n} Lv{lv}→{lv + 1}：当前职业 {cur_cls} 与 {r.cls} 加点完全相同，应留在原职避免无效换职")
+            elif cur_cls not in same:
+                if tier_rank(r.cls) < top and not r.balance_note:
+                    bad.append(f"{n} Lv{lv}→{lv + 1}：必须换职时 {r.cls} 和更高级的 {[x for x in same if tier_rank(x) == top]} 加点一样，应该用高级的")
+            cur_cls = r.cls
             if cs is not None:
                 cs += r.gains[1]
     return bad

@@ -1341,9 +1341,9 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertEqual(chilo_row["levelsToAction"], 1, "shot_1228 P1 奇洛伊卡 Lv21 升 1 级后于 Lv22 切斗士")
         self.assertEqual(chilo_row["tier"], "P1")
         yokai_row = next(r for r in next_rows if r["name"] == "杨界")
-        self.assertEqual(yokai_row["levelsToAction"], 1, "shot_1228 P2 杨界 Lv27 重装步兵可换牧师，Lv28 必须切牧师")
+        self.assertEqual(yokai_row["levelsToAction"], 1, "shot_1228 P2 杨界 Lv27 同加点留在重装步兵，Lv28 必须切牧师")
         self.assertEqual(yokai_row["tier"], "P2")
-        self.assertTrue(yokai_row["hasOptionalSwitch"], "shot_1228 杨界 Lv27 应标为可选换职（重装步兵↔牧师同成长）")
+        self.assertFalse(yokai_row["hasOptionalSwitch"], "同加点滞留优化后，杨界 Lv27 直接留在重装步兵不再出现无效可选换职")
         io_row = next(r for r in next_rows if r["name"] == "伊欧")
         self.assertEqual(io_row["levelsToAction"], 2, "shot_1228 P3 伊欧 Lv25 升 2 级后于 Lv27 0 训考恶棍补 2 速")
         self.assertEqual(io_row["tier"], "P3")
@@ -1527,38 +1527,46 @@ class TestBrowserE2E(unittest.TestCase):
         fb_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="法毕欧"]').split())
         self.assertIn("跳过 Lv25", fb_tr_txt, f"新 P1（≤10分）法毕欧当级应为必须跳过 Lv25: {fb_tr_txt}")
         self.assertNotIn("换职升", page.inner_text("#view"), "#next 严禁再用同一个按钮合并确认换职与升级两个动作")
-        # 验证杨界（shot_1228 Lv27 重装步兵，可换 牧师）同时拥有独立的「⇄ 仅换职」与「✓ 升完此级」按钮；
-        # 点击「⇄ 仅换职」并确认后，仅更新当前职业为牧师而等级保持 Lv27（不推进升级），且同步写入 client_local RngEvent
+        # 无损同加点滞留优化后：杨界 Lv27 重装步兵直接「直升 Lv27→28」（不再做无意义换职）；
+        # 升完 Lv27→28 到达 Lv28 重装步兵后，下步为「必须换职 重装步兵 → 牧师」，此时同时提供独立的「⇄ 仅换职」与「✓ 升完此级」按钮；
+        # 点击「⇄ 仅换职」并确认后，仅更新当前职业为牧师而等级保持 Lv28（不推进升级），且同步写入 client_local RngEvent
         yk_row_loc = page.locator('#sec-next-overview tr[data-next-row="杨界"]')
-        self.assertEqual(yk_row_loc.locator("button[data-stage-switch]").count(), 1, "需/可换职角色应提供独立的仅换职按钮")
-        self.assertEqual(yk_row_loc.locator("button[data-stage-done]").count(), 1, "需/可换职角色应同时提供独立的已升级按钮")
+        self.assertEqual(yk_row_loc.locator("button[data-stage-switch]").count(), 0, "无损滞留优化后杨界 Lv27 无需换职，不应显示仅换职按钮")
+        self.assertEqual(yk_row_loc.locator("button[data-stage-done]").count(), 1, "杨界 Lv27 应提供已升级按钮")
+        yk_row_loc.locator("button[data-stage-done]").click()
+        page.wait_for_selector('#sec-next-overview tr[data-next-row="杨界"] button[data-confirm-ok]')
+        yk_row_loc.locator("button[data-confirm-ok]").click()
+        page.wait_for_timeout(20)
+        self.assertIn("Lv28 重装步兵", " ".join(page.inner_text('#sec-next-overview tr[data-next-row="杨界"]').split()))
+        self.assertEqual(yk_row_loc.locator("button[data-stage-switch]").count(), 1, "需换职角色（杨界 Lv28 重装步兵→牧师）应提供独立的仅换职按钮")
+        self.assertEqual(yk_row_loc.locator("button[data-stage-done]").count(), 1, "需换职角色应同时提供独立的已升级按钮")
         yk_row_loc.locator("button[data-stage-switch]").click()
         page.wait_for_selector('#sec-next-overview tr[data-next-row="杨界"] button[data-confirm-ok]')
         yk_row_loc.locator("button[data-confirm-ok]").click()
         page.wait_for_timeout(20)
         yk_after_sw = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="杨界"]').split())
-        self.assertIn("Lv27 牧师", yk_after_sw, f"单独确认换职后当前职业应变为牧师且等级保持 Lv27: {yk_after_sw}")
-        self.assertIn("直升 Lv27→28", yk_after_sw, f"单独确认换职后立刻要做应保持直升 Lv27→28: {yk_after_sw}")
-        self.assertIn("2 级后 Lv29", yk_after_sw, f"单独确认换职为牧师后距下次行动应推进为 2 级后 Lv29: {yk_after_sw}")
-        # 验证「仅换职」已同步写入标准 RngEvent（source=client_local），并在 #past 回顾时间线中与 server_data 同构合并展示
+        self.assertIn("Lv28 牧师", yk_after_sw, f"单独确认换职后当前职业应变为牧师且等级保持 Lv28: {yk_after_sw}")
+        self.assertIn("直升 Lv28→29", yk_after_sw, f"单独确认换职后立刻要做应保持直升 Lv28→29: {yk_after_sw}")
+        self.assertIn("1 级后 Lv29", yk_after_sw, f"单独确认换职为牧师后距下次行动应推进为 1 级后 Lv29: {yk_after_sw}")
+        # 验证「升级 + 仅换职」已同步写入标准 RngEvent（source=client_local），并在 #past 回顾时间线中与 server_data 同构合并展示
         page.click('#routeTabs a[data-v="past"]')
         page.click('#who button[data-who="yokai"]')
         page.wait_for_selector('[data-event-log-section="yokai"]')
         self.assertGreater(page.locator('[data-event-log-section="yokai"] tr[data-event-source="server_data"]').count(), 0, "#past 应展示杨界 server_data 历史事件")
-        self.assertEqual(page.locator('[data-event-log-section="yokai"] tr[data-event-source="client_local"]').count(), 1, "#past 应展示刚刚确认的 1 条 client_local 仅换职事件")
+        self.assertEqual(page.locator('[data-event-log-section="yokai"] tr[data-event-source="client_local"]').count(), 2, "#past 应展示刚刚确认的 2 条 client_local 事件（Lv27 升级 + Lv28 仅换职）")
         self.assertIn("💻 网页本地", page.inner_text('[data-event-log-section="yokai"]'))
         page.click('#who button[data-who=""]')
         page.click('#routeTabs a[data-v="next"]')
         page.wait_for_selector('#sec-next-overview tr[data-next-row="杨界"]')
-        # 通过安全盘单条撤销恢复杨界原始快照态（同步撤销对应 client_local 事件），确保后续断言无污染
+        # 通过安全盘逐条撤销恢复杨界原始快照态（同步撤销对应 client_local 事件），确保后续断言无污染
         page.click("#offlineBtn")
         page.wait_for_selector('[data-client-event-pill]')
-        self.assertIn("本地事件 1", " ".join(page.inner_text('[data-client-event-pill]').split()))
+        self.assertIn("本地事件 2", " ".join(page.inner_text('[data-client-event-pill]').split()))
         page.wait_for_selector('[data-sync-revert-ask="info:yokai"]')
         page.click('[data-sync-revert-ask="info:yokai"]')
         page.click("[data-sync-revert-ok]")
         page.wait_for_timeout(20)
-        self.assertEqual(page.locator('[data-client-event-pill]').count(), 0, "撤销 info:yokai 后对应 client_local 换职事件应同步清理")
+        self.assertEqual(page.locator('[data-client-event-pill]').count(), 0, "撤销 info:yokai 后对应 client_local 升级与换职事件应同步清理")
         page.click("[data-offline-close]")
         page.wait_for_timeout(20)
         self.assertIn("Lv27 重装步兵", " ".join(page.inner_text('#sec-next-overview tr[data-next-row="杨界"]').split()))
@@ -2208,6 +2216,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("核心属性最高选项速览", opts_txt)
         self.assertIn("改去该级变化", opts_txt)
         self.assertIn("严格更优", opts_txt)
+        self.assertIn("Lv36前换职", opts_txt)
         self.assertGreater(page.locator("#view .sdiff.up, #view .sdiff.dn").count(), 0)
         # 同构契约校验（#opts）：与 #next / #plan 共用同一 examBenefit 数据与渲染模板（先验当前聚焦的米迦艾拉，再切伊欧/哥莱亚斯）
         opts_mi_exb = page.locator('#view [data-exam-benefit="1"][data-exam-role="non-native"][data-exam-cls="弓箭手"]').first
@@ -3566,8 +3575,23 @@ class TestBrowserE2E(unittest.TestCase):
               };
             }""")
             self.assertFalse(next_audit["hasFourCharOpt"], f"{vp_name} #next 不应残留四字「可选换职」")
-            self.assertGreater(len(next_audit["optBadges"]), 0, f"{vp_name} #next 应存在同成长「可换」徽章供回归验证")
-            for b in next_audit["optBadges"]:
+            # 同加点滞留优化可能将 #next 无效「可换」清零；无论是否存在真实 .sev.opt，均验证 .sev.opt 实时 CSS 排布不被 .opt grid 劫持
+            probe_opt = page.evaluate("""() => {
+              const p = document.createElement('span');
+              p.className = 'sev opt';
+              p.textContent = '可换';
+              const host = document.querySelector('#view .card') || document.querySelector('#view');
+              host.appendChild(p);
+              const r = p.getBoundingClientRect();
+              const cs = getComputedStyle(p);
+              const range = document.createRange();
+              range.selectNodeContents(p);
+              const rects = [...range.getClientRects()].filter(x => x.width > 0.5 && x.height > 0.5);
+              const lines = new Set(rects.map(x => Math.round(x.top / 4))).size;
+              p.remove();
+              return { text: '可换', display: cs.display, lines, h: Math.round(r.height * 10) / 10 };
+            }""")
+            for b in [*next_audit["optBadges"], probe_opt]:
                 self.assertEqual(b["text"], "可换", f"{vp_name} #next .sev.opt 应为两字「可换」: {b}")
                 self.assertNotEqual(b["display"], "grid", f"{vp_name} .sev.opt 绝不能被 .opt grid 劫持: {b}")
                 self.assertEqual(b["lines"], 1, f"{vp_name} .sev.opt 必须单行水平展示: {b}")

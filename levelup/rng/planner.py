@@ -656,6 +656,33 @@ class Planner:
             return v
         return tie
 
+    def count_switches(self, acts, before_lv: int = 36, start_cls: str | None = None) -> dict:
+        """统计在达到 before_lv（默认 36 级）之前的实际换职（切职）次数与新职考试次数。"""
+        cur = start_cls or getattr(self, "cur_class", None) or (self.owned[0] if self.owned else None)
+        lv = self.level
+        switches = 0
+        exams = 0
+        skips = 0
+        for a, c in acts or ():
+            if a == "升级":
+                if lv < before_lv:
+                    if cur and c != cur:
+                        switches += 1
+                    cur = c
+                lv += 1
+            else:
+                if lv < before_lv:
+                    if c in (None, "", "跳过"):
+                        skips += 1
+                    else:
+                        exams += 1
+        return {
+            "switches": switches,
+            "exams": exams,
+            "skips": skips,
+            "beforeLv": before_lv,
+        }
+
     def _future15(self, step, lv, owned, w, cur_str):
         """跳过条件②用的「未来 15 级」每级最好分（含均衡权重和体格加分）。
         用有效成长率签名 gr_sig 替代裸 lv 做键：绝大多数职业成长率不随 lv 变化，命中率大幅提升且对战车兵/坐骑 100% 精确。"""
@@ -731,6 +758,7 @@ class Planner:
         no_skip = getattr(self, "no_skip_steps", set())
         forced = getattr(self, "forced", None) or ()
         owned, pend = list(self.owned), [c for c in targets]
+        cur_cls = getattr(self, "cur_class", None) or (owned[0] if owned else None)
         owned_t = tuple(owned)
         lv_pool = [x for x in owned if x not in no_lv] or owned if no_lv else owned
         lv_pool_t = tuple(lv_pool) if no_lv else owned_t
@@ -874,6 +902,18 @@ class Planner:
                         best = x
                         best_sc_g = (sc, g, sb)
 
+                # 无损同分滞留：若上一级所在职业 cur_cls 在本级打出与最优 best 完全相同的 9 维加点，优先留在原职避免无效来回换职；
+                # 若 best 为更高级的上级/最上级职业（Tier>=3），同加点仍优先切回上级以享受高面板补正与精通。
+                if cur_cls is not None and cur_cls != best and cur_cls in lv_pool and best_sc_g is not None:
+                    best_tr = _TIER_RANK.get(_TIER.get(best, ""), 0)
+                    cur_tr = _TIER_RANK.get(_TIER.get(cur_cls, ""), 0)
+                    if not (best_tr >= 3 and best_tr > cur_tr):
+                        cur_hit = res_get((step, lv, cur_cls))
+                        cur_base_sc, cur_g = cur_hit if cur_hit is not None else res(step, lv, cur_cls)
+                        if cur_g == best_sc_g[1]:
+                            best = cur_cls
+                            best_sc_g = (best_sc_g[0], cur_g, best_sc_g[2])
+
                 s_skip = raw_best_s
                 p2_w5_skip = False
                 if rule:
@@ -995,6 +1035,8 @@ class Planner:
             if a == "考试":
                 if c != "跳过" and c is not None and exam_ok_cached(step, c, lv):
                     owned.append(c)
+                    if cur_cls is None or _TIER_RANK.get(_TIER.get(c, ""), 0) >= _TIER_RANK.get(_TIER.get(cur_cls, ""), 0):
+                        cur_cls = c
                     owned_t = tuple(owned)
                     if no_lv:
                         lv_pool = [x for x in owned if x not in no_lv] or owned
@@ -1021,6 +1063,7 @@ class Planner:
                 if cur_str is not None:
                     cur_str += g[1]
                 acts.append(("升级", c))
+                cur_cls = c
                 done += 1
             step += 1
         return tuple(acts), notes, total, gold, pend

@@ -49,8 +49,10 @@ def run(p, targets, S=None, no_level=()):
         for i, x, v in lifts:
             g[i] += v - x
     floor_w = p.floor_value(acts)
+    sw36 = p.count_switches(acts, before_lv=36)
     return dict(acts=acts, total=total + floor_w, gold=gold, g=g, net=p.plan_net(acts, total, gold), end=p.level + done,
-                train=p.train_ranks(acts), floor=fl, floorW=floor_w, lv_exam=lv_exam, used=used)
+                train=p.train_ranks(acts), floor=fl, floorW=floor_w, lv_exam=lv_exam, used=used,
+                sw36=sw36["switches"], exams36=sw36["exams"])
 
 
 def eq(p, ta, tb, S=None):
@@ -59,9 +61,15 @@ def eq(p, ta, tb, S=None):
 
 
 def diff(a, b, p=None, label_a="考它", label_b="基准"):
+    sw_a = int(a.get("sw36", 0))
+    sw_b = int(b.get("sw36", 0))
+    ex_a = int(a.get("exams36", 0))
+    ex_b = int(b.get("exams36", 0))
     out = {"g": [x - y for x, y in zip(a["g"], b["g"])], "total": a["total"] - b["total"],
            "net": round(a["net"] - b["net"], 1), "gold": a["gold"] - b["gold"], "train": a["train"] - b["train"],
            "floorW": a.get("floorW", 0) - b.get("floorW", 0),
+           "switchesBefore36": sw_a, "baseSwitchesBefore36": sw_b, "switchDiff": sw_a - sw_b,
+           "examsBefore36": ex_a, "baseExamsBefore36": ex_b, "examDiff": ex_a - ex_b,
            "seeds": len(a["acts"]), "endA": a["end"], "endB": b["end"],
            "levelDiff": a["end"] - b["end"], "extraSeeds": []}
     if p is not None:
@@ -70,7 +78,10 @@ def diff(a, b, p=None, label_a="考它", label_b="基准"):
 
 
 def now_pct(name, c, lv):
-    """不练技能、按现在技能的估计成功率。"""
+    """不练技能、按现在技能的估计成功率（若 exam_chance.json 已录入实机观察值则优先使用）。"""
+    ch = (R.EXAM_CHANCE.get(name) or {}).get(c)
+    if ch is not None:
+        return ch
     q = R.exam_req(name, c)
     if not q:
         return None
@@ -82,7 +93,7 @@ MID = "中级"
 
 
 def _metrics(p, acts, total, gold):
-    """路线的能力加点、点数、加权分、保底（点数/加权）、金币——分开给，不合成净值（Yizhuo 11-17）。"""
+    """路线的能力加点、点数、加权分、保底（点数/加权）、金币、Lv36 前换职/考试次数——分开给，不合成净值（Yizhuo 11-17）。"""
     g, done, used = [0] * 9, 0, {}
     for st, (a, c) in enumerate(acts):
         if a == "升级":
@@ -90,7 +101,9 @@ def _metrics(p, acts, total, gold):
             used[c] = used.get(c, 0) + 1
             done += 1
     lifts = [(i, x, v) for ls in p.floor_lifts(acts).values() for i, x, v in ls]
+    sw36 = p.count_switches(acts, before_lv=36)
     return {"g": g, "total": total, "gold": gold, "end": p.level + done, "used": used,
+            "sw36": sw36["switches"], "exams36": sw36["exams"],
             "floorPts": sum(v - x for _, x, v in lifts), "floorW": sum(p.weights[i] * (v - x) for i, x, v in lifts),
             "floor": [f"{STATS[i]} {x}→{v}" for i, x, v in lifts]}
 
@@ -161,10 +174,17 @@ def skip_mid(name, target, pre=None):
             if not m["used"].get(c):
                 m["gold"] -= p.permit_gold[MID] - p.permit_gold["初级"]
             cf_sm = comparison_fields(q, r[0], rb[0], f"改考{c}", "原跳过路线")
+            sw_a = int(m.get("sw36", 0))
+            sw_b = int(base.get("sw36", 0))
+            ex_a = int(m.get("exams36", 0))
+            ex_b = int(base.get("exams36", 0))
             d = {"g": [x - y for x, y in zip(m["g"], base["g"])], "pts": sum(m["g"]) - sum(base["g"]),
                  "total": round(m["total"] - base["total"], 1),
                  "floorPts": m["floorPts"] - base["floorPts"], "floorW": m["floorW"] - base["floorW"],
-                 "gold": m["gold"] - base["gold"], **cf_sm}
+                 "gold": m["gold"] - base["gold"],
+                 "switchesBefore36": sw_a, "baseSwitchesBefore36": sw_b, "switchDiff": sw_a - sw_b,
+                 "examsBefore36": ex_a, "baseExamsBefore36": ex_b, "examDiff": ex_a - ex_b,
+                 **cf_sm}
             # 只用来排序/标记：规划器内部换算（加权分 + 转职保底 − 金币折算 − 段×每段扣分），页面不合成一个数
             inner = d["total"] + d["floorW"] - gold_cost(d["gold"], p.gold_per_pt) - o["ranks"] * R.TRAIN_PTS[R.tier_of(name)]
             later = [(x, c2) for x, (a2, c2) in enumerate(r[0]) if a2 == "考试" and x != st]
@@ -173,9 +193,10 @@ def skip_mid(name, target, pre=None):
                      worth=inner >= R.MIN_EXAM_GAIN and not o["ruleBlocked"], inner=round(inner, 1),
                      acts=[f"{'跳过' if c2 == '跳过' else '考' + c2}@{x}" for x, c2 in later])
             row["opts"].append(o)
-        row["opts"].sort(key=lambda o: (not o["ok"], -o.get("inner", -999)))
+        row["opts"].sort(key=lambda o: (not o["ok"], -o.get("inner", -999), o.get("d", {}).get("switchesBefore36", 99), o.get("d", {}).get("examsBefore36", 99)))
         out.append(row)
-    return {"target": target, "seeds": S, "skips": out, "baseExams": base_exams}
+    return {"target": target, "seeds": S, "skips": out, "baseExams": base_exams,
+            "baseSwitchesBefore36": int(base.get("sw36", 0)), "baseExamsBefore36": int(base.get("exams36", 0))}
 
 
 def floor_only_option(P, bT, c, name, rec, blocked, S=None, base_label="基准"):
@@ -258,6 +279,8 @@ def _build_uncached(name):
     # 基准路线只算一次（此前在每个职业循环内重复算 15 遍）；且 PR40 已移除「→45 额外影响」列，不再做无效 p45 求解
     with timing.timed("make_options.baseline"):
         bR = run(pR, [], S=S_T)
+    out["baseSwitchesBefore36"] = int(bR.get("sw36", 0)) if bR else 0
+    out["baseExamsBefore36"] = int(bR.get("exams36", 0)) if bR else 0
     bT_cache = [bR if pT is pR else None]
     def get_bT():
         if bT_cache[0] is None:
@@ -314,7 +337,13 @@ def _build_uncached(name):
         with timing.timed("make_options.skip_mid_45"):
             sm45 = [skip_mid(name, 45)]
     out["skipMid"] = [smT] + sm45
-    out["options"].sort(key=lambda o: (not o.get("ok"), -(o.get("toT", {}).get("total", -999)), bool(o.get("floorOnly"))))
+    out["options"].sort(key=lambda o: (
+        not o.get("ok"),
+        -(o.get("toT", {}).get("total", -999)),
+        o.get("toT", {}).get("switchesBefore36", 99),
+        o.get("toT", {}).get("examsBefore36", 99),
+        bool(o.get("floorOnly")),
+    ))
     return out
 
 
