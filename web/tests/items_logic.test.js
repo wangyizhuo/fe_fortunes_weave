@@ -271,4 +271,64 @@ test("real out/data/items.json passes effectiveness counts, chapter completeness
   assert.equal(IL.filterUnifiedWeapons(unified, { weaponTier: "已评级" }).length, 38);
   assert.equal(IL.filterUnifiedWeapons(unified, { weaponTier: "未评级" }).length, 68);
   assert.equal(IL.filterUnifiedWeapons(unified, { weaponTier: "未评级", effFilters: ["cavalry"] }).length, 16);
+
+  // 五域场景化新筛选器不变量校验（零空分类、全酒馆调制可见、阶段/已换筛选准确）
+  assert.equal(IL.filterItemsCatalog(catalog, { group: "装备与饰品", subCat: "面具" }).length, 3);
+  assert.equal(IL.filterItemsCatalog(catalog, { group: "武器", subCat: "枪" }).length, 26);
+
+  for (const sc of IL.SHOP_CATEGORIES) {
+    const r = IL.filterTowns(data.towns, sc, "");
+    assert.ok(r.itemCount > 0, `SHOP_CATEGORIES 不应包含 0 命中的死分类: ${sc}`);
+  }
+
+  for (const bg of IL.BARTER_GROUPS) {
+    const r = IL.filterBarter(data.barter, "全部", "", "全部", "全部", [], false, { group: bg.key });
+    assert.ok(r.length > 0, `BARTER_GROUPS 不应包含 0 命中的死分组: ${bg.key}`);
+  }
+  const p1Barter = IL.filterBarter(data.barter, "全部", "", "全部", "全部", [], false, { part: "第1部" });
+  const p3Barter = IL.filterBarter(data.barter, "全部", "", "全部", "全部", [], false, { part: "第3部" });
+  assert.equal(p1Barter.length + p3Barter.length, data.barter.length);
+  assert.equal(p3Barter.length, 5);
+  const doneCnt = data.barter.filter(x => x.done).length;
+  const openBarter = IL.filterBarter(data.barter, "全部", "", "全部", "全部", [], false, { hideDone: true });
+  assert.equal(openBarter.length, data.barter.length - doneCnt);
+
+  assert.equal(IL.filterTavernDrinks(data.tavernDrinks, "").length, 14);
+  assert.ok(IL.filterTavernDrinks(data.tavernDrinks, "姬金").length >= 1);
+  assert.ok(IL.filterTavernDrinks(data.tavernDrinks, "jjyc").length >= 1);
+});
+
+test("filterBarter/filterMaterials/filterTavernDrinks handle group, part, hideDone and pinyin cleanly", () => {
+  const sample = [
+    { cn: "斩马刀", type: "剑", part: "第1部", chapter: "第1部 第10章起", allHeroes: true, done: false },
+    { cn: "必圣宝珠", type: "宝珠", part: "第3部", chapter: "第3部 救世篇", allHeroes: true, done: false },
+    { cn: "雷电剑", type: "剑", part: "第1部", chapter: "第1部 第6章起", allHeroes: true, done: true },
+  ];
+  assert.equal(IL.filterBarter(sample, "全部", "", "全部", "全部", [], false, { group: "装备与饰品" }).length, 1);
+  assert.equal(IL.filterBarter(sample, "全部", "", "全部", "全部", [], false, { part: "第3部" })[0].cn, "必圣宝珠");
+  assert.equal(IL.filterBarter(sample, "全部", "", "全部", "全部", [], false, { hideDone: true }).length, 2);
+
+  const mats = [
+    {
+      material: "巴谷",
+      usedIn: [
+        { cn: "雷电剑", type: "剑", allHeroes: true, done: true },
+        { cn: "魅惑面具", type: "面具", allHeroes: true, done: false },
+      ],
+    },
+  ];
+  const m1 = IL.filterMaterials(mats, "全部", "", "全部", "全部", [], false, { hideDone: true });
+  assert.equal(m1.length, 1);
+  assert.equal(m1[0].usedIn.length, 1);
+  assert.equal(m1[0].usedIn[0].cn, "魅惑面具");
+  const m2 = IL.filterMaterials(mats, "全部", "", "全部", "全部", [], false, { group: "武器", hideDone: true });
+  assert.equal(m2.length, 0);
+
+  const drinks = [
+    { cn: "姬金艾德", cost: "姬金鱼草 ×2", chapter: "第1部 第4章起", placeCn: "帝都鞑古席翁" },
+    { cn: "特芙艾德", cost: "甜美利芙 ×1、特芙果 ×1", chapter: "第1部 酒馆兴行 Lv2 起", placeCn: "帝都鞑古席翁" },
+  ];
+  assert.equal(IL.filterTavernDrinks(drinks, "").length, 2);
+  assert.equal(IL.filterTavernDrinks(drinks, "tfad")[0].cn, "特芙艾德");
+  assert.equal(IL.filterTavernDrinks(drinks, "甜美利芙")[0].cn, "特芙艾德");
 });

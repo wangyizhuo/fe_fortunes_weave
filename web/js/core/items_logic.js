@@ -24,6 +24,19 @@
     { key: "礼物", label: "🎁 礼物", cats: ["礼物"] },
   ];
 
+  const WEAPON_TYPES = ["全部", "剑", "枪", "斧", "弓", "手甲", "杖"];
+
+  const BARTER_GROUPS = [
+    { key: "全部", label: "全部类型", cats: null },
+    { key: "武器", label: "⚔ 武器", cats: ["剑", "枪", "斧", "弓", "手甲", "杖"] },
+    { key: "装备与饰品", label: "🛡 盾与饰品", cats: ["盾", "戒指", "宝珠", "面具", "护符"] },
+    { key: "档案与箱", label: "📜 档案与箱", cats: ["档案", "箱"] },
+    { key: "消耗品", label: "🧪 消耗品", cats: ["消耗品", "道具"] },
+    { key: "食材与素材", label: "🌿 食材与素材", cats: ["食材", "食材·甜味", "食材·辣味", "食材·苦味", "食材·珍馐", "素材"] },
+  ];
+
+  const SHOP_CATEGORIES = ["全部", "剑", "枪", "斧", "弓", "手甲", "盾", "教本", "手形", "箱", "道具"];
+
   const HERO_FILTERS = [
     { key: "全部", label: "全部路线" },
     { key: "全部主角", label: "✓ 全部主角可换" },
@@ -126,6 +139,23 @@
     return false;
   }
 
+  function matchesBarterGroup(itemCat, groupKey) {
+    if (!groupKey || groupKey === "全部") return true;
+    const grp = BARTER_GROUPS.find(g => g.key === groupKey);
+    if (!grp || !grp.cats) return matchesCategory(itemCat, groupKey);
+    return grp.cats.includes(itemCat);
+  }
+
+  function matchesPartFilter(entry, partFilter) {
+    const pf = partFilter || "全部";
+    if (pf === "全部") return true;
+    const p = String((entry && entry.part) || "");
+    const ch = String((entry && entry.chapter) || "");
+    if (pf === "第1部") return p.includes("第1部") || ch.includes("第1部");
+    if (pf === "第3部") return p === "第3部" || ch.startsWith("第3部");
+    return true;
+  }
+
   function matchesHeroFilter(entry, heroFilter) {
     const hf = heroFilter || "全部";
     if (hf === "全部") return true;
@@ -168,12 +198,13 @@
   }
 
   /**
-   * 筛选全 527 件道具百科（支持分组、细分类、用途筛选、武器兵种特攻复选框与汉语拼音全拼/首字母搜索）。
+   * 筛选全 527 件道具百科（支持大类分组、大类内细分小类、用途筛选、武器兵种特攻与汉语拼音全拼/首字母搜索）。
    */
   function filterItemsCatalog(catalog, opts) {
     const list = Array.isArray(catalog) ? catalog : [];
     const o = opts || {};
     const groupKey = o.group || "全部";
+    const subCat = o.subCat || "全部";
     const category = o.category || "全部";
     const onlyUse = o.onlyUse || "all"; // all | barter | quest | rebuild | obtainBarter
     const effFilters = Array.isArray(o.effFilters) ? o.effFilters : [];
@@ -185,6 +216,7 @@
 
     return list.filter(it => {
       if (allowedCats && !allowedCats.includes(it.cat)) return false;
+      if (subCat !== "全部" && it.cat !== subCat) return false;
       if (category !== "全部" && !matchesCategory(it.cat, category)) return false;
       if (onlyUse === "barter" && !(it.useBarterCnt > 0)) return false;
       if (onlyUse === "quest" && !(it.useQuestCnt > 0)) return false;
@@ -243,11 +275,18 @@
     return { towns: out, townCount: out.length, itemCount: totalItems };
   }
 
-  function filterBarter(barter, category, query, weaponTier, heroFilter, effFilters, onlySuperEff) {
+  function filterBarter(barter, category, query, weaponTier, heroFilter, effFilters, onlySuperEff, extraOpts) {
     const q = String(query || "").trim();
     const cat = category || "全部";
+    const ex = extraOpts || {};
+    const groupKey = ex.group || "全部";
+    const partFilter = ex.part || "全部";
+    const hideDone = Boolean(ex.hideDone);
     return (barter || []).filter(x =>
       (cat === "全部" || matchesCategory(x.type, cat)) &&
+      matchesBarterGroup(x.type, groupKey) &&
+      matchesPartFilter(x, partFilter) &&
+      (!hideDone || !x.done) &&
       matchesWeaponTier(x.weaponTier, weaponTier) &&
       matchesHeroFilter(x, heroFilter) &&
       matchesWeaponEffectiveness(x, effFilters, onlySuperEff) &&
@@ -258,14 +297,27 @@
     );
   }
 
-  function filterMaterials(materials, category, query, weaponTier, heroFilter, effFilters, onlySuperEff) {
+  function filterTavernDrinks(drinks, query) {
+    const q = String(query || "").trim();
+    if (!q) return Array.isArray(drinks) ? [...drinks] : [];
+    return (drinks || []).filter(td =>
+      matchQ(`${td.cn || ""} ${td.en || ""} ${td.cost || ""} ${td.chapter || ""} ${td.placeCn || ""}`, q)
+    );
+  }
+
+  function filterMaterials(materials, category, query, weaponTier, heroFilter, effFilters, onlySuperEff, extraOpts) {
     const q = String(query || "").trim();
     const cat = category || "全部";
+    const ex = extraOpts || {};
+    const groupKey = ex.group || "全部";
+    const hideDone = Boolean(ex.hideDone);
     const out = [];
     for (const m of materials || []) {
       const matHit = q && matchQ(m.material || "", q);
       const usedIn = (m.usedIn || []).filter(u =>
         (cat === "全部" || matchesCategory(u.type, cat)) &&
+        matchesBarterGroup(u.type, groupKey) &&
+        (!hideDone || !u.done) &&
         matchesWeaponTier(u.weaponTier, weaponTier) &&
         matchesHeroFilter(u, heroFilter) &&
         matchesWeaponEffectiveness(u, effFilters, onlySuperEff) &&
@@ -517,11 +569,17 @@
 
   return {
     CATALOG_GROUPS,
+    WEAPON_TYPES,
+    BARTER_GROUPS,
+    SHOP_CATEGORIES,
     HERO_FILTERS,
     WEAPON_EFF_TYPES,
     WEAPON_TIER_ORDER,
     toggleEffFilter,
     matchesWeaponEffectiveness,
+    matchesWeaponTier,
+    matchesBarterGroup,
+    matchesPartFilter,
     buildItemsPlaceRegistry,
     buildUnifiedWeapons,
     filterUnifiedWeapons,
@@ -531,6 +589,7 @@
     filterItemsCatalog,
     filterTowns,
     filterBarter,
+    filterTavernDrinks,
     filterMaterials,
     filterWeaponTiers,
     highlightMatch,

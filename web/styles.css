@@ -3558,6 +3558,12 @@ tr.is-skipped td { opacity: .68; }
   color: var(--accent-ink);
 }
 .item-kpi.hi b { color: var(--accent-ink); }
+.item-kpi-btn {
+  font: inherit; font-size: 12px; cursor: pointer;
+  transition: border-color .14s ease, background .14s ease, transform .1s ease;
+}
+.item-kpi-btn:hover { border-color: var(--accent); background: var(--tint); color: var(--accent-ink); }
+.item-kpi-btn:active { transform: translateY(1px); }
 .item-cv-note {
   padding: 9px 12px; border-radius: 9px; font-size: 12.5px; line-height: 1.55;
   background: color-mix(in srgb, var(--good-bg) 55%, var(--panel));
@@ -3745,6 +3751,47 @@ tr.is-skipped td { opacity: .68; }
 }
 .item-hot-chip:hover { border-color: var(--accent); background: var(--tint); }
 
+/* 道具图鉴 5 域场景化极简顶栏与各域上下文筛选区 */
+.item-search-bar { padding: 8px 12px; }
+.item-search-wrap { position: relative; flex: 1 1 100%; display: flex; align-items: center; }
+.item-search-wrap input[type=search] { width: 100%; padding-right: 32px; }
+.item-q-clear {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; border-radius: 999px; border: none;
+  background: var(--chip); color: var(--muted); font-size: 15px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.item-q-clear:hover { background: var(--accent); color: #fff; }
+.item-subtabs { gap: 6px; }
+.item-cheapest-bar { margin-bottom: 0; padding: 9px 14px; }
+.item-ctx-bar {
+  display: grid; gap: 6px; padding: 8px 10px; border-radius: 8px;
+  background: var(--bg); border: 1px solid var(--line);
+}
+.item-inline-btn { padding: 3px 9px; font-size: 12px; }
+.item-showmore-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; margin-top: 8px; border-radius: 8px;
+  background: var(--bg); border: 1px dashed var(--line);
+}
+.item-cross-suggest {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 8px; font-size: 13px; color: var(--muted);
+}
+.item-shops-ctrl { margin-bottom: 2px; }
+.item-town-jump-row { align-items: flex-start; }
+.item-town-jumps {
+  display: flex; flex-wrap: wrap; gap: 5px;
+  max-height: 112px; overflow-y: auto; padding-right: 2px;
+}
+.item-town-pill {
+  font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line); color: var(--ink);
+  cursor: pointer; white-space: nowrap;
+  transition: border-color .14s ease, background .14s ease;
+}
+.item-town-pill:hover { border-color: var(--accent); background: var(--tint); color: var(--accent-ink); }
+
 .item-dt-tbl th { white-space: nowrap; }
 @media (max-width: 768px) {
   .item-hero { padding: 12px 13px; }
@@ -3753,6 +3800,13 @@ tr.is-skipped td { opacity: .68; }
   .hero-badge { white-space: normal; line-height: 1.35; }
   .item-ch-tag { white-space: normal; }
   .weff-chk { padding: 4px 8px; font-size: 12px; }
+  .item-lede { font-size: 12px; line-height: 1.4; margin-bottom: 0; }
+  .item-search-bar { padding: 6px 8px; }
+  .item-subtabs { gap: 4px; }
+  .item-subtabs .fchip { padding: 4px 8px; font-size: 11.5px; }
+  .item-ctx-bar { padding: 7px 8px; gap: 5px; }
+  .item-town-jumps { max-height: 92px; }
+  .item-showmore-bar { flex-direction: column; align-items: stretch; text-align: center; }
 }
 
 /* 同构转职/考试收益展示组件（跨 #next / #plan / #opts 统一数据源、展示方式与模板） */

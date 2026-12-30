@@ -317,132 +317,61 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(20)
         self.assertIn("迪托利希线 · 每道菜带谁", page.inner_text("#view"))
 
-        # 2) 道具 / 材料采集：点一级导航切换 + 武器评级总榜（中英双语）+ 分类筛选 + 纯中文材料反查搜索
+        # 2) 道具图鉴 5 域场景化架构：极简顶栏（零死筛选控件）+ 道具百科 + 武器评级与兵种特效总表 + 商会与酒馆 + 材料反查 + 城镇商店
         page.click('#domains a[data-domain="items"]')
         page.wait_for_selector("#itemQuery")
-        items_init_txt = page.inner_text("#view")
-        self.assertIn("武器评级", items_init_txt)
-        page.click('button[data-item-tab="tiers"]')
+        # 2.0) 极简顶栏守卫：默认落入「📖 道具百科」，无「all」全量混合杂烩、无死控件泄漏；移动端 390px 顶栏高度 < 360px（首屏即见内容）
+        self.assertEqual(page.locator('button[data-item-tab="catalog"][aria-pressed="true"]').count(), 1)
+        self.assertEqual(page.locator('button[data-item-tab="all"]').count(), 0, "已移除低效杂烩「全部」标签")
+        self.assertEqual(page.locator('button[data-item-hero]').count(), 0, "道具百科页不应展示无作用的「主角可换」控件")
+        self.assertEqual(page.locator('input[data-item-eff]').count(), 0, "道具百科页不应堆叠武器专属「兵种特效」行")
+        self.assertEqual(page.locator('button[data-item-cat-all]').count(), 1, "527 件默认分页先展前 60 件以保持流畅")
+        # 动态细分类：点击「装备与饰品」后自动展开「面具」细分类
+        page.click('button[data-item-db-group="装备与饰品"]')
         page.wait_for_timeout(20)
-        wt_txt = page.inner_text("#view")
+        page.click('button[data-item-db-sub="面具"]')
+        page.wait_for_timeout(20)
+        mask_txt = page.inner_text("#view")
+        self.assertIn("魅惑面具", mask_txt)
+        self.assertIn("命中 3 /", mask_txt)
+        page.click('button[data-item-reset-tab]')
+        page.wait_for_timeout(20)
+        # 手机 390px 顶栏高度与零溢出守卫（重排前高达 984px，重排后应 < 360px！）
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.wait_for_timeout(25)
+        mob_metrics = page.evaluate("""() => {
+            const lede = document.querySelector('.item-lede') || document.querySelector('.item-search-bar');
+            const sub = document.querySelector('.item-subtabs');
+            const view = document.querySelector('#view');
+            const rLede = lede ? lede.getBoundingClientRect() : { top: 0 };
+            const rSub = sub ? sub.getBoundingClientRect() : { bottom: 0 };
+            const rView = view ? view.getBoundingClientRect() : { top: 0 };
+            return {
+                itemsChromeH: Math.round(rSub.bottom - rLede.top),
+                totalTopH: Math.round(rSub.bottom - rView.top),
+                overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            };
+        }""")
+        self.assertLess(mob_metrics["itemsChromeH"], 240, f"手机端道具页全局筛选顶栏过高: {mob_metrics['itemsChromeH']}px")
+        self.assertLess(mob_metrics["totalTopH"], 440, f"手机端含批注栏总顶栏过高: {mob_metrics['totalTopH']}px")
+        self.assertLessEqual(mob_metrics["overflow"], 1, f"道具百科手机端不应横向溢出: {mob_metrics['overflow']}px")
+        page.set_viewport_size({"width": 1280, "height": 900})
+        page.wait_for_timeout(20)
+
+        # 2.1) ⚔ 武器评级与特效总表（单表合一 106 把：类型 + 评级 + 5 种游戏内 SVG 兵种特效复选框联动）
+        page.click('button[data-item-tab="tiers"]')
+        page.wait_for_selector("#weaponsUnifiedSection")
+        wt_txt = page.inner_text("#weaponsUnifiedSection")
         self.assertIn("雷电剑", wt_txt)
         self.assertIn("Levin Sword", wt_txt)
         self.assertIn("净化剑", wt_txt)
         self.assertIn("伏力萨", wt_txt)
         self.assertIn("Flyssa", wt_txt)
-        page.click('button[data-item-tab="all"]')
-        page.click('button[data-item-cat="教本"]')
-        page.wait_for_timeout(20)
-        self.assertIn("魔法教本", page.inner_text("#view"))
-
-        page.click('button[data-item-cat="全部"]')
-        page.click('button[data-item-tab="materials"]')
-        page.fill("#itemQuery", "巴谷")
-        page.wait_for_timeout(20)
-        mat_txt = page.inner_text("#view")
-        self.assertIn("采集 / 钓鱼材料反查", mat_txt)
-        self.assertIn("斩马刀", mat_txt)
-        self.assertIn("Zanbato", mat_txt)
-        # 搜「铁枪」应自动按最低价排序并置顶吉玛港 600G（12-12 截图帝都商会仍有库存 1，未换）；搜「雷电剑」应标记已换
-        page.click('button[data-item-tab="all"]')
-        page.fill("#itemQuery", "铁枪")
-        page.wait_for_timeout(20)
-        iron_txt = page.inner_text("#view")
-        self.assertIn("最低价速查", iron_txt)
-        self.assertIn("吉玛港 600G", iron_txt)
-        page.fill("#itemQuery", "雷电剑")
-        page.wait_for_timeout(20)
-        self.assertIn("已换", page.inner_text("#view"))
-
-        # 2.1) 拼音与首字母搜索 + 旺达尔商会主角/章节交叉核验 + 全道具百科目录
-        page.click('button[data-item-tab="barter"]')
-        page.fill("#itemQuery", "mhmj")
-        page.wait_for_timeout(20)
-        mhmj_txt = page.inner_text("#view")
-        self.assertIn("魅惑面具", mhmj_txt)
-        self.assertIn("全部主角", mhmj_txt)
-        self.assertIn("安娜手帖", mhmj_txt)
-        page.fill("#itemQuery", "")
-        page.click('button[data-item-hero="仅限定"]')
-        page.wait_for_timeout(20)
-        lim_txt = page.inner_text("#view")
-        self.assertIn("仅迪 / 蕾", lim_txt)
-        self.assertNotIn("魅惑面具", lim_txt, "魅惑面具经核验为全部主角，筛选「仅限定」时不应出现")
-        page.click('button[data-item-hero="全部"]')
-        page.wait_for_timeout(20)
-
-        # 2.2) 独立单道具百科页：点击魅惑面具与佳兰，验证获取方式、能换什么、任务/重建用途与返回导航
-        page.click('button[data-item-tab="catalog"]')
-        page.fill("#itemQuery", "jialan")
-        page.wait_for_timeout(20)
-        self.assertIn("佳兰", page.inner_text("#view"))
-        page.click('a.item-link[href="#items/%E4%BD%B3%E5%85%B0"]')
-        page.wait_for_selector(".item-hero")
-        jl_page = page.inner_text("#view")
-        self.assertIn("返回道具总览", jl_page)
-        self.assertIn("能拿去旺达尔商会换什么", jl_page)
-        self.assertIn("档案Γ", jl_page)
-        self.assertIn("第1部 第10章起", jl_page)
-        self.assertIn("全部主角", jl_page)
-        self.assertIn("招募 · 穆", jl_page)
-        self.assertIn("第 3 部据点 / 神殿重建需求", jl_page)
-        self.assertIn("世界地图采集 / 探索点", jl_page)
-        self.assertIn("第1部 第5章起", jl_page)
-        # 悬停佳兰的地图采集点 .pl-ref 芯片应弹出本地大地图缩略图悬浮卡 #placeThumbHoverCard
-        jl_chip = page.locator(".item-map-pill .pl-ref").first
-        self.assertGreaterEqual(page.locator(".item-map-pill .pl-ref").count(), 3)
-        jl_chip.scroll_into_view_if_needed()
-        page.wait_for_timeout(60)
-        jl_chip.hover()
-        page.wait_for_selector("#placeThumbHoverCard:not([hidden])")
-        self.assertTrue(page.locator("#placeThumbHoverCard .plh-map").is_visible())
-        self.assertIn("fireemblem.top", page.locator("#placeThumbHoverCard").inner_text())
-        page.mouse.move(4, 4)
-
-        # 2.3) 独立武器详情页（#items/战锤）：校验游戏内兵种特效金星徽章、商店/迷宫地点缩略图芯片与章节列
-        page.evaluate("() => { location.hash = '#items/' + encodeURIComponent('战锤'); }")
-        page.wait_for_selector(".item-eff-hero .weff-badge.tier-effplus")
-        hm_page = page.inner_text("#view")
-        self.assertIn("对重装特效（威力×3）", hm_page)
-        self.assertIn("可购章节", hm_page)
-        self.assertIn("可进章节", hm_page)
-        self.assertIn("王都格兰·亚拉功", hm_page)
-        self.assertIn("涅梅亚大洞窟", hm_page)
-        hm_shop_chip = page.locator('[data-cmt-target="item:obtain:战锤"] .pl-ref').first
-        hm_shop_chip.scroll_into_view_if_needed()
-        page.wait_for_timeout(60)
-        hm_shop_chip.hover()
-        page.wait_for_selector("#placeThumbHoverCard:not([hidden])")
-        self.assertTrue(page.locator("#placeThumbHoverCard .plh-map").is_visible())
-        page.mouse.move(4, 4)
-
-        # 直达 #items/魅惑面具 验证跨源核验纠错提示与黑翼之谷全部主角标识
-        page.evaluate("() => { location.hash = '#items/' + encodeURIComponent('魅惑面具'); }")
-        page.wait_for_selector(".item-cv-note")
-        cm_page = page.inner_text("#view")
-        self.assertIn("魅惑面具", cm_page)
-        self.assertIn("多源交叉核验说明", cm_page)
-        self.assertIn("全部主角", cm_page)
-        self.assertIn("黑翼之谷", cm_page)
-        # 手机 390px 视口零横向溢出守卫（单道具详情页）
-        page.set_viewport_size({"width": 390, "height": 844})
-        page.wait_for_timeout(30)
-        ov_item_mob = page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
-        self.assertLessEqual(ov_item_mob, 1, f"单道具详情页在 390px 手机端不应横向溢出: {ov_item_mob}px")
-        page.set_viewport_size({"width": 1280, "height": 900})
-        page.click('a[data-item-back]')
-        page.wait_for_selector("#itemQuery")
-        page.fill("#itemQuery", "")
-        page.wait_for_timeout(20)
-
-        # 2.4) 统一武器评级与兵种特效总表：武器评级与兵种特效筛选合为同一张表，未评级武器标「未评级」，不再拆分为两张表
-        page.click('button[data-item-tab="all"]')
         self.assertEqual(page.locator('input[data-item-eff]').count(), 5)
         self.assertGreaterEqual(page.locator('.weff-chk svg.weff-svg').count(), 5)
-        # 勾选「骑兵」：29 件全部在 #weaponsUnifiedSection 同一张表内（已评级 13 + 未评级 16），无拆分 quickdb 表
+        # 勾选「骑兵」：29 件全部在 #weaponsUnifiedSection 同一张表内（已评级 13 + 未评级 16）
         page.check('input[data-item-eff="cavalry"]')
         page.wait_for_timeout(25)
-        self.assertEqual(page.locator('[data-cmt-target="items:quickdb"]').count(), 0, "按兵种特效筛选时不应拆出单独的百科分表")
         cav_sec = page.locator("#weaponsUnifiedSection").inner_text()
         self.assertIn("武器评级与特效总表（命中 29/106 件 · 已评级 13 · 未评级 16）", cav_sec)
         self.assertIn("索雷尔的辉枪", cav_sec)
@@ -451,11 +380,9 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertGreaterEqual(page.locator("#weaponsUnifiedSection .ctier-NA").count(), 16)
         page.click('[data-item-eff-clear]')
         page.wait_for_timeout(25)
-
-        # 勾选「重装」：6 件全部在同一张表内 -> 叠加「仅特效 ×3」缩至 2 件（战锤、柯雷尔的大锤）-> 清空恢复
+        # 勾选「重装」：6 件 -> 叠加「仅特效 ×3」缩至 2 件（战锤、柯雷尔的大锤）-> 清空恢复
         page.check('input[data-item-eff="armored"]')
         page.wait_for_timeout(25)
-        self.assertEqual(page.locator('[data-cmt-target="items:quickdb"]').count(), 0)
         arm_sec = page.locator("#weaponsUnifiedSection").inner_text()
         self.assertIn("武器评级与特效总表（命中 6/106 件", arm_sec)
         self.assertIn("伏力萨", arm_sec)
@@ -478,7 +405,143 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(25)
         na_sec = page.locator("#weaponsUnifiedSection").inner_text()
         self.assertIn("命中 68/106 件 · 已评级 0 · 未评级 68", na_sec)
-        page.click('button[data-item-wt="全部"]')
+        page.click('button[data-item-reset-tab]')
+        page.wait_for_timeout(20)
+
+        # 2.2) 🔄 商会与酒馆：拼音搜索 mhmj + 主角限定 + 第3部筛选 + 隐藏已换 + 帝都酒馆调制 14 款曝光
+        page.click('button[data-item-tab="barter"]')
+        page.wait_for_selector("#tavernDrinksSection")
+        self.assertIn("帝都酒馆调制全表（14/14 款", page.locator("#tavernDrinksSection").inner_text())
+        page.fill("#itemQuery", "mhmj")
+        page.wait_for_timeout(20)
+        mhmj_txt = page.inner_text("#view")
+        self.assertIn("魅惑面具", mhmj_txt)
+        self.assertIn("全部主角", mhmj_txt)
+        self.assertIn("安娜手帖", mhmj_txt)
+        page.click('[data-item-q-clear]')
+        page.wait_for_timeout(20)
+        page.click('button[data-item-hero="仅限定"]')
+        page.wait_for_timeout(20)
+        lim_txt = page.inner_text("#view")
+        self.assertIn("仅迪 / 蕾", lim_txt)
+        self.assertNotIn("魅惑面具", lim_txt, "魅惑面具经核验为全部主角，筛选「仅限定」时不应出现")
+        page.click('button[data-item-hero="全部"]')
+        page.click('button[data-item-bpart="第3部"]')
+        page.wait_for_timeout(20)
+        self.assertIn("命中 5/", page.inner_text("#view"))
+        page.click('button[data-item-bpart="全部"]')
+        page.fill("#itemQuery", "雷电剑")
+        page.wait_for_timeout(20)
+        self.assertIn("已换", page.inner_text("#view"))
+        page.check('input[data-item-hide-done]')
+        page.wait_for_timeout(20)
+        self.assertIn("没有匹配的以物易物装备", page.inner_text("#view"))
+        page.uncheck('input[data-item-hide-done]')
+        # 搜酒馆材料「姬金鱼草」自动展开帝都酒馆调制表
+        page.fill("#itemQuery", "姬金鱼草")
+        page.wait_for_timeout(20)
+        self.assertTrue(page.locator("#tavernDrinksSection details").evaluate("el => el.open"))
+        self.assertIn("姬金艾德", page.locator("#tavernDrinksSection").inner_text())
+        page.click('[data-item-q-clear]')
+        page.wait_for_timeout(20)
+
+        # 2.3) 🌿 材料反查
+        page.click('button[data-item-tab="materials"]')
+        page.fill("#itemQuery", "巴谷")
+        page.wait_for_timeout(20)
+        mat_txt = page.inner_text("#view")
+        self.assertIn("采集 / 钓鱼材料反查", mat_txt)
+        self.assertIn("斩马刀", mat_txt)
+        self.assertIn("Zanbato", mat_txt)
+        page.click('[data-item-q-clear]')
+        page.wait_for_timeout(20)
+
+        # 2.4) 🏪 城镇商店：智能默认折叠（仅展开帝都达格席翁）+ 仅含真实 10 个商店类别 + 跨页最低价速查
+        page.click('button[data-item-tab="shops"]')
+        page.wait_for_selector("#shop-town-0")
+        open_shops_default = page.locator("details.char[open]").count()
+        self.assertEqual(open_shops_default, 1, f"商店默认应只展开帝都达格席翁 1 城，实测 {open_shops_default} 城")
+        page.click('button[data-item-shop-cat="教本"]')
+        page.wait_for_timeout(20)
+        self.assertIn("魔法教本", page.inner_text("#view"))
+        page.click('button[data-item-shop-cat="全部"]')
+        # 搜「铁枪」自动展开命中城镇并置顶最低价速查吉玛港 600G
+        page.fill("#itemQuery", "铁枪")
+        page.wait_for_timeout(20)
+        iron_txt = page.inner_text("#view")
+        self.assertIn("最低价速查", iron_txt)
+        self.assertIn("吉玛港 600G", iron_txt)
+        page.click('[data-item-q-clear]')
+        page.wait_for_timeout(20)
+
+        # 2.5) 角色感知独立单道具百科页：
+        #   - 佳兰（材料/任务品）：先「能拿去换什么 & 任务/重建用途」，后「全部获取方式」，悬停采集点弹缩略图悬浮卡
+        page.click('button[data-item-tab="catalog"]')
+        page.fill("#itemQuery", "jialan")
+        page.wait_for_timeout(20)
+        self.assertIn("佳兰", page.inner_text("#view"))
+        page.click('a.item-link[href="#items/%E4%BD%B3%E5%85%B0"]')
+        page.wait_for_selector(".item-hero")
+        jl_page = page.inner_text("#view")
+        self.assertIn("返回道具总览", jl_page)
+        self.assertIn("能拿去旺达尔商会换什么", jl_page)
+        self.assertIn("档案Γ", jl_page)
+        self.assertIn("第1部 第10章起", jl_page)
+        self.assertIn("全部主角", jl_page)
+        self.assertIn("招募 · 穆", jl_page)
+        self.assertIn("第 3 部据点 / 神殿重建需求", jl_page)
+        self.assertIn("世界地图采集 / 探索点", jl_page)
+        self.assertIn("第1部 第5章起", jl_page)
+        jl_order_ok = page.evaluate("""() => {
+            const b = document.getElementById('sec-item-barter-for');
+            const o = document.getElementById('sec-item-obtain');
+            return !!(b && o && (b.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING));
+        }""")
+        self.assertTrue(jl_order_ok, "材料类道具页（佳兰）应先展示「可换什么」再展示「获取方式」")
+        jl_chip = page.locator(".item-map-pill .pl-ref").first
+        self.assertGreaterEqual(page.locator(".item-map-pill .pl-ref").count(), 3)
+        jl_chip.scroll_into_view_if_needed()
+        page.wait_for_timeout(60)
+        jl_chip.hover()
+        page.wait_for_selector("#placeThumbHoverCard:not([hidden])")
+        self.assertTrue(page.locator("#placeThumbHoverCard .plh-map").is_visible())
+        self.assertIn("fireemblem.top", page.locator("#placeThumbHoverCard").inner_text())
+        page.mouse.move(4, 4)
+
+        #   - 战锤（直装武器，无缴纳用途）：Hero 下首块直接是「📦 全部获取方式」+ 默认展开的「🔨 锻造强化表」，省去空「其他用途」占位卡！
+        page.evaluate("() => { location.hash = '#items/' + encodeURIComponent('战锤'); }")
+        page.wait_for_selector(".item-eff-hero .weff-badge.tier-effplus")
+        hm_page = page.inner_text("#view")
+        self.assertIn("对重装特效（威力×3）", hm_page)
+        self.assertIn("可购章节", hm_page)
+        self.assertIn("可进章节", hm_page)
+        self.assertIn("王都格兰·亚拉功", hm_page)
+        self.assertIn("涅梅亚大洞窟", hm_page)
+        self.assertEqual(page.locator("#sec-item-uses").count(), 0, "无缴纳用途的武器详情页不应渲染空的「其他用途」占位卡")
+        self.assertTrue(page.locator("#sec-item-forge details").evaluate("el => el.open"), "武器详情页锻造表应默认展开")
+        hm_shop_chip = page.locator('[data-cmt-target="item:obtain:战锤"] .pl-ref').first
+        hm_shop_chip.scroll_into_view_if_needed()
+        page.wait_for_timeout(60)
+        hm_shop_chip.hover()
+        page.wait_for_selector("#placeThumbHoverCard:not([hidden])")
+        self.assertTrue(page.locator("#placeThumbHoverCard .plh-map").is_visible())
+        page.mouse.move(4, 4)
+
+        #   - 魅惑面具：跨源核验纠错提示 + 黑翼之谷全部主角 + 390px 手机零横向溢出
+        page.evaluate("() => { location.hash = '#items/' + encodeURIComponent('魅惑面具'); }")
+        page.wait_for_selector(".item-cv-note")
+        cm_page = page.inner_text("#view")
+        self.assertIn("魅惑面具", cm_page)
+        self.assertIn("多源交叉核验说明", cm_page)
+        self.assertIn("全部主角", cm_page)
+        self.assertIn("黑翼之谷", cm_page)
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.wait_for_timeout(30)
+        ov_item_mob = page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        self.assertLessEqual(ov_item_mob, 1, f"单道具详情页在 390px 手机端不应横向溢出: {ov_item_mob}px")
+        page.set_viewport_size({"width": 1280, "height": 900})
+        page.click('a[data-item-back]')
+        page.wait_for_selector("#itemQuery")
         page.wait_for_timeout(20)
 
         # 2.5) 探索规划：先验证当前章节具体规划（#chapter 文字版 + 地图版），再切回全图素材与商会（#explore）

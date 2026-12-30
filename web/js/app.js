@@ -704,6 +704,7 @@
       render();
     } else if (target.matches("[data-item-q]")) {
       store.state.itemsQuery = target.value;
+      store.state.itemsCatalogShowAll = false;
       render();
     } else if (target.matches("[data-exp-q]")) {
       store.state.exploreQuery = target.value;
@@ -1610,6 +1611,7 @@
       const itemCat = e.target.closest("[data-item-cat]");
       if (itemCat) {
         clearEntityFocusFor("items");
+        store.state.itemsShopCat = itemCat.dataset.itemCat;
         store.state.itemsCategory = itemCat.dataset.itemCat;
         render();
         return;
@@ -1618,6 +1620,13 @@
       if (itemTab) {
         clearEntityFocusFor("items");
         store.state.itemsTab = itemTab.dataset.itemTab;
+        render();
+        return;
+      }
+      const itemWtype = e.target.closest("[data-item-wtype]");
+      if (itemWtype) {
+        clearEntityFocusFor("items");
+        store.state.itemsWeaponType = itemWtype.dataset.itemWtype;
         render();
         return;
       }
@@ -1639,6 +1648,16 @@
       if (itemDbGroup) {
         clearEntityFocusFor("items");
         store.state.itemsDbGroup = itemDbGroup.dataset.itemDbGroup;
+        store.state.itemsDbSubCat = "全部";
+        store.state.itemsCatalogShowAll = false;
+        render();
+        return;
+      }
+      const itemDbSub = e.target.closest("[data-item-db-sub]");
+      if (itemDbSub) {
+        clearEntityFocusFor("items");
+        store.state.itemsDbSubCat = itemDbSub.dataset.itemDbSub;
+        store.state.itemsCatalogShowAll = false;
         render();
         return;
       }
@@ -1646,13 +1665,108 @@
       if (itemDbUse) {
         clearEntityFocusFor("items");
         store.state.itemsDbOnlyUse = itemDbUse.dataset.itemDbUse;
+        store.state.itemsCatalogShowAll = false;
         render();
+        return;
+      }
+      if (e.target.closest("[data-item-cat-all]")) {
+        store.state.itemsCatalogShowAll = true;
+        render();
+        return;
+      }
+      const itemBGrp = e.target.closest("[data-item-bgrp]");
+      if (itemBGrp) {
+        clearEntityFocusFor("items");
+        store.state.itemsBarterGroup = itemBGrp.dataset.itemBgrp;
+        render();
+        return;
+      }
+      const itemBPart = e.target.closest("[data-item-bpart]");
+      if (itemBPart) {
+        clearEntityFocusFor("items");
+        store.state.itemsBarterPart = itemBPart.dataset.itemBpart;
+        render();
+        return;
+      }
+      const itemMGrp = e.target.closest("[data-item-mgrp]");
+      if (itemMGrp) {
+        clearEntityFocusFor("items");
+        store.state.itemsMatGroup = itemMGrp.dataset.itemMgrp;
+        render();
+        return;
+      }
+      const itemShopCat = e.target.closest("[data-item-shop-cat]");
+      if (itemShopCat) {
+        clearEntityFocusFor("items");
+        store.state.itemsShopCat = itemShopCat.dataset.itemShopCat;
+        render();
+        return;
+      }
+      if (e.target.closest("[data-item-shops-toggle]")) {
+        store.state.itemsShopsExpandAll = !store.state.itemsShopsExpandAll;
+        render();
+        return;
+      }
+      const shopJump = e.target.closest("[data-item-shop-jump]");
+      if (shopJump) {
+        const targetId = shopJump.dataset.itemShopJump;
+        const det = targetId ? document.getElementById(targetId) : null;
+        if (det) {
+          det.open = true;
+          det.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+        }
+        return;
+      }
+      const itemSecJump = e.target.closest("[data-item-sec-jump]");
+      if (itemSecJump) {
+        const sid = itemSecJump.dataset.itemSecJump;
+        const sec = sid ? document.getElementById(sid) : null;
+        if (sec) {
+          const det = sec.querySelector("details");
+          if (det) det.open = true;
+          sec.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+        }
+        return;
+      }
+      if (e.target.closest("[data-item-q-clear]")) {
+        store.state.itemsQuery = "";
+        render();
+        const inp = document.getElementById("itemQuery");
+        if (inp) inp.focus();
         return;
       }
       if (e.target.closest("[data-item-eff-clear]")) {
         clearEntityFocusFor("items");
         store.state.itemsEffFilters = [];
         store.state.itemsEffSuperOnly = false;
+        render();
+        return;
+      }
+      if (e.target.closest("[data-item-reset-tab]")) {
+        clearEntityFocusFor("items");
+        const curTab = store.state.itemsTab || "catalog";
+        if (curTab === "catalog") {
+          store.state.itemsDbGroup = "全部";
+          store.state.itemsDbSubCat = "全部";
+          store.state.itemsDbOnlyUse = "all";
+          store.state.itemsCatalogShowAll = false;
+        } else if (curTab === "tiers") {
+          store.state.itemsWeaponType = "全部";
+          store.state.itemsWeaponTier = "全部";
+          store.state.itemsEffFilters = [];
+          store.state.itemsEffSuperOnly = false;
+        } else if (curTab === "barter") {
+          store.state.itemsHeroFilter = "全部";
+          store.state.itemsBarterGroup = "全部";
+          store.state.itemsBarterPart = "全部";
+          store.state.itemsHideDone = false;
+        } else if (curTab === "materials") {
+          store.state.itemsHeroFilter = "全部";
+          store.state.itemsMatGroup = "全部";
+          store.state.itemsHideDone = false;
+        } else if (curTab === "shops") {
+          store.state.itemsShopCat = "全部";
+        }
         render();
         return;
       }
@@ -2236,6 +2350,12 @@
       if (e.target.matches("[data-item-eff-super]")) {
         clearEntityFocusFor("items");
         store.state.itemsEffSuperOnly = Boolean(e.target.checked);
+        render();
+        return;
+      }
+      if (e.target.matches("[data-item-hide-done]")) {
+        clearEntityFocusFor("items");
+        store.state.itemsHideDone = Boolean(e.target.checked);
         render();
         return;
       }

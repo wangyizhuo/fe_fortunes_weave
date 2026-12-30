@@ -95,13 +95,22 @@
       affinityLord: "",
       itemsCategory: "全部",
       itemsQuery: "",
-      itemsTab: "all", // all | catalog | tiers | shops | barter | materials
-      itemsWeaponTier: "全部", // 全部 | SS | S | A | B
+      itemsTab: "catalog", // catalog | tiers | barter | materials | shops
+      itemsWeaponType: "全部", // 全部 | 剑 | 枪 | 斧 | 弓 | 手甲 | 杖
+      itemsWeaponTier: "全部", // 全部 | 已评级 | SS | S | A | B | 未评级
       itemsHeroFilter: "全部", // 全部 | 全部主角 | 迪托利希 | 凯伊 | 赛奥朵拉 | 蕾达 | 仅限定
       itemsEffFilters: [], // [] | ["cavalry" | "armored" | "flying" | "beast" | "noboon"]
       itemsEffSuperOnly: false, // true = 仅看特效（威力×3）
       itemsDbGroup: "全部",
+      itemsDbSubCat: "全部",
       itemsDbOnlyUse: "all", // all | barter | obtainBarter | quest | rebuild
+      itemsCatalogShowAll: false,
+      itemsBarterGroup: "全部",
+      itemsBarterPart: "全部", // 全部 | 第1部 | 第3部
+      itemsHideDone: false,
+      itemsMatGroup: "全部",
+      itemsShopCat: "全部",
+      itemsShopsExpandAll: false,
       classesTier: "全部",
       classesFamily: "全部",
       classesSkills: [],
