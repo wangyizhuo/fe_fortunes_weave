@@ -352,7 +352,7 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["杨界"]["options"][1]["title"], "Lv27 考弓箭手")
         self.assertIn("考斗士", by_name["法毕欧"]["options"][0]["title"])
         self.assertEqual(by_name["乌尔坦德"]["options"][0]["title"], "不考新职业")
-        self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "跳过 2 次")
+        self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "Lv21 考轻骑兵 + 跳过 1 次")
         self.assertIn("Lv31 考士兵", by_name["哥莱亚斯"]["options"][0]["title"])
         self.assertEqual(len(by_name["努蒂奴"]["options"][0]["diffVsBaseline"]["statDiff"]), 9)
         # 直接校验 _exam_skill_details：shot_1228 艾丝梅拉尔达 格斗术已升至 D（32% -> 练 1 段 D→D+ 50%）与 努蒂奴 Lv16 已练满技能（斧 C + 重装 E+ -> 8%）

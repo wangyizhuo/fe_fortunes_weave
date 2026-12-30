@@ -27,11 +27,12 @@ class TestSwitchMinimizationAndOptions(unittest.TestCase):
         self.assertEqual(MO.now_pct("努蒂奴", "天翼兵", 21), 78)
 
     def test_lossless_stay_on_tie_reduces_switches_without_losing_stats(self):
-        """同分同加点优先留在当前职业：努蒂奴 Lv20→34 切职从 6 次降至最优 4 次，且 9 维加点与得分完全无损。"""
+        """同分同加点优先留在当前职业：努蒂奴锁定 S2 轻骑兵后 Lv20→34 切职 5 次，且全员 11 人均无同加点无效换职。"""
         p = R.make_planner("努蒂奴", R.TARGET["努蒂奴"])
         pl = p.rule_plan()
         sw36 = p.count_switches(pl.raw_actions, before_lv=36)
-        self.assertEqual(sw36["switches"], 4, f"努蒂奴 Lv20→34 满成长最少切职应为 4 次，实测 {sw36}")
+        self.assertEqual(sw36["switches"], 5, f"努蒂奴锁定 S2 轻骑兵后 Lv20→34 切职应为 5 次，实测 {sw36}")
+        self.assertEqual(sw36["exams"], 1)
         # 验证全员 11 人均不会出现「同加点无意义跳走又跳回」
         for name in R.ORDER:
             pn = R.make_planner(name, R.TARGET[name])
@@ -64,17 +65,16 @@ class TestSwitchMinimizationAndOptions(unittest.TestCase):
         """make_options 输出的每个有效备选与 skipMid 均包含 switchesBefore36 与 switchDiff。"""
         opt = MO._build_uncached("努蒂奴")
         self.assertIn("baseSwitchesBefore36", opt)
-        self.assertEqual(opt["baseSwitchesBefore36"], 4)
+        self.assertEqual(opt["baseSwitchesBefore36"], 5)
+        self.assertIn("轻骑兵", opt["required"])
         by_cls = {o["cls"]: o for o in opt["options"] if o.get("ok") and not o.get("floorOnly")}
-        for cname in ("轻骑兵", "天翼兵"):
-            self.assertIn(cname, by_cls)
-            entry = by_cls[cname]
-            self.assertEqual(entry["lv"], 21, f"{cname} 应能在 S2 Lv21 (71.63% < 78%) 直接 0 训通过")
-            self.assertEqual(entry["ranks"], 0)
-            self.assertFalse(entry["ruleBlocked"])
-            self.assertIn("switchesBefore36", entry["toT"])
-            self.assertIn("switchDiff", entry["toT"])
-            self.assertEqual(entry["toT"]["switchesBefore36"], 4)
+        self.assertIn("天翼兵", by_cls)
+        entry = by_cls["天翼兵"]
+        self.assertEqual(entry["lv"], 23, "轻骑兵已占 S2(Lv21) 后，天翼兵备选应在 S5 Lv23 (71.55% < 78%) 0 训通过")
+        self.assertEqual(entry["ranks"], 0)
+        self.assertFalse(entry["ruleBlocked"])
+        self.assertIn("switchesBefore36", entry["toT"])
+        self.assertIn("switchDiff", entry["toT"])
         for sm_win in opt["skipMid"]:
             self.assertIn("baseSwitchesBefore36", sm_win)
             for sk in sm_win["skips"]:

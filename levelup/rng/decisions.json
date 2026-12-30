@@ -770,5 +770,11 @@
   "scope": "全员规划器与 #opts 表格（Lv36 前换职次数最小化 + 努蒂奴 Lv21 78% 实机通过率）",
   "rule": "① 在 levelup/rng/exam_chance.json 录入努蒂奴 Lv21 实机通过率（轻骑兵 78%、天翼兵 78%），并修复 make_options.now_pct 优先读取实机观察值，使 S2（判定 71.63%）0 训可通过状态全链路准确生效；② 在 planner.py#_sim 与 two_stage_planner.py 落地「无损同加点滞留当前职业」规则（同步更新 checks.py P5，并保留 Tier>=3 上级/最上级职业同分顺势升阶护栏与考过同步更新 cur_cls）：当上一级职业与本级最优职业打出完全相同的 9 维加点时优先留原职（除非有更高阶 Tier>=3 上级职同分可升阶）；全员 11 人 9 维属性、点数、加权分、金币与训练均严格 +0 无损，Lv36 前总职业切换次数从 59 次降至 43 次（净省 16 次：法毕欧 8→4、伊欧 8→4、奇洛伊卡 8→5、努蒂奴 6→4、诺克裘拉 6→4、艾丝 2→1、杨界 6→5；哥莱亚斯因 Lv35 考过上级猎兵后顺势留任上级职而 3→4）；③ 在 make_options.py、route_logic.js（countSwitchesBeforeLv / formatSwitchCountCell）与 #opts 主表/跳过改考表/#plan 头部新增「Lv36 前换职次数」列及同分按换职更少排序。",
   "where": "levelup/rng/planner.py#count_switches; levelup/rng/make_options.py#now_pct; web/js/core/route_logic.js#countSwitchesBeforeLv; web/js/core/route_logic.js#formatSwitchCountCell"
+ },
+ {
+  "date": "2026-12-30",
+  "scope": "努蒂奴（拍板 S2 Lv21 0 训单考轻骑兵）",
+  "rule": "Yizhuo 拍板锁定努蒂奴 Lv21（S2，判定 71.63% < 实机 78%，0 训练）单考「轻骑兵」（config/route_config.json required 加入努蒂奴: [轻骑兵]，advRolePlan.nativeMid 同步纳入轻骑兵）：S2 改以考轻骑兵取代原 6 分烂种子跳过、S5 仍 0 训跳过（总计 800G / 0 训，较原 0 考跳过 +200G）；同等 16 乱数到 Lv34 保持满成长 60 点 / 188w（+6 体 = 194，Lv36 前换职 5 次、使用轻骑兵升级 5 级），同等 27 乱数到 Lv44 多 防+1（权 3）+ 魔防+1（权 2）共 +2 点 / +5 加权分，且契合骑兵主力线定位。",
+  "where": "levelup/rng/run_plans.py#REQUIRED; levelup/rng/planner.py#count_switches"
  }
 ]

@@ -56,16 +56,16 @@ class TestObjectiveClassification(unittest.TestCase):
 
 
 class TestPurifiedGoalFirstPlanner(unittest.TestCase):
-    def test_nutinu_lv16_armor_knight_needs_no_more_mid_exams(self):
-        # 方案 B：努蒂奴维持 P2 且严格执行不专门练技能规则（取消 7 段特批训练），S2/S5 两颗 6 分烂种子 0 训跳过（2 跳过、600G、0 训）
+    def test_nutinu_lv21_light_cav_exam_and_s5_skip(self):
+        # 2026-12-30 Yizhuo 拍板：努蒂奴维持 P2（0 训），S2(Lv21，实机 78% > 判 71.63%) 直考「轻骑兵」取代首跳过，S5 仍 0 训跳过（800G / 0 训）
         p, tier = prepare_goal_first_planner("努蒂奴")
         self.assertEqual(tier, "P2")
         self.assertEqual(p.level, 20)
         self.assertIn("重装步兵", p.owned)
         res = plan_two_stage(p, tier)
-        self.assertEqual(res.best.exam_at, {})
-        self.assertEqual(res.best.breakdown.skips, 2)
-        self.assertEqual(res.best.breakdown.gold, 600)
+        self.assertEqual(res.best.exam_at, {1: "轻骑兵"})
+        self.assertEqual(res.best.breakdown.skips, 1)
+        self.assertEqual(res.best.breakdown.gold, 800)
         self.assertEqual(res.best.breakdown.train_ranks, 0)
 
     def test_urtand_lv19_wins_with_sl_warning_and_safe_fallback(self):
@@ -182,7 +182,7 @@ class TestPurifiedGoalFirstPlanner(unittest.TestCase):
         self.assertEqual(by_name["杨界"]["options"][1]["title"], "Lv27 考弓箭手")
         self.assertEqual(by_name["杨界"]["options"][1]["net"], 156.0)
         self.assertIn(by_name["努蒂奴"]["status"], ("identical", "confirmed_default"))
-        self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "跳过 2 次")
+        self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "Lv21 考轻骑兵 + 跳过 1 次")
         self.assertEqual(by_name["法毕欧"]["status"], "pending")
         self.assertIn("考斗士", by_name["法毕欧"]["options"][0]["title"])
         self.assertEqual(by_name["哥莱亚斯"]["status"], "pending")
