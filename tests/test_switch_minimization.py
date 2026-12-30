@@ -20,19 +20,18 @@ class TestSwitchMinimizationAndOptions(unittest.TestCase):
         p = R.make_planner("努蒂奴", 35)
         self.assertEqual(p.exam_pct("轻骑兵", 21), 78)
         self.assertEqual(p.exam_pct("天翼兵", 21), 78)
-        # S2（0-indexed step=1）判定 71.63% < 78%，0 训练应可通过
-        self.assertTrue(p.exam_ok(1, "轻骑兵", 21))
-        self.assertTrue(p.exam_ok(1, "天翼兵", 21))
+        # shot_1230 S3（0-indexed step=2，Lv23 判定 71.55% < 78%），0 训练应可通过天翼兵
+        self.assertTrue(p.exam_ok(2, "天翼兵", 23))
         self.assertEqual(MO.now_pct("努蒂奴", "轻骑兵", 21), 78)
         self.assertEqual(MO.now_pct("努蒂奴", "天翼兵", 21), 78)
 
     def test_lossless_stay_on_tie_reduces_switches_without_losing_stats(self):
-        """同分同加点优先留在当前职业：努蒂奴锁定 S2 轻骑兵后 Lv20→34 切职 5 次，且全员 11 人均无同加点无效换职。"""
+        """同分同加点优先留在当前职业：努蒂奴 shot_1230 已转 Lv21 轻骑兵后 Lv21→35 仅余 3 次切职，且全员 11 人均无同加点无效换职。"""
         p = R.make_planner("努蒂奴", R.TARGET["努蒂奴"])
         pl = p.rule_plan()
         sw36 = p.count_switches(pl.raw_actions, before_lv=36)
-        self.assertEqual(sw36["switches"], 5, f"努蒂奴锁定 S2 轻骑兵后 Lv20→34 切职应为 5 次，实测 {sw36}")
-        self.assertEqual(sw36["exams"], 1)
+        self.assertEqual(sw36["switches"], 3, f"努蒂奴 shot_1230 Lv21 轻骑兵后 Lv21→35 切职应为 3 次，实测 {sw36}")
+        self.assertEqual(sw36["exams"], 0)
         # 验证全员 11 人均不会出现「同加点无意义跳走又跳回」
         for name in R.ORDER:
             pn = R.make_planner(name, R.TARGET[name])
@@ -65,12 +64,12 @@ class TestSwitchMinimizationAndOptions(unittest.TestCase):
         """make_options 输出的每个有效备选与 skipMid 均包含 switchesBefore36 与 switchDiff。"""
         opt = MO._build_uncached("努蒂奴")
         self.assertIn("baseSwitchesBefore36", opt)
-        self.assertEqual(opt["baseSwitchesBefore36"], 5)
-        self.assertIn("轻骑兵", opt["required"])
+        self.assertEqual(opt["baseSwitchesBefore36"], 3)
+        self.assertIn("轻骑兵", opt["owned"])
         by_cls = {o["cls"]: o for o in opt["options"] if o.get("ok") and not o.get("floorOnly")}
         self.assertIn("天翼兵", by_cls)
         entry = by_cls["天翼兵"]
-        self.assertEqual(entry["lv"], 23, "轻骑兵已占 S2(Lv21) 后，天翼兵备选应在 S5 Lv23 (71.55% < 78%) 0 训通过")
+        self.assertEqual(entry["lv"], 23, "shot_1230 已转轻骑兵后，天翼兵备选应在 S3 Lv23 (71.55% < 78%) 0 训通过")
         self.assertEqual(entry["ranks"], 0)
         self.assertFalse(entry["ruleBlocked"])
         self.assertIn("switchesBefore36", entry["toT"])

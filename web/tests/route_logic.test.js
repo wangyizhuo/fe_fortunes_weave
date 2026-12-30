@@ -2209,7 +2209,7 @@ test("estimateExamRate、minRanksToBeatRoll、parseTrainNeedItem 与 summarizeSk
       "3 项非100%非本命考试告知的预计等级、乱数、当前通过率%与排序必须精确匹配"
     );
     assert.ok(realSum.items.length >= 10, `真实全员未来技能训练需求应覆盖至少 10 项，实得 ${realSum.items.length}`);
-    assert.ok(realSum.items.some(x => x.name === "奇洛伊卡" && x.skill === "箭术" && x.targetRank === "B" && x.minRanksToPass === 1));
+    assert.ok(realSum.items.some(x => x.name === "奇洛伊卡" && x.skill === "箭术" && x.targetRank === "B" && x.minRanksToPass === 2));
     assert.ok(realSum.items.some(x => x.name === "伊欧" && x.skill === "重装术" && x.targetRank === "E+"));
     assert.ok(realSum.items.some(x => x.name === "努蒂奴" && x.skill === "箭术" && x.targetRank === "B" && x.targetClasses.includes("森林骑士")), "P2 努蒂奴未来本命上级训练应包含森林骑士（箭术→B）");
     const urtRows = realSum.items.filter(x => x.name === "乌尔坦德");

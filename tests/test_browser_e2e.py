@@ -1324,28 +1324,28 @@ class TestBrowserE2E(unittest.TestCase):
         next_names = [r["name"] for r in next_rows]
         self.assertEqual(
             next_names,
-            ["法毕欧", "努蒂奴", "奇洛伊卡", "诺克裘拉", "米迦艾拉", "杨界", "迪托利希", "哥莱亚斯", "伊欧", "乌尔坦德", "艾丝梅拉尔达"],
+            ["诺克裘拉", "哥莱亚斯", "法毕欧", "米迦艾拉", "迪托利希", "努蒂奴", "奇洛伊卡", "乌尔坦德", "伊欧", "艾丝梅拉尔达", "杨界"],
             f"#next 应按距下次必须行动等级升序 → 当前等级升序排列，实际: {next_rows}",
         )
         fb_row = next(r for r in next_rows if r["name"] == "法毕欧")
-        self.assertEqual(fb_row["levelsToAction"], 0, "新 P1（≤10分）法毕欧 Lv25 当级跳过，距下次必须行动为 0")
-        self.assertEqual(fb_row["group"], "immediate")
+        self.assertEqual(fb_row["levelsToAction"], 1, "shot_1230 P1 法毕欧 Lv26 升 1 级后于 Lv27 换平民")
+        self.assertEqual(fb_row["group"], "direct")
         self.assertEqual(fb_row["tier"], "P1")
         noc_row = next(r for r in next_rows if r["name"] == "诺克裘拉")
-        self.assertEqual(noc_row["levelsToAction"], 1, "shot_1228 诺克裘拉已实机转 Lv22 牧师，升 1 级后于 Lv23 换斗拳手")
+        self.assertEqual(noc_row["levelsToAction"], 1, "shot_1230 诺克裘拉 Lv22 牧师，升 1 级后于 Lv23 换斗拳手")
         self.assertEqual(noc_row["tier"], "P2")
         nut_row = next(r for r in next_rows if r["name"] == "努蒂奴")
-        self.assertEqual(nut_row["levelsToAction"], 1, "shot_1228 P2 努蒂奴 Lv20 升 1 级后于 Lv21 考牧师")
+        self.assertEqual(nut_row["levelsToAction"], 2, "shot_1230 P2 努蒂奴已实机转 Lv21 轻骑兵，升 2 级后于 Lv23 跳过")
         self.assertEqual(nut_row["tier"], "P2")
         chilo_row = next(r for r in next_rows if r["name"] == "奇洛伊卡")
-        self.assertEqual(chilo_row["levelsToAction"], 1, "shot_1228 P1 奇洛伊卡 Lv21 升 1 级后于 Lv22 切斗士")
+        self.assertEqual(chilo_row["levelsToAction"], 2, "shot_1230 P1 奇洛伊卡已切 Lv22 斗士，升 2 级后于 Lv24 跳过")
         self.assertEqual(chilo_row["tier"], "P1")
         yokai_row = next(r for r in next_rows if r["name"] == "杨界")
-        self.assertEqual(yokai_row["levelsToAction"], 1, "shot_1228 P2 杨界 Lv27 同加点留在重装步兵，Lv28 必须切牧师")
+        self.assertEqual(yokai_row["levelsToAction"], 2, "shot_1230 P2 杨界已切 Lv27 牧师，升 2 级后于 Lv29 换重装步兵")
         self.assertEqual(yokai_row["tier"], "P2")
-        self.assertFalse(yokai_row["hasOptionalSwitch"], "同加点滞留优化后，杨界 Lv27 直接留在重装步兵不再出现无效可选换职")
+        self.assertFalse(yokai_row["hasOptionalSwitch"], "杨界 Lv27 牧师无需可选换职")
         io_row = next(r for r in next_rows if r["name"] == "伊欧")
-        self.assertEqual(io_row["levelsToAction"], 2, "shot_1228 P3 伊欧 Lv25 升 2 级后于 Lv27 0 训考恶棍补 2 速")
+        self.assertEqual(io_row["levelsToAction"], 2, "shot_1230 P3 伊欧 Lv25 升 2 级后于 Lv27 0 训考恶棍补 2 速")
         self.assertEqual(io_row["tier"], "P3")
         # 验证单调性：距下次行动升序，相同时当前等级升序
         for a, b in zip(next_rows, next_rows[1:]):
@@ -1408,8 +1408,8 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("奇洛伊卡", next_gains, "奇洛伊卡 Lv21 当级升级应展示升级数值")
         self.assertIn("哥莱亚斯", next_gains)
         self.assertIn("伊欧", next_gains)
-        self.assertNotIn("法毕欧", next_gains, "法毕欧 Lv25 当级跳过不应展示升级数值")
-        self.assertEqual(len(next_gains), 10, f"除法毕欧(Lv25跳过)外，其余 10 位当级为升级均应展示升级数值，实际: {next_gains}")
+        self.assertIn("法毕欧", next_gains, "shot_1230 法毕欧已过 Lv25 跳过，当级 Lv26→27 升级应展示升级数值")
+        self.assertEqual(len(next_gains), 11, f"shot_1230 全部 11 位当级均为升级，应均展示升级数值，实际: {next_gains}")
         # 验证 #next 总览表与卡片高亮 <20% 低转职乱数
         self.assertGreaterEqual(page.locator('#view .grid li.is-low-roll').count(), 2, "#next 下方步骤卡片应高亮 <20% 低转职乱数步骤")
         # 回归守卫 1：验证路线规划职业阶级色标图例、升级与考试职业均着区分色，且每个阶级徽章及可选徽章满足 WCAG AA >= 4.5:1 对比度
@@ -1515,61 +1515,80 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("后续节点（换职 / 考试 / 跳过）", next_txt)
         self.assertNotIn("下一次跳过", next_txt)
         dt_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="迪托利希"]').split())
-        self.assertIn("直升 Lv31→32", dt_tr_txt)
-        self.assertIn("换职 Lv32", dt_tr_txt)
+        self.assertIn("直升 Lv32→33", dt_tr_txt)
+        self.assertIn("换职 Lv33", dt_tr_txt)
         michaela_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="米迦艾拉"]').split())
         self.assertIn("换职 Lv28 士兵 → 斗士", michaela_tr_txt, "米迦艾拉 Lv28 士兵→斗士 应在后续节点标注换职")
         self.assertIn("+速", michaela_tr_txt)
         noc_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="诺克裘拉"]').split())
-        self.assertIn("Lv22 牧师", noc_tr_txt, f"shot_1228 诺克裘拉已实机转职 Lv22 牧师: {noc_tr_txt}")
-        self.assertIn("直升 Lv22→23", noc_tr_txt, f"shot_1228 诺克裘拉已转牧师后立刻要做应为直升 Lv22→23: {noc_tr_txt}")
-        self.assertIn("重防魔武前排", noc_tr_txt, f"shot_1228 诺克裘拉应展示新定位「重防魔武前排」: {noc_tr_txt}")
+        self.assertIn("Lv22 牧师", noc_tr_txt, f"shot_1230 诺克裘拉为 Lv22 牧师: {noc_tr_txt}")
+        self.assertIn("直升 Lv22→23", noc_tr_txt, f"shot_1230 诺克裘拉立刻要做应为直升 Lv22→23: {noc_tr_txt}")
+        self.assertIn("重防魔武前排", noc_tr_txt, f"shot_1230 诺克裘拉应展示新定位「重防魔武前排」: {noc_tr_txt}")
         fb_tr_txt = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="法毕欧"]').split())
-        self.assertIn("跳过 Lv25", fb_tr_txt, f"新 P1（≤10分）法毕欧当级应为必须跳过 Lv25: {fb_tr_txt}")
+        self.assertIn("Lv26 诅咒师", fb_tr_txt, f"shot_1230 法毕欧已过 Lv25 跳过并升至 Lv26 诅咒师: {fb_tr_txt}")
+        self.assertIn("直升 Lv26→27", fb_tr_txt, f"shot_1230 法毕欧立刻要做应为直升 Lv26→27: {fb_tr_txt}")
         self.assertNotIn("换职升", page.inner_text("#view"), "#next 严禁再用同一个按钮合并确认换职与升级两个动作")
-        # 无损同加点滞留优化后：杨界 Lv27 重装步兵直接「直升 Lv27→28」（不再做无意义换职）；
-        # 升完 Lv27→28 到达 Lv28 重装步兵后，下步为「必须换职 重装步兵 → 牧师」，此时同时提供独立的「⇄ 仅换职」与「✓ 升完此级」按钮；
-        # 点击「⇄ 仅换职」并确认后，仅更新当前职业为牧师而等级保持 Lv28（不推进升级），且同步写入 client_local RngEvent
-        yk_row_loc = page.locator('#sec-next-overview tr[data-next-row="杨界"]')
-        self.assertEqual(yk_row_loc.locator("button[data-stage-switch]").count(), 0, "无损滞留优化后杨界 Lv27 无需换职，不应显示仅换职按钮")
-        self.assertEqual(yk_row_loc.locator("button[data-stage-done]").count(), 1, "杨界 Lv27 应提供已升级按钮")
-        yk_row_loc.locator("button[data-stage-done]").click()
-        page.wait_for_selector('#sec-next-overview tr[data-next-row="杨界"] button[data-confirm-ok]')
-        yk_row_loc.locator("button[data-confirm-ok]").click()
+        # 法毕欧 Lv26 诅咒师直接「直升 Lv26→27」；升完到达 Lv27 诅咒师后，下步为「必须换职 诅咒师 → 平民」，
+        # 此时同时提供独立的「⇄ 仅换职」与「✓ 升完此级」按钮；
+        # 点击「⇄ 仅换职」并确认后，仅更新当前职业为平民而等级保持 Lv27（不推进升级），且同步写入 client_local RngEvent
+        fb_row_loc = page.locator('#sec-next-overview tr[data-next-row="法毕欧"]')
+        self.assertEqual(fb_row_loc.locator("button[data-stage-switch]").count(), 0, "法毕欧 Lv26 无需换职，不应显示仅换职按钮")
+        self.assertEqual(fb_row_loc.locator("button[data-stage-done]").count(), 1, "法毕欧 Lv26 应提供已升级按钮")
+        fb_row_loc.locator("button[data-stage-done]").click()
+        page.wait_for_selector('#sec-next-overview tr[data-next-row="法毕欧"] button[data-confirm-ok]')
+        fb_row_loc.locator("button[data-confirm-ok]").click()
         page.wait_for_timeout(20)
-        self.assertIn("Lv28 重装步兵", " ".join(page.inner_text('#sec-next-overview tr[data-next-row="杨界"]').split()))
-        self.assertEqual(yk_row_loc.locator("button[data-stage-switch]").count(), 1, "需换职角色（杨界 Lv28 重装步兵→牧师）应提供独立的仅换职按钮")
-        self.assertEqual(yk_row_loc.locator("button[data-stage-done]").count(), 1, "需换职角色应同时提供独立的已升级按钮")
-        yk_row_loc.locator("button[data-stage-switch]").click()
-        page.wait_for_selector('#sec-next-overview tr[data-next-row="杨界"] button[data-confirm-ok]')
-        yk_row_loc.locator("button[data-confirm-ok]").click()
+        self.assertIn("Lv27 诅咒师", " ".join(page.inner_text('#sec-next-overview tr[data-next-row="法毕欧"]').split()))
+        self.assertEqual(fb_row_loc.locator("button[data-stage-switch]").count(), 1, "需换职角色（法毕欧 Lv27 诅咒师→平民）应提供独立的仅换职按钮")
+        self.assertEqual(fb_row_loc.locator("button[data-stage-done]").count(), 1, "需换职角色应同时提供独立的已升级按钮")
+        fb_row_loc.locator("button[data-stage-switch]").click()
+        page.wait_for_selector('#sec-next-overview tr[data-next-row="法毕欧"] button[data-confirm-ok]')
+        fb_row_loc.locator("button[data-confirm-ok]").click()
         page.wait_for_timeout(20)
-        yk_after_sw = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="杨界"]').split())
-        self.assertIn("Lv28 牧师", yk_after_sw, f"单独确认换职后当前职业应变为牧师且等级保持 Lv28: {yk_after_sw}")
-        self.assertIn("直升 Lv28→29", yk_after_sw, f"单独确认换职后立刻要做应保持直升 Lv28→29: {yk_after_sw}")
-        self.assertIn("1 级后 Lv29", yk_after_sw, f"单独确认换职为牧师后距下次行动应推进为 1 级后 Lv29: {yk_after_sw}")
-        # 验证「升级 + 仅换职」已同步写入标准 RngEvent（source=client_local），并在 #past 回顾时间线中与 server_data 同构合并展示
+        fb_after_sw = " ".join(page.inner_text('#sec-next-overview tr[data-next-row="法毕欧"]').split())
+        self.assertIn("Lv27 平民", fb_after_sw, f"单独确认换职后当前职业应变为平民且等级保持 Lv27: {fb_after_sw}")
+        self.assertIn("直升 Lv27→28", fb_after_sw, f"单独确认换职后立刻要做应保持直升 Lv27→28: {fb_after_sw}")
+        # 验证「升级 + 仅换职」已同步写入标准 RngEvent（source=client_local），并在 #past 回顾中：
+        # 1) 完全隐藏裸乱数/乱数推进列；2) 明确区分三类来源（🔮 过往乱数推算 / 📸 上传快照 / 💻 本地更新）；3) 可展开查看「其他取舍」
         page.click('#routeTabs a[data-v="past"]')
-        page.click('#who button[data-who="yokai"]')
-        page.wait_for_selector('[data-event-log-section="yokai"]')
-        self.assertGreater(page.locator('[data-event-log-section="yokai"] tr[data-event-source="server_data"]').count(), 0, "#past 应展示杨界 server_data 历史事件")
-        self.assertEqual(page.locator('[data-event-log-section="yokai"] tr[data-event-source="client_local"]').count(), 2, "#past 应展示刚刚确认的 2 条 client_local 事件（Lv27 升级 + Lv28 仅换职）")
-        self.assertIn("💻 网页本地", page.inner_text('[data-event-log-section="yokai"]'))
+        page.click('#who button[data-who="fabio"]')
+        page.wait_for_selector('[data-event-log-section="fabio"]')
+        self.assertGreater(page.locator('[data-event-log-section="fabio"] tr[data-event-origin="rng_inferred"]').count(), 0, "#past 应标注过往乱数推算事件")
+        self.assertGreater(page.locator('[data-event-log-section="fabio"] tr[data-event-origin="snapshot_upload"]').count(), 0, "#past 应标注上传快照事件")
+        self.assertEqual(page.locator('[data-event-log-section="fabio"] tr[data-event-origin="client_local"]').count(), 2, "#past 应展示刚刚确认的 2 条本地更新事件（Lv26 升级 + Lv27 仅换职）")
+        past_fb_txt = page.inner_text("#view")
+        self.assertNotIn("乱数推进", past_fb_txt, "#past 不应再展示乱数推进列")
+        self.assertNotIn("命中种子", past_fb_txt, "#past 不应再展示命中种子裸数值")
+        self.assertNotRegex(past_fb_txt, r"\b\d{8,10}\b", f"#past 不应泄露 8~10 位裸乱数种子: {past_fb_txt[:300]}")
+        for origin_lbl in ("🔮 过往乱数推算", "📸 上传快照", "💻 本地更新"):
+            self.assertIn(origin_lbl, past_fb_txt, f"#past 必须明确展示记录来源「{origin_lbl}」")
+        self.assertGreater(page.locator("#view details.past-alt-fold").count(), 0, "#past 必须保留可展开的「其他取舍」")
+        page.locator("#view details.past-alt-fold > summary").first.click()
+        page.wait_for_timeout(20)
+        self.assertGreater(page.locator("#view details.past-alt-fold[open] ul.past-alt-list li").count(), 0, "展开「其他取舍」后应显示同级其他职业取舍明细")
+        # 同时检查迪托利希 #past 已补全至 Lv31→32 且零裸乱数
+        page.click('#who button[data-who="dietrich"]')
+        page.wait_for_selector('#dietrich')
+        past_di_txt = page.inner_text("#view")
+        self.assertIn("Lv31→32", past_di_txt, "迪托利希 #past 逐级记录应补全至 shot_1230 Lv31→32")
+        self.assertIn("🔮 过往乱数推算", past_di_txt)
+        self.assertIn("📸 上传快照", past_di_txt)
+        self.assertNotRegex(past_di_txt, r"\b\d{8,10}\b", "迪托利希 #past 不应泄露裸乱数种子")
         page.click('#who button[data-who=""]')
         page.click('#routeTabs a[data-v="next"]')
-        page.wait_for_selector('#sec-next-overview tr[data-next-row="杨界"]')
-        # 通过安全盘逐条撤销恢复杨界原始快照态（同步撤销对应 client_local 事件），确保后续断言无污染
+        page.wait_for_selector('#sec-next-overview tr[data-next-row="法毕欧"]')
+        # 通过安全盘逐条撤销恢复法毕欧原始快照态（同步撤销对应 client_local 事件），确保后续断言无污染
         page.click("#offlineBtn")
         page.wait_for_selector('[data-client-event-pill]')
         self.assertIn("本地事件 2", " ".join(page.inner_text('[data-client-event-pill]').split()))
-        page.wait_for_selector('[data-sync-revert-ask="info:yokai"]')
-        page.click('[data-sync-revert-ask="info:yokai"]')
+        page.wait_for_selector('[data-sync-revert-ask="info:fabio"]')
+        page.click('[data-sync-revert-ask="info:fabio"]')
         page.click("[data-sync-revert-ok]")
         page.wait_for_timeout(20)
-        self.assertEqual(page.locator('[data-client-event-pill]').count(), 0, "撤销 info:yokai 后对应 client_local 升级与换职事件应同步清理")
+        self.assertEqual(page.locator('[data-client-event-pill]').count(), 0, "撤销 info:fabio 后对应 client_local 升级与换职事件应同步清理")
         page.click("[data-offline-close]")
         page.wait_for_timeout(20)
-        self.assertIn("Lv27 重装步兵", " ".join(page.inner_text('#sec-next-overview tr[data-next-row="杨界"]').split()))
+        self.assertIn("Lv26 诅咒师", " ".join(page.inner_text('#sec-next-overview tr[data-next-row="法毕欧"]').split()))
         self.assertNotIn("剑客 Myrmidon", page.inner_text("#sec-next-overview"), "总览表引用处应只显示中文以节省空间")
         rm_meta = self.route_data["rulesMeta"]
         inv_map = rm_meta["examPassInventory"]
@@ -1714,12 +1733,11 @@ class TestBrowserE2E(unittest.TestCase):
         page.wait_for_timeout(20)
         io_au_txt = page.inner_text("#audit-io")
         self.assertIn("含 罗西南 亲密5 ×2", io_au_txt)
-        # 筛选「多线互补合成」-> 命中法毕欧/哥莱亚斯（2 人）；诺克裘拉实机转 Lv22 牧师吃满保底后全员零「止损预警」，再重置回全部 11 人
+        # 筛选「多线互补合成」-> shot_1230 法毕欧 Lv26 晋升核心母体，仅剩哥莱亚斯（1 人）；全员零「止损预警」，再重置回全部 11 人
         page.click('button[data-au-filter="fusion"]')
         page.wait_for_timeout(20)
-        self.assertEqual(page.locator("#sec-audit-matrix tr.au-ov-row").count(), 2)
+        self.assertEqual(page.locator("#sec-audit-matrix tr.au-ov-row").count(), 1)
         fus_txt = page.inner_text("#sec-audit-matrix")
-        self.assertIn("法毕欧", fus_txt)
         self.assertIn("哥莱亚斯", fus_txt)
         page.click('button[data-au-filter="warn"]')
         page.wait_for_timeout(20)
@@ -1809,17 +1827,24 @@ class TestBrowserE2E(unittest.TestCase):
             0,
             "在奇洛伊卡第 1 步考恶棍后，后续步应自动联动重算并展示 ⚡ 联动重算徽章",
         )
-        # 展开第 2 步（现联动重算为中级 恶棍），确认「恶棍」出现在已有行而不是「要先考试」行
+        # 展开第 2 步，确认「恶棍」出现在已有行而不是「要先考试」行，且后续至少有 1 步联动重算采用已考到的恶棍
         page.locator('#sec-steps-chiloica tbody.step-grp[data-key="2"] [data-step-toggle]').click()
         page.wait_for_timeout(20)
         step2_check = page.evaluate("""() => {
           const tb = document.querySelector('#sec-steps-chiloica tbody.step-grp[data-key="2"]');
-          const mainCls = tb.querySelector('tr.step-main td.c-cls').textContent.trim();
           const ownedTxt = [...tb.querySelectorAll('tr.step-alt.is-own')].map(tr => tr.textContent).join(' ');
           const needTxt = [...tb.querySelectorAll('tr.step-alt.is-need')].map(tr => tr.textContent).join(' ');
-          return { mainCls, ownedHasRogue: ownedTxt.includes('恶棍'), needHasRogue: needTxt.includes('恶棍') };
+          const laterMainClasses = [...document.querySelectorAll('#sec-steps-chiloica tbody.step-grp')]
+            .filter(g => Number(g.dataset.key) > 1)
+            .map(g => g.querySelector('tr.step-main td.c-cls')?.textContent.trim() || '');
+          return {
+            ownedHasRogue: ownedTxt.includes('恶棍'),
+            needHasRogue: needTxt.includes('恶棍'),
+            anyLaterUsesRogue: laterMainClasses.some(t => t.includes('恶棍')),
+            laterMainClasses,
+          };
         }""")
-        self.assertIn("恶棍", step2_check["mainCls"], f"第 2 步应联动重算采用已考到的恶棍: {step2_check}")
+        self.assertTrue(step2_check["anyLaterUsesRogue"], f"后续步应联动重算采用已考到的恶棍: {step2_check}")
         self.assertTrue(step2_check["ownedHasRogue"], f"后续步展开后恶棍应在已有行: {step2_check}")
         self.assertFalse(step2_check["needHasRogue"], f"后续步展开后恶棍绝不应再出现在要先考试行: {step2_check}")
         # 撤销第 1 步修改，确认完全复原
@@ -1844,8 +1869,8 @@ class TestBrowserE2E(unittest.TestCase):
         page.click('#who button[data-who="dietrich"]')
         page.wait_for_timeout(20)
         self.assertEqual(page.locator('#sec-steps-dietrich [data-hw-tradeoff="1"]').count(), 0, "迪托利希各步均全包或仅低权差异，不应误显权重≥4取舍")
-        di_s3_pill = page.locator('#sec-steps-dietrich tbody.step-grp[data-key="3"] tr.step-main .mx-pill.up-pill').first.inner_text()
-        self.assertIn("游侠", di_s3_pill, f"迪托利希第 3 步未考更优应展示游侠: {di_s3_pill}")
+        di_s2_pill = page.locator('#sec-steps-dietrich tbody.step-grp[data-key="2"] tr.step-main .mx-pill.up-pill').first.inner_text()
+        self.assertIn("游侠", di_s2_pill, f"迪托利希第 2 步未考更优应展示游侠: {di_s2_pill}")
         self.assertGreater(page.locator("table.plan-matrix").count(), 0)
         self.assertGreater(page.locator("table.plan-matrix tr.step-base").count(), 0)
         self.assertIn("剩余升级合计", page.inner_text("#sec-steps-dietrich"))
@@ -1865,10 +1890,10 @@ class TestBrowserE2E(unittest.TestCase):
         }""")
         self.assertEqual(len(pos_and_widths_before["widths"]), 16)
         self.assertLess(pos_and_widths_before["togLeft"], pos_and_widths_before["clsLeft"], "展开按钮应位于职业列左侧")
-        page.locator('#sec-steps-dietrich tbody.step-grp[data-key="3"] [data-step-toggle]').click()
+        page.locator('#sec-steps-dietrich tbody.step-grp[data-key="2"] [data-step-toggle]').click()
         page.wait_for_timeout(20)
-        di_s3_cur_alt = page.locator('#sec-steps-dietrich tbody.step-grp[data-key="3"] tr.step-alt.is-cur .mx-pill.up-pill').first.inner_text()
-        self.assertIn("游侠", di_s3_cur_alt, f"迪托利希第 3 步展开当前行应展示未考最高职业: {di_s3_cur_alt}")
+        di_s2_cur_alt = page.locator('#sec-steps-dietrich tbody.step-grp[data-key="2"] tr.step-alt.is-cur .mx-pill.up-pill').first.inner_text()
+        self.assertIn("游侠", di_s2_cur_alt, f"迪托利希第 2 步展开当前行应展示未考最高职业: {di_s2_cur_alt}")
         widths_after_step = page.evaluate("""() => {
           const tbl = document.querySelector('#sec-steps-dietrich table.plan-matrix');
           return [...tbl.querySelectorAll(':scope > thead > tr:first-child > th')].map(th => Math.round(th.getBoundingClientRect().width * 10) / 10);
@@ -1941,10 +1966,10 @@ class TestBrowserE2E(unittest.TestCase):
         dt_txt = page.inner_text("#view")
         self.assertIn("含上级职业", dt_txt)
         self.assertIn("上级 考试（到 侍道）", dt_txt)
-        dt_step6_txt = " ".join(page.inner_text('#sec-steps-dietrich tbody.step-grp[data-key="6"] tr.step-main').split())
-        self.assertIn("Lv36 考试", dt_step6_txt, "单一数据源下 #plan 迪托利希矩阵表必须直接安排 Lv36 考试 侍道")
-        self.assertIn("侍道", dt_step6_txt, "单一数据源下 #plan 迪托利希矩阵表第 6 步必须直接为侍道考试")
-        self.assertIn("延伸至 Lv45 共用 6 级", dt_step6_txt, "迪托利希 Lv36 侍道应在 #plan 显式说明延伸至 Lv45 共用 6 级及早转规则")
+        dt_step5_txt = " ".join(page.inner_text('#sec-steps-dietrich tbody.step-grp[data-key="5"] tr.step-main').split())
+        self.assertIn("Lv36 考试", dt_step5_txt, "单一数据源下 #plan 迪托利希矩阵表必须直接安排 Lv36 考试 侍道")
+        self.assertIn("侍道", dt_step5_txt, "单一数据源下 #plan 迪托利希矩阵表第 5 步必须直接为侍道考试")
+        self.assertIn("延伸至 Lv45 共用 6 级", dt_step5_txt, "迪托利希 Lv36 侍道应在 #plan 显式说明延伸至 Lv45 共用 6 级及早转规则")
         self.assertNotIn("⭐ 推荐转 侍道", dt_txt, "已排入主表规划的 Lv36 侍道不应再重复挂推荐贴纸")
         self.assertNotIn("侍道 Shido", dt_txt, "步骤选项引用处不应展示英文")
         self.assertGreater(page.locator("table.plan-matrix tbody.step-grp.is-open tr.step-alt").count(), 0)
@@ -2028,11 +2053,11 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("≤Lv37 含上级", dt_stats_txt)
         self.assertIn("勇士", dt_stats_txt)
         self.assertIn("狙击手", dt_stats_txt)
-        # 新 P1 法毕欧推进至 Lv35（含上级理论上限）；乌尔坦德终点 Lv34（stop_adv），理论上限不应计入 Lv35 上级职业狙击手
+        # 新 P1 法毕欧推进至 Lv36（含上级理论上限）；乌尔坦德终点 Lv34（stop_adv），理论上限不应计入 Lv35 上级职业狙击手
         page.click('#who button[data-who="fabio"]')
         page.wait_for_timeout(20)
         fb_stats_txt = page.inner_text("#sec-stats-fabio")
-        self.assertIn("≤Lv35 含上级", fb_stats_txt)
+        self.assertIn("≤Lv36 含上级", fb_stats_txt)
         page.click('#who button[data-who="urtand"]')
         page.wait_for_timeout(20)
         urt_stats_txt = page.inner_text("#sec-stats-urtand")
@@ -2133,9 +2158,9 @@ class TestBrowserE2E(unittest.TestCase):
             "点击「展开全部转职数据」应展开考试/跳过步骤的转职面板",
         )
         self.assertIn("收起全部转职数据", page.inner_text('button[data-expand-exams]'))
-        # 艾丝梅拉尔达 step 5（shot_1228 S5 考重装步兵）改为升级时，不得选到未拥有的「重装步兵」
+        # 艾丝梅拉尔达 step 4（shot_1230 S4 考重装步兵）改为升级时，不得选到未拥有的「重装步兵」
         ex_radio_vals = page.evaluate("""() =>
-          [...document.querySelectorAll('table.plan-matrix tbody.step-grp[data-key="5"] tr.step-alt input[data-f="pick"]')]
+          [...document.querySelectorAll('table.plan-matrix tbody.step-grp[data-key="4"] tr.step-alt input[data-f="pick"]')]
             .map(i => ({ val: i.value, need: i.dataset.need || "" }))
         """)
         self.assertTrue(ex_radio_vals, "考试步展开后应列出其他职业单选")
@@ -2163,9 +2188,9 @@ class TestBrowserE2E(unittest.TestCase):
             page.locator('table.plan-matrix tbody.step-grp.done button[data-confirm-cancel]').first.click()
             page.wait_for_timeout(20)
             page.locator('.fullwrap input.sd').uncheck()
-        # 验证艾丝梅拉尔达 Lv28->29（shot_1228 S3，所有职业同分）不存在无用的提前考按钮
+        # 验证艾丝梅拉尔达 Lv28->29（shot_1230 S2，所有职业同分）不存在无用的提前考按钮
         self.assertEqual(
-            page.locator('table.plan-matrix tbody.step-grp[data-key="3"] details.early-exam-fold').count(),
+            page.locator('table.plan-matrix tbody.step-grp[data-key="2"] details.early-exam-fold').count(),
             0,
             "全职业同分的等级不应出现无用的提前考按钮",
         )
@@ -2183,7 +2208,7 @@ class TestBrowserE2E(unittest.TestCase):
         self.assertIn("已有 飞鸵兵、斗士、士兵、天翼兵、骑甲鸵兵、平民", es_txt)
         self.assertIn("考试（到 重装步兵）（新职业", es_txt)
         snap_txt = page.inner_text('[data-char-snapshot="艾丝梅拉尔达"]')
-        self.assertIn("Lv26", snap_txt)
+        self.assertIn("Lv27", snap_txt)
         self.assertIn("怪力", snap_txt)
         self.assertIn("能力快照", snap_txt)
         self.assertIn("角色成长率", snap_txt)
@@ -2783,7 +2808,7 @@ class TestBrowserE2E(unittest.TestCase):
                     progShotKey: 'shot_1222',
                     exploreShotKey: '2026-12-22:oldhash000',
                     prog: { 'dietrich-1': { done: true } },
-                    info: { 'yokai': { level: 26, curClass: '重装步兵', owned: ['平民', '牧师', '重装步兵'], skills: { '杖术': 'S' } } },
+                    info: { 'yokai': { level: 26, curClass: '牧师', owned: ['平民', '牧师', '重装步兵'], skills: { '杖术': 'S' } } },
                     stargazeSaved: { '法毕欧': { level: 23, seed: 40235901, seedAfter: 29944871, observations: [{ lv: 23 }] } },
                     chapterDone: { 'quest:q_olympia_2': true, 'node:ch9_dagsion': true },
                     questDone: { 'SQID_オリンピア交渉2': true, 'SQID_ジェスター交渉1': true },
@@ -2798,7 +2823,7 @@ class TestBrowserE2E(unittest.TestCase):
         reset_page = self._goto_safe(reset_ctx, reset_page, f"{self.base_url}#chapter")
         reset_page.wait_for_selector("#sec-chapter-text")
         dedup_after = reset_page.evaluate("""() => JSON.parse(localStorage.getItem('route-state2') || '{}')""")
-        self.assertEqual(dedup_after.get("progShotKey"), "shot_1228", "首屏直开 #chapter 应后台完成 route 去重并推进 progShotKey 至 shot_1228")
+        self.assertEqual(dedup_after.get("progShotKey"), "shot_1230", "首屏直开 #chapter 应后台完成 route 去重并推进 progShotKey 至 shot_1230")
         self.assertRegex(str(dedup_after.get("exploreShotKey") or ""), r"^2026-12-27:[0-9a-f]{10}$")
         self.assertEqual(dedup_after.get("prog"), {}, "无种子锚点且角色已推进的旧 prog 应安全剔除")
         self.assertEqual(dedup_after.get("stargazeSaved"), {}, "已被服务端推进吸收的观星记录应去重")
@@ -3644,6 +3669,7 @@ class TestBrowserE2E(unittest.TestCase):
 
             # 3) 验证卡片内 radio 选项 <label class="opt"> 仍保留正常 grid 排版（限定 label.opt 无回归）
             first_more = page.locator("article.card ol.next li.first .acts details.more > summary").first
+            first_more.scroll_into_view_if_needed()
             first_more.click()
             page.wait_for_selector("article.card ol.next li.first label.opt")
             radio_opt_display = page.evaluate("""() => {
@@ -3709,26 +3735,26 @@ class TestBrowserE2E(unittest.TestCase):
             # 5) 验证 #plan 逐级矩阵「取舍」列：所有职业相同或严格更差时直接显示「无（所有职业相同或严格更差）」，绝不把单纯变差的职业放进取舍
             if vp_name == "desktop_1280":
                 page.evaluate("location.hash = '#plan'")
-                page.wait_for_selector("#sec-steps-dietrich tbody.step-grp[data-key='2']")
-                di_s2_tradeoff = page.evaluate("""() => {
-                  const seg = document.querySelector('#sec-steps-dietrich tbody.step-grp[data-key="2"] tr.step-main .mx-note-seg[data-note-cat="tradeoff"]');
+                page.wait_for_selector("#sec-steps-dietrich tbody.step-grp[data-key='1']")
+                di_s1_tradeoff = page.evaluate("""() => {
+                  const seg = document.querySelector('#sec-steps-dietrich tbody.step-grp[data-key="1"] tr.step-main .mx-note-seg[data-note-cat="tradeoff"]');
                   return seg ? {
                     text: seg.textContent.trim(),
                     noTradeoff: seg.querySelector('[data-no-tradeoff]')?.getAttribute('data-no-tradeoff') || '',
                   } : null;
                 }""")
-                self.assertIsNotNone(di_s2_tradeoff, "迪托利希 S2 应有取舍分段")
-                self.assertEqual(di_s2_tradeoff["noTradeoff"], "dominated", f"迪托利希 S2 全职业相同或严格更差应标 data-no-tradeoff=dominated: {di_s2_tradeoff}")
-                self.assertIn("无（所有职业相同或严格更差）", di_s2_tradeoff["text"], f"单纯变差不应列进取舍，应直接说无: {di_s2_tradeoff}")
-                self.assertNotIn("已有其他", di_s2_tradeoff["text"], f"迪托利希 S2 不应再列出单纯变差的已有其他职业: {di_s2_tradeoff}")
+                self.assertIsNotNone(di_s1_tradeoff, "迪托利希 S1 应有取舍分段")
+                self.assertEqual(di_s1_tradeoff["noTradeoff"], "dominated", f"迪托利希 S1 全职业相同或严格更差应标 data-no-tradeoff=dominated: {di_s1_tradeoff}")
+                self.assertIn("无（所有职业相同或严格更差）", di_s1_tradeoff["text"], f"单纯变差不应列进取舍，应直接说无: {di_s1_tradeoff}")
+                self.assertNotIn("已有其他", di_s1_tradeoff["text"], f"迪托利希 S1 不应再列出单纯变差的已有其他职业: {di_s1_tradeoff}")
 
-                # 6) 显性取舍回归（shot_1228）：杨界 S10(权≥4取舍 主教 +魔防 −防)、诺克裘拉已转牧师后顺移 S6(战车兵 +魅 −HP 且不含被支配的天翼兵/轻骑兵)、
-                #    哥莱亚斯 S5(已有互换 平民) & S7(剑客/恶棍/弓箭手 等4职 +速 −魔防) 均显性展示，且全站 #plan 零「无（其余仅低权折损项）」
+                # 6) 显性取舍回归（shot_1230）：杨界 S10(权≥4取舍 主教 +魔防 −防)、诺克裘拉 S6(战车兵 +魅 −HP 且不含被支配的天翼兵/轻骑兵)、
+                #    哥莱亚斯 S4(已有互换 平民) & S6(剑客/恶棍/弓箭手 等4职 +速 −魔防) 均显性展示，且全站 #plan 零「无（其余仅低权折损项）」
                 for slug, step_key, expect_sub, forbid_sub in [
                     ("yokai", "10", "权≥4取舍：未考 主教(+魔防 −防·0分)", "其余仅低权"),
                     ("noctula", "6", "战车兵（+魅 −HP · -2分）", "天翼兵"),
-                    ("goliath", "5", "已有互换：平民（+魔防+幸 −技 · +1分）", "其余仅低权"),
-                    ("goliath", "7", "未考互换：剑客/恶棍/弓箭手 等4职（+速 −魔防 · -1分）", "其余仅低权"),
+                    ("goliath", "4", "已有互换：平民（+魔防+幸 −技 · +1分）", "其余仅低权"),
+                    ("goliath", "6", "未考互换：剑客/恶棍/弓箭手 等4职（+速 −魔防 · -1分）", "其余仅低权"),
                 ]:
                     page.click(f'#who button[data-who="{slug}"]')
                     page.wait_for_selector(f'#sec-steps-{slug} tbody.step-grp[data-key="{step_key}"]')

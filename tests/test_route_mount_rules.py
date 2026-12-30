@@ -146,11 +146,12 @@ class TestDietrichPart1MountRules(unittest.TestCase):
         self.assertNotIn("牧师", R.REQUIRED.get("诺克裘拉", []))
         self.assertNotIn("牧师", R.TRAIN_CASE.get("诺克裘拉", []))
 
-        # 努蒂奴实机仍维持 Lv20 重装步兵（seed_index=7）
+        # shot_1230 努蒂奴已实机升至 Lv21 并 0 训考过转职轻骑兵（seed_index=9）
         nut_shot = R.shot("努蒂奴")
-        self.assertEqual(nut_shot["level"], 20)
-        self.assertEqual(nut_shot["class"], "重装步兵")
-        self.assertEqual(nut_shot["seed_index"], 7)
+        self.assertEqual(nut_shot["level"], 21)
+        self.assertEqual(nut_shot["class"], "轻骑兵")
+        self.assertEqual(nut_shot["seed_index"], 9)
+        self.assertIn("轻骑兵", R.OWNED["努蒂奴"])
 
 
 if __name__ == "__main__":

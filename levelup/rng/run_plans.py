@@ -225,27 +225,36 @@ def records(name):
             for _ in range(demo.HIDDEN_STEPS.get(name, {}).get(idx, 0)):
                 if idx >= first and pos >= cut:
                     return out
-                out.append(dict(idx=f"{idx}-", seed=seed if idx >= first else None, ok=None, cls="", frm=level, to=None, gains=[0] * 9))
+                out.append(dict(idx=f"{idx}-", seed=seed if idx >= first else None, ok=None, cls="", frm=level, to=None, gains=[0] * 9, origin="rng_inferred"))
                 if idx >= first:
                     seed, pos = next_seed(seed), pos + 1
             if idx >= first and pos >= cut:
                 return out
             cur = seed if idx >= first else None
             g = [1 if k in draw["gains"] else 0 for k in range(9)]
-            out.append(dict(
+            rec_item = dict(
                 idx=idx, seed=cur, ok=bool(draw["ok"]), cls=data.class_ids[str(draw["cls"])],
                 frm=level, to=level + 1 if draw["ok"] else None, gains=g,
-            ))
+                origin=draw.get("origin") or "rng_inferred",
+            )
+            if draw.get("note"):
+                rec_item["note"] = draw["note"]
+            out.append(rec_item)
             if idx >= first:
                 seed, pos = next_seed(seed), pos + 1
             level += draw["ok"]
         for j, ex in enumerate(EXTRA_AFTER.get(name, []), start=1):
             if pos >= cut:
                 break
-            g = list(level_up(seed, data.growth(name, ex["cls"], level), 2).gains) if seed is not None else [0] * 9
+            g = (
+                list(level_up(seed, data.growth(name, ex["cls"], level), 2).gains)
+                if (seed is not None and ex["ok"] and ex.get("cls"))
+                else [0] * 9
+            )
             out.append(dict(
                 idx=f"x{j}", seed=seed, ok=ex["ok"], cls=ex["cls"], frm=level,
                 to=level + 1 if ex["ok"] else None, gains=g, note=ex["note"], inferred=True,
+                origin=ex.get("origin") or "snapshot_upload",
             ))
             if seed is not None:
                 seed, pos = next_seed(seed), pos + 1
@@ -253,14 +262,14 @@ def records(name):
         return out
     for idx, draw in enumerate(_draws(name), start=1):
         for _ in range(demo.HIDDEN_STEPS.get(name, {}).get(idx, 0)):
-            out.append(dict(idx=f"{idx}-", seed=seed if idx >= first else None, ok=None, cls="", frm=level, to=None, gains=[0] * 9))
+            out.append(dict(idx=f"{idx}-", seed=seed if idx >= first else None, ok=None, cls="", frm=level, to=None, gains=[0] * 9, origin="rng_inferred"))
             if seed is not None and idx >= first:
                 seed = next_seed(seed)
         cur = seed if (seed is not None and idx >= first) else None
         g = [1 if k in draw["gains"] else 0 for k in range(9)]
         out.append(dict(
             idx=idx, seed=cur, ok=bool(draw["ok"]), cls=data.class_ids[str(draw["cls"])],
-            frm=level, to=level + 1 if draw["ok"] else None, gains=g,
+            frm=level, to=level + 1 if draw["ok"] else None, gains=g, origin="rng_inferred",
         ))
         if seed is not None and idx >= first:
             seed = next_seed(seed)
@@ -268,14 +277,19 @@ def records(name):
     n = len(_draws(name))
     if name in REPLAN_FROM_SHOT and n < len(units[name]["draws"]):
         for _ in range(demo.HIDDEN_STEPS.get(name, {}).get(n + 1, 0)):
-            out.append(dict(idx=f"{n + 1}-", seed=seed, ok=None, cls="", frm=level, to=None, gains=[0] * 9))
+            out.append(dict(idx=f"{n + 1}-", seed=seed, ok=None, cls="", frm=level, to=None, gains=[0] * 9, origin="rng_inferred"))
             if seed is not None:
                 seed = next_seed(seed)
     for j, ex in enumerate(EXTRA_AFTER.get(name, []), start=1):
-        g = list(level_up(seed, data.growth(name, ex["cls"], level), 2).gains) if seed is not None else [0] * 9
+        g = (
+            list(level_up(seed, data.growth(name, ex["cls"], level), 2).gains)
+            if (seed is not None and ex["ok"] and ex.get("cls"))
+            else [0] * 9
+        )
         out.append(dict(
             idx=f"x{j}", seed=seed, ok=ex["ok"], cls=ex["cls"], frm=level,
             to=level + 1 if ex["ok"] else None, gains=g, note=ex["note"], inferred=True,
+            origin=ex.get("origin") or "snapshot_upload",
         ))
         if seed is not None:
             seed = next_seed(seed)

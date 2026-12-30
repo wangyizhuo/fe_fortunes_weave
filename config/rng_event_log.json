@@ -1,19 +1,24 @@
 {
   "schemaVersion": 1,
-  "description": "全站统一事件溯源乱数变更日志（Server 与 Client 同构，唯一区别为 source: server_data | client_local；按 profileId 分区支持多用户扩展）。",
-  "shotKey": "shot_1228",
+  "description": "全站统一事件溯源乱数变更日志（Server 与 Client 同构，唯一区别为 source: server_data | client_local；origin 细分过往乱数推算 / 上传快照 / 本地更新；按 profileId 分区支持多用户扩展）。",
+  "shotKey": "shot_1230",
   "defaultProfileId": "default",
   "sources": {
     "server_data": "服务器端数据更改",
     "client_local": "网页本地更改"
   },
+  "origins": {
+    "rng_inferred": "过往乱数推算",
+    "snapshot_upload": "上传快照",
+    "client_local": "本地更新"
+  },
   "profiles": {
     "default": {
       "profileId": "default",
       "label": "默认主档（迪托利希篇）",
-      "shotKey": "shot_1228",
-      "totalEvents": 134,
-      "seedConsumingEvents": 134,
+      "shotKey": "shot_1230",
+      "totalEvents": 143,
+      "seedConsumingEvents": 143,
       "characters": {
         "迪托利希": [
           {
@@ -25,13 +30,14 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1320706839,
             "seedAfter": 2011691196,
             "roll": 11.12,
             "levelBefore": 16,
             "levelAfter": 17,
-            "classBefore": "剑客",
+            "classBefore": "斗士",
             "classAfter": "斗士",
             "examTarget": null,
             "examPassed": null,
@@ -55,10 +61,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #1"
+            "note": "过往观星记录 #1"
           },
           {
             "schemaVersion": 1,
@@ -69,6 +75,7 @@
             "slug": "dietrich",
             "type": "skip",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 2011691196,
             "seedAfter": 1247499827,
@@ -94,10 +101,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "2-",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "未记录历史耗种步 #2-"
+            "note": "未记录的历史考试/跳过步 #2-"
           },
           {
             "schemaVersion": 1,
@@ -108,6 +115,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1247499827,
             "seedAfter": 648713948,
@@ -140,10 +148,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #2"
+            "note": "过往观星记录 #2"
           },
           {
             "schemaVersion": 1,
@@ -154,6 +162,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 648713948,
             "seedAfter": 896030289,
@@ -182,10 +191,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #3"
+            "note": "过往观星记录 #3"
           },
           {
             "schemaVersion": 1,
@@ -196,6 +205,7 @@
             "slug": "dietrich",
             "type": "skip",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 896030289,
             "seedAfter": 1851170911,
@@ -221,10 +231,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "4-",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "未记录历史耗种步 #4-"
+            "note": "未记录的历史考试/跳过步 #4-"
           },
           {
             "schemaVersion": 1,
@@ -235,6 +245,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1851170911,
             "seedAfter": 1406751149,
@@ -265,10 +276,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #4"
+            "note": "过往观星记录 #4"
           },
           {
             "schemaVersion": 1,
@@ -279,6 +290,7 @@
             "slug": "dietrich",
             "type": "skip",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1406751149,
             "seedAfter": 2093133160,
@@ -304,10 +316,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "5-",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "未记录历史耗种步 #5-"
+            "note": "未记录的历史考试/跳过步 #5-"
           },
           {
             "schemaVersion": 1,
@@ -318,6 +330,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 2093133160,
             "seedAfter": 36741472,
@@ -349,10 +362,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "5",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #5"
+            "note": "过往观星记录 #5"
           },
           {
             "schemaVersion": 1,
@@ -363,6 +376,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 36741472,
             "seedAfter": 1146742146,
@@ -394,10 +408,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "6",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #6"
+            "note": "过往观星记录 #6"
           },
           {
             "schemaVersion": 1,
@@ -408,6 +422,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1146742146,
             "seedAfter": 914311645,
@@ -440,10 +455,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "7",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #7"
+            "note": "过往观星记录 #7"
           },
           {
             "schemaVersion": 1,
@@ -454,6 +469,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 914311645,
             "seedAfter": 1936717730,
@@ -486,10 +502,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "8",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #8"
+            "note": "过往观星记录 #8"
           },
           {
             "schemaVersion": 1,
@@ -500,6 +516,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1936717730,
             "seedAfter": 1518001801,
@@ -533,7 +550,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-03 实机 Lv24→25 剑客（HP/力/速/防/魔防/幸/魅，与 Lv28 截图 9 项完全吻合）"
@@ -547,6 +564,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1518001801,
             "seedAfter": 1497875015,
@@ -577,7 +595,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-03 实机 Lv25→26 剑客（力/技/幸/魅，与 Lv28 截图 9 项完全吻合）"
@@ -591,6 +609,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1497875015,
             "seedAfter": 494870995,
@@ -620,7 +639,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-03 实机 Lv26→27 剑客（速/技/魅，与 Lv28 截图 9 项完全吻合）"
@@ -634,6 +653,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 494870995,
             "seedAfter": 1072226876,
@@ -666,7 +686,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-03 实机 Lv27→28 剑客（HP/魔/速/技/防/幸，未在 Lv27 考恶棍，与 Lv28 截图 9 项完全吻合）"
@@ -680,6 +700,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1072226876,
             "seedAfter": 1090056402,
@@ -711,7 +732,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x5",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-12 实机 Lv28→29 剑客（HP/力/技/魔防/魅，与 Lv30 截图 9 项完全吻合）"
@@ -725,6 +746,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1090056402,
             "seedAfter": 1626890237,
@@ -756,7 +778,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x6",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-12 实机 Lv29→30 剑客（速/技/防/魔防/幸，Shot#06 实测完全吻合）"
@@ -770,6 +792,7 @@
             "slug": "dietrich",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1626890237,
             "seedAfter": 2066637942,
@@ -803,10 +826,56 @@
             ],
             "skillsDelta": null,
             "stepKey": "x7",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机 Lv30→31 剑客（力/魔/速/防/魔防/幸/魅 7 点，指挥术 E→E+，9 项 0 误差吻合）"
+          },
+          {
+            "schemaVersion": 1,
+            "id": "evt:default:dietrich:19:level_up:2066637942",
+            "seq": 19,
+            "profileId": "default",
+            "char": "迪托利希",
+            "slug": "dietrich",
+            "type": "level_up",
+            "source": "server_data",
+            "origin": "snapshot_upload",
+            "consumesSeed": true,
+            "seedBefore": 2066637942,
+            "seedAfter": 1735912336,
+            "roll": 81.24,
+            "levelBefore": 31,
+            "levelAfter": 32,
+            "classBefore": "剑客",
+            "classAfter": "剑客",
+            "examTarget": null,
+            "examPassed": null,
+            "examChance": null,
+            "gains": [
+              "魔",
+              "防",
+              "魔防",
+              "幸",
+              "魅"
+            ],
+            "gainsVec": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1
+            ],
+            "skillsDelta": null,
+            "stepKey": "x8",
+            "shotKey": "shot_1230",
+            "at": "",
+            "actor": "server",
+            "note": "2026-12-30 实机 Lv31→32 剑客（魔/防/魔防/幸/魅 5 点，随后切斗士并配力+1，9 项 0 误差吻合）"
           }
         ],
         "法毕欧": [
@@ -819,13 +888,14 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1555121991,
             "seedAfter": 428453750,
             "roll": 79.6,
             "levelBefore": 10,
             "levelAfter": 11,
-            "classBefore": "萨满巫师",
+            "classBefore": "诅咒师",
             "classAfter": "诅咒师",
             "examTarget": null,
             "examPassed": null,
@@ -849,10 +919,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #1"
+            "note": "过往观星记录 #1"
           },
           {
             "schemaVersion": 1,
@@ -863,6 +933,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 428453750,
             "seedAfter": 1016595640,
@@ -892,10 +963,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #2"
+            "note": "过往观星记录 #2"
           },
           {
             "schemaVersion": 1,
@@ -906,6 +977,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1016595640,
             "seedAfter": 1154034233,
@@ -940,10 +1012,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #3"
+            "note": "过往观星记录 #3"
           },
           {
             "schemaVersion": 1,
@@ -954,6 +1026,7 @@
             "slug": "fabio",
             "type": "exam",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1154034233,
             "seedAfter": 778345840,
@@ -979,10 +1052,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "考试消耗乱数 #4"
+            "note": "考试记录 #4"
           },
           {
             "schemaVersion": 1,
@@ -993,6 +1066,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 778345840,
             "seedAfter": 824788560,
@@ -1022,10 +1096,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "5",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #5"
+            "note": "过往观星记录 #5"
           },
           {
             "schemaVersion": 1,
@@ -1036,6 +1110,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 824788560,
             "seedAfter": 2100613742,
@@ -1064,10 +1139,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "6",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #6"
+            "note": "过往观星记录 #6"
           },
           {
             "schemaVersion": 1,
@@ -1078,6 +1153,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 2100613742,
             "seedAfter": 700507467,
@@ -1106,10 +1182,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "7",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #7"
+            "note": "过往观星记录 #7"
           },
           {
             "schemaVersion": 1,
@@ -1120,6 +1196,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 700507467,
             "seedAfter": 224358849,
@@ -1148,10 +1225,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "8",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #8"
+            "note": "过往观星记录 #8"
           },
           {
             "schemaVersion": 1,
@@ -1162,6 +1239,7 @@
             "slug": "fabio",
             "type": "exam",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 224358849,
             "seedAfter": 1429027232,
@@ -1187,10 +1265,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "9",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "考试消耗乱数 #9"
+            "note": "考试记录 #9"
           },
           {
             "schemaVersion": 1,
@@ -1201,6 +1279,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1429027232,
             "seedAfter": 81113807,
@@ -1231,10 +1310,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "10",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #10"
+            "note": "过往观星记录 #10"
           },
           {
             "schemaVersion": 1,
@@ -1245,6 +1324,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 81113807,
             "seedAfter": 826835889,
@@ -1274,10 +1354,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "11",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #11"
+            "note": "过往观星记录 #11"
           },
           {
             "schemaVersion": 1,
@@ -1288,6 +1368,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 826835889,
             "seedAfter": 351927631,
@@ -1318,10 +1399,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "12",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #12"
+            "note": "过往观星记录 #12"
           },
           {
             "schemaVersion": 1,
@@ -1332,6 +1413,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 351927631,
             "seedAfter": 395218550,
@@ -1362,10 +1444,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "13",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #13"
+            "note": "过往观星记录 #13"
           },
           {
             "schemaVersion": 1,
@@ -1376,6 +1458,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 395218550,
             "seedAfter": 615162543,
@@ -1406,10 +1489,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "14",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #14"
+            "note": "过往观星记录 #14"
           },
           {
             "schemaVersion": 1,
@@ -1420,6 +1503,7 @@
             "slug": "fabio",
             "type": "exam",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 615162543,
             "seedAfter": 232617481,
@@ -1445,7 +1529,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-14 实机 Lv22 考过并转职萨满巫师（判定 78.11%，与部队表 9 项完全吻合）"
@@ -1459,6 +1543,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 232617481,
             "seedAfter": 40235901,
@@ -1489,7 +1574,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-22 实机 Lv22→23 萨满巫师（HP/魔/技/幸，与部队表 9 项完全吻合）"
@@ -1503,6 +1588,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 40235901,
             "seedAfter": 29944871,
@@ -1534,7 +1620,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-27 实机 Lv23→24 萨满巫师（力/速/技/魔防/魅，与部队表 9 项完全吻合）"
@@ -1548,6 +1634,7 @@
             "slug": "fabio",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 29944871,
             "seedAfter": 1742500637,
@@ -1579,10 +1666,95 @@
             ],
             "skillsDelta": null,
             "stepKey": "x4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机 Lv24→25 萨满巫师（HP/魔/防/魔防/魅 5 点，9 项 0 误差吻合）"
+          },
+          {
+            "schemaVersion": 1,
+            "id": "evt:default:fabio:19:skip:1742500637",
+            "seq": 19,
+            "profileId": "default",
+            "char": "法毕欧",
+            "slug": "fabio",
+            "type": "skip",
+            "source": "server_data",
+            "origin": "snapshot_upload",
+            "consumesSeed": true,
+            "seedBefore": 1742500637,
+            "seedAfter": 605435616,
+            "roll": 90.88,
+            "levelBefore": 25,
+            "levelAfter": 25,
+            "classBefore": "萨满巫师",
+            "classAfter": "萨满巫师",
+            "examTarget": null,
+            "examPassed": null,
+            "examChance": null,
+            "gains": [],
+            "gainsVec": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "skillsDelta": null,
+            "stepKey": "x5",
+            "shotKey": "shot_1230",
+            "at": "",
+            "actor": "server",
+            "note": "2026-12-30 实机 Lv25 跳过首颗烂种子（初级考试券 -1）"
+          },
+          {
+            "schemaVersion": 1,
+            "id": "evt:default:fabio:20:level_up:605435616",
+            "seq": 20,
+            "profileId": "default",
+            "char": "法毕欧",
+            "slug": "fabio",
+            "type": "level_up",
+            "source": "server_data",
+            "origin": "snapshot_upload",
+            "consumesSeed": true,
+            "seedBefore": 605435616,
+            "seedAfter": 901340244,
+            "roll": 88.31,
+            "levelBefore": 25,
+            "levelAfter": 26,
+            "classBefore": "萨满巫师",
+            "classAfter": "诅咒师",
+            "examTarget": null,
+            "examPassed": null,
+            "examChance": null,
+            "gains": [
+              "HP",
+              "魔",
+              "速",
+              "防"
+            ],
+            "gainsVec": [
+              1,
+              0,
+              1,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "skillsDelta": null,
+            "stepKey": "x6",
+            "shotKey": "shot_1230",
+            "at": "",
+            "actor": "server",
+            "note": "2026-12-30 实机切诅咒师升 Lv25→26（HP/魔/速/防 4 点，9 项 0 误差吻合）"
           }
         ],
         "艾丝梅拉尔达": [
@@ -1595,13 +1767,14 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 472547300,
             "seedAfter": 1892824693,
             "roll": 23.59,
             "levelBefore": 12,
             "levelAfter": 13,
-            "classBefore": "骑甲鸵兵",
+            "classBefore": "天翼兵",
             "classAfter": "飞鸵兵",
             "examTarget": null,
             "examPassed": null,
@@ -1624,10 +1797,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #1"
+            "note": "过往观星记录 #1"
           },
           {
             "schemaVersion": 1,
@@ -1638,6 +1811,7 @@
             "slug": "esmeralda",
             "type": "exam",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1892824693,
             "seedAfter": 699699272,
@@ -1663,10 +1837,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "考试消耗乱数 #2"
+            "note": "考试记录 #2"
           },
           {
             "schemaVersion": 1,
@@ -1677,6 +1851,7 @@
             "slug": "esmeralda",
             "type": "skip",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 699699272,
             "seedAfter": 1250353759,
@@ -1702,10 +1877,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "3-",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "未记录历史耗种步 #3-"
+            "note": "未记录的历史考试/跳过步 #3-"
           },
           {
             "schemaVersion": 1,
@@ -1716,6 +1891,7 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1250353759,
             "seedAfter": 1908397914,
@@ -1746,10 +1922,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #3"
+            "note": "过往观星记录 #3"
           },
           {
             "schemaVersion": 1,
@@ -1760,6 +1936,7 @@
             "slug": "esmeralda",
             "type": "exam",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1908397914,
             "seedAfter": 1301984546,
@@ -1785,10 +1962,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "考试消耗乱数 #4"
+            "note": "考试记录 #4"
           },
           {
             "schemaVersion": 1,
@@ -1799,6 +1976,7 @@
             "slug": "esmeralda",
             "type": "exam",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1301984546,
             "seedAfter": 2127171661,
@@ -1824,10 +2002,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "5",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "考试消耗乱数 #5"
+            "note": "考试记录 #5"
           },
           {
             "schemaVersion": 1,
@@ -1838,6 +2016,7 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 2127171661,
             "seedAfter": 13336278,
@@ -1869,10 +2048,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "6",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #6"
+            "note": "过往观星记录 #6"
           },
           {
             "schemaVersion": 1,
@@ -1883,6 +2062,7 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 13336278,
             "seedAfter": 343594804,
@@ -1913,10 +2093,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "7",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #7"
+            "note": "过往观星记录 #7"
           },
           {
             "schemaVersion": 1,
@@ -1927,6 +2107,7 @@
             "slug": "esmeralda",
             "type": "skip",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 343594804,
             "seedAfter": 1723729944,
@@ -1952,10 +2133,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "8-",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "未记录历史耗种步 #8-"
+            "note": "未记录的历史考试/跳过步 #8-"
           },
           {
             "schemaVersion": 1,
@@ -1966,6 +2147,7 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1723729944,
             "seedAfter": 1266521172,
@@ -1995,10 +2177,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "8",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #8"
+            "note": "过往观星记录 #8"
           },
           {
             "schemaVersion": 1,
@@ -2009,6 +2191,7 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1266521172,
             "seedAfter": 69869800,
@@ -2042,10 +2225,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "9",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #9"
+            "note": "过往观星记录 #9"
           },
           {
             "schemaVersion": 1,
@@ -2056,6 +2239,7 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 69869800,
             "seedAfter": 1137412367,
@@ -2086,10 +2270,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "10",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #10"
+            "note": "过往观星记录 #10"
           },
           {
             "schemaVersion": 1,
@@ -2100,6 +2284,7 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1137412367,
             "seedAfter": 1522634144,
@@ -2130,10 +2315,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "11",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #11"
+            "note": "过往观星记录 #11"
           },
           {
             "schemaVersion": 1,
@@ -2144,6 +2329,7 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1522634144,
             "seedAfter": 2113036562,
@@ -2173,10 +2359,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "12",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #12"
+            "note": "过往观星记录 #12"
           },
           {
             "schemaVersion": 1,
@@ -2187,6 +2373,7 @@
             "slug": "esmeralda",
             "type": "skip",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 2113036562,
             "seedAfter": 349953018,
@@ -2212,10 +2399,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "13-",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "未记录历史耗种步 #13-"
+            "note": "未记录的历史考试/跳过步 #13-"
           },
           {
             "schemaVersion": 1,
@@ -2226,6 +2413,7 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 349953018,
             "seedAfter": 1068295406,
@@ -2259,10 +2447,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "13",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #13"
+            "note": "过往观星记录 #13"
           },
           {
             "schemaVersion": 1,
@@ -2273,6 +2461,7 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1068295406,
             "seedAfter": 138810815,
@@ -2304,10 +2493,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "14",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #14"
+            "note": "过往观星记录 #14"
           },
           {
             "schemaVersion": 1,
@@ -2318,6 +2507,7 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 138810815,
             "seedAfter": 1069184537,
@@ -2349,7 +2539,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-27 13:57 实机 Lv23→24 天翼兵（HP/力/魔/魔防/幸，命中种子 138810815，与部队表 9 项 0 误差完全吻合）"
@@ -2363,6 +2553,7 @@
             "slug": "esmeralda",
             "type": "exam",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1069184537,
             "seedAfter": 1640707788,
@@ -2388,7 +2579,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机 Lv24 考过并转职骑甲鸵兵（判定 96.19%，0 训 100%，中级考试券 -1）"
@@ -2402,6 +2593,7 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1640707788,
             "seedAfter": 235269174,
@@ -2434,7 +2626,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机 Lv24→25 骑甲鸵兵（HP/力/速/技/防/幸 6 点，吃 +1 防，9 项 0 误差吻合）"
@@ -2448,6 +2640,7 @@
             "slug": "esmeralda",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 235269174,
             "seedAfter": 1767081736,
@@ -2478,10 +2671,55 @@
             ],
             "skillsDelta": null,
             "stepKey": "x4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机 Lv25→26 骑甲鸵兵（HP/技/防/幸 4 点，9 项 0 误差吻合）"
+          },
+          {
+            "schemaVersion": 1,
+            "id": "evt:default:esmeralda:22:level_up:1767081736",
+            "seq": 22,
+            "profileId": "default",
+            "char": "艾丝梅拉尔达",
+            "slug": "esmeralda",
+            "type": "level_up",
+            "source": "server_data",
+            "origin": "snapshot_upload",
+            "consumesSeed": true,
+            "seedBefore": 1767081736,
+            "seedAfter": 997767995,
+            "roll": 52.15,
+            "levelBefore": 26,
+            "levelAfter": 27,
+            "classBefore": "骑甲鸵兵",
+            "classAfter": "骑甲鸵兵",
+            "examTarget": null,
+            "examPassed": null,
+            "examChance": null,
+            "gains": [
+              "力",
+              "速",
+              "魔防",
+              "魅"
+            ],
+            "gainsVec": [
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              1
+            ],
+            "skillsDelta": null,
+            "stepKey": "x5",
+            "shotKey": "shot_1230",
+            "at": "",
+            "actor": "server",
+            "note": "2026-12-30 实机 Lv26→27 骑甲鸵兵（力/速/魔防/魅 4 点，随后切天翼兵配飞马，9 项 0 误差吻合）"
           }
         ],
         "米迦艾拉": [
@@ -2494,6 +2732,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1696380973,
             "seedAfter": 211658994,
@@ -2524,10 +2763,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #1"
+            "note": "过往观星记录 #1"
           },
           {
             "schemaVersion": 1,
@@ -2538,6 +2777,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 211658994,
             "seedAfter": 1243513355,
@@ -2569,10 +2809,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #2"
+            "note": "过往观星记录 #2"
           },
           {
             "schemaVersion": 1,
@@ -2583,6 +2823,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1243513355,
             "seedAfter": 351737249,
@@ -2613,10 +2854,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #3"
+            "note": "过往观星记录 #3"
           },
           {
             "schemaVersion": 1,
@@ -2627,6 +2868,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 351737249,
             "seedAfter": 1992553940,
@@ -2658,10 +2900,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #4"
+            "note": "过往观星记录 #4"
           },
           {
             "schemaVersion": 1,
@@ -2672,6 +2914,7 @@
             "slug": "michaela",
             "type": "skip",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1992553940,
             "seedAfter": 900550047,
@@ -2697,10 +2940,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "5-",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "未记录历史耗种步 #5-"
+            "note": "未记录的历史考试/跳过步 #5-"
           },
           {
             "schemaVersion": 1,
@@ -2711,6 +2954,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 900550047,
             "seedAfter": 275545133,
@@ -2740,10 +2984,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "5",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #5"
+            "note": "过往观星记录 #5"
           },
           {
             "schemaVersion": 1,
@@ -2754,6 +2998,7 @@
             "slug": "michaela",
             "type": "skip",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 275545133,
             "seedAfter": 495011777,
@@ -2779,10 +3024,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "6-",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "未记录历史耗种步 #6-"
+            "note": "未记录的历史考试/跳过步 #6-"
           },
           {
             "schemaVersion": 1,
@@ -2793,6 +3038,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 495011777,
             "seedAfter": 1576210494,
@@ -2824,10 +3070,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "6",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #6"
+            "note": "过往观星记录 #6"
           },
           {
             "schemaVersion": 1,
@@ -2838,6 +3084,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1576210494,
             "seedAfter": 1971695014,
@@ -2868,10 +3115,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "7",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #7"
+            "note": "过往观星记录 #7"
           },
           {
             "schemaVersion": 1,
@@ -2882,6 +3129,7 @@
             "slug": "michaela",
             "type": "exam",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1971695014,
             "seedAfter": 250132441,
@@ -2907,10 +3155,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "8",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "考试消耗乱数 #8"
+            "note": "考试记录 #8"
           },
           {
             "schemaVersion": 1,
@@ -2921,6 +3169,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 250132441,
             "seedAfter": 555984498,
@@ -2953,10 +3202,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "9",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #9"
+            "note": "过往观星记录 #9"
           },
           {
             "schemaVersion": 1,
@@ -2967,6 +3216,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 555984498,
             "seedAfter": 1403542800,
@@ -2997,10 +3247,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "10",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #10"
+            "note": "过往观星记录 #10"
           },
           {
             "schemaVersion": 1,
@@ -3011,6 +3261,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1403542800,
             "seedAfter": 1848547900,
@@ -3043,10 +3294,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "11",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #11"
+            "note": "过往观星记录 #11"
           },
           {
             "schemaVersion": 1,
@@ -3057,6 +3308,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1848547900,
             "seedAfter": 1589357046,
@@ -3087,10 +3339,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "12",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #12"
+            "note": "过往观星记录 #12"
           },
           {
             "schemaVersion": 1,
@@ -3101,6 +3353,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1589357046,
             "seedAfter": 1649846657,
@@ -3133,7 +3386,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-12 实机 Lv22→23 平民（HP/力/速/技/防/魅，Shot#09 实测完全吻合）"
@@ -3147,6 +3400,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1649846657,
             "seedAfter": 1533553608,
@@ -3178,7 +3432,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-27 13:57 实机 Lv23→24 士兵（HP/力/技/防/魔防，命中种子 1649846657，与部队表 9 项 0 误差完全吻合）"
@@ -3192,6 +3446,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1533553608,
             "seedAfter": 1602649745,
@@ -3222,7 +3477,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-27 13:57 实机 Lv24→25 士兵（力/速/防/魅，命中种子 1533553608，与部队表 9 项 0 误差完全吻合）"
@@ -3236,6 +3491,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1602649745,
             "seedAfter": 511226590,
@@ -3266,7 +3522,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-27 13:57 实机 Lv25→26 士兵（HP/力/魔/防，命中种子 1602649745，与部队表 9 项 0 误差完全吻合）"
@@ -3280,6 +3536,7 @@
             "slug": "michaela",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 511226590,
             "seedAfter": 2037436836,
@@ -3310,7 +3567,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x5",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机 Lv26→27 士兵（HP/力/技/防 4 点，9 项 0 误差吻合）"
@@ -3326,13 +3583,14 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": null,
             "seedAfter": null,
             "roll": null,
             "levelBefore": 12,
             "levelAfter": 13,
-            "classBefore": "重装步兵",
+            "classBefore": "牧师",
             "classAfter": "诅咒师",
             "examTarget": null,
             "examPassed": null,
@@ -3357,10 +3615,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #1"
+            "note": "过往观星记录 #1"
           },
           {
             "schemaVersion": 1,
@@ -3371,6 +3629,7 @@
             "slug": "yokai",
             "type": "exam",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": null,
             "seedAfter": null,
@@ -3396,10 +3655,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "考试消耗乱数 #2"
+            "note": "考试记录 #2"
           },
           {
             "schemaVersion": 1,
@@ -3410,6 +3669,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 559608179,
             "seedAfter": 379909048,
@@ -3441,10 +3701,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #3"
+            "note": "过往观星记录 #3"
           },
           {
             "schemaVersion": 1,
@@ -3455,6 +3715,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 379909048,
             "seedAfter": 858210488,
@@ -3486,10 +3747,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #4"
+            "note": "过往观星记录 #4"
           },
           {
             "schemaVersion": 1,
@@ -3500,6 +3761,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 858210488,
             "seedAfter": 875011339,
@@ -3532,10 +3794,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "5",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #5"
+            "note": "过往观星记录 #5"
           },
           {
             "schemaVersion": 1,
@@ -3546,6 +3808,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 875011339,
             "seedAfter": 1309712614,
@@ -3577,10 +3840,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "6",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #6"
+            "note": "过往观星记录 #6"
           },
           {
             "schemaVersion": 1,
@@ -3591,6 +3854,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1309712614,
             "seedAfter": 374177576,
@@ -3621,10 +3885,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "7",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #7"
+            "note": "过往观星记录 #7"
           },
           {
             "schemaVersion": 1,
@@ -3635,6 +3899,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 374177576,
             "seedAfter": 603587345,
@@ -3664,10 +3929,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "8",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #8"
+            "note": "过往观星记录 #8"
           },
           {
             "schemaVersion": 1,
@@ -3678,6 +3943,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 603587345,
             "seedAfter": 1313447357,
@@ -3709,10 +3975,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "9",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #9"
+            "note": "过往观星记录 #9"
           },
           {
             "schemaVersion": 1,
@@ -3723,6 +3989,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1313447357,
             "seedAfter": 1865489902,
@@ -3754,10 +4021,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "10",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #10"
+            "note": "过往观星记录 #10"
           },
           {
             "schemaVersion": 1,
@@ -3768,6 +4035,7 @@
             "slug": "yokai",
             "type": "exam",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1865489902,
             "seedAfter": 1656826829,
@@ -3793,10 +4061,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "11",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "考试消耗乱数 #11"
+            "note": "考试记录 #11"
           },
           {
             "schemaVersion": 1,
@@ -3807,6 +4075,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1656826829,
             "seedAfter": 178112176,
@@ -3838,10 +4107,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "12",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #12"
+            "note": "过往观星记录 #12"
           },
           {
             "schemaVersion": 1,
@@ -3852,6 +4121,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 178112176,
             "seedAfter": 1311354787,
@@ -3881,10 +4151,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "13",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #13"
+            "note": "过往观星记录 #13"
           },
           {
             "schemaVersion": 1,
@@ -3895,6 +4165,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1311354787,
             "seedAfter": 1327135023,
@@ -3926,7 +4197,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-12 实机 Lv23→24 牧师（HP/力/速/魔防/幸，Shot#12 实测完全吻合）"
@@ -3940,6 +4211,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1327135023,
             "seedAfter": 1253813061,
@@ -3973,7 +4245,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-12 实机 Lv24→25 牧师（力/魔/技/防/魔防/幸/魅，Shot#13 实测完全吻合）"
@@ -3987,6 +4259,7 @@
             "slug": "yokai",
             "type": "exam",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1253813061,
             "seedAfter": 1936517334,
@@ -4012,7 +4285,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-14 实机 Lv25 考过并转职重装步兵（判定 36.85%，0 训练必过，与部队表 9 项完全吻合）"
@@ -4026,6 +4299,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1936517334,
             "seedAfter": 1616403001,
@@ -4056,7 +4330,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-27 实机 Lv25→26 牧师（HP/力/魔/魔防，与部队表 9 项完全吻合）"
@@ -4070,6 +4344,7 @@
             "slug": "yokai",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1616403001,
             "seedAfter": 1181390701,
@@ -4100,7 +4375,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x5",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机切重装步兵升 Lv26→27（HP/力/防/幸 4 点，9 项 0 误差吻合）"
@@ -4116,6 +4391,7 @@
             "slug": "io",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1759145251,
             "seedAfter": 2081511421,
@@ -4146,10 +4422,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #1"
+            "note": "过往观星记录 #1"
           },
           {
             "schemaVersion": 1,
@@ -4160,6 +4436,7 @@
             "slug": "io",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 2081511421,
             "seedAfter": 246621131,
@@ -4191,10 +4468,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #2"
+            "note": "过往观星记录 #2"
           },
           {
             "schemaVersion": 1,
@@ -4205,6 +4482,7 @@
             "slug": "io",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 246621131,
             "seedAfter": 414998882,
@@ -4234,7 +4512,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-12 实机 Lv23→24 轻骑兵（速/技/魔防，Shot#08 实测完全吻合，重开后该步为实际升级而非旧档考试）"
@@ -4248,6 +4526,7 @@
             "slug": "io",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 414998882,
             "seedAfter": 1914316815,
@@ -4281,7 +4560,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-27 13:57 实机 Lv24→25 轻骑兵+罗西南（HP/力/速/技/魔防/幸/魅，命中种子 414998882，罗西南满亲密 Lv5，与部队表 9 项 0 误差完全吻合）"
@@ -4295,6 +4574,7 @@
             "slug": "io",
             "type": "exam",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1914316815,
             "seedAfter": 197404710,
@@ -4320,7 +4600,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机 Lv25 考过并转职战车兵（判定 67.22%，0 训 100%，罗西南满亲密 ×2 加成，中级考试券 -1）"
@@ -4336,13 +4616,14 @@
             "slug": "chiloica",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1171680555,
             "seedAfter": 846506184,
             "roll": 94.92,
             "levelBefore": 11,
             "levelAfter": 12,
-            "classBefore": "弓箭手",
+            "classBefore": "斗士",
             "classAfter": "猎兵",
             "examTarget": null,
             "examPassed": null,
@@ -4366,10 +4647,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #1"
+            "note": "过往观星记录 #1"
           },
           {
             "schemaVersion": 1,
@@ -4380,6 +4661,7 @@
             "slug": "chiloica",
             "type": "skip",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 846506184,
             "seedAfter": 468480505,
@@ -4405,10 +4687,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "2-",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "未记录历史耗种步 #2-"
+            "note": "未记录的历史考试/跳过步 #2-"
           },
           {
             "schemaVersion": 1,
@@ -4419,6 +4701,7 @@
             "slug": "chiloica",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 468480505,
             "seedAfter": 1589474473,
@@ -4449,10 +4732,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #2"
+            "note": "过往观星记录 #2"
           },
           {
             "schemaVersion": 1,
@@ -4463,6 +4746,7 @@
             "slug": "chiloica",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1589474473,
             "seedAfter": 1589751336,
@@ -4492,10 +4776,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #3"
+            "note": "过往观星记录 #3"
           },
           {
             "schemaVersion": 1,
@@ -4506,6 +4790,7 @@
             "slug": "chiloica",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1589751336,
             "seedAfter": 995231322,
@@ -4537,10 +4822,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #4"
+            "note": "过往观星记录 #4"
           },
           {
             "schemaVersion": 1,
@@ -4551,6 +4836,7 @@
             "slug": "chiloica",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 995231322,
             "seedAfter": 1482376075,
@@ -4581,10 +4867,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "5",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #5"
+            "note": "过往观星记录 #5"
           },
           {
             "schemaVersion": 1,
@@ -4595,6 +4881,7 @@
             "slug": "chiloica",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1482376075,
             "seedAfter": 2063959064,
@@ -4625,10 +4912,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "6",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #6"
+            "note": "过往观星记录 #6"
           },
           {
             "schemaVersion": 1,
@@ -4639,6 +4926,7 @@
             "slug": "chiloica",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 2063959064,
             "seedAfter": 723111397,
@@ -4670,10 +4958,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "7",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #7"
+            "note": "过往观星记录 #7"
           },
           {
             "schemaVersion": 1,
@@ -4684,6 +4972,7 @@
             "slug": "chiloica",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 723111397,
             "seedAfter": 1138664944,
@@ -4713,10 +5002,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "8",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #8"
+            "note": "过往观星记录 #8"
           },
           {
             "schemaVersion": 1,
@@ -4727,6 +5016,7 @@
             "slug": "chiloica",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1138664944,
             "seedAfter": 390897530,
@@ -4757,10 +5047,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "9",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #9"
+            "note": "过往观星记录 #9"
           },
           {
             "schemaVersion": 1,
@@ -4771,6 +5061,7 @@
             "slug": "chiloica",
             "type": "exam",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 390897530,
             "seedAfter": 1707553071,
@@ -4796,7 +5087,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机 Lv20 考过弓箭手（判定 82.65%，0 训 100%，中级考试券 -1）"
@@ -4810,6 +5101,7 @@
             "slug": "chiloica",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1707553071,
             "seedAfter": 1133231563,
@@ -4839,10 +5131,56 @@
             ],
             "skillsDelta": null,
             "stepKey": "x2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机切斗士升 Lv20→21（HP/力/幸 3 点并携攻击的基本 力+1，9 项 0 误差吻合）"
+          },
+          {
+            "schemaVersion": 1,
+            "id": "evt:default:chiloica:13:level_up:1133231563",
+            "seq": 13,
+            "profileId": "default",
+            "char": "奇洛伊卡",
+            "slug": "chiloica",
+            "type": "level_up",
+            "source": "server_data",
+            "origin": "snapshot_upload",
+            "consumesSeed": true,
+            "seedBefore": 1133231563,
+            "seedAfter": 226649180,
+            "roll": 88.26,
+            "levelBefore": 21,
+            "levelAfter": 22,
+            "classBefore": "斗士",
+            "classAfter": "弓箭手",
+            "examTarget": null,
+            "examPassed": null,
+            "examChance": null,
+            "gains": [
+              "HP",
+              "速",
+              "技",
+              "防",
+              "魔防"
+            ],
+            "gainsVec": [
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            "skillsDelta": null,
+            "stepKey": "x3",
+            "shotKey": "shot_1230",
+            "at": "",
+            "actor": "server",
+            "note": "2026-12-30 实机 Lv21→22 弓箭手（HP/速/技/防/魔防 5 点，随后切斗士，9 项 0 误差吻合）"
           }
         ],
         "努蒂奴": [
@@ -4855,13 +5193,14 @@
             "slug": "nutino",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1060419758,
             "seedAfter": 879411642,
             "roll": 1.68,
             "levelBefore": 14,
             "levelAfter": 15,
-            "classBefore": "重装步兵",
+            "classBefore": "轻骑兵",
             "classAfter": "飞鸵兵",
             "examTarget": null,
             "examPassed": null,
@@ -4887,10 +5226,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #1"
+            "note": "过往观星记录 #1"
           },
           {
             "schemaVersion": 1,
@@ -4901,6 +5240,7 @@
             "slug": "nutino",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 879411642,
             "seedAfter": 1962011861,
@@ -4931,43 +5271,39 @@
             ],
             "skillsDelta": null,
             "stepKey": "2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #2"
+            "note": "过往观星记录 #2"
           },
           {
             "schemaVersion": 1,
-            "id": "evt:default:nutino:3:level_up:1962011861",
+            "id": "evt:default:nutino:3:exam:1962011861",
             "seq": 3,
             "profileId": "default",
             "char": "努蒂奴",
             "slug": "nutino",
-            "type": "level_up",
+            "type": "exam",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1962011861,
             "seedAfter": 2031869681,
             "roll": 7.31,
             "levelBefore": 16,
-            "levelAfter": 17,
+            "levelAfter": 16,
             "classBefore": "飞鸵兵",
-            "classAfter": "飞鸵兵",
-            "examTarget": null,
-            "examPassed": null,
+            "classAfter": "重装步兵",
+            "examTarget": "重装步兵",
+            "examPassed": true,
             "examChance": null,
-            "gains": [
-              "力",
-              "魔",
-              "速",
-              "技"
-            ],
+            "gains": [],
             "gainsVec": [
               0,
-              1,
-              1,
-              1,
-              1,
+              0,
+              0,
+              0,
+              0,
               0,
               0,
               0,
@@ -4975,10 +5311,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #3"
+            "note": "Lv16 实机考过重装步兵（防保底 +3，对应 shot_1125）"
           },
           {
             "schemaVersion": 1,
@@ -4989,41 +5325,44 @@
             "slug": "nutino",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 2031869681,
             "seedAfter": 393471222,
             "roll": 42.25,
-            "levelBefore": 17,
-            "levelAfter": 18,
+            "levelBefore": 16,
+            "levelAfter": 17,
             "classBefore": "飞鸵兵",
-            "classAfter": "飞鸵兵",
+            "classAfter": "重装步兵",
             "examTarget": null,
             "examPassed": null,
             "examChance": null,
             "gains": [
               "HP",
+              "力",
               "魔",
               "速",
               "技",
+              "防",
               "幸"
             ],
             "gainsVec": [
               1,
-              0,
               1,
               1,
               1,
-              0,
+              1,
+              1,
               0,
               1,
               0
             ],
             "skillsDelta": null,
             "stepKey": "4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #4"
+            "note": "Lv16→17 实机重装步兵升级（HP/力/魔/速/技/防/幸 7 点，对应 shot_1125 0 误差）"
           },
           {
             "schemaVersion": 1,
@@ -5034,13 +5373,14 @@
             "slug": "nutino",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 393471222,
             "seedAfter": 993172901,
             "roll": 25.67,
-            "levelBefore": 18,
-            "levelAfter": 19,
-            "classBefore": "飞鸵兵",
+            "levelBefore": 17,
+            "levelAfter": 18,
+            "classBefore": "重装步兵",
             "classAfter": "飞鸵兵",
             "examTarget": null,
             "examPassed": null,
@@ -5064,10 +5404,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "5",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #5"
+            "note": "过往观星记录 #5"
           },
           {
             "schemaVersion": 1,
@@ -5078,12 +5418,13 @@
             "slug": "nutino",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 993172901,
             "seedAfter": 887005421,
             "roll": 79.35,
-            "levelBefore": 19,
-            "levelAfter": 20,
+            "levelBefore": 18,
+            "levelAfter": 19,
             "classBefore": "飞鸵兵",
             "classAfter": "重装步兵",
             "examTarget": null,
@@ -5108,7 +5449,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机切重装步兵升 Lv18→19（HP/技/防/魅 4 点，9 项 0 误差吻合）"
@@ -5122,12 +5463,13 @@
             "slug": "nutino",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 887005421,
             "seedAfter": 1085430281,
             "roll": 11.9,
-            "levelBefore": 20,
-            "levelAfter": 21,
+            "levelBefore": 19,
+            "levelAfter": 20,
             "classBefore": "重装步兵",
             "classAfter": "飞鸵兵",
             "examTarget": null,
@@ -5153,10 +5495,96 @@
             ],
             "skillsDelta": null,
             "stepKey": "x2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机切飞鸵兵升 Lv19→20（HP/力/速/魔防/幸 5 点后切重装，9 项 0 误差吻合）"
+          },
+          {
+            "schemaVersion": 1,
+            "id": "evt:default:nutino:8:level_up:1085430281",
+            "seq": 8,
+            "profileId": "default",
+            "char": "努蒂奴",
+            "slug": "nutino",
+            "type": "level_up",
+            "source": "server_data",
+            "origin": "snapshot_upload",
+            "consumesSeed": true,
+            "seedBefore": 1085430281,
+            "seedAfter": 319821928,
+            "roll": 51.01,
+            "levelBefore": 20,
+            "levelAfter": 21,
+            "classBefore": "飞鸵兵",
+            "classAfter": "重装步兵",
+            "examTarget": null,
+            "examPassed": null,
+            "examChance": null,
+            "gains": [
+              "HP",
+              "力",
+              "技",
+              "防",
+              "幸"
+            ],
+            "gainsVec": [
+              1,
+              1,
+              0,
+              0,
+              1,
+              1,
+              0,
+              1,
+              0
+            ],
+            "skillsDelta": null,
+            "stepKey": "x3",
+            "shotKey": "shot_1230",
+            "at": "",
+            "actor": "server",
+            "note": "2026-12-30 实机 Lv20→21 重装步兵（HP/力/技/防/幸 5 点，9 项 0 误差吻合）"
+          },
+          {
+            "schemaVersion": 1,
+            "id": "evt:default:nutino:9:exam:319821928",
+            "seq": 9,
+            "profileId": "default",
+            "char": "努蒂奴",
+            "slug": "nutino",
+            "type": "exam",
+            "source": "server_data",
+            "origin": "snapshot_upload",
+            "consumesSeed": true,
+            "seedBefore": 319821928,
+            "seedAfter": 1966746338,
+            "roll": 71.63,
+            "levelBefore": 21,
+            "levelAfter": 21,
+            "classBefore": "重装步兵",
+            "classAfter": "轻骑兵",
+            "examTarget": "轻骑兵",
+            "examPassed": true,
+            "examChance": null,
+            "gains": [],
+            "gainsVec": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "skillsDelta": null,
+            "stepKey": "x4",
+            "shotKey": "shot_1230",
+            "at": "",
+            "actor": "server",
+            "note": "2026-12-30 实机 Lv21 0 训考过并转职轻骑兵（中级考试券 -1，配马）"
           }
         ],
         "乌尔坦德": [
@@ -5169,6 +5597,7 @@
             "slug": "urtand",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 325626779,
             "seedAfter": 1398459503,
@@ -5200,10 +5629,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #1"
+            "note": "过往观星记录 #1"
           },
           {
             "schemaVersion": 1,
@@ -5214,6 +5643,7 @@
             "slug": "urtand",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1398459503,
             "seedAfter": 1020238603,
@@ -5239,10 +5669,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #2"
+            "note": "过往观星记录 #2"
           },
           {
             "schemaVersion": 1,
@@ -5253,6 +5683,7 @@
             "slug": "urtand",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1020238603,
             "seedAfter": 1903090165,
@@ -5282,10 +5713,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #3"
+            "note": "过往观星记录 #3"
           },
           {
             "schemaVersion": 1,
@@ -5296,6 +5727,7 @@
             "slug": "urtand",
             "type": "exam",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 1903090165,
             "seedAfter": 755991381,
@@ -5321,10 +5753,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "考试消耗乱数 #4"
+            "note": "考试记录 #4"
           },
           {
             "schemaVersion": 1,
@@ -5335,6 +5767,7 @@
             "slug": "urtand",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 755991381,
             "seedAfter": 1669515212,
@@ -5367,10 +5800,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "5",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #5"
+            "note": "过往观星记录 #5"
           },
           {
             "schemaVersion": 1,
@@ -5381,6 +5814,7 @@
             "slug": "urtand",
             "type": "exam",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1669515212,
             "seedAfter": 119591636,
@@ -5406,7 +5840,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-14 实机 Lv19 考过并转职牧师（判定 45.18%，与部队表 9 项完全吻合）"
@@ -5420,6 +5854,7 @@
             "slug": "urtand",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 119591636,
             "seedAfter": 59109947,
@@ -5452,7 +5887,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-22 实机 Lv19→20 牧师（HP/力/魔/技/幸/魅，与部队表 9 项完全吻合）"
@@ -5466,6 +5901,7 @@
             "slug": "urtand",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 59109947,
             "seedAfter": 26247153,
@@ -5496,7 +5932,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x3",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-27 13:57 实机 Lv20→21 诅咒师（HP/魔/防/魔防，命中种子 59109947，与部队表 9 项 0 误差完全吻合）"
@@ -5510,6 +5946,7 @@
             "slug": "urtand",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 26247153,
             "seedAfter": 1812260443,
@@ -5540,10 +5977,56 @@
             ],
             "skillsDelta": null,
             "stepKey": "x4",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机 Lv21→22 牧师（HP/魔/魔防/幸 4 点，9 项 0 误差吻合）"
+          },
+          {
+            "schemaVersion": 1,
+            "id": "evt:default:urtand:10:level_up:1812260443",
+            "seq": 10,
+            "profileId": "default",
+            "char": "乌尔坦德",
+            "slug": "urtand",
+            "type": "level_up",
+            "source": "server_data",
+            "origin": "snapshot_upload",
+            "consumesSeed": true,
+            "seedBefore": 1812260443,
+            "seedAfter": 2076815364,
+            "roll": 76.04,
+            "levelBefore": 22,
+            "levelAfter": 23,
+            "classBefore": "牧师",
+            "classAfter": "牧师",
+            "examTarget": null,
+            "examPassed": null,
+            "examChance": null,
+            "gains": [
+              "魔",
+              "技",
+              "魔防",
+              "幸",
+              "魅"
+            ],
+            "gainsVec": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1
+            ],
+            "skillsDelta": null,
+            "stepKey": "x5",
+            "shotKey": "shot_1230",
+            "at": "",
+            "actor": "server",
+            "note": "2026-12-30 实机 Lv22→23 牧师（魔/技/魔防/幸/魅 5 点，9 项 0 误差吻合）"
           }
         ],
         "哥莱亚斯": [
@@ -5556,6 +6039,7 @@
             "slug": "goliath",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 179052685,
             "seedAfter": 788186759,
@@ -5586,10 +6070,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #1"
+            "note": "过往观星记录 #1"
           },
           {
             "schemaVersion": 1,
@@ -5600,6 +6084,7 @@
             "slug": "goliath",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 788186759,
             "seedAfter": 2124172055,
@@ -5629,10 +6114,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #2"
+            "note": "过往观星记录 #2"
           },
           {
             "schemaVersion": 1,
@@ -5643,6 +6128,7 @@
             "slug": "goliath",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 2124172055,
             "seedAfter": 1708636269,
@@ -5672,7 +6158,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-27 实机 Lv22→23 平民（力/技/防，与部队表 9 项 0 误差完全吻合）"
@@ -5686,6 +6172,7 @@
             "slug": "goliath",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 1708636269,
             "seedAfter": 362961480,
@@ -5718,10 +6205,54 @@
             ],
             "skillsDelta": null,
             "stepKey": "x2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-27 13:57 实机 Lv23→24 平民（力/速/技/防/魔防/魅，命中种子 1708636269，与部队表 9 项 0 误差完全吻合）"
+          },
+          {
+            "schemaVersion": 1,
+            "id": "evt:default:goliath:5:level_up:362961480",
+            "seq": 5,
+            "profileId": "default",
+            "char": "哥莱亚斯",
+            "slug": "goliath",
+            "type": "level_up",
+            "source": "server_data",
+            "origin": "snapshot_upload",
+            "consumesSeed": true,
+            "seedBefore": 362961480,
+            "seedAfter": 1072592337,
+            "roll": 78.0,
+            "levelBefore": 24,
+            "levelAfter": 25,
+            "classBefore": "平民",
+            "classAfter": "重装步兵",
+            "examTarget": null,
+            "examPassed": null,
+            "examChance": null,
+            "gains": [
+              "HP",
+              "技",
+              "防"
+            ],
+            "gainsVec": [
+              1,
+              0,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "skillsDelta": null,
+            "stepKey": "x3",
+            "shotKey": "shot_1230",
+            "at": "",
+            "actor": "server",
+            "note": "2026-12-30 实机 Lv24→25 重装步兵（HP/技/防 3 点，换装防+4 盾，9 项 0 误差吻合）"
           }
         ],
         "诺克裘拉": [
@@ -5734,6 +6265,7 @@
             "slug": "noctula",
             "type": "level_up",
             "source": "server_data",
+            "origin": "rng_inferred",
             "consumesSeed": true,
             "seedBefore": 146814279,
             "seedAfter": 388766040,
@@ -5765,10 +6297,10 @@
             ],
             "skillsDelta": null,
             "stepKey": "1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
-            "note": "观星记录 #1"
+            "note": "过往观星记录 #1"
           },
           {
             "schemaVersion": 1,
@@ -5779,6 +6311,7 @@
             "slug": "noctula",
             "type": "level_up",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 388766040,
             "seedAfter": 646229454,
@@ -5810,7 +6343,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x1",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机 Lv21→22 平民（HP/魔/速/幸/魅 5 点，9 项 0 误差吻合）"
@@ -5824,6 +6357,7 @@
             "slug": "noctula",
             "type": "exam",
             "source": "server_data",
+            "origin": "snapshot_upload",
             "consumesSeed": true,
             "seedBefore": 646229454,
             "seedAfter": 138883741,
@@ -5849,7 +6383,7 @@
             ],
             "skillsDelta": null,
             "stepKey": "x2",
-            "shotKey": "shot_1228",
+            "shotKey": "shot_1230",
             "at": "",
             "actor": "server",
             "note": "2026-12-28 实机 Lv22 练白魔 E→E+ (18% > S1 判 14.55%) 1 次考过并转职牧师（吃魔 7→10、魔防 6→10 保底，中级考试券 -1）"

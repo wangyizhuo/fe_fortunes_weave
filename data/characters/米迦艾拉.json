@@ -40,7 +40,7 @@
    "魔": 11,
    "速": 19,
    "技": 21,
-   "防": 18,
+   "防": 19,
    "魔防": 10,
    "幸": 15,
    "魅": 20
@@ -48,7 +48,7 @@
   "技能": {
    "剑术": "C+",
    "枪术": "C+",
-   "斧术": "B+",
+   "斧术": "A",
    "箭术": "D+",
    "格斗术": "C",
    "黑魔术": "E",
@@ -59,7 +59,7 @@
    "重装术": "C",
    "飞行术": "D"
   },
-  "来源": "2026-12-28 15:37 部队表技能页 Drive 6 图（8 项武器/魔法全数核对；步兵/马/重装/飞行术沿用前次状态页）"
+  "来源": "2026-12-30 23:22 部队表技能页 Drive 6 图（8 项武器/魔法全数核对；步兵/马/重装/飞行术沿用前次状态页）"
  },
  "规划起点": {
   "等级": 27,
@@ -70,7 +70,7 @@
    "魔": 11,
    "速": 19,
    "技": 21,
-   "防": 18,
+   "防": 19,
    "魔防": 10,
    "幸": 15,
    "魅": 20
@@ -1122,7 +1122,7 @@
      13,
      23,
      24,
-     21,
+     22,
      12,
      16,
      23
@@ -14139,10 +14139,8 @@
       "isPart1Dietrich": false,
       "isRoleIdeal": true,
       "requirement": "任选其一 格斗术 A 斧术 A 剑术 A · 推荐 Lv45",
-      "trainNeed": [
-       "斧术 B+→A（1 段）（任选一项）"
-      ],
-      "trainRanks": 1,
+      "trainNeed": [],
+      "trainRanks": 0,
       "baseStatsDiff": "HP+13 力+5 速+2 防+3",
       "innate": [
        "战技装备+3",
@@ -14167,10 +14165,8 @@
       "isPart1Dietrich": false,
       "isRoleIdeal": true,
       "requirement": "主要 重装术 C · 任选其一 斧术 A 枪术 A · 推荐 Lv45",
-      "trainNeed": [
-       "斧术 B+→A（1 段）（任选一项）"
-      ],
-      "trainRanks": 1,
+      "trainNeed": [],
+      "trainRanks": 0,
       "baseStatsDiff": "HP+9 力+5 速-6 技+4 防+12 魔防-2",
       "innate": [
        "战技装备+3",
@@ -14195,10 +14191,8 @@
       "isPart1Dietrich": false,
       "isRoleIdeal": false,
       "requirement": "主要 重装术 D 马术 D · 任选其一 斧术 A 枪术 A · 推荐 Lv45",
-      "trainNeed": [
-       "斧术 B+→A（1 段）（任选一项）"
-      ],
-      "trainRanks": 1,
+      "trainNeed": [],
+      "trainRanks": 0,
       "baseStatsDiff": "HP+12 力+4 速-4 技+2 防+4",
       "innate": [
        "乘降术",
@@ -14207,6 +14201,33 @@
       ],
       "mastery": "猛盾",
       "masteryEffect": "己方主动攻击时，战斗中受到的伤害减半（触发率 50%）。"
+     },
+     {
+      "cls": "飞龙将领",
+      "move": 7,
+      "usableSkills": [
+       "剑术",
+       "枪术",
+       "斧术",
+       "飞行术"
+      ],
+      "unlock": "通关救世篇第1区分后解锁",
+      "availGroup": "later_route",
+      "availLabel": "第3部救世篇解锁（迪线第1部无）",
+      "isPart1Dietrich": false,
+      "isRoleIdeal": false,
+      "requirement": "主要 飞行术 C · 任选其一 斧术 A 枪术 A · 推荐 Lv45",
+      "trainNeed": [
+       "飞行术 D→C（2 段）"
+      ],
+      "trainRanks": 2,
+      "baseStatsDiff": "HP+5 力+1 速+3 技+3 防+2",
+      "innate": [
+       "乘降术",
+       "战技装备+2"
+      ],
+      "mastery": "袭击",
+      "masteryEffect": "处于无法进入的地形上时，攻击 +4。"
      },
      {
       "cls": "刀剑将领",
@@ -14260,33 +14281,6 @@
       ],
       "mastery": "不退架势",
       "masteryEffect": "自身满血（HP=100%）时，战斗中双防减伤+5。"
-     },
-     {
-      "cls": "探影者",
-      "move": 5,
-      "usableSkills": [
-       "剑术",
-       "箭术",
-       "步兵术"
-      ],
-      "unlock": "通关救世篇第1区分后解锁",
-      "availGroup": "later_route",
-      "availLabel": "第3部救世篇解锁（迪线第1部无）",
-      "isPart1Dietrich": false,
-      "isRoleIdeal": false,
-      "requirement": "任选其一 箭术 A 剑术 A · 推荐 Lv45",
-      "trainNeed": [
-       "剑术 C+→A（3 段）（任选一项）"
-      ],
-      "trainRanks": 3,
-      "baseStatsDiff": "HP+4 力-1 速+9 技+7 防-1 幸+2 魅-2",
-      "innate": [
-       "战技装备+3",
-       "开锁",
-       "最上级探索术"
-      ],
-      "mastery": "落影之刃",
-      "masteryEffect": "无视敌方所处有利地形的增益效果。"
      }
     ]
    }
@@ -14300,7 +14294,7 @@
   "skills": {
    "剑术": "C+",
    "枪术": "C+",
-   "斧术": "B+",
+   "斧术": "A",
    "箭术": "D+",
    "格斗术": "C",
    "黑魔术": "E",
@@ -14320,7 +14314,7 @@
     13,
     26,
     25,
-    24,
+    25,
     14,
     16,
     25

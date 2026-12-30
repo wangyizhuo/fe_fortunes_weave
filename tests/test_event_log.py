@@ -52,11 +52,13 @@ class TestUnifiedEventLog(unittest.TestCase):
         ev_cli = make_event(source=SOURCE_CLIENT, **base_kwargs)
         self.assertEqual(validate_event(ev_srv), [])
         self.assertEqual(validate_event(ev_cli), [])
-        # 唯一区别仅为 source 字段
-        diff_keys = [k for k in ev_srv.keys() | ev_cli.keys() if ev_srv.get(k) != ev_cli.get(k)]
-        self.assertEqual(diff_keys, ["source"])
+        # 跨端同构差异仅限于来源与出处标记（source / origin），其余全部字段 100% 字节级一致
+        diff_keys = sorted(k for k in ev_srv.keys() | ev_cli.keys() if ev_srv.get(k) != ev_cli.get(k))
+        self.assertEqual(diff_keys, ["origin", "source"])
         self.assertEqual(ev_srv["source"], "server_data")
+        self.assertEqual(ev_srv["origin"], "rng_inferred")
         self.assertEqual(ev_cli["source"], "client_local")
+        self.assertEqual(ev_cli["origin"], "client_local")
 
     def test_python_and_js_replay_events_strict_parity(self) -> None:
         """Python replay_events 与 Node.js web/js/core/event_log_logic.js#replayEvents 100% 字节级等价。"""
@@ -198,24 +200,24 @@ class TestP0SkipThreshold12(unittest.TestCase):
 
     def test_esmeralda_takes_armored_ostrich_s1_for_extra_def(self) -> None:
         p = R.make_planner("艾丝梅拉尔达", R.TARGET["艾丝梅拉尔达"])
-        # shot_1228 艾丝梅拉尔达已实机考过骑甲鸵兵并连升 2 级（含 +1 防）
+        # shot_1230 艾丝梅拉尔达已实机考过骑甲鸵兵并升至 Lv27 天翼兵
         self.assertIn("骑甲鸵兵", p.owned)
         plans, k = PL.plan_all(p, R.MAX_EXAMS)
         pl = plans[k]
-        # 后续仍在 P0 <=12 规则下于 S4(Lv29) 跳过、S5 考重装步兵，并再于 S8/S9 跳过低分乱数；S1 同加点留在当前职业骑甲鸵兵（避免无效切职）
-        self.assertEqual(pl.raw_actions[0], ("升级", "骑甲鸵兵"))
-        self.assertEqual(pl.raw_actions[3], ("考试", "跳过"))
-        self.assertEqual(pl.raw_actions[4], ("考试", "重装步兵"))
+        # 后续仍在 P0 <=12 规则下于 S3(Lv29) 跳过、S4 考重装步兵，并再于 S7/S8 跳过低分乱数；S1 同加点留在当前职业天翼兵（避免无效切职）
+        self.assertEqual(pl.raw_actions[0], ("升级", "天翼兵"))
+        self.assertEqual(pl.raw_actions[2], ("考试", "跳过"))
+        self.assertEqual(pl.raw_actions[3], ("考试", "重装步兵"))
         self.assertEqual(sum(1 for a, c in pl.raw_actions if a == "考试" and c == "跳过"), 3)
 
     def test_goliath_p1_not_regressed_by_p0_cap_12(self) -> None:
-        # 哥莱亚斯为新 P1（≤10 跳过/考试线，不受 P0 ≤12 影响），S8 考士兵 + S13(8分) 0训考猎兵吃保底至 Lv36 (187分)
+        # 哥莱亚斯（shot_1230 Lv25 重装步兵）为新 P1（≤10 跳过/考试线，不受 P0 ≤12 影响），考士兵 + 0训考猎兵吃保底至 Lv36 (175分)
         self.assertEqual(R.SKIP_RULE["P1"]["cap"], 10)
         self.assertEqual(R.SKIP_RULE["P2"]["cap"], 8)
         p = R.make_planner("哥莱亚斯", R.TARGET["哥莱亚斯"])
         plans, k = PL.plan_all(p, R.MAX_EXAMS)
         pl = plans[k]
-        self.assertEqual(pl.total, 187)
+        self.assertEqual(pl.total, 175)
         self.assertIn(("考试", "士兵"), pl.raw_actions)
         self.assertIn(("考试", "猎兵"), pl.raw_actions)
 

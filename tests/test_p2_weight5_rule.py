@@ -167,14 +167,15 @@ class TestP2Weight5RuleRealRoster(unittest.TestCase):
         p = R.make_planner("努蒂奴", R.TARGET["努蒂奴"])
         self.assertIsNone(p.p2_weight5_rule, "努蒂奴维持 P2（原 P1 门槛），不应启用 P3 p3_weight5_rule")
         self.assertIsNone(R.p2_allowed_adv_classes("努蒂奴"), "P2 努蒂奴不应受 P3 高级仅限本命硬约束")
+        self.assertIn("轻骑兵", p.owned)
         pl = p.rule_plan()
         non_lv = [(r.step + 1, r.level_at, r.cls) for r in pl.rows if r.action != "升级"]
         self.assertEqual(
             non_lv,
-            [(2, 21, "轻骑兵"), (5, 23, "跳过")],
-            f"拍板锁定 S2 轻骑兵后，P2 努蒂奴应于 S2(Lv21) 0 训考轻骑兵、S5(Lv23) 跳过 6 分烂种子: {non_lv}",
+            [(3, 23, "跳过")],
+            f"shot_1230 实机已考过轻骑兵后，P2 努蒂奴仅余 S3(Lv23) 跳过 6 分烂种子: {non_lv}",
         )
-        self.assertEqual(pl.gold, 800)
+        self.assertEqual(pl.gold, 300)
         self.assertEqual(p.train_ranks(pl.raw_actions), 0, "努蒂奴严格遵循 P2 不专门练技能（0 段训练）")
         self.assertIsNone(build_p2_w5_notices("努蒂奴", p, pl))
 
@@ -182,9 +183,9 @@ class TestP2Weight5RuleRealRoster(unittest.TestCase):
         p = R.make_planner("乌尔坦德", R.TARGET["乌尔坦德"])
         pl = p.rule_plan()
         sa = getattr(pl, "stop_adv", None)
-        self.assertIsNotNone(sa, "shot_1228 乌尔坦德(Lv22) S13(Lv34, 6分 0魔) 应触发跳过并衔接 Lv34 上级转职停靠")
+        self.assertIsNotNone(sa, "shot_1230 乌尔坦德(Lv23) S12(Lv34, 6分 0魔) 应触发跳过并衔接 Lv34 上级转职停靠")
         self.assertEqual(sa["lv"], 34)
-        self.assertEqual(sa["step"], 12)
+        self.assertEqual(sa["step"], 11)
         self.assertEqual(pl.gold, 0)
 
         notice = build_p2_w5_notices("乌尔坦德", p, pl)

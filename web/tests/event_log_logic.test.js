@@ -185,3 +185,65 @@ test("reconcileClientEvents：版本更新后语义去重已同步事件，并�
   const skEv = rec.active.find(e => e.type === "skill_update");
   assert.deepEqual(skEv.skillsDelta, { 枪术: "C+" });
 });
+
+test("resolveRecordOrigin / summarizeEventOrigins：明确区分过往乱数推算、上传快照与本地更新三类来源", () => {
+  const evInf = EL.createEvent({ char: "迪托利希", type: "level_up", source: "server_data", origin: "rng_inferred", seq: 1 });
+  const evSnap = EL.createEvent({ char: "迪托利希", type: "level_up", source: "server_data", origin: "snapshot_upload", seq: 2 });
+  const evCli = EL.createEvent({ char: "迪托利希", type: "change_class", source: "client_local", seq: 3 });
+
+  assert.equal(EL.validateEvent(evInf).length, 0);
+  assert.equal(EL.validateEvent(evSnap).length, 0);
+  assert.equal(EL.validateEvent(evCli).length, 0);
+  assert.equal(evCli.origin, "client_local");
+
+  assert.equal(EL.resolveRecordOrigin(evInf).badgeText, "🔮 过往乱数推算");
+  assert.equal(EL.resolveRecordOrigin(evSnap).badgeText, "📸 上传快照");
+  assert.equal(EL.resolveRecordOrigin(evCli).badgeText, "💻 本地更新");
+  assert.equal(EL.resolveRecordOrigin({ note: "2026-12-30 实机 Lv31→32 剑客" }).origin, "snapshot_upload");
+  assert.equal(EL.resolveRecordOrigin({ note: "备份里没有，按种子算" }).origin, "rng_inferred");
+
+  const cnt = EL.summarizeEventOrigins([evInf, evSnap, evSnap, evCli]);
+  assert.deepEqual(cnt, { total: 4, rngInferred: 1, snapshotUpload: 2, clientLocal: 1 });
+});
+
+test("sanitizePastNote：隐藏裸种子与考试判定百分比，保留可读上下文", () => {
+  assert.equal(
+    EL.sanitizePastNote("2026-12-27 实机 Lv23→24 士兵（HP/力/技，命中种子 1649846657，与部队表 9 项 0 误差吻合）"),
+    "2026-12-27 实机 Lv23→24 士兵（HP/力/技，与部队表 9 项 0 误差吻合）",
+  );
+  assert.equal(
+    EL.sanitizePastNote("考斗士（判定值 40.14%）：过了"),
+    "考斗士：过了",
+  );
+  assert.equal(
+    EL.sanitizePastNote("2026-12-30 实机 Lv21 考过轻骑兵（判定 71.63% < 实机 78%，中级考试券 -1）"),
+    "2026-12-30 实机 Lv21 考过轻骑兵（中级考试券 -1）",
+  );
+  assert.doesNotMatch(EL.sanitizePastNote("seed_index 18→19，判 81.24%"), /\d{5,}|81\.24%/);
+});
+
+test("formatPastTradeoff：无裸乱数展示同级其他职业取舍与考试步若改升级对比", () => {
+  const tfUp = EL.formatPastTradeoff({
+    kind: "level_up",
+    isBestOwned: false,
+    sameOwned: ["轻骑兵"],
+    otherOwned: [
+      { classes: ["重装步兵"], gains: ["HP", "力", "防"], pts: 3, w: 10, deltaPts: 1, deltaW: 3, diffText: "+防" },
+    ],
+    bestAll: { classes: ["斗士"], gains: ["HP", "力", "速", "防"], pts: 4, w: 15, deltaPts: 2, deltaW: 8, diffText: "+速 +防" },
+  }, "升级");
+  assert.equal(tfUp.tone, "warn");
+  assert.match(tfUp.summary, /重装步兵/);
+  assert.match(tfUp.summary, /\+3分/);
+  assert.ok(tfUp.detailsLines.some(l => l.includes("同加点已有职业：轻骑兵")));
+  assert.ok(tfUp.detailsLines.some(l => l.includes("全初级/中级上限（斗士）")));
+
+  const tfExam = EL.formatPastTradeoff({
+    kind: "exam",
+    ifUpOwned: { classes: ["重装步兵"], gains: ["HP", "幸"], pts: 2, w: 4 },
+    ifUpAll: { classes: ["平民"], gains: ["HP", "魔", "幸"], pts: 3, w: 5 },
+  }, "考试");
+  assert.match(tfExam.summary, /若改升级：重装步兵 2点\/4分/);
+  assert.equal(tfExam.detailsLines.length, 2);
+});
+

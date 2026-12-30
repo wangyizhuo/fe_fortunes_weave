@@ -330,7 +330,7 @@ class TestClassesModule(unittest.TestCase):
         for p in props:
             if p["name"] in ("法毕欧", "哥莱亚斯"):
                 self.assertEqual(p["status"], "pending", f"{p['name']} 新 P1 窗口应提供待确认对比选项")
-            elif p["name"] in ("诺克裘拉", "米迦艾拉"):
+            elif p["name"] in ("诺克裘拉", "米迦艾拉", "奇洛伊卡"):
                 self.assertIn(p["status"], ("identical", "confirmed_default"))
                 self.assertEqual(p["defaultPick"], "new_best")
             elif p["name"] == "杨界":
@@ -352,7 +352,7 @@ class TestClassesModule(unittest.TestCase):
         self.assertEqual(by_name["杨界"]["options"][1]["title"], "Lv27 考弓箭手")
         self.assertIn("考斗士", by_name["法毕欧"]["options"][0]["title"])
         self.assertEqual(by_name["乌尔坦德"]["options"][0]["title"], "不考新职业")
-        self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "Lv21 考轻骑兵 + 跳过 1 次")
+        self.assertEqual(by_name["努蒂奴"]["options"][0]["title"], "跳过 1 次")
         self.assertIn("Lv31 考士兵", by_name["哥莱亚斯"]["options"][0]["title"])
         self.assertEqual(len(by_name["努蒂奴"]["options"][0]["diffVsBaseline"]["statDiff"]), 9)
         # 直接校验 _exam_skill_details：shot_1228 艾丝梅拉尔达 格斗术已升至 D（32% -> 练 1 段 D→D+ 50%）与 努蒂奴 Lv16 已练满技能（斧 C + 重装 E+ -> 8%）
@@ -656,7 +656,7 @@ class TestExploreModule(unittest.TestCase):
             _re.search(r"神道之门\s*[→\->传]+\s*(卡拉|芙托娜|柯雷尔|茱拉|史米尔诺斯|欧若拉)", json.dumps(cp, ensure_ascii=False)),
             "第 1 部迪线仅开放马兹神道之门，禁止误写其他神殿神道之门传送",
         )
-        self.assertEqual(d.get("shotKey"), "shot_1228", "explore.json 应透传当前 shotKey 供前端首屏检测快照推进")
+        self.assertEqual(d.get("shotKey"), "shot_1230", "explore.json 应透传当前 shotKey 供前端首屏检测快照推进")
         self.assertRegex(str(d.get("exploreSnapshotKey") or ""), r"^2026-12-27:[0-9a-f]{10}$", "explore.json 应生成确定性 exploreSnapshotKey")
         nodes_by_id = {n["id"]: n for n in cp["mapNodes"]}
         self.assertTrue(nodes_by_id["ch9_dione"]["defaultDone"], "已完成的迪欧涅堡垒应标 defaultDone=True")
@@ -785,9 +785,9 @@ class TestGrowthAuditModule(unittest.TestCase):
             ])
             self.assertEqual(_re.findall(r"[\u3040-\u30ff]+", visible), [], f"{name} 诊断文本含日文假名")
         self.assertFalse(by_name["迪托利希"]["fourRoutes"]["canFuse"])
-        self.assertEqual(by_name["迪托利希"]["past"]["recorded"]["levels"], 30)
+        self.assertEqual(by_name["迪托利希"]["past"]["recorded"]["levels"], 31)
         self.assertEqual(by_name["乌尔坦德"]["join"]["baseLevel"], 15)
-        self.assertEqual(by_name["乌尔坦德"]["past"]["recorded"]["levels"], 7)
+        self.assertEqual(by_name["乌尔坦德"]["past"]["recorded"]["levels"], 8)
         self.assertEqual(by_name["诺克裘拉"]["join"]["mode"], "auto_leveled")
         self.assertEqual(by_name["伊欧"]["mount"]["name"], "罗西南")
         self.assertFalse(by_name["乌尔坦德"]["magicProfile"]["hasRemoteHeal"])
@@ -796,7 +796,7 @@ class TestGrowthAuditModule(unittest.TestCase):
         self.assertTrue(by_name["杨界"]["magicProfile"]["hasPhysic"])
         self.assertAlmostEqual(
             by_name["艾丝梅拉尔达"]["past"]["total"]["totalDiff"] + by_name["艾丝梅拉尔达"]["future"]["totalDiff"],
-            27.6,
+            31.9,
             places=1,
         )
 
@@ -1126,8 +1126,8 @@ class TestArchivesChapterDbAndTelemetry(unittest.TestCase):
         self.assertEqual((p45["迪托利希"].get("adv") or {}).get("exam"), "侍道")
         self.assertEqual((p45["迪托利希"].get("adv") or {}).get("lv"), 36)
         self.assertEqual((p45["迪托利希"].get("adv") or {}).get("usedLevels"), 5)
-        self.assertEqual(p45["迪托利希"]["total"], 217)
-        self.assertEqual(p45["迪托利希"]["follow"]["total"], 217)
+        self.assertEqual(p45["迪托利希"]["total"], 207)
+        self.assertEqual(p45["迪托利希"]["follow"]["total"], 207)
         fa = p45["迪托利希"].get("futureAdv")
         self.assertIsInstance(fa, dict)
         self.assertEqual(fa["fromLv"], 32)

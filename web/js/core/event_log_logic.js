@@ -20,6 +20,33 @@
     [SOURCE_SERVER]: "服务器端数据",
     [SOURCE_CLIENT]: "网页本地更改",
   };
+  const ORIGIN_RNG_INFERRED = "rng_inferred";
+  const ORIGIN_SNAPSHOT_UPLOAD = "snapshot_upload";
+  const ORIGIN_CLIENT_LOCAL = "client_local";
+  const VALID_ORIGINS = [ORIGIN_RNG_INFERRED, ORIGIN_SNAPSHOT_UPLOAD, ORIGIN_CLIENT_LOCAL];
+  const ORIGIN_META = {
+    [ORIGIN_RNG_INFERRED]: {
+      origin: ORIGIN_RNG_INFERRED,
+      icon: "🔮",
+      label: "过往乱数推算",
+      badgeText: "🔮 过往乱数推算",
+      cssClass: "inferred",
+    },
+    [ORIGIN_SNAPSHOT_UPLOAD]: {
+      origin: ORIGIN_SNAPSHOT_UPLOAD,
+      icon: "📸",
+      label: "上传快照",
+      badgeText: "📸 上传快照",
+      cssClass: "snapshot",
+    },
+    [ORIGIN_CLIENT_LOCAL]: {
+      origin: ORIGIN_CLIENT_LOCAL,
+      icon: "💻",
+      label: "本地更新",
+      badgeText: "💻 本地更新",
+      cssClass: "client",
+    },
+  };
   const EVENT_TYPES = [
     "level_up",
     "exam",
@@ -90,6 +117,10 @@
     if (!EVENT_TYPES.includes(type)) throw new Error(`不支持的事件类型: ${type}`);
     const source = inp.source ? String(inp.source) : SOURCE_CLIENT;
     if (!VALID_SOURCES.includes(source)) throw new Error(`不支持的变更来源: ${source}`);
+    const origin = inp.origin
+      ? String(inp.origin)
+      : (source === SOURCE_CLIENT ? ORIGIN_CLIENT_LOCAL : ORIGIN_RNG_INFERRED);
+    if (!VALID_ORIGINS.includes(origin)) throw new Error(`不支持的记录出处 origin: ${origin}`);
 
     const char = String(inp.char || "");
     if (!char) throw new Error("缺少角色名 char");
@@ -135,6 +166,7 @@
       slug,
       type,
       source,
+      origin,
       consumesSeed,
       seedBefore: sb,
       seedAfter: sa,
@@ -170,6 +202,7 @@
     if (!Number.isInteger(ev.seq) || ev.seq < 1) errs.push("seq 必须为正整数");
     if (!EVENT_TYPES.includes(ev.type)) errs.push(`非法 type: ${ev.type}`);
     if (!VALID_SOURCES.includes(ev.source)) errs.push(`非法 source: ${ev.source}`);
+    if (ev.origin != null && !VALID_ORIGINS.includes(ev.origin)) errs.push(`非法 origin: ${ev.origin}`);
     if (typeof ev.consumesSeed !== "boolean") {
       errs.push("consumesSeed 必须为布尔值");
     } else if (ev.seedBefore != null && ev.seedAfter != null) {
@@ -683,6 +716,143 @@
     };
   }
 
+  /**
+   * 识别单条历史记录或 RngEvent 的三类明确来源：
+   *   - client_local    ：💻 本地更新（浏览器本地确认）
+   *   - snapshot_upload ：📸 上传快照（由上传游戏截图实证确认）
+   *   - rng_inferred    ：🔮 过往乱数推算（由观星记录或种子链反推）
+   */
+  function resolveRecordOrigin(recOrEv) {
+    const x = recOrEv || {};
+    if (x.source === SOURCE_CLIENT || x.origin === ORIGIN_CLIENT_LOCAL) {
+      return { ...ORIGIN_META[ORIGIN_CLIENT_LOCAL], source: SOURCE_CLIENT };
+    }
+    if (x.origin === ORIGIN_SNAPSHOT_UPLOAD) {
+      return { ...ORIGIN_META[ORIGIN_SNAPSHOT_UPLOAD], source: SOURCE_SERVER };
+    }
+    if (x.origin === ORIGIN_RNG_INFERRED) {
+      return { ...ORIGIN_META[ORIGIN_RNG_INFERRED], source: SOURCE_SERVER };
+    }
+    const note = String(x.note || "");
+    if (/实机|截图|部队表|Shot#|上传快照/.test(note) && !/按种子算|没记下/.test(note)) {
+      return { ...ORIGIN_META[ORIGIN_SNAPSHOT_UPLOAD], source: SOURCE_SERVER };
+    }
+    return { ...ORIGIN_META[ORIGIN_RNG_INFERRED], source: SOURCE_SERVER };
+  }
+
+  /**
+   * 清洗过往记录说明文案：隐藏裸乱数/种子数字与考试判定百分比，仅保留可读的事实说明。
+   */
+  function sanitizePastNote(note) {
+    let s = String(note || "").trim();
+    if (!s) return "";
+    // 去除「命中种子 123456789」「种子 123456789」「判定值 71.63%」「判 71.63%」等裸乱数信息
+    s = s.replace(/[，,、\s]*命中种子\s*\d+/g, "");
+    s = s.replace(/[，,、\s]*seed(?:_index)?\s*[:=]?\s*\d+(?:\s*→\s*\d+)?/gi, "");
+    s = s.replace(/[（(]\s*判定值?\s*\d+(?:\.\d+)?%?\s*[）)]/g, "");
+    s = s.replace(/[，,、\s]*判定值?\s*\d+(?:\.\d+)?%?(?:\s*<\s*实机\s*\d+%)?/g, "");
+    s = s.replace(/[，,、\s]*判\s*\d+(?:\.\d+)?%?(?:\s*<\s*实机\s*\d+%)?/g, "");
+    s = s.replace(/[（(]\s*[，,、；;]*\s*[）)]/g, "");
+    s = s.replace(/（\s*[，,、；;]+/g, "（").replace(/[，,、；;]+\s*）/g, "）");
+    s = s.replace(/^[，,、；;\s]+|[，,、；;\s]+$/g, "");
+    s = s.replace(/([，,；;])\1+/g, "$1");
+    return s;
+  }
+
+  /**
+   * 将过往单级/单次考试的备选职业取舍（alts）格式化为简洁可读摘要与展开明细（零 DOM、零裸乱数）。
+   */
+  function formatPastTradeoff(alts, kind) {
+    if (!alts || typeof alts !== "object") {
+      return { summary: "—", tone: "muted", detailsLines: [], hasAlts: false };
+    }
+    if (alts.kind === "exam" || kind === "考试" || kind === "exam" || kind === "skip") {
+      const own = alts.ifUpOwned;
+      const all = alts.ifUpAll;
+      if (!own && !all) return { summary: "—", tone: "muted", detailsLines: [], hasAlts: false };
+      const fmtPool = (lbl, o) => {
+        if (!o) return "";
+        const clsTxt = (o.classes || []).slice(0, 4).join("/") + ((o.classes || []).length > 4 ? "等" : "");
+        const gTxt = (o.gains || []).join(" ") || "无";
+        return `${lbl}：${clsTxt} 涨 ${gTxt}（${o.pts}点/${o.w}分）`;
+      };
+      const lines = [];
+      if (own) lines.push(fmtPool("若改升级（已有最佳）", own));
+      if (all && (!own || all.w > own.w || all.pts > own.pts)) {
+        lines.push(fmtPool("若改升级（全职业上限）", all));
+      }
+      const summary = own
+        ? `若改升级：${(own.classes || []).slice(0, 2).join("/")} ${own.pts}点/${own.w}分`
+        : `若改升级：${(all.classes || []).slice(0, 2).join("/")} ${all.pts}点/${all.w}分`;
+      return { summary, tone: "muted", detailsLines: lines, hasAlts: lines.length > 0 };
+    }
+
+    const otherOwned = Array.isArray(alts.otherOwned) ? alts.otherOwned : [];
+    const sameOwned = Array.isArray(alts.sameOwned) ? alts.sameOwned : [];
+    const bestAll = alts.bestAll || null;
+    const betterOwned = otherOwned.filter(x => Number(x.deltaW) > 0 || (Number(x.deltaW) === 0 && Number(x.deltaPts) > 0));
+    const lines = [];
+    if (sameOwned.length) {
+      lines.push(`同加点已有职业：${sameOwned.join("、")}`);
+    }
+    for (const o of otherOwned) {
+      const dwTxt = o.deltaW > 0 ? `+${o.deltaW}` : `${o.deltaW}`;
+      const dpTxt = o.deltaPts > 0 ? `+${o.deltaPts}` : `${o.deltaPts}`;
+      lines.push(`改用 ${(o.classes || []).join("/")}：${o.diffText}（${dpTxt}点 / ${dwTxt}分；${(o.gains || []).join(" ")}）`);
+    }
+    if (bestAll) {
+      const dwTxt = bestAll.deltaW > 0 ? `+${bestAll.deltaW}` : `${bestAll.deltaW}`;
+      const dpTxt = bestAll.deltaPts > 0 ? `+${bestAll.deltaPts}` : `${bestAll.deltaPts}`;
+      const clsTxt = (bestAll.classes || []).slice(0, 4).join("/") + ((bestAll.classes || []).length > 4 ? "等" : "");
+      lines.push(`全初级/中级上限（${clsTxt}）：${bestAll.diffText}（${dpTxt}点 / ${dwTxt}分）`);
+    }
+    if (betterOwned.length) {
+      const top = betterOwned[0];
+      const dwTxt = top.deltaW > 0 ? `+${top.deltaW}` : `${top.deltaW}`;
+      return {
+        summary: `已有更优：${(top.classes || []).slice(0, 2).join("/")}（${top.diffText}，${dwTxt}分）`,
+        tone: "warn",
+        detailsLines: lines,
+        hasAlts: lines.length > 0,
+      };
+    }
+    if (bestAll && Number(bestAll.deltaW) > 0) {
+      return {
+        summary: `已有最优（未考上限 +${bestAll.deltaW}分：${(bestAll.classes || []).slice(0, 2).join("/")}）`,
+        tone: "best",
+        detailsLines: lines,
+        hasAlts: lines.length > 0,
+      };
+    }
+    return {
+      summary: sameOwned.length ? `已是全场最优（同分：${sameOwned.slice(0, 2).join("/")}）` : "已是全场最优",
+      tone: "best",
+      detailsLines: lines,
+      hasAlts: lines.length > 0,
+    };
+  }
+
+  /**
+   * 汇总事件流的三类来源条数。
+   */
+  function summarizeEventOrigins(events) {
+    let rngInferred = 0;
+    let snapshotUpload = 0;
+    let clientLocal = 0;
+    for (const ev of (events || [])) {
+      const info = resolveRecordOrigin(ev);
+      if (info.origin === ORIGIN_CLIENT_LOCAL) clientLocal += 1;
+      else if (info.origin === ORIGIN_SNAPSHOT_UPLOAD) snapshotUpload += 1;
+      else rngInferred += 1;
+    }
+    return {
+      total: rngInferred + snapshotUpload + clientLocal,
+      rngInferred,
+      snapshotUpload,
+      clientLocal,
+    };
+  }
+
   return {
     EVENT_LOG_SCHEMA_VERSION,
     DEFAULT_PROFILE_ID,
@@ -690,6 +860,11 @@
     SOURCE_CLIENT,
     VALID_SOURCES,
     SOURCE_LABELS,
+    ORIGIN_RNG_INFERRED,
+    ORIGIN_SNAPSHOT_UPLOAD,
+    ORIGIN_CLIENT_LOCAL,
+    VALID_ORIGINS,
+    ORIGIN_META,
     EVENT_TYPES,
     EVENT_TYPE_LABELS,
     SEED_CONSUMING_TYPES,
@@ -705,6 +880,10 @@
     replayEvents,
     reconcileClientEvents,
     mergeCharacterTimeline,
+    resolveRecordOrigin,
+    sanitizePastNote,
+    formatPastTradeoff,
+    summarizeEventOrigins,
     sanitizeProfileId,
     createEmptyProfile,
     createProfileStore,

@@ -776,5 +776,11 @@
   "scope": "努蒂奴（拍板 S2 Lv21 0 训单考轻骑兵）",
   "rule": "Yizhuo 拍板锁定努蒂奴 Lv21（S2，判定 71.63% < 实机 78%，0 训练）单考「轻骑兵」（config/route_config.json required 加入努蒂奴: [轻骑兵]，advRolePlan.nativeMid 同步纳入轻骑兵）：S2 改以考轻骑兵取代原 6 分烂种子跳过、S5 仍 0 训跳过（总计 800G / 0 训，较原 0 考跳过 +200G）；同等 16 乱数到 Lv34 保持满成长 60 点 / 188w（+6 体 = 194，Lv36 前换职 5 次、使用轻骑兵升级 5 级），同等 27 乱数到 Lv44 多 防+1（权 3）+ 魔防+1（权 2）共 +2 点 / +5 加权分，且契合骑兵主力线定位。",
   "where": "levelup/rng/run_plans.py#REQUIRED; levelup/rng/planner.py#count_switches"
+ },
+ {
+  "date": "2026-12-30",
+  "scope": "实机快照 shot_1230（不含关卡 GUEST 蕾达）与 #past 回顾（隐藏乱数 / 展示其他取舍 / 三类来源）",
+  "rule": "① 录入 2026-12-30 23:22 Drive 6 张部队表快照至 shot_1230（排除关卡 GUEST 蕾达，保持 15 名已招角色；并同步标记奥琳琵娅的要求3已完成）：迪托利希剑客升 Lv31→32 后切斗士（配力+1）、艾丝梅拉尔达升 Lv26→27 后切天翼兵配飞马（力+1/魔+1）、法毕欧 Lv25 跳过首颗烂种子后诅咒师升 Lv25→26（初级券 8→7）、哥莱亚斯重装升 Lv24→25（卸封魔盾换防+4 盾）、乌尔坦德牧师升 Lv22→23、奇洛伊卡弓箭手升 Lv21→22 后切斗士（战车兵时机顺移 6→5）、努蒂奴重装升 Lv20→21 并实机 78% 0 训考过转职轻骑兵（中级券 2→1，轻骑兵入 owned 并移出 required）、杨界 Lv27 0 乱数切牧师、米迦艾拉斧术 B+→A 并新配防+1、伊欧卸封魔盾换防+3 盾，全员 11 名有种子角色 9 项裸能力与种子链 0 误差吻合；② 改造 #past 回顾页与 RngEvent Schema v1：底层保留 seedBefore/seedAfter 保证重放同构，但前端 #past 逐级记录与统一变更日志均隐藏裸乱数数值与判定百分比（sanitizePastNote），新增可展开「其他取舍」列（make_detail._past_tradeoffs / formatPastTradeoff）查看同级其他职业成长差与全职业上限，并在来源列明确区分三类出处（origin：🔮 过往乱数推算 rng_inferred / 📸 上传快照 snapshot_upload / 💻 本地更新 client_local），同时补全迪托利希 Lv25→32 逐级记录并修复努蒂奴 Lv16 重装步兵历史记录顺移误差（全员 11/11 过往逐级等级与 shot_1230 0 误差对齐）。",
+  "where": "levelup/rng/make_detail.py#_past_tradeoffs; modules/event_log/service.py#make_event; web/js/core/event_log_logic.js#resolveRecordOrigin; web/js/core/event_log_logic.js#sanitizePastNote; web/js/core/event_log_logic.js#formatPastTradeoff"
  }
 ]

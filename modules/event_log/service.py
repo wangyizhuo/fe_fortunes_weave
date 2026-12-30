@@ -35,6 +35,16 @@ SOURCE_SERVER = "server_data"
 SOURCE_CLIENT = "client_local"
 VALID_SOURCES = (SOURCE_SERVER, SOURCE_CLIENT)
 
+ORIGIN_RNG_INFERRED = "rng_inferred"
+ORIGIN_SNAPSHOT_UPLOAD = "snapshot_upload"
+ORIGIN_CLIENT_LOCAL = "client_local"
+VALID_ORIGINS = (ORIGIN_RNG_INFERRED, ORIGIN_SNAPSHOT_UPLOAD, ORIGIN_CLIENT_LOCAL)
+ORIGIN_LABELS: dict[str, str] = {
+    ORIGIN_RNG_INFERRED: "过往乱数推算",
+    ORIGIN_SNAPSHOT_UPLOAD: "上传快照",
+    ORIGIN_CLIENT_LOCAL: "本地更新",
+}
+
 VALID_EVENT_TYPES = (
     "level_up",
     "exam",
@@ -82,6 +92,7 @@ def make_event(
     event_type: str,
     seq: int,
     source: str = SOURCE_SERVER,
+    origin: str | None = None,
     profile_id: str = DEFAULT_PROFILE_ID,
     seed_before: int | None = None,
     seed_after: int | None = None,
@@ -109,6 +120,9 @@ def make_event(
         raise ValueError(f"不支持的事件类型: {event_type!r}")
     if source not in VALID_SOURCES:
         raise ValueError(f"不支持的变更来源: {source!r}")
+    orig = str(origin or (ORIGIN_CLIENT_LOCAL if source == SOURCE_CLIENT else ORIGIN_RNG_INFERRED))
+    if orig not in VALID_ORIGINS:
+        raise ValueError(f"不支持的记录出处 origin: {orig!r}")
 
     slug = CHAR_SLUGS.get(char, char)
     prof = str(profile_id or DEFAULT_PROFILE_ID).strip() or DEFAULT_PROFILE_ID
@@ -150,6 +164,7 @@ def make_event(
         "slug": slug,
         "type": event_type,
         "source": source,
+        "origin": orig,
         "consumesSeed": cons,
         "seedBefore": sb,
         "seedAfter": sa,
@@ -191,6 +206,9 @@ def validate_event(ev: Any) -> list[str]:
     src = ev.get("source")
     if src not in VALID_SOURCES:
         errs.append(f"非法 source: {src!r}（仅允许 {VALID_SOURCES}）")
+    orig = ev.get("origin")
+    if orig is not None and orig not in VALID_ORIGINS:
+        errs.append(f"非法 origin: {orig!r}（仅允许 {VALID_ORIGINS}）")
     if not isinstance(ev.get("consumesSeed"), bool):
         errs.append("consumesSeed 必须为布尔值")
     else:
@@ -355,6 +373,7 @@ def build_server_event_log(profile_id: str = DEFAULT_PROFILE_ID) -> dict[str, An
             gains_vec = list(rec.get("gains") or [0] * 9)
             idx_key = str(rec.get("idx") or seq)
             note = str(rec.get("note") or "")
+            rec_origin = str(rec.get("origin") or (ORIGIN_SNAPSHOT_UPLOAD if rec.get("inferred") else ORIGIN_RNG_INFERRED))
             if ok is True:
                 et = "level_up"
                 cls_after = cls or last_cls
@@ -363,6 +382,7 @@ def build_server_event_log(profile_id: str = DEFAULT_PROFILE_ID) -> dict[str, An
                     event_type=et,
                     seq=seq,
                     source=SOURCE_SERVER,
+                    origin=rec_origin,
                     profile_id=profile_id,
                     seed_before=sd,
                     consumes_seed=True,
@@ -374,7 +394,7 @@ def build_server_event_log(profile_id: str = DEFAULT_PROFILE_ID) -> dict[str, An
                     step_key=idx_key,
                     shot_key=shot_key,
                     actor="server",
-                    note=note or (f"实机记录 {idx_key}" if rec.get("inferred") else f"观星记录 #{idx_key}"),
+                    note=note or (f"上传快照实录 {idx_key}" if rec_origin == ORIGIN_SNAPSHOT_UPLOAD else f"过往观星记录 #{idx_key}"),
                 )
                 last_cls = cls_after
             elif ok is False:
@@ -384,6 +404,7 @@ def build_server_event_log(profile_id: str = DEFAULT_PROFILE_ID) -> dict[str, An
                     event_type=et,
                     seq=seq,
                     source=SOURCE_SERVER,
+                    origin=rec_origin,
                     profile_id=profile_id,
                     seed_before=sd,
                     consumes_seed=True,
@@ -397,7 +418,7 @@ def build_server_event_log(profile_id: str = DEFAULT_PROFILE_ID) -> dict[str, An
                     step_key=idx_key,
                     shot_key=shot_key,
                     actor="server",
-                    note=note or (f"考试消耗乱数 #{idx_key}" if cls else f"跳过消耗乱数 #{idx_key}"),
+                    note=note or (f"考试记录 #{idx_key}" if cls else f"跳过记录 #{idx_key}"),
                 )
             else:
                 # 隐藏耗种步（未记具体职业/升级，但确实推进 1 步种子）
@@ -406,6 +427,7 @@ def build_server_event_log(profile_id: str = DEFAULT_PROFILE_ID) -> dict[str, An
                     event_type="skip",
                     seq=seq,
                     source=SOURCE_SERVER,
+                    origin=ORIGIN_RNG_INFERRED,
                     profile_id=profile_id,
                     seed_before=sd,
                     consumes_seed=True,
@@ -417,7 +439,7 @@ def build_server_event_log(profile_id: str = DEFAULT_PROFILE_ID) -> dict[str, An
                     step_key=idx_key,
                     shot_key=shot_key,
                     actor="server",
-                    note=note or f"未记录历史耗种步 #{idx_key}",
+                    note=note or f"未记录的历史考试/跳过步 #{idx_key}",
                 )
             char_events.append(ev)
             all_events.append(ev)
@@ -432,13 +454,14 @@ def build_server_event_log(profile_id: str = DEFAULT_PROFILE_ID) -> dict[str, An
 
     return {
         "schemaVersion": EVENT_LOG_SCHEMA_VERSION,
-        "description": "全站统一事件溯源乱数变更日志（Server 与 Client 同构，唯一区别为 source: server_data | client_local；按 profileId 分区支持多用户扩展）。",
+        "description": "全站统一事件溯源乱数变更日志（Server 与 Client 同构，唯一区别为 source: server_data | client_local；origin 细分过往乱数推算 / 上传快照 / 本地更新；按 profileId 分区支持多用户扩展）。",
         "shotKey": shot_key,
         "defaultProfileId": profile_id,
         "sources": {
             SOURCE_SERVER: "服务器端数据更改",
             SOURCE_CLIENT: "网页本地更改",
         },
+        "origins": dict(ORIGIN_LABELS),
         "profiles": {
             profile_id: {
                 "profileId": profile_id,

@@ -63,31 +63,208 @@ def wsum(g, w):
     return sum(a * b for a, b in zip(g, w))
 
 
+def _past_tradeoffs(name, seed, lv, kind, actual_cls, actual_gains, owned_pool, all_pool, weights):
+    """计算某条历史等级/考试记录在同颗种子下的其他职业取舍（不暴露任何裸种子或判定值）。"""
+    if seed is None or lv is None:
+        return None
+    p_tmp = make_planner(name, _TARGETS[name])
+    if kind == "升级":
+        act_g = tuple(int(x) for x in actual_gains)
+        act_pts = sum(act_g)
+        act_w = wsum(act_g, weights)
+
+        # 1) 已有职业池对比
+        by_vec_owned = {}
+        for c in owned_pool:
+            if c == actual_cls:
+                continue
+            try:
+                g = tuple(int(x) for x in level_up(seed, p_tmp._growth_for(c, lv), 2).gains)
+            except Exception:
+                continue
+            by_vec_owned.setdefault(g, []).append(c)
+
+        same_owned = list(by_vec_owned.pop(act_g, []))
+        other_owned = []
+        for g, clist in by_vec_owned.items():
+            dg = [g[i] - act_g[i] for i in range(9)]
+            dpts = sum(g) - act_pts
+            dw = wsum(g, weights) - act_w
+            parts = []
+            for i in range(9):
+                if dg[i] > 0:
+                    parts.append(f"+{STATS[i]}" if dg[i] == 1 else f"+{STATS[i]}{dg[i]}")
+                elif dg[i] < 0:
+                    parts.append(f"−{STATS[i]}" if dg[i] == -1 else f"−{STATS[i]}{-dg[i]}")
+            other_owned.append(dict(
+                classes=clist,
+                gains=[STATS[i] for i in range(9) if g[i]],
+                pts=sum(g),
+                w=wsum(g, weights),
+                deltaPts=dpts,
+                deltaW=dw,
+                diffText=" ".join(parts) or "同加点",
+            ))
+        other_owned.sort(key=lambda x: (-x["deltaW"], -x["deltaPts"], x["classes"][0]))
+
+        # 2) 全初级+中级职业上限（若存在更高分或同分更多点）
+        best_all_key = (act_w, act_pts)
+        best_all_vec = act_g
+        best_all_classes = [actual_cls] if actual_cls else []
+        for c in all_pool:
+            try:
+                g = tuple(int(x) for x in level_up(seed, p_tmp._growth_for(c, lv), 2).gains)
+            except Exception:
+                continue
+            k = (wsum(g, weights), sum(g))
+            if k > best_all_key:
+                best_all_key = k
+                best_all_vec = g
+                best_all_classes = [c]
+            elif k == best_all_key and g == best_all_vec and c not in best_all_classes:
+                best_all_classes.append(c)
+
+        best_all = None
+        if best_all_key > (act_w, act_pts):
+            dg = [best_all_vec[i] - act_g[i] for i in range(9)]
+            parts = []
+            for i in range(9):
+                if dg[i] > 0:
+                    parts.append(f"+{STATS[i]}" if dg[i] == 1 else f"+{STATS[i]}{dg[i]}")
+                elif dg[i] < 0:
+                    parts.append(f"−{STATS[i]}" if dg[i] == -1 else f"−{STATS[i]}{-dg[i]}")
+            best_all = dict(
+                classes=best_all_classes,
+                gains=[STATS[i] for i in range(9) if best_all_vec[i]],
+                pts=sum(best_all_vec),
+                w=wsum(best_all_vec, weights),
+                deltaPts=sum(best_all_vec) - act_pts,
+                deltaW=wsum(best_all_vec, weights) - act_w,
+                diffText=" ".join(parts) or "同加点",
+            )
+        is_best_owned = all(x["deltaW"] <= 0 for x in other_owned)
+        return dict(
+            kind="level_up",
+            isBestOwned=is_best_owned,
+            sameOwned=same_owned,
+            otherOwned=other_owned,
+            bestAll=best_all,
+        )
+
+    # 考试 / 跳过步：展示若此步直接升级可获得的已有最佳与全职业上限（不含裸种子/判定值）
+    def _best_for_pool(pool):
+        bk = (-1, -1)
+        bv = None
+        bc = []
+        for c in pool:
+            try:
+                g = tuple(int(x) for x in level_up(seed, p_tmp._growth_for(c, lv), 2).gains)
+            except Exception:
+                continue
+            k = (wsum(g, weights), sum(g))
+            if k > bk:
+                bk = k
+                bv = g
+                bc = [c]
+            elif k == bk and g == bv and c not in bc:
+                bc.append(c)
+        if bv is None:
+            return None
+        return dict(
+            classes=bc,
+            gains=[STATS[i] for i in range(9) if bv[i]],
+            pts=sum(bv),
+            w=wsum(bv, weights),
+        )
+
+    return dict(
+        kind="exam",
+        ifUpOwned=_best_for_pool(owned_pool),
+        ifUpAll=_best_for_pool(all_pool),
+    )
+
+
 def past_rows(name):
-    """过去逐级：[(标签, 职业, 类型, 加点[9], 说明)]，以及第一条记录前的等级。"""
+    """过去逐级：每条含 lv/cls/kind/g/note/origin/alts（不含裸种子暴露），以及第一条记录前的等级。"""
+    p_ref = make_planner(name, _TARGETS[name])
+    owned_pool = list(p_ref.owned)
+    all_pool = list(dict.fromkeys(list(p_ref.owned) + list(p_ref.exam_options)))
+    weights = p_ref.weights
+
     if name == "迪托利希":
-        rows = json.load(open(os.path.join(HERE, "di_full_chain.json"), encoding="utf-8"))
-        return rows, None
+        raw_rows = json.load(open(os.path.join(HERE, "di_full_chain.json"), encoding="utf-8"))
+        out = []
+        seen_seeds = set()
+        for r in raw_rows:
+            sd = r.get("seed")
+            if sd is not None:
+                seen_seeds.add(sd)
+            lv_str = str(r.get("lv") or "")
+            frm_lv = None
+            try:
+                frm_lv = int(lv_str.replace("Lv", "").split("→")[0])
+            except Exception:
+                frm_lv = None
+            alts = _past_tradeoffs(name, sd, frm_lv, r["kind"], r.get("cls") or "", r.get("g") or [0] * 9, owned_pool, all_pool, weights)
+            out.append(dict(
+                lv=r["lv"],
+                cls=r["cls"],
+                kind=r["kind"],
+                g=r["g"],
+                note=r.get("note", ""),
+                origin="rng_inferred",
+                alts=alts,
+            ))
+        # 追加 di_full_chain.json 之后（Lv25+）来自上传快照的实机记录，补齐至最新等级
+        for r in records(name):
+            sd = r.get("seed")
+            if sd is not None and sd in seen_seeds:
+                continue
+            if r["frm"] is not None and r["frm"] < 25 and sd is None:
+                continue
+            orig = r.get("origin") or ("snapshot_upload" if r.get("inferred") else "rng_inferred")
+            if r["ok"] is None:
+                alts = _past_tradeoffs(name, sd, r["frm"], "考试", "", [0] * 9, owned_pool, all_pool, weights)
+                out.append(dict(lv=f"Lv{r['frm']}", cls="", kind="考试", g=[0] * 9, note="未记录的历史考试步", origin=orig, alts=alts))
+            elif not r["ok"]:
+                alts = _past_tradeoffs(name, sd, r["frm"], "考试", r["cls"], [0] * 9, owned_pool, all_pool, weights)
+                out.append(dict(lv=f"Lv{r['frm']}", cls=r["cls"], kind="考试", g=[0] * 9, note=r.get("note") or "考试/跳过", origin=orig, alts=alts))
+            else:
+                g = r["gains"]
+                note = r.get("note", "")
+                if sd is not None:
+                    pred = [int(x) for x in level_up(sd, data.growth(name, r["cls"], r["frm"]), 2).gains]
+                    if pred != g and not r.get("inferred"):
+                        note = f"原记录为「{gains_text(g)}」，校正为「{gains_text(pred)}」"
+                        g = pred
+                alts = _past_tradeoffs(name, sd, r["frm"], "升级", r["cls"], g, owned_pool, all_pool, weights)
+                out.append(dict(lv=f"Lv{r['frm']}→{r['frm'] + 1}", cls=r["cls"], kind="升级", g=g, note=note, origin=orig, alts=alts))
+        return out, None
+
     out = []
     first_lv = None
     for r in records(name):
         if first_lv is None:
             first_lv = r["frm"]
+        sd = r.get("seed")
+        orig = r.get("origin") or ("snapshot_upload" if r.get("inferred") else "rng_inferred")
         if r["ok"] is None:
-            out.append(dict(lv=f"Lv{r['frm']}", cls="", kind="考试", g=[0] * 9, note="没记下的一步（考试）"))
+            alts = _past_tradeoffs(name, sd, r["frm"], "考试", "", [0] * 9, owned_pool, all_pool, weights)
+            out.append(dict(lv=f"Lv{r['frm']}", cls="", kind="考试", g=[0] * 9, note="未记录的历史考试步", origin=orig, alts=alts))
         elif not r["ok"]:
-            v = exam_roll(r["seed"]) / 1e4 if r["seed"] is not None else None
-            out.append(dict(lv=f"Lv{r['frm']}", cls=r["cls"], kind="考试", g=[0] * 9,
-                            note="考试（观星记录 ✗）" + (f"，判定值 {v:.2f}%" if v is not None else "")))
+            alts = _past_tradeoffs(name, sd, r["frm"], "考试", r["cls"], [0] * 9, owned_pool, all_pool, weights)
+            note = r.get("note") or ("跳过" if not r["cls"] else "考试")
+            out.append(dict(lv=f"Lv{r['frm']}", cls=r["cls"], kind="考试", g=[0] * 9, note=note, origin=orig, alts=alts))
         else:
             g = r["gains"]
             note = r.get("note", "")
-            if r["seed"] is not None:
-                pred = [int(x) for x in level_up(r["seed"], data.growth(name, r["cls"], r["frm"]), 2).gains]
+            if sd is not None:
+                pred = [int(x) for x in level_up(sd, data.growth(name, r["cls"], r["frm"]), 2).gains]
                 if pred != g and not r.get("inferred"):
-                    note = f"观星记的是「{gains_text(g)}」，种子算「{gains_text(pred)}」"
+                    note = f"原记录为「{gains_text(g)}」，校正为「{gains_text(pred)}」"
                     g = pred
-            out.append(dict(lv=f"Lv{r['frm']}→{r['frm'] + 1}", cls=r["cls"], kind="升级", g=g, note=note))
+            alts = _past_tradeoffs(name, sd, r["frm"], "升级", r["cls"], g, owned_pool, all_pool, weights)
+            out.append(dict(lv=f"Lv{r['frm']}→{r['frm'] + 1}", cls=r["cls"], kind="升级", g=g, note=note, origin=orig, alts=alts))
     return out, first_lv
 
 

@@ -2561,37 +2561,93 @@
     function viewPast() {
       const list = CH.filter(c => c.hist && (!focus || U.slug(c) === focus));
       const th = ST.map(k => `<th class="n">${k}</th>`).join("");
-      return `<p class="lede">入队至今逐级成长实录与当前裸能力拆解。</p>` + list.map((c, i) => {
+      const EL = root.FE && root.FE.eventLogLogic;
+      const renderOriginBadge = recOrEv => {
+        const info = EL && EL.resolveRecordOrigin
+          ? EL.resolveRecordOrigin(recOrEv)
+          : { origin: "rng_inferred", source: "server_data", badgeText: "🔮 过往乱数推算", cssClass: "inferred" };
+        return `<span class="ev-src-badge ${U.esc(info.cssClass)}" data-event-source="${U.esc(info.source)}" data-event-origin="${U.esc(info.origin)}">${U.esc(info.badgeText)}</span>`;
+      };
+      const renderTradeoffCell = (alts, kind) => {
+        const tf = EL && EL.formatPastTradeoff
+          ? EL.formatPastTradeoff(alts, kind)
+          : { summary: "—", tone: "muted", detailsLines: [], hasAlts: false };
+        if (!tf.hasAlts) return `<td class="past-alt-cell"><span class="hint">${U.esc(tf.summary)}</span></td>`;
+        const clsTone = tf.tone === "warn" ? "past-alt-warn" : (tf.tone === "best" ? "past-alt-best" : "");
+        const itemsHtml = tf.detailsLines.map(ln => `<li>${U.esc(ln)}</li>`).join("");
+        return `<td class="past-alt-cell"><details class="past-alt-fold"><summary class="${clsTone}">${U.esc(tf.summary)}</summary><ul class="past-alt-list">${itemsHtml}</ul></details></td>`;
+      };
+      const cleanNote = txt => (EL && EL.sanitizePastNote ? EL.sanitizePastNote(txt) : String(txt || ""));
+
+      return `<p class="lede">入队至今逐级成长实录、其他职业取舍与当前裸能力拆解（已隐藏乱数，来源明确标注「过往乱数推算 / 上传快照 / 本地更新」）。</p>` + list.map((c, i) => {
         const h = c.hist, wt = c.weights || [], n = h.now;
         const pw = g => `<td class="n">${U.psum(g)}</td><td class="n">${U.wsum(g, wt)}</td>`;
         const gained = n.raw.map((v, idx) => v - h.join.stats[idx]);
-        let pt = `<table><tr><th>等级</th><th>职业</th>${th}<th class="n">点数</th><th class="n">加权分</th><th>说明</th></tr>
-          <tr><td>Lv${h.join.lv} 入队</td><td>${clsLink(h.join.cls)}</td>${cells(h.join.stats)}${pw(h.join.stats)}<td class="note">${U.esc(h.join.note || "初始裸能力")}</td></tr>`;
-        if (h.gap) pt += `<tr><td>Lv${h.gap.frm}→${h.gap.to}</td><td>${h.gap.n} 级合计</td>${cells(h.gap.g, true)}${pw(h.gap.g)}<td class="note">无观星记录，仅合计</td></tr>`;
+        const mergedEvents = EL
+          ? EL.mergeCharacterTimeline(c.eventLog || [], state.clientEvents || [], c.name)
+          : (c.eventLog || []);
+        const originCounts = EL && EL.summarizeEventOrigins
+          ? EL.summarizeEventOrigins(mergedEvents)
+          : { total: mergedEvents.length, rngInferred: 0, snapshotUpload: mergedEvents.length, clientLocal: 0 };
+        const cliCnt = originCounts.clientLocal;
+        const activeClientEvents = mergedEvents.filter(ev => ev && ev.source === "client_local");
+
+        // 建立 (lv, cls) -> alts 索引供统一变更日志复用「其他取舍」
+        const altsByLv = new Map();
         for (const r of h.past) {
-          if (r.kind === "考试") pt += `<tr class="exam"><td>${U.esc(r.lv)}</td><td>考试 ${clsLink(r.cls)}</td>${ST.map(() => "<td></td>").join("")}<td></td><td></td><td class="note">${U.esc(r.note)}</td></tr>`;
-          else pt += `<tr><td>${U.esc(r.lv)}</td><td>${clsLink(r.cls)}</td>${cells(r.g, true)}${pw(r.g)}<td class="note">${U.esc(r.note)}</td></tr>`;
+          if (r && r.alts) {
+            altsByLv.set(`${r.lv}|${r.cls || ""}`, r.alts);
+            if (!altsByLv.has(r.lv)) altsByLv.set(r.lv, r.alts);
+          }
         }
-        pt += `<tr class="sum"><td colspan="2">入队以来合计</td>${cells(gained, true)}${pw(gained)}<td class="note">均 ${(U.psum(gained) / Math.max(1, n.lv - h.join.lv)).toFixed(1)} 点/级</td></tr>
-          <tr class="sum"><td colspan="2">截图时裸能力</td>${cells(n.raw)}${pw(n.raw)}<td class="note">入队 + 升级合计</td></tr></table>`;
+
+        let pt = `<table><tr><th>等级</th><th>来源</th><th>职业</th>${th}<th class="n">点数</th><th class="n">加权分</th><th>其他取舍</th><th>说明</th></tr>
+          <tr><td>Lv${h.join.lv} 入队</td><td>${renderOriginBadge({ origin: "snapshot_upload" })}</td><td>${clsLink(h.join.cls)}</td>${cells(h.join.stats)}${pw(h.join.stats)}<td class="past-alt-cell"><span class="hint">—</span></td><td class="note">${U.esc(h.join.note || "初始裸能力")}</td></tr>`;
+        if (h.gap) {
+          pt += `<tr><td>Lv${h.gap.frm}→${h.gap.to}</td><td>${renderOriginBadge({ origin: "rng_inferred" })}</td><td>${h.gap.n} 级合计</td>${cells(h.gap.g, true)}${pw(h.gap.g)}<td class="past-alt-cell"><span class="hint">区间合计，无逐级取舍</span></td><td class="note">入队至首次实录前合计</td></tr>`;
+        }
+        for (const r of h.past) {
+          const origHtml = renderOriginBadge(r);
+          const noteClean = cleanNote(r.note);
+          if (r.kind === "考试") {
+            const clsDisp = r.cls ? `考试 ${clsLink(r.cls)}` : "跳过 / 考试";
+            pt += `<tr class="exam"><td>${U.esc(r.lv)}</td><td>${origHtml}</td><td>${clsDisp}</td>${ST.map(() => "<td></td>").join("")}<td></td><td></td>${renderTradeoffCell(r.alts, "考试")}<td class="note">${U.esc(noteClean)}</td></tr>`;
+          } else {
+            pt += `<tr><td>${U.esc(r.lv)}</td><td>${origHtml}</td><td>${clsLink(r.cls)}</td>${cells(r.g, true)}${pw(r.g)}${renderTradeoffCell(r.alts, "升级")}<td class="note">${U.esc(noteClean)}</td></tr>`;
+          }
+        }
+        // 将本机尚未同步的本地更新事件（升级/考试/跳过）也合并进逐级记录末尾，来源标「💻 本地更新」
+        for (const ev of activeClientEvents) {
+          if (ev.type !== "level_up" && ev.type !== "exam" && ev.type !== "skip") continue;
+          const lvTxt = ev.levelBefore != null
+            ? (ev.levelAfter != null && ev.levelAfter !== ev.levelBefore ? `Lv${ev.levelBefore}→${ev.levelAfter}` : `Lv${ev.levelBefore}`)
+            : "—";
+          const noteClean = cleanNote(ev.note);
+          if (ev.type === "level_up") {
+            const gv = Array.isArray(ev.gainsVec) && ev.gainsVec.length === 9 ? ev.gainsVec : Array(9).fill(0);
+            pt += `<tr class="ev-row-client"><td>${U.esc(lvTxt)}</td><td>${renderOriginBadge(ev)}</td><td>${clsLink(ev.classAfter || ev.classBefore || "")}</td>${cells(gv, true)}${pw(gv)}<td class="past-alt-cell"><span class="hint">本地待同步记录</span></td><td class="note">${U.esc(noteClean)}</td></tr>`;
+          } else {
+            const clsDisp = ev.examTarget ? `考试 ${clsLink(ev.examTarget)}` : "跳过";
+            pt += `<tr class="exam ev-row-client"><td>${U.esc(lvTxt)}</td><td>${renderOriginBadge(ev)}</td><td>${clsDisp}</td>${ST.map(() => "<td></td>").join("")}<td></td><td></td><td class="past-alt-cell"><span class="hint">本地待同步记录</span></td><td class="note">${U.esc(noteClean)}</td></tr>`;
+          }
+        }
+        pt += `<tr class="sum"><td colspan="3">入队以来合计</td>${cells(gained, true)}${pw(gained)}<td colspan="2" class="note">均 ${(U.psum(gained) / Math.max(1, n.lv - h.join.lv)).toFixed(1)} 点/级</td></tr>
+          <tr class="sum"><td colspan="3">截图时裸能力</td>${cells(n.raw)}${pw(n.raw)}<td colspan="2" class="note">入队 + 升级合计</td></tr></table>`;
+
         let nt = `<table><tr><th></th>${th}<th>说明</th></tr>
           <tr><td>${shotLabel} Lv${n.lv} ${clsLink(n.cls)}</td>${cells(n.shot)}<td class="note">游戏面板</td></tr>
           <tr><td>− 职业补正</td>${cells(n.bonus.map(v => -v), true)}<td class="note">${clsLink(n.cls)}自带</td></tr>
           <tr><td>− ▲加成</td>${cells(n.boost.map(v => -v), true)}<td class="note">${U.esc(n.boost_note)}</td></tr>
           <tr class="sum"><td>= 裸能力</td>${cells(n.raw)}<td></td></tr></table>`;
+
         const pastTid = "past:" + c.name;
         const pastLbl = `${c.name}（回顾）`;
-        const EL = root.FE && root.FE.eventLogLogic;
-        const mergedEvents = EL
-          ? EL.mergeCharacterTimeline(c.eventLog || [], state.clientEvents || [], c.name)
-          : (c.eventLog || []);
-        const cliCnt = mergedEvents.filter(ev => ev && ev.source === "client_local").length;
-        const srvCnt = mergedEvents.length - cliCnt;
         const evRowsHtml = mergedEvents.map(ev => {
           const isCli = ev.source === "client_local";
-          const srcBadge = isCli
-            ? `<span class="ev-src-badge client" data-event-source="client_local">💻 网页本地</span>`
-            : `<span class="ev-src-badge server" data-event-source="server_data">🌐 服务器</span>`;
+          const origInfo = EL && EL.resolveRecordOrigin
+            ? EL.resolveRecordOrigin(ev)
+            : { origin: isCli ? "client_local" : "rng_inferred", source: ev.source || "server_data", badgeText: isCli ? "💻 本地更新" : "🔮 过往乱数推算", cssClass: isCli ? "client" : "inferred" };
+          const srcBadge = `<span class="ev-src-badge ${U.esc(origInfo.cssClass)}" data-event-source="${U.esc(origInfo.source)}" data-event-origin="${U.esc(origInfo.origin)}">${U.esc(origInfo.badgeText)}</span>`;
           const typLbl = (EL && EL.EVENT_TYPE_LABELS && EL.EVENT_TYPE_LABELS[ev.type]) || ev.type;
           const lvTxt = ev.levelBefore != null
             ? (ev.levelAfter != null && ev.levelAfter !== ev.levelBefore ? `Lv${ev.levelBefore}→${ev.levelAfter}` : `Lv${ev.levelBefore}`)
@@ -2601,44 +2657,41 @@
             : (ev.classBefore && ev.classAfter && ev.classBefore !== ev.classAfter
               ? `${clsLink(ev.classBefore)}→${clsLink(ev.classAfter)}`
               : (ev.classAfter ? clsLink(ev.classAfter) : "—"));
-          const sdTxt = ev.seedBefore != null
-            ? (ev.consumesSeed
-              ? `<code>${ev.seedBefore}</code>→<code>${ev.seedAfter}</code>${ev.roll != null ? ` <span class="hint">(${ev.roll}%)</span>` : ""}`
-              : `<span class="hint">0 乱数（保持 <code>${ev.seedBefore}</code>）</span>`)
-            : `<span class="hint">—</span>`;
           const resTxt = (ev.gains && ev.gains.length)
             ? U.esc(ev.gains.join(" "))
             : (ev.type === "exam" ? (ev.examPassed === false ? "未通过" : "通过") : (ev.skillsDelta ? U.esc(Object.entries(ev.skillsDelta).map(([k, v]) => `${k}→${v}`).join(" ")) : "—"));
-          return `<tr class="${isCli ? "ev-row-client" : "ev-row-server"}" data-event-id="${U.esc(ev.id || "")}" data-event-source="${U.esc(ev.source || "server_data")}">
+          const matchedAlts = altsByLv.get(`${lvTxt}|${ev.examTarget || ev.classAfter || ""}`) || altsByLv.get(lvTxt) || null;
+          const noteClean = cleanNote(ev.note);
+          return `<tr class="${isCli ? "ev-row-client" : "ev-row-server"}" data-event-id="${U.esc(ev.id || "")}" data-event-source="${U.esc(ev.source || "server_data")}" data-event-origin="${U.esc(origInfo.origin)}">
             <td class="n">${ev.seq}</td>
             <td>${srcBadge}</td>
             <td><span class="tag">${U.esc(typLbl)}</span></td>
             <td>${lvTxt}</td>
             <td>${clsTxt}</td>
-            <td class="ev-seed-cell">${sdTxt}</td>
             <td>${resTxt}</td>
-            <td class="note">${U.esc(ev.note || "")}</td>
+            ${renderTradeoffCell(matchedAlts, ev.type)}
+            <td class="note">${U.esc(noteClean)}</td>
           </tr>`;
         }).join("");
         const evLogHtml = mergedEvents.length
           ? `<div class="sec" data-event-log-section="${U.esc(U.slug(c))}">
               <details class="more"${cliCnt > 0 ? " open" : ""}>
-                <summary>📜 统一乱数变更日志（共 ${mergedEvents.length} 条：🌐 服务器 ${srvCnt} ｜ 💻 网页本地 ${cliCnt} · Schema v1 同构）</summary>
+                <summary>📜 统一变更日志（共 ${originCounts.total} 条：📸 上传快照 ${originCounts.snapshotUpload} ｜ 🔮 过往乱数推算 ${originCounts.rngInferred} ｜ 💻 本地更新 ${originCounts.clientLocal}）</summary>
                 <div class="scroll" style="margin-top:8px">
                   <table class="ev-log-tbl">
-                    <tr><th class="n">#</th><th>来源</th><th>动作</th><th>等级</th><th>职业</th><th>乱数推进</th><th>结果/成长</th><th>说明</th></tr>
+                    <tr><th class="n">#</th><th>来源</th><th>动作</th><th>等级</th><th>职业</th><th>结果/成长</th><th>其他取舍</th><th>说明</th></tr>
                     ${evRowsHtml}
                   </table>
                 </div>
               </details>
             </div>`
           : "";
-        return `<details class="char" id="${U.slug(c)}" data-cmt-target="${U.esc(pastTid)}" data-cmt-label="${U.esc(pastLbl)}"${focus || i === 0 ? " open" : ""}><summary><h3>${chLink(c.name)}</h3><span>Lv${h.join.lv} ${clsLink(h.join.cls)} → Lv${n.lv} ${clsLink(n.cls)} · 裸能力 ${U.psum(h.join.stats)} → ${U.psum(n.raw)} 点${cliCnt > 0 ? ` · <b class="ev-src-badge client">💻 +${cliCnt} 本地事件</b>` : ""} ${renderCommentBtn(pastTid, pastLbl, "批注")}</span></summary>
+        return `<details class="char" id="${U.slug(c)}" data-cmt-target="${U.esc(pastTid)}" data-cmt-label="${U.esc(pastLbl)}"${focus || i === 0 ? " open" : ""}><summary><h3>${chLink(c.name)}</h3><span>Lv${h.join.lv} ${clsLink(h.join.cls)} → Lv${n.lv} ${clsLink(n.cls)} · 裸能力 ${U.psum(h.join.stats)} → ${U.psum(n.raw)} 点${cliCnt > 0 ? ` · <b class="ev-src-badge client">💻 +${cliCnt} 本地更新</b>` : ""} ${renderCommentBtn(pastTid, pastLbl, "批注")}</span></summary>
           <div class="sec" style="padding-bottom:0">${renderCommentThread(pastTid, pastLbl)}</div>
           <div class="sec"><h4>逐级记录</h4><div class="scroll">${pt}</div></div>
           <div class="sec"><h4>截图 → 裸能力拆解</h4><div class="scroll">${nt}</div></div>
           ${evLogHtml}</details>`;
-      }).join("") + notesBox(["<b>裸能力</b> = 面板数值 − 职业补正 − ▲加成。", "<b>统一乱数变更日志（Event Log）</b>：服务端与浏览器端采用同一 <code>RngEvent</code> Schema v1，唯一区别为 <code>source</code>（<code>server_data</code> 服务器端数据 vs <code>client_local</code> 网页本地更改），并按多用户 <code>profileId</code> 隔离。", N_PTS]);
+      }).join("") + notesBox(["<b>裸能力</b> = 面板数值 − 职业补正 − ▲加成。", "<b>记录来源说明</b>：<b>📸 上传快照</b>＝直接由上传的游戏截图实证确认；<b>🔮 过往乱数推算</b>＝由早期观星记录或种子链反推还原；<b>💻 本地更新</b>＝在浏览器本地确认的尚未同步改动。页面已隐藏裸乱数数值，但可展开「其他取舍」查看同级其他职业的成长差异。", N_PTS]);
     }
 
     // ---------- 4. 到 Lv45（含 Lv35~45 未来高级职业深度优化对比） ----------
